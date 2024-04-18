@@ -1,0 +1,16 @@
+{
+  "navigation": {
+    "Productos": "Productos",
+    "Fidelizacion": "Fidelizacion",
+    "GiftCard": "Tarjeta de regalo",
+    "Ofertas": "Ofertas",
+    "Compras": "Compras",
+    "Referimientos": "Referimientos",
+    "Linesacredito": "Linea de Credito",
+    "Comprobantes": "Comprobantes",
+    "Tickets": "Tickets",
+    "Administracion": "Administracion",
+    "MiEmpresa": "Mi Empresa",
+    "Salir": "Salir"
+  }
+}

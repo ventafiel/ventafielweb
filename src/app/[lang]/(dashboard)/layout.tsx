@@ -9,6 +9,11 @@ import LayoutWrapper from '@layouts/LayoutWrapper'
 import VerticalLayout from '@layouts/VerticalLayout'
 import HorizontalLayout from '@layouts/HorizontalLayout'
 
+import { getDictionary } from '@/utils/getDictionary'
+
+import { i18n } from '@/configs/i18n'
+import type { Locale } from '@/configs/i18n'
+
 // Component Imports
 import Providers from '@components/Providers'
 import Navigation from '@components/layout/vertical/Navigation'
@@ -21,9 +26,10 @@ import ScrollToTop from '@core/components/scroll-to-top'
 // Util Imports
 import { getMode, getSystemMode } from '@core/utils/serverHelpers'
 
-const Layout = async ({ children }: ChildrenType) => {
-  // Vars
-  const direction = 'ltr'
+const Layout = async ({ children, params }: ChildrenType & { params: { lang: Locale } }) => {
+  const dictionary = await getDictionary(params.lang)
+
+  const direction = i18n.langDirection[params.lang]
   const mode = getMode()
   const systemMode = getSystemMode()
 
@@ -33,7 +39,7 @@ const Layout = async ({ children }: ChildrenType) => {
         systemMode={systemMode}
         verticalLayout={
           <VerticalLayout
-            navigation={<Navigation mode={mode} systemMode={systemMode} />}
+            navigation={<Navigation dictionary={dictionary} mode={mode} systemMode={systemMode} />}
             navbar={<Navbar />}
             footer={<VerticalFooter />}
           >
@@ -41,7 +47,7 @@ const Layout = async ({ children }: ChildrenType) => {
           </VerticalLayout>
         }
         horizontalLayout={
-          <HorizontalLayout header={<Header />} footer={<HorizontalFooter />}>
+          <HorizontalLayout header={<Header dictionary={dictionary} />} footer={<HorizontalFooter />}>
             {children}
           </HorizontalLayout>
         }

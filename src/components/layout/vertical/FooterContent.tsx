@@ -1,7 +1,7 @@
 'use client'
 
 // Next Imports
-import Link from 'next/link'
+// import Link from 'next/link'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -21,14 +21,14 @@ const FooterContent = () => {
   const { isBreakpointReached: isHorizontalBreakpointReached } = useHorizontalNav()
 
   // Vars
-  const isBreakpointReached =
-    settings.layout === 'vertical' ? isVerticalBreakpointReached : isHorizontalBreakpointReached
+  // const isBreakpointReached =
+  settings.layout === 'vertical' ? isVerticalBreakpointReached : isHorizontalBreakpointReached
 
   return (
     <div
       className={classnames(verticalLayoutClasses.footerContent, 'flex items-center justify-between flex-wrap gap-4')}
     >
-      <p>
+      {/* <p>
         <span className='text-textSecondary'>{`© ${new Date().getFullYear()}, Made with `}</span>
         <span>{`❤️`}</span>
         <span className='text-textSecondary'>{` by `}</span>
@@ -53,9 +53,9 @@ const FooterContent = () => {
           </Link>
           <Link href='https://pixinvent.ticksy.com' target='_blank' className='text-primary'>
             Support
-          </Link>
-        </div>
-      )}
+          </Link> */}
+      {/* </div>
+      )} */}
     </div>
   )
 }
