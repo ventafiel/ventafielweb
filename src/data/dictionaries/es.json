@@ -13,5 +13,13 @@
     "MiEmpresa": "Mi Empresa",
     "Soporte": "Soporte",
     "Salir": "Salir"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "Clientes",
+    "Sorteo": "Sorteo",
+    "Reportes": "Reportes",
+    "Sucursales": "Sucursales",
+    "Tutorial": "Tutorial",
+    "Configuracion": "Configuracion"
   }
 }

@@ -23,6 +23,8 @@
     "@mui/lab": "5.0.0-alpha.167",
     "@mui/material": "5.15.12",
     "@mui/material-nextjs": "5.15.11",
+    "@tanstack/match-sorter-utils": "^8.15.1",
+    "@tanstack/react-table": "^8.16.0",
     "@types/negotiator": "^0.6.3",
     "apexcharts": "^3.48.0",
     "classnames": "2.5.1",
@@ -40,7 +42,8 @@
     "stylis-plugin-rtl": "2.1.1",
     "tailwindcss": "3.4.1",
     "tailwindcss-logical": "3.0.1",
-    "tsx": "4.7.1"
+    "tsx": "4.7.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@iconify/tools": "4.0.2",

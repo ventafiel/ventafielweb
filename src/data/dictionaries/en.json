@@ -13,5 +13,13 @@
     "MiEmpresa": "My Company",
     "Soporte": "Support",
     "Salir": "Exit"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "Customers",
+    "Sorteo": "Raffle",
+    "Reportes": "Reports",
+    "Sucursales": "Branches",
+    "Tutorial": "Tutorial",
+    "Configuracion": "Settings"
   }
 }

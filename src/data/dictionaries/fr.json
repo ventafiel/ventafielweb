@@ -13,5 +13,13 @@
     "MiEmpresa": "Mon entreprise",
     "Soporte": "Soutien",
     "Salir": "Quitter"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "Clients",
+    "Sorteo": "Tirage",
+    "Reportes": "Rapports",
+    "Sucursales": "Agences",
+    "Tutorial": "Tutoriel",
+    "Configuracion": "Paramètres"
   }
 }

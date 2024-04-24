@@ -13,5 +13,13 @@
     "MiEmpresa": "شركتي",
     "Soporte": "الدعم",
     "Salir": "الخروج"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "الزبائن",
+    "Sorteo": "سحب",
+    "Reportes": "تقارير",
+    "Sucursales": "فروع",
+    "Tutorial": "دليل",
+    "Configuracion": "إعدادات"
   }
 }
