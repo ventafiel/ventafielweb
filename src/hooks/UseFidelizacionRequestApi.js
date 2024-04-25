@@ -1,0 +1,30 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
+const UseFidelizacionHook = fn => {
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(false)
+
+  const fetchData = async () => {
+    setLoading(true)
+
+    try {
+      const response = await fn()
+
+      setData(response)
+    } catch (error) {
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchData()
+  }, [])
+  const refresh = async () => fetchData()
+
+  return { data, loading, refresh }
+}
+
+export default UseFidelizacionHook

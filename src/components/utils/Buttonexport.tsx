@@ -36,6 +36,7 @@ const Buttonexport = ({ data }: Props) => {
       startIcon={<i className='tabler-upload' />}
       className='is-full sm:is-auto'
       onClick={() => exportToExcel(data)}
+      color='inherit'
     >
       Exportar
     </Button>

@@ -1,6 +1,6 @@
 export type CustomersType = {
-  TarjetaId: string
-  Nombre: string
+  tarjetaid: string
+  nombre: string
   puntos: number
   correo: string
   direccion1: string
