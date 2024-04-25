@@ -38,6 +38,9 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
+import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+
 import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
@@ -136,13 +139,17 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }) => {
-  const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
-  const [estado, setEstado] = useState<string>('') // Cambiado de string[] a string
-  const [ciudad, setCiudad] = useState<string>('') // Cambiado de string[] a string
-  const [tipo, setTipo] = useState<string>('') // Cambiado de string[] a string
+  const [pais, setPais] = useState<string>('')
+  const [estado, setEstado] = useState<string>('')
+  const [ciudad, setCiudad] = useState<string>('')
+  const [tipo, setTipo] = useState<string>('')
 
+  const datacustomers = UseFidelizacionRequestApi(getAllCustomers)
+
+  console.log(datacustomers.data)
+
+  CustomersData = datacustomers.data
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[CustomersData])
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -174,14 +181,14 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
         )
       },
 
-      columnHelper.accessor('Nombre', {
+      columnHelper.accessor('nombre', {
         header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            {getAvatar({ avatar: row.original.avatar, Nombre: row.original.Nombre })}
+            {getAvatar({ avatar: row.original.avatar, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Nombre}
+                {row.original.nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
@@ -201,13 +208,13 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
         )
       }),
 
-      columnHelper.accessor('TarjetaId', {
+      columnHelper.accessor('tarjetaid', {
         header: 'Tarjeta',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.TarjetaId}
+                {row.original.tarjetaid}
               </Typography>
             </div>
           </div>
@@ -346,15 +353,15 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<CustomersType, 'avatar' | 'Nombre'>) => {
-    const { avatar, Nombre } = params
+  const getAvatar = (params: Pick<CustomersType, 'avatar' | 'nombre'>) => {
+    const { avatar, nombre } = params
 
     if (avatar) {
       return <CustomAvatar src={avatar} skin='light' size={34} />
     } else {
       return (
         <CustomAvatar skin='light' size={34}>
-          {getInitials(Nombre as string)}
+          {nombre as string}
         </CustomAvatar>
       )
     }

@@ -1,3 +1,4 @@
+// 'use client'
 import Grid from '@mui/material/Grid'
 
 import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
@@ -8,6 +9,13 @@ import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarCha
 import { getServerMode } from '@core/utils/serverHelpers'
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
 
+// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+// import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+
+// import CustomersRequest from '@/data/ApiResquest/CustomersRequest'
+
+// import baseApiPath from '@'
+
 // import NavbarContent from '@/components/LoyaltyComponents/Clientes/NavbarContent'
 // import LayoutHeader from '@layouts/components/horizontal/Header'
 // import Navbar from '@layouts/components/horizontal/Navbar'
@@ -16,6 +24,10 @@ const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 215
 
 const Page = () => {
   const serverMode = getServerMode()
+
+  // const data = UseFidelizacionRequestApi(getAllCustomers)
+
+  // console.log(data)
 
   // // Define `invoiceData`
   // const customersData = [
