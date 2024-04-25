@@ -50,7 +50,7 @@ const NavbarContent: React.FC = () => {
   // Verifica si `locale` no es uno de los valores permitidos
   if (!validLocales.includes(locale)) {
     // Si `locale` no es válido, asignar un valor por defecto (por ejemplo, 'en')
-    locale = 'en'
+    // locale = 'en'
   }
 
   const [menuItems, setMenuItems] = useState<RouteItem[]>([])
