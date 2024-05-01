@@ -4,6 +4,5 @@ export type SucursalesTypes = {
     Country: string
     Orders: Number
     Monto: Number
-    avatar: string
 }
 
