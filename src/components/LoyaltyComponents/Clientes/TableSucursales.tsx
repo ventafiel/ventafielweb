@@ -136,10 +136,10 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTypes[] }) => {
+
+
+
   const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
-  const [estado, setEstado] = useState<string>('') // Cambiado de string[] a string
-  const [ciudad, setCiudad] = useState<string>('') // Cambiado de string[] a string
-  const [tipo, setTipo] = useState<string>('') // Cambiado de string[] a string
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -178,10 +178,9 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
         header: 'Customers',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            {getAvatar({ avatar: row.original.avatar, Customer: row.original.Customer })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Customer}
+                {row.original.nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
@@ -194,7 +193,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.CustomerID}
+                {row.original.rnc}
               </Typography>
             </div>
           </div>
@@ -207,7 +206,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Country}
+                {row.original.country}
               </Typography>
             </div>
           </div>
@@ -295,19 +294,19 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<SucursalesTypes, 'avatar' | 'Nombre'>) => {
-    const { avatar, Nombre } = params
+  // const getAvatar = (params: Pick<SucursalesTypes, 'avatar' | 'Nombre'>) => {
+  //   const { avatar, Nombre } = params
 
-    if (avatar) {
-      return <CustomAvatar src={avatar} skin='light' size={34} />
-    } else {
-      return (
-        <CustomAvatar skin='light' size={34}>
-          {getInitials(Nombre as string)}
-        </CustomAvatar>
-      )
-    }
-  }
+  //   if (avatar) {
+  //     return <CustomAvatar src={avatar} skin='light' size={34} />
+  //   } else {
+  //     return (
+  //       <CustomAvatar skin='light' size={34}>
+  //         {getInitials(Nombre as string)}
+  //       </CustomAvatar>
+  //     )
+  //   }
+  // }
 
   useEffect(() => {
     const filteredData = SucursalesData?.filter(sucursal => {
@@ -322,49 +321,6 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
     setData(filteredData)
   }, [pais, SucursalesData, setData])
 
-//   const countryOptions = [
-//     { id: '1', name: 'Colombia' },
-//     { id: 2, name: 'España' },
-//     { id: 3, name: 'Argentina' },
-//     { id: 4, name: 'México' },
-//     { id: 5, name: 'Venezuela' },
-//     { id: 6, name: 'Chile' },
-//     { id: 7, name: 'Perú' },
-//     { id: 8, name: 'Uruguay' },
-//     { id: 9, name: 'Puerto Rico' },
-//     { id: 10, name: 'Ecuador' }
-//   ]
-
-//   const EstadoOptions = [
-//     { id: 1, name: 'Ciudad de México' },
-//     { id: 2, name: 'Madrid' },
-//     { id: 3, name: 'Buenos Aires' },
-//     { id: 4, name: 'Bogotá' },
-//     { id: 5, name: 'Santiago' },
-//     { id: 6, name: 'Lima' },
-//     { id: 7, name: 'Quito' },
-//     { id: 8, name: 'Montevideo' },
-//     { id: 9, name: 'San Juan' },
-//     { id: 10, name: 'Caracas' }
-//   ]
-
-//   const CiudadOptions = [
-//     { id: 1, name: 'Ciudad A' },
-//     { id: 2, name: 'Ciudad B' },
-//     { id: 3, name: 'Ciudad C' },
-//     { id: 4, name: 'Ciudad D' },
-//     { id: 5, name: 'Ciudad E' },
-//     { id: 6, name: 'Ciudad F' },
-//     { id: 7, name: 'Ciudad G' },
-//     { id: 8, name: 'Ciudad H' },
-//     { id: 9, name: 'Ciudad I' },
-//     { id: 10, name: 'Ciudad J' }
-//   ]
-
-//   const TipoOptions = [
-//     { id: 1, name: 'Estándar' },
-//     { id: 2, name: 'Premium' }
-//   ]
 
   return (
     <Card>
