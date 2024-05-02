@@ -2,14 +2,103 @@
 
 import { FidelizacionAPI } from '../ApiConfi'
 
-export const getAllCustomers = async () => {
+export const getAllCustomers = async empresaid => {
   try {
-    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=8`, {
-      method: 'POST'
+    const response = await fetch(
+      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${empresaid.empresaid}&CountryId=68&CityId=3783&EstadoId=1520`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const getAllCities = async empresaid => {
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?CountryId=${empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const getcardsdata = async () => {
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsClients?EmpresaId=430`, {
+      method: 'GET'
     })
 
     return await response.json()
   } catch (error) {
     throw new Error(error)
+  }
+}
+
+export const getConsumos = async (year, month, empresaid, tarjetaid, tipoCliente, estado, ciudad, tipo) => {
+  const data = {
+    year: year,
+    month: month,
+    empresaid: empresaid,
+    tarjetaid: tarjetaid,
+    tipoCliente: tipoCliente,
+    estado: estado,
+    ciudad: ciudad,
+    tipo: tipo
+  }
+
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetConsumos`, {
+      method: 'GET',
+      body: JSON.stringify(data)
+    })
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+///DATA FILTERS CUSTOMERS
+
+export const getAllCountries = async () => {
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCountries`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+// export const getAllCities = async CountryID => {
+//   try {
+//     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?CountryId=${CountryID}`, {
+//       method: 'GET'
+//     })
+
+//     return response.json()
+//   } catch (error) {
+//     throw new error(error)
+//   }
+// }
+
+export const getAllStates = async CountryID => {
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetEstados?CountryId=${CountryID}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
   }
 }

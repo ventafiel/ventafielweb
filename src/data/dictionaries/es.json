@@ -21,5 +21,13 @@
     "Sucursales": "Sucursales",
     "Tutorial": "Tutorial",
     "Configuracion": "Configuracion"
+  },
+  "Empresa": {
+    "Generales": "Generales",
+    "Sucursales": "Sucursales",
+    "Usuario": "Usuario",
+    "EstadoCuenta": "Estado de cuenta",
+    "TerminosCondiciones": "Terminos y Condiciones",
+    "Tutoriales": "Tutoriales"
   }
 }

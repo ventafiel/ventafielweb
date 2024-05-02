@@ -10,8 +10,12 @@ import Typography from '@mui/material/Typography'
 import CardHeader from '@mui/material/CardHeader'
 import { useColorScheme, useTheme } from '@mui/material/styles'
 
-// Third-party Imports
 import type { ApexOptions } from 'apexcharts'
+
+import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+
+// Third-party Imports
 
 // Types Imports
 import type { SystemMode } from '@core/types'
@@ -26,6 +30,30 @@ const RadialBarChart = ({ serverMode }: { serverMode: SystemMode }) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
+
+  const datarequest = UseFidelizacionRequestApi(getcardsdata)
+
+  const Total = datarequest.data.puntos_Emitidos
+
+  // let porcentajeEmitidos: number = 0
+
+  const porcentajeEmitidos: number = datarequest.data.porcentaje_Emitidos ?? 0
+
+  console.log(porcentajeEmitidos)
+  const objeto: { [key: string]: number } = datarequest.data.array_Emitidos
+
+  const seriesData = [
+    {
+      data: [] as number[]
+    }
+  ]
+
+  // Recorre `objeto` y agrega sus valores a `seriesData[0].data`
+  for (const key in objeto) {
+    if (objeto.hasOwnProperty(key)) {
+      seriesData[0].data.push(objeto[key])
+    }
+  }
 
   // Vars
   const _mode = (mode === 'system' ? serverMode : mode) || serverMode
@@ -104,11 +132,14 @@ const RadialBarChart = ({ serverMode }: { serverMode: SystemMode }) => {
 
   return (
     <Card style={{ height: '250px' }}>
-      <CardHeader title='82.5k' subheader='Expenses' className='pbe-0' />
+      <CardHeader title='Consumo' subheader='Consumo del mes' className='pbe-0' />
       <CardContent className='flex flex-col gap-3 items-center'>
-        <AppReactApexCharts type='radialBar' height={148} options={options} series={[78]} />
+        <AppReactApexCharts type='radialBar' height={148} options={options} series={[porcentajeEmitidos]} />
         <Typography variant='body2' color='text.disabled' className='sm:mbs-2 lg:mbs-0'>
-          $21k Expenses more than last month
+          ${Total}k
+        </Typography>
+        <Typography variant='body2' color='text.disabled' className='sm:mbs-2 lg:mbs-0'>
+          Consumo del mes
         </Typography>
       </CardContent>
     </Card>

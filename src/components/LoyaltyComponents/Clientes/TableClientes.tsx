@@ -38,7 +38,12 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import {
+  getAllCustomers,
+  getAllCountries,
+  getAllStates,
+  getAllCities
+} from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 import CustomAvatar from '@core/components/mui/Avatar'
@@ -51,7 +56,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { CustomersType } from '@/types/apps/Customers'
 import type { Locale } from '@configs/i18n'
-import { getInitials } from '@/utils/getInitials'
+
+// import { getInitials } from '@/utils/getInitials'
 
 // Component Imports
 
@@ -76,12 +82,16 @@ type CustomerTypeWithAction = CustomersType & {
   action?: string
 }
 
-// type InvoiceStatusObj = {
-//   [key: string]: {
-//     icon: string
-//     color: ThemeColor
-//   }
-// }
+interface Country {
+  countryId: number
+  country: string
+  countryCode: string
+}
+
+interface Cities {
+  cityId: number
+  city: string
+}
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -125,7 +135,7 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// // Vars
+// Vars
 // const invoiceStatusObj: InvoiceStatusObj = {
 //   Sent: { color: 'secondary', icon: 'tabler-send-2' },
 //   Paid: { color: 'success', icon: 'tabler-check' },
@@ -136,22 +146,54 @@ const DebouncedInput = ({
 // }
 
 // Column Definitions
+
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }) => {
-  const [pais, setPais] = useState<string>('')
+const ClientesListTable = () => {
+  const [pais, setPais] = useState<number>(68)
+  const [prevPais, setPrevPais] = useState(pais)
+
   const [estado, setEstado] = useState<string>('')
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
 
-  const datacustomers = UseFidelizacionRequestApi(getAllCustomers)
+  const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
+  const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
+  const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
-  console.log(datacustomers.data)
+  // const [countryOptions, setCountryOptions] = useState<Country[]>([])
+  const [countryOptions, setCountryOptions] = useState<Country[]>([])
+  const [estadoOptions, setEstadoOptions] = useState<State[]>([])
+  const [ciudadOptions, setCiudadOptions] = useState<Cities[]>([])
 
-  CustomersData = datacustomers.data
+  useEffect(() => {
+    if (datacontries) {
+      setCountryOptions(datacontries.data)
+    }
+  }, [datacontries])
+
+  // console.log(countryOptions)
+
+  const CustomersData = datacustomers.data
+
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[CustomersData])
+  const [data, setData] = useState([])
+
+  // const [data, setData] = useState(...[CustomersData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const handleClick = async () => {
+    try {
+      parmas.empresaid = 8
+
+      const result = await getAllCustomers(parmas)
+
+      console.log(result)
+      setData(result)
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
+  }
 
   // Hooks
   const { lang: locale } = useParams()
@@ -247,19 +289,6 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
         )
       }),
 
-      // columnHelper.accessor('direccion1', {
-      //   header: 'Dirreccion',
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-3'>
-      //       <div className='flex flex-col'>
-      //         <Typography className='font-medium' color='text.primary'>
-      //           {row.original.direccion1}
-      //         </Typography>
-      //       </div>
-      //     </div>
-      //   )
-      // }),
-
       columnHelper.accessor('pais', {
         header: 'Pais',
         cell: ({ row }) => (
@@ -314,16 +343,6 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
     []
   )
 
-  // useEffect(() => {
-  //   const filteredData = invoiceData?.filter(invoice => {
-  //     if (status && invoice.invoiceStatus.toLowerCase().replace(/\s+/g, '-') !== status) return false
-
-  //     return true
-  //   })
-
-  //   setData(filteredData)
-  // }, [status,])
-
   const table = useReactTable({
     data: data as CustomersType[],
     columns,
@@ -339,8 +358,7 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
         pageSize: 10
       }
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
@@ -367,7 +385,22 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
     }
   }
 
+  // const EstadoOptions = []
+
   useEffect(() => {
+    if (pais !== prevPais) {
+      getAllCities(parmas.pais)
+        .then(result => {
+
+          setCiudadOptions(result)
+
+        })
+        .catch(error => {
+          console.error('Error fetching cities:', error)
+        })
+
+    }
+
     const filteredData = CustomersData?.filter(cliente => {
       if (
         (pais && cliente.pais !== pais) ||
@@ -380,34 +413,30 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
       return true
     })
 
+    setPrevPais(pais)
+
     setData(filteredData)
   }, [pais, estado, ciudad, tipo, CustomersData, setData])
 
-  const countryOptions = [
-    { id: '1', name: 'Colombia' },
-    { id: 2, name: 'España' },
-    { id: 3, name: 'Argentina' },
-    { id: 4, name: 'México' },
-    { id: 5, name: 'Venezuela' },
-    { id: 6, name: 'Chile' },
-    { id: 7, name: 'Perú' },
-    { id: 8, name: 'Uruguay' },
-    { id: 9, name: 'Puerto Rico' },
-    { id: 10, name: 'Ecuador' }
-  ]
+  // "countrys": [
+  //   {
+  //     "countryId": 1,
+  //     "country": "Afghanistan",
+  //     "countryCode": "AF"
+  //   },
 
-  const EstadoOptions = [
-    { id: 1, name: 'Ciudad de México' },
-    { id: 2, name: 'Madrid' },
-    { id: 3, name: 'Buenos Aires' },
-    { id: 4, name: 'Bogotá' },
-    { id: 5, name: 'Santiago' },
-    { id: 6, name: 'Lima' },
-    { id: 7, name: 'Quito' },
-    { id: 8, name: 'Montevideo' },
-    { id: 9, name: 'San Juan' },
-    { id: 10, name: 'Caracas' }
-  ]
+  // const EstadoOptions = [
+  //   { id: 1, name: 'Ciudad de México' },
+  //   { id: 2, name: 'Madrid' },
+  //   { id: 3, name: 'Buenos Aires' },
+  //   { id: 4, name: 'Bogotá' },
+  //   { id: 5, name: 'Santiago' },
+  //   { id: 6, name: 'Lima' },
+  //   { id: 7, name: 'Quito' },
+  //   { id: 8, name: 'Montevideo' },
+  //   { id: 9, name: 'San Juan' },
+  //   { id: 10, name: 'Caracas' }
+  // ]
 
   const CiudadOptions = [
     { id: 1, name: 'Ciudad A' },
@@ -450,15 +479,15 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
               select
               id='select-country'
               value={pais}
-              onChange={e => setPais(e.target.value)}
+              onChange={e => setPais(Number(e.target.value))}
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>Países</MenuItem>
 
+              // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
+            >
               {countryOptions.map(option => (
-                <MenuItem key={option.id} value={option.name}>
-                  {option.name}
+                <MenuItem key={option.countryId} value={option.countryId}>
+                  {option.country}
                 </MenuItem>
               ))}
             </CustomTextField>
@@ -475,7 +504,7 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
               <MenuItem value=''>Estado</MenuItem>
 
               {/* Itera sobre las opciones del objeto */}
-              {EstadoOptions.map(option => (
+              {estadoOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
@@ -494,9 +523,9 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
               <MenuItem value=''>Ciudad</MenuItem>
 
               {/* Itera sobre las opciones del objeto */}
-              {CiudadOptions.map(option => (
-                <MenuItem key={option.id} value={option.name}>
-                  {option.name}
+              {estadoOptions.map(option => (
+                <MenuItem key={option.cityId} value={option.cityId}>
+                  {option.city}
                 </MenuItem>
               ))}
             </CustomTextField>
@@ -546,6 +575,9 @@ const ClientesListTable = ({ CustomersData }: { CustomersData: CustomersType[] }
             placeholder='Buscar'
             className='is-[250px]'
           />
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+            Buscar
+          </Button>
           <Buttonexport data={data} />
           <Button
             variant='contained'

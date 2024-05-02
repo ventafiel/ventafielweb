@@ -1,7 +1,13 @@
+import { Grid } from '@mui/material'
+
+import FormCompany from '@/components/MyCompanyComponets/FormCompany'
+
 export default function MyCompany() {
   return (
     <div>
-      <h1> Mi empresa</h1>
+      <Grid>
+        <FormCompany />
+      </Grid>
     </div>
   )
 }

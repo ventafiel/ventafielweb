@@ -6,3 +6,13 @@ export type SucursalesTypes = {
     Monto: Number
 }
 
+export type SucursalesCompanyTypes = {
+  Nombre: string
+  IdSucursal: number
+  Pais: string
+  Estado: string
+  Ciudad: string
+  Direccion: string
+  Telefono: string
+  CorreoElectronico: string
+}

@@ -16,6 +16,7 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 // Importar `RouteItem`, `getHome` y `getGiftcard`
 import type { RouteItem } from '@/app/AppSubMenus/home'
 import { getHome } from '@/app/AppSubMenus/home'
+import { MyCompany } from '@/app/AppSubMenus/MyCompany'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 
 // Componente `NavbarLink` para representar cada enlace
@@ -61,34 +62,55 @@ const NavbarContent: React.FC = () => {
     return savedIndex !== null ? parseInt(savedIndex, 10) : null
   })
 
-  // Utiliza `useEffect` para cargar los datos cuando cambian `locale` o `pathname`
   useEffect(() => {
     async function fetchMenuItems() {
-      // Decide si cargar datos de `getHome` o `getGiftcard` basado en `pathname`
       let data: RouteItem[]
 
-      if (pathname.includes('/Giftcard')) {
-        data = await getGiftcard(locale)
-      } else {
-        data = await getHome(locale)
+      switch (true) {
+        case pathname.includes('/Giftcard'):
+          data = await getGiftcard(locale)
+          break
+
+        case pathname.includes('/MyCompany'):
+          data = await MyCompany(locale)
+          break
+
+        case pathname.includes('/home'):
+          data = await getHome(locale)
+          break
+        default:
+          data = await getHome(locale)
+
+          break
       }
 
-      // Actualiza el estado `menuItems` con los datos obtenidos
       setMenuItems(data)
     }
 
     fetchMenuItems()
   }, [locale, pathname])
 
-  // Maneja la selección de un enlace
   const handleLinkClick = (index: number) => {
     localStorage.setItem('selectedIndex', index.toString())
     setSelectedIndex(index)
+
+    const route = menuItems[index].route
+
+
+    // Realiza una redirección a la URL especificada en `item.route`
+    window.location.href = locale + route
   }
 
-  // Genera los enlaces utilizando `NavbarLink`
+
   const links = menuItems.map((item, index) => (
-    <NavbarLink key={index} item={item} isSelected={index === selectedIndex} onClick={() => handleLinkClick(index)} />
+    <a
+      key={index}
+      href={`/${locale}${item.route}`} // Incluir el locale en la URL
+      className={index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
+      onClick={() => handleLinkClick(index)}
+    >
+      {item.name}
+    </a>
   ))
 
   return (
