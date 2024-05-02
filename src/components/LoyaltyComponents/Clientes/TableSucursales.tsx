@@ -219,7 +219,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Orders}
+                1
               </Typography>
             </div>
           </div>
@@ -232,7 +232,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Monto}
+                200
               </Typography>
             </div>
           </div>
