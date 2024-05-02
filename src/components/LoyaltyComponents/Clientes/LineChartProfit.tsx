@@ -15,6 +15,8 @@ import type { ApexOptions } from 'apexcharts'
 
 // Types Imports
 import type { SystemMode } from '@core/types'
+import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
@@ -25,19 +27,37 @@ const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart
 // Vars
 // const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
-type Props = {
-  title: string
-  subheader: string
-  Total: string
-  Porcertanje: string
-  series: Array<{ data: number[] }>
-  serverMode: SystemMode
-}
-
-const LineChartProfit = ({ title, subheader, Total, Porcertanje, series, serverMode }: Props) => {
+const LineChartProfit = () => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
+
+  const data = {
+    title: 'Puntos Pendientes',
+    subheader: 'Ultimo mes',
+    Total: 0,
+    Porcertanje: 0
+  }
+
+  const datarequest = UseFidelizacionRequestApi(getcardsdata)
+
+  data.Total = datarequest.data.puntos_Pendientes
+  data.Porcertanje = datarequest.data.porcentaje_Pendientes
+
+  const objeto: { [key: string]: number } = datarequest.data.array_Pendientes
+
+  const seriesData = [
+    {
+      data: [] as number[]
+    }
+  ]
+
+  // Recorre `objeto` y agrega sus valores a `seriesData[0].data`
+  for (const key in objeto) {
+    if (objeto.hasOwnProperty(key)) {
+      seriesData[0].data.push(objeto[key])
+    }
+  }
 
   // Vars
   const _mode = (mode === 'system' ? serverMode : mode) || serverMode
@@ -82,7 +102,7 @@ const LineChartProfit = ({ title, subheader, Total, Porcertanje, series, serverM
           seriesIndex: 0,
           strokeColor: infoColor,
           fillColor: theme.palette.background.paper,
-          dataPointIndex: series[0].data.length - 1
+          dataPointIndex: seriesData[0].data.length - 1
         }
       ]
     },
@@ -118,15 +138,15 @@ const LineChartProfit = ({ title, subheader, Total, Porcertanje, series, serverM
 
   return (
     <Card style={{ height: '250px' }}>
-      <CardHeader title={title} subheader={subheader} className='pbe-0' />
+      <CardHeader title={data.title} subheader={data.subheader} className='pbe-0' />
       <CardContent className='flex flex-col gap-3 pbs-3'>
-        <AppReactApexCharts type='line' height={68} width='100%' options={options} series={series} />
+        <AppReactApexCharts type='line' height={68} width='100%' options={options} series={seriesData} />
         <div className='flex items-center justify-between flex-wrap gap-x-4 gap-y-0.5'>
           <Typography variant='h4' color='text.primary'>
-            {Total}
+            {data.Total}
           </Typography>
           <Typography variant='body2' color='success.main'>
-            {Porcertanje}
+            {data.Porcertanje}
           </Typography>
         </div>
       </CardContent>

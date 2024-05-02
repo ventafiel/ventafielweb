@@ -21,5 +21,13 @@
     "Sucursales": "Agences",
     "Tutorial": "Tutoriel",
     "Configuracion": "Paramètres"
+  },
+  "Empresa": {
+    "Generales": "Général",
+    "Sucursales": "Succursales",
+    "Usuario": "Utilisateur",
+    "EstadoCuenta": "État du compte",
+    "TerminosCondiciones": "Termes et Conditions",
+    "Tutoriales": "Tutoriels"
   }
 }

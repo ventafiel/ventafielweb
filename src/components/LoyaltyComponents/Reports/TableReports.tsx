@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
+import Button from '@mui/material/Button'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -39,8 +40,8 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+import { getConsumos } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
 
@@ -150,17 +151,34 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
   const [company, setCompany] = useState<string>('')
   const [tipocliente, setTipocliente] = useState<string>('')
 
-  // const datacustomers = UseFidelizacionRequestApi(getAllCustomers)
-
-  // console.log(datacustomers.data)
+  // const datacustomers = UseFidelizacionRequestApi(getConsumos(2024, 4))
 
   // CustomersData = datacustomers.data
+
+  const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
+  const datacustomers = UseFidelizacionRequestApi(getConsumos, parmas)
+
+  CustomersData = datacustomers.data
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[CustomersData])
+
+  // const [data, setData] = useState(...[CustomersData])
+  const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
 
   // Hooks
   // const { lang: locale } = useParams()
+
+  const handleClick = async () => {
+    try {
+      parmas.empresaid = 8
+
+      const result = await getConsumos(parmas)
+
+      setData(result)
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
+  }
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -725,6 +743,9 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             placeholder='Buscar'
             className='is-[250px]'
           />
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+            Buscar
+          </Button>
           <Buttonexport data={data} />
         </div>
       </CardContent>

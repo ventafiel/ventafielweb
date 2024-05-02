@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-const UseFidelizacionHook = fn => {
+const UseFidelizacionHook = (fn, params) => {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
 
@@ -10,7 +10,7 @@ const UseFidelizacionHook = fn => {
     setLoading(true)
 
     try {
-      const response = await fn()
+      const response = await fn(params)
 
       setData(response)
     } catch (error) {

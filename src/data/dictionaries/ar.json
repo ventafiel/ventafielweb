@@ -21,5 +21,13 @@
     "Sucursales": "فروع",
     "Tutorial": "دليل",
     "Configuracion": "إعدادات"
+  },
+  "Empresa": {
+    "Generales": "عام",
+    "Sucursales": "فروع",
+    "Usuario": "مستخدم",
+    "EstadoCuenta": "حالة الحساب",
+    "TerminosCondiciones": "الشروط والأحكام",
+    "Tutoriales": "دروس"
   }
 }
