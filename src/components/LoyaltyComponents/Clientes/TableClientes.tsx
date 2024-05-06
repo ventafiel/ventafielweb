@@ -61,6 +61,8 @@ import type { Locale } from '@configs/i18n'
 
 // Component Imports
 
+import { UserData } from '@views/Login'
+
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
@@ -172,7 +174,7 @@ const ClientesListTable = () => {
     }
   }, [datacontries])
 
-  // console.log(countryOptions)
+  console.log(UserData)
 
   const CustomersData = datacustomers.data
 
@@ -391,14 +393,11 @@ const ClientesListTable = () => {
     if (pais !== prevPais) {
       getAllCities(parmas.pais)
         .then(result => {
-
           setCiudadOptions(result)
-
         })
         .catch(error => {
           console.error('Error fetching cities:', error)
         })
-
     }
 
     const filteredData = CustomersData?.filter(cliente => {
