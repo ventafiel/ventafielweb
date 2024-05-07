@@ -33,6 +33,7 @@ export function MyCompany(locale: string): RouteItem[] {
     { name: translations.Empresa.Generales, route: '/MyCompany' },
     { name: translations.Empresa.Sucursales, route: '/MyCompany/Sucursales' },
     { name: translations.Empresa.Usuario, route: '/MyCompany/Users' },
+    {name: translations.Empresa.Usuario_Terminales, route: "/MyCompany/Usuario_Terminales"},
     { name: translations.Empresa.EstadoCuenta, route: '/home' },
     { name: translations.Empresa.TerminosCondiciones, route: '/home' },
     { name: translations.Empresa.Tutoriales, route: '/home' }
