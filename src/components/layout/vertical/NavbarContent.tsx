@@ -17,6 +17,7 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import type { RouteItem } from '@/app/AppSubMenus/home'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
+import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 
 // Componente `NavbarLink` para representar cada enlace
@@ -75,6 +76,10 @@ const NavbarContent: React.FC = () => {
           data = await MyCompany(locale)
           break
 
+        case pathname.includes('/Support'):
+          data = await Support(locale)
+          break
+
         case pathname.includes('/home'):
           data = await getHome(locale)
           break
@@ -96,11 +101,9 @@ const NavbarContent: React.FC = () => {
 
     const route = menuItems[index].route
 
-
     // Realiza una redirección a la URL especificada en `item.route`
     window.location.href = locale + route
   }
-
 
   const links = menuItems.map((item, index) => (
     <a

@@ -17,6 +17,8 @@ import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // Third-party Imports
 
+// Third-party Imports
+
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -124,8 +126,8 @@ const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series
 
   return (
     <Card style={{ height: '250px' }}>
-      <CardHeader title={title} subheader={subheader} className='pbe-0' />
-      <AppReactApexCharts type='area' height={84} width='100%' options={options} series={series} />
+      <CardHeader title={data.title} subheader={data.subheader} className='pbe-0' />
+      <AppReactApexCharts type='area' height={84} width='100%' options={options} series={seriesData} />
       <CardContent className='flex flex-col pbs-0'>
         <div className='flex items-center justify-between flex-wrap gap-x-4 gap-y-0.5'>
           <Typography variant='h4' color='text.primary'>

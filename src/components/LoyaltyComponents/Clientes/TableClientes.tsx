@@ -46,6 +46,14 @@ import {
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
+import {
+  getAllCustomers,
+  getAllCountries,
+  getAllStates,
+  getAllCities
+} from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+
 import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
@@ -56,6 +64,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { CustomersType } from '@/types/apps/Customers'
 import type { Locale } from '@configs/i18n'
+
+// import { getInitials } from '@/utils/getInitials'
 
 // import { getInitials } from '@/utils/getInitials'
 
@@ -84,6 +94,16 @@ type CustomerTypeWithAction = CustomersType & {
   action?: string
 }
 
+interface Country {
+  countryId: number
+  country: string
+  countryCode: string
+}
+
+interface Cities {
+  cityId: number
+  city: string
+}
 interface Country {
   countryId: number
   country: string
@@ -171,6 +191,9 @@ const ClientesListTable = () => {
   const [data, setData] = useState([])
 
   // const [data, setData] = useState(...[CustomersData])
+  const [data, setData] = useState([])
+
+  // const [data, setData] = useState(...[CustomersData])
   const [globalFilter, setGlobalFilter] = useState('')
 
   const handleClick = async () => {
@@ -215,12 +238,15 @@ const ClientesListTable = () => {
       },
 
       columnHelper.accessor('nombre', {
+      columnHelper.accessor('nombre', {
         header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             {getAvatar({ avatar: row.original.avatar, nombre: row.original.nombre })}
+            {getAvatar({ avatar: row.original.avatar, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
+                {row.original.nombre}
                 {row.original.nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
@@ -242,11 +268,13 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('tarjetaid', {
+      columnHelper.accessor('tarjetaid', {
         header: 'Tarjeta',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
+                {row.original.tarjetaid}
                 {row.original.tarjetaid}
               </Typography>
             </div>
@@ -350,6 +378,7 @@ const ClientesListTable = () => {
       }
     },
     enableRowSelection: true,
+    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
@@ -364,6 +393,8 @@ const ClientesListTable = () => {
 
   const getAvatar = (params: Pick<CustomersType, 'avatar' | 'nombre'>) => {
     const { avatar, nombre } = params
+  const getAvatar = (params: Pick<CustomersType, 'avatar' | 'nombre'>) => {
+    const { avatar, nombre } = params
 
     if (avatar) {
       return <CustomAvatar src={avatar} skin='light' size={34} />
@@ -371,10 +402,13 @@ const ClientesListTable = () => {
       return (
         <CustomAvatar skin='light' size={34}>
           {nombre as string}
+          {nombre as string}
         </CustomAvatar>
       )
     }
   }
+
+  // const EstadoOptions = []
 
   // const EstadoOptions = []
 
@@ -411,6 +445,8 @@ const ClientesListTable = () => {
 
     setPrevPais(pais)
 
+    setPrevPais(pais)
+
     setData(filteredData)
   }, [pais, estado, ciudad, tipo, CustomersData, setData])
 
@@ -443,12 +479,17 @@ const ClientesListTable = () => {
               id='select-country'
               value={pais}
               onChange={e => setPais(Number(e.target.value))}
+              onChange={e => setPais(Number(e.target.value))}
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
 
               // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
+
+              // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
             >
               {countryOptions.map(option => (
+                <MenuItem key={option.countryId} value={option.countryId}>
+                  {option.country}
                 <MenuItem key={option.countryId} value={option.countryId}>
                   {option.country}
                 </MenuItem>
@@ -537,6 +578,9 @@ const ClientesListTable = () => {
             placeholder='Buscar'
             className='is-[250px]'
           />
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+            Buscar
+          </Button>
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
             Buscar
           </Button>

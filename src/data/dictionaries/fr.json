@@ -27,8 +27,14 @@
     "Sucursales": "Succursales",
     "Usuario": "Utilisateur",
     "EstadoCuenta": "État du compte",
+    "Usuario_Terminales": "Utilisateur Bornes",
+    "Usuario_Plataforma": "Utilisateur de la plate-forme",
     "TerminosCondiciones": "Termes et Conditions",
     "Tutoriales": "Tutoriels",
     "terminales": "Terminales"
+  },
+  "Support": {
+    "Soporte": "Support",
+    "Contactos": "Contacts"
   }
 }

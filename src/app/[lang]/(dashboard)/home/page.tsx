@@ -152,6 +152,7 @@ export default function Loyalti() {
         </Grid>
         <Grid item xs={12}>
           <ClientesListTable />
+          <ClientesListTable />
         </Grid>
       </Grid>
     </div>

@@ -27,8 +27,14 @@
     "Sucursales": "Sucursales",
     "Usuario": "Usuario",
     "EstadoCuenta": "Estado de cuenta",
+    "Usuario_Terminales": "Usuario Terminales",
+    "Usuario_Plataforma": "Usuario Plataforma",
     "TerminosCondiciones": "Terminos y Condiciones",
     "Tutoriales": "Tutoriales",
     "terminales": "Terminales"
+  },
+  "Support": {
+    "Soporte": "Soporte",
+    "Contactos": "Contactos"
   }
 }

@@ -111,6 +111,7 @@ const LineChartProfit = ({ title, subheader, Total, Porcertanje, seriesData }: P
           strokeColor: infoColor,
           fillColor: theme.palette.background.paper,
           dataPointIndex: seriesData[0].data.length - 1
+          dataPointIndex: seriesData[0].data.length - 1
         }
       ]
     },
@@ -146,15 +147,16 @@ const LineChartProfit = ({ title, subheader, Total, Porcertanje, seriesData }: P
 
   return (
     <Card style={{ height: '250px' }}>
-      <CardHeader title={title} subheader={subheader} className='pbe-0' />
+      <CardHeader title={data.title} subheader={data.subheader} className='pbe-0' />
       <CardContent className='flex flex-col gap-3 pbs-3'>
+        <AppReactApexCharts type='line' height={68} width='100%' options={options} series={seriesData} />
         <AppReactApexCharts type='line' height={68} width='100%' options={options} series={seriesData} />
         <div className='flex items-center justify-between flex-wrap gap-x-4 gap-y-0.5'>
           <Typography variant='h4' color='text.primary'>
-            {Total}
+            {data.Total}
           </Typography>
           <Typography variant='body2' color='success.main'>
-            {Porcertanje}
+            {data.Porcertanje}
           </Typography>
         </div>
       </CardContent>
