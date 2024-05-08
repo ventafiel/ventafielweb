@@ -69,6 +69,7 @@ const MaskImg = styled('img')({
 })
 
 export const UserData = []
+export let isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // States
@@ -157,20 +158,23 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
         </div>
         <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
           <div className='flex flex-col gap-1'>
-            <Typography variant='h4'>{`Welcome to ${themeConfig.templateName}! 👋🏻`}</Typography>
+            <Typography variant='h4'>{`Bienvenido a Fidelizacion 👋🏻`}</Typography>
             <Typography>Please sign-in to your account and start the adventure</Typography>
           </div>
           <form
             noValidate
             autoComplete='off'
             onSubmit={e => {
-              UserData.push(AuthLogin(email, pass))
+              // UserData.push(AuthLogin(email, pass))
 
-              // console.log(UserData)
+              console.log(UserData)
+              isLogged = true
+              console.log(isLogged)
+
               // console.log(e)
               e.preventDefault()
 
-              router.push('/home')
+              router.push('http://localhost:3000/en/home')
             }}
             className='flex flex-col gap-5'
           >
@@ -225,13 +229,13 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               Login
             </Button>
             <div className='flex justify-center items-center flex-wrap gap-2'>
-              <Typography>New on our platform?</Typography>
-              <Typography component={Link} color='primary'>
+              {/* <Typography>New on our platform?</Typography>
+              <Typography component={Link} href={getLocalizedUrl('/registro', locale as Locale)} color='primary'>
                 Create an account
-              </Typography>
+              </Typography> */}
             </div>
-            <Divider className='gap-2 text-textPrimary'>or</Divider>
-            <div className='flex justify-center items-center gap-1.5'>
+            {/* <Divider className='gap-2 text-textPrimary'>or</Divider> */}
+            {/* <div className='flex justify-center items-center gap-1.5'>
               <IconButton className='text-facebook' size='small'>
                 <i className='tabler-brand-facebook-filled' />
               </IconButton>
@@ -244,7 +248,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <IconButton className='text-error' size='small'>
                 <i className='tabler-brand-google-filled' />
               </IconButton>
-            </div>
+            </div> */}
           </form>
         </div>
       </div>

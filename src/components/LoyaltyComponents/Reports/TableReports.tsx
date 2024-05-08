@@ -142,20 +142,22 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
-  const [pais, setPais] = useState<string>('')
-  const [estado, setEstado] = useState<string>('')
-  const [ciudad, setCiudad] = useState<string>('')
-  const [tipo, setTipo] = useState<string>('')
+  // const [pais, setPais] = useState<string>('')
+  // const [estado, setEstado] = useState<string>('')
+  // const [ciudad, setCiudad] = useState<string>('')
+  // const [tipo, setTipo] = useState<string>('')
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
-  const [company, setCompany] = useState<string>('')
-  const [tipocliente, setTipocliente] = useState<string>('')
+
+  // const [company, setCompany] = useState<string>('')
+  // const [tipocliente, setTipocliente] = useState<string>('')
 
   // const datacustomers = UseFidelizacionRequestApi(getConsumos(2024, 4))
 
   // CustomersData = datacustomers.data
 
-  const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
+  // const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
+  const parmas = { empresaid: 430, year: año, mes: mes }
   const datacustomers = UseFidelizacionRequestApi(getConsumos, parmas)
 
   CustomersData = datacustomers.data
@@ -169,15 +171,17 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
   // const { lang: locale } = useParams()
 
   const handleClick = async () => {
-    try {
-      parmas.empresaid = 8
+    console.log(parmas)
 
-      const result = await getConsumos(parmas)
+    // try {
+    //   parmas.empresaid = 8
 
-      setData(result)
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-    }
+    //   const result = await getConsumos(parmas)
+
+    //   setData(result)
+    // } catch (error) {
+    //   console.error('Error fetching customers:', error)
+    // }
   }
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
@@ -403,74 +407,71 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
   //   }
   // }
 
-  useEffect(() => {
-    const filteredData = CustomersData?.filter(report => {
-      // const fecha = new Date(report.Fecha)
+  // useEffect(() => {
+  //   const filteredData = CustomersData?.filter(report => {
+  //     // const fecha = new Date(report.Fecha)
 
-      if (
-        (pais && report.pais !== pais) ||
-        (estado && report.estado !== estado) ||
-        (ciudad && report.ciudad !== ciudad) ||
-        // (año && fecha.getFullYear() !== año) ||
+  //     if (
+  //       (pais && report.pais !== pais) ||
+  //       (estado && report.estado !== estado) ||
+  //       (ciudad && report.ciudad !== ciudad) ||
+  //       // (año && fecha.getFullYear() !== año) ||
 
-        // (mes && fecha.getMonth() + 1 !== mes) ||
+  //       // (mes && fecha.getMonth() + 1 !== mes) ||
 
-        (company && report.company !== company) ||
-        (company && report.tipocliente !== company) ||
-        (tipo && report.tipo !== tipo)
-      ) {
-        return false
-      }
+  //       (company && report.company !== company) ||
+  //       (company && report.tipocliente !== company) ||
+  //       (tipo && report.tipo !== tipo)
+  //     ) {
+  //       return false
+  //     }
 
-      return true
-    })
+  //     return true
+  //   })
 
-    setData(filteredData)
-  }, [pais, estado, ciudad, tipo, CustomersData, setData, año, mes, company]) // Asegúrate de incluir `año` y `mes` en las dependencias.
+  //   setData(filteredData)
+  // }, [pais, estado, ciudad, tipo, CustomersData, setData, año, mes, company]) // Asegúrate de incluir `año` y `mes` en las dependencias.
 
-  const countryOptions = [
-    { id: '1', name: 'Colombia' },
-    { id: 2, name: 'España' },
-    { id: 3, name: 'Argentina' },
-    { id: 4, name: 'México' },
-    { id: 5, name: 'Venezuela' },
-    { id: 6, name: 'Chile' },
-    { id: 7, name: 'Perú' },
-    { id: 8, name: 'Uruguay' },
-    { id: 9, name: 'Puerto Rico' },
-    { id: 10, name: 'Ecuador' }
-  ]
+  function getMonthsList() {
+    const months = [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre'
+    ]
 
-  const EstadoOptions = [
-    { id: 1, name: 'Ciudad de México' },
-    { id: 2, name: 'Madrid' },
-    { id: 3, name: 'Buenos Aires' },
-    { id: 4, name: 'Bogotá' },
-    { id: 5, name: 'Santiago' },
-    { id: 6, name: 'Lima' },
-    { id: 7, name: 'Quito' },
-    { id: 8, name: 'Montevideo' },
-    { id: 9, name: 'San Juan' },
-    { id: 10, name: 'Caracas' }
-  ]
+    const currentMonthIndex = new Date().getMonth() // Índice del mes actual (0 para enero, 11 para diciembre)
 
-  const CiudadOptions = [
-    { id: 1, name: 'Ciudad A' },
-    { id: 2, name: 'Ciudad B' },
-    { id: 3, name: 'Ciudad C' },
-    { id: 4, name: 'Ciudad D' },
-    { id: 5, name: 'Ciudad E' },
-    { id: 6, name: 'Ciudad F' },
-    { id: 7, name: 'Ciudad G' },
-    { id: 8, name: 'Ciudad H' },
-    { id: 9, name: 'Ciudad I' },
-    { id: 10, name: 'Ciudad J' }
-  ]
+    // Mueve el mes actual al principio de la lista
+    const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
-  const TipoOptions = [
-    { id: 1, name: 'Estándar' },
-    { id: 2, name: 'Premium' }
-  ]
+    return monthsList
+  }
+
+  // Función para obtener la lista de 5 años con el año actual primero
+  function getYearsList() {
+    const currentYear = new Date().getFullYear() // Año actual
+
+    // Crea una lista de 5 años, comenzando por el año actual
+    const yearsList = []
+
+    for (let i = 0; i < 5; i++) {
+      yearsList.push(currentYear - i)
+    }
+
+    return yearsList
+  }
+
+  const monthsList = getMonthsList()
+  const yearsList = getYearsList()
 
   return (
     <Card>
@@ -493,17 +494,17 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
           <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
-              id='select-country'
+              id='select-year'
               value={año}
               onChange={e => setAño(e.target.value)}
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
               <MenuItem value=''>Año</MenuItem>
-
-              {countryOptions.map(option => (
-                <MenuItem key={option.id} value={option.name}>
-                  {option.name}
+              {/* Itera sobre los años para generar opciones */}
+              {yearsList.map((year, index) => (
+                <MenuItem key={index} value={year}>
+                  {year}
                 </MenuItem>
               ))}
             </CustomTextField>
@@ -511,24 +512,23 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
           <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
-              id='select-country'
+              id='select-month'
               value={mes}
               onChange={e => setMes(e.target.value)}
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
               <MenuItem value=''>Mes</MenuItem>
-
-              {/* Itera sobre las opciones del objeto */}
-              {EstadoOptions.map(option => (
-                <MenuItem key={option.id} value={option.name}>
-                  {option.name}
+              {/* Itera sobre los meses para generar opciones */}
+              {monthsList.map((month, index) => (
+                <MenuItem key={index} value={month}>
+                  {month}
                 </MenuItem>
               ))}
             </CustomTextField>
           </Grid>
           <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
+            {/* <CustomTextField
               select
               id='select-country'
               value={company}
@@ -538,16 +538,15 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Compañia</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {CiudadOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
-            </CustomTextField>
+            </CustomTextField> */}
           </Grid>
           <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
+            {/* <CustomTextField
               select
               id='select-country'
               value={tipo}
@@ -557,16 +556,15 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Numero de Tarjeta</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {TipoOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
-            </CustomTextField>
+            </CustomTextField> */}
           </Grid>
 
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -583,8 +581,8 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          </Grid> */}
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -595,15 +593,14 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Estado</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {EstadoOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          </Grid> */}
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -614,7 +611,6 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Ciudad</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {CiudadOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
@@ -633,16 +629,15 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Tipo</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {TipoOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
+          </Grid> */}
 
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -659,8 +654,8 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          </Grid> */}
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -671,15 +666,14 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Estado</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {EstadoOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          </Grid> */}
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -690,15 +684,14 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Ciudad</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {CiudadOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          </Grid> */}
+          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -709,14 +702,13 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
             >
               <MenuItem value=''>Tipo</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {TipoOptions.map(option => (
                 <MenuItem key={option.id} value={option.name}>
                   {option.name}
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
+          </Grid> */}
         </Grid>
       </CardContent>
 

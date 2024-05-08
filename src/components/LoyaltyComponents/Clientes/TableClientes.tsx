@@ -137,18 +137,6 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Vars
-// const invoiceStatusObj: InvoiceStatusObj = {
-//   Sent: { color: 'secondary', icon: 'tabler-send-2' },
-//   Paid: { color: 'success', icon: 'tabler-check' },
-//   Draft: { color: 'primary', icon: 'tabler-mail' },
-//   'Partial Payment': { color: 'warning', icon: 'tabler-chart-pie-2' },
-//   'Past Due': { color: 'error', icon: 'tabler-alert-circle' },
-//   Downloaded: { color: 'info', icon: 'tabler-arrow-down' }
-// }
-
-// Column Definitions
-
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const ClientesListTable = () => {
@@ -165,6 +153,7 @@ const ClientesListTable = () => {
 
   // const [countryOptions, setCountryOptions] = useState<Country[]>([])
   const [countryOptions, setCountryOptions] = useState<Country[]>([])
+
   const [estadoOptions, setEstadoOptions] = useState<State[]>([])
   const [ciudadOptions, setCiudadOptions] = useState<Cities[]>([])
 
@@ -190,7 +179,7 @@ const ClientesListTable = () => {
 
       const result = await getAllCustomers(parmas)
 
-      console.log(result)
+      console.log(parmas)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -398,6 +387,14 @@ const ClientesListTable = () => {
         .catch(error => {
           console.error('Error fetching cities:', error)
         })
+
+      getAllStates(parmas.pais)
+        .then(result => {
+          setEstadoOptions(result)
+        })
+        .catch(error => {
+          console.error('Error fetching cities:', error)
+        })
     }
 
     const filteredData = CustomersData?.filter(cliente => {
@@ -416,39 +413,6 @@ const ClientesListTable = () => {
 
     setData(filteredData)
   }, [pais, estado, ciudad, tipo, CustomersData, setData])
-
-  // "countrys": [
-  //   {
-  //     "countryId": 1,
-  //     "country": "Afghanistan",
-  //     "countryCode": "AF"
-  //   },
-
-  // const EstadoOptions = [
-  //   { id: 1, name: 'Ciudad de México' },
-  //   { id: 2, name: 'Madrid' },
-  //   { id: 3, name: 'Buenos Aires' },
-  //   { id: 4, name: 'Bogotá' },
-  //   { id: 5, name: 'Santiago' },
-  //   { id: 6, name: 'Lima' },
-  //   { id: 7, name: 'Quito' },
-  //   { id: 8, name: 'Montevideo' },
-  //   { id: 9, name: 'San Juan' },
-  //   { id: 10, name: 'Caracas' }
-  // ]
-
-  const CiudadOptions = [
-    { id: 1, name: 'Ciudad A' },
-    { id: 2, name: 'Ciudad B' },
-    { id: 3, name: 'Ciudad C' },
-    { id: 4, name: 'Ciudad D' },
-    { id: 5, name: 'Ciudad E' },
-    { id: 6, name: 'Ciudad F' },
-    { id: 7, name: 'Ciudad G' },
-    { id: 8, name: 'Ciudad H' },
-    { id: 9, name: 'Ciudad I' },
-    { id: 10, name: 'Ciudad J' }
-  ]
 
   const TipoOptions = [
     { id: 1, name: 'Estándar' },
@@ -502,10 +466,9 @@ const ClientesListTable = () => {
             >
               <MenuItem value=''>Estado</MenuItem>
 
-              {/* Itera sobre las opciones del objeto */}
               {estadoOptions.map(option => (
-                <MenuItem key={option.id} value={option.name}>
-                  {option.name}
+                <MenuItem key={option.regionId} value={option.region}>
+                  {option.region}
                 </MenuItem>
               ))}
             </CustomTextField>
@@ -522,7 +485,7 @@ const ClientesListTable = () => {
               <MenuItem value=''>Ciudad</MenuItem>
 
               {/* Itera sobre las opciones del objeto */}
-              {estadoOptions.map(option => (
+              {ciudadOptions.map(option => (
                 <MenuItem key={option.cityId} value={option.cityId}>
                   {option.city}
                 </MenuItem>
