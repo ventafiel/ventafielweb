@@ -32,6 +32,30 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
   const theme = useTheme()
   const { mode } = useColorScheme()
 
+  // const datarequest = UseFidelizacionRequestApi(getcardsdata)
+
+  // const Total = datarequest.data.puntos_Emitidos
+
+  // let porcentajeEmitidos: number = 0
+
+  // const porcentajeEmitidos: number = datarequest.data.porcentaje_Emitidos ?? 0
+
+  // console.log(porcentajeEmitidos)
+  // const objeto: { [key: string]: number } = datarequest.data.array_Emitidos
+
+  // const seriesData = [
+  //   {
+  //     data: [] as number[]
+  //   }
+  // ]
+
+  // // Recorre `objeto` y agrega sus valores a `seriesData[0].data`
+  // for (const key in objeto) {
+  //   if (objeto.hasOwnProperty(key)) {
+  //     seriesData[0].data.push(objeto[key])
+  //   }
+  // }
+
   // Vars
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
 
@@ -123,6 +147,7 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
           </Typography>
         </div>
         <Typography variant='body2' color='text.disabled' className='sm:mbs-2 lg:mbs-0'>
+          Consumo del mes
           Consumo del mes
         </Typography>
       </CardContent>
