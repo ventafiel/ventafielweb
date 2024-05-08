@@ -28,6 +28,8 @@ type Props = {
 // const series = [{ data: [77, 55, 23, 43, 77, 55, 89] }]
 
 const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series }: Props) => {
+  console.log(series)
+
   // Hooks
   const theme = useTheme()
 
