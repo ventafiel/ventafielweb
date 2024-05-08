@@ -26,9 +26,14 @@
     "Generales": "General",
     "Sucursales": "Branches",
     "Usuario": "User",
-    "Usuario_Terminales": "User Terminals",
+    "Usuario_Terminales": "Terminals User",
+    "Usuario_Plataforma": "Platform User",
     "EstadoCuenta": "Account Status",
     "TerminosCondiciones": "Terms and Conditions",
     "Tutoriales": "Tutorials"
+  },
+  "Support": {
+    "Soporte": "Support",
+    "Contactos": "Contacts"
   }
 }

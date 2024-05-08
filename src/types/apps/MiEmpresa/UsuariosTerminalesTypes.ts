@@ -6,3 +6,8 @@ export type Usuarios = {
     administrador: String,
     recarga_celular: Number
 }
+
+export type UsuariosTerminales = {
+    identificacion: String,
+    nombre: String
+}

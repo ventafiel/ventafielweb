@@ -28,7 +28,12 @@
     "Usuario": "مستخدم",
     "EstadoCuenta": "حالة الحساب",
     "Usuario_Terminales": "محطات",
+    "Usuario_Plataforma": "مستخدم المنصة",
     "TerminosCondiciones": "الشروط والأحكام",
     "Tutoriales": "دروس"
+  },
+  "Support": {
+    "Soporte": "Support",
+    "Contactos": "جهات الاتصال"
   }
 }

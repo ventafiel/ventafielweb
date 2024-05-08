@@ -17,6 +17,7 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import type { RouteItem } from '@/app/AppSubMenus/home'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
+import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 
 // Componente `NavbarLink` para representar cada enlace
@@ -73,6 +74,10 @@ const NavbarContent: React.FC = () => {
 
         case pathname.includes('/MyCompany'):
           data = await MyCompany(locale)
+          break
+
+        case pathname.includes('/Support'):
+          data = await Support(locale)
           break
 
         case pathname.includes('/home'):
