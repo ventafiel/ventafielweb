@@ -14,7 +14,7 @@ export default function Terminales() {
   const datarequest = UseFidelizacionRequestApi(getcardsdata)
   const theme = useTheme()
 
-  console.log(datarequest)
+  console.log()
 
   return (
     <div>
