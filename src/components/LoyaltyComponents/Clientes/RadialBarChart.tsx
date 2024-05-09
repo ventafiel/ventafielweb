@@ -148,6 +148,7 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
         </div>
         <Typography variant='body2' color='text.disabled' className='sm:mbs-2 lg:mbs-0'>
           Consumo del mes
+          Consumo del mes
         </Typography>
       </CardContent>
     </Card>
