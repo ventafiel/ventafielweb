@@ -184,7 +184,7 @@ const ClientesListTable = () => {
 
       const result = await getAllCustomers(parmas)
 
-      console.log(parmas)
+      console.log(result)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -285,13 +285,13 @@ const ClientesListTable = () => {
         )
       }),
 
-      columnHelper.accessor('pais', {
+      columnHelper.accessor('country', {
         header: 'Pais',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
+                {row.original.country}
               </Typography>
             </div>
           </div>
@@ -310,13 +310,13 @@ const ClientesListTable = () => {
           </div>
         )
       }),
-      columnHelper.accessor('ciudad', {
+      columnHelper.accessor('city', {
         header: 'Ciudad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
+                {row.original.city}
               </Typography>
             </div>
           </div>

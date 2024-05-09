@@ -8,8 +8,8 @@ export type CustomersType = {
   tipo: string
   avatar: string
 
-  pais: string
+  country: string
   estado: string
-  ciudad: string
+  city: string
   App: string
 }
