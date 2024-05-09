@@ -94,6 +94,11 @@ interface Cities {
   cityId: number
   city: string
 }
+interface State {
+  regionId: number
+  region: string
+  code: string
+}
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -147,7 +152,7 @@ const ClientesListTable = () => {
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
 
-  const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
+  const parmas = { pais: pais, empresaid: 8, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 

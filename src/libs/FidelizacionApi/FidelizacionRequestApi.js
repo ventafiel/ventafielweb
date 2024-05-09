@@ -2,10 +2,10 @@
 
 import { FidelizacionAPI } from '../ApiConfi'
 
-export const getAllCustomers = async empresaid => {
+export const getAllCustomers = async params => {
   try {
     const response = await fetch(
-      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${empresaid.empresaid}&CountryId=68&CityId=3783&EstadoId=1520`,
+      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${params.empresaid}&CountryId=${params.pais || 0}&CityId=${params.ciudad || 0}&EstadoId=${params.ciudad || 0}`,
       {
         method: 'GET'
       }
