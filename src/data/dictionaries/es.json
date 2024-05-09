@@ -1,0 +1,40 @@
+{
+  "navigation": {
+    "Productos": "Productos",
+    "Fidelizacion": "Fidelizacion",
+    "GiftCard": "Tarjeta de regalo",
+    "Ofertas": "Ofertas",
+    "Compras": "Compras",
+    "Referimientos": "Referimientos",
+    "Linesacredito": "Linea de Credito",
+    "Comprobantes": "Comprobantes",
+    "Tickets": "Tickets",
+    "Administracion": "Administracion",
+    "MiEmpresa": "Mi Empresa",
+    "Soporte": "Soporte",
+    "Salir": "Salir"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "Clientes",
+    "Sorteo": "Sorteo",
+    "Reportes": "Reportes",
+    "Sucursales": "Sucursales",
+    "Tutorial": "Tutorial",
+    "Configuracion": "Configuracion"
+  },
+  "Empresa": {
+    "Generales": "Generales",
+    "Sucursales": "Sucursales",
+    "Usuario": "Usuario",
+    "EstadoCuenta": "Estado de cuenta",
+    "Usuario_Terminales": "Usuario Terminales",
+    "Usuario_Plataforma": "Usuario Plataforma",
+    "TerminosCondiciones": "Terminos y Condiciones",
+    "Tutoriales": "Tutoriales",
+    "terminales": "Terminales"
+  },
+  "Support": {
+    "Soporte": "Soporte",
+    "Contactos": "Contactos"
+  }
+}

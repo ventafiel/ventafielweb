@@ -2,13 +2,18 @@
 'use client'
 
 // MUI Imports
+import { useParams } from 'next/navigation'
+
 import { useTheme } from '@mui/material/styles'
+
+import type { getDictionary } from '@/utils/getDictionary'
 
 // Type Imports
 import type { VerticalMenuContextProps } from '@menu/components/vertical-menu/Menu'
 
 // Component Imports
 import HorizontalNav, { Menu, MenuItem } from '@menu/horizontal-menu'
+
 import VerticalNavContent from './VerticalNavContent'
 
 // Hook Imports
@@ -47,11 +52,13 @@ const RenderVerticalExpandIcon = ({ open, transitionDuration }: RenderVerticalEx
   </StyledVerticalNavExpandIcon>
 )
 
-const HorizontalMenu = () => {
+const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof getDictionary>> }) => {
   // Hooks
   const verticalNavOptions = useVerticalNav()
   const theme = useTheme()
   const { settings } = useSettings()
+  const params = useParams()
+  const { lang: locale } = params
 
   // Vars
   const { skin } = settings
@@ -85,12 +92,46 @@ const HorizontalMenu = () => {
           menuSectionStyles: verticalMenuSectionStyles(verticalNavOptions, theme)
         }}
       >
-        <MenuItem href='/' icon={<i className='tabler-smart-home' />}>
-          Home
+        {/* <MenuSection label={dictionary['navigation'].Productos}> */}
+        <MenuItem href={`/${locale}/home`} icon={<i className='tabler-heart' />}>
+          {dictionary['navigation'].Fidelizacion}
         </MenuItem>
-        <MenuItem href='/about' icon={<i className='tabler-info-circle' />}>
-          About
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-credit-card' />}>
+          {dictionary['navigation'].GiftCard}
         </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-discount' />}>
+          {dictionary['navigation'].Ofertas}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-shopping-cart' />}>
+          {dictionary['navigation'].Compras}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-users' />}>
+          {dictionary['navigation'].Referimientos}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-line' />}>
+          {dictionary['navigation'].Linesacredito}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-square-check' />}>
+          {dictionary['navigation'].Comprobantes}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-ticket' />}>
+          {dictionary['navigation'].Tickets}
+        </MenuItem>
+        {/* </MenuSection> */}
+        {/* <MenuSection label={dictionary['navigation'].Administracion}> */}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-user-search' />}>
+          {dictionary['navigation'].MiEmpresa}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-logout' />}>
+          {dictionary['navigation'].Salir}
+        </MenuItem>
+        {/* </MenuSection> */}
+        {/* <MenuItem href={`/${locale}/home`} icon={<i className='tabler-smart-home' />}>
+          {dictionary['navigation'].home}
+        </MenuItem>
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-info-circle' />}>
+          {dictionary['navigation'].about}
+        </MenuItem> */}
         <MenuItem href='/CrmHome'>CRM HOME</MenuItem>
       </Menu>
       {/* <Menu

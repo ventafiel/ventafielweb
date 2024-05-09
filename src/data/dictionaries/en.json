@@ -1,0 +1,40 @@
+{
+  "navigation": {
+    "Productos": "Products",
+    "Fidelizacion": "Loyalty",
+    "GiftCard": "Gift Card",
+    "Ofertas": "Offers",
+    "Compras": "Purchases",
+    "Referimientos": "Referrals",
+    "Linesacredito": "Line of Credit",
+    "Comprobantes": "Receipts",
+    "Tickets": "Tickets",
+    "Administracion": "Administration",
+    "MiEmpresa": "My Company",
+    "Soporte": "Support",
+    "Salir": "Exit"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "Customers",
+    "Sorteo": "Raffle",
+    "Reportes": "Reports",
+    "Sucursales": "Branches",
+    "Tutorial": "Tutorial",
+    "Configuracion": "Settings"
+  },
+  "Empresa": {
+    "Generales": "General",
+    "Sucursales": "Branches",
+    "Usuario": "User",
+    "Usuario_Terminales": "Terminals User",
+    "Usuario_Plataforma": "Platform User",
+    "EstadoCuenta": "Account Status",
+    "TerminosCondiciones": "Terms and Conditions",
+    "Tutoriales": "Tutorials",
+    "terminales": "Terminales"
+  },
+  "Support": {
+    "Soporte": "Support",
+    "Contactos": "Contacts"
+  }
+}

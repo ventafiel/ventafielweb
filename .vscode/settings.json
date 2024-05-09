@@ -49,5 +49,6 @@
     "iconify",
     "tanstack",
     "customizer"
-  ]
+  ],
+  "CodeGPT.apiKey": "Groq"
 }

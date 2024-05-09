@@ -1,16 +1,20 @@
 'use client'
 
 // MUI Imports
+import { useParams } from 'next/navigation'
+
 import { useTheme } from '@mui/material/styles'
 
 // Third-party Imports
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
+import type { getDictionary } from '@/utils/getDictionary'
+
 // Type Imports
 import type { VerticalMenuContextProps } from '@menu/components/vertical-menu/Menu'
 
 // Component Imports
-import { Menu, MenuItem } from '@menu/vertical-menu'
+import { Menu, MenuItem, MenuSection } from '@menu/vertical-menu'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -29,6 +33,7 @@ type RenderExpandIconProps = {
 }
 
 type Props = {
+  dictionary: Awaited<ReturnType<typeof getDictionary>>
   scrollMenu: (container: any, isPerfectScrollbar: boolean) => void
 }
 
@@ -38,12 +43,15 @@ const RenderExpandIcon = ({ open, transitionDuration }: RenderExpandIconProps) =
   </StyledVerticalNavExpandIcon>
 )
 
-const VerticalMenu = ({ scrollMenu }: Props) => {
+const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
   // Hooks
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const { settings } = useSettings()
   const { isBreakpointReached } = useVerticalNav()
+
+  const params = useParams()
+  const { lang: locale } = params
 
   // Vars
   const { transitionDuration } = verticalNavOptions
@@ -73,13 +81,43 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
         renderExpandedMenuItemIcon={{ icon: <i className='tabler-circle text-xs' /> }}
         menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
       >
-        <MenuItem href='/home' icon={<i className='tabler-smart-home' />}>
-          Home2
-        </MenuItem>
-        <MenuItem href='/about' icon={<i className='tabler-info-circle' />}>
-          About
-        </MenuItem>
-        <MenuItem href='/CRM'>CRM</MenuItem>
+        <MenuSection label={dictionary['navigation'].Productos}>
+          <MenuItem href={`/${locale}/home`} icon={<i className='tabler-heart' />}>
+            {dictionary['navigation'].Fidelizacion}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Giftcard`} icon={<i className='tabler-credit-card' />}>
+            {dictionary['navigation'].GiftCard}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Offers`} icon={<i className='tabler-discount' />}>
+            {dictionary['navigation'].Ofertas}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Shopping`} icon={<i className='tabler-shopping-cart' />}>
+            {dictionary['navigation'].Compras}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Referral`} icon={<i className='tabler-users' />}>
+            {dictionary['navigation'].Referimientos}
+          </MenuItem>
+          <MenuItem href={`/${locale}/CreditLine`} icon={<i className='tabler-chart-line' />}>
+            {dictionary['navigation'].Linesacredito}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Vouchers`} icon={<i className='tabler-square-check' />}>
+            {dictionary['navigation'].Comprobantes}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Tickets`} icon={<i className='tabler-ticket' />}>
+            {dictionary['navigation'].Tickets}
+          </MenuItem>
+        </MenuSection>
+        <MenuSection label={dictionary['navigation'].Administracion}>
+          <MenuItem href={`/${locale}/MyCompany`} icon={<i className='tabler-user-search' />}>
+            {dictionary['navigation'].MiEmpresa}
+          </MenuItem>
+          <MenuItem href={`/${locale}/Support`} icon={<i className='tabler-headset' />}>
+            {dictionary['navigation'].Soporte}
+          </MenuItem>
+          <MenuItem href={`/${locale}/about`} icon={<i className='tabler-logout' />}>
+            {dictionary['navigation'].Salir}
+          </MenuItem>
+        </MenuSection>
       </Menu>
       {/* <Menu
         popoutMenuOffset={{ mainAxis: 23 }}

@@ -4,7 +4,9 @@
 import { useState } from 'react'
 
 // Next Imports
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
+
+// import { useParams } from 'next/navigation'
 
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -17,8 +19,15 @@ import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Divider from '@mui/material/Divider'
 
-// Third-party Imports
 import classnames from 'classnames'
+
+// import { UserData } from '../UserData'
+// import { UserData } from '../ApiConfi'
+
+import { getLocalizedUrl } from '@/utils/i18n'
+import type { Locale } from '@configs/i18n'
+
+// Third-party Imports
 
 // Type Imports
 import type { SystemMode } from '@core/types'
@@ -59,6 +68,9 @@ const MaskImg = styled('img')({
   zIndex: -1
 })
 
+export const UserData = []
+export let isLogged = false // Reemplaza con la lógica de autenticación adecuada
+
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
@@ -71,12 +83,19 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const borderedDarkIllustration = '/images/illustrations/auth/v2-login-dark-border.png'
   const borderedLightIllustration = '/images/illustrations/auth/v2-login-light-border.png'
 
+  // import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+  // import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
+
+  // import UseLoginRequest from '@/hooks/UseLoginRequest'
+
   // Hooks
   const router = useRouter()
   const { settings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
   const authBackground = useImageVariant(mode, lightImg, darkImg)
+  const [pass, setPass] = useState<string>('')
+  const [email, setEmail] = useState<string>('')
 
   const characterIllustration = useImageVariant(
     mode,
@@ -87,6 +106,32 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   )
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
+
+  const { lang: locale } = useParams()
+
+  const AuthLogin = async (email, pass) => {
+    try {
+      // Specify the Content-Type header as application/json
+      const response = await fetch(`http://localhost:5135/api/Ncfmovil/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json' // Specify JSON content type
+        },
+        body: JSON.stringify({
+          user: email,
+          password: pass
+        })
+      })
+
+      // Parse the response as JSON
+      return response.json()
+    } catch (error) {
+      console.error('Error during authentication:', error)
+
+      // Optionally, throw the error or handle it appropriately
+      throw error
+    }
+  }
 
   return (
     <div className='flex bs-full justify-center'>
@@ -113,25 +158,42 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
         </div>
         <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
           <div className='flex flex-col gap-1'>
-            <Typography variant='h4'>{`Welcome to ${themeConfig.templateName}! 👋🏻`}</Typography>
+            <Typography variant='h4'>{`Bienvenido a Fidelizacion 👋🏻`}</Typography>
             <Typography>Please sign-in to your account and start the adventure</Typography>
           </div>
           <form
             noValidate
             autoComplete='off'
             onSubmit={e => {
+              // UserData.push(AuthLogin(email, pass))
+
+              console.log(UserData)
+              isLogged = true
+              console.log(isLogged)
+
+              // console.log(e)
               e.preventDefault()
-              router.push('/')
+
+              router.push('http://localhost:3000/en/home')
             }}
             className='flex flex-col gap-5'
           >
-            <CustomTextField autoFocus fullWidth label='Email or Username' placeholder='Enter your email or username' />
+            <CustomTextField
+              autoFocus
+              fullWidth
+              label='Email or Username'
+              placeholder='Enter your email or username'
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+            />
             <CustomTextField
               fullWidth
               label='Password'
               placeholder='············'
               id='outlined-adornment-password'
               type={isPasswordShown ? 'text' : 'password'}
+              value={pass}
+              onChange={e => setPass(e.target.value)}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position='end'>
@@ -148,17 +210,32 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 Forgot password?
               </Typography>
             </div>
-            <Button fullWidth variant='contained' type='submit'>
+            <Button
+              fullWidth
+              variant='contained'
+              type='submit'
+              onClick={() => {
+                // router.push('https://www.youtube.com/')
+                // console.log(pass)
+                // console.log(email)
+                // console.log(UserData)
+                // console.log(UserData)
+                // router.push(getLocalizedUrl('/home', locale as Locale))
+                // router.push('http://localhost:3001/en/home')
+                // console.log(UseLoginRequest(AuthLogin))
+                // getAllCustomers()
+              }}
+            >
               Login
             </Button>
             <div className='flex justify-center items-center flex-wrap gap-2'>
-              <Typography>New on our platform?</Typography>
-              <Typography component={Link} color='primary'>
+              {/* <Typography>New on our platform?</Typography>
+              <Typography component={Link} href={getLocalizedUrl('/registro', locale as Locale)} color='primary'>
                 Create an account
-              </Typography>
+              </Typography> */}
             </div>
-            <Divider className='gap-2 text-textPrimary'>or</Divider>
-            <div className='flex justify-center items-center gap-1.5'>
+            {/* <Divider className='gap-2 text-textPrimary'>or</Divider> */}
+            {/* <div className='flex justify-center items-center gap-1.5'>
               <IconButton className='text-facebook' size='small'>
                 <i className='tabler-brand-facebook-filled' />
               </IconButton>
@@ -171,7 +248,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <IconButton className='text-error' size='small'>
                 <i className='tabler-brand-google-filled' />
               </IconButton>
-            </div>
+            </div> */}
           </form>
         </div>
       </div>

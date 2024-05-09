@@ -1,0 +1,40 @@
+{
+  "navigation": {
+    "Productos": "Produits",
+    "Fidelizacion": "Fidélisation",
+    "GiftCard": "Carte-cadeau",
+    "Ofertas": "Offres",
+    "Compras": "Achats",
+    "Referimientos": "Recommandations",
+    "Linesacredito": "Ligne de crédit",
+    "Comprobantes": "Justificatifs",
+    "Tickets": "Billets",
+    "Administracion": "Administration",
+    "MiEmpresa": "Mon entreprise",
+    "Soporte": "Soutien",
+    "Salir": "Quitter"
+  },
+  "FidelizacionSubmenu": {
+    "Clientes": "Clients",
+    "Sorteo": "Tirage",
+    "Reportes": "Rapports",
+    "Sucursales": "Agences",
+    "Tutorial": "Tutoriel",
+    "Configuracion": "Paramètres"
+  },
+  "Empresa": {
+    "Generales": "Général",
+    "Sucursales": "Succursales",
+    "Usuario": "Utilisateur",
+    "EstadoCuenta": "État du compte",
+    "Usuario_Terminales": "Utilisateur Bornes",
+    "Usuario_Plataforma": "Utilisateur de la plate-forme",
+    "TerminosCondiciones": "Termes et Conditions",
+    "Tutoriales": "Tutoriels",
+    "terminales": "Terminales"
+  },
+  "Support": {
+    "Soporte": "Support",
+    "Contactos": "Contacts"
+  }
+}
