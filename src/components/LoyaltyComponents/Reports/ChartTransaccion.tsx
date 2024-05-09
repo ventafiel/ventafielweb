@@ -42,11 +42,11 @@ const series = [{ data: [32, 98, 61, 41, 88, 47, 71] }]
 
 const data: DataType[] = [
   {
-    amount: '$1,619',
-    trendNumber: 18.6,
+    amount: 0,
+    trendNumber: 0,
     title: 'Transacciones',
     avatarColor: 'primary',
-    subtitle: '12.4k Sales',
+    subtitle: '',
     avatarIcon: 'tabler-chart-pie-2'
   },
   {
@@ -54,7 +54,7 @@ const data: DataType[] = [
     trendNumber: 39.6,
     title: 'Puntos',
     avatarColor: 'success',
-    subtitle: 'Sales, Affiliation',
+    subtitle: '',
     avatarIcon: 'tabler-currency-dollar'
   },
   {
@@ -62,18 +62,33 @@ const data: DataType[] = [
     trendNumber: 52.8,
     title: 'Total',
     avatarColor: 'secondary',
-    subtitle: 'ADVT, Marketing',
+    subtitle: '',
     avatarIcon: 'tabler-credit-card'
   }
 ]
 
-const ChartTransaccion = ({ serverMode }: { serverMode: SystemMode }) => {
+type Props = {
+  SerieData: string
+  transacciones: number
+  puntos: number
+  total: number
+}
+
+const ChartTransaccion = (
+  { SerieData, transacciones, puntos, total }: Props
+
+  // ,{ serverMode }: { serverMode: SystemMode }
+) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
 
+  data[0].amount = Number(transacciones).toString()
+  data[1].amount = Number(puntos).toString()
+  data[2].amount = Number(total).toString()
+
   // Vars
-  const _mode = (mode === 'system' ? serverMode : mode) || serverMode
+  const _mode = (mode === 'system' ? 'light' : mode) || 'light'
   const primaryColorWithOpacity = rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`)
 
   const options: ApexOptions = {
@@ -168,7 +183,7 @@ const ChartTransaccion = ({ serverMode }: { serverMode: SystemMode }) => {
           </div>
         ))}
         <div className='pbs-[60px]'>
-          <AppReactApexCharts type='bar' height={125} width='100%' series={series} options={options} />
+          <AppReactApexCharts type='bar' height={125} width='100%' series={SerieData} options={options} />
         </div>
       </CardContent>
     </Card>

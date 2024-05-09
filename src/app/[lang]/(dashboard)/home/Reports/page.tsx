@@ -1,12 +1,15 @@
-'use-client'
+'use client'
 
 import { Grid } from '@mui/material'
 
 import ChartStatus from '@/components/LoyaltyComponents/ChartStatus'
 import ChartMonthlyConsumo from '@/components/LoyaltyComponents/Reports/ChartMonthlyConsumo'
 import ChartTransaccion from '@/components/LoyaltyComponents/Reports/ChartTransaccion'
-import { getServerMode } from '@core/utils/serverHelpers'
+
+// import { getServerMode } from '@core/utils/serverHelpers'
 import TableReports from '@/components/LoyaltyComponents/Reports/TableReports'
+import { GetCardsConsumos } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 interface Data {
   total: number
@@ -112,7 +115,23 @@ const Page = () => {
     }
   ]
 
-  const serverMode = getServerMode()
+  // const serverMode = getServerMode()
+
+  const parmas = { empresaid: 430 }
+
+  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, parmas)
+
+  let transacciones = 0
+  let puntos = 0
+  const total = 0
+
+  if (cardsResults && cardsResults.data && cardsResults.data.semanalCard) {
+    transacciones = cardsResults.data.semanalCard.transacciones
+    puntos = cardsResults.data.semanalCard.puntos
+    transacciones = cardsResults.data.semanalCard.total
+  }
+
+  const series = [{ data: [32, 98, 61, 41, 88, 47, 71] }]
 
   return (
     <div>
@@ -121,13 +140,13 @@ const Page = () => {
           <ChartStatus titulo='Consumo Anual' Data={data} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
-          <ChartMonthlyConsumo serverMode={serverMode} />
+          {/* <ChartMonthlyConsumo serverMode={serverMode} /> */}
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
-          <ChartTransaccion serverMode={serverMode} />
+          <ChartTransaccion SerieData={series} transacciones={transacciones} puntos={puntos} total={total} />
         </Grid>
         <Grid item xs={12}>
-          <TableReports CustomersData={reportData} />
+          <TableReports />
         </Grid>
       </Grid>
     </div>
