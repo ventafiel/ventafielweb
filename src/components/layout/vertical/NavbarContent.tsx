@@ -21,19 +21,19 @@ import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 
 // Componente `NavbarLink` para representar cada enlace
-const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
-  item,
-  isSelected,
-  onClick
-}) => {
-  const linkClasses = isSelected ? 'nav-link selected-link' : 'nav-link'
+// const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
+//   item,
+//   isSelected,
+//   onClick
+// }) => {
+//   const linkClasses = isSelected ? 'nav-link selected-link' : 'nav-link'
 
-  return (
-    <a href={item.route} className={classnames(linkClasses)} onClick={onClick}>
-      {item.name}
-    </a>
-  )
-}
+//   return (
+//     <a href={item.route} className={classnames(linkClasses)} onClick={onClick}>
+//       {item.name}
+//     </a>
+//   )
+// }
 
 // Componente `NavbarContent`
 const NavbarContent: React.FC = () => {

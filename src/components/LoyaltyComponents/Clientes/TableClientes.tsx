@@ -398,7 +398,7 @@ const ClientesListTable = () => {
           setEstadoOptions(result)
         })
         .catch(error => {
-          console.error('Error fetching cities:', error)
+          console.error('Error fetching states:', error)
         })
     }
 
@@ -408,16 +408,16 @@ const ClientesListTable = () => {
         (estado && cliente.estado !== estado) ||
         (ciudad && cliente.ciudad !== ciudad) ||
         (tipo && cliente.tipo !== tipo)
-      )
+      ) {
         return false
+      }
 
       return true
     })
 
     setPrevPais(pais)
-
     setData(filteredData)
-  }, [pais, estado, ciudad, tipo, CustomersData, setData])
+  }, [pais, prevPais, parmas.pais, estado, ciudad, tipo, CustomersData, setData])
 
   const TipoOptions = [
     { id: 1, name: 'Estándar' },

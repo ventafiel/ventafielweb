@@ -1,12 +1,8 @@
 'use client'
-import ContactsComponent from "@/components/LoyaltyComponents/Contacts/ContactsComponents"
-import { Card, CardHeader, CardContent } from "@mui/material"
+import ContactsComponent from '@/components/LoyaltyComponents/Contacts/ContactsComponents'
 
 const Contacts = () => {
-    return (
-        <ContactsComponent/>
-    )
+  return <ContactsComponent />
 }
-
 
 export default Contacts

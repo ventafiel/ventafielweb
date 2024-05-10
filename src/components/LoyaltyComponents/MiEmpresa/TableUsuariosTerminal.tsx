@@ -14,7 +14,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
+
+// import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -38,8 +39,6 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import CustomAvatar from '@core/components/mui/Avatar'
-
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
@@ -48,7 +47,6 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { Usuarios } from '@/types/apps/MiEmpresa/UsuariosTerminalesTypes'
 import type { Locale } from '@configs/i18n'
-import { getInitials } from '@/utils/getInitials'
 
 // Component Imports
 
@@ -136,18 +134,17 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const SucursalesListTable = ({ UserTerminalesData }: { UserTerminalesData: Usuarios[] }) => {
+  console.log(UserTerminalesData)
 
-  console.log(UserTerminalesData);
-
-  const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
+  // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[UserTerminalesData])
 
-  useEffect(()=> {
-    setData(UserTerminalesData);
-}, [UserTerminalesData]);
+  useEffect(() => {
+    setData(UserTerminalesData)
+  }, [UserTerminalesData])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -254,7 +251,7 @@ const SucursalesListTable = ({ UserTerminalesData }: { UserTerminalesData: Usuar
             </div>
           </div>
         )
-      }),
+      })
 
       // columnHelper.accessor('direccion1', {
       //   header: 'Dirreccion',
@@ -325,43 +322,43 @@ const SucursalesListTable = ({ UserTerminalesData }: { UserTerminalesData: Usuar
   //   }
   // }
 
-//   useEffect(() => {
-//     const filteredData = UserTerminalesData?.filter(sucursal => {
-//       if (
-//         (pais && sucursal.Country !== pais) 
-//       )
-//         return false
+  //   useEffect(() => {
+  //     const filteredData = UserTerminalesData?.filter(sucursal => {
+  //       if (
+  //         (pais && sucursal.Country !== pais)
+  //       )
+  //         return false
 
-//       return true
-//     })
+  //       return true
+  //     })
 
-//     setData(filteredData)
-//   }, [pais, UserTerminalesData, setData])
+  //     setData(filteredData)
+  //   }, [pais, UserTerminalesData, setData])
   return (
     <Card>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
-            className='is-[250px]'
-          />
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Buscar'
+              className='is-[250px]'
+            />
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-        <Typography className='hidden sm:block'>Show</Typography>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
+          <Typography className='hidden sm:block'>Show</Typography>
+          <CustomTextField
+            select
+            value={table.getState().pagination.pageSize}
+            onChange={e => table.setPageSize(Number(e.target.value))}
+            className='is-[70px]'
+          >
+            <MenuItem value='10'>10</MenuItem>
+            <MenuItem value='25'>25</MenuItem>
+            <MenuItem value='50'>50</MenuItem>
+          </CustomTextField>
           <Buttonexport data={data} />
           <Button
             variant='contained'

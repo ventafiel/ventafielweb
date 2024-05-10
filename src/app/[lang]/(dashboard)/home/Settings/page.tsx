@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 
-import { CardContent, Card, Grid, Typography, Button, MenuItem } from '@mui/material'
+import { CardContent, Card, Grid, Typography, MenuItem } from '@mui/material'
 
 import classNames from 'classnames'
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -14,7 +14,7 @@ import TextField from '@/@core/components/mui/TextField'
 // Local imports
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { GetConfiguracionEmpresa } from '@/libs/FidelizacionApi/FidelizacionConfiguracionRequestApi'
-import ButtonUpdateEmpresa from '@/components/utils/ButtonUpdateEmpresa'
+import ButtonUpdateEmpresa from '@/components/utils/buttonUpdateEmpresa'
 
 const Page = () => {
   const datacompany = UseFidelizacionRequestApi(GetConfiguracionEmpresa, 8)
@@ -66,7 +66,7 @@ const Page = () => {
     empresaid: 0
   }
 
-  const [value, setValue] = React.useState<AddGeneralsData>(initialgenearlData)
+  const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
 
   useEffect(() => {
     setValue(datacompany.data)

@@ -15,7 +15,7 @@ import type { ApexOptions } from 'apexcharts'
 import classnames from 'classnames'
 
 // Types Imports
-import type { ThemeColor, SystemMode } from '@core/types'
+import type { ThemeColor } from '@core/types'
 
 // Components Imports
 import OptionMenu from '@core/components/option-menu'
@@ -38,7 +38,7 @@ type DataType = {
 }
 
 // Vars
-const series = [{ data: [32, 98, 61, 41, 88, 47, 71] }]
+// const series = [{ data: [32, 98, 61, 41, 88, 47, 71] }]
 
 const data: DataType[] = [
   {
