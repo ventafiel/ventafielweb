@@ -42,7 +42,7 @@ type DataType = {
 
 const data: DataType[] = [
   {
-    amount: 0,
+    amount: '0',
     trendNumber: 0,
     title: 'Transacciones',
     avatarColor: 'primary',
@@ -68,7 +68,7 @@ const data: DataType[] = [
 ]
 
 type Props = {
-  SerieData: string
+  SerieData: {}
   transacciones: number
   puntos: number
   total: number
@@ -183,7 +183,7 @@ const ChartTransaccion = (
           </div>
         ))}
         <div className='pbs-[60px]'>
-          <AppReactApexCharts type='bar' height={125} width='100%' series={SerieData} options={options} />
+          <AppReactApexCharts type='bar' height={125} width='100%' SerieData={SerieData} options={options} />
         </div>
       </CardContent>
     </Card>

@@ -20,10 +20,20 @@ export default function MyCompany({
   TableParams: any
 }) {
   const userTerminalesData = UseFidelizacionRequestApi(Fetch, ParamsValue)
-  const [value, setValue] = useState(userTerminalesData.data)
+
+  const initialValue = {
+    totalUsers: 0,
+    usersAct: 0,
+    usersIna: 0,
+    usuariosList: []
+  }
+
+  const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
-    setValue(userTerminalesData.data)
+    if (userTerminalesData.data && typeof userTerminalesData.data === 'object') {
+      setValue(prevState => ({ ...prevState, ...userTerminalesData.data }))
+    }
   }, [userTerminalesData.data])
 
   return (

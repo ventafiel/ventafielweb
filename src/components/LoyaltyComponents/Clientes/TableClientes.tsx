@@ -404,10 +404,12 @@ const ClientesListTable = () => {
 
     const filteredData = CustomersData?.filter(cliente => {
       if (
-        (pais && cliente.pais !== pais) ||
-        (estado && cliente.estado !== estado) ||
-        (ciudad && cliente.ciudad !== ciudad) ||
-        (tipo && cliente.tipo !== tipo)
+        cliente
+
+        // (pais && cliente.pais !== pais) ||
+        // (estado && cliente.estado !== estado) ||
+        // (ciudad && cliente.ciudad !== ciudad) ||
+        // (tipo && cliente.tipo !== tipo)
       ) {
         return false
       }

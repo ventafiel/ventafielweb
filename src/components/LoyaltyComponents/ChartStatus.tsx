@@ -48,13 +48,11 @@ const data: DataType[] = [
 
 type Props = {
   titulo: string
-  Data: {
-    total: number
-    Porcentaje: number
-  }
+  total: number
+  porcentaje: number
 }
 
-const ChartStatus = ({ titulo, Data }: Props) => {
+const ChartStatus = ({ titulo, total, porcentaje }: Props) => {
   // Hooks
   const theme = useTheme()
 
@@ -134,12 +132,12 @@ const ChartStatus = ({ titulo, Data }: Props) => {
           <div className='flex justify-between items-center is-full'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {Data.total}
+                {total}
               </Typography>
               <Typography variant='body2'>Ganancias</Typography>
             </div>
             <Typography className='font-medium' color='success.main'>
-              {Data.Porcentaje}
+              {porcentaje}
             </Typography>
           </div>
         </div>

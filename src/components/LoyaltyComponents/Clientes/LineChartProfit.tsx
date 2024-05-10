@@ -68,7 +68,7 @@ const LineChartProfit = ({ title, subheader, Total, Porcertanje, seriesData }: P
   // }
 
   // Vars
-  const _mode = (mode === 'system' ? serverMode : mode) || serverMode
+  const _mode = (mode === 'system' ? 'light' : mode) || 'light'
   const infoColor = theme.palette.info.main
 
   const options: ApexOptions = {

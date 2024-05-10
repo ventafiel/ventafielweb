@@ -203,33 +203,33 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
             </div>
           </div>
         )
-      }),
-
-      columnHelper.accessor('Orders', {
-        header: 'Orders',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                1
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('Monto', {
-        header: 'Total Spent',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                200
-              </Typography>
-            </div>
-          </div>
-        )
       })
+
+      // columnHelper.accessor('Orders', {
+      //   header: 'Orders',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           1
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
+
+      // columnHelper.accessor('Monto', {
+      //   header: 'Total Spent',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           200
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // })
 
       // columnHelper.accessor('direccion1', {
       //   header: 'Dirreccion',

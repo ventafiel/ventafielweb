@@ -19,14 +19,27 @@ import ButtonUpdateEmpresa from '@/components/utils/buttonUpdateEmpresa'
 const Page = () => {
   const datacompany = UseFidelizacionRequestApi(GetConfiguracionEmpresa, 8)
 
-  // const onclickHandler = (value) => {
-  //     const [allowances, setAllowances] = useState([]);
-  //     useEffect(()=> {
-  //     value.empresaid = 8;
-  //     setAllowances(UseFidelizacionRequestApi(UpdateEmpresaConfiguracion,value));
-  //     console.log(allowances);
-  //     })
-  // }
+  const [data, setData] = useState({
+    nombre: '',
+    monto_calcular_puntos: 0,
+    cantidad_punto_regalar: 0,
+    puntos_referimiento: 0,
+    puntos_valor: 0,
+    boletos_monto: 0,
+    imprimir_Total_puntos: false,
+    boletos_cantidad: 0,
+    fecha_limpiar_puntos: '',
+    redimir_boletos: false,
+    dias_vencer_puntos: 0,
+    generar_boletos_puntos: 0,
+    imprime_boletos: false
+  })
+
+  useEffect(() => {
+    if (datacompany.data && typeof datacompany.data === 'object') {
+      setData(prevState => ({ ...prevState, ...datacompany.data }))
+    }
+  }, [datacompany.data])
 
   type AddGeneralsData = {
     nombre?: string
@@ -50,26 +63,28 @@ const Page = () => {
   }
 
   const initialgenearlData: AddGeneralsDataProps['data'] = {
-    nombre: datacompany.data.nombre,
-    monto_calcular_puntos: datacompany.data.monto_calcular_puntos,
-    cantidad_punto_regalar: datacompany.data.cantidad_punto_regalar,
-    puntos_referimiento: datacompany.data.puntos_referimiento,
-    puntos_valor: datacompany.data.puntos_valor,
-    boletos_monto: datacompany.data.boletos_monto,
-    imprimir_Total_puntos: datacompany.data.imprimir_Total_puntos,
-    boletos_cantidad: datacompany.data.boletos_cantidad,
-    fecha_limpiar_puntos: datacompany.data.fecha_limpiar_puntos,
-    redimir_boletos: datacompany.data.redimir_boletos,
-    dias_vencer_puntos: datacompany.data.dias_vencer_puntos,
-    Generar_boletos_puntos: datacompany.data.Generar_boletos_puntos,
-    Imprime_boletos: datacompany.data.Imprime_boletos,
+    nombre: data.nombre,
+    monto_calcular_puntos: data.monto_calcular_puntos,
+    cantidad_punto_regalar: data.cantidad_punto_regalar,
+    puntos_referimiento: data.puntos_referimiento,
+    puntos_valor: data.puntos_valor,
+    boletos_monto: data.boletos_monto,
+    imprimir_Total_puntos: data.imprimir_Total_puntos,
+    boletos_cantidad: data.boletos_cantidad,
+    fecha_limpiar_puntos: data.fecha_limpiar_puntos,
+    redimir_boletos: data.redimir_boletos,
+    dias_vencer_puntos: data.dias_vencer_puntos,
+    Generar_boletos_puntos: data.generar_boletos_puntos,
+    Imprime_boletos: data.imprime_boletos,
     empresaid: 0
   }
 
   const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
 
   useEffect(() => {
-    setValue(datacompany.data)
+    if (datacompany.data && typeof datacompany.data === 'object') {
+      setValue(prevState => ({ ...prevState, ...datacompany.data }))
+    }
   }, [datacompany.data])
 
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
@@ -170,10 +185,16 @@ const Page = () => {
                 value={value?.imprimir_Total_puntos == true ? 'Si' : 'No' || ''}
                 onChange={e => setValue({ ...value, imprimir_Total_puntos: e.target.value == 'Si' ? true : false })}
               >
-                <MenuItem value={value.imprimir_Total_puntos == true ? 'Si' : 'Si'} key={value.imprimir_Total_puntos}>
+                <MenuItem
+                  value={value.imprimir_Total_puntos == true ? 'Si' : 'Si'}
+                  key={String(value.imprimir_Total_puntos)}
+                >
                   {value.imprimir_Total_puntos == true ? 'Si' : 'Si'}
                 </MenuItem>
-                <MenuItem value={value.imprimir_Total_puntos == true ? 'No' : 'No'} key={value.imprimir_Total_puntos}>
+                <MenuItem
+                  value={value.imprimir_Total_puntos == true ? 'No' : 'No'}
+                  key={String(value.imprimir_Total_puntos)}
+                >
                   {value.imprimir_Total_puntos == true ? 'No' : 'No'}
                 </MenuItem>
               </TextField>
@@ -213,10 +234,10 @@ const Page = () => {
                 value={value?.redimir_boletos == true ? 'Si' : 'No' || ''}
                 onChange={e => setValue({ ...value, redimir_boletos: e.target.value == 'Si' ? true : false })}
               >
-                <MenuItem value={value.redimir_boletos == true ? 'Si' : 'Si'} key={value.redimir_boletos}>
+                <MenuItem value={value.redimir_boletos == true ? 'Si' : 'Si'} key={String(value.redimir_boletos)}>
                   {value.redimir_boletos == true ? 'Si' : 'Si'}
                 </MenuItem>
-                <MenuItem value={value.redimir_boletos == true ? 'No' : 'No'} key={value.redimir_boletos}>
+                <MenuItem value={value.redimir_boletos == true ? 'No' : 'No'} key={String(value.redimir_boletos)}>
                   {value.redimir_boletos == true ? 'No' : 'No'}
                 </MenuItem>
               </TextField>
@@ -253,14 +274,14 @@ const Page = () => {
               <TextField
                 select
                 className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.imprime_boletos == true ? 'Si' : 'No' || ''}
-                onChange={e => setValue({ ...value, imprime_boletos: e.target.value == 'Si' ? true : false })}
+                value={value?.Imprime_boletos == true ? 'Si' : 'No' || ''}
+                onChange={e => setValue({ ...value, Imprime_boletos: e.target.value == 'Si' ? true : false })}
               >
-                <MenuItem value={value.imprime_boletos == true ? 'Si' : 'Si'} key={value.imprime_boletos}>
-                  {value.imprime_boletos == true ? 'Si' : 'Si'}
+                <MenuItem value={value.Imprime_boletos == true ? 'Si' : 'Si'} key={String(value.Imprime_boletos)}>
+                  {value.Imprime_boletos == true ? 'Si' : 'Si'}
                 </MenuItem>
-                <MenuItem value={value.imprime_boletos == true ? 'No' : 'No'} key={value.imprime_boletos}>
-                  {value.imprime_boletos == true ? 'No' : 'No'}
+                <MenuItem value={value.Imprime_boletos == true ? 'No' : 'No'} key={String(value.Imprime_boletos)}>
+                  {value.Imprime_boletos == true ? 'No' : 'No'}
                 </MenuItem>
               </TextField>
             </div>

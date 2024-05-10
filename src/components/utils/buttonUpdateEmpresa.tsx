@@ -7,8 +7,27 @@ import { Button } from '@mui/material'
 
 import { UpdateEmpresaConfiguracion } from '@/libs/FidelizacionApi/FidelizacionConfiguracionRequestApi'
 
+// Define el tipo para la estructura de cada objeto
+type AddGeneralsData = {
+  nombre?: string
+  monto_calcular_puntos?: number
+  cantidad_punto_regalar?: number
+  puntos_referimiento?: number
+  puntos_valor?: number
+  boletos_monto?: number
+  imprimir_Total_puntos?: boolean
+  boletos_cantidad?: number
+  fecha_limpiar_puntos?: string
+  redimir_boletos?: boolean
+  dias_vencer_puntos?: number
+  Generar_boletos_puntos?: number
+  Imprime_boletos?: boolean
+  empresaid: number
+}
+
+// Define el tipo Props que contiene un arreglo de objetos de ConfiguracionEmpresa
 type Props = {
-  data: object[]
+  data: AddGeneralsData // Cambiar esto si `datacompany.data` es un solo objeto
 }
 
 const UpdateEmpresa = async (params: any) => {

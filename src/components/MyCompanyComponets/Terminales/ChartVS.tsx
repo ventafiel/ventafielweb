@@ -75,7 +75,7 @@ const SalesOverview = ({ Total, SubVtotal, SubStotal, porcertaje, SubVporcertaje
             </Typography>
           </div>
         </div>
-        <LinearProgress value={[valor]} color='info' variant='determinate' className='bs-2.5' />
+        <LinearProgress value={Number(valor)} color='info' variant='determinate' className='bs-2.5' />
       </CardContent>
     </Card>
   )
