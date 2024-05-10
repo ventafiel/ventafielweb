@@ -10,6 +10,7 @@ import { useState, useEffect, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import moment from 'moment'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -40,7 +41,7 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import { getConsumos } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import { getConsumos, GetCardsConsumos } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
@@ -141,7 +142,7 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
+const TableReports = () => {
   // const [pais, setPais] = useState<string>('')
   // const [estado, setEstado] = useState<string>('')
   // const [ciudad, setCiudad] = useState<string>('')
@@ -149,39 +150,38 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
 
-  // const [company, setCompany] = useState<string>('')
-  // const [tipocliente, setTipocliente] = useState<string>('')
+  const parmas = { empresaid: 430, year: año, month: mes }
 
-  // const datacustomers = UseFidelizacionRequestApi(getConsumos(2024, 4))
+  // const datacustomers = UseFidelizacionRequestApi(getConsumos, parmas)
 
   // CustomersData = datacustomers.data
-
-  // const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
-  const parmas = { empresaid: 430, year: año, mes: mes }
-  const datacustomers = UseFidelizacionRequestApi(getConsumos, parmas)
-
-  CustomersData = datacustomers.data
   const [rowSelection, setRowSelection] = useState({})
 
   // const [data, setData] = useState(...[CustomersData])
-  const [data, setData] = useState([])
+
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const [data, setData] = useState([])
 
   // Hooks
   // const { lang: locale } = useParams()
 
+  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, parmas)
+
+  console.log(cardsResults.data)
+
   const handleClick = async () => {
-    console.log(parmas)
+    try {
+      parmas.empresaid = 8
 
-    // try {
-    //   parmas.empresaid = 8
+      const result = await getConsumos(parmas)
 
-    //   const result = await getConsumos(parmas)
-
-    //   setData(result)
-    // } catch (error) {
-    //   console.error('Error fetching customers:', error)
-    // }
+      console.log(parmas)
+      setData(result.consumos)
+      console.log(data)
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
   }
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
@@ -209,27 +209,27 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
         )
       },
 
-      columnHelper.accessor('Id', {
+      columnHelper.accessor('id', {
         header: 'ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             {/* {getAvatar({ avatar: row.original.avatar, nombre: row.original.nombre })} */}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Id}
+                {row.original.id}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('Fecha', {
+      columnHelper.accessor('fecha', {
         header: 'FECHA',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Fecha}
+                {moment(row.original.fecha).format('DD-MM-YYYY')}
               </Typography>
             </div>
           </div>
@@ -288,13 +288,13 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
       //   )
       // }),
 
-      columnHelper.accessor('boletos', {
+      columnHelper.accessor('boletos_cantidad', {
         header: 'BOLETOS',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.boletos}
+                {row.original.boletos_cantidad}
               </Typography>
             </div>
           </div>
@@ -434,18 +434,18 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
 
   function getMonthsList() {
     const months = [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre'
+      { id: 1, name: 'Enero' },
+      { id: 2, name: 'Febrero' },
+      { id: 3, name: 'Marzo' },
+      { id: 4, name: 'Abril' },
+      { id: 5, name: 'Mayo' },
+      { id: 6, name: 'Junio' },
+      { id: 7, name: 'Julio' },
+      { id: 8, name: 'Agosto' },
+      { id: 9, name: 'Septiembre' },
+      { id: 10, name: 'Octubre' },
+      { id: 11, name: 'Noviembre' },
+      { id: 12, name: 'Diciembre' }
     ]
 
     const currentMonthIndex = new Date().getMonth() // Índice del mes actual (0 para enero, 11 para diciembre)
@@ -471,6 +471,8 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
   }
 
   const monthsList = getMonthsList()
+
+  // console.log(monthsList)
   const yearsList = getYearsList()
 
   return (
@@ -521,8 +523,8 @@ const TableReports = ({ CustomersData }: { CustomersData: ReportsType[] }) => {
               <MenuItem value=''>Mes</MenuItem>
               {/* Itera sobre los meses para generar opciones */}
               {monthsList.map((month, index) => (
-                <MenuItem key={index} value={month}>
-                  {month}
+                <MenuItem key={index} value={month.id}>
+                  {month.name}
                 </MenuItem>
               ))}
             </CustomTextField>

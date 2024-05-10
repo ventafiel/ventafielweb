@@ -94,6 +94,11 @@ interface Cities {
   cityId: number
   city: string
 }
+interface State {
+  regionId: number
+  region: string
+  code: string
+}
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -147,7 +152,7 @@ const ClientesListTable = () => {
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
 
-  const parmas = { pais: pais, empresaid: 430, ciudad: ciudad, estado: estado, tipo: tipo }
+  const parmas = { pais: pais, empresaid: 8, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
@@ -179,7 +184,7 @@ const ClientesListTable = () => {
 
       const result = await getAllCustomers(parmas)
 
-      console.log(parmas)
+      console.log(result)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -280,13 +285,13 @@ const ClientesListTable = () => {
         )
       }),
 
-      columnHelper.accessor('pais', {
+      columnHelper.accessor('country', {
         header: 'Pais',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
+                {row.original.country}
               </Typography>
             </div>
           </div>
@@ -305,13 +310,13 @@ const ClientesListTable = () => {
           </div>
         )
       }),
-      columnHelper.accessor('ciudad', {
+      columnHelper.accessor('city', {
         header: 'Ciudad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
+                {row.original.city}
               </Typography>
             </div>
           </div>

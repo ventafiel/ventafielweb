@@ -2,10 +2,10 @@
 
 import { FidelizacionAPI } from '../ApiConfi'
 
-export const getAllCustomers = async empresaid => {
+export const getAllCustomers = async params => {
   try {
     const response = await fetch(
-      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${empresaid.empresaid}&CountryId=68&CityId=3783&EstadoId=1520`,
+      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${params.empresaid}&CountryId=${params.pais || 0}&CityId=${params.ciudad || 0}&EstadoId=${params.ciudad || 0}`,
       {
         method: 'GET'
       }
@@ -41,22 +41,41 @@ export const getcardsdata = async () => {
   }
 }
 
-export const getConsumos = async (year, month, empresaid, tarjetaid, tipoCliente, estado, ciudad, tipo) => {
-  const data = {
-    year: year,
-    month: month,
-    empresaid: empresaid,
-    tarjetaid: tarjetaid,
-    tipoCliente: tipoCliente,
-    estado: estado,
-    ciudad: ciudad,
-    tipo: tipo
+export const getConsumos = async params => {
+  const dataparams = {
+    year: params.year,
+    month: params.month
   }
 
   try {
-    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetConsumos`, {
-      method: 'GET',
-      body: JSON.stringify(data)
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetConsumosV2`, {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(dataparams)
+    })
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetCardsConsumos = async params => {
+  const dataparams = {
+    empresaid: params.empresaid
+  }
+
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsConsumos`, {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(dataparams)
     })
 
     return await response.json()

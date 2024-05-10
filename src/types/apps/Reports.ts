@@ -1,10 +1,10 @@
 export type ReportsType = {
-  Id: string
-  Fecha: string
+  id: string
+  fecha: string
   tarjetaid: number
   puntos: number
   valor: string
-  boletos: string
+  boletos_cantidad: string
   identificacion: string
   nombre: string
   detalle: string
