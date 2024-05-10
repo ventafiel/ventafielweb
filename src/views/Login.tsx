@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react'
 
 // Next Imports
-import { useRouter } from 'next/navigation'
 
 // import { useParams } from 'next/navigation'
 // MUI Imports
