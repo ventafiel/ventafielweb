@@ -109,7 +109,6 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // import UseLoginRequest from '@/hooks/UseLoginRequest'
 
   // Hooks
-  const router = useRouter()
   const { settings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
