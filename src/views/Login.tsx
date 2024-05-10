@@ -70,7 +70,7 @@ const MaskImg = styled('img')({
 })
 
 export const UserData = []
-export let isLogged = false // Reemplaza con la lógica de autenticación adecuada
+export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // States
@@ -165,18 +165,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           <form
             noValidate
             autoComplete='off'
-            onSubmit={e => {
-              // UserData.push(AuthLogin(email, pass))
+            // onSubmit={e => {
+            //   // UserData.push(AuthLogin(email, pass))
+            //   const Data = AuthLogin(params)
+            //   console.log(Data);
 
-              console.log(UserData)
-              isLogged = true
-              console.log(isLogged)
-
-              // console.log(e)
-              e.preventDefault()
-
-              router.push('http://localhost:3000/en/home')
-            }}
+            // }}
             className='flex flex-col gap-5'
           >
             <CustomTextField
@@ -214,17 +208,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             <Button
               fullWidth
               variant='contained'
-              type='submit'
-              onClick={() => {
-                // router.push('https://www.youtube.com/')
-                // console.log(pass)
-                // console.log(email)
-                // console.log(UserData)
-                // console.log(UserData)
-                // router.push(getLocalizedUrl('/home', locale as Locale))
-                // router.push('http://localhost:3001/en/home')
-                // console.log(UseLoginRequest(AuthLogin))
-                // getAllCustomers()
+              type='button'
+              onClick={async () => {
+                if ((await AuthLogin(params)) != 'Credeciales no valida')
+                  window.location.href = 'http://localhost:3000/es/home'
               }}
             >
               Login
