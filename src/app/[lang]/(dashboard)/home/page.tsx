@@ -9,14 +9,11 @@ import { useTheme } from '@mui/material/styles'
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
-// import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
-import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
+import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
-
-// import { getServerMode } from '@core/utils/serverHelpers'
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
 
 export default function Loyalti() {
@@ -27,10 +24,7 @@ export default function Loyalti() {
 
   console.log(datarequest.data)
 
-  // const [data, setData] = useState({ ...datarequest.data })
-  // const [data, setData] = useState({ ...datarequest.data })
-  // Inicializa el estado `data` con los datos de `datarequest.data`
-  const [data, setData] = useState(() => ({
+  const [data, setData] = useState({
     puntos_Emitidos: 0,
     porcentaje_Emitidos: 0,
     array_Emitidos: {
@@ -58,41 +52,29 @@ export default function Loyalti() {
       week4: 0,
       week5: 0
     }
-  }))
+  })
 
   useEffect(() => {
-    setData({ ...datarequest.data })
+    if (datarequest.data && typeof datarequest.data === 'object') {
+      setData(prevState => ({ ...prevState, ...datarequest.data }))
+    }
   }, [datarequest.data])
-
-  console.log(data.puntos_Consumidos)
 
   let objeto: { [key: string]: number } = data.array_Emitidos
 
   const seriesDataEmitidos = [
     {
-      data: [] as number[]
+      data: Object.values(objeto)
     }
   ]
-
-  for (const key in objeto) {
-    if (objeto.hasOwnProperty(key)) {
-      seriesDataEmitidos[0].data.push(objeto[key])
-    }
-  }
 
   objeto = data.array_Pendientes
 
   const seriesDataPendientes = [
     {
-      data: [] as number[]
+      data: Object.values(objeto)
     }
   ]
-
-  for (const key in objeto) {
-    if (objeto.hasOwnProperty(key)) {
-      seriesDataPendientes[0].data.push(objeto[key])
-    }
-  }
 
   const porcentajeEmitidos: number = data.puntos_Consumidos ?? 0
 
@@ -103,8 +85,8 @@ export default function Loyalti() {
           <LineAreaYearlySalesChart
             title='Puntos Emitidos'
             subheader='Ultimo Mes'
-            Total={data.puntos_Emitidos}
-            Porcertanje={data.porcentaje_Emitidos}
+            Total={Number(data.puntos_Emitidos)}
+            Porcertanje={Number(data.porcentaje_Emitidos)}
             series={seriesDataEmitidos}
           />
         </Grid>
@@ -145,8 +127,8 @@ export default function Loyalti() {
           <RadialBarChart
             title='Puntos Pendientes'
             subheader='Ultimo Mes'
-            Total={data.puntos_Consumidos}
-            Porcertanje={porcentajeEmitidos}
+            Total={data.puntos_Consumidos.toString()}
+            Porcertanje={porcentajeEmitidos.toString()}
             chartColor={[theme.palette.warning.main]}
           />
         </Grid>

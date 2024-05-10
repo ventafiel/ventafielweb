@@ -1,13 +1,13 @@
 export type Usuarios = {
-    usuarioId: Number,
-    usuario: String,
-    turno: Number,
-    limite: Number,
-    administrador: String,
-    recarga_celular: Number
+  usuarioId: number
+  usuario: string
+  turno: number
+  limite: number
+  administrador: string
+  recarga_celular: number
 }
 
 export type UsuariosTerminales = {
-    identificacion: String,
-    nombre: String
+  identificacion: string
+  nombre: string
 }

@@ -4,7 +4,7 @@
 import { useState } from 'react'
 
 // Next Imports
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 
 // import { useParams } from 'next/navigation'
 
@@ -17,16 +17,16 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import Divider from '@mui/material/Divider'
-import {AuthLogin, AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+
+// import Divider from '@mui/material/Divider'
+
 import classnames from 'classnames'
 
 // import { UserData } from '../UserData'
 // import { UserData } from '../ApiConfi'
 
-import { getLocalizedUrl } from '@/utils/i18n'
-import type { Locale } from '@configs/i18n'
+// import { getLocalizedUrl } from '@/utils/i18n'
+// import type { Locale } from '@configs/i18n'
 
 // Third-party Imports
 
@@ -39,7 +39,7 @@ import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Config Imports
-import themeConfig from '@configs/themeConfig'
+// import themeConfig from '@configs/themeConfig'
 
 // Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
@@ -70,7 +70,7 @@ const MaskImg = styled('img')({
 })
 
 export const UserData = []
-export let isLogged = false // Reemplaza con la lógica de autenticación adecuada
+export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // States
@@ -108,15 +108,31 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-  const { lang: locale } = useParams()
+  // const { lang: locale } = useParams()
 
-  const params = {
-    user: email,
-    password: pass
-  }
+  // const AuthLogin = async (email, pass) => {
+  //   try {
+  //     // Specify the Content-Type header as application/json
+  //     const response = await fetch(`http://localhost:5135/api/Ncfmovil/auth/login`, {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json' // Specify JSON content type
+  //       },
+  //       body: JSON.stringify({
+  //         user: email,
+  //         password: pass
+  //       })
+  //     })
 
+  //     // Parse the response as JSON
+  //     return response.json()
+  //   } catch (error) {
+  //     console.error('Error during authentication:', error)
 
-
+  //     // Optionally, throw the error or handle it appropriately
+  //     throw error
+  //   }
+  // }
 
   return (
     <div className='flex bs-full justify-center'>
@@ -153,7 +169,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             //   // UserData.push(AuthLogin(email, pass))
             //   const Data = AuthLogin(params)
             //   console.log(Data);
-              
+
             // }}
             className='flex flex-col gap-5'
           >
@@ -193,8 +209,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               fullWidth
               variant='contained'
               type='button'
-              onClick={ async () => {
-                if(await AuthLogin(params) != "Credeciales no valida") window.location.href='http://localhost:3000/es/home'
+              onClick={async () => {
+                if ((await AuthLogin(params)) != 'Credeciales no valida')
+                  window.location.href = 'http://localhost:3000/es/home'
               }}
             >
               Login

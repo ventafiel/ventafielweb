@@ -116,7 +116,9 @@ const SucursalesListTableCompany = ({ SucursalesData }: { SucursalesData: Sucurs
   const [data, setData] = useState(...[SucursalesData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // setData(SucursalesData)
+  if (true) {
+    setData(SucursalesData)
+  }
 
   // Hooks
   const { lang: locale } = useParams()

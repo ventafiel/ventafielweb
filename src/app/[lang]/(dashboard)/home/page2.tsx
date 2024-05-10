@@ -1,12 +1,13 @@
 'use client'
 import Grid from '@mui/material/Grid'
 
+import { useTheme } from '@mui/material/styles'
+
 import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
-import { getServerMode } from '@core/utils/serverHelpers'
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
 
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
@@ -26,13 +27,19 @@ export default function Loyalti() {
   const datarequest = UseFidelizacionRequestApi(getcardsdata)
 
   console.log(datarequest)
-  const serverMode = getServerMode()
+  const theme = useTheme()
 
   return (
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <LineAreaYearlySalesChart />
+          <LineAreaYearlySalesChart
+            title='Puntos Emitidos'
+            subheader='Ultimo Mes'
+            Total={150}
+            Porcertanje={10}
+            series={seriesData}
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -59,10 +66,10 @@ export default function Loyalti() {
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <LineChartProfit />
+          <LineChartProfit title='' subheader='' Total={10} Porcertanje={20} seriesData={seriesData} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <RadialBarChart serverMode={serverMode} />
+          <RadialBarChart title='' subheader='' Total='' Porcertanje='' chartColor={[theme.palette.error.main]} />
         </Grid>
         <Grid item xs={12}>
           <ClientesListTable />

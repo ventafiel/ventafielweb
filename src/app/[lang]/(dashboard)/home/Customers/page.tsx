@@ -1,9 +1,7 @@
-import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
-
 const Page = () => {
   return (
     <div>
-      <LineAreaYearlySalesChart />
+      <h1>Hola customers</h1>
     </div>
   )
 }

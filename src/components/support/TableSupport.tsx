@@ -38,13 +38,13 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import {
-  getAllCustomers,
-  getAllCountries,
-  getAllStates,
-  getAllCities
-} from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+// import {
+//   getAllCustomers,
+//   getAllCountries,
+//   getAllStates,
+//   getAllCities
+// } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
 
@@ -61,7 +61,7 @@ import type { Locale } from '@configs/i18n'
 
 // Component Imports
 
-import { UserData } from '@views/Login'
+// import { UserData } from '@views/Login'
 
 import CustomTextField from '@core/components/mui/TextField'
 
@@ -82,17 +82,6 @@ declare module '@tanstack/table-core' {
 
 type TerminalsTypeWithAction = TerminalsType & {
   action?: string
-}
-
-interface Country {
-  countryId: number
-  country: string
-  countryCode: string
-}
-
-interface Cities {
-  cityId: number
-  city: string
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -221,6 +210,10 @@ const TableSupport = () => {
 
   const [data, setData] = useState(...[fakeTerminalsData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  if (true) {
+    setData(fakeTerminalsData)
+  }
 
   const handleClick = async () => {
     try {

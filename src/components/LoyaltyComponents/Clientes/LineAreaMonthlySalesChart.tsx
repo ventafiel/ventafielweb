@@ -12,8 +12,8 @@ import { useTheme } from '@mui/material/styles'
 
 import type { ApexOptions } from 'apexcharts'
 
-import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+// import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // Third-party Imports
 

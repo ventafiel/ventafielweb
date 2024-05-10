@@ -22,9 +22,9 @@ const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart
 type Props = {
   title: string
   subheader: string
-  Total: number
-  Porcertanje: number
-  chartColor: string // new prop
+  Total: string
+  Porcertanje: string
+  chartColor: string[]
 }
 
 const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Props) => {
@@ -140,15 +140,14 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
     <Card style={{ height: '250px' }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <CardContent className='flex flex-col gap-3 items-center'>
-        <AppReactApexCharts type='radialBar' height={148} options={options} series={[Porcertanje]} />
+        <AppReactApexCharts type='radialBar' height={148} options={options} series={[Number(Porcertanje)]} />
         <div style={{ textAlign: 'center' }}>
           <Typography variant='body2' color='text.disabled' className='sm:mbs-2 lg:mbs-0'>
             {Total}
           </Typography>
         </div>
         <Typography variant='body2' color='text.disabled' className='sm:mbs-2 lg:mbs-0'>
-          Consumo del mes
-          Consumo del mes
+          Consumo del mes Consumo del mes
         </Typography>
       </CardContent>
     </Card>

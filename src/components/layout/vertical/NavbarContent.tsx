@@ -21,19 +21,19 @@ import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 
 // Componente `NavbarLink` para representar cada enlace
-const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
-  item,
-  isSelected,
-  onClick
-}) => {
-  const linkClasses = isSelected ? 'nav-link selected-link' : 'nav-link'
+// const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
+//   item,
+//   isSelected,
+//   onClick
+// }) => {
+//   const linkClasses = isSelected ? 'nav-link selected-link' : 'nav-link'
 
-  return (
-    <a href={item.route} className={classnames(linkClasses)} onClick={onClick}>
-      {item.name}
-    </a>
-  )
-}
+//   return (
+//     <a href={item.route} className={classnames(linkClasses)} onClick={onClick}>
+//       {item.name}
+//     </a>
+//   )
+// }
 
 // Componente `NavbarContent`
 const NavbarContent: React.FC = () => {
@@ -69,22 +69,22 @@ const NavbarContent: React.FC = () => {
 
       switch (true) {
         case pathname.includes('/Giftcard'):
-          data = await getGiftcard(locale)
+          data = await getGiftcard(String(locale))
           break
 
         case pathname.includes('/MyCompany'):
-          data = await MyCompany(locale)
+          data = await MyCompany(String(locale))
           break
 
         case pathname.includes('/Support'):
-          data = await Support(locale)
+          data = await Support(String(locale))
           break
 
         case pathname.includes('/home'):
-          data = await getHome(locale)
+          data = await getHome(String(locale))
           break
         default:
-          data = await getHome(locale)
+          data = await getHome(String(locale))
 
           break
       }

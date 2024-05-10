@@ -1,5 +1,8 @@
 export type SucursalesTypes = {
   Customer: string
+  nombre: string
+  rnc: string
+  country: string
   CustomerID: number
   Country: string
   Orders: number
