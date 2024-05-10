@@ -125,13 +125,27 @@ const Page = () => {
   let puntos = 0
   const total = 0
 
+  const seriesDataWeekly = [
+    {
+      data: [] as number[]
+    }
+  ]
+
   if (cardsResults && cardsResults.data && cardsResults.data.semanalCard) {
     transacciones = cardsResults.data.semanalCard.transacciones
     puntos = cardsResults.data.semanalCard.puntos
     transacciones = cardsResults.data.semanalCard.total
+
+    const objeto: { [key: string]: number } = cardsResults.data.transaccionesPordia
+
+    for (const key in objeto) {
+      if (objeto.hasOwnProperty(key)) {
+        seriesDataWeekly[0].data.push(objeto[key].count)
+      }
+    }
   }
 
-  const series = [{ data: [32, 98, 61, 41, 88, 47, 71] }]
+  // const series = [{ data: [32, 98, 61, 41, 88, 47, 71] }]
 
   return (
     <div>
@@ -143,7 +157,7 @@ const Page = () => {
           {/* <ChartMonthlyConsumo serverMode={serverMode} /> */}
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
-          <ChartTransaccion SerieData={series} transacciones={transacciones} puntos={puntos} total={total} />
+          <ChartTransaccion SerieData={seriesDataWeekly} transacciones={transacciones} puntos={puntos} total={total} />
         </Grid>
         <Grid item xs={12}>
           <TableReports />
