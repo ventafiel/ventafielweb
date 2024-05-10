@@ -1,15 +1,17 @@
 'use client'
 import { SoporteApI } from '../ApiConfi'
 
-export  const GetContacts = async (params) => {
-    try{
-        const response = await fetch(`${SoporteApI}/Soporte/getsupportcontacts?clientcode=${params.ClienteCode}&companycode=${params.companycode}`, {
-            method: 'GET'
-        })
-        return response.json();
-    }
-    catch(error){
-        throw new Error(error);
-    }
-    
+export const GetContacts = async params => {
+  try {
+    const response = await fetch(
+      `${SoporteApI}/Soporte/getsupportcontacts?clientcode=${params.ClienteCode}&companycode=${params.companycode}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }

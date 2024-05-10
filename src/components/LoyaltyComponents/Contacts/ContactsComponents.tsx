@@ -13,9 +13,9 @@ const ContactsComponent = ({
   departamento,
   Contacto
 }: {
-  Nombre: String
-  departamento: String
-  Contacto: String
+  Nombre: string
+  departamento: string
+  Contacto: string
 }) => {
   return (
     <div className='flex flex-col gap-2'>

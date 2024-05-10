@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-import { Grid, CardHeader, CardContent } from '@mui/material'
+import { Grid } from '@mui/material'
 
 import ContactsComponent from '@/components/LoyaltyComponents/Contacts/ContactsComponents'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
