@@ -1,19 +1,25 @@
 'use client'
 import CustomAvatar from '@core/components/mui/Avatar'
 import classnames from 'classnames'
+import whatsapp from '@assets/img/whatsapp.jpg'
+import Image from 'next/image'
 import { Card, CardContent, CardHeader } from "@mui/material"
 
-const ContactsComponent = ()=> {
+const ContactsComponent = ({Nombre, departamento, Contacto}: {Nombre: String, departamento: String, Contacto:String })=> {
     return (
         <div className='flex flex-col gap-2'>
-        <Card style={{ height: '450px', width: '450px' }}>
-            <CardHeader style={{marginLeft: 100}} title={ <div><CustomAvatar  variant='rounded' skin='light-static' size={200} color='primary'>
+        <Card style={{ height: '400px', width: '400px' }}>
+            <CardHeader style={{marginLeft: 75}} 
+            title={ <div><CustomAvatar  variant='rounded' skin='light-static' size={200} color='primary'>
                                 <i className={classnames('text-[35px]', 'tabler-user')} /> 
-                            </CustomAvatar></div>}>
+                            </CustomAvatar></div>
+                    }
+                        >
                 </CardHeader>
                 <CardContent className='flex flex-col pbs-0'>
-                <p>Usuarios Inactivos</p>
-                <p><strong>+4</strong> than last week</p>
+                <strong><p style={{ fontFamily: 'cursive'}}>{Nombre}</p></strong>
+                <p style={{marginBottom: 20, marginTop: 10, fontFamily: 'initial'}}>{departamento}</p>
+                <Image width={30}  height={30} src={whatsapp} alt='whatsapp'/> <a href='#' style={{marginTop: -30, marginLeft: 40}}>{Contacto}</a>
             </CardContent>
         </Card>
     </div>

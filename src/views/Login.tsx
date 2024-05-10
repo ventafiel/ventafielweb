@@ -18,7 +18,8 @@ import Checkbox from '@mui/material/Checkbox'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Divider from '@mui/material/Divider'
-
+import {AuthLogin, AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import classnames from 'classnames'
 
 // import { UserData } from '../UserData'
@@ -109,29 +110,13 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const { lang: locale } = useParams()
 
-  const AuthLogin = async (email, pass) => {
-    try {
-      // Specify the Content-Type header as application/json
-      const response = await fetch(`http://localhost:5135/api/Ncfmovil/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json' // Specify JSON content type
-        },
-        body: JSON.stringify({
-          user: email,
-          password: pass
-        })
-      })
-
-      // Parse the response as JSON
-      return response.json()
-    } catch (error) {
-      console.error('Error during authentication:', error)
-
-      // Optionally, throw the error or handle it appropriately
-      throw error
-    }
+  const params = {
+    user: email,
+    password: pass
   }
+
+
+
 
   return (
     <div className='flex bs-full justify-center'>
@@ -164,18 +149,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           <form
             noValidate
             autoComplete='off'
-            onSubmit={e => {
-              // UserData.push(AuthLogin(email, pass))
-
-              console.log(UserData)
-              isLogged = true
-              console.log(isLogged)
-
-              // console.log(e)
-              e.preventDefault()
-
-              router.push('http://localhost:3000/en/home')
-            }}
+            // onSubmit={e => {
+            //   // UserData.push(AuthLogin(email, pass))
+            //   const Data = AuthLogin(params)
+            //   console.log(Data);
+              
+            // }}
             className='flex flex-col gap-5'
           >
             <CustomTextField
@@ -213,17 +192,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             <Button
               fullWidth
               variant='contained'
-              type='submit'
-              onClick={() => {
-                // router.push('https://www.youtube.com/')
-                // console.log(pass)
-                // console.log(email)
-                // console.log(UserData)
-                // console.log(UserData)
-                // router.push(getLocalizedUrl('/home', locale as Locale))
-                // router.push('http://localhost:3001/en/home')
-                // console.log(UseLoginRequest(AuthLogin))
-                // getAllCustomers()
+              type='button'
+              onClick={ async () => {
+                if(await AuthLogin(params) != "Credeciales no valida") window.location.href='http://localhost:3000/es/home'
               }}
             >
               Login
