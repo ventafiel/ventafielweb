@@ -4,7 +4,6 @@
 import { useState } from 'react'
 
 // Next Imports
-import { useRouter } from 'next/navigation'
 
 // import { useParams } from 'next/navigation'
 
@@ -161,17 +160,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             <Typography variant='h4'>{`Bienvenido a Fidelizacion 👋🏻`}</Typography>
             <Typography>Please sign-in to your account and start the adventure</Typography>
           </div>
-          <form
-            noValidate
-            autoComplete='off'
-            // onSubmit={e => {
-            //   // UserData.push(AuthLogin(email, pass))
-            //   const Data = AuthLogin(params)
-            //   console.log(Data);
-
-            // }}
-            className='flex flex-col gap-5'
-          >
+          <form noValidate autoComplete='off' className='flex flex-col gap-5'>
             <CustomTextField
               autoFocus
               fullWidth
