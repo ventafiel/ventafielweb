@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 // import { useParams } from 'next/navigation'
-
+import Link from 'next/link'
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
@@ -34,7 +34,7 @@ import classnames from 'classnames'
 import type { SystemMode } from '@core/types'
 
 // Component Imports
-import Link from '@components/Link'
+//import Link from '@components/Link'
 import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
 
@@ -44,7 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { useSettings } from '@core/hooks/useSettings'
-
+import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
@@ -109,6 +109,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   // const { lang: locale } = useParams()
+
+  const params = {
+    user: email,
+    password: pass
+  }
 
   // const AuthLogin = async (email, pass) => {
   //   try {
@@ -201,7 +206,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             />
             <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
               <FormControlLabel control={<Checkbox />} label='Remember me' />
-              <Typography className='text-end' color='primary' component={Link}>
+              <Typography className='text-end' color='primary'>
                 Forgot password?
               </Typography>
             </div>
@@ -209,9 +214,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               fullWidth
               variant='contained'
               type='button'
-              onClick={async () => {
-                if ((await AuthLogin(params)) != 'Credeciales no valida')
-                  window.location.href = 'http://localhost:3000/es/home'
+              onClick={ async () => {
+                const token = await AuthLogin(params);
+                console.log(token);
+                if(token != "Credeciales no valida") 
+                router.push(`home?${token}`)
               }}
             >
               Login

@@ -1,6 +1,6 @@
 'use client'
 import { AuthApI } from '../ApiConfi'
-import { Values } from '../InfoLogin/InfoGeneral'
+
 
 
 export const AuthLogin = async (params) => {
@@ -17,8 +17,6 @@ export const AuthLogin = async (params) => {
     })
 
     return response.json()
-    //await AuthInfo(response.json())
-
   } catch (error) {
     throw new error(error)
   }
@@ -38,19 +36,17 @@ export const AuthInfo = async (token) => {
 
     let val = response.json();
 
-    console.log(val)
+    // Values.map((element)=> {
+    //   element.clientcode = val.clientcode,
+    //   element.clienteId = val.clienteId,
+    //   element.companycode = val.companycode,
+    //   element.empresaId = val.empresaId,
+    //   element.empresaName = val.empresaName,
+    //   element.rnc = val.rnc,
+    //   element.tipoUsuariO = val.tipoUsuariO
+    // })
 
-    Values.map((element)=> {
-      element.clientcode = val.clientcode,
-      element.clienteId = val.clienteId,
-      element.companycode = val.companycode,
-      element.empresaId = val.empresaId,
-      element.empresaName = val.empresaName,
-      element.rnc = val.rnc,
-      element.tipoUsuariO = val.tipoUsuariO
-    })
-
-    return Values;
+    return response.json();;
 
   }catch(error){
 
