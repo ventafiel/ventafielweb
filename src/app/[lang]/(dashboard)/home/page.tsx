@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-
+import { Values } from '@/libs/InfoLogin/InfoGeneral'
 import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
 
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import {AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
@@ -15,16 +16,42 @@ import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
+import { useSearchParams } from 'next/navigation'
 
 export default function Loyalti() {
+  const searchParams = useSearchParams()
+ 
+  useEffect(() => {
+    const url = `${searchParams}`
+    // You can now use the current URL
+    // ...
+  }, [searchParams])
+
   const datarequest = UseFidelizacionRequestApi(getcardsdata)
+  const infoData = UseFidelizacionRequestApi(AuthInfo, searchParams)
   const theme = useTheme()
+
+  let ValuesGeneral = []
+
+ const SaveData = (val) => {
+    ValuesGeneral = Values.map((element)=> {
+      element.clientcode = val.clientcode,
+      element.clienteId = val.clienteId,
+      element.companycode = val.companycode,
+      element.empresaId = val.empresaId,
+      element.empresaName = val.empresaName,
+      element.rnc = val.rnc,
+      element.tipoUsuariO = val.tipoUsuariO
+    })
+  }
+  SaveData(infoData.data)
 
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
-  console.log(datarequest.data)
-
-  const [data, setData] = useState({
+  // const [data, setData] = useState({ ...datarequest.data })
+  // const [data, setData] = useState({ ...datarequest.data })
+  // Inicializa el estado `data` con los datos de `datarequest.data`
+  const [data, setData] = useState(() => ({
     puntos_Emitidos: 0,
     porcentaje_Emitidos: 0,
     array_Emitidos: {
@@ -52,7 +79,7 @@ export default function Loyalti() {
       week4: 0,
       week5: 0
     }
-  })
+  }))
 
   useEffect(() => {
     if (datarequest.data && typeof datarequest.data === 'object') {
@@ -60,7 +87,9 @@ export default function Loyalti() {
     }
   }, [datarequest.data])
 
-  let objeto: { [key: string]: number } = data.array_Emitidos
+ // console.log(data.puntos_Consumidos)
+
+  let objeto: { [key: string]: number } = data.array_Emitidos;
 
   const seriesDataEmitidos = [
     {
@@ -139,3 +168,5 @@ export default function Loyalti() {
     </div>
   )
 }
+
+
