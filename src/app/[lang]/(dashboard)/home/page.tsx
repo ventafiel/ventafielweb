@@ -31,20 +31,20 @@ export default function Loyalti() {
   const infoData = UseFidelizacionRequestApi(AuthInfo, searchParams)
   const theme = useTheme()
 
-  let ValuesGeneral = []
+//   let ValuesGeneral = []
 
- const SaveData = (val) => {
-    ValuesGeneral = Values.map((element)=> {
-      element.clientcode = val.clientcode,
-      element.clienteId = val.clienteId,
-      element.companycode = val.companycode,
-      element.empresaId = val.empresaId,
-      element.empresaName = val.empresaName,
-      element.rnc = val.rnc,
-      element.tipoUsuariO = val.tipoUsuariO
-    })
-  }
-  SaveData(infoData.data)
+//  const SaveData = (val) => {
+//     ValuesGeneral = Values.map((element)=> {
+//       element.clientcode = val.clientcode,
+//       element.clienteId = val.clienteId,
+//       element.companycode = val.companycode,
+//       element.empresaId = val.empresaId,
+//       element.empresaName = val.empresaName,
+//       element.rnc = val.rnc,
+//       element.tipoUsuariO = val.tipoUsuariO
+//     })
+//   }
+//   SaveData(infoData.data)
 
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
