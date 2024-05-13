@@ -168,7 +168,7 @@ const ClientesListTable = () => {
     }
   }, [datacontries])
 
-  console.log(UserData)
+//  console.log(UserData)
 
   const CustomersData = datacustomers.data
 
@@ -184,7 +184,7 @@ const ClientesListTable = () => {
 
       const result = await getAllCustomers(parmas)
 
-      console.log(result)
+    //  console.log(result)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)

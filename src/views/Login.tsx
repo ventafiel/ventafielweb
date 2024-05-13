@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Next Imports
 import { useRouter } from 'next/navigation'
@@ -45,6 +45,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
+import LoadingButton from '@mui/lab/LoadingButton'
+import { Alert } from '@mui/material'
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
@@ -110,10 +112,56 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   // const { lang: locale } = useParams()
 
+  const [token, setToken] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false);
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false);
+
+  const handlerClick = async () => {
+    setLoading(true);
+    const tokens = await AuthLogin(params);
+    setToken(tokens);
+    if(tokens != "Credeciales no valida") 
+    {
+      setLoading(false);
+      console.log(tokens)
+      router.push(`home?${tokens}`)
+    }
+    else{
+      setLoading(false);
+    }
+
+        
+  }
+
+  const alert = () => {
+    if(VisibleFalseAlert){
+      return (
+    <Alert severity="error">This is an error Alert.</Alert>
+      )
+    }
+    else if(VisibleTrueAlert) {
+     return (<Alert severity="success">This is an error Alert.</Alert>)
+    }
+  }
+
   const params = {
     user: email,
     password: pass
   }
+
+  useEffect(()=> {
+    if(token == "Credeciales no valida")
+    {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+    }
+    else if(token != "Credeciales no valida" && token!= '')
+      {
+        SetVisibleTrueAlert(true)
+        SetVisibleFalseAlert(false)
+      }
+  }, [token])
 
   // const AuthLogin = async (email, pass) => {
   //   try {
@@ -140,6 +188,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // }
 
   return (
+    
     <div className='flex bs-full justify-center'>
       <div
         className={classnames(
@@ -178,6 +227,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             // }}
             className='flex flex-col gap-5'
           >
+            {alert()}
+
+
             <CustomTextField
               autoFocus
               fullWidth
@@ -210,19 +262,18 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 Forgot password?
               </Typography>
             </div>
-            <Button
+            <LoadingButton
               fullWidth
               variant='contained'
+              loading={loading}
+              loadingPosition='end'
               type='button'
               onClick={ async () => {
-                const token = await AuthLogin(params);
-                console.log(token);
-                if(token != "Credeciales no valida") 
-                router.push(`home?${token}`)
+              await handlerClick()
               }}
             >
               Login
-            </Button>
+            </LoadingButton>
             <div className='flex justify-center items-center flex-wrap gap-2'>
               {/* <Typography>New on our platform?</Typography>
               <Typography component={Link} href={getLocalizedUrl('/registro', locale as Locale)} color='primary'>

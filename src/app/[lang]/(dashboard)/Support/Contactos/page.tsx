@@ -7,6 +7,7 @@ import ContactsComponent from '@/components/LoyaltyComponents/Contacts/ContactsC
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetContacts } from '@/libs/ContactosApi/ContactosRequestApi'
 
+
 const Contacts = () => {
   const params = {
     ClienteCode: 'CL001279',
@@ -14,6 +15,7 @@ const Contacts = () => {
   }
 
   const getContatocs = UseFidelizacionHook(GetContacts, params)
+
 
 
 
