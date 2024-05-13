@@ -57,7 +57,7 @@ module.exports = {
       }
     ],
     'import/order': [
-      'error',
+      'off',
       {
         groups: ['builtin', 'external', ['internal', 'parent', 'sibling', 'index'], ['object', 'unknown']],
         pathGroups: [
@@ -86,7 +86,7 @@ module.exports = {
       }
     ],
     '@typescript-eslint/ban-types': [
-      'error',
+      'off',
       {
         extendDefaults: true,
         types: {

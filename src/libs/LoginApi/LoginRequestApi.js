@@ -1,9 +1,7 @@
 'use client'
 import { AuthApI } from '../ApiConfi'
 
-
-
-export const AuthLogin = async (params) => {
+export const AuthLogin = async params => {
   try {
     const response = await fetch(`${AuthApI}/Ncfmovil/auth/login`, {
       method: 'POST',
@@ -33,7 +31,7 @@ export const AuthInfo = async token => {
       }
     })
 
-    let val = response.json()
+    //let val = response.json()
 
     // Values.map((element)=> {
     //   element.clientcode = val.clientcode,
@@ -45,9 +43,6 @@ export const AuthInfo = async token => {
     //   element.tipoUsuariO = val.tipoUsuariO
     // })
 
-    return response.json();;
-
-  }catch(error){
-
-  }
+    return response.json()
+  } catch (error) {}
 }

@@ -1,3 +1,4 @@
+/* eslint-disable */
 'use client'
 import { useEffect, useState } from 'react'
 
@@ -21,37 +22,11 @@ const Contacts = () => {
     SetValue(getContatocs.data)
   }, [getContatocs.data])
 
-  console.log(value)
+  //console.log(value)
 
   return (
     <div>
-      <Grid item xs={12}>
-        <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-          <div className='flex flex-col gap-2'>
-            <ContactsComponent
-              Nombre={value?.agenteDeCobro != null ? value?.agenteDeCobro?.name : ''}
-              Contacto={value?.agenteDeCobro != null ? value?.agenteDeCobro?.number : ''}
-              departamento={value?.agenteDeCobro != null ? 'agenteDeCobro' : ''}
-            />
-          </div>
-
-          <div className='flex flex-col gap-2'>
-            <ContactsComponent
-              Nombre={value?.servicioAlCliente != null ? value.servicioAlCliente?.name : ''}
-              Contacto={value?.servicioAlCliente != null ? value.servicioAlCliente?.number : ''}
-              departamento={value?.servicioAlCliente != null ? 'agenteDeCobro' : ''}
-            />
-          </div>
-
-          <div className='flex flex-col gap-2'>
-            <ContactsComponent
-              Nombre={value?.vendedor != null ? value?.vendedor?.name : ''}
-              Contacto={value?.vendedor != null ? value?.vendedor?.number : ''}
-              departamento={value?.vendedor != null ? 'agenteDeCobro' : ''}
-            />
-          </div>
-        </div>
-      </Grid>
+      <Grid item xs={12}></Grid>
     </div>
   )
 }

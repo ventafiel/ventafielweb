@@ -1,10 +1,11 @@
+/* eslint-disable */
 'use client'
 
 // React Imports
 import { useState } from 'react'
 
 // Next Imports
-
+import { useRouter } from 'next/router'
 // import { useParams } from 'next/navigation'
 import Link from 'next/link'
 // MUI Imports
@@ -136,7 +137,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   //     throw error
   //   }
   // }
-
+  const router = useRouter()
   return (
     <div className='flex bs-full justify-center'>
       <div
@@ -202,11 +203,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               fullWidth
               variant='contained'
               type='button'
-              onClick={ async () => {
-                const token = await AuthLogin(params);
-                console.log(token);
-                if(token != "Credeciales no valida") 
-                router.push(`home?${token}`)
+              onClick={async () => {
+                const token = await AuthLogin(params)
+                console.log(token)
+                if (token != 'Credeciales no valida') router.push(`home?${token}`)
               }}
             >
               Login

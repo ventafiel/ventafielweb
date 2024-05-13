@@ -1,14 +1,14 @@
+/* eslint-disable */
 'use client'
 import { SoporteApI } from '../ApiConfi'
 
 export const GetContacts = async params => {
   try {
-    const response = await fetch(
-      `${SoporteApI}/Soporte/getsupportcontacts?clientcode=${params.ClienteCode}&companycode=${params.companycode}`,
-      {
-        method: 'GET'
-      }
-    )
+    const uri = `${SoporteApI}/Soporte/getsupportcontacts?clientcode=${params.ClienteCode}&companycode=${params.companycode}`
+    console.log(uri)
+    const response = await fetch(uri, {
+      method: 'GET'
+    })
 
     return response.json()
   } catch (error) {

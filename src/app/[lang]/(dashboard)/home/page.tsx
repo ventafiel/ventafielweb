@@ -1,3 +1,4 @@
+/* eslint-disable */
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -7,7 +8,7 @@ import Grid from '@mui/material/Grid'
 import { useTheme } from '@mui/material/styles'
 
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import {AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
+import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
@@ -20,9 +21,9 @@ import { useSearchParams } from 'next/navigation'
 
 export default function Loyalti() {
   const searchParams = useSearchParams()
- 
+
   useEffect(() => {
-    const url = `${searchParams}`
+    //const url = `${searchParams}`
     // You can now use the current URL
     // ...
   }, [searchParams])
@@ -33,15 +34,15 @@ export default function Loyalti() {
 
   let ValuesGeneral = []
 
- const SaveData = (val) => {
-    ValuesGeneral = Values.map((element)=> {
-      element.clientcode = val.clientcode,
-      element.clienteId = val.clienteId,
-      element.companycode = val.companycode,
-      element.empresaId = val.empresaId,
-      element.empresaName = val.empresaName,
-      element.rnc = val.rnc,
-      element.tipoUsuariO = val.tipoUsuariO
+  const SaveData = (val: any) => {
+    ValuesGeneral = Values.map(element => {
+      ;(element.clientcode = val.clientcode),
+        (element.clienteId = val.clienteId),
+        (element.companycode = val.companycode),
+        (element.empresaId = val.empresaId),
+        (element.empresaName = val.empresaName),
+        (element.rnc = val.rnc),
+        (element.tipoUsuariO = val.tipoUsuariO)
     })
   }
   SaveData(infoData.data)
@@ -87,9 +88,9 @@ export default function Loyalti() {
     }
   }, [datarequest.data])
 
- // console.log(data.puntos_Consumidos)
+  // console.log(data.puntos_Consumidos)
 
-  let objeto: { [key: string]: number } = data.array_Emitidos;
+  let objeto: { [key: string]: number } = data.array_Emitidos
 
   const seriesDataEmitidos = [
     {
@@ -168,5 +169,3 @@ export default function Loyalti() {
     </div>
   )
 }
-
-

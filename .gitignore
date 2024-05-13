@@ -42,3 +42,6 @@ src/assets/iconify-icons/generated-icons.css
 /.vs/slnx.sqlite
 /.vs/ProjectSettings.json
 /.vs/Fidelizacion_Web/FileContentIndex/8016dbb2-0fa4-4c09-9635-b8a82cb8bab4.vsidx
+/.vs/Fidelizacion_Web/FileContentIndex
+/.vs/Fidelizacion_Web/v17
+*.json
