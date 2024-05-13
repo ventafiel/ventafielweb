@@ -1,10 +1,11 @@
+/* eslint-disable */
 'use client'
 
 // React Imports
 import { useEffect, useState } from 'react'
 
 // Next Imports
-
+import { useRouter } from 'next/router'
 // import { useParams } from 'next/navigation'
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -209,7 +210,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   //     throw error
   //   }
   // }
-
+  const router = useRouter()
   return (
     
     <div className='flex bs-full justify-center'>

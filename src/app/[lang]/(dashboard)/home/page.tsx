@@ -1,3 +1,4 @@
+/* eslint-disable */
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -65,9 +66,9 @@ export default function Loyalti() {
     }
   }, [datarequest.data])
 
- // console.log(data.puntos_Consumidos)
+  // console.log(data.puntos_Consumidos)
 
-  let objeto: { [key: string]: number } = data.array_Emitidos;
+  let objeto: { [key: string]: number } = data.array_Emitidos
 
   const seriesDataEmitidos = [
     {
@@ -146,5 +147,3 @@ export default function Loyalti() {
     </div>
   )
 }
-
-
