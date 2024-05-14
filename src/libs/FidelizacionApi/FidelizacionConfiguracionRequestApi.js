@@ -42,6 +42,6 @@ export const UpdateEmpresaConfiguracion = async params => {
 
     return response.json()
   } catch (error) {
-    throw new Error(error)
+    console.log(error)
   }
 }

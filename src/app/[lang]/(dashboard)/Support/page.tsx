@@ -3,17 +3,21 @@
 import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
-
+import { valor } from '@/views/Login'
+import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChart'
 import TableSupport from '@/components/support/TableSupport'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
 const Page = () => {
+  const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode)
   const theme = useTheme()
+  console.log(RequestData.data)
 
   return (
     <div>

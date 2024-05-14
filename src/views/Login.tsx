@@ -2,12 +2,11 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Next Imports
-import { useRouter } from 'next/router'
+import { useRouter } from 'next/navigation'
 // import { useParams } from 'next/navigation'
-import Link from 'next/link'
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
@@ -15,8 +14,9 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
-import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import { Alert, SvgIcon } from '@mui/material'
+import LoadingButton from '@mui/lab/LoadingButton'
 
 // import Divider from '@mui/material/Divider'
 
@@ -31,7 +31,8 @@ import classnames from 'classnames'
 // Third-party Imports
 
 // Type Imports
-import type { SystemMode } from '@core/types'
+
+import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
 //import Link from '@components/Link'
@@ -45,6 +46,11 @@ import CustomTextField from '@core/components/mui/TextField'
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
+
+import type { SystemMode } from '@core/types'
+import type { Values } from '@/types/apps/UserInfo'
+import type { Token } from '@/types/apps/UserInfo'
+
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
@@ -70,6 +76,17 @@ const MaskImg = styled('img')({
 })
 
 export const UserData = []
+export let valor: Values = {
+  empresaId: 0,
+  empresaName: '',
+  clientcode: '',
+  clienteId: 0,
+  tipoUsuariO: '',
+  rnc: ''
+}
+export let UserToken: Token = {
+  token: ''
+}
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
@@ -109,10 +126,52 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   // const { lang: locale } = useParams()
 
+  const [token, setToken] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+
+  const handlerClick = async () => {
+    setLoading(true)
+
+    const tokens = await AuthLogin(params)
+
+    setToken(tokens)
+
+    if (tokens != 'Credeciales no valida') {
+      const valueRequest = await AuthInfo(tokens)
+
+      valor = valueRequest
+      UserToken = tokens
+      router.push(`home`)
+      setLoading(false)
+    } else {
+      setLoading(false)
+    }
+  }
+
+  const alert = () => {
+    if (VisibleFalseAlert) {
+      return <Alert severity='error'>This is an error Alert.</Alert>
+    } else if (VisibleTrueAlert) {
+      return <Alert severity='success'>This is an error Alert.</Alert>
+    }
+  }
+
   const params = {
     user: email,
     password: pass
   }
+
+  useEffect(() => {
+    if (token == 'Credeciales no valida') {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+    } else if (token != 'Credeciales no valida' && token != '') {
+      SetVisibleTrueAlert(true)
+      SetVisibleFalseAlert(false)
+    }
+  }, [token])
 
   // const AuthLogin = async (email, pass) => {
   //   try {
@@ -166,7 +225,20 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             <Typography variant='h4'>{`Bienvenido a Fidelizacion 👋🏻`}</Typography>
             <Typography>Please sign-in to your account and start the adventure</Typography>
           </div>
-          <form noValidate autoComplete='off' className='flex flex-col gap-5'>
+
+          <form
+            noValidate
+            autoComplete='off'
+            // onSubmit={e => {
+            //   // UserData.push(AuthLogin(email, pass))
+            //   const Data = AuthLogin(params)
+            //   console.log(Data);
+
+            // }}
+            className='flex flex-col gap-5'
+          >
+            {alert()}
+
             <CustomTextField
               autoFocus
               fullWidth
@@ -199,18 +271,19 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 Forgot password?
               </Typography>
             </div>
-            <Button
+            <LoadingButton
               fullWidth
               variant='contained'
+              loading={loading}
+              loadingPosition='end'
+              endIcon={<SvgIcon />}
               type='button'
               onClick={async () => {
-                const token = await AuthLogin(params)
-                console.log(token)
-                if (token != 'Credeciales no valida') router.push(`home?${token}`)
+                await handlerClick()
               }}
             >
               Login
-            </Button>
+            </LoadingButton>
             <div className='flex justify-center items-center flex-wrap gap-2'>
               {/* <Typography>New on our platform?</Typography>
               <Typography component={Link} href={getLocalizedUrl('/registro', locale as Locale)} color='primary'>

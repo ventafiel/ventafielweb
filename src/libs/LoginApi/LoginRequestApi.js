@@ -22,26 +22,12 @@ export const AuthLogin = async params => {
 
 export const AuthInfo = async token => {
   try {
-    console.log(token)
-
     const response = await fetch(`${AuthApI}/Ncfmovil/auth/getInfoWeb`, {
       method: 'GET',
       headers: {
         Authorization: 'Bearer ' + token
       }
     })
-
-    //let val = response.json()
-
-    // Values.map((element)=> {
-    //   element.clientcode = val.clientcode,
-    //   element.clienteId = val.clienteId,
-    //   element.companycode = val.companycode,
-    //   element.empresaId = val.empresaId,
-    //   element.empresaName = val.empresaName,
-    //   element.rnc = val.rnc,
-    //   element.tipoUsuariO = val.tipoUsuariO
-    // })
 
     return response.json()
   } catch (error) {}

@@ -1,3 +1,4 @@
+/* eslint-disable */
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -7,6 +8,7 @@ import Grid from '@mui/material/Grid'
 import { useTheme } from '@mui/material/styles'
 
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import { valor } from '@/views/Login'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 // import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
@@ -17,8 +19,12 @@ import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarCha
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
 
 export default function Loyalti() {
-  const datarequest = UseFidelizacionRequestApi(getcardsdata)
+  console.log(valor.empresaId)
+  const datarequest = UseFidelizacionRequestApi(getcardsdata, valor.empresaId)
+  // const datarequest = UseFidelizacionRequestApi(getcardsdata)
   const theme = useTheme()
+
+  const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
   // const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
@@ -62,7 +68,10 @@ export default function Loyalti() {
     }
   }, [datarequest.data])
 
+  // console.log(data.puntos_Consumidos)
+
   let objeto: { [key: string]: number } = data.array_Emitidos
+  // let objeto: { [key: string]: number } = data.array_Emitidos
 
   const seriesDataEmitidos = [
     {
