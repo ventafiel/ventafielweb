@@ -6,7 +6,9 @@ export  const GetContacts = async (params) => {
         const response = await fetch(`${SoporteApI}/Soporte/getsupportcontacts?clientcode=${params.ClienteCode}&companycode=${params.companycode}`, {
             method: 'GET'
         })
+
         return response.json();
+        
     }
     catch(error){
         throw new Error(error);

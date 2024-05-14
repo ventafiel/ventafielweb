@@ -61,8 +61,6 @@ import type { Locale } from '@configs/i18n'
 
 // Component Imports
 
-import { UserData } from '@views/Login'
-
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports

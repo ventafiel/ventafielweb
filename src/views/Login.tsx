@@ -15,6 +15,8 @@ import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import { Alert, SvgIcon } from '@mui/material'
+import LoadingButton from '@mui/lab/LoadingButton'
 
 // import Divider from '@mui/material/Divider'
 
@@ -29,9 +31,7 @@ import classnames from 'classnames'
 // Third-party Imports
 
 // Type Imports
-import type { SystemMode } from '@core/types'
-import type {Values} from '@/types/apps/UserInfo'
-import type { Token } from '@/types/apps/UserInfo'
+
 import {AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
@@ -46,8 +46,13 @@ import CustomTextField from '@core/components/mui/TextField'
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
-import LoadingButton from '@mui/lab/LoadingButton'
-import { Alert, SvgIcon } from '@mui/material'
+
+
+
+import type { SystemMode } from '@core/types'
+import type {Values} from '@/types/apps/UserInfo'
+import type { Token } from '@/types/apps/UserInfo'
+
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
@@ -130,12 +135,18 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false);
 
   const handlerClick = async () => {
+
     setLoading(true);
+
     const tokens = await AuthLogin(params);
+
     setToken(tokens);
+
     if(tokens != "Credeciales no valida") 
     {
+
       const valueRequest = await AuthInfo(tokens)
+
       valor = valueRequest;
       UserToken = tokens
       router.push(`home`)
@@ -230,9 +241,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             <Typography variant='h4'>{`Bienvenido a Fidelizacion 👋🏻`}</Typography>
             <Typography>Please sign-in to your account and start the adventure</Typography>
           </div>
+
           <form
+
             noValidate
             autoComplete='off'
+            
             // onSubmit={e => {
             //   // UserData.push(AuthLogin(email, pass))
             //   const Data = AuthLogin(params)

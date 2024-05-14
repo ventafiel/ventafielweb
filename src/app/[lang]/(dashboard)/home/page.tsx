@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-//import { Values } from '@/libs/InfoLogin/InfoGeneral'
+
 import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'

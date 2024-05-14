@@ -1,10 +1,13 @@
 'use client'
 
 import Image from 'next/image'
+
 import classnames from 'classnames'
-import { Card, CardContent, CardHeader, Typography } from '@mui/material'
+
+import { Card, CardContent, CardHeader } from '@mui/material'
 
 import CustomAvatar from '@core/components/mui/Avatar'
+
 import whatsapp from '@assets/img/whatsapp.jpg'
 
 const ContactsComponent = ({
