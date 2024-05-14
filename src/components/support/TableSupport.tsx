@@ -208,12 +208,8 @@ const TableSupport = () => {
 
   const [rowSelection, setRowSelection] = useState({})
 
-  const [data, setData] = useState(...[fakeTerminalsData])
+  const [data] = useState(...[fakeTerminalsData])
   const [globalFilter, setGlobalFilter] = useState('')
-
-  if (true) {
-    setData(fakeTerminalsData)
-  }
 
   const handleClick = async () => {
     try {
