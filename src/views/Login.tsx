@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 // import { useParams } from 'next/navigation'
-import Link from 'next/link'
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
@@ -15,7 +14,6 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
-import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
 
 // import Divider from '@mui/material/Divider'
@@ -32,6 +30,9 @@ import classnames from 'classnames'
 
 // Type Imports
 import type { SystemMode } from '@core/types'
+import type {Values} from '@/types/apps/UserInfo'
+import type { Token } from '@/types/apps/UserInfo'
+import {AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
 //import Link from '@components/Link'
@@ -46,7 +47,7 @@ import { useImageVariant } from '@core/hooks/useImageVariant'
 import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 import LoadingButton from '@mui/lab/LoadingButton'
-import { Alert } from '@mui/material'
+import { Alert, SvgIcon } from '@mui/material'
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
@@ -72,6 +73,17 @@ const MaskImg = styled('img')({
 })
 
 export const UserData = []
+export let valor:Values = {
+  empresaId: 0,
+  empresaName: "",
+  clientcode: "",
+  clienteId: 0,
+  tipoUsuariO: "",
+  rnc: ""
+}
+export let UserToken:Token = {
+  token: ""
+}
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
@@ -123,9 +135,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     setToken(tokens);
     if(tokens != "Credeciales no valida") 
     {
+      const valueRequest = await AuthInfo(tokens)
+      valor = valueRequest;
+      UserToken = tokens
+      router.push(`home`)
       setLoading(false);
-      console.log(tokens)
-      router.push(`home?${tokens}`)
     }
     else{
       setLoading(false);
@@ -267,6 +281,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               variant='contained'
               loading={loading}
               loadingPosition='end'
+              endIcon={<SvgIcon/>}
               type='button'
               onClick={ async () => {
               await handlerClick()

@@ -7,7 +7,7 @@ import Grid from '@mui/material/Grid'
 import { useTheme } from '@mui/material/styles'
 
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import {AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
+import { valor } from '@/views/Login'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
@@ -16,22 +16,13 @@ import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
-import { Values } from '@/libs/LoginApi/LoginRequestApi'
-import { useSearchParams } from 'next/navigation'
+
 
 export default function Loyalti() {
-  const searchParams = useSearchParams()
- 
-  useEffect(() => {
-    const url = `${searchParams}`
-    // You can now use the current URL
-    // ...
-  }, [searchParams])
 
-  const datarequest = UseFidelizacionRequestApi(getcardsdata)
-  UseFidelizacionRequestApi(AuthInfo, searchParams)
+  console.log(valor.empresaId)
+  const datarequest = UseFidelizacionRequestApi(getcardsdata, valor.empresaId)
   const theme = useTheme()
-  console.log(Values)
 
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 

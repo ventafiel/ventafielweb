@@ -1,7 +1,6 @@
 'use client'
 import { AuthApI } from '../ApiConfi'
 
-export let Values = []
 
 export const AuthLogin = async (params) => {
   try {
@@ -25,15 +24,14 @@ export const AuthLogin = async (params) => {
 export const AuthInfo = async (token) => {
   try {
 
-    await fetch(`${AuthApI}/Ncfmovil/auth/getInfoWeb`, {
+   const response =  await fetch(`${AuthApI}/Ncfmovil/auth/getInfoWeb`, {
       method: 'GET',
       headers: {
         'Authorization': 'Bearer '+token,
       }
     })
-    .then((response) => {
-      Values = response.json()
-    })
+
+    return response.json()
 
   }catch(error){
 

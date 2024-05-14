@@ -7,3 +7,7 @@ export type Values = {
     rnc?: string
     tipoUsuariO?: string
 }
+
+export type Token = {
+    token?: string
+}
