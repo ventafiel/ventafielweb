@@ -28,35 +28,41 @@ type DataType = {
 }
 
 // Vars
-const series = [
-  { data: [2000, 2000, 4000, 4000, 3050, 3050, 2050, 2050, 3050, 3050, 4700, 4700, 2750, 2750, 5700, 5700] }
-]
+// const series = [
+//   { data: [2000, 2000, 4000, 4000, 3050, 3050, 2050, 2050, 3050, 3050, 4700, 4700, 2750, 2750, 5700, 5700] }
+// ]
 
 const data: DataType[] = [
   {
-    title: 'Donates',
+    title: '',
     trend: 'negative',
-    amount: '$756.26',
-    trendDiff: 139.34
+    amount: '0',
+    trendDiff: 0
   },
   {
-    title: 'Podcasts',
-    trendDiff: 576.24,
-    amount: '$2,207.03'
+    title: '',
+    trendDiff: 0,
+    amount: '$0'
   }
 ]
 
 type Props = {
   titulo: string
+  subtitulo1: string
+  subtitulo2: string
   total: number
   porcentaje: number
+  amount1: string
+  amount2: string
+  series: Array<{ data: number[] }>
 }
 
-const ChartStatus = ({ titulo, total, porcentaje }: Props) => {
+const ChartStatus = ({ titulo, total, porcentaje, subtitulo1, subtitulo2, amount2, amount1, series }: Props) => {
   // Hooks
   const theme = useTheme()
 
-  // Vars
+  if (!series) series = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+
   const warningColor = theme.palette.primary.main
 
   const options: ApexOptions = {
@@ -121,6 +127,18 @@ const ChartStatus = ({ titulo, total, porcentaje }: Props) => {
     yaxis: { show: false }
   }
 
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'DOP'
+    }).format(value)
+  }
+
+  data[0].title = subtitulo1
+  data[1].title = subtitulo2
+  data[1].amount = formatCurrency(Number(amount2))
+  data[0].amount = formatCurrency(Number(amount1))
+
   return (
     <Card>
       <CardHeader title={titulo} action={<OptionMenu options={['Share', 'Refresh', 'Update']} />} />
@@ -132,7 +150,7 @@ const ChartStatus = ({ titulo, total, porcentaje }: Props) => {
           <div className='flex justify-between items-center is-full'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {total}
+                {formatCurrency(total)}
               </Typography>
               <Typography variant='body2'>Ganancias</Typography>
             </div>

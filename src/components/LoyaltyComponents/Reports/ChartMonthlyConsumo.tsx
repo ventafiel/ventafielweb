@@ -13,7 +13,7 @@ import CardContent from '@mui/material/CardContent'
 import type { ApexOptions } from 'apexcharts'
 
 // Type Imports
-import type { SystemMode } from '@core/types'
+// import type { SystemMode } from '@core/types'
 
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
@@ -30,13 +30,13 @@ const donutColors = {
   series5: '#b8edb8'
 }
 
-const ApexDonutChart = ({ serverMode }: { serverMode: SystemMode }) => {
+const ApexDonutChart = () => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
 
   // Vars
-  const _mode = (mode === 'system' ? serverMode : mode) || serverMode
+  const _mode = (mode === 'system' ? 'light' : mode) || 'light'
   const textSecondary = rgbaToHex(`rgb(${theme.mainColorChannels[_mode]} / 0.7)`)
 
   const options: ApexOptions = {
@@ -74,8 +74,8 @@ const ApexDonutChart = ({ serverMode }: { serverMode: SystemMode }) => {
             total: {
               show: true,
               fontSize: '1.2rem',
-              label: 'Operational',
-              formatter: () => '31%',
+              label: 'Promedio Cosumo',
+              formatter: () => '-1.57%',
               color: rgbaToHex(`rgb(${theme.mainColorChannels[_mode]} / 0.9)`)
             }
           }
@@ -125,7 +125,7 @@ const ApexDonutChart = ({ serverMode }: { serverMode: SystemMode }) => {
 
   return (
     <Card>
-      <CardHeader title='Expense Ratio' subheader='Spending on various categories' />
+      <CardHeader title='Porcentaje de consumo del mes' subheader='' />
       <CardContent>
         <AppReactApexCharts type='donut' width='100%' height={400} options={options} series={[85, 16, 50, 50]} />
       </CardContent>

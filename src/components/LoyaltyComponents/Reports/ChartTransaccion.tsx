@@ -51,7 +51,7 @@ const data: DataType[] = [
   },
   {
     amount: '$3,571',
-    trendNumber: 39.6,
+    trendNumber: 0,
     title: 'Puntos',
     avatarColor: 'success',
     subtitle: '',
@@ -59,7 +59,7 @@ const data: DataType[] = [
   },
   {
     amount: '$430',
-    trendNumber: 52.8,
+    trendNumber: 0,
     title: 'Total',
     avatarColor: 'secondary',
     subtitle: '',
@@ -68,14 +68,14 @@ const data: DataType[] = [
 ]
 
 type Props = {
-  SerieData: {}
+  series: Array<{ data: number[] }>
   transacciones: number
   puntos: number
   total: number
 }
 
 const ChartTransaccion = (
-  { SerieData, transacciones, puntos, total }: Props
+  { series, transacciones, puntos, total }: Props
 
   // ,{ serverMode }: { serverMode: SystemMode }
 ) => {
@@ -90,6 +90,10 @@ const ChartTransaccion = (
   // Vars
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
   const primaryColorWithOpacity = rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`)
+
+  if (!series) {
+    series = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
+  }
 
   const options: ApexOptions = {
     chart: {
@@ -183,7 +187,7 @@ const ChartTransaccion = (
           </div>
         ))}
         <div className='pbs-[60px]'>
-          <AppReactApexCharts type='bar' height={125} width='100%' SerieData={SerieData} options={options} />
+          <AppReactApexCharts type='bar' height={125} width='100%' series={series} options={options} />
         </div>
       </CardContent>
     </Card>
