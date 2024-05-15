@@ -49,8 +49,6 @@ import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 
 import type { SystemMode } from '@core/types'
-import type { Values } from '@/types/apps/UserInfo'
-import type { Token } from '@/types/apps/UserInfo'
 
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
@@ -69,21 +67,6 @@ const MaskImg = styled('img')({
   insetBlockEnd: 0,
   zIndex: -1
 })
-
-export const UserData = []
-export let valor: Values = {
-  empresaId: 0,
-  empresaName: '',
-  clientcode: '',
-  clienteId: 0,
-  tipoUsuariO: '',
-  rnc: ''
-}
-export type LocalValus = typeof valor
-
-export let UserToken: Token = {
-  token: ''
-}
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
@@ -140,8 +123,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     if (tokens != 'Credeciales no valida') {
       const valueRequest = await AuthInfo(tokens)
 
-      valor = valueRequest
-      UserToken = tokens
+      console.log(valueRequest)
+      localStorage.setItem('Values', JSON.stringify(valueRequest))
+      localStorage.setItem('Token', JSON.stringify(tokens))
       router.push(`home`)
       setLoading(false)
     } else {
