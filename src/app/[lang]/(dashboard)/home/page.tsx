@@ -8,7 +8,6 @@ import Grid from '@mui/material/Grid'
 import { useTheme } from '@mui/material/styles'
 
 import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import { valor } from '@/views/Login'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
@@ -21,7 +20,7 @@ import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClie
 
 export default function Loyalti() {
 
-  console.log(valor.empresaId)
+  const valor = JSON.parse(localStorage.getItem("Values")!)
   const datarequest = UseFidelizacionRequestApi(getcardsdata, valor.empresaId)
   const theme = useTheme()
 

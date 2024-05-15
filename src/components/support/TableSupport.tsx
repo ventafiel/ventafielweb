@@ -54,7 +54,6 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { TerminalsType } from '@/types/apps/Terminales'
 import type { Locale } from '@configs/i18n'
 
 // import { getInitials } from '@/utils/getInitials'
@@ -67,9 +66,12 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
+import type { RequestType } from '@/types/apps/Request'
 
 // Style Imports
+
 import tableStyles from '@core/styles/table.module.css'
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -80,7 +82,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = TerminalsType & {
+type TerminalsTypeWithAction = RequestType & {
   action?: string
 }
 
@@ -128,87 +130,23 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = () => {
+const TableSupport = ({Data}: {Data:any}) => {
+
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
   const [sucursales, setSucursales] = useState<string>('')
 
-  const fakeTerminalsData: TerminalsType[] = [
-    {
-      codigo: 1,
-      nombre: 'Terminal 1',
-      serial: 'ABC123',
-      modelo: 'Modelo X',
-      grupo: 'Grupo A',
-      linea1: 'Línea 1.1',
-      linea2: 'Línea 1.2',
-      linea3: 'Línea 1.3',
-      sorteo: 'Sorteo A',
-      montopuntos: 1000,
-      cantidadpuntos: 100,
-      valorpuntos: 10
-    },
-    {
-      codigo: 2,
-      nombre: 'Terminal 2',
-      serial: 'DEF456',
-      modelo: 'Modelo Y',
-      grupo: 'Grupo B',
-      linea1: 'Línea 2.1',
-      linea2: 'Línea 2.2',
-      linea3: 'Línea 2.3',
-      sorteo: 'Sorteo B',
-      montopuntos: 2000,
-      cantidadpuntos: 200,
-      valorpuntos: 10
-    },
-    {
-      codigo: 3,
-      nombre: 'Terminal 3',
-      serial: 'GHI789',
-      modelo: 'Modelo Z',
-      grupo: 'Grupo C',
-      linea1: 'Línea 3.1',
-      linea2: 'Línea 3.2',
-      linea3: 'Línea 3.3',
-      sorteo: 'Sorteo C',
-      montopuntos: 1500,
-      cantidadpuntos: 150,
-      valorpuntos: 10
-    },
-    {
-      codigo: 4,
-      nombre: 'Terminal 4',
-      serial: 'JKL012',
-      modelo: 'Modelo X2',
-      grupo: 'Grupo A',
-      linea1: 'Línea 4.1',
-      linea2: 'Línea 4.2',
-      linea3: 'Línea 4.3',
-      sorteo: 'Sorteo A2',
-      montopuntos: 2500,
-      cantidadpuntos: 250,
-      valorpuntos: 10
-    },
-    {
-      codigo: 5,
-      nombre: 'Terminal 5',
-      serial: 'MNO345',
-      modelo: 'Modelo Y2',
-      grupo: 'Grupo B',
-      linea1: 'Línea 5.1',
-      linea2: 'Línea 5.2',
-      linea3: 'Línea 5.3',
-      sorteo: 'Sorteo B2',
-      montopuntos: 3000,
-      cantidadpuntos: 300,
-      valorpuntos: 10
-    }
-  ]
-
   const [rowSelection, setRowSelection] = useState({})
 
-  const [data] = useState(...[fakeTerminalsData])
+  const [data, setValue] = useState([])
+
+
+  useEffect(() => {
+    if (data && typeof data === 'object') {
+      setValue(...[Data])
+    }
+  }, [Data])
+
   const [globalFilter, setGlobalFilter] = useState('')
 
   const handleClick = async () => {
@@ -288,152 +226,152 @@ const TableSupport = () => {
         )
       },
 
-      columnHelper.accessor('codigo', {
-        header: 'CODIGO',
+      columnHelper.accessor('id', {
+        header: 'N.Solicitud',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.codigo}
+                {row.original.id}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombre', {
-        header: 'NOMBRE',
+      columnHelper.accessor('fecha', {
+        header: 'Fecha Registro',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+                {row.original.fecha}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('serial', {
-        header: 'SERIAL',
+      columnHelper.accessor('CreatedBy', {
+        header: 'Creado por',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.serial}
+                {row.original.CreatedBy}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('modelo', {
-        header: 'MODELO',
+      columnHelper.accessor('serviceTypeId', {
+        header: 'Tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.modelo}
+                {row.original.serviceTypeId}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('grupo', {
-        header: 'GRUPO',
+      columnHelper.accessor('productCode', {
+        header: 'Producto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.grupo}
+                {row.original.productCode}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('linea1', {
-        header: 'Linea1',
+      columnHelper.accessor('reference', {
+        header: 'Referencia',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.linea1}
+                {row.original.reference}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('linea2', {
-        header: 'linea2',
+      columnHelper.accessor('cantidad', {
+        header: 'Cantidad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.linea2}
+                {row.original.cantidad}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('linea3', {
-        header: 'linea3',
+      columnHelper.accessor('Tecnico', {
+        header: 'Tecnico Asignado',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.linea3}
+                {row.original.Tecnico}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('sorteo', {
-        header: 'Sorteo',
+      columnHelper.accessor('Statuss', {
+        header: 'Status',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.sorteo}
+                {row.original.Statuss}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('montopuntos', {
-        header: 'Monto Calcular Puntos',
+      columnHelper.accessor('SLA', {
+        header: 'SLA',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.montopuntos}
+                {row.original.SLA}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('cantidadpuntos', {
-        header: 'Cantidad de Puntos',
+      columnHelper.accessor('ValoracionId', {
+        header: 'Calificacion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.cantidadpuntos}
+                {row.original.ValoracionId}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('valorpuntos', {
-        header: 'Valor de Puntos',
+      columnHelper.accessor('comentary', {
+        header: 'Comentario de la calificacion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.valorpuntos}
+                {row.original.comentary}
               </Typography>
             </div>
           </div>
@@ -444,7 +382,7 @@ const TableSupport = () => {
   )
 
   const table = useReactTable({
-    data: data as TerminalsType[],
+    data: data as RequestType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter

@@ -20,9 +20,18 @@ import CustomAvatar from '@core/components/mui/Avatar'
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart'))
 
-const series = [{ data: [40, 20, 65, 50] }]
+//const series = [{ data: [40, 20, 65, 50] }]
 
-const LineAreaDailySalesChart = () => {
+type Props = {
+  title: string
+  Porcertanje: number
+  series: Array<{ data: number[] }>
+}
+
+
+
+
+const LineAreaDailySalesChart = ({title,Porcertanje,series}: Props) => {
   // Hook
   const theme = useTheme()
 
@@ -92,15 +101,15 @@ const LineAreaDailySalesChart = () => {
   const avatarIconSize = 28
 
   return (
-    <Card className='pbe-6'>
-      <CardHeader title='' className='pbe-3' />
+    <Card className='pbe'>
+      <CardHeader title='' className='pbe' />
 
-      <CardContent className='flex flex-col gap-y-3 items-start '>
+      <CardContent className='flex flex-col gap items-start '>
         <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColor}>
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />
         </CustomAvatar>
-        <Typography>Total Sales This Month</Typography>
-        <Typography variant='h4'>$28,450</Typography>
+        <Typography>{title}</Typography>
+        <Typography variant='h4'>%{Porcertanje}</Typography>
       </CardContent>
       <AppReactApexCharts type='area' height={88} series={series} options={options} />
     </Card>

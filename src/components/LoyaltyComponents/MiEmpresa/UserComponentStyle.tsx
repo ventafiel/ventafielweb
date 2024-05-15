@@ -36,6 +36,7 @@ export default function MyCompany({
     }
   }, [userTerminalesData.data])
 
+
   return (
     <div>
       <div>
