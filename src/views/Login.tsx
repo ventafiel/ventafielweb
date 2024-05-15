@@ -38,6 +38,7 @@ import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 //import Link from '@components/Link'
 import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
+import Image from 'next/image'
 
 // Config Imports
 // import themeConfig from '@configs/themeConfig'
@@ -54,16 +55,10 @@ import type { Token } from '@/types/apps/UserInfo'
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
-  blockSize: 'auto',
-  maxBlockSize: 680,
-  maxInlineSize: '100%',
-  margin: theme.spacing(12),
-  [theme.breakpoints.down(1536)]: {
-    maxBlockSize: 550
-  },
-  [theme.breakpoints.down('lg')]: {
-    maxBlockSize: 450
-  }
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  margin: theme.spacing(-5)
 }))
 
 const MaskImg = styled('img')({
@@ -84,6 +79,8 @@ export let valor: Values = {
   tipoUsuariO: '',
   rnc: ''
 }
+export type LocalValus = typeof valor
+
 export let UserToken: Token = {
   token: ''
 }
@@ -99,7 +96,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
   const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
   const borderedDarkIllustration = '/images/illustrations/auth/v2-login-dark-border.png'
-  const borderedLightIllustration = '/images/illustrations/auth/v2-login-light-border.png'
+  // const borderedLightIllustration = '/images/illustrations/auth/v2-login-light-border.png'
+  const borderedLightIllustration = '/images/illustrations/auth/LoginPage.png'
 
   // import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
   // import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
@@ -110,7 +108,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const { settings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
-  const authBackground = useImageVariant(mode, lightImg, darkImg)
+  // const authBackground = useImageVariant(mode, lightImg, darkImg)
+  // const authBackground=
   const [pass, setPass] = useState<string>('')
   const [email, setEmail] = useState<string>('')
 
@@ -199,23 +198,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const router = useRouter()
   return (
     <div className='flex bs-full justify-center'>
-      <div
-        className={classnames(
-          'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden',
-          {
-            'border-ie': settings.skin === 'bordered'
-          }
-        )}
-      >
-        <LoginIllustration src={characterIllustration} alt='character-illustration' />
-        {!hidden && (
-          <MaskImg
-            alt='mask'
-            src={authBackground}
-            className={classnames({ 'scale-x-[-1]': theme.direction === 'rtl' })}
-          />
-        )}
+      <div className={classnames('flex items-center justify-center flex-1 min-h-[100vh] w-full p-0 m-0')}>
+        <LoginIllustration src='/images/illustrations/auth/LoginPage.png' alt='character-illustration' />
       </div>
+
       <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[480px]'>
         <div className='absolute block-start-5 sm:block-start-[33px] inline-start-6 sm:inline-start-[38px]'>
           <Logo />
@@ -266,8 +252,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               }}
             />
             <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
-              <FormControlLabel control={<Checkbox />} label='Remember me' />
-              <Typography className='text-end' color='primary'>
+              <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
+              <Typography className='text-end' color='success'>
                 Forgot password?
               </Typography>
             </div>
@@ -278,6 +264,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               loadingPosition='end'
               endIcon={<SvgIcon />}
               type='button'
+              color='primary'
               onClick={async () => {
                 await handlerClick()
               }}
