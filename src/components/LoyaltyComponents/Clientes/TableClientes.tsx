@@ -57,7 +57,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import type { CustomersType } from '@/types/apps/Customers'
 import type { Locale } from '@configs/i18n'
 
-import { valor } from '@/views/Login'
+// import { valor } from '@/views/Login'
 
 // import { getInitials } from '@/utils/getInitials'
 
@@ -152,7 +152,7 @@ const ClientesListTable = () => {
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
 
-  const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
+  const parmas = { pais: pais, empresaid: 8, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
