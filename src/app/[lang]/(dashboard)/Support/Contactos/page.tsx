@@ -8,7 +8,6 @@ import ContactsComponent from '@/components/LoyaltyComponents/Contacts/ContactsC
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetContacts } from '@/libs/ContactosApi/ContactosRequestApi'
 
-
 const Contacts = () => {
   const params = {
     ClienteCode: 'CL001279',
@@ -16,9 +15,6 @@ const Contacts = () => {
   }
 
   const getContatocs = UseFidelizacionHook(GetContacts, params)
-
-
-
 
   const [data, setData] = useState({
     name: '',
@@ -32,17 +28,15 @@ const Contacts = () => {
   }, [getContatocs.data])
 
   type AddGeneralsData = {
-    agenteDeCobro?:
-    {
+    agenteDeCobro?: {
       name: string
       number: string
-    },
-    servicioAlCliente?:
-    {
+    }
+    servicioAlCliente?: {
       name: string
       number: string
-    },
-    vendedor?:{
+    }
+    vendedor?: {
       name: string
       number: string
     }

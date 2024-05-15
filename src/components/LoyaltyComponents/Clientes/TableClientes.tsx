@@ -57,6 +57,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import type { CustomersType } from '@/types/apps/Customers'
 import type { Locale } from '@configs/i18n'
 
+// import { valor } from '@/views/Login'
+
 // import { getInitials } from '@/utils/getInitials'
 
 // Component Imports
@@ -166,7 +168,7 @@ const ClientesListTable = () => {
     }
   }, [datacontries])
 
-//  console.log(UserData)
+  //  console.log(UserData)
 
   const CustomersData = datacustomers.data
 
@@ -178,11 +180,12 @@ const ClientesListTable = () => {
 
   const handleClick = async () => {
     try {
-      parmas.empresaid = 8
+      // parmas.empresaid = 8
+      console.log(parmas)
 
       const result = await getAllCustomers(parmas)
 
-    //  console.log(result)
+      //  console.log(result)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -472,7 +475,7 @@ const ClientesListTable = () => {
               <MenuItem value=''>Estado</MenuItem>
 
               {estadoOptions.map(option => (
-                <MenuItem key={option.regionId} value={option.region}>
+                <MenuItem key={option.regionId} value={option.regionId}>
                   {option.region}
                 </MenuItem>
               ))}

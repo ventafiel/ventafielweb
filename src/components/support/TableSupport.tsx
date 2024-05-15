@@ -72,7 +72,6 @@ import type { RequestType } from '@/types/apps/Request'
 
 import tableStyles from '@core/styles/table.module.css'
 
-
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -130,8 +129,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = ({Data}: {Data:any}) => {
-
+const TableSupport = ({ Data }: { Data: any }) => {
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
   const [sucursales, setSucursales] = useState<string>('')
@@ -140,7 +138,6 @@ const TableSupport = ({Data}: {Data:any}) => {
 
   const [data, setValue] = useState([])
 
-
   useEffect(() => {
     if (data && typeof data === 'object') {
       setValue(...[Data])
@@ -148,6 +145,10 @@ const TableSupport = ({Data}: {Data:any}) => {
   }, [Data])
 
   const [globalFilter, setGlobalFilter] = useState('')
+
+  // if (true) {
+  //   setData(fakeTerminalsData)
+  // }
 
   const handleClick = async () => {
     try {

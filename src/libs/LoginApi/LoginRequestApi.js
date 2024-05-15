@@ -22,8 +22,7 @@ export const AuthLogin = async params => {
 
 export const AuthInfo = async token => {
   try {
-
-   const response =  await fetch(`${AuthApI}/Ncfmovil/auth/getInfoWeb`, {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/getInfoWeb`, {
       method: 'GET',
       headers: {
         Authorization: 'Bearer ' + token
@@ -31,8 +30,5 @@ export const AuthInfo = async token => {
     })
 
     return response.json()
-
-  }catch(error){
-
-  }
+  } catch (error) {}
 }

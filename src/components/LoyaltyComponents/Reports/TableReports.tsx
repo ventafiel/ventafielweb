@@ -448,19 +448,16 @@ const TableReports = () => {
       { id: 12, name: 'Diciembre' }
     ]
 
-    const currentMonthIndex = new Date().getMonth() // Índice del mes actual (0 para enero, 11 para diciembre)
+    const currentMonthIndex = new Date().getMonth()
 
-    // Mueve el mes actual al principio de la lista
     const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
     return monthsList
   }
 
-  // Función para obtener la lista de 5 años con el año actual primero
   function getYearsList() {
-    const currentYear = new Date().getFullYear() // Año actual
+    const currentYear = new Date().getFullYear()
 
-    // Crea una lista de 5 años, comenzando por el año actual
     const yearsList = []
 
     for (let i = 0; i < 5; i++) {
@@ -472,7 +469,6 @@ const TableReports = () => {
 
   const monthsList = getMonthsList()
 
-  // console.log(monthsList)
   const yearsList = getYearsList()
 
   return (
@@ -480,12 +476,7 @@ const TableReports = () => {
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={8}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-            <Typography
-              variant='h1' // Cambia el tamaño de la letra a un tamaño grande (h4)
-              fontWeight='bold' // Aplica negritas al texto
-              className='font-medium'
-              color='text.primary'
-            >
+            <Typography variant='h1' fontWeight='bold' className='font-medium' color='text.primary'>
               Reporte de Consumo
             </Typography>
           </CardContent>

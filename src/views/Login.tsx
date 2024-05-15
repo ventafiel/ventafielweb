@@ -32,12 +32,13 @@ import classnames from 'classnames'
 
 // Type Imports
 
-import {AuthInfo} from '@/libs/LoginApi/LoginRequestApi'
+import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
 //import Link from '@components/Link'
 import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
+import Image from 'next/image'
 
 // Config Imports
 // import themeConfig from '@configs/themeConfig'
@@ -47,23 +48,15 @@ import { useImageVariant } from '@core/hooks/useImageVariant'
 import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 
-
-
 import type { SystemMode } from '@core/types'
 
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
-  blockSize: 'auto',
-  maxBlockSize: 680,
-  maxInlineSize: '100%',
-  margin: theme.spacing(12),
-  [theme.breakpoints.down(1536)]: {
-    maxBlockSize: 550
-  },
-  [theme.breakpoints.down('lg')]: {
-    maxBlockSize: 450
-  }
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  margin: theme.spacing(-5)
 }))
 
 const MaskImg = styled('img')({
@@ -86,7 +79,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
   const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
   const borderedDarkIllustration = '/images/illustrations/auth/v2-login-dark-border.png'
-  const borderedLightIllustration = '/images/illustrations/auth/v2-login-light-border.png'
+  // const borderedLightIllustration = '/images/illustrations/auth/v2-login-light-border.png'
+  const borderedLightIllustration = '/images/illustrations/auth/LoginPage.png'
 
   // import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
   // import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
@@ -97,7 +91,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const { settings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
-  const authBackground = useImageVariant(mode, lightImg, darkImg)
+  // const authBackground = useImageVariant(mode, lightImg, darkImg)
+  // const authBackground=
   const [pass, setPass] = useState<string>('')
   const [email, setEmail] = useState<string>('')
 
@@ -113,45 +108,36 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   // const { lang: locale } = useParams()
 
-  const [token, setToken] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false);
-  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false);
+  const [token, setToken] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
 
   const handlerClick = async () => {
+    setLoading(true)
 
-    setLoading(true);
+    const tokens = await AuthLogin(params)
 
-    const tokens = await AuthLogin(params);
+    setToken(tokens)
 
-    setToken(tokens);
-
-    if(tokens != "Credeciales no valida") 
-    {
-
+    if (tokens != 'Credeciales no valida') {
       const valueRequest = await AuthInfo(tokens)
 
       console.log(valueRequest)
-      localStorage.setItem("Values", JSON.stringify(valueRequest));
-      localStorage.setItem("Token", JSON.stringify(tokens))
+      localStorage.setItem('Values', JSON.stringify(valueRequest))
+      localStorage.setItem('Token', JSON.stringify(tokens))
       router.push(`home`)
-      setLoading(false);
+      setLoading(false)
+    } else {
+      setLoading(false)
     }
-    else{
-      setLoading(false);
-    }
-
-        
   }
 
   const alert = () => {
-    if(VisibleFalseAlert){
-      return (
-    <Alert severity="error">This is an error Alert.</Alert>
-      )
-    }
-    else if(VisibleTrueAlert) {
-     return (<Alert severity="success">This is an error Alert.</Alert>)
+    if (VisibleFalseAlert) {
+      return <Alert severity='error'>This is an error Alert.</Alert>
+    } else if (VisibleTrueAlert) {
+      return <Alert severity='success'>This is an error Alert.</Alert>
     }
   }
 
@@ -160,17 +146,14 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     password: pass
   }
 
-  useEffect(()=> {
-    if(token == "Credeciales no valida")
-    {
+  useEffect(() => {
+    if (token == 'Credeciales no valida') {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
+    } else if (token != 'Credeciales no valida' && token != '') {
+      SetVisibleTrueAlert(true)
+      SetVisibleFalseAlert(false)
     }
-    else if(token != "Credeciales no valida" && token!= '')
-      {
-        SetVisibleTrueAlert(true)
-        SetVisibleFalseAlert(false)
-      }
   }, [token])
 
   // const AuthLogin = async (email, pass) => {
@@ -198,25 +181,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // }
   const router = useRouter()
   return (
-    
     <div className='flex bs-full justify-center'>
-      <div
-        className={classnames(
-          'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden',
-          {
-            'border-ie': settings.skin === 'bordered'
-          }
-        )}
-      >
-        <LoginIllustration src={characterIllustration} alt='character-illustration' />
-        {!hidden && (
-          <MaskImg
-            alt='mask'
-            src={authBackground}
-            className={classnames({ 'scale-x-[-1]': theme.direction === 'rtl' })}
-          />
-        )}
+      <div className={classnames('flex items-center justify-center flex-1 min-h-[100vh] w-full p-0 m-0')}>
+        <LoginIllustration src='/images/illustrations/auth/LoginPage.png' alt='character-illustration' />
       </div>
+
       <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[480px]'>
         <div className='absolute block-start-5 sm:block-start-[33px] inline-start-6 sm:inline-start-[38px]'>
           <Logo />
@@ -228,10 +197,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           </div>
 
           <form
-
             noValidate
             autoComplete='off'
-            
             // onSubmit={e => {
             //   // UserData.push(AuthLogin(email, pass))
             //   const Data = AuthLogin(params)
@@ -241,7 +208,6 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             className='flex flex-col gap-5'
           >
             {alert()}
-
 
             <CustomTextField
               autoFocus
@@ -270,8 +236,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               }}
             />
             <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
-              <FormControlLabel control={<Checkbox />} label='Remember me' />
-              <Typography className='text-end' color='primary'>
+              <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
+              <Typography className='text-end' color='success'>
                 Forgot password?
               </Typography>
             </div>
@@ -280,10 +246,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               variant='contained'
               loading={loading}
               loadingPosition='end'
-              endIcon={<SvgIcon/>}
+              endIcon={<SvgIcon />}
               type='button'
-              onClick={ async () => {
-              await handlerClick()
+              color='primary'
+              onClick={async () => {
+                await handlerClick()
               }}
             >
               Login

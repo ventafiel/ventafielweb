@@ -5,7 +5,7 @@ import { FidelizacionAPI } from '../ApiConfi'
 export const getAllCustomers = async params => {
   try {
     const response = await fetch(
-      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${params.empresaid}&CountryId=${params.pais || 0}&CityId=${params.ciudad || 0}&EstadoId=${params.ciudad || 0}`,
+      `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${params.empresaid}&CountryId=${params.pais || 0}&CityId=${params.ciudad || 0}&EstadoId=${params.estado || 0}`,
       {
         method: 'GET'
       }
@@ -29,7 +29,7 @@ export const getAllCities = async empresaid => {
   }
 }
 
-export const getcardsdata = async (params) => {
+export const getcardsdata = async params => {
   try {
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsClients?EmpresaId=${params}`, {
       method: 'GET'
@@ -44,7 +44,8 @@ export const getcardsdata = async (params) => {
 export const getConsumos = async params => {
   const dataparams = {
     year: params.year,
-    month: params.month
+    month: params.month,
+    empresaid: params.empresaid
   }
 
   try {
