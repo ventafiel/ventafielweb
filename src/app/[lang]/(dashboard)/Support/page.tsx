@@ -3,23 +3,111 @@
 import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
-
+import { GetRequest,GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChart'
 import TableSupport from '@/components/support/TableSupport'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { useEffect, useState } from 'react'
 
-const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
+const MonthMap: { [key: string]: number } = {
+  January: 0,
+  February: 1,
+  March: 2,
+  April: 3,
+  May: 4,
+  June: 5,
+  July: 6,
+  August: 7,
+  September: 8,
+  October: 9,
+  November: 10,
+  December: 11
+}
+
+
+
+
 
 const Page = () => {
-  const theme = useTheme()
+
+  const [datos] = useState({
+    satisfaccion: 0,
+    slaCumplimiento: 0,
+    solicitudesDiariasCerradas: [],
+    solicitudesPendientes: 0,
+    solicitudesPorMes: []
+  })
+  
+  type CardsType = {
+    satisfaccion: number,
+    slaCumplimiento: number,
+    solicitudesDiariasCerradas: never[],
+    solicitudesPendientes: number,
+    solicitudesPorMes: { months: number; total: number }[]
+  }
+  
+  type AddGeneralsDataProps = {
+    datos?: CardsType
+  }
+  
+  const initialgenearlData: AddGeneralsDataProps['datos'] = {
+    satisfaccion: datos.satisfaccion,
+    slaCumplimiento: datos.slaCumplimiento,
+    solicitudesDiariasCerradas: datos.solicitudesDiariasCerradas,
+    solicitudesPendientes: datos.solicitudesPendientes,
+    solicitudesPorMes: datos.solicitudesPorMes
+  }
+
+  const valor = JSON.parse(localStorage.getItem("Values")!)
+  const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode)
+  const RequestDataCards = UseFidelizacionHook(GetRequestCard, valor.clientcode)
+
+  const [Cards, SetCards] = useState<CardsType>(initialgenearlData);
+  const [data, setData] = useState([RequestData])
+
+  useEffect(() => {
+    if (RequestData.data && typeof RequestData.data === 'object') {
+      setData(...[RequestData.data])
+    }
+  }, [RequestData.data])
+
+  useEffect(()=> {
+    if (RequestDataCards.data && typeof RequestDataCards.data === 'object') {
+      SetCards(prevState => ({ ...prevState, ...RequestDataCards.data }))
+    }
+  }, [RequestDataCards.data])
+
+  let datatransaccionesPormes
+
+    if (Cards.solicitudesPorMes) {
+      Cards.solicitudesPorMes.sort((a, b) => {
+        return MonthMap[a.months] - MonthMap[b.months]
+      })
+      datatransaccionesPormes = [
+        {
+          data: Cards.solicitudesPorMes.map(item => item.total)
+        }
+      ]
+      console.log(datatransaccionesPormes, 'mes')
+    }
+
+  if(!datatransaccionesPormes)
+    datatransaccionesPormes=[ {data:[0,0,0,0,0,0,]}]
+
+  const theme = useTheme() 
 
   return (
+    
     <div>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={2.5}>
-          <LineAreaDailySalesChart />
+        <Grid item xs={12} sm={6} md={4} lg={3}>
+          <LineAreaDailySalesChart 
+            series={datatransaccionesPormes}
+            title='Solicitudes del año'
+            Porcertanje={80}/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -27,14 +115,14 @@ const Page = () => {
             subheader='Ultimo Mes'
             Total='$150'
             Porcertanje='19.05%'
-            series={seriesData}
+            series={datatransaccionesPormes}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Solicitudes Cerradas'
+            title='Solicitudes Pendientes'
             subtitle='Ultima Semana'
-            stats='24.67k'
+            stats={String(Cards.solicitudesPendientes)}
             avatarColor='error'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -64,7 +152,7 @@ const Page = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TableSupport />
+          <TableSupport Data={ data != undefined  ? data : []}/>
         </Grid>
       </Grid>
     </div>

@@ -6,7 +6,7 @@ import { useTheme } from '@mui/material/styles'
 
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
-//import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+
 //import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import TableTerminals from '@/components/MyCompanyComponets/Terminales/TableTerminals'

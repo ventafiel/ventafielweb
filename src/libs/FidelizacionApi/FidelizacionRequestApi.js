@@ -29,13 +29,13 @@ export const getAllCities = async empresaid => {
   }
 }
 
-export const getcardsdata = async () => {
+export const getcardsdata = async (params) => {
   try {
-    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsClients?EmpresaId=430`, {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsClients?EmpresaId=${params}`, {
       method: 'GET'
     })
 
-    return await response.json()
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }

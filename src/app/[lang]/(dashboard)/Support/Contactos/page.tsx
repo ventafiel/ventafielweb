@@ -8,6 +8,7 @@ import ContactsComponent from '@/components/LoyaltyComponents/Contacts/ContactsC
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetContacts } from '@/libs/ContactosApi/ContactosRequestApi'
 
+
 const Contacts = () => {
   const params = {
     ClienteCode: 'CL001279',
@@ -16,17 +17,91 @@ const Contacts = () => {
 
   const getContatocs = UseFidelizacionHook(GetContacts, params)
 
-  const [value, SetValue] = useState(...[getContatocs.data])
+
+
+
+  const [data, setData] = useState({
+    name: '',
+    number: ''
+  })
 
   useEffect(() => {
-    SetValue(getContatocs.data)
+    if (getContatocs.data && typeof getContatocs.data === 'object') {
+      setData(prevState => ({ ...prevState, ...getContatocs.data }))
+    }
   }, [getContatocs.data])
 
-  //console.log(value)
+  type AddGeneralsData = {
+    agenteDeCobro?:
+    {
+      name: string
+      number: string
+    },
+    servicioAlCliente?:
+    {
+      name: string
+      number: string
+    },
+    vendedor?:{
+      name: string
+      number: string
+    }
+  }
+
+  type AddGeneralsDataProps = {
+    data?: AddGeneralsData
+  }
+
+  const initialgenearlData: AddGeneralsDataProps['data'] = {
+    agenteDeCobro: {
+      name: data.name,
+      number: data.number
+    },
+    vendedor: {
+      name: data.name,
+      number: data.number
+    },
+    servicioAlCliente: {
+      name: data.name,
+      number: data.number
+    }
+  }
+
+  const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
+
+  useEffect(() => {
+    setValue(prevState => ({ ...prevState, ...getContatocs.data }))
+  }, [getContatocs.data])
 
   return (
     <div>
-      <Grid item xs={12}></Grid>
+      <Grid item xs={12}>
+        <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+          <div className='flex flex-col gap-2'>
+            <ContactsComponent
+              Nombre={value?.agenteDeCobro != null ? value.agenteDeCobro.name : ''}
+              Contacto={value.agenteDeCobro != null ? value.agenteDeCobro.number : ''}
+              departamento={value.agenteDeCobro != null ? 'agenteDeCobro' : ''}
+            />
+          </div>
+
+          <div className='flex flex-col gap-2'>
+            <ContactsComponent
+              Nombre={value.servicioAlCliente != null ? value.servicioAlCliente.name : ''}
+              Contacto={value.servicioAlCliente != null ? value.servicioAlCliente.number : ''}
+              departamento={value.servicioAlCliente != null ? 'servicio al Cliente' : ''}
+            />
+          </div>
+
+          <div className='flex flex-col gap-2'>
+            <ContactsComponent
+              Nombre={value.vendedor != null ? value.vendedor.name : ''}
+              Contacto={value.vendedor != null ? value.vendedor.number : ''}
+              departamento={value.vendedor != null ? 'Vendedor' : ''}
+            />
+          </div>
+        </div>
+      </Grid>
     </div>
   )
 }
