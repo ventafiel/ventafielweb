@@ -14,7 +14,7 @@ import { getLocalizedUrl, isUrlMissingLocale } from '@/utils/i18n'
 import { ensurePrefix } from '@/utils/string'
 
 // Constants
-const HOME_PAGE_URL = '/home'
+const HOME_PAGE_URL = '/login'
 
 const getLocale = (request: NextRequest): string | undefined => {
   // Try to get locale from URL

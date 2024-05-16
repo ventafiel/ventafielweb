@@ -18,7 +18,8 @@ const Contacts = () => {
 
   const [data, setData] = useState({
     name: '',
-    number: ''
+    number: '',
+    imageUrl: ''
   })
 
   useEffect(() => {
@@ -31,14 +32,17 @@ const Contacts = () => {
     agenteDeCobro?: {
       name: string
       number: string
+      imageUrl: string
     }
     servicioAlCliente?: {
       name: string
       number: string
+      imageUrl: string
     }
     vendedor?: {
       name: string
       number: string
+      imageUrl: string
     }
   }
 
@@ -49,15 +53,18 @@ const Contacts = () => {
   const initialgenearlData: AddGeneralsDataProps['data'] = {
     agenteDeCobro: {
       name: data.name,
-      number: data.number
+      number: data.number,
+      imageUrl: data.imageUrl
     },
     vendedor: {
       name: data.name,
-      number: data.number
+      number: data.number,
+      imageUrl: data.imageUrl
     },
     servicioAlCliente: {
       name: data.name,
-      number: data.number
+      number: data.number,
+      imageUrl: data.imageUrl
     }
   }
 
@@ -76,6 +83,7 @@ const Contacts = () => {
               Nombre={value?.agenteDeCobro != null ? value.agenteDeCobro.name : ''}
               Contacto={value.agenteDeCobro != null ? value.agenteDeCobro.number : ''}
               departamento={value.agenteDeCobro != null ? 'agenteDeCobro' : ''}
+              imageUrl={value.agenteDeCobro != null ? value.agenteDeCobro.imageUrl : ''}
             />
           </div>
 
@@ -84,6 +92,7 @@ const Contacts = () => {
               Nombre={value.servicioAlCliente != null ? value.servicioAlCliente.name : ''}
               Contacto={value.servicioAlCliente != null ? value.servicioAlCliente.number : ''}
               departamento={value.servicioAlCliente != null ? 'servicio al Cliente' : ''}
+              imageUrl={value.servicioAlCliente != null ? value.servicioAlCliente.imageUrl : ''}
             />
           </div>
 
@@ -92,6 +101,7 @@ const Contacts = () => {
               Nombre={value.vendedor != null ? value.vendedor.name : ''}
               Contacto={value.vendedor != null ? value.vendedor.number : ''}
               departamento={value.vendedor != null ? 'Vendedor' : ''}
+              imageUrl={value.vendedor != null ? value.vendedor.imageUrl : ''}
             />
           </div>
         </div>
