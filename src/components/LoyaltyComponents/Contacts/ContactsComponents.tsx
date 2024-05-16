@@ -2,8 +2,6 @@
 
 import Image from 'next/image'
 
-import classnames from 'classnames'
-
 import { Card, CardContent, CardHeader } from '@mui/material'
 
 import CustomAvatar from '@core/components/mui/Avatar'
@@ -13,27 +11,29 @@ import whatsapp from '@assets/img/whatsapp.jpg'
 const ContactsComponent = ({
   Nombre,
   departamento,
-  Contacto
+  Contacto,
+  imageUrl
 }: {
   Nombre: string
   departamento: string
-  Contacto: string
+  Contacto: string,
+  imageUrl: string
 }) => {
   return (
 
 
     <div className='flex flex-col gap-2'>
-          <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" />
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet"></link>
-    
+      <link rel="preconnect" href="https://fonts.googleapis.com"/>
+      <link rel="preconnect" href="https://fonts.gstatic.com" />
+      <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet"></link>
+          
       <Card style={{ height: '400px', width: '400px' }}>
         <CardHeader
           style={{ marginLeft: 75 }}
           title={
             <div>
               <CustomAvatar variant='rounded' skin='light-static' size={200} color='primary'>
-                <i className={classnames('text-[35px]', 'tabler-user')} />
+                <img src={imageUrl} width={250} height={250} alt='Image Person'></img>
               </CustomAvatar>
             </div>
           }

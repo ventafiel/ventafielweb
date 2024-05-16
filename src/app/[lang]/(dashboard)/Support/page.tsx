@@ -27,10 +27,6 @@ const MonthMap: { [key: string]: number } = {
   December: 11
 }
 
-
-
-
-
 const Page = () => {
 
   const [datos] = useState({
@@ -80,7 +76,7 @@ const Page = () => {
     }
   }, [RequestDataCards.data])
 
-  let datatransaccionesPormes
+  let datatransaccionesPormes 
 
     if (Cards.solicitudesPorMes) {
       Cards.solicitudesPorMes.sort((a, b) => {
@@ -94,8 +90,10 @@ const Page = () => {
       console.log(datatransaccionesPormes, 'mes')
     }
 
-  if(!datatransaccionesPormes)
+  if(datatransaccionesPormes?.values()){
     datatransaccionesPormes=[ {data:[0,0,0,0,0,0,]}]
+  }
+
 
   const theme = useTheme() 
 
@@ -105,7 +103,7 @@ const Page = () => {
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <LineAreaDailySalesChart 
-            series={datatransaccionesPormes}
+            series={datatransaccionesPormes!}
             title='Solicitudes del año'
             Porcertanje={80}/>
         </Grid>
@@ -115,7 +113,7 @@ const Page = () => {
             subheader='Ultimo Mes'
             Total='$150'
             Porcertanje='19.05%'
-            series={datatransaccionesPormes}
+            series={datatransaccionesPormes!}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -135,19 +133,19 @@ const Page = () => {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
-            title='1'
-            subheader='Total'
-            Total='Terminales inactivas totales'
-            Porcertanje='78'
+            title='Cumplimiento SLA'
+            subheader='Expenses more'
+            Total={String(Cards.slaCumplimiento)}
+            Porcertanje={String(Cards.slaCumplimiento)}
             chartColor={[theme.palette.warning.main]}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
-            title='1'
-            subheader='Total'
-            Total='Terminales inactivas totales'
-            Porcertanje='78'
+            title='Indice de Satisfaccion'
+            subheader='Than Last Month'
+            Total={String(Cards.satisfaccion)}
+            Porcertanje={String(Cards.satisfaccion)}
             chartColor={[theme.palette.error.main]}
           />
         </Grid>

@@ -5,10 +5,11 @@ export type RequestType = {
     closeDate?: string
     productCode?: number
     serviceTypeId?: number
+    serviceType? : string
     Statuss?: number
     id?: number
     validate?: boolean
-    Description?: string
+    Product?: string
     serviceRequestId?: number
     Tecnico?: string
     ValoracionId?: number

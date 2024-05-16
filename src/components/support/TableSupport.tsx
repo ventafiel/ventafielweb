@@ -266,26 +266,26 @@ const TableSupport = ({ Data }: { Data: any }) => {
         )
       }),
 
-      columnHelper.accessor('serviceTypeId', {
+      columnHelper.accessor('serviceType', {
         header: 'Tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.serviceTypeId}
+                {row.original.serviceType}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('productCode', {
+      columnHelper.accessor('Product', {
         header: 'Producto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.productCode}
+                {row.original.Product}
               </Typography>
             </div>
           </div>
