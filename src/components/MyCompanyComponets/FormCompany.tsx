@@ -1,92 +1,122 @@
 'use client'
-import { useState } from 'react'
-
+import { useEffect, useState } from 'react'
+import { GetEmpresaInfo } from '@/libs/MiEmpresaApi/UserTerminales'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { CardContent, Card, Grid, CardHeader, Button } from '@mui/material'
 import classNames from 'classnames'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 
-type AddGeneralsData = {
-  ID?: string
-  companyname?: string
-  Country?: string
-  City?: string
-  Address?: string
-  state?: string
-  email?: string
-  phone?: string
 
-  IdContact?: string
-  contactname?: string
-  AddressContact?: string
-  CountryContact?: string
-  CityContact?: string
-  stateContact?: string
-  phoneContact?: string
-  emailContact?: string
 
-  ContactPayID?: string
-  ContactPayname?: string
-  ContactPayAddress?: string
-  ContactPayCountry?: string
-  ContactPayCity?: string
-  ContactPaystate?: string
-  ContactPayphone?: string
-  ContactPayemail?: string
+const FormCompany = () => {
 
-  contactadimID?: string
-  contactadimname?: string
-  contactadimAddress?: string
-  contactadimCountry?: string
-  contactadimCity?: string
-  contactadimstate?: string
-  contactadimphone?: string
-  contactadimemail?: string
+  const [data, setData] = useState({
+
+        nombre: '',
+        empresaid: 0,
+        rnc: '',
+        direccion1: '',
+        telofono: '',
+        status: '',
+        pais: '',
+        ciudad: '',
+        estado: '',
+        direccion3: '',
+})
+
+  const [DataContacto, SetDataContacto] = useState({
+      id: 0,
+      nombre: '',
+      correo: '',
+      direccion: '',
+      cargo: '',
+      telofono: '',
+      area: '',
+      pais: '',
+      ciudad: '',
+      status: '',
+      estado: '',
+      telefono: ''
+  })
+
+
+type AddContactData = {
+  nombre?: string;
+  id?: number;
+  area?: string;
+  direccion?: string;
+  telefono?: string;
+  status?: string;
+  pais?: string;
+  ciudad?: string;
+  estado?: string;
+  cargo?: string;
 }
 
-type AddGeneralsDataProps = {
+type AddGeneralsData = {
+  nombre?: string;
+  empresaid?: number;
+  rnc?: string;
+  direccion1?: string;
+  telefono?: string;
+  status?: string;
+  pais?: string;
+  ciudad?: string;
+  estado?: string;
+  direccion3?: string;
+}
+
+type AddGeneralsAddContactData = {
+  data?: AddContactData
+}
+
+type AddGeneralsDatainfoEmpresa = {
   data?: AddGeneralsData
 }
 
-const initialgenearlData: AddGeneralsDataProps['data'] = {
-  companyname: '',
-  ID: '',
-  Address: '',
-  Country: '',
-  City: '',
-  state: '',
-  phone: '',
-  email: '',
-
-  IdContact: '',
-  contactname: '',
-  AddressContact: '',
-  CountryContact: '',
-  CityContact: '',
-  stateContact: '',
-  phoneContact: '',
-  emailContact: '',
-
-  ContactPayID: '',
-  ContactPayemail: '',
-  ContactPayphone: '',
-  ContactPaystate: '',
-  ContactPayCity: '',
-  ContactPayname: '',
-  ContactPayAddress: '',
-
-  contactadimID: '',
-  contactadimname: '',
-  contactadimAddress: '',
-  contactadimCountry: '',
-  contactadimCity: '',
-  contactadimstate: '',
-  contactadimphone: '',
-  contactadimemail: ''
+const initialContactlData: AddGeneralsAddContactData['data'] = {
+  nombre: DataContacto.nombre,
+  id: DataContacto.id,
+  area: DataContacto.area,
+  direccion: DataContacto.direccion,
+  telefono: DataContacto.telofono,
+  status: DataContacto.status,
+  pais: DataContacto.pais,
+  ciudad: DataContacto.ciudad,
+  estado: DataContacto.estado,
+  cargo:DataContacto.cargo
 }
 
-const FormCompany = () => {
-  const [generaldata, setGeneraldata] = useState<AddGeneralsDataProps['data']>(initialgenearlData)
+const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
+    nombre: data.nombre,
+    empresaid: data.empresaid,
+    rnc: data.rnc,
+    direccion1: data.direccion1,
+    telefono: data.telofono,
+    status: data.status,
+    pais: data.pais,
+    ciudad: data.ciudad,
+    estado: data.estado,
+    direccion3:data.direccion3
+}
+
+  const valor = JSON.parse(localStorage.getItem("Values")!)
+  const DataRequest = UseFidelizacionHook(GetEmpresaInfo, valor.empresaId);
+
+  const [infoEmpresa, setinfoEmpresa] = useState<AddGeneralsDatainfoEmpresa['data']>(initialgenearlData)
+
+  useEffect(() => {
+    if (DataRequest.data && typeof DataRequest.data === 'object') {
+      setData(prevState => ({ ...prevState, ...DataRequest.data }))
+    }
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    if (DataRequest.data && typeof DataRequest.data === 'object') {
+      SetDataContacto(prevState => ({ ...prevState, ...DataRequest.data }))
+    }
+  }, [DataRequest.data])
 
   return (
     <div>
@@ -105,8 +135,8 @@ const FormCompany = () => {
                         name='companyname'
                         variant='outlined'
                         placeholder='Busness Name'
-                        value={generaldata?.companyname}
-                        onChange={e => setGeneraldata({ ...generaldata, companyname: e.target.value })}
+                        value={infoEmpresa?.nombre}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, nombre: e.target.value})}
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
@@ -120,8 +150,8 @@ const FormCompany = () => {
                         name='ID'
                         variant='outlined'
                         placeholder='PIN Code'
-                        value={generaldata?.ID}
-                        onChange={e => setGeneraldata({ ...generaldata, ID: e.target.value })}
+                        value={infoEmpresa?.empresaid}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, empresaid: Number(e.target.value)})}
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
@@ -134,8 +164,8 @@ const FormCompany = () => {
                         name='Address'
                         variant='outlined'
                         placeholder='Address'
-                        value={generaldata?.Address}
-                        onChange={e => setGeneraldata({ ...generaldata, Address: e.target.value })}
+                        value={infoEmpresa?.direccion1}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, direccion1: e.target.value })}
                         className={classNames('min-is-[1000px]')}
                       ></CustomTextField>
                     </Grid>
@@ -148,8 +178,8 @@ const FormCompany = () => {
                         name='Country'
                         variant='outlined'
                         placeholder='United States'
-                        value={generaldata?.Country}
-                        onChange={e => setGeneraldata({ ...generaldata, Country: e.target.value })}
+                        value={infoEmpresa?.pais}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, pais: e.target.value })}
                         className={classNames('min-is-[300px]')}
                       ></CustomTextField>
                     </Grid>
@@ -162,8 +192,8 @@ const FormCompany = () => {
                         name='City'
                         variant='outlined'
                         placeholder='City'
-                        value={generaldata?.City}
-                        onChange={e => setGeneraldata({ ...generaldata, City: e.target.value })}
+                        value={infoEmpresa?.ciudad}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, ciudad: e.target.value })}
                         className={classNames('min-is-[300px]')}
                       ></CustomTextField>
                     </Grid>
@@ -176,8 +206,8 @@ const FormCompany = () => {
                         name='state'
                         variant='outlined'
                         placeholder='State'
-                        value={generaldata?.state}
-                        onChange={e => setGeneraldata({ ...generaldata, state: e.target.value })}
+                        value={infoEmpresa?.estado}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, estado: e.target.value })}
                         className={classNames('min-is-[300px]')}
                       ></CustomTextField>
                     </Grid>
@@ -190,8 +220,8 @@ const FormCompany = () => {
                         name='phone'
                         variant='outlined'
                         placeholder='Telefono'
-                        value={generaldata?.phone}
-                        onChange={e => setGeneraldata({ ...generaldata, phone: e.target.value })}
+                        value={infoEmpresa?.direccion3}
+                        onChange={e => setinfoEmpresa({ ...infoEmpresa, direccion3: e.target.value })}
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
@@ -204,8 +234,8 @@ const FormCompany = () => {
                         name='email'
                         variant='outlined'
                         placeholder='Email'
-                        value={generaldata?.email}
-                        onChange={e => setGeneraldata({ ...generaldata, email: e.target.value })}
+                        value=''
+                        //onChange={e => setinfoEmpresa({ ...infoEmpresa, email: e.target.value })}
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
@@ -215,7 +245,8 @@ const FormCompany = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12}>
+        
+        {/* <Grid item xs={12}>
           <Card>
             <CardHeader title='Contacto Principal' className='pbe-0' />
             <CardContent>
@@ -586,14 +617,14 @@ const FormCompany = () => {
               </Grid>
             </CardContent>
           </Card>
-        </Grid>
+        </Grid> */}
         <Grid item xs={14}>
           <Button
             size='large'
             variant='contained'
             className={classNames('min-is-[1160px]')}
             onClick={() => {
-              console.log(generaldata)
+              //console.log(generaldata)
             }}
           >
             Confirmar
