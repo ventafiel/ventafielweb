@@ -54,7 +54,7 @@ import type { SystemMode } from '@core/types'
 const LoginIllustration = styled('img')(({ theme }) => ({
   zIndex: 2,
   width: '100%',
-  height: '100%',
+  height: '70%',
   objectFit: 'cover',
   margin: theme.spacing(-5)
 }))
@@ -182,13 +182,14 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const router = useRouter()
   return (
     <div className='flex bs-full justify-center'>
-      <div className={classnames('flex items-center justify-center flex-1 min-h-[100vh] w-full p-0 m-0')}>
-        <LoginIllustration src='/images/illustrations/auth/LoginPage.png' alt='character-illustration' />
-      </div>
+      {/* <div className={classnames('flex items-center justify-center flex-1 min-h-[100vh] w-full p-0 m-0')}> */}
+      {/* <LoginIllustration src='/images/illustrations/auth/LoginPage.png' alt='character-illustration' /> */}
+      <img src='/images/illustrations/auth/LoginPage.png' width={1400} height={950}></img>
+      {/* </div> */}
 
       <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[480px]'>
         <div className='absolute block-start-5 sm:block-start-[33px] inline-start-6 sm:inline-start-[38px]'>
-          <Logo />
+          {/* <Logo /> */}
         </div>
         <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
           <div className='flex flex-col gap-1'>
@@ -237,7 +238,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             />
             <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
               <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
-              <Typography className='text-end' color='success'>
+              <Typography className='text-end' color='seagreen'>
                 Forgot password?
               </Typography>
             </div>
