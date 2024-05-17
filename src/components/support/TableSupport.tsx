@@ -253,13 +253,13 @@ const TableSupport = ({ Data }: { Data: any }) => {
         )
       }),
 
-      columnHelper.accessor('CreatedBy', {
+      columnHelper.accessor('createdBy', {
         header: 'Creado por',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.CreatedBy}
+                {row.original.createdBy}
               </Typography>
             </div>
           </div>
@@ -330,37 +330,37 @@ const TableSupport = ({ Data }: { Data: any }) => {
         )
       }),
 
-      columnHelper.accessor('Statuss', {
+      columnHelper.accessor('statuss', {
         header: 'Status',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Statuss}
+                {row.original.statuss}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('SLA', {
+      columnHelper.accessor('sla', {
         header: 'SLA',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.SLA}
+                {row.original.sla}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('ValoracionId', {
+      columnHelper.accessor('valoracionId', {
         header: 'Calificacion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.ValoracionId}
+                {row.original.valoracionId} - 5
               </Typography>
             </div>
           </div>

@@ -20,6 +20,9 @@ const LinearProgress = styled(MuiLinearProgress)(() => ({
 }))
 
 type Props = {
+  title: string
+  title1v: string
+  title2v: string
   Total: string
   SubVtotal: string
   SubStotal: string
@@ -29,13 +32,13 @@ type Props = {
   valor: string
 }
 
-const SalesOverview = ({ Total, SubVtotal, SubStotal, porcertaje, SubVporcertaje, SubSporcertaje, valor }: Props) => {
+const SalesOverview = ({ Total, SubVtotal, SubStotal, porcertaje, SubVporcertaje, SubSporcertaje, valor, title, title1v, title2v }: Props) => {
   return (
     <Card>
       <CardContent>
         <div className='flex items-start justify-between gap-3'>
           <div>
-            <Typography>Sales Overview</Typography>
+            <Typography>{title}</Typography>
             <Typography variant='h4'>{Total}</Typography>
           </div>
           <Typography color='success.main' className='font-medium'>
@@ -48,7 +51,7 @@ const SalesOverview = ({ Total, SubVtotal, SubStotal, porcertaje, SubVporcertaje
               <CustomAvatar skin='light' color='info' variant='rounded' size={24}>
                 <i className='tabler-shopping-cart text-lg' />
               </CustomAvatar>
-              <Typography>Order</Typography>
+              <Typography>{title1v}</Typography>
             </div>
             <Typography variant='h5'>{SubVporcertaje}</Typography>
             <Typography variant='body2' color='text.disabled'>
@@ -63,7 +66,7 @@ const SalesOverview = ({ Total, SubVtotal, SubStotal, porcertaje, SubVporcertaje
           <div className='flex items-end flex-col plb-2'>
             <div className='flex items-center mbe-2 gap-x-[6px]'>
               <Typography color='text.secondary' className='m'>
-                Visits
+                {title2v}
               </Typography>
               <CustomAvatar skin='light' variant='rounded' color='primary' size={24}>
                 <i className='tabler-link text-lg' />
