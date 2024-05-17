@@ -17,6 +17,7 @@ import { useDataEmpresa } from '@/store/dataStore'
 
 // Constants
 // const HOME_PAGE_URL = '/home'
+// //OJO ESTO ES PARA QUE MIENTRASTANTO ENTRE AL LOGIN
 //OJO ESTO ES PARA QUE MIENTRASTANTO ENTRE AL LOGIN
 const HOME_PAGE_URL = '/login'
 const LOGIN_PAGE_URL = '/login'
