@@ -1,4 +1,3 @@
-// Next Imports
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
@@ -13,8 +12,27 @@ import { i18n } from '@configs/i18n'
 import { getLocalizedUrl, isUrlMissingLocale } from '@/utils/i18n'
 import { ensurePrefix } from '@/utils/string'
 
+// Zustand Store Import
+import { useDataEmpresa } from '@/store/dataStore'
+
 // Constants
+// const HOME_PAGE_URL = '/home'
+//OJO ESTO ES PARA QUE MIENTRASTANTO ENTRE AL LOGIN
 const HOME_PAGE_URL = '/login'
+const LOGIN_PAGE_URL = '/login'
+
+// Temporary token for simulation
+// const TOKEN = false // Change this to simulate user login status
+
+// Helper function to access Zustand state outside of React
+const getEmpresaid = () => {
+  // You can use the store's getState method to get the current state
+  const { empresaid } = useDataEmpresa.getState()
+
+  // const bears = useStore((state) => state.empresaid)
+
+  return empresaid
+}
 
 const getLocale = (request: NextRequest): string | undefined => {
   // Try to get locale from URL
@@ -66,19 +84,30 @@ export default async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname
 
-  // If the user is logged in, `token` will be an object containing the user's details
+  // Debugging: log current pathname and empresaid
+  // console.log('Current pathname:', pathname)
+  // console.log('Empresaid:', getEmpresaid())
 
-  // Check if the user is logged in
+  // Token verification simulation
+  // const isLoggedIn = TOKEN
+  const empresaid = getEmpresaid()
 
-  // Guest routes (Routes that can be accessed by guest users who are not logged in)
+  // If the user is not logged in and is trying to access a private route
+  if (!empresaid) {
+    if (!pathname.startsWith('/login') && pathname !== `/${locale}/login`) {
+      return localizedRedirect(LOGIN_PAGE_URL, locale, request)
+    }
+  } else {
+    // If the user is logged in and is trying to access the login page for logging out
+    // Ensure empresaid is set to 0 when the request comes from another page except login
+    if (empresaid && !pathname.startsWith('/login') && pathname !== `/${locale}/login`) {
+      useDataEmpresa.getState().changedatalogged(empresaid)
+    }
 
-  // Shared routes (Routes that can be accessed by both guest and logged in users)
-
-  // Private routes (All routes except guest and shared routes that can only be accessed by logged in users)
-
-  // If the user is logged in and is trying to access root page, redirect to the home page
-  if (pathname === '/' || pathname === `/${locale}`) {
-    return localizedRedirect(HOME_PAGE_URL, locale, request)
+    // If the user is logged in and is trying to access root page, redirect to the home page
+    if (pathname === '/' || pathname === `/${locale}`) {
+      return localizedRedirect(HOME_PAGE_URL, locale, request)
+    }
   }
 
   // If pathname already contains a locale, return next() else redirect with localized URL

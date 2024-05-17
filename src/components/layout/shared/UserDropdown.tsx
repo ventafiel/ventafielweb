@@ -23,6 +23,7 @@ import Button from '@mui/material/Button'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
+import { useDataEmpresa } from '@/store/dataStore'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -63,9 +64,19 @@ const UserDropdown = () => {
   }
 
   const handleUserLogout = async () => {
-    // Redirect to login page
+    // clearStore()
+
+    // Redirect to login page.
+    useDataEmpresa.getState().changedatalogged(0)
+
+    // localStorage.clear()
     router.push('/login')
   }
+
+  // const empresaid = useDataEmpresa(state => state.empresaid)
+  // const { clearStore } = useDataEmpresa()
+
+  // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   return (
     <>
@@ -105,10 +116,8 @@ const UserDropdown = () => {
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
                     <Avatar alt='John Doe' src='/images/avatars/1.png' />
                     <div className='flex items-start flex-col'>
-                      <Typography className='font-medium' color='text.primary'>
-                        John Doe
-                      </Typography>
-                      <Typography variant='caption'>admin@vuexy.com</Typography>
+                      <Typography className='font-medium' color='text.primary'></Typography>
+                      <Typography variant='caption'></Typography>
                     </div>
                   </div>
                   <Divider className='mlb-1' />
