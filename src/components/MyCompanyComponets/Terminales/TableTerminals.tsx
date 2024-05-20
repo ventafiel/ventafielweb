@@ -295,6 +295,7 @@ const TableTerminals = ({TerminalData}: {TerminalData:any}) => {
           </div>
         )
       }),
+      
       // columnHelper.accessor('cantidadpuntos', {
       //   header: 'Cantidad de Puntos',
       //   cell: ({ row }) => (
