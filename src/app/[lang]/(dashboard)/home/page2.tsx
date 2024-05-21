@@ -43,6 +43,7 @@ export default function Loyalti() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
+            actionSelectedColor={theme.palette.warning.main}
             title='Puntos Emitidos'
             subheader='Ultimo Mes'
             Total='$150'
