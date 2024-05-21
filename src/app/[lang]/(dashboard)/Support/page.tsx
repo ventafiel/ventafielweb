@@ -3,7 +3,7 @@
 import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
-import { GetRequest,GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
+import { GetRequest, GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import CardStatVertical from '@/components/card-statistics/Vertical'
@@ -28,7 +28,6 @@ const MonthMap: { [key: string]: number } = {
 }
 
 const Page = () => {
-
   const [datos] = useState({
     satisfaccion: 0,
     slaCumplimiento: 0,
@@ -36,19 +35,19 @@ const Page = () => {
     solicitudesPendientes: 0,
     solicitudesPorMes: []
   })
-  
+
   type CardsType = {
-    satisfaccion: number,
-    slaCumplimiento: number,
-    solicitudesDiariasCerradas: never[],
-    solicitudesPendientes: number,
+    satisfaccion: number
+    slaCumplimiento: number
+    solicitudesDiariasCerradas: never[]
+    solicitudesPendientes: number
     solicitudesPorMes: { months: number; total: number }[]
   }
-  
+
   type AddGeneralsDataProps = {
     datos?: CardsType
   }
-  
+
   const initialgenearlData: AddGeneralsDataProps['datos'] = {
     satisfaccion: datos.satisfaccion,
     slaCumplimiento: datos.slaCumplimiento,
@@ -57,11 +56,11 @@ const Page = () => {
     solicitudesPorMes: datos.solicitudesPorMes
   }
 
-  const valor = JSON.parse(localStorage.getItem("Values")!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
   const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode)
   const RequestDataCards = UseFidelizacionHook(GetRequestCard, valor.clientcode)
 
-  const [Cards, SetCards] = useState<CardsType>(initialgenearlData);
+  const [Cards, SetCards] = useState<CardsType>(initialgenearlData)
   const [data, setData] = useState([RequestData])
 
   useEffect(() => {
@@ -70,44 +69,44 @@ const Page = () => {
     }
   }, [RequestData.data])
 
-  useEffect(()=> {
+  useEffect(() => {
     if (RequestDataCards.data && typeof RequestDataCards.data === 'object') {
       SetCards(prevState => ({ ...prevState, ...RequestDataCards.data }))
     }
   }, [RequestDataCards.data])
 
-  let datatransaccionesPormes 
+  let datatransaccionesPormes
 
-    if (Cards.solicitudesPorMes) {
-      Cards.solicitudesPorMes.sort((a, b) => {
-        return MonthMap[a.months] - MonthMap[b.months]
-      })
-      datatransaccionesPormes = [
-        {
-          data: Cards.solicitudesPorMes.map(item => item.total)
-        }
-      ]
-      console.log(datatransaccionesPormes, 'mes')
-    }
-
-  if(datatransaccionesPormes?.values()){
-    datatransaccionesPormes=[ {data:[0,0,0,0,0,0,]}]
+  if (Cards.solicitudesPorMes) {
+    Cards.solicitudesPorMes.sort((a, b) => {
+      return MonthMap[a.months] - MonthMap[b.months]
+    })
+    datatransaccionesPormes = [
+      {
+        data: Cards.solicitudesPorMes.map(item => item.total)
+      }
+    ]
+    console.log(datatransaccionesPormes, 'mes')
   }
 
+  if (datatransaccionesPormes?.values()) {
+    datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0] }]
+  }
 
-  const Theme = useTheme() 
+  const Theme = useTheme()
 
   return (
-    
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <LineAreaDailySalesChart 
+          <LineAreaDailySalesChart
             avatarIcon='tabler-clipboard-text'
             series={datatransaccionesPormes!}
             title='Solicitudes del año'
             avatarColor={Theme.palette.warning.main}
-            Porcertanje={80}/>
+            Porcertanje={80}
+            coloricon='error'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -153,7 +152,7 @@ const Page = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TableSupport Data={ data != undefined  ? data : []}/>
+          <TableSupport Data={data != undefined ? data : []} />
         </Grid>
       </Grid>
     </div>
