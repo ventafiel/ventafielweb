@@ -99,13 +99,19 @@ const LineAreaDailySalesChart = ({ title, Porcertanje, series, avatarColor, avat
   const avatarIconSize = 28
 
   // const avatarColors = 'error'
+  coloricon ?? 'info'
 
   return (
     <Card className='pbe'>
       <CardHeader title='' className='pbe' />
 
       <CardContent className='flex flex-col gap items-start '>
-        <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={coloricon ?? 'info'}>
+        <CustomAvatar
+          variant='rounded'
+          skin={avatarSkin}
+          size={avatarSize}
+          color={(coloricon as 'primary' | 'error' | 'secondary' | 'info' | 'success' | 'warning') ?? 'info'}
+        >
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />
         </CustomAvatar>
         <Typography>{title}</Typography>
