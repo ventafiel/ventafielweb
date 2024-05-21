@@ -4,14 +4,10 @@
 import { useState, useEffect } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
@@ -46,13 +42,11 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
 
-import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Locale } from '@configs/i18n'
 
 // import { getInitials } from '@/utils/getInitials'
 
@@ -63,12 +57,12 @@ import type { Locale } from '@configs/i18n'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 import type { RequestType } from '@/types/apps/Request'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
+import { Typography } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -124,7 +118,6 @@ const DebouncedInput = ({
 const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
-  const [sucursales, setSucursales] = useState<string>('')
 
   const [rowSelection, setRowSelection] = useState({})
 
@@ -142,13 +135,6 @@ const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
   //   setData(fakeTerminalsData)
   // }
 
-  const handleClick = async () => {
-    try {
-      console.log('parmas')
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-    }
-  }
 
   function getMonthsList() {
     const months = [
@@ -192,7 +178,6 @@ const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
   const yearsList = getYearsList()
 
   // Hooks
-  const { lang: locale } = useParams()
 
 
   const table = useReactTable({

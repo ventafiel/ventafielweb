@@ -93,7 +93,9 @@ const LineAreaDailySalesChart = ({title,Porcertanje,series,avatarColor, avatarIc
     },
     yaxis: { show: false }
   }
+
   // const avatarIconSize = 44
+  
   const avatarSkin = 'light'
   const avatarSize = 44
   const avatarIconSize = 28
