@@ -30,5 +30,12 @@ export function getGiftcard(locale: string): RouteItem[] {
       break
   }
 
-  return [{ name: translations.navigation.Compras, route: '/home' }]
+  return [
+    { name: translations.Giftcard.Clientes, route: '/Giftcard' },
+    { name: translations.Giftcard.Balance, route: '/Giftcard/Balance' },
+    { name: translations.Giftcard.Balance, route: '/Giftcard' },
+    { name: translations.Giftcard.Transferencias, route: '/Giftcard' },
+    { name: translations.Giftcard.Reprote, route: '/Giftcard' },
+    { name: translations.Giftcard.Configuracion, route: '/Giftcard' }
+  ]
 }

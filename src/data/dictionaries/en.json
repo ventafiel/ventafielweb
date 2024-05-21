@@ -36,5 +36,14 @@
   "Support": {
     "Soporte": "Support",
     "Contactos": "Contacts"
+  },
+  "Giftcard": {
+    "Clientes": "Customers",
+    "Balance": "Balance",
+    "Sucursales": "Branches",
+    "Compras": "Purchases",
+    "Transferencias": "Transfers",
+    "Reprote": "Reissue",
+    "Configuracion": "Configuration"
   }
 }

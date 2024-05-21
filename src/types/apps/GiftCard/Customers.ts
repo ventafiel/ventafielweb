@@ -1,0 +1,14 @@
+export type CustomersType = {
+  tarjetaid?: string
+  status?: string
+  pin?: string
+  cedula?: string
+  balance?: string
+  monto_tope?: string
+  tipo_monto_tope?: string
+  fecha_ultima_recarga?: string
+  monto_ultima_recarga?: string
+  monto_ultimo_consumo?: string
+  nombre?: string
+  correo?: string
+}

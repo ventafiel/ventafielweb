@@ -28,12 +28,10 @@ type Props = {
   series: Array<{ data: number[] }>
   avatarColor: any
   avatarIcon: string
+  coloricon: string
 }
 
-
-
-
-const LineAreaDailySalesChart = ({title,Porcertanje,series,avatarColor, avatarIcon }: Props) => {
+const LineAreaDailySalesChart = ({ title, Porcertanje, series, avatarColor, avatarIcon, coloricon }: Props) => {
   // Hook
   const theme = useTheme()
 
@@ -95,18 +93,25 @@ const LineAreaDailySalesChart = ({title,Porcertanje,series,avatarColor, avatarIc
   }
 
   // const avatarIconSize = 44
-  
+
   const avatarSkin = 'light'
   const avatarSize = 44
   const avatarIconSize = 28
-  const avatarColors = 'error'
+
+  // const avatarColors = 'error'
+  coloricon ?? 'info'
 
   return (
     <Card className='pbe'>
       <CardHeader title='' className='pbe' />
 
       <CardContent className='flex flex-col gap items-start '>
-        <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColors}>
+        <CustomAvatar
+          variant='rounded'
+          skin={avatarSkin}
+          size={avatarSize}
+          color={(coloricon as 'primary' | 'error' | 'secondary' | 'info' | 'success' | 'warning') ?? 'info'}
+        >
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />
         </CustomAvatar>
         <Typography>{title}</Typography>

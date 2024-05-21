@@ -31,10 +31,19 @@
     "Usuario_Plataforma": "مستخدم المنصة",
     "TerminosCondiciones": "الشروط والأحكام",
     "Tutoriales": "دروس",
-    "terminales": "Terminales"
+    "terminales": "المحطات"
   },
   "Support": {
-    "Soporte": "Support",
+    "Soporte": "الدعم",
     "Contactos": "جهات الاتصال"
+  },
+  "Giftcard": {
+    "Clientes": "العملاء",
+    "Balance": "الرصيد",
+    "Sucursales": "الفروع",
+    "Compras": "المشتريات",
+    "Transferencias": "التحويلات",
+    "Reprote": "إعادة الإصدار",
+    "Configuracion": "الإعدادات"
   }
 }
