@@ -95,7 +95,7 @@ const Page = () => {
   }
 
 
-  const theme = useTheme() 
+  const Theme = useTheme() 
 
   return (
     
@@ -103,8 +103,10 @@ const Page = () => {
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <LineAreaDailySalesChart 
+            avatarIcon='tabler-clipboard-text'
             series={datatransaccionesPormes!}
             title='Solicitudes del año'
+            avatarColor={Theme.palette.warning.main}
             Porcertanje={80}/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -113,6 +115,7 @@ const Page = () => {
             subheader='Ultimo Mes'
             Total='$150'
             Porcertanje='19.05%'
+            actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
           />
         </Grid>
@@ -137,7 +140,7 @@ const Page = () => {
             subheader='Expenses more'
             Total={String(Cards.slaCumplimiento)}
             Porcertanje={String(Cards.slaCumplimiento)}
-            chartColor={[theme.palette.warning.main]}
+            chartColor={[Theme.palette.warning.main]}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -146,7 +149,7 @@ const Page = () => {
             subheader='Than Last Month'
             Total={String(Cards.satisfaccion)}
             Porcertanje={String(Cards.satisfaccion)}
-            chartColor={[theme.palette.error.main]}
+            chartColor={[Theme.palette.error.main]}
           />
         </Grid>
         <Grid item xs={12}>

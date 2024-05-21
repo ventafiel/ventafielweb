@@ -26,12 +26,14 @@ type Props = {
   title: string
   Porcertanje: number
   series: Array<{ data: number[] }>
+  avatarColor: any
+  avatarIcon: string
 }
 
 
 
 
-const LineAreaDailySalesChart = ({title,Porcertanje,series}: Props) => {
+const LineAreaDailySalesChart = ({title,Porcertanje,series,avatarColor, avatarIcon }: Props) => {
   // Hook
   const theme = useTheme()
 
@@ -65,7 +67,7 @@ const LineAreaDailySalesChart = ({title,Porcertanje,series}: Props) => {
             {
               offset: 0,
               opacity: 0.4,
-              color: theme.palette.error.main
+              color: avatarColor
             },
             {
               opacity: 0,
@@ -81,7 +83,7 @@ const LineAreaDailySalesChart = ({title,Porcertanje,series}: Props) => {
         enabled: true,
         shadeTo: 'light',
         shadeIntensity: 1,
-        color: theme.palette.error.main
+        color: avatarColor
       }
     },
     xaxis: {
@@ -91,21 +93,18 @@ const LineAreaDailySalesChart = ({title,Porcertanje,series}: Props) => {
     },
     yaxis: { show: false }
   }
-
-  const avatarIcon = 'tabler-clipboard-text'
-
   // const avatarIconSize = 44
-  const avatarColor = 'error'
   const avatarSkin = 'light'
   const avatarSize = 44
   const avatarIconSize = 28
+  const avatarColors = 'error'
 
   return (
     <Card className='pbe'>
       <CardHeader title='' className='pbe' />
 
       <CardContent className='flex flex-col gap items-start '>
-        <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColor}>
+        <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColors}>
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />
         </CustomAvatar>
         <Typography>{title}</Typography>
