@@ -22,19 +22,18 @@ type Props = {
   Total: string
   Porcertanje: string
   series: Array<{ data: number[] }>
+  actionSelectedColor: any
 }
 
 // Vars
 // const series = [{ data: [77, 55, 23, 43, 77, 55, 89] }]
 
-const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series }: Props) => {
-  console.log(series)
+const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series, actionSelectedColor }: Props) => {
 
   // Hooks
   const theme = useTheme()
 
   // Vars
-  const actionSelectedColor = theme.palette.action.selected
 
   const options: ApexOptions = {
     chart: {

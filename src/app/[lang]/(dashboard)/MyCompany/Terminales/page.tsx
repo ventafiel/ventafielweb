@@ -72,8 +72,6 @@ export default function Terminales() {
 
   const theme = useTheme()
 
-  console.log(data)
-
   return (
     <div>
       <Grid container spacing={6}>
@@ -101,8 +99,8 @@ export default function Terminales() {
             SubVtotal={String(Cards.terminalesActivas)}
             SubStotal={String(Cards.terminalesInactivas)}
             porcertaje=''
-            SubVporcertaje={String(Cards.porcentajeActivas)+'%'}
-            SubSporcertaje={String(Cards.porcentajeInactivas)+'%'}
+            SubVporcertaje={String(Number(Cards.porcentajeActivas).toFixed())+'%'}
+            SubSporcertaje={String(Number(Cards.porcentajeInactivas).toFixed())+'%'}
             valor={String(Cards.porcentajeActivas)}
           />
         </Grid>
@@ -112,7 +110,7 @@ export default function Terminales() {
             title={String(Cards.terminalesActivas)}
             subheader='Total'
             Total='Terminales Activas'
-            Porcertanje={String(Cards.porcentajeActivas)}
+            Porcertanje={String(Number(Cards.porcentajeActivas).toFixed())}
             chartColor={[theme.palette.info.main]}
           />
         </Grid>
@@ -121,7 +119,7 @@ export default function Terminales() {
             title={String(Cards.terminalesInactivas)}
             subheader='Total'
             Total='Terminales Inactivas'
-            Porcertanje={String(Cards.porcentajeInactivas)}
+            Porcertanje={String(Number(Cards.porcentajeInactivas).toFixed())}
             chartColor={[theme.palette.error.main]}
           />
         </Grid>
