@@ -70,6 +70,8 @@ const Contacts = () => {
 
   const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
 
+  console.log(value)
+
   useEffect(() => {
     setValue(prevState => ({ ...prevState, ...getContatocs.data }))
   }, [getContatocs.data])

@@ -47,6 +47,7 @@ import type { TerminalsType } from '@/types/apps/Terminales'
 import type { Locale } from '@configs/i18n'
 
 import CustomTextField from '@core/components/mui/TextField'
+import type { TipoTerminal } from '@/types/apps/MiEmpresa/TerminalesTypes'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -63,7 +64,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = TerminalsType & {
+type TerminalsTypeWithAction = TipoTerminal & {
   action?: string
 }
 
@@ -111,83 +112,20 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableTerminals = () => {
-  const fakeTerminalsData: TerminalsType[] = [
-    {
-      codigo: 1,
-      nombre: 'Terminal 1',
-      serial: 'ABC123',
-      modelo: 'Modelo X',
-      grupo: 'Grupo A',
-      linea1: 'Línea 1.1',
-      linea2: 'Línea 1.2',
-      linea3: 'Línea 1.3',
-      sorteo: 'Sorteo A',
-      montopuntos: 1000,
-      cantidadpuntos: 100,
-      valorpuntos: 10
-    },
-    {
-      codigo: 2,
-      nombre: 'Terminal 2',
-      serial: 'DEF456',
-      modelo: 'Modelo Y',
-      grupo: 'Grupo B',
-      linea1: 'Línea 2.1',
-      linea2: 'Línea 2.2',
-      linea3: 'Línea 2.3',
-      sorteo: 'Sorteo B',
-      montopuntos: 2000,
-      cantidadpuntos: 200,
-      valorpuntos: 10
-    },
-    {
-      codigo: 3,
-      nombre: 'Terminal 3',
-      serial: 'GHI789',
-      modelo: 'Modelo Z',
-      grupo: 'Grupo C',
-      linea1: 'Línea 3.1',
-      linea2: 'Línea 3.2',
-      linea3: 'Línea 3.3',
-      sorteo: 'Sorteo C',
-      montopuntos: 1500,
-      cantidadpuntos: 150,
-      valorpuntos: 10
-    },
-    {
-      codigo: 4,
-      nombre: 'Terminal 4',
-      serial: 'JKL012',
-      modelo: 'Modelo X2',
-      grupo: 'Grupo A',
-      linea1: 'Línea 4.1',
-      linea2: 'Línea 4.2',
-      linea3: 'Línea 4.3',
-      sorteo: 'Sorteo A2',
-      montopuntos: 2500,
-      cantidadpuntos: 250,
-      valorpuntos: 10
-    },
-    {
-      codigo: 5,
-      nombre: 'Terminal 5',
-      serial: 'MNO345',
-      modelo: 'Modelo Y2',
-      grupo: 'Grupo B',
-      linea1: 'Línea 5.1',
-      linea2: 'Línea 5.2',
-      linea3: 'Línea 5.3',
-      sorteo: 'Sorteo B2',
-      montopuntos: 3000,
-      cantidadpuntos: 300,
-      valorpuntos: 10
+const TableTerminals = ({TerminalData}: {TerminalData:any}) => {
+
+
+  
+  const [data, setValue] = useState([])
+
+  useEffect(() => {
+    if (data && typeof data === 'object') {
+      setValue(...[TerminalData])
     }
-  ]
+  }, [TerminalData])
 
+ 
   const [rowSelection, setRowSelection] = useState({})
-
-  const [data] = useState(...[fakeTerminalsData])
   const [globalFilter, setGlobalFilter] = useState('')
 
   // if (true) {
@@ -230,13 +168,13 @@ const TableTerminals = () => {
         )
       },
 
-      columnHelper.accessor('codigo', {
+      columnHelper.accessor('terminalid', {
         header: 'CODIGO',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.codigo}
+                {row.original.terminalid}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
@@ -256,13 +194,13 @@ const TableTerminals = () => {
         )
       }),
 
-      columnHelper.accessor('serial', {
+      columnHelper.accessor('Serie_Walk', {
         header: 'SERIAL',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.serial}
+                {row.original.Serie_Walk}
               </Typography>
             </div>
           </div>
@@ -295,92 +233,93 @@ const TableTerminals = () => {
         )
       }),
 
-      columnHelper.accessor('linea1', {
+      columnHelper.accessor('direccion1', {
         header: 'Linea1',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.linea1}
+                {row.original.direccion1}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('linea2', {
+      columnHelper.accessor('direccion2', {
         header: 'linea2',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.linea2}
+                {row.original.direccion2}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('linea3', {
+      columnHelper.accessor('direccion3', {
         header: 'linea3',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.linea3}
+                {row.original.direccion3}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('sorteo', {
+      columnHelper.accessor('realiza_sorteos', {
         header: 'Sorteo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.sorteo}
+                {row.original.realiza_sorteos} 
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('montopuntos', {
-        header: 'Monto Calcular Puntos',
+      columnHelper.accessor('status', {
+        header: 'STATUS',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.montopuntos}
+                {row.original.status}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('cantidadpuntos', {
-        header: 'Cantidad de Puntos',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.cantidadpuntos}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('valorpuntos', {
-        header: 'Valor de Puntos',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.valorpuntos}
-              </Typography>
-            </div>
-          </div>
-        )
-      })
+      
+      // columnHelper.accessor('cantidadpuntos', {
+      //   header: 'Cantidad de Puntos',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.cantidadpuntos}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
+      // columnHelper.accessor('valorpuntos', {
+      //   header: 'Valor de Puntos',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.valorpuntos}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // })
     ],
     []
   )

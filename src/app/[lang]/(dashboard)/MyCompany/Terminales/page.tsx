@@ -7,15 +7,72 @@ import { useTheme } from '@mui/material/styles'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
-//import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import TableTerminals from '@/components/MyCompanyComponets/Terminales/TableTerminals'
 
+import { GetTerminales, GetTerminalesCards } from '@/libs/MiEmpresaApi/UserTerminales'
+
+import type { TerminalCards } from '@/types/apps/MiEmpresa/TerminalesTypes'
+import { useEffect, useState } from 'react'
+
+
+
+
+
+
 export default function Terminales() {
-  //const datarequest = UseFidelizacionRequestApi(getcardsdata)
+
+
+  const [datos] = useState({
+    countServiciosActivos: 0 ,
+    terminalesActivas: 0,
+    porcentajeActivas: 0,
+    terminalesInactivas: 0,
+    porcentajeInactivas: 0,
+    totalTerminales: 0
+  })
+  
+  
+  type AddGeneralsDataProps = {
+    datos?: TerminalCards
+  }
+  
+  const initialgenearlData: AddGeneralsDataProps['datos'] = {
+    countServiciosActivos: datos.countServiciosActivos ,
+    terminalesActivas: datos.terminalesActivas,
+    porcentajeActivas: datos.porcentajeActivas,
+    terminalesInactivas: datos.porcentajeInactivas,
+    porcentajeInactivas: datos.porcentajeInactivas,
+    totalTerminales: datos.totalTerminales
+  }
+
+
+  const valor = JSON.parse(localStorage.getItem("Values")!)
+  const datarequest = UseFidelizacionRequestApi(GetTerminales, valor.rnc);
+  const datarequestCards = UseFidelizacionRequestApi(GetTerminalesCards, valor.rnc);
+
+  const [Cards, SetCards] = useState<TerminalCards>(initialgenearlData);
+  const [data, setData] = useState([datarequest])
+
+  useEffect(() => {
+    if (datarequest.data && typeof datarequest.data === 'object') {
+      setData(...[datarequest.data])
+    }
+  }, [datarequest.data])
+
+  useEffect(()=> {
+    if (datarequestCards.data && typeof datarequestCards.data === 'object') {
+      SetCards(prevState => ({ ...prevState, ...datarequestCards.data }))
+    }
+  }, [datarequestCards.data])
+
+
+
+
   const theme = useTheme()
 
-  console.log()
+  console.log(data)
 
   return (
     <div>
@@ -24,7 +81,7 @@ export default function Terminales() {
           <CardStatVertical
             title='Servicios Activos'
             subtitle='Ultima Semana'
-            stats='24.67k'
+            stats={Cards.countServiciosActivos+'K'}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
@@ -37,36 +94,39 @@ export default function Terminales() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <SalesOverview
-            Total='10'
-            SubVtotal='15'
-            SubStotal='20'
-            porcertaje='01'
-            SubVporcertaje='0.5'
-            SubSporcertaje='10'
-            valor='50'
+            Total={String(Cards.totalTerminales)}
+            title='Terminales'
+            title1v='Activas'
+            title2v='Inactivas'
+            SubVtotal={String(Cards.terminalesActivas)}
+            SubStotal={String(Cards.terminalesInactivas)}
+            porcertaje=''
+            SubVporcertaje={String(Cards.porcentajeActivas)+'%'}
+            SubSporcertaje={String(Cards.porcentajeInactivas)+'%'}
+            valor={String(Cards.porcentajeActivas)}
           />
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
-            title='11'
+            title={String(Cards.terminalesActivas)}
             subheader='Total'
-            Total='Terminales inactivas totales'
-            Porcertanje='75'
+            Total='Terminales Activas'
+            Porcertanje={String(Cards.porcentajeActivas)}
             chartColor={[theme.palette.info.main]}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
-            title='1'
+            title={String(Cards.terminalesInactivas)}
             subheader='Total'
-            Total='Terminales inactivas totales'
-            Porcertanje='78'
+            Total='Terminales Inactivas'
+            Porcertanje={String(Cards.porcentajeInactivas)}
             chartColor={[theme.palette.error.main]}
           />
         </Grid>
         <Grid item xs={12}>
-          <TableTerminals />
+          <TableTerminals TerminalData={data != undefined  ? data : []} />
         </Grid>
       </Grid>
     </div>

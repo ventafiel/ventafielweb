@@ -6,17 +6,17 @@ export type RequestType = {
     productCode?: number
     serviceTypeId?: number
     serviceType? : string
-    Statuss?: number
+    statuss?: number
     id?: number
     validate?: boolean
     Product?: string
     serviceRequestId?: number
     Tecnico?: string
-    ValoracionId?: number
+    valoracionId?: number
     ComentarioValoracion?: number
-    CreatedBy?: string
+    createdBy?: string
     comentary?: number
-    SLA?: number 
+    sla?: number 
     reference?: number
     CreatedByAccount?: number
     CodeCreated?: number

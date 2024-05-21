@@ -7,7 +7,7 @@ import SucursalesListTable from '@/components/LoyaltyComponents/Clientes/TableSu
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
-const Page = () => {
+const Sucursales = () => {
   const SucursalesData = UseFidelizacionRequestApi(GetSucursales, '130159777')
 
   const [value, setValue] = useState(...[SucursalesData.data])
@@ -27,4 +27,4 @@ const Page = () => {
   )
 }
 
-export default Page
+export default Sucursales
