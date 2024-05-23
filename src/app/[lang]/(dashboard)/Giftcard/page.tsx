@@ -64,8 +64,6 @@ export default function Giftcard() {
     100
   ).toFixed()
 
-  const porcentajeActivos = ((dataCards.estadosCard?.activos! / dataCards.estadosCard?.total!) * 100).toFixed()
-  const porcentajeInactivos = ((dataCards.estadosCard?.inactivos! / dataCards.estadosCard?.total!) * 100).toFixed()
   const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
   // const value: any = []
