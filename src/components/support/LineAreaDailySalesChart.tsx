@@ -114,8 +114,8 @@ const LineAreaDailySalesChart = ({ title, Porcertanje, series, avatarColor, avat
         >
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />
         </CustomAvatar>
+        <Typography variant='h4'>{Porcertanje}%</Typography>
         <Typography>{title}</Typography>
-        <Typography variant='h4'>%{Porcertanje}</Typography>
       </CardContent>
       <AppReactApexCharts type='area' height={88} series={series} options={options} />
     </Card>
