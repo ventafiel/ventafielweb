@@ -206,8 +206,6 @@ export default function Giftcard() {
     []
   )
 
-  console.log(dataCards)
-
   const Theme = useTheme()
   let datatransaccionesPormes
 
