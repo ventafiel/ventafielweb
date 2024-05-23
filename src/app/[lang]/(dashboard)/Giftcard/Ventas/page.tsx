@@ -191,7 +191,7 @@ export default function Giftcard() {
     }
   }, [dataCardsRequest.data])
 
-  let datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+  const datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
 
   if (dataCards.ventasOfYear) {
     dataCards.ventasOfYear.forEach(element => {
@@ -199,11 +199,11 @@ export default function Giftcard() {
         datatransaccionesPormes.map(x => {
           x.data[MonthMap[element.months]] = element.count
         })
-      } else {
-        datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
       }
     })
   }
+
+  console.log(datatransaccionesPormes)
 
   const Theme = useTheme()
 
