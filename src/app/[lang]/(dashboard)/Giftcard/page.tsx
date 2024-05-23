@@ -4,16 +4,15 @@ import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import {GetAllClients, GetAllCardsClients} from '@/libs/GiftCardApi/ClientesRequest'
+import { GetAllClients, GetAllCardsClients } from '@/libs/GiftCardApi/ClientesRequest'
 import type { CustomersCardType } from '@/types/apps/GiftCard/Customers'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import TableCustomers from '@/components/GiftCard/TableCustomers'
 import { useEffect, useState } from 'react'
 
 export default function Giftcard() {
-
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest = UseFidelizacionHook(GetAllClients,  valor.empresaId)
+  const DataRequest = UseFidelizacionHook(GetAllClients, valor.empresaId)
   const DataRequestCards = UseFidelizacionHook(GetAllCardsClients, valor.empresaId)
 
   const [datos] = useState({
@@ -46,18 +45,26 @@ export default function Giftcard() {
   }, [DataRequest.data])
 
   useEffect(() => {
-    if(dataCards && typeof dataCards === 'object'){
+    if (dataCards && typeof dataCards === 'object') {
       setDataCards(prevState => ({ ...prevState, ...DataRequestCards.data }))
     }
   }, [DataRequestCards.data])
 
   const theme = useTheme()
 
-  const porcentajeActivos = (((dataCards.estadosCard?.activos != null ? dataCards.estadosCard?.activos : 0 ) / (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) * 100).toFixed()
-  const porcentajeInactivos = (((dataCards.estadosCard?.inactivos != null ? dataCards.estadosCard?.inactivos : 0 ) / (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) * 100).toFixed()
+  const porcentajeActivos = (
+    ((dataCards.estadosCard?.activos != null ? dataCards.estadosCard?.activos : 0) /
+      (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) *
+    100
+  ).toFixed()
+  const porcentajeInactivos = (
+    ((dataCards.estadosCard?.inactivos != null ? dataCards.estadosCard?.inactivos : 0) /
+      (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) *
+    100
+  ).toFixed()
   const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
- // const value: any = []
+  // const value: any = []
 
   return (
     <div>
