@@ -330,13 +330,13 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
 
         </Grid> */}
         <Grid container spacing={6}>
-          <Grid item xs={15} sm={8} md={6} lg={3}>
+          <Grid item xs={2} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-year'
               value={año}
               onChange={e => setAño(e.target.value)}
-              className='is-[200px]'
+              className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
               <MenuItem value=''>Año</MenuItem>
@@ -348,7 +348,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
               ))}
             </CustomTextField>
           </Grid>
-          <Grid item xs={15} sm={8} md={6} lg={3}>
+          <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-month'

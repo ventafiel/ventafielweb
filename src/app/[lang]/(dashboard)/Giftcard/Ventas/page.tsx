@@ -191,7 +191,7 @@ export default function Giftcard() {
     }
   }, [dataCardsRequest.data])
 
-  const datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+  let datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
 
   if (dataCards.ventasOfYear) {
     dataCards.ventasOfYear.forEach(element => {
