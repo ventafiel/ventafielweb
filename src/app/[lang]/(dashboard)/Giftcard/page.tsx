@@ -3,15 +3,61 @@ import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChar
 import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import {GetAllClients, GetAllCardsClients} from '@/libs/GiftCardApi/ClientesRequest'
+import type { CustomersCardType } from '@/types/apps/GiftCard/Customers'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import TableCustomers from '@/components/GiftCard/TableCustomers'
+import { useEffect, useState } from 'react'
 
 export default function Giftcard() {
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const DataRequest = UseFidelizacionHook(GetAllClients,  valor.empresaId)
+  const DataRequestCards = UseFidelizacionHook(GetAllCardsClients, valor.empresaId)
+
+  const [datos] = useState({
+    estadosCard: {
+      activos: 0,
+      inactivos: 0,
+      total: 0
+    }
+  })
+
+  type AddGeneralsDataProps = {
+    datos?: CustomersCardType
+  }
+
+  const initialgenearlData: AddGeneralsDataProps['datos'] = {
+    estadosCard: {
+      activos: datos.estadosCard.activos,
+      inactivos: datos.estadosCard.inactivos,
+      total: datos.estadosCard.total
+    }
+  }
+
+  const [data, setData] = useState(...[DataRequest.data])
+  const [dataCards, setDataCards] = useState<CustomersCardType>(initialgenearlData)
+
+  useEffect(() => {
+    if (data && typeof data === 'object') {
+      setData(...[DataRequest.data])
+    }
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    if(dataCards && typeof dataCards === 'object'){
+      setDataCards(prevState => ({ ...prevState, ...DataRequestCards.data }))
+    }
+  }, [DataRequestCards.data])
+
   const theme = useTheme()
 
+  const porcentajeActivos = ((dataCards.estadosCard?.activos! / dataCards.estadosCard?.total!) * 100).toFixed()
+  const porcentajeInactivos = ((dataCards.estadosCard?.inactivos! / dataCards.estadosCard?.total!) * 100).toFixed()
   const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
-  const value: any = []
+ // const value: any = []
 
   return (
     <div>
@@ -22,16 +68,16 @@ export default function Giftcard() {
 
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <SalesOverview
-            Total={'10'}
+            Total={String(dataCards.estadosCard?.total)}
             title='Estado de Clinetes'
             title1v='Activos'
             title2v='Inactivos'
-            SubVtotal={'10'}
-            SubStotal={'10'}
+            SubVtotal={String(dataCards.estadosCard?.activos)}
+            SubStotal={String(dataCards.estadosCard?.inactivos)}
             porcertaje=''
-            SubVporcertaje={'10' + '%'}
-            SubSporcertaje={'10' + '%'}
-            valor={'10'}
+            SubVporcertaje={porcentajeActivos + '%'}
+            SubSporcertaje={porcentajeInactivos + '%'}
+            valor={porcentajeActivos}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -56,7 +102,7 @@ export default function Giftcard() {
         </Grid>
 
         <Grid item xs={12}>
-          <TableCustomers CustomersData={value} />
+          <TableCustomers CustomersData={data != null ? data : []} />
         </Grid>
       </Grid>
     </div>

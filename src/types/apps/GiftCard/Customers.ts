@@ -12,3 +12,11 @@ export type CustomersType = {
   nombre?: string
   correo?: string
 }
+
+export type CustomersCardType = {
+  estadosCard?: {
+    activos?: number,
+    inactivos?: number,
+    total?: number
+  }
+}

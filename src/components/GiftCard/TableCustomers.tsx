@@ -115,11 +115,12 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableCustomers = ({ CustomersData }: { CustomersData: CustomersType[] }) => {
+const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[CustomersData])
   const [globalFilter, setGlobalFilter] = useState('')
+
 
   // Hooks
   const { lang: locale } = useParams()
