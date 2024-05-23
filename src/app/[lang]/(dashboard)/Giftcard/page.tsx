@@ -53,8 +53,8 @@ export default function Giftcard() {
 
   const theme = useTheme()
 
-  const porcentajeActivos = ((dataCards.estadosCard?.activos! / dataCards.estadosCard?.total!) * 100).toFixed()
-  const porcentajeInactivos = ((dataCards.estadosCard?.inactivos! / dataCards.estadosCard?.total!) * 100).toFixed()
+  const porcentajeActivos = (((dataCards.estadosCard?.activos != null ? dataCards.estadosCard?.activos : 0 ) / (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) * 100).toFixed()
+  const porcentajeInactivos = (((dataCards.estadosCard?.inactivos != null ? dataCards.estadosCard?.inactivos : 0 ) / (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) * 100).toFixed()
   const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
  // const value: any = []

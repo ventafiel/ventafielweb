@@ -205,10 +205,11 @@ export default function Giftcard() {
                     x.data[MonthMap[element.months]] = element.count
                 })
             }
+            else{
+              datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+            }
         })
   }
-
-  console.log(datatransaccionesPormes)
 
     const Theme = useTheme()
 
