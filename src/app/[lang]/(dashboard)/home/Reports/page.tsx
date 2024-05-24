@@ -44,9 +44,10 @@ const data: Data = {
 }
 
 const Page = () => {
-  const params = { empresaid: 430 }
+  
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, params)
+  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, valor.empresaId)
 
   // let transacciones = 0
   // let puntos = 0

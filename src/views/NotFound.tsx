@@ -43,12 +43,12 @@ const NotFound = ({ mode }: { mode: SystemMode }) => {
       <div className='flex items-center flex-col text-center'>
         <div className='flex flex-col gap-2 is-[90vw] sm:is-[unset] mbe-6'>
           <Typography className='font-medium text-8xl' color='text.primary'>
-            404
+          Building
           </Typography>
-          <Typography variant='h4'>Page Not Found ⚠️</Typography>
+          <Typography variant='h4'>Page In Progress ⚠️</Typography>
           <Typography>we couldn&#39;t find the page you are looking for.</Typography>
         </div>
-        <Button href='/' component={Link} variant='contained'>
+        <Button href='/home' component={Link} variant='contained'>
           Back To Home
         </Button>
         <img
