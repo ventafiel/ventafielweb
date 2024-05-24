@@ -4,8 +4,9 @@ import {GetUsuariosPlataforma} from '@/libs/MiEmpresaApi/UserTerminales'
 import TableUsuariosPlataforma from '@components/LoyaltyComponents/MiEmpresa/TableUsuariosPlataforma'
 
 const UsuariosTerminales = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
     return (
-        <MyCompany  Fetch={GetUsuariosPlataforma} ParamsValue={"130159777"} TableParams={TableUsuariosPlataforma}/>
+        <MyCompany  Fetch={GetUsuariosPlataforma} ParamsValue={valor.rnc} TableParams={TableUsuariosPlataforma}/>
       )
 }
 

@@ -113,8 +113,8 @@ const columnHelper = createColumnHelper<EstadoCuentaWithAction>()
 
 const TableEstadoCuenta = () => {
   const [rowSelection, setRowSelection] = useState({})
-
-  const params = { clientCode: 'CL000229', company: 'TB' }
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const params = { clientCode: valor.clientcode, company: valor.companycode }
   const datacustomers = UseFidelizacionRequestApi(GetStatusAccount, params)
 
   const [data, setData] = useState([])

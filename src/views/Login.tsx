@@ -135,9 +135,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const alert = () => {
     if (VisibleFalseAlert) {
-      return <Alert severity='error'>This is an error Alert.</Alert>
+      return <Alert severity='error'>Credenciales Incorrectas.</Alert>
     } else if (VisibleTrueAlert) {
-      return <Alert severity='success'>This is an error Alert.</Alert>
+      return <Alert severity='success'>Credenciales Correctas.</Alert>
     }
   }
 

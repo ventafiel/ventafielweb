@@ -8,7 +8,8 @@ import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 const Sucursales = () => {
-  const SucursalesData = UseFidelizacionRequestApi(GetSucursales, '130159777')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const SucursalesData = UseFidelizacionRequestApi(GetSucursales, valor.rnc)
 
   const [value, setValue] = useState(...[SucursalesData.data])
 
