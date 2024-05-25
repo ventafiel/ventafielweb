@@ -130,7 +130,8 @@ const Page = () => {
             data: datacards.transaccionesPordia.map(item => item.count)
           }
         ]
-        console.log(datatransaccionesPordia)
+
+        // console.log(datatransaccionesPordia)
       }
 
       if (datacards.montosFidelizacionAnualMeses) {

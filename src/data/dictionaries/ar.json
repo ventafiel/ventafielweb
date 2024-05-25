@@ -45,5 +45,21 @@
     "Transferencias": "التحويلات",
     "Reprote": "إعادة الإصدار",
     "Configuracion": "الإعدادات"
+  },
+  "Tickets": {
+    "Tickets": "التذاكر",
+    "Productos": "المنتجات",
+    "Lista_Clientes": "قائمة العملاء",
+    "Configuracion": "الإعدادات"
+  },
+  "Comprobante": {
+    "Comprobantes": "إيصالات",
+    "Secuencias": "تسلسلات",
+    "Productos": "المنتجات",
+    "Reporte_Venta": "تقرير المبيعات",
+    "Usuarios": "المستخدمون",
+    "Terminales": "أجهزة الطرفية",
+    "Configuracion": "الإعدادات",
+    "Tutorial": "دليل"
   }
 }

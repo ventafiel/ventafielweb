@@ -84,7 +84,7 @@ const Contacts = () => {
             <ContactsComponent
               Nombre={value?.agenteDeCobro != null ? value.agenteDeCobro.name : ''}
               Contacto={value.agenteDeCobro != null ? value.agenteDeCobro.number : ''}
-              departamento={value.agenteDeCobro != null ? 'agenteDeCobro' : ''}
+              departamento={value.agenteDeCobro != null ? 'Agente De Cobros' : ''}
               imageUrl={value.agenteDeCobro != null ? value.agenteDeCobro.imageUrl : ''}
             />
           </div>
@@ -93,7 +93,7 @@ const Contacts = () => {
             <ContactsComponent
               Nombre={value.servicioAlCliente != null ? value.servicioAlCliente.name : ''}
               Contacto={value.servicioAlCliente != null ? value.servicioAlCliente.number : ''}
-              departamento={value.servicioAlCliente != null ? 'servicio al Cliente' : ''}
+              departamento={value.servicioAlCliente != null ? 'Servicio al Cliente' : ''}
               imageUrl={value.servicioAlCliente != null ? value.servicioAlCliente.imageUrl : ''}
             />
           </div>
