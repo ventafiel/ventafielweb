@@ -154,8 +154,8 @@ const ChartTransaccion = (
   return (
     <Card>
       <CardHeader
-        title='Earning Reports'
-        subheader='Weekly Earnings Overview'
+        title='Cantidad de Transacciones'
+        subheader='Resumen de Ganacias Semanales'
         action={<OptionMenu options={['Refresh', 'Update', 'Share']} />}
       />
       <CardContent className='flex flex-col gap-5'>
