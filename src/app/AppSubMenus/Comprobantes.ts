@@ -35,7 +35,8 @@ export function Vouchers(locale: string): RouteItem[] {
     { name: translations.Comprobante.Productos, route: '/Vouchers' },
     { name: translations.Comprobante.Reporte_Venta, route: '/Vouchers' },
     { name: translations.Comprobante.Usuarios, route: '/Vouchers' },
-    { name: translations.Comprobante.Terminales, route: '/Vouchers' },
+
+    // { name: translations.Comprobante.Terminales, route: '/Vouchers' },
     { name: translations.Comprobante.Tutorial, route: '/Vouchers' }
   ]
 }
