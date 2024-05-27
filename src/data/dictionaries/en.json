@@ -46,5 +46,21 @@
     "Transferencias": "Transfers",
     "Reprote": "Reissue",
     "Configuracion": "Configuration"
+  },
+  "Tickets": {
+    "Tickets": "Tickets",
+    "Productos": "Products",
+    "Lista_Clientes": "Client List",
+    "Configuracion": "Settings"
+  },
+  "Comprobante": {
+    "Comprobantes": "Receipts",
+    "Secuencias": "Sequences",
+    "Productos": "Products",
+    "Reporte_Venta": "Sales Report",
+    "Usuarios": "Users",
+    "Terminales": "Terminals",
+    "Configuracion": "Settings",
+    "Tutorial": "Tutorial"
   }
 }

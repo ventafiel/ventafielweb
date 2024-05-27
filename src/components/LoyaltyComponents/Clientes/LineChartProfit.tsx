@@ -13,6 +13,8 @@ import { useColorScheme, useTheme } from '@mui/material/styles'
 // Third-party Imports
 import type { ApexOptions } from 'apexcharts'
 
+// import type { ThemeColor } from '@core/types'
+
 // Types Imports
 // import type { SystemMode } from '@core/types'
 // import { getcardsdata } from '@/libs/FidelizacionApi/FidelizacionRequestApi'

@@ -46,5 +46,21 @@
     "Transferencias": "Transferencias",
     "Reprote": "Reprote",
     "Configuracion": "Configuracion"
+  },
+  "Tickets": {
+    "Tickets": "Tickets",
+    "Productos": "Productos",
+    "Lista_Clientes": "Lista de Clientes",
+    "Configuracion": "Configuracion"
+  },
+  "Comprobante": {
+    "Comprobantes": "Comprobantes",
+    "Secuencias": "Secuencias",
+    "Productos": "Productos",
+    "Reporte_Venta": "Reporte de Venta",
+    "Usuarios": "Usuarios",
+    "Terminales": "Terminales",
+    "Configuracion": "Configuracion",
+    "Tutorial": "Tutorial"
   }
 }

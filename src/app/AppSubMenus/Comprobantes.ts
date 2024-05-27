@@ -1,0 +1,42 @@
+import enTranslations from '@/data/dictionaries/en.json'
+import esTranslations from '@/data/dictionaries/es.json'
+import frTranslations from '@/data/dictionaries/fr.json'
+import arTranslations from '@/data/dictionaries/ar.json'
+
+export type RouteItem = {
+  name: string
+  route: string
+}
+
+export function Vouchers(locale: string): RouteItem[] {
+  let translations
+
+  switch (locale) {
+    case 'es':
+      translations = esTranslations
+      break
+    case 'en':
+      translations = enTranslations
+      break
+    case 'fr':
+      translations = frTranslations
+      break
+    case 'ar':
+      translations = arTranslations
+      break
+    default:
+      translations = enTranslations
+      break
+  }
+
+  return [
+    { name: translations.Comprobante.Comprobantes, route: '/Vouchers' },
+    { name: translations.Comprobante.Secuencias, route: '/Vouchers' },
+    { name: translations.Comprobante.Productos, route: '/Vouchers' },
+    { name: translations.Comprobante.Reporte_Venta, route: '/Vouchers' },
+    { name: translations.Comprobante.Usuarios, route: '/Vouchers' },
+
+    // { name: translations.Comprobante.Terminales, route: '/Vouchers' },
+    { name: translations.Comprobante.Tutorial, route: '/Vouchers' }
+  ]
+}

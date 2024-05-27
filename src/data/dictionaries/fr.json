@@ -46,5 +46,21 @@
     "Transferencias": "Transferts",
     "Reprote": "Réémission",
     "Configuracion": "Configuration"
+  },
+  "Tickets": {
+    "Tickets": "Billets",
+    "Productos": "Produits",
+    "Lista_Clientes": "Liste de Clients",
+    "Configuracion": "Configuration"
+  },
+  "Comprobante": {
+    "Comprobantes": "Comprobants",
+    "Secuencias": "Séquences",
+    "Productos": "Produits",
+    "Reporte_Venta": "Rapport de Vente",
+    "Usuarios": "Utilisateurs",
+    "Terminales": "Terminaux",
+    "Configuracion": "Configuration",
+    "Tutorial": "Tutoriel"
   }
 }
