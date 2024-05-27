@@ -17,7 +17,8 @@ import { GetConfiguracionEmpresa } from '@/libs/FidelizacionApi/FidelizacionConf
 import ButtonUpdateEmpresa from '@/components/utils/buttonUpdateEmpresa'
 
 const Page = () => {
-  const datacompany = UseFidelizacionRequestApi(GetConfiguracionEmpresa, 8)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const datacompany = UseFidelizacionRequestApi(GetConfiguracionEmpresa, valor.empresaId)
 
   const [data, setData] = useState({
     nombre: '',
