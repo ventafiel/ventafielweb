@@ -17,49 +17,58 @@ const Wrapper = styled(Box)(({}) => ({
   margin: '0 auto',
   display: 'grid',
   gridTemplateColumns: 'repeat(3, 1fr)',
-  gap: '8px',
-  gridAutoRows: 'minmax(120px, auto)'
+  gap: '6px',
+  gridAutoRows: 'minmax(120px, auto)',
+  marginLeft: '1px'
 }))
 
 const One = styled(Box)({
   gridColumn: '1',
   gap: '8px',
-  gridRow: '1 / span 100' // Make it taller
+  gridRow: '1 / span 100',
+  width: '200px'
 })
 
 const Two = styled(Box)({
   gridColumn: '2',
-  gridRow: '1/6'
+  gridRow: '1/6',
+  width: '200px'
 })
 
 const Three = styled(Box)({
   gridColumn: '3/5',
-  gridRow: '1/6'
+  gridRow: '1/6',
+  width: '450px'
 })
 
 const Four = styled(Box)({
   gridColumn: '5',
-  gridRow: '1/5'
+  gridRow: '1/5',
+  width: '450px'
 })
 
 const Five = styled(Box)({
   gridColumn: '1',
-  gridRow: '2/5'
+  gridRow: '2/5',
+  width: '219px'
 })
 
 const Six = styled(Box)({
   gridColumn: '2',
-  gridRow: '2/5'
+  gridRow: '2/5',
+  width: '219px'
 })
 
 const Seven = styled(Box)({
   gridColumn: '3',
-  gridRow: '2/5'
+  gridRow: '2/5',
+  width: '219px'
 })
 
 const Eight = styled(Box)({
   gridColumn: '4',
-  gridRow: '2/5'
+  gridRow: '2/5',
+  width: '219px'
 })
 
 const Nine = styled(Box)({
