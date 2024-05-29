@@ -56,19 +56,11 @@ const Typs = ({ data }: Props) => {
                 <Typography className='font-medium' color='text.primary'>
                   {item.title}
                 </Typography>
-                <Typography variant='body2'>{item.subtitle}</Typography>
               </div>
               <div className='flex items-center gap-1'>
-                <i
-                  className={classnames(
-                    item.trend === 'negative' ? 'tabler-chevron-down text-error' : 'tabler-chevron-up text-success',
-                    'text-xl'
-                  )}
-                />
                 <Typography
                   variant='h6'
-                  color={`${item.trend === 'negative' ? 'error' : 'success'}.main`}
-                >{`${item.trendNumber}%`}</Typography>
+                >{`${item.trendNumber}`}</Typography>
               </div>
             </div>
           </div>

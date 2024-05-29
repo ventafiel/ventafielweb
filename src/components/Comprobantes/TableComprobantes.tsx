@@ -154,7 +154,7 @@ const monthsList = getMonthsList()
 const yearsList = getYearsList()
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const ComprobantesListTable = ({ FacturasData }: { FacturasData: FacturaType[] }) => {
+const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[FacturasData])
@@ -241,7 +241,7 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: FacturaType[] }
         )
       }),
       columnHelper.accessor('rnc', {
-        header: 'fecha',
+        header: 'Rnc',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>

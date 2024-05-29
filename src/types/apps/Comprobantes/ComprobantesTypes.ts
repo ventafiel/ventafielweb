@@ -23,3 +23,17 @@ export type FacturaType = {
   propina: number | null
   fecha_vence: string | null
 }
+
+export type FacturaCardsType = {
+   canceladasPorMes? : number,
+   canceladasPorYear? : number,
+   totalPorMes? : number,
+   totalPorYear? : number,
+   tiposConsumos? : { nombre_tipo : string ,count : number }[],
+   sumaConsumosSemanaPasada? : number,
+   sumaImpuestosSemanaPasada? : number,
+   consumosDelMesPorDia? : {days: number,count: number}[],
+   consumosDelAñoPorMes?:{months:string,count: number}[],
+   porcentajeCanceladasPorMes?: number,
+   porcentajeCanceladasPorYear?: number
+}
