@@ -1,7 +1,7 @@
 'use client'
 
 import { useTheme, styled } from '@mui/material/styles'
-import { Box, Grid } from '@mui/material'
+import { Box } from '@mui/material'
 import ChartsStatus from '@/components/Tickets/ChartsStatus'
 import type { ThemeColor } from '@core/types'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
@@ -12,7 +12,7 @@ import type { DataTypes2 } from '@/types/apps/Comprobantes/Datatypes'
 import ComprobantesListTable from '@/components/Comprobantes/TableComprobantes'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import {GetAllComprobantes, GetAllComprobantesCards} from '@/libs/ComprobantesApi/ComprobantesRequest'
-import type { FacturaType, FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTypes'
+import type { FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 import { useEffect, useState } from 'react'
 
 
@@ -182,6 +182,7 @@ export default function Vouchers() {
 
   function GetValueSeriesDay(){
     let value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0] }]
+
     if(DataCards.consumosDelMesPorDia){
       DataCards.consumosDelMesPorDia.forEach(Element=> {
         value.map(x=> {
@@ -196,9 +197,9 @@ export default function Vouchers() {
     return value
   }
 
-  let series = GetValuSeriesMonth();
+  const series = GetValuSeriesMonth();
 
-  let SeriesDay = GetValueSeriesDay();
+  const SeriesDay = GetValueSeriesDay();
 
   let FACTURACONVALORFISCAL = 0
   let SINCOMPROBANTE = 0
@@ -269,7 +270,7 @@ export default function Vouchers() {
     }
   ]
 
-  let data2: DataTypes2[] = [
+  const data2: DataTypes2[] = [
     {
       title: 'Consumidor Final',
       subtitle: 'United States',
