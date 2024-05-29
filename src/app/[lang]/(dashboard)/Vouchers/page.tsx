@@ -10,7 +10,12 @@ import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/Li
 import Typs from '@/components/Comprobantes/Typs'
 import type { DataTypes2 } from '@/types/apps/Comprobantes/Datatypes'
 import ComprobantesListTable from '@/components/Comprobantes/TableComprobantes'
-import type { FacturaType } from '@/types/apps/Comprobantes/ComprobantesTypes'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import {GetAllComprobantes, GetAllComprobantesCards} from '@/libs/ComprobantesApi/ComprobantesRequest'
+import type { FacturaType, FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTypes'
+import { useEffect, useState } from 'react'
+
+
 
 const Wrapper = styled(Box)(({}) => ({
   maxWidth: '1200px',
@@ -49,37 +54,193 @@ const Four = styled(Box)({
 
 const Five = styled(Box)({
   gridColumn: '1',
-  gridRow: '2/5',
+  gridRow: '3/5',
   width: '219px'
 })
 
 const Six = styled(Box)({
   gridColumn: '2',
-  gridRow: '2/5',
+  gridRow: '3/5',
   width: '219px'
 })
 
 const Seven = styled(Box)({
   gridColumn: '3',
-  gridRow: '2/5',
+  gridRow: '3/5',
   width: '219px'
 })
 
 const Eight = styled(Box)({
   gridColumn: '4',
-  gridRow: '2/5',
+  gridRow: '3/5',
   width: '219px'
 })
 
 const Nine = styled(Box)({
   gridColumn: '1/6',
-  gridRow: '5'
+  gridRow: '5',
 })
 
+const MonthMap: { [key: string]: number } = {
+  January: 0,
+  February: 1,
+  March: 2,
+  April: 3,
+  May: 4,
+  June: 5,
+  July: 6,
+  August: 7,
+  September: 8,
+  October: 9,
+  November: 10,
+  December: 11
+}
+
 export default function Vouchers() {
+
+  const [datos] = useState({
+    canceladasPorMes  : 0,
+    canceladasPorYear  : 0,
+    totalPorMes  : 0,
+    totalPorYear  : 0,
+    tiposConsumos  : [],
+    sumaConsumosSemanaPasada  : 0,
+    sumaImpuestosSemanaPasada  : 0,
+    consumosDelMesPorDia  : [],
+    consumosDelAñoPorMes :[],
+    porcentajeCanceladasPorMes : 0,
+    porcentajeCanceladasPorYear : 0
+  })
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const Fecha = new Date()
+
+  const params = {
+    rnc : valor.rnc,
+    month: Fecha.getMonth()+1,
+    year: 2023
+  }
+
+  const DataRequest = UseFidelizacionHook(GetAllComprobantes, params)
+  const DataRequestCards = UseFidelizacionHook(GetAllComprobantesCards, params)
+
+  type AddGeneralsDataProps = {
+    datos?: FacturaCardsType
+  }
+
+  const initialgenearlData: AddGeneralsDataProps['datos'] = {
+    canceladasPorMes : datos.canceladasPorMes,
+    canceladasPorYear : datos.canceladasPorYear,
+    totalPorMes : datos.totalPorMes,
+    totalPorYear : datos.totalPorYear,
+    tiposConsumos : datos.tiposConsumos,
+    sumaConsumosSemanaPasada  : datos.sumaConsumosSemanaPasada,
+    sumaImpuestosSemanaPasada   : datos.sumaImpuestosSemanaPasada,
+    consumosDelMesPorDia   : datos.consumosDelMesPorDia,
+    consumosDelAñoPorMes  :datos.consumosDelMesPorDia,
+    porcentajeCanceladasPorMes  : datos.porcentajeCanceladasPorMes,
+    porcentajeCanceladasPorYear  : datos.porcentajeCanceladasPorYear
+  }
+
+  const [Data, SetData] = useState([DataRequest])
+  const [DataCards, SetDataCards] = useState<FacturaCardsType>(initialgenearlData)
+
+  useEffect(() => {
+
+    
+    if (DataRequest.data && typeof DataRequest.data === 'object') {
+      SetData(...[DataRequest.data])
+    }
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    if (DataRequestCards.data && typeof DataRequestCards.data === 'object') {
+      SetDataCards(prevState => ({ ...prevState, ...DataRequestCards.data }))
+    }
+  }, [DataRequestCards.data])
+
   const theme = useTheme()
 
-  const series = [{ data: [0, 19, 7, 27, 15, 40] }]
+  function GetValuSeriesMonth() {
+    let value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+
+    if (DataCards.consumosDelAñoPorMes) {
+        DataCards.consumosDelAñoPorMes.forEach(element=> {
+          value.map(x=> {
+                      x.data[MonthMap[element.months]] = element.count
+                  })
+              }
+          )
+    }
+    else{
+      value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+    }
+
+    return value
+  }
+
+  function GetValueSeriesDay(){
+    let value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0] }]
+    if(DataCards.consumosDelMesPorDia){
+      DataCards.consumosDelMesPorDia.forEach(Element=> {
+        value.map(x=> {
+            x.data[Element.days] = Element.count
+        })
+      })
+    }
+    else {
+      value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0] }]
+    }
+
+    return value
+  }
+
+  let series = GetValuSeriesMonth();
+
+  let SeriesDay = GetValueSeriesDay();
+
+  let FACTURACONVALORFISCAL = 0
+  let SINCOMPROBANTE = 0
+  let FACTURAGUBERNAMENTAL = 0
+  let REGIMENESPECIAL = 0
+  let UNICOINGRESO = 0
+  let CONSUMIDORFINAL = 0
+
+  DataCards.tiposConsumos?.forEach((x)=> {
+
+    switch (x.nombre_tipo){
+
+      case "FACTURA PARA CREDITO FISCAL":
+        FACTURACONVALORFISCAL = x.count
+        break;
+
+      case "SIN COMPROBANTE":
+        SINCOMPROBANTE = x.count
+        break;
+
+      case "FACTURA GUBERNAMENTAL":
+        FACTURAGUBERNAMENTAL = x.count
+        break;
+
+      case "FACTURA REGIMEN ESPECIAL":
+        REGIMENESPECIAL = x.count
+        break;
+
+      case "COMPROBANTE UNICO INGRESO":
+        UNICOINGRESO = x.count
+        break;
+
+      case "FACTURA CONSUMIDOR FINAL":
+        CONSUMIDORFINAL = x.count
+        break;
+      
+      case "":
+        
+    }
+
+  })
+
 
   type DataType = {
     title: string
@@ -92,14 +253,14 @@ export default function Vouchers() {
 
   const data: DataType[] = [
     {
-      progress: 85,
+      progress: Number(DataCards.canceladasPorYear),
       chipText: '+92k',
       chipColor: 'success',
       title: 'Año',
       subtitle: '1.2k new subscriber'
     },
     {
-      progress: 65,
+      progress: Number(DataCards.canceladasPorMes),
       chipText: '+38k',
       chipColor: 'success',
       progressColor: 'info',
@@ -108,11 +269,11 @@ export default function Vouchers() {
     }
   ]
 
-  const data2: DataTypes2[] = [
+  let data2: DataTypes2[] = [
     {
       title: 'Consumidor Final',
       subtitle: 'United States',
-      trendNumber: 25.8,
+      trendNumber: CONSUMIDORFINAL || 0,
       avatarSkin: 'light',
       avatarSize: 44,
       avatarColor: 'primary',
@@ -120,20 +281,9 @@ export default function Vouchers() {
       avatarIcon: 'tabler-cube'
     },
     {
-      title: 'Credito Final',
-      subtitle: 'Brazil',
-      trendNumber: 16.2,
-      trend: 'negative',
-      avatarSkin: 'light',
-      avatarSize: 44,
-      avatarColor: 'info',
-      avatarIconSize: 28,
-      avatarIcon: 'tabler-truck'
-    },
-    {
-      title: 'Valor Final',
+      title: 'Valor Fiscal',
       subtitle: 'India',
-      trendNumber: 12.3,
+      trendNumber: FACTURACONVALORFISCAL || 0,
       avatarSkin: 'light',
       avatarSize: 44,
       avatarColor: 'success',
@@ -143,7 +293,7 @@ export default function Vouchers() {
     {
       title: 'Gubernamental',
       subtitle: 'Australia',
-      trendNumber: 11.9,
+      trendNumber: FACTURAGUBERNAMENTAL || 0,
       trend: 'negative',
       avatarSkin: 'light',
       avatarSize: 44,
@@ -154,7 +304,7 @@ export default function Vouchers() {
     {
       title: 'Regimen Especial',
       subtitle: 'France',
-      trendNumber: 16.2,
+      trendNumber: REGIMENESPECIAL || 0,
       avatarSkin: 'light',
       avatarSize: 44,
       avatarColor: 'info',
@@ -164,7 +314,7 @@ export default function Vouchers() {
     {
       title: 'Unico Ingreso',
       subtitle: 'China',
-      trendNumber: 14.8,
+      trendNumber: UNICOINGRESO || 0,
       avatarSkin: 'light',
       avatarSize: 44,
       avatarColor: 'error',
@@ -172,19 +322,9 @@ export default function Vouchers() {
       avatarIcon: 'tabler-users'
     },
     {
-      title: 'Unico Ingreso',
+      title: 'Consumidor Final',
       subtitle: 'China',
-      trendNumber: 14.8,
-      avatarSkin: 'light',
-      avatarSize: 44,
-      avatarColor: 'error',
-      avatarIconSize: 28,
-      avatarIcon: 'tabler-users'
-    },
-    {
-      title: 'Final',
-      subtitle: 'China',
-      trendNumber: 14.8,
+      trendNumber: CONSUMIDORFINAL || 0,
       avatarSkin: 'light',
       avatarSize: 44,
       avatarColor: 'error',
@@ -194,7 +334,7 @@ export default function Vouchers() {
     {
       title: 'Sin Comprobantes',
       subtitle: 'China',
-      trendNumber: 14.8,
+      trendNumber: SINCOMPROBANTE || 0,
       avatarSkin: 'light',
       avatarSize: 44,
       avatarColor: 'error',
@@ -203,42 +343,14 @@ export default function Vouchers() {
     }
   ]
 
-  const exampleFacturas: FacturaType[] = [
-    {
-      tipoFactura: 'SIN COMPROBANTE',
-      numero: 'FC00724749',
-      fecha: '2024-04-30T21:57:07.79',
-      rnc: '124012449',
-      rnc_cliente: '402-0868202-7',
-      referencia: null,
-      nombre_cliente: 'Juan Pérez',
-      tarjetaHabiente: null,
-      identificacion: null,
-      producto: 'Gas Licuado de Petroleo (GLP)',
-      tarjetaid: '1003354726518180',
-      cantidad: 21.12,
-      monto: 2800,
-      impuesto: 0,
-      total: 2800,
-      terminal: '004',
-      operario: 'Gerald Rodríguez',
-      grupo: null,
-      kilometraje: null,
-      rendimiento: null,
-      estado: 'EMI',
-      propina: 0,
-      fecha_vence: null
-    }
-  ]
-
   return (
     <div>
       <Wrapper>
         <One>
           <DistributedBarChartOrder
-            title='Ventas del año'
-            subheader=''
-            Total='$150'
+            title='Total'
+            subheader='Año Actual'
+            Total={String(DataCards.totalPorYear)+'K'}
             Porcertanje='19.05%'
             series={series}
             actionSelectedColor={theme.palette.action.selected}
@@ -246,15 +358,15 @@ export default function Vouchers() {
         </One>
         <Two>
           <LineAreaYearlySalesChart
-            title='Puntos Emitidos'
-            subheader='Ultimo Mes'
-            Total={10}
+            title='Total'
+            subheader='Mes Actual'
+            Total={DataCards.totalPorMes!}
             Porcertanje={10}
-            series={series}
+            series={SeriesDay}
           />
         </Two>
         <Three>
-          <ChartsStatus data={data} />
+          <ChartsStatus data={data} title='Total Cancelado' />
         </Three>
         <Four>
           <Typs data={data2} />
@@ -293,7 +405,7 @@ export default function Vouchers() {
           <CardStatVertical
             title='SubTotal'
             subtitle='Last Week'
-            stats={String(10)}
+            stats={String(DataCards.sumaConsumosSemanaPasada != null ? DataCards.sumaConsumosSemanaPasada : 0 || 0)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
@@ -308,7 +420,7 @@ export default function Vouchers() {
           <CardStatVertical
             title='Total de Impuestos'
             subtitle='Last Week'
-            stats={String(10)}
+            stats={String(DataCards.sumaImpuestosSemanaPasada != null ? DataCards.sumaImpuestosSemanaPasada : 0 || 0)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
@@ -320,12 +432,10 @@ export default function Vouchers() {
           />
         </Eight>
         <Nine>
-          <ComprobantesListTable FacturasData={exampleFacturas} />
+          <br/>
+          <ComprobantesListTable FacturasData={Data != null ? Data : []} />
         </Nine>
       </Wrapper>
-      <Grid container spacing={2}>
-        <Grid item xs={12}></Grid>
-      </Grid>
     </div>
   )
 }

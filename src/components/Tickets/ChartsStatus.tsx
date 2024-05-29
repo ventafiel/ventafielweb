@@ -40,13 +40,15 @@ type DataType = {
 // ]
 
 type Props = {
-  data: DataType[]
+  data: DataType[],
+  title: string,
+
 }
 
-const ChartsStatus = ({ data }: Props) => {
+const ChartsStatus = ({ data, title }: Props) => {
   return (
     <Card>
-      <CardHeader title='Statistics' action={<OptionMenu options={['Refresh', 'Share', 'Update']} />} />
+      <CardHeader title={title} action={<OptionMenu options={['Refresh', 'Share', 'Update']} />} />
       <CardContent className='flex flex-col gap-y-6'>
         {data.map((item, index) => (
           <div key={index} className='flex flex-col gap-2'>
