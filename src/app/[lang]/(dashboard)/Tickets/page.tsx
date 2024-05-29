@@ -60,7 +60,7 @@ export default function Tickets() {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <ChartsStatus data={data} />
+          <ChartsStatus data={data} title='Ticket' />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
