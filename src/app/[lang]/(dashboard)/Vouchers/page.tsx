@@ -147,8 +147,6 @@ export default function Vouchers() {
   const [DataCards, SetDataCards] = useState<FacturaCardsType>(initialgenearlData)
 
   useEffect(() => {
-
-    
     if (DataRequest.data && typeof DataRequest.data === 'object') {
       SetData(...[DataRequest.data])
     }
