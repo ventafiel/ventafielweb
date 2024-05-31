@@ -1,27 +1,13 @@
+'use client'
+
 import CardDetails from '@/components/Comprobantes/CardDetails'
 import TableComprobantesProductos from '@/components/Comprobantes/TableComprobantesProductos'
 import { Grid } from '@mui/material'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import {GetAllProductos} from  '@/libs/ComprobantesApi/ProductosRequest'
+import { useEffect, useState } from 'react'
 
-import type { ProductsTypes } from '@/types/apps/Comprobantes/ProductsTypes'
 
-const producto: ProductsTypes[] = [
-  {
-    rnc: '130159777',
-    codigo: '1',
-    barra: null,
-    nombre: 'GASOLINA PREMIUM',
-    precio: 252.2,
-    itbis: 'Si',
-    monto_itbis: '18.00',
-    dividir: 'No',
-    unidad: 'Galon',
-    cambio_dia: 'Sab',
-    cambio_precio: '252.20',
-    cambio_programar: 'S',
-    monto_genera_consurso: '0.00',
-    propina: 'No'
-  }
-]
 
 // Vars
 const data = [
@@ -52,7 +38,22 @@ const data = [
   }
 ]
 
+
 export default function Vouchers() {
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const DataRequest = UseFidelizacionHook(GetAllProductos,valor.rnc)
+
+  const [Data, SetData] = useState([DataRequest])
+
+  useEffect(()=> {
+    if (DataRequest.data && typeof DataRequest.data === 'object') {
+      SetData(...[DataRequest.data])
+    }
+  },[DataRequest.data])
+
+
   return (
     <div>
       <Grid container spacing={6}>
@@ -60,7 +61,7 @@ export default function Vouchers() {
           <CardDetails data={data} />
         </Grid>
         <Grid item xs={12}>
-          <TableComprobantesProductos ProductosData={producto} />
+          <TableComprobantesProductos ProductosData={Data.length > 0 ? Data : []} />
         </Grid>
       </Grid>
     </div>
