@@ -26,11 +26,11 @@ type Props = {
   Total: number
   Porcertanje: number
   series: Array<{ data: number[] }>
+  width: string
+  height: string
 }
 
-const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series }: Props) => {
-  console.log(Total)
-
+const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series, height, width }: Props) => {
   // const data = {
   //   title: 'Puntos Emitidos',
   //   subheader: 'Ultimo mes',
@@ -123,7 +123,7 @@ const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series
   }
 
   return (
-    <Card style={{ height: '250px' }}>
+    <Card style={{ height: height, width: width }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <AppReactApexCharts type='area' height={84} width='100%' options={options} series={series} />
       <CardContent className='flex flex-col pbs-0'>

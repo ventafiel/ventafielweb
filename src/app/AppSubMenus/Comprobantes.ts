@@ -33,7 +33,7 @@ export function Vouchers(locale: string): RouteItem[] {
     { name: translations.Comprobante.Comprobantes, route: '/Vouchers' },
     { name: translations.Comprobante.Secuencias, route: '/Vouchers/Secuencias' },
     { name: translations.Comprobante.Productos, route: '/Vouchers/Productos' },
-    { name: translations.Comprobante.Reporte_Venta, route: '/Vouchers' },
+    { name: translations.Comprobante.Reporte_Venta, route: '/Vouchers/Sales_Reports' },
     { name: translations.Comprobante.Usuarios, route: '/Vouchers' },
 
     // { name: translations.Comprobante.Terminales, route: '/Vouchers' },
