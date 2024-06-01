@@ -11,6 +11,7 @@
     "Tickets": "تذاكر",
     "Administracion": "الإدارة",
     "MiEmpresa": "شركتي",
+    "Sorteo": "سحب",
     "Soporte": "الدعم",
     "Salir": "الخروج"
   },
@@ -62,5 +63,12 @@
     "Terminales": "أجهزة الطرفية",
     "Configuracion": "الإعدادات",
     "Tutorial": "دليل"
+  },
+  "Sorteo": {
+    "Parametro": "المعلمة",
+    "BoletosAuto": "المعلمة",
+    "PrimosInsta": "الجوائزالفورية",
+    "GanadoresSorteoInsta": "الفائزينبالسحبالفوري",
+    "ResumenGanadores": "ملخصالفائزين"
   }
 }
