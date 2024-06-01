@@ -21,6 +21,7 @@ import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 import { Tickets } from '@/app/AppSubMenus/Tickets'
 import { Vouchers } from '@/app/AppSubMenus/Comprobantes'
+import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 
 // Componente `NavbarLink` para representar cada enlace
 // const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
@@ -91,6 +92,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Vouchers'):
           data = await Vouchers(String(locale))
+          break
+        case pathname.includes('/Sorteo'):
+          data = await Sorteo(String(locale))
           break
         default:
           data = await getHome(String(locale))
