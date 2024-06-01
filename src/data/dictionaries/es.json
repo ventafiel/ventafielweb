@@ -11,6 +11,7 @@
     "Tickets": "Tickets",
     "Administracion": "Administracion",
     "MiEmpresa": "Mi Empresa",
+    "Sorteo": "Sorteo",
     "Soporte": "Soporte",
     "Salir": "Salir"
   },
@@ -62,5 +63,12 @@
     "Terminales": "Terminales",
     "Configuracion": "Configuracion",
     "Tutorial": "Tutorial"
+  },
+  "Sorteo": {
+    "Parametro": "Parametros",
+    "BoletosAuto": "Boletos Automaticos",
+    "PrimosInsta": "Premios Instantaneos",
+    "GanadoresSorteoInsta": "Ganadores Sorteo Instantaneo",
+    "ResumenGanadores": "Resumen Ganadores Instantaneo"
   }
 }
