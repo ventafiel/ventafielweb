@@ -11,6 +11,7 @@
     "Tickets": "Billets",
     "Administracion": "Administration",
     "MiEmpresa": "Mon entreprise",
+    "Sorteo": "Tirage",
     "Soporte": "Soutien",
     "Salir": "Quitter"
   },
@@ -62,5 +63,12 @@
     "Terminales": "Terminaux",
     "Configuracion": "Configuration",
     "Tutorial": "Tutoriel"
+  },
+  "Sorteo": {
+    "Parametro": "Paramètres",
+    "BoletosAuto": "Billets Automatiques",
+    "PrimosInsta": "Prix Instantanés",
+    "GanadoresSorteoInsta": "Gagnants Tirage Instantané",
+    "ResumenGanadores": "Résumé des Gagnants Instantané"
   }
 }

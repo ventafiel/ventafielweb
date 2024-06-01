@@ -11,6 +11,7 @@
     "Tickets": "Tickets",
     "Administracion": "Administration",
     "MiEmpresa": "My Company",
+    "Sorteo": "Raffle",
     "Soporte": "Support",
     "Salir": "Exit"
   },
@@ -62,5 +63,12 @@
     "Terminales": "Terminals",
     "Configuracion": "Settings",
     "Tutorial": "Tutorial"
+  },
+  "Sorteo": {
+    "Parametro": "Parameters",
+    "BoletosAuto": "Automatic Tickets",
+    "PrimosInsta": "Instant Prizes",
+    "GanadoresSorteoInsta": "Instant Draw Winners",
+    "ResumenGanadores": "Instant Winners Summary"
   }
 }
