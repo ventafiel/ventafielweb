@@ -198,6 +198,7 @@ const TableComprobantesVentas = ({ ProductosData }: {ProductosData: any}) => {
           </div>
         )
       }),
+      
     //   columnHelper.accessor('impuesto', {
     //     header: 'Unidad de Medida',
     //     cell: ({ row }) => (

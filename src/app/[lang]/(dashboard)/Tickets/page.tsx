@@ -85,7 +85,8 @@ export default function Tickets() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Grid>
 
         <Grid item xs={12}></Grid>
