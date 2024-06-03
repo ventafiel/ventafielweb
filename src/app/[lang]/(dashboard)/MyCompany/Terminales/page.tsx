@@ -88,7 +88,8 @@ export default function Terminales() {
             chipText='+24.67%'
             chipColor='success'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/> 7
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <SalesOverview

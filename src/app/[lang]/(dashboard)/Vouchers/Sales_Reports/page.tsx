@@ -6,7 +6,7 @@ import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi"
 import {GetAllConsumos, GetAllConsumosCards} from "@/libs/ComprobantesApi/VentasRequest"
 import { Grid } from "@mui/material"
 import { useEffect, useState } from "react"
-import {VentasCardsType} from "@/types/apps/Comprobantes/Ventas"
+import type {VentasCardsType} from "@/types/apps/Comprobantes/Ventas"
 
 const MonthMap: { [key: string]: number } = {
     January: 0,
@@ -46,6 +46,7 @@ export default function Giftcard() {
       }
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
+
     const params = {
       rnc : valor.rnc,
       fechaDesde: '2023/05/20',
@@ -88,6 +89,7 @@ export default function Giftcard() {
     
         return value
       }
+      
     const FacturasPerMonths = GetValuSeriesMonth()
 
     return (
