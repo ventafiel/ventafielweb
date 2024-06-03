@@ -46,7 +46,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
+import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -72,7 +72,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type SecuenciasTypesWithAction = SecuenciasTypes & {
+type SecuenciasTypesWithAction = Secuencia & {
   action?: string
 }
 
@@ -126,11 +126,11 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
   const [data, setData] = useState(...[SecuenciasData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
-
-  let dataNCFRow = []
+  const [dataNCFRow, setDataNCFRow] = useState<Secuencia>()
 
   const handleClickOpen = (rowdata: any) => {
-    dataNCFRow = rowdata
+    setDataNCFRow(rowdata)
+
     console.log(dataNCFRow)
 
     // console.log('hola')
@@ -249,7 +249,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_vence}
+                {String(row.original.fecha_vence)}
               </Typography>
             </div>
           </div>
@@ -297,7 +297,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
   )
 
   const table = useReactTable({
-    data: data as SecuenciasTypes[],
+    data: data as Secuencia[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter

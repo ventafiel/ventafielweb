@@ -1,5 +1,5 @@
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 import MenuItem from '@mui/material/MenuItem'
 import { Grid } from '@mui/material'
@@ -11,22 +11,36 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
+// import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
+
 import DialogCloseButton from '@components/utils/DialogCloseButton'
+import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
 type Prop = {
   open: boolean
   onClose: () => void
-  data: any
+  data?: Secuencia
 }
 
 const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
-  const [tipo, setTipo] = useState<string>('')
   const [fin, setFin] = useState<string>('')
   const [secuenciaText, setSecuenciaText] = useState<string>('')
   const [secuenciaFijaText, setSecuenciaFijaText] = useState<string>('')
-  const [desde, setDesde] = useState<string>('')
-  const [hasta, setHasta] = useState<string>('')
+  const [desde, setDesde] = useState<number>(0)
+  const [hasta, setHasta] = useState<number>(0)
   const [dateCreate, setDateCreate] = useState<Date | null | undefined>(null)
+
+  useEffect(() => {
+    if (data) {
+      setSecuenciaFijaText(...[String(data?.fijo)])
+      setSecuenciaText(...[String(data?.secuenciaActual)])
+      setDesde(...[Number(data?.desde)])
+      setHasta(...[Number(data?.hasta)])
+      setFin(...[data?.detener])
+
+      setDateCreate(new Date(data?.fecha_vence))
+    }
+  }, [data])
 
   const handleClose = () => {
     onClose()
@@ -42,34 +56,26 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
         open={open}
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
-        <DialogTitle id='customized-dialog-title'>
-          <Typography variant='h3' component='span' marginLeft={'110px'}>
+        <DialogTitle
+          id='customized-dialog-title'
+          sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+        >
+          <Typography variant='h3' component='span'>
             Modificar NCF
           </Typography>
-          <Typography>{data.tipo}</Typography>
-          <DialogCloseButton onClick={handleClose} disableRipple>
+          <Typography>{data?.tipo}</Typography>
+          <DialogCloseButton
+            onClick={handleClose}
+            disableRipple
+            sx={{ position: 'absolute', top: '8px', right: '8px' }}
+          >
             <i className='tabler-x' />
           </DialogCloseButton>
         </DialogTitle>
+
         <DialogContent>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8}>
-              <Grid item xs={15}>
-                <Typography>Tipo</Typography>
-                <CustomTextField
-                  select
-                  id='select-country'
-                  value={tipo}
-                  onChange={e => setTipo(String(e.target.value))}
-                  className='is-[500px]'
-                  SelectProps={{ displayEmpty: true }}
-                >
-                  <MenuItem key={2} value='PRUEBA'>
-                    Prueba prueba
-                  </MenuItem>
-                </CustomTextField>
-              </Grid>
-
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
                 <Typography>Secuencia Fija</Typography>
                 <CustomTextField
@@ -114,7 +120,7 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
                 <Typography>Desde</Typography>
                 <CustomTextField
                   value={desde}
-                  onChange={e => setDesde(e.target.value)}
+                  onChange={e => setDesde(Number(e.target.value))}
                   placeholder=''
                   className='is-[150px]'
                 />
@@ -124,7 +130,7 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
                 <Typography>Hasta</Typography>
                 <CustomTextField
                   value={hasta}
-                  onChange={e => setHasta(e.target.value)}
+                  onChange={e => setHasta(Number(e.target.value))}
                   placeholder=''
                   className='is-[150px]'
                 />

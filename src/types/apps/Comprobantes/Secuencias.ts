@@ -1,4 +1,4 @@
-export type SecuenciasTypes = {
+export type Secuencia = {
   rnc: string
   tipo: string
   fijo: string
@@ -6,5 +6,9 @@ export type SecuenciasTypes = {
   hasta: number
   ultimo: number
   restan: number
-  fecha_vence: string
+  fecha_vence: string | Date
+  secuenciaActual: number
+  detener: string
 }
+
+export type SecuenciasTypes = Secuencia[]

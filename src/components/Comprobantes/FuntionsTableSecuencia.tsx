@@ -1,39 +1,145 @@
+import React, { useState, useRef } from 'react'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
-import { useState } from 'react'
 import DialogCreateNCF from './DialogCreateNCF'
+import DialogActivarNcf from './DialogActivarNcf'
+import DialogNuevaGeneracion from './DialogNuevaGeneracion'
+import DialogDigitalCertificate from './DialogDigitalCertificate'
+import ButtonGroup from '@mui/material/ButtonGroup'
+
+// import ArrowDropDownIcon from '@material-ui/icons'
+import ClickAwayListener from '@mui/material/ClickAwayListener'
+import Grow from '@mui/material/Grow'
+import Paper from '@mui/material/Paper'
+import Popper from '@mui/material/Popper'
+import MenuItem from '@mui/material/MenuItem'
+import MenuList from '@mui/material/MenuList'
+import classnames from 'classnames'
+
+const options = ['Crear NCF', 'Activar Nueva Generación', 'Activar NCF Electrónico', 'Subir Certificado Digital']
+
+type SplitButtonProps = {
+  onOptionClick: (selectedIndex: number) => void
+}
+
+const SplitButton: React.FC<SplitButtonProps> = ({ onOptionClick }) => {
+  const [open, setOpen] = useState(false)
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const [selectedIndex, setSelectedIndex] = useState(0)
+
+  const handleClick = () => {
+    onOptionClick(selectedIndex)
+  }
+
+  const handleMenuItemClick = (event: React.MouseEvent<HTMLLIElement, MouseEvent>, index: number) => {
+    setSelectedIndex(index)
+    setOpen(false)
+    onOptionClick(index)
+  }
+
+  const handleToggle = () => {
+    setOpen(prevOpen => !prevOpen)
+  }
+
+  const handleClose = (event: Event) => {
+    if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+      return
+    }
+
+    setOpen(false)
+  }
+
+  return (
+    <React.Fragment>
+      <ButtonGroup variant='contained' ref={anchorRef} aria-label='Button group with a nested menu'>
+        <Button onClick={handleClick}>{options[selectedIndex]}</Button>
+        <Button
+          size='small'
+          aria-controls={open ? 'split-button-menu' : undefined}
+          aria-expanded={open ? 'true' : undefined}
+          aria-label='select merge strategy'
+          aria-haspopup='menu'
+          onClick={handleToggle}
+        >
+          <i className={classnames('tabler-chevron-down')} />
+
+          {/* <ArrowDropDownIcon /> */}
+        </Button>
+      </ButtonGroup>
+      <Popper sx={{ zIndex: 1 }} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
+        {({ TransitionProps, placement }) => (
+          <Grow
+            {...TransitionProps}
+            style={{ transformOrigin: placement === 'bottom' ? 'center top' : 'center bottom' }}
+          >
+            <Paper>
+              <ClickAwayListener onClickAway={handleClose}>
+                <MenuList id='split-button-menu' autoFocusItem>
+                  {options.map((option, index) => (
+                    <MenuItem
+                      key={option}
+                      selected={index === selectedIndex}
+                      onClick={event => handleMenuItemClick(event, index)}
+                    >
+                      {option}
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </ClickAwayListener>
+            </Paper>
+          </Grow>
+        )}
+      </Popper>
+    </React.Fragment>
+  )
+}
 
 const FunctionSecuencias = () => {
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
-  const handleClickOpen = () => {
-    setOpenCreate(true)
+  const [Activar, setActivar] = useState<boolean>(false)
+
+  const [NuevaGeneracion, setNuevaGeneracion] = useState<boolean>(false)
+  const [certificate, setCertificate] = useState<boolean>(false)
+
+  const handleClickOpen = (index: any) => {
+    switch (index) {
+      case 0:
+        setOpenCreate(true)
+
+        break
+      case 2:
+        setActivar(true)
+        break
+
+      case 1:
+        setNuevaGeneracion(true)
+        break
+      case 3:
+        setCertificate(true)
+        break
+
+      default:
+        break
+    }
   }
 
   const handleClose = () => {
+    setActivar(false)
     setOpenCreate(false)
+    setNuevaGeneracion(false)
+    setCertificate(false)
   }
 
   return (
     <>
       <DialogCreateNCF open={openCreate} onClose={handleClose} />
+      <DialogActivarNcf open={Activar} onClose={handleClose} />
+      <DialogNuevaGeneracion open={NuevaGeneracion} onClose={handleClose} />
+      <DialogDigitalCertificate open={certificate} onClose={handleClose} />
 
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row space-x-10'>
-        <Button variant='contained' className='is-full sm:is-auto' onClick={handleClickOpen}>
-          Crear NCF
-        </Button>
-        <Button variant='contained' className='is-full sm:is-auto'>
-          Modificar NCF
-        </Button>
-        <Button variant='contained' className='is-full sm:is-auto'>
-          Activar Nuevo Generacion
-        </Button>
-        <Button variant='contained' className='is-full sm:is-auto'>
-          Activar NCF Electronico
-        </Button>
-        <Button variant='contained' className='is-full sm:is-auto'>
-          Subir Certificado Digital
-        </Button>
+        <SplitButton onOptionClick={handleClickOpen} />
       </CardContent>
     </>
   )
