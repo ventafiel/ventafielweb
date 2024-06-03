@@ -362,7 +362,8 @@ export default function Vouchers() {
             Total={DataCards.totalPorMes!}
             Porcertanje={10}
             series={SeriesDay}
-          />
+            height="250px"
+            width="220px"/>
         </Two>
         <Three>
           <ChartsStatus data={data} title='Total Cancelado' />
@@ -383,7 +384,8 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='error'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Five>
         <Six>
           <CardStatVertical
@@ -398,7 +400,8 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='error'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Six>
         <Seven>
           <CardStatVertical
@@ -413,7 +416,8 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Seven>
         <Eight>
           <CardStatVertical
@@ -428,7 +432,8 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Eight>
         <Nine>
           <br/>

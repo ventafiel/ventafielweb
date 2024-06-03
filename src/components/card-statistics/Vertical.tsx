@@ -26,11 +26,13 @@ const CardStatsVertical = (props: CardStatsVerticalProps) => {
     avatarSkin,
     chipText,
     chipColor,
-    chipVariant
+    chipVariant,
+    height,
+    width
   } = props
 
   return (
-    <Card style={{ height: '250px' }}>
+    <Card style={{ height: height, width: width }}>
       <CardContent className='flex flex-col gap-y-3 items-start '>
         <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColor}>
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />

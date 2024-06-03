@@ -239,8 +239,9 @@ export default function Giftcard() {
                         avatarIconSize={28}
                         chipText={'30'}
                         chipColor='success'
-                        chipVariant='tonal'>
-                        </CardStatsVertical>
+                        chipVariant='tonal'
+                        height="250px"
+                        width="220px"/>
                     </Grid>
 
                     <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -255,8 +256,9 @@ export default function Giftcard() {
                             avatarIconSize={28}
                             chipText={'30'}
                             chipColor='info'
-                            chipVariant='tonal'>
-                        </CardStatsVertical>
+                            chipVariant='tonal'
+                            height="250px"
+                            width="220px"/>
                     </Grid>
 
                 <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -271,8 +273,9 @@ export default function Giftcard() {
                         avatarIconSize={28}
                         chipText={'30'}
                         chipColor='error'
-                        chipVariant='tonal'>
-                    </CardStatsVertical>
+                        chipVariant='tonal'
+                        height="250px"
+                        width="220px"/>
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={4} lg={2}>

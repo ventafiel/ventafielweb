@@ -131,7 +131,8 @@ const Page = () => {
             chipText='+24.67%'
             chipColor='error'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart

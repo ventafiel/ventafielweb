@@ -40,7 +40,8 @@ export default function Transferencias() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
@@ -55,7 +56,8 @@ export default function Transferencias() {
             chipText={String(10)}
             chipColor='info'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Grid>{' '}
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
@@ -70,7 +72,8 @@ export default function Transferencias() {
             chipText={String(10)}
             chipColor='error'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineAreaDailySalesChart2 title='Promedio Diario' Subtitulo='Transacciones' total={10} series={series} />

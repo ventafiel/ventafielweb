@@ -43,7 +43,8 @@ const CustomerPage = () => {
             Total={100}
             Porcertanje={19}
             series={seriesData}
-          />
+            height="250px"
+            width="220px"/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -68,7 +69,8 @@ const CustomerPage = () => {
             chipText='+24.67%'
             chipColor='success'
             chipVariant='tonal'
-          />
+            height="250px"
+            width="220px"/>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineChartProfit
