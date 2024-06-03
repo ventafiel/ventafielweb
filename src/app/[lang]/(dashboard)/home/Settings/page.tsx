@@ -77,7 +77,7 @@ const Page = () => {
     dias_vencer_puntos: data.dias_vencer_puntos,
     Generar_boletos_puntos: data.generar_boletos_puntos,
     Imprime_boletos: data.imprime_boletos,
-    empresaid: 0
+    empresaid: valor.empresaId
   }
 
   const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
@@ -87,6 +87,7 @@ const Page = () => {
       setValue(prevState => ({ ...prevState, ...datacompany.data }))
     }
   }, [datacompany.data])
+
 
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
