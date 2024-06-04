@@ -48,8 +48,6 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { VentasType, FiltroType } from '@/types/apps/Comprobantes/Ventas'
 
-// import type { VentasType, FiltroType } from '@/types/apps/Comprobantes/Ventas'
-
 // import type { Locale } from '@configs/i18n'
 
 // Component Imports
@@ -146,30 +144,26 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
   const [data, setData] = useState(...[ProductosData])
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [dateDesde, setdateDesde] = useState<Date>(new Date())
-  const [dateHasta, setdateHasta] = useState<Date>(new Date())
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [dateDesde, setdateDesde] = useState<Date | null | undefined>(null)
+  const [dateHasta, setdateHasta] = useState<Date | null | undefined>(null)
 
   const handleClick = async () => {
     try {
-      const FechaDesde = dateDesde?.getFullYear() + '-' + (dateDesde?.getMonth() + 1) + '-' + dateDesde?.getDate()
-      const FechaHasta = dateHasta?.getFullYear() + '-' + (dateHasta?.getMonth() + 1) + '-' + dateHasta?.getDate()
-      const operario = String(ValoresFiltro.getOperarios.map(x => x.usuario)) || ''
-      const terminal = String(ValoresFiltro.getTerminales.map(x => x.terminal)) || ''
-      const producto = String(ValoresFiltro.productos.map(x => x.nombre)) || ''
-      const tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x => x.tipo)) || ''
-      const nombre_cliente = String(ValoresFiltro.getClientes.map(x => x.nombre)) || ''
+      const FechaDesde = dateDesde?.getFullYear() + '-' + dateDesde?.getMonth() + '-' + dateDesde?.getDay()
+      const FechaHasta = dateHasta?.getFullYear() + '-' + dateHasta?.getMonth() + '-' + dateHasta?.getDay()
 
       const params = {
-        rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)) || valor.rnc,
+        rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)),
         fechaDesde: FechaDesde,
         fechaHasta: FechaHasta,
-        operario,
-        terminal,
-        producto,
-        tipofactura,
-        nombre_cliente
+        operario: String(ValoresFiltro.getOperarios.map(x => x.usuario)),
+        terminal: String(ValoresFiltro.getTerminales.map(x => x.terminal)),
+        producto: String(ValoresFiltro.productos.map(x => x.nombre)),
+        tipofactura: String(ValoresFiltro.tiposFacturas.tipos.map(x => x.nombre)),
+        nombre_cliente: String(ValoresFiltro.getClientes.map(x => x.nombre))
       }
+
+      console.log(params)
 
       const result = await GetAllConsumos(params)
 
@@ -451,12 +445,12 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                   variant='outlined'
                   className='min-is-[300px]'
                   onChange={e => {
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = 0
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
+                    ValoresFiltro.tiposFacturas.tipos[0].nombre = ''
+                    ValoresFiltro.tiposFacturas.tipos[0].nombre = e.target.value
                   }}
                 >
                   {dataFiltro?.tiposFacturas.tipos.map(x => (
-                    <MenuItem key={x.tipo} value={x.tipo}>
+                    <MenuItem key={x.nombre} value={x.nombre}>
                       {x.nombre}
                     </MenuItem>
                   ))}
@@ -490,9 +484,6 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            Buscar
-          </Button>
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
             Buscar
           </Button>
