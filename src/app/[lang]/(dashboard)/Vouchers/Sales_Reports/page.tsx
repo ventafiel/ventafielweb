@@ -3,10 +3,10 @@ import TableComprobantesVentas from "@/components/Comprobantes/TableComprobantes
 import LineAreaYearlySalesChart from "@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart"
 import CardStatsVertical from "@/components/card-statistics/Vertical"
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi"
-import {GetAllConsumos, GetAllConsumosCards} from "@/libs/ComprobantesApi/VentasRequest"
-import { Grid } from "@mui/material"
+import {GetAllConsumos, GetAllConsumosCards, GetAllFiltrosConsumos} from "@/libs/ComprobantesApi/VentasRequest"
+import {Grid}  from "@mui/material"
 import { useEffect, useState } from "react"
-import type {VentasCardsType} from "@/types/apps/Comprobantes/Ventas"
+import type {VentasCardsType, FiltroType} from "@/types/apps/Comprobantes/Ventas"
 
 const MonthMap: { [key: string]: number } = {
     January: 0,
@@ -33,6 +33,24 @@ export default function Giftcard() {
         totalSemanaPasada: 0
     })
 
+    const [datosFiltros] = useState({
+        productos:[{nombre: ''}],
+        getOperarios: [{usuario: ''}],
+        getTerminales:  [{
+            terminal: ''
+        }],
+        getClientes:  [{nombre: ''}],
+        tiposFacturas: {tipos:[{nombre:''}]},
+        Sucursales: [{
+            rnc: '',
+            nombre: ''
+        }]
+    })
+
+    type AddGeneralsDataPropsFiltros = {
+        datos?: FiltroType
+    }
+
     type AddGeneralsDataProps = {
         datos?: VentasCardsType
       }
@@ -45,32 +63,39 @@ export default function Giftcard() {
         totalSemanaPasada: datos.totalSemanaPasada
       }
 
+    const initalGenerateFiltro: AddGeneralsDataPropsFiltros['datos'] = {
+        productos: [{nombre : String(datosFiltros.productos.map(x=> x.nombre))}],
+        getOperarios:  [{usuario :String(datosFiltros.getOperarios.map(x=> x.usuario))}],
+        getTerminales: [{terminal: String(datosFiltros.getTerminales.map(x=> x.terminal))}],
+        getClientes:  [{nombre: String(datosFiltros.getClientes.map(x=> x.nombre))}],
+        tiposFacturas: {tipos: [{nombre:String(datosFiltros.tiposFacturas.tipos.map(x=>x.nombre))}]},
+        sucursales: [
+            {
+                rnc: String(datosFiltros.Sucursales.map(x=> x.rnc)),
+                nombre: String(datosFiltros.Sucursales.map(x=> x.nombre))
+            }
+        ]
+    }
+
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const params = {
-      rnc : valor.rnc,
-      fechaDesde: '2023/05/20',
-      fechaHasta:'2023/06/30',
-      ClienteId: valor.clienteId
-    }
-  
-    const DataRequest = UseFidelizacionHook(GetAllConsumos, params)
-    const DataRequestCards = UseFidelizacionHook(GetAllConsumosCards, params)
+    const DataRequestCards = UseFidelizacionHook(GetAllConsumosCards, valor.rnc)
+    const DataRequestFiltros = UseFidelizacionHook(GetAllFiltrosConsumos, valor.rnc);
 
-    const [Data, SetData] = useState([DataRequest]);
+    const [Data] = useState();
     const [CardData, SetCardData] = useState<VentasCardsType>(initialgenearlData);
+    const [FiltroData, SetFiltroData] = useState<FiltroType>(initalGenerateFiltro);
 
-    useEffect(()=> {
-        if (DataRequest.data && typeof DataRequest.data === 'object') {
-            SetData(...[DataRequest.data])
-          }
-    }, [DataRequest.data])
 
     useEffect(()=> {
         if(DataRequestCards.data && typeof DataRequestCards.data === 'object'){
             SetCardData(prevState => ({ ...prevState, ...DataRequestCards.data }))
         }
+        if(DataRequestFiltros.data && typeof DataRequestFiltros.data === 'object'){
+            SetFiltroData(prev => ({...prev, ...DataRequestFiltros.data}))
+        }
     }, [DataRequestCards.data])
+
 
     function GetValuSeriesMonth() {
         let value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
@@ -170,7 +195,7 @@ export default function Giftcard() {
                     width="220px"/>
                 </Grid>
                 <Grid item xs={12}  >
-                <TableComprobantesVentas ProductosData={Data != null ? Data : []} />
+                <TableComprobantesVentas ProductosData={Data != null ? Data : []} FiltroData={FiltroData} />
             </Grid>
             </Grid>
             <br/>

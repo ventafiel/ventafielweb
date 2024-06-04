@@ -208,7 +208,6 @@ const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
                         select
                         variant='outlined'
                         placeholder='Countrys'
-                        value={infoEmpresa?.countryes.map(x=> x.country)}
                         onChange={e => setinfoEmpresa({ ...infoEmpresa, countryes:[{country: e.target.value}]})}
                         className={classNames('min-is-[300px]')}
                       >

@@ -77,7 +77,6 @@ export default function Parametros() {
       }
 
     const [value, setValue] = useState<ParametrosType>(initialgenearlData)
-    const [dateCreate, setDateCreate] = useState<Date | null | undefined>(null)
     const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
     useEffect(()=> {
