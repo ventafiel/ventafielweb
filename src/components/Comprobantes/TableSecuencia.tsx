@@ -194,7 +194,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
       }),
 
       columnHelper.accessor('hasta', {
-        header: 'Hata',
+        header: 'Hasta',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -220,7 +220,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
       }),
 
       columnHelper.accessor('ultimo', {
-        header: 'Ultimo',
+        header: 'último',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -339,31 +339,32 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
           </Grid>
         </Grid>
-        <FunctionSecuencias />
         <DialogModificarNCF open={openCreate} onClose={handleClose} data={dataNCFRow} />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
             <div className='flex items-center gap-2'>
-              <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder='Buscar'
-                className='is-[250px]'
-              />
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+              <FunctionSecuencias />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Buscar'
+              className='is-[250px]'
+            />
+
             <Buttonexport data={data} />
             <Button variant='contained' className='is-full sm:is-auto'>
               Aceptar

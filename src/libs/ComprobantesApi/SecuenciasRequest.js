@@ -1,0 +1,42 @@
+'use client'
+
+import { ComprobantesApI } from '../ApiConfi'
+
+export const GetSecuencias = async params => {
+  try {
+    const response = await fetch(`${ComprobantesApI}/comprobante/GetSecuencias?rnc=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const CreateSecuencia = async params => {
+  try {
+    const response = await fetch(`${ComprobantesApI}/comprobante/CreateSecuencia`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        rnc: params.rnc,
+        tipo: params.tipo,
+        fijo: params.fijo.toString(),
+        desde: params.desde,
+        hasta: params.hasta,
+        secuencia: params.secuencia,
+        detener: params.detener,
+        createdAt: params.createdAt,
+        fechaVence: params.fechaVence,
+        estatus: params.estatus
+      })
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
