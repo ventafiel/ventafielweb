@@ -48,6 +48,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { VentasType, FiltroType } from '@/types/apps/Comprobantes/Ventas'
 
+// import type { VentasType, FiltroType } from '@/types/apps/Comprobantes/Ventas'
+
 // import type { Locale } from '@configs/i18n'
 
 // Component Imports
@@ -444,20 +446,18 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                  select
-                  label='Tipos de Facturas'
-                  variant='outlined'
-                  className='min-is-[300px]'
-                  onChange={e => {
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = 0
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
-                  }}
+                select
+                label="Tipos de Facturas" 
+                variant='outlined'
+                className='min-is-[300px]'
+                onChange={e => { ValoresFiltro.tiposFacturas.tipos[0].tipo = 0; ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)}}
                 >
-                  {dataFiltro?.tiposFacturas.tipos.map(x => (
-                    <MenuItem key={x.tipo} value={x.tipo}>
-                      {x.nombre}
-                    </MenuItem>
-                  ))}
+                {dataFiltro?.tiposFacturas.tipos.map(x => (
+                  <MenuItem key={x.tipo} value={x.tipo}>
+                  {x.nombre}
+                </MenuItem>
+                ))
+                 }
                 </TextField>
               </div>
             </div>
@@ -488,6 +488,9 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+            Buscar
+          </Button>
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
             Buscar
           </Button>
