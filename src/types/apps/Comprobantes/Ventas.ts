@@ -29,3 +29,12 @@ export type VentasCardsType = {
     propinaSemanaPasada?: number,
     totalSemanaPasada?: number
 }
+
+export type FiltroType = {
+    productos: [{nombre?: string}]
+    getOperarios: [{usuario?: string}]
+    getTerminales: [{terminal?: string} ]
+    getClientes: [{nombre?: string} ]
+    tiposFacturas:{tipos:[{nombre?: string}] }
+    sucursales:[{rnc?: string, nombre?: string}] 
+}
