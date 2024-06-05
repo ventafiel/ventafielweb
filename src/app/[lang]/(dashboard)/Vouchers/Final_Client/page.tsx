@@ -22,9 +22,7 @@ export default function Client_Final(){
 
 
     const value =  [{ data: [0, 0, 2, 0, 0, 0, 0, 4, 8, 0, 0, 0] }]
-
     return(
-        
         <div style={{display: 'flex'}}>
 
             <Grid container spacing={6} >
