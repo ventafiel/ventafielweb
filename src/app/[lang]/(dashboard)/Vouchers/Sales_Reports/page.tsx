@@ -3,7 +3,7 @@ import TableComprobantesVentas from "@/components/Comprobantes/TableComprobantes
 import LineAreaYearlySalesChart from "@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart"
 import CardStatsVertical from "@/components/card-statistics/Vertical"
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi"
-import {GetAllConsumos, GetAllConsumosCards, GetAllFiltrosConsumos} from "@/libs/ComprobantesApi/VentasRequest"
+import {GetAllConsumosCards, GetAllFiltrosConsumos} from "@/libs/ComprobantesApi/VentasRequest"
 import {Grid}  from "@mui/material"
 import { useEffect, useState } from "react"
 import type {VentasCardsType, FiltroType} from "@/types/apps/Comprobantes/Ventas"
@@ -40,7 +40,7 @@ export default function Giftcard() {
             terminal: ''
         }],
         getClientes:  [{nombre: ''}],
-        tiposFacturas: {tipos:[{nombre:''}]},
+        tiposFacturas: {tipos:[{nombre:'', tipo: 0}]},
         Sucursales: [{
             rnc: '',
             nombre: ''
@@ -68,7 +68,7 @@ export default function Giftcard() {
         getOperarios:  [{usuario :String(datosFiltros.getOperarios.map(x=> x.usuario))}],
         getTerminales: [{terminal: String(datosFiltros.getTerminales.map(x=> x.terminal))}],
         getClientes:  [{nombre: String(datosFiltros.getClientes.map(x=> x.nombre))}],
-        tiposFacturas: {tipos: [{nombre:String(datosFiltros.tiposFacturas.tipos.map(x=>x.nombre))}]},
+        tiposFacturas: {tipos: [{nombre:String(datosFiltros.tiposFacturas.tipos.map(x=>x.nombre)), tipo:Number(datosFiltros.tiposFacturas.tipos.map(x=> x.tipo))}]},
         sucursales: [
             {
                 rnc: String(datosFiltros.Sucursales.map(x=> x.rnc)),
