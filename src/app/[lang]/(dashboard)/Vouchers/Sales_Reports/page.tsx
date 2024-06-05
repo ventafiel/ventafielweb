@@ -88,12 +88,15 @@ export default function Giftcard() {
 
 
     useEffect(()=> {
+
         if(DataRequestCards.data && typeof DataRequestCards.data === 'object'){
             SetCardData(prevState => ({ ...prevState, ...DataRequestCards.data }))
         }
+
         if(DataRequestFiltros.data && typeof DataRequestFiltros.data === 'object'){
             SetFiltroData(prev => ({...prev, ...DataRequestFiltros.data}))
         }
+        
     }, [DataRequestCards.data])
 
 

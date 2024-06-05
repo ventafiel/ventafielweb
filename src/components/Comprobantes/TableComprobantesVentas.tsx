@@ -122,7 +122,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: any, FiltroData: FiltroType}) => {
-  var ValoresFiltro:FiltroType = {
+  const ValoresFiltro:FiltroType = {
     productos:[{nombre: ''}],
     getOperarios: [{usuario: ''}],
     getTerminales:  [{
@@ -135,8 +135,8 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
         nombre: ''
     }]
   }
+  
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[ProductosData])
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData]);
   const [globalFilter, setGlobalFilter] = useState('')
@@ -147,14 +147,15 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
   const handleClick = async () => {
     try {
 
-      let FechaDesde = dateDesde?.getFullYear()+'-'+(dateDesde?.getMonth()+1)+'-'+dateDesde?.getDate()
-      let FechaHasta = dateHasta?.getFullYear()+'-'+(dateHasta?.getMonth()+1)+'-'+dateHasta?.getDate()
-      let operario = String(ValoresFiltro.getOperarios.map(x=> x.usuario)) || ''
-      let terminal = String(ValoresFiltro.getTerminales.map(x=> x.terminal)) || ''
-      let producto = String(ValoresFiltro.productos.map(x=> x.nombre)) || ''
-      let tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x=> x.tipo)) || ''
-      let nombre_cliente = String(ValoresFiltro.getClientes.map(x=> x.nombre)) || ''
-      var params = {
+      const FechaDesde = dateDesde?.getFullYear()+'-'+(dateDesde?.getMonth()+1)+'-'+dateDesde?.getDate()
+      const FechaHasta = dateHasta?.getFullYear()+'-'+(dateHasta?.getMonth()+1)+'-'+dateHasta?.getDate()
+      const operario = String(ValoresFiltro.getOperarios.map(x=> x.usuario)) || ''
+      const terminal = String(ValoresFiltro.getTerminales.map(x=> x.terminal)) || ''
+      const producto = String(ValoresFiltro.productos.map(x=> x.nombre)) || ''
+      const tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x=> x.tipo)) || ''
+      const nombre_cliente = String(ValoresFiltro.getClientes.map(x=> x.nombre)) || ''
+
+      const params = {
         rnc: String(ValoresFiltro.sucursales.map(x=> x.rnc)) || valor.rnc,
         fechaDesde: FechaDesde,
         fechaHasta: FechaHasta,
@@ -166,6 +167,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
       }
 
       const result = await GetAllConsumos(params)
+
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)

@@ -180,6 +180,7 @@ export default function Parametros() {
                             className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
                             value={''||''}
                             name='monto_calcular_puntos'
+
                             //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                         />
                     </div>
@@ -192,6 +193,7 @@ export default function Parametros() {
                             className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
                             value={''||''}
                             name='monto_calcular_puntos'
+
                         //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                         />
                     </div>
@@ -204,6 +206,7 @@ export default function Parametros() {
                             className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
                             value={''||''}
                             name='monto_calcular_puntos'
+
                         //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                         />
                     </div>
@@ -216,6 +219,7 @@ export default function Parametros() {
                             className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
                             value={''||''}
                             name='monto_calcular_puntos'
+
                         //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                         />
                     </div>
@@ -228,6 +232,7 @@ export default function Parametros() {
                             className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
                             value={''||''}
                             name='monto_calcular_puntos'
+                            
                         //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                         />
                     </div>
