@@ -5,8 +5,18 @@ import { ComprobantesApI } from '../ApiConfi'
 export const GetAllConsumos = async (params) => {
   try {
     console.log(params)
-    const response = await fetch(
-      `${ComprobantesApI}/comprobante/GetConsumos?rnc_empresa=${params.rnc}&fecha_desde=${params.fechaDesde}&fecha_hasta=${params.fechaHasta}&operario=${params.operario}&terminal=${params.terminal}&producto=${params.producto}&tipofactura=${params.tipofactura}&nombre_cliente=${params.nombre_cliente}`,
+    let url = `${ComprobantesApI}/comprobante/GetConsumos?rnc_empresa=${params.rnc}&fecha_desde=${params.fechaDesde}&fecha_hasta=${params.fechaHasta}`
+    if(params.operario)
+      url +=`&operario=${params.operario}`
+    if(params.terminal)
+      url +=`&terminal=${params.terminal}`
+    if(params.producto)
+      url +=`&producto=${params.producto}`
+    if(params.tipofactura)
+      url +=`&tipofactura=${params.tipofactura}`
+    if(params.nombre_cliente)
+      url +=`&nombre_cliente=${params.nombre_cliente}`;
+    const response = await fetch(url,
       {
         method: 'GET'
       }
