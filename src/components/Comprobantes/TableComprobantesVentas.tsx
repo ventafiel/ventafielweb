@@ -144,26 +144,30 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
   const [data, setData] = useState(...[ProductosData])
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [dateDesde, setdateDesde] = useState<Date | null | undefined>(null)
-  const [dateHasta, setdateHasta] = useState<Date | null | undefined>(null)
+  const [dateDesde, setdateDesde] = useState<Date>(new Date())
+  const [dateHasta, setdateHasta] = useState<Date>(new Date())
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClick = async () => {
     try {
-      const FechaDesde = dateDesde?.getFullYear() + '-' + dateDesde?.getMonth() + '-' + dateDesde?.getDay()
-      const FechaHasta = dateHasta?.getFullYear() + '-' + dateHasta?.getMonth() + '-' + dateHasta?.getDay()
+      const FechaDesde = dateDesde?.getFullYear() + '-' + (dateDesde?.getMonth() + 1) + '-' + dateDesde?.getDate()
+      const FechaHasta = dateHasta?.getFullYear() + '-' + (dateHasta?.getMonth() + 1) + '-' + dateHasta?.getDate()
+      const operario = String(ValoresFiltro.getOperarios.map(x => x.usuario)) || ''
+      const terminal = String(ValoresFiltro.getTerminales.map(x => x.terminal)) || ''
+      const producto = String(ValoresFiltro.productos.map(x => x.nombre)) || ''
+      const tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x => x.tipo)) || ''
+      const nombre_cliente = String(ValoresFiltro.getClientes.map(x => x.nombre)) || ''
 
       const params = {
-        rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)),
+        rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)) || valor.rnc,
         fechaDesde: FechaDesde,
         fechaHasta: FechaHasta,
-        operario: String(ValoresFiltro.getOperarios.map(x => x.usuario)),
-        terminal: String(ValoresFiltro.getTerminales.map(x => x.terminal)),
-        producto: String(ValoresFiltro.productos.map(x => x.nombre)),
-        tipofactura: String(ValoresFiltro.tiposFacturas.tipos.map(x => x.nombre)),
-        nombre_cliente: String(ValoresFiltro.getClientes.map(x => x.nombre))
+        operario,
+        terminal,
+        producto,
+        tipofactura,
+        nombre_cliente
       }
-
-      console.log(params)
 
       const result = await GetAllConsumos(params)
 
