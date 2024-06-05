@@ -146,8 +146,9 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
   const [data, setData] = useState(...[ProductosData])
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [dateDesde, setdateDesde] = useState<Date | null | undefined>(null)
-  const [dateHasta, setdateHasta] = useState<Date | null | undefined>(null)
+  const [dateDesde, setdateDesde] = useState<Date>(new Date())
+  const [dateHasta, setdateHasta] = useState<Date>(new Date())
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClick = async () => {
     try {
@@ -163,14 +164,12 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
         rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)) || valor.rnc,
         fechaDesde: FechaDesde,
         fechaHasta: FechaHasta,
-        operario: String(ValoresFiltro.getOperarios.map(x => x.usuario)),
-        terminal: String(ValoresFiltro.getTerminales.map(x => x.terminal)),
-        producto: String(ValoresFiltro.productos.map(x => x.nombre)),
-        tipofactura: String(ValoresFiltro.tiposFacturas.tipos.map(x => x.nombre)),
-        nombre_cliente: String(ValoresFiltro.getClientes.map(x => x.nombre))
+        operario,
+        terminal,
+        producto,
+        tipofactura,
+        nombre_cliente
       }
-
-      console.log(params)
 
       const result = await GetAllConsumos(params)
 
