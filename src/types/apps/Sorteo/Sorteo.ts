@@ -1,12 +1,12 @@
 export type Boletos = {
-  BoletoId: number
-  FechaCreacion: string
-  est: string
+  boleto: number
+  fecha_creacion: string
+  status: string
   nombre: string
-  cedula: string
+  identificacion: string
   telefono: string
   celular: string
   direccion: string
   terminal: string
-  operario: string
+  usuario: string
 }

@@ -42,7 +42,7 @@ const boletos: any[] = [
 export default function BoletosAuto() {
   return (
     <div>
-      <TableBoletosAuto BoletosData={boletos} />
+      <TableBoletosAuto />
     </div>
   )
 }
