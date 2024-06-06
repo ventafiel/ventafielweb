@@ -13,13 +13,22 @@ import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
-import { CreateSecuencia } from '@/libs/ComprobantesApi/SecuenciasRequest'
+import { CreateSecuencia, GetTiposNcf } from '@/libs/ComprobantesApi/SecuenciasRequest'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 type Prop = {
   open: boolean
   onClose: () => void
 }
 
+type Tipos = {
+  tipos?: { nombre?: string; tipo?: number }[]
+}
+
+// interface tipo={
+//   tipo: number
+
+// }
 const DialogCreateNCF = ({ open, onClose }: Prop) => {
   const [tipo, setTipo] = useState<number>()
   const [fin, setFin] = useState<Boolean>()
@@ -33,6 +42,10 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  const optiostipos = UseFidelizacionHook(GetTiposNcf, valor.rnc).data as Tipos
+
+  // console.log(optiostipos.tipos)
 
   const handleClose = () => {
     onClose()
@@ -135,9 +148,11 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
                   className='is-[500px]'
                   SelectProps={{ displayEmpty: true }}
                 >
-                  <MenuItem key={2} value='0'>
-                    Prueba prueba
-                  </MenuItem>
+                  {optiostipos.tipos?.map(option => (
+                    <MenuItem key={option.tipo} value={option.tipo}>
+                      {option.nombre}
+                    </MenuItem>
+                  ))}
                 </CustomTextField>
               </Grid>
 
