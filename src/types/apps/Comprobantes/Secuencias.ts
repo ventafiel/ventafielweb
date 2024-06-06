@@ -1,4 +1,5 @@
 export type Secuencia = {
+  ncfids: number
   rnc: string
   tipo: string
   fijo: string

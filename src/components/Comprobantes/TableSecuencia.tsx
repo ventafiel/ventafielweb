@@ -47,6 +47,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
+import { DeleteSecuencia } from '@/libs/ComprobantesApi/SecuenciasRequest'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -279,7 +280,18 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
                 {
                   text: 'Eliminar NCF',
                   icon: 'tabler-trash text-[22px]',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
+                  menuItemProps: {
+                    onClick: () => {
+                      const params = {
+                        rnc: row.original.rnc,
+                        ncfids: row.original.ncfids,
+                        tipo: row.original.tipo
+                      }
+
+                      DeleteSecuencia(params)
+                    },
+                    className: 'flex items-center gap-2 text-textSecondary'
+                  }
                 },
                 {
                   text: 'Refrescar',
