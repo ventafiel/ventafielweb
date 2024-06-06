@@ -42,6 +42,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import Alert from '@mui/material/Alert'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -60,6 +61,10 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetBoletosAutomaticos } from '@/libs/Sorteo/BoletosAutomaticosRequest'
+import { GetTerminales, GetUsuariosTerminales } from '@/libs/MiEmpresaApi/UserTerminales'
+import type { TipoTerminal } from '@/types/apps/MiEmpresa/TerminalesTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -70,6 +75,10 @@ declare module '@tanstack/table-core' {
     itemRank: RankingInfo
   }
 }
+
+// interface UsuariosTermianl {
+//   usuariosList: Array<{ data: number[] }>
+// }
 
 type BoletosTypesWithAction = Boletos & {
   action?: string
@@ -119,23 +128,103 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<BoletosTypesWithAction>()
 
-const TableBoletosAuto = ({ BoletosData }: any) => {
+const TableBoletosAuto = () => {
+  // BoletosData = dataRequest
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[BoletosData])
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const terminalesrequest: TipoTerminal[] = UseFidelizacionHook(GetTerminales, '101008172').data
+
+  // const terminalesUsersrequest: any[] = UseFidelizacionHook(GetUsuariosTerminales, valor.rnc).data
+
+  const userTerminalesData = UseFidelizacionHook(GetUsuariosTerminales, '101008172')
+
+  const initialValue = {
+    totalUsers: 0,
+    usersAct: 0,
+    usersIna: 0,
+    usuariosList: [
+      {
+        usuario: '',
+        usuarioId: 0
+      }
+    ]
+  }
+
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    if (userTerminalesData.data && typeof userTerminalesData.data === 'object') {
+      setValue(prevState => ({ ...prevState, ...userTerminalesData.data }))
+    }
+  }, [userTerminalesData.data])
+
+  // const terminalesrequest = UseFidelizacionHook(GetTerminales, valor.rnc)
+
+  console.log(terminalesrequest)
+  const [data, setData] = useState<any[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [dateCreate, setDateCreate] = useState<Date>(new Date())
   const [dateEnd, setDateEnd] = useState<Date>(new Date())
   const [operario, setOperario] = useState<string>('')
   const [estado, setEstado] = useState<string>('')
-  const [operarioOptions] = useState<any[]>([])
-  const [terminalesOptions] = useState<any[]>([])
+  const [terminales, setTerminales] = useState<any>()
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  // const [operarioOptions] = useState<any[]>(...[initialValue])
+  const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
+
+  console.log(terminalesOptions, 'optiones')
 
   const [estadoOptions] = useState<any[]>([
-    { id: 1, value: 'Ganador' },
-    { id: 2, value: 'Anulado' },
-    { id: 0, value: 'Todos los Estados' }
+    { id: 'ACT', value: 'Ganador' },
+    { id: 'ANU', value: 'Anulado' },
+    { id: 'EMI', value: 'Todos los Estados' }
   ])
+
+  useEffect(() => {
+    const parametros = {
+      empresaid: valor.empresaid,
+      fechaIni: dateCreate,
+      fechaFin: dateEnd,
+      identif: globalFilter,
+      status: estado,
+      usuario: operario,
+      terminal: String(terminales)
+    }
+
+    // const parametros = {
+    //   empresaid: 380,
+    //   fechaIni: '2023-07-01',
+    //   fechaFin: '2023-07-15',
+    //   identif: globalFilter,
+    //   status: estado,
+    //   usuario: null,
+    //   terminal: String(terminales)
+    // }
+
+    GetBoletosAutomaticos(parametros).then(response => {
+      if (Array.isArray(response)) {
+        if (response.length > 0) {
+          setData(response)
+        }
+      } else {
+        setAlert({ message: response, severity: 'warning' })
+      }
+
+      console.log(response)
+    })
+    setTimeout(() => {
+      setAlert(null)
+    }, 5000)
+
+    // const dataRequest = UseFidelizacionHook(GetBoletosAutomaticos(), parametros)
+
+    console.log(data)
+  }, [dateCreate, dateEnd, operario, terminales, valor.empresaid, estado, globalFilter])
 
   const columns = useMemo<ColumnDef<BoletosTypesWithAction, any>[]>(
     () => [
@@ -162,39 +251,39 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
         )
       },
 
-      columnHelper.accessor('BoletoId', {
+      columnHelper.accessor('boleto', {
         header: 'Boleto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.BoletoId}
+                {row.original.boleto}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('FechaCreacion', {
+      columnHelper.accessor('fecha_creacion', {
         header: 'Fecha Creacion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.FechaCreacion}
+                {row.original.fecha_creacion}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('est', {
+      columnHelper.accessor('status', {
         header: 'est',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.est}
+                {row.original.status}
               </Typography>
             </div>
           </div>
@@ -214,13 +303,13 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
         )
       }),
 
-      columnHelper.accessor('cedula', {
+      columnHelper.accessor('identificacion', {
         header: 'Cedula',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.cedula}
+                {row.original.identificacion}
               </Typography>
             </div>
           </div>
@@ -275,13 +364,13 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
           </div>
         )
       }),
-      columnHelper.accessor('operario', {
+      columnHelper.accessor('usuario', {
         header: 'operario',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {String(row.original.operario)}
+                {String(row.original.usuario)}
               </Typography>
             </div>
           </div>
@@ -321,13 +410,33 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
   })
 
   useEffect(() => {
-    const filteredData = BoletosData
+    const filteredData = data
 
     setData(filteredData)
-  }, [BoletosData, setData])
+  }, [data, setData])
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
       <Card>
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
@@ -373,9 +482,9 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
               >
                 <MenuItem value=''>Operarios</MenuItem>
 
-                {operarioOptions.map(option => (
-                  <MenuItem key={option.operarioid} value={option.nombre}>
-                    {option.region}
+                {value.usuariosList.map(option => (
+                  <MenuItem key={option.usuarioId} value={option.usuarioId}>
+                    {option.usuario}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -394,7 +503,7 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
                 <MenuItem value=''>Estado</MenuItem>
 
                 {estadoOptions.map(option => (
-                  <MenuItem key={option.id} value={option.value}>
+                  <MenuItem key={option.id} value={option.id}>
                     {option.value}
                   </MenuItem>
                 ))}
@@ -406,16 +515,16 @@ const TableBoletosAuto = ({ BoletosData }: any) => {
               <CustomTextField
                 select
                 id='select-country'
-                value={estado}
-                onChange={e => setEstado(e.target.value)}
+                value={terminales}
+                onChange={e => setTerminales(e.target.value)}
                 className='is-[200px]'
                 SelectProps={{ displayEmpty: true }}
               >
-                <MenuItem value=''>Terminales</MenuItem>
+                {/* <MenuItem value=''>Terminales</MenuItem> */}
 
-                {terminalesOptions.map(option => (
-                  <MenuItem key={option.id} value={option.value}>
-                    {option.value}
+                {terminalesrequest.map(option => (
+                  <MenuItem key={option.terminalid} value={option.terminalid}>
+                    {option.nombre}
                   </MenuItem>
                 ))}
               </CustomTextField>
