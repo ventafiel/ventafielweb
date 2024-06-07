@@ -38,12 +38,3 @@ export type FiltroType = {
   tiposFacturas: { tipos: [{ nombre?: string; tipo?: number }] }
   sucursales: [{ rnc?: string; nombre?: string }]
 }
-
-export type FiltroType = {
-    productos: [{nombre?: string}]
-    getOperarios: [{usuario?: string}]
-    getTerminales: [{terminal?: string} ]
-    getClientes: [{nombre?: string} ]
-    tiposFacturas:{tipos:[{nombre?: string, tipo?: number}] }
-    sucursales:[{rnc?: string, nombre?: string}] 
-}
