@@ -80,8 +80,7 @@ export default function DrawWinners() {
     initDate: string,
     endDate: string,
     operator: string,
-
-    //group: string,
+    group: string,
     terminal: number,
     filterCounter: number
   ) {

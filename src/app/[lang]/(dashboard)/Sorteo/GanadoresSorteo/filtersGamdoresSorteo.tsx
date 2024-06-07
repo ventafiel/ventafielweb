@@ -75,8 +75,7 @@ const FiltersGanadoresSorteo = ({ FilterData }: { FilterData: any }) => {
   const [initDate, setinitDate] = useState<FilterStateType['initDate']>(() => new Date())
   const [endDate, setendDate] = useState<FilterStateType['endDate']>(() => new Date())
   const [operator, setoperator] = useState<FilterStateType['operator']>('')
-
-  //const [group, setgroup] = useState<FilterStateType['group']>('')
+  const [group, setgroup] = useState<FilterStateType['group']>('')
   const [terminal, setterminal] = useState<FilterStateType['terminal']>(0)
   const [filterCounter, setfilterCounter] = useState(0)
 
@@ -97,7 +96,7 @@ const FiltersGanadoresSorteo = ({ FilterData }: { FilterData: any }) => {
   }, [SucursalesRequest])
 
   useEffect(() => {
-    setOperators(OperatorsRequest.data as OperatorsSchema)
+    setOperators(OperatorsRequest.data)
   }, [OperatorsRequest])
 
   useEffect(() => {
@@ -107,10 +106,10 @@ const FiltersGanadoresSorteo = ({ FilterData }: { FilterData: any }) => {
   useEffect(() => {
     setfilterCounter(filterCounter + 1)
     callfilterData(filterCounter)
-  }, [company, initDate, endDate, operator, /*group,*/ terminal])
+  }, [company, initDate, endDate, operator, group, terminal])
 
   function callfilterData(filterCounter: number) {
-    FilterData(company, initDate, endDate, operator, /*group,*/ terminal, filterCounter)
+    FilterData(company, initDate, endDate, operator, group, terminal, filterCounter)
   }
 
   // function onCompanyChange(value: string) {

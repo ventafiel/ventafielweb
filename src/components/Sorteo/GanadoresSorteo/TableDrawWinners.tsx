@@ -541,15 +541,14 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
     initDate: Date,
     endDate: Date,
     operator: string,
-
-    //group: string,
+    group: string,
     terminal: number,
     filterCounter: number
   ) {
     const initialDate = `${initDate.getUTCFullYear()}/${(initDate.getUTCMonth() + 1).toString().padStart(2, '0')}/${initDate.getUTCDate().toString().padStart(2, '0')}`
     const endingDate = `${endDate.getUTCFullYear()}/${(endDate.getUTCMonth() + 1).toString().padStart(2, '0')}/${endDate.getUTCDate().toString().padStart(2, '0')}`
 
-    FiltersCall(company, initialDate, endingDate, operator, /*group,*/ terminal, filterCounter)
+    FiltersCall(company, initialDate, endingDate, operator, group, terminal, filterCounter)
   }
 
   return (
