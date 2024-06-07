@@ -10,11 +10,13 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
 
 // import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
+import { UpdateSecuencia } from '@/libs/ComprobantesApi/SecuenciasRequest'
 
 type Prop = {
   open: boolean
@@ -30,10 +32,19 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
   const [hasta, setHasta] = useState<number>(0)
   const [dateCreate, setDateCreate] = useState<Date | null | undefined>(null)
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  const [finoptions] = useState<any[]>([
+    { id: true, value: 'Si' },
+    { id: false, value: 'No' }
+  ])
+
   useEffect(() => {
     if (data) {
       setSecuenciaFijaText(...[String(data?.fijo)])
-      setSecuenciaText(...[String(data?.secuenciaActual)])
+      setSecuenciaText(...[String(data?.ultimo)])
       setDesde(...[Number(data?.desde)])
       setHasta(...[Number(data?.hasta)])
       setFin(...[data?.detener])
@@ -46,10 +57,65 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
     onClose()
   }
 
-  console.log(data)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const handleClick = () => {
+    const params = {
+      rnc: valor.rnc,
+      tipo: 1,
+      fijo: secuenciaFijaText,
+      desde: desde,
+      hasta: hasta,
+      secuencia: secuenciaText,
+      detener: fin,
+      createdAt: new Date(),
+      fechaVence: dateCreate,
+      estatus: 'INA'
+    }
+
+    UpdateSecuencia(params)
+      .then(response => {
+        if (response.status) {
+          setAlert({ message: response.message, severity: 'success' })
+          onClose()
+        } else {
+          setAlert({ message: 'Error: ' + response.message, severity: 'error' })
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error)
+
+        setAlert({ message: 'Failed to create secuencia', severity: 'error' })
+      })
+    setTimeout(() => {
+      setAlert(null)
+    }, 5000)
+
+    // console.log(response)
+  }
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
@@ -107,12 +173,17 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
                   SelectProps={{ displayEmpty: true }}
                   placeholder='Si/No'
                 >
-                  <MenuItem key={1} value='no'>
+                  {finoptions.map(options => (
+                    <MenuItem key={options.value} value={options.value}>
+                      {options.value}
+                    </MenuItem>
+                  ))}
+                  {/* <MenuItem key={1} value='no'>
                     No
                   </MenuItem>
                   <MenuItem key={2} value='si'>
                     Si
-                  </MenuItem>
+                  </MenuItem> */}
                 </CustomTextField>
               </Grid>
 
@@ -148,7 +219,7 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
                 />
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
-                <Button onClick={handleClose} variant='tonal'>
+                <Button onClick={handleClick} variant='tonal'>
                   Guardar
                 </Button>
               </Grid>
