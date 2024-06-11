@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
 // import Link from 'next/link'
@@ -58,6 +58,9 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material'
+import DialogCreateFactura from './DialogCreateFactura'
+import { GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -161,6 +164,9 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
+  const Values = JSON.parse(localStorage.getItem("Values")!);
+
+  const [FiltroData, SetFiltroData] = useState([])
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -381,11 +387,25 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const [openCreate, setOpenCreate] = useState<boolean>(false)
+
+  const OnclickHandler = async () => {
+  const result = await GetAllFiltrosConsumos(Values.rnc)
+    SetFiltroData(...[result])
+    setOpenCreate(true);
+  }
+
+  const OncloseHandler = () => {
+    setOpenCreate(false);
+  }  
+
   useEffect(() => {
     const filteredData = FacturasData
 
     setData(filteredData)
   }, [FacturasData, setData])
+
+
 
   return (
     <Card>
@@ -461,6 +481,9 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Buttonexport data={data} />
+          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={OnclickHandler}>
+            Crear Factura
+          </Button>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>
@@ -528,6 +551,13 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
         }}
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
+      <Grid>
+       <DialogCreateFactura
+          open={openCreate}
+          onClose={OncloseHandler}
+          Filtros={FiltroData != null ? FiltroData : []}
+          />
+      </Grid>
     </Card>
   )
 }
