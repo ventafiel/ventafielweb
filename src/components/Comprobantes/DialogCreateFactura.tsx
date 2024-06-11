@@ -1,11 +1,11 @@
 'use client'
 
-import { FacturaType } from "@/types/apps/Comprobantes/CreacionFacturas"
+import type { FacturaType } from "@/types/apps/Comprobantes/CreacionFacturas"
 import { Button, CardContent, Dialog, DialogContent, DialogTitle, Grid, MenuItem, TextField, Typography } from "@mui/material"
 import { useEffect, useState } from "react"
 import DialogCloseButton from "../utils/DialogCloseButton"
 import AppReactDatepicker from "@/libs/styles/AppReactDatepicker"
-import { PostFactura, FindCredenciales } from "@/libs/ComprobantesApi/ComprobantesRequest"
+import { FindCredenciales } from "@/libs/ComprobantesApi/ComprobantesRequest"
 
 type Prop = {
     open: boolean
@@ -76,6 +76,7 @@ type FindCredencialesType = {
 
     const handlerFindRnc = async () => {
         const response = await FindCredenciales(ValuesFiltros.getClientes.rnc);
+
         Setdata(...[response as FindCredencialesType])
     }
 
@@ -248,7 +249,6 @@ type FindCredencialesType = {
                             <Grid item xs={12} sm={8} md={6} lg={10}>
                                 <TextField                    
                                     label={'Detalle:'}
-                                    //className={'is-[915px]'}
                                     style={{height: 10, width: 1025}}
                                     onChange={e=> ValuesFiltros.Detalle = e.target.value}>
                                 </TextField>

@@ -58,7 +58,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material'
+import { Button } from '@mui/material'
 import DialogCreateFactura from './DialogCreateFactura'
 import { GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 
@@ -391,6 +391,7 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
 
   const OnclickHandler = async () => {
   const result = await GetAllFiltrosConsumos(Values.rnc)
+  
     SetFiltroData(...[result])
     setOpenCreate(true);
   }
