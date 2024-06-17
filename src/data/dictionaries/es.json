@@ -71,5 +71,15 @@
     "PrimosInsta": "Premios Instantaneos",
     "GanadoresSorteoInsta": "Ganadores Sorteo Instantaneo",
     "ResumenGanadores": "Resumen Ganadores Instantaneo"
+  },
+  "Compras": {
+    "Crear": "Crear",
+    "Categoria": "Categoria",
+    "Productos": "Productos",
+    "Ordenes": "Ordenes",
+    "Reportes": "Reportes",
+    "Logistica": "Logistica",
+    "Referidos": "Referidos",
+    "Tutoriales": "Tutoriales"
   }
 }
