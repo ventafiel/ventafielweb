@@ -161,7 +161,7 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
                 <Typography>Secuencia Fija</Typography>
                 <CustomTextField
                   value={secuenciaFijaText}
-                  onChange={e => setSecuenciaFijaText(Number(e.target.value))}
+                  onChange={e => setSecuenciaFijaText(e.target.value)}
                   placeholder=''
                   className='is-[150px]'
                 />
