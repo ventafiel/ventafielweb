@@ -3,28 +3,22 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 
-// Next Imports
-// import Link from 'next/link'
-// import { useParams } from 'next/navigation'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid'
 
 import CardContent from '@mui/material/CardContent'
 
-// import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
-// import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
+import OptionMenu from '@core/components/option-menu'
 
-// import IconButton from '@mui/material/IconButton'
-// import { styled } from '@mui/material/styles'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
+
+import DialogCreatePremio from '@/components/Sorteo/DialogModificarPremio'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -44,25 +38,12 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-// import type { ThemeColor } from '@core/types'
+import { GetPremiosInstantaneos, DeletePremiosInstantaneos } from '@/libs/Sorteo/PremiosIntantaneoRequest'
+
 import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
 
-// import type { Locale } from '@configs/i18n'
-
-// Component Imports
-// import TableFilters from '@components/Sorteo/TableFilters'
-
-// import AddUserDrawer from './AddUserDrawer'
-// import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-// Util Imports
-// import { getInitials } from '@/utils/getInitials'
-// import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -79,17 +60,6 @@ declare module '@tanstack/table-core' {
 type PremioInstaTypeWithAction = PremiosInstaType & {
   action?: string
 }
-
-// type UserRoleType = {
-//   [key: string]: { icon: string; color: string }
-// }
-
-// type UserStatusType = {
-//   [key: string]: ThemeColor
-// }
-
-// Styled Components
-// const Icon = styled('i')({})
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -137,123 +107,96 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
 
 const UserListTable = () => {
-  const tableData: PremiosInstaType[] = [
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    },
-    {
-      empresaId: '130159777',
-      codigo: 1,
-      nombre: 'Carlos',
-      grupoTerminal: '5B',
-      cantidad: 10
-    }
-  ]
+  const tableData: PremiosInstaType[] = []
 
   // States
-  const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState(tableData)
+  const [type, setType] = useState<number>(0)
+
+  const [deleteTrigger, setDeleteTrigger] = useState(false)
+  const [updateTrigger, setUpdateTrigger] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
+  const [openCreate, setOpenCreate] = useState<boolean>(false)
+  const [dataPremioInsta, setDataPremioInsta] = useState<PremiosInstaType>()
 
-  // const value = JSON.parse(localStorage.getItem('Values')!)
+  const handleClickOpen = (rowdata: any, type: number) => {
+    setType(type)
+    setDataPremioInsta(rowdata)
+    setOpenCreate(true)
+  }
 
-  // console.log('Local store', value!)
-  const [empresaRnc, setEmpresaRnc] = useState<String>('')
+  const handleClose = () => {
+    setOpenCreate(false)
+  }
+
+  const handleCloseUpdate = () => {
+    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+    setOpenCreate(false)
+  }
+
+  const [empresaId, setEmpresaId] = useState<String>('8')
 
   useEffect(() => {
-    console.log(empresaRnc)
-  }, [empresaRnc])
-
-  // Hooks
-  // const { lang: locale } = useParams()
+    GetPremiosInstantaneos(empresaId).then(response => {
+      setData(response)
+    })
+  }, [deleteTrigger, empresaId, updateTrigger])
 
   const columns = useMemo<ColumnDef<PremioInstaTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-      columnHelper.accessor('codigo', {
+      columnHelper.accessor('premioid', {
         header: 'Codigo',
-        cell: ({ row }) => <Typography>{row.original.codigo}</Typography>
+        cell: ({ row }) => <Typography>{row.original.premioid}</Typography>
       }),
       columnHelper.accessor('nombre', {
         header: 'Nombre',
         cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
       }),
-      columnHelper.accessor('grupoTerminal', {
+      columnHelper.accessor('grupoid', {
         header: 'Grupo de Terminal',
-        cell: ({ row }) => <Typography>{row.original.grupoTerminal}</Typography>
+        cell: ({ row }) => <Typography>{row.original.grupoid}</Typography>
       }),
       columnHelper.accessor('cantidad', {
         header: 'Cantidad',
         cell: ({ row }) => <Typography>{row.original.cantidad}</Typography>
+      }),
+      columnHelper.accessor('action', {
+        header: 'Action',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Modificar',
+                  icon: 'tabler-download text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 1)
+                    }
+                  }
+                },
+                {
+                  text: 'Eliminar',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      const { premioid, empresaid } = row.original
+
+                      await DeletePremiosInstantaneos({ premioid, empresaid })
+                      setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
+                    }
+                  }
+                }
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -303,6 +246,13 @@ const UserListTable = () => {
     <>
       <Card>
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
+        <DialogCreatePremio
+          open={openCreate}
+          onClose={handleClose}
+          onCloseUpdate={handleCloseUpdate}
+          data={dataPremioInsta}
+          type={type}
+        />
         <CardContent>
           <Grid container spacing={6}>
             <Grid item xs={12} sm={4}>
@@ -310,8 +260,8 @@ const UserListTable = () => {
                 select
                 fullWidth
                 id='select-plan'
-                value={empresaRnc}
-                onChange={e => setEmpresaRnc(e.target.value)}
+                value={empresaId}
+                onChange={e => setEmpresaId(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
                 <MenuItem value='8'>Tennos Business</MenuItem>
@@ -348,26 +298,10 @@ const UserListTable = () => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              onClick={() => setAddUserOpen(!addUserOpen)}
+              onClick={() => handleClickOpen(null, 0)}
               className='is-full sm:is-auto'
             >
               Crear Premio
-            </Button>
-            <Button
-              color='info'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Modificar Premio
-            </Button>
-            <Button
-              color='error'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Eliminar Premio
             </Button>
           </div>
         </div>

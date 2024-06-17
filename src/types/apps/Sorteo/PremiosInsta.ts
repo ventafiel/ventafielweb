@@ -1,7 +1,7 @@
 export type PremiosInstaType = {
-  empresaId: String
-  codigo: number
+  empresaid: String
+  premioid: number
   nombre: String
-  grupoTerminal: String
+  grupoid: number
   cantidad: number
 }

@@ -1,0 +1,160 @@
+import Typography from '@mui/material/Typography'
+import { useState, useEffect } from 'react'
+import CustomTextField from '@core/components/mui/TextField'
+
+// import MenuItem from '@mui/material/MenuItem'
+import { Grid } from '@mui/material'
+
+// import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import CardContent from '@mui/material/CardContent'
+import { InsertPremiosInstantaneos, UpdatePremiosInstantaneos } from '@/libs/Sorteo/PremiosIntantaneoRequest'
+
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import Button from '@mui/material/Button'
+
+// import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
+
+import DialogCloseButton from '@components/utils/DialogCloseButton'
+import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
+
+// import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
+
+type PropCreate = {
+  open: boolean
+  onClose: () => void
+  onCloseUpdate: () => void
+  data?: PremiosInstaType
+  type: number
+}
+
+const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCreate) => {
+  const [codigo, setCodigo] = useState<string>('')
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const empresaId = valor.empresaId
+  const [nombre, setNombre] = useState<string>('')
+  const [cantidad, setCantidad] = useState<string>('')
+  const [grupo, setGrupo] = useState<string>('')
+
+  useEffect(() => {
+    setCodigo(...[String(data ? data?.premioid : '')])
+    setNombre(...[String(data ? data.nombre : '')])
+    setCantidad(...[String(data ? data.cantidad : '')])
+    setGrupo(...[String(data ? data.grupoid : '')])
+  }, [data])
+
+  const Title = type === 1 ? 'Modificar Premio Instantaneo' : 'Crear Premio Instantaneo'
+
+  const handleClose = () => {
+    onClose()
+  }
+
+  const handleGuardar = async () => {
+    const request = {
+      empresaid: empresaId,
+      premioid: Number(codigo),
+      nombre: nombre,
+      cantidad: Number(cantidad),
+      grupoid: Number(grupo)
+    }
+
+    if (type === 1) {
+      await UpdatePremiosInstantaneos(request)
+    } else {
+      await InsertPremiosInstantaneos(request)
+    }
+
+    onCloseUpdate()
+  }
+
+  return (
+    <>
+      <Dialog
+        onClose={handleClose}
+        aria-labelledby='customized-dialog-title'
+        open={open}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogTitle
+          id='customized-dialog-title'
+          sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+        >
+          <Typography variant='h3' component='span'>
+            {Title}
+          </Typography>
+          <DialogCloseButton
+            onClick={handleClose}
+            disableRipple
+            sx={{ position: 'absolute', top: '8px', right: '8px' }}
+          >
+            <i className='tabler-x' />
+          </DialogCloseButton>
+        </DialogTitle>
+
+        <DialogContent>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+            <Grid container spacing={8}>
+              <Grid item xs={12} sm={8} md={6} lg={3.7}>
+                <Typography>Codigo</Typography>
+                <CustomTextField
+                  value={codigo}
+                  onChange={e => setCodigo(e.target.value)}
+                  placeholder=''
+                  className='is-[150px]'
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={8} md={6} lg={3.7}>
+                <Typography>Nombre</Typography>
+                <CustomTextField
+                  value={nombre}
+                  onChange={e => setNombre(e.target.value)}
+                  placeholder=''
+                  className='is-[150px]'
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={8} md={6} lg={3.7}>
+                <Typography>Cantidad</Typography>
+                <CustomTextField
+                  value={cantidad}
+                  onChange={e => setCantidad(e.target.value)}
+                  placeholder=''
+                  className='is-[150px]'
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={8} md={6} lg={3.7}>
+                <Typography>Grupo</Typography>
+                <CustomTextField
+                  value={grupo}
+                  onChange={e => setGrupo(e.target.value)}
+                  placeholder=''
+                  className='is-[150px]'
+                />
+              </Grid>
+
+              <Grid item container spacing={8}>
+                <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
+                  <Button onClick={handleGuardar} variant='tonal'>
+                    Guardar
+                  </Button>
+                </Grid>
+                <Grid item xs={12} sm={8} md={6} lg={3.7}>
+                  <Button onClick={handleClose} variant='tonal' color='secondary'>
+                    Cancelar
+                  </Button>
+                </Grid>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+export default DialogModificarNCF
