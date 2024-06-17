@@ -57,7 +57,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
 
-import {GetAllConsumos} from "@/libs/ComprobantesApi/VentasRequest"
+import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -121,24 +121,28 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: any, FiltroData: FiltroType}) => {
-  const ValoresFiltro:FiltroType = {
-    productos:[{nombre: ''}],
-    getOperarios: [{usuario: ''}],
-    getTerminales:  [{
+const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData: any; FiltroData: FiltroType }) => {
+  const ValoresFiltro: FiltroType = {
+    productos: [{ nombre: '' }],
+    getOperarios: [{ usuario: '' }],
+    getTerminales: [
+      {
         terminal: ''
-    }],
-    getClientes:  [{nombre: ''}],
-    tiposFacturas: {tipos:[{nombre:''}]},
-    sucursales: [{
+      }
+    ],
+    getClientes: [{ nombre: '' }],
+    tiposFacturas: { tipos: [{ nombre: '' }] },
+    sucursales: [
+      {
         rnc: '',
         nombre: ''
-    }]
+      }
+    ]
   }
-  
+
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState(...[ProductosData])
-  const [dataFiltro, setDataFiltro] = useState(...[FiltroData]);
+  const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [dateDesde, setdateDesde] = useState<Date>(new Date())
   const [dateHasta, setdateHasta] = useState<Date>(new Date())
@@ -146,17 +150,16 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
 
   const handleClick = async () => {
     try {
-
-      const FechaDesde = dateDesde?.getFullYear()+'-'+(dateDesde?.getMonth()+1)+'-'+dateDesde?.getDate()
-      const FechaHasta = dateHasta?.getFullYear()+'-'+(dateHasta?.getMonth()+1)+'-'+dateHasta?.getDate()
-      const operario = String(ValoresFiltro.getOperarios.map(x=> x.usuario)) || ''
-      const terminal = String(ValoresFiltro.getTerminales.map(x=> x.terminal)) || ''
-      const producto = String(ValoresFiltro.productos.map(x=> x.nombre)) || ''
-      const tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x=> x.tipo)) || ''
-      const nombre_cliente = String(ValoresFiltro.getClientes.map(x=> x.nombre)) || ''
+      const FechaDesde = dateDesde?.getFullYear() + '-' + (dateDesde?.getMonth() + 1) + '-' + dateDesde?.getDate()
+      const FechaHasta = dateHasta?.getFullYear() + '-' + (dateHasta?.getMonth() + 1) + '-' + dateHasta?.getDate()
+      const operario = String(ValoresFiltro.getOperarios.map(x => x.usuario)) || ''
+      const terminal = String(ValoresFiltro.getTerminales.map(x => x.terminal)) || ''
+      const producto = String(ValoresFiltro.productos.map(x => x.nombre)) || ''
+      const tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x => x.tipo)) || ''
+      const nombre_cliente = String(ValoresFiltro.getClientes.map(x => x.nombre)) || ''
 
       const params = {
-        rnc: String(ValoresFiltro.sucursales.map(x=> x.rnc)) || valor.rnc,
+        rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)) || valor.rnc,
         fechaDesde: FechaDesde,
         fechaHasta: FechaHasta,
         operario,
@@ -249,19 +252,19 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
           </div>
         )
       }),
-      
-    //   columnHelper.accessor('impuesto', {
-    //     header: 'Unidad de Medida',
-    //     cell: ({ row }) => (
-    //       <div className='flex items-center gap-3'>
-    //         <div className='flex flex-col'>
-    //           <Typography className='font-medium' color='text.primary'>
-    //             0
-    //           </Typography>
-    //         </div>
-    //       </div>
-    //     )
-    //   }),
+
+      //   columnHelper.accessor('impuesto', {
+      //     header: 'Unidad de Medida',
+      //     cell: ({ row }) => (
+      //       <div className='flex items-center gap-3'>
+      //         <div className='flex flex-col'>
+      //           <Typography className='font-medium' color='text.primary'>
+      //             0
+      //           </Typography>
+      //         </div>
+      //       </div>
+      //     )
+      //   }),
       columnHelper.accessor('total', {
         header: 'Total General',
         cell: ({ row }) => (
@@ -273,7 +276,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
             </div>
           </div>
         )
-      }),
+      })
     ],
     []
   )
@@ -317,134 +320,148 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: {ProductosData: 
     setDataFiltro(FiltroData)
   }, [FiltroData, setDataFiltro])
 
-
   return (
     <Card>
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={4}>
-        <h1>Reporte de Consumos</h1>
+          <h1>Reporte de Consumos</h1>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <div className='flex items-center justify-between gap-4'>
               <div className='flex items-center gap-3'>
-              <AppReactDatepicker
-              boxProps={{ className: 'is-full' }}
-              selected={dateDesde}
-              className='min-is-[300px]'
-              dateFormat={'yyyy-MM-dd'}
-              onChange={(date: Date) => setdateDesde(date)}
-              customInput={<TextField label="Fecha Desde"/>}
-              />
+                <AppReactDatepicker
+                  boxProps={{ className: 'is-full' }}
+                  selected={dateDesde}
+                  className='min-is-[300px]'
+                  dateFormat={'yyyy-MM-dd'}
+                  onChange={(date: Date) => setdateDesde(date)}
+                  customInput={<TextField label='Fecha Desde' />}
+                />
               </div>
               <div className='flex items-center gap-2'>
-              <AppReactDatepicker
-              boxProps={{ className: 'is-full' }}
-              selected={dateHasta}
-              className='min-is-[300px]'
-              dateFormat={'yyyy-MM-dd'}
-              onChange={(date: Date) => setdateHasta(date)}
-              customInput={<TextField label="Fecha Hasta" />}
-              />
+                <AppReactDatepicker
+                  boxProps={{ className: 'is-full' }}
+                  selected={dateHasta}
+                  className='min-is-[300px]'
+                  dateFormat={'yyyy-MM-dd'}
+                  onChange={(date: Date) => setdateHasta(date)}
+                  customInput={<TextField label='Fecha Hasta' />}
+                />
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Surucales" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.sucursales[0].rnc = ''; ValoresFiltro.sucursales[0].rnc = e.target.value}}
+                  select
+                  label='Surucales'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.sucursales[0].rnc = ''
+                    ValoresFiltro.sucursales[0].rnc = e.target.value
+                  }}
                 >
-                {dataFiltro?.sucursales.map((x)=> (
-                  <MenuItem key={x.rnc} value={x.rnc}>
-                  {x.nombre}
-                </MenuItem>
-                ) )}
+                  {dataFiltro?.sucursales.map(x => (
+                    <MenuItem key={x.rnc} value={x.rnc}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Terminales" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.getTerminales[0].terminal = ''; ValoresFiltro.getTerminales[0].terminal  = e.target.value}}
+                  select
+                  label='Terminales'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.getTerminales[0].terminal = ''
+                    ValoresFiltro.getTerminales[0].terminal = e.target.value
+                  }}
                 >
-                {dataFiltro?.getTerminales.map((x)=> (
-                  <MenuItem key={x.terminal} value={x.terminal}>
-                  {x.terminal}
-                </MenuItem>
-                ) )}
+                  {dataFiltro?.getTerminales.map(x => (
+                    <MenuItem key={x.terminal} value={x.terminal}>
+                      {x.terminal}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
             </div>
-            <div>
-            </div>
+            <div></div>
           </CardContent>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <div className='flex items-center justify-between gap-4'>
-            <div className='flex items-center gap-2'>
+              <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Productos" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.productos[0].nombre = ''; ValoresFiltro.productos[0].nombre  = e.target.value}}
+                  select
+                  label='Productos'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.productos[0].nombre = ''
+                    ValoresFiltro.productos[0].nombre = e.target.value
+                  }}
                 >
-                {dataFiltro?.productos.map((x)=> (
-                  <MenuItem key={x.nombre} value={x.nombre}>
-                  {x.nombre}
-                </MenuItem>
-                ) )}
+                  {dataFiltro?.productos.map(x => (
+                    <MenuItem key={x.nombre} value={x.nombre}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Operarios" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.getOperarios[0].usuario = ''; ValoresFiltro.getOperarios[0].usuario  = e.target.value}}
+                  select
+                  label='Operarios'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.getOperarios[0].usuario = ''
+                    ValoresFiltro.getOperarios[0].usuario = e.target.value
+                  }}
                 >
-                {dataFiltro?.getOperarios.map((x)=> (
-                  <MenuItem key={x.usuario} value={x.usuario}>
-                  {x.usuario}
-                </MenuItem>
-                ) )}
+                  {dataFiltro?.getOperarios.map(x => (
+                    <MenuItem key={x.usuario} value={x.usuario}>
+                      {x.usuario}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Clientes" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.getClientes[0].nombre = ''; ValoresFiltro.getClientes[0].nombre  = e.target.value}}
+                  select
+                  label='Clientes'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.getClientes[0].nombre = ''
+                    ValoresFiltro.getClientes[0].nombre = e.target.value
+                  }}
                 >
-                {dataFiltro?.getClientes.map((x)=> (
-                  <MenuItem key={x.nombre} value={x.nombre}>
-                  {x.nombre}
-                </MenuItem>
-                ) )}
+                  {dataFiltro?.getClientes.map(x => (
+                    <MenuItem key={x.nombre} value={x.nombre}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Tipos de Facturas" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.tiposFacturas.tipos[0].tipo = 0; ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)}}
+                  select
+                  label='Tipos de Facturas'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.tiposFacturas.tipos[0].tipo = 0
+                    ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
+                  }}
                 >
-                {dataFiltro?.tiposFacturas.tipos.map(x => (
-                  <MenuItem key={x.tipo} value={x.tipo}>
-                  {x.nombre}
-                </MenuItem>
-                ))
-                 }
+                  {dataFiltro?.tiposFacturas.tipos.map(x => (
+                    <MenuItem key={x.tipo} value={x.tipo}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
             </div>
-            <div>
-            </div>
+            <div></div>
           </CardContent>
         </Grid>
       </Grid>
