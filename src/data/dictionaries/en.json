@@ -71,5 +71,15 @@
     "PrimosInsta": "Instant Prizes",
     "GanadoresSorteoInsta": "Instant Draw Winners",
     "ResumenGanadores": "Instant Winners Summary"
+  },
+  "Compras": {
+    "Crear": "Create",
+    "Categoria": "Category",
+    "Productos": "Products",
+    "Ordenes": "Orders",
+    "Reportes": "Reports",
+    "Logistica": "Logistics",
+    "Referidos": "Referrals",
+    "Tutoriales": "Tutorials"
   }
 }
