@@ -8,7 +8,9 @@ export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 export const ComprobantesApI = 'https://localhost:7143/api'
 
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
+export const TicketsApi = 'https://localhost:7247/api'
 
+// local
 // export const SorteoApI = 'https://localhost:7015/api'
 
 // export const EmpresaApI = 'https://localhost:7060/api'
