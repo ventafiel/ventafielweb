@@ -71,5 +71,15 @@
     "PrimosInsta": "الجوائزالفورية",
     "GanadoresSorteoInsta": "الفائزينبالسحبالفوري",
     "ResumenGanadores": "ملخصالفائزين"
+  },
+  "Compras": {
+    "Crear": "إنشاء",
+    "Categoria": "فئة",
+    "Productos": "منتجات",
+    "Ordenes": "طلبات",
+    "Reportes": "تقارير",
+    "Logistica": "الخدمات اللوجستية",
+    "Referidos": "إحالات",
+    "Tutoriales": "برامج تعليمية"
   }
 }

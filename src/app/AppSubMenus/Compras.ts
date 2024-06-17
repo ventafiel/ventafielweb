@@ -1,0 +1,43 @@
+// Importar las traducciones según el idioma
+import enTranslations from '@/data/dictionaries/en.json'
+import esTranslations from '@/data/dictionaries/es.json'
+import frTranslations from '@/data/dictionaries/fr.json'
+import arTranslations from '@/data/dictionaries/ar.json'
+
+export type RouteItem = {
+  name: string
+  route: string
+}
+
+export function Compras(locale: string): RouteItem[] {
+  let translations
+
+  switch (locale) {
+    case 'es':
+      translations = esTranslations
+      break
+    case 'en':
+      translations = enTranslations
+      break
+    case 'fr':
+      translations = frTranslations
+      break
+    case 'ar':
+      translations = arTranslations
+      break
+    default:
+      translations = enTranslations
+      break
+  }
+
+  return [
+    { name: translations.Compras.Crear, route: '/Shopping' },
+    { name: translations.Compras.Categoria, route: '/Shopping/Categoria' },
+    { name: translations.Compras.Productos, route: '/Shopping/Productos' },
+    { name: translations.Compras.Ordenes, route: '/Shopping/Ordenes' },
+    { name: translations.Compras.Reportes, route: '/Shopping/Reportes' },
+    { name: translations.Compras.Logistica, route: '/Shopping/Logistica' },
+    { name: translations.Compras.Referidos, route: '/Shopping/Referidos' },
+    { name: translations.Compras.Tutoriales, route: '/Shopping/Tutoriales' }
+  ]
+}
