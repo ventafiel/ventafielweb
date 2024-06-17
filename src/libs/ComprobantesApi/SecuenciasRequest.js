@@ -61,14 +61,13 @@ export const UpdateSecuencia = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        ncfids: params.ncfids,
         rnc: params.rnc,
         tipo: params.tipo,
         fijo: params.fijo.toString(),
         desde: params.desde,
         hasta: params.hasta,
         secuencia: params.secuencia,
-
-        // detener: params.detener,
         createdAt: params.createdAt,
         fechaVence: params.fechaVence,
         estatus: params.estatus
@@ -86,7 +85,7 @@ export const DeleteSecuencia = async params => {
     const response = await fetch(
       `${ComprobantesApI}/comprobante/DeleteSecuencia?ncfids=${params.ncfids}&rnc_empresa=${params.rnc}&Tipo=${params.tipo}`,
       {
-        method: 'DELTE'
+        method: 'DELETE'
       }
     )
 

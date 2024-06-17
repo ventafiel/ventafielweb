@@ -25,7 +25,7 @@ type Prop = {
 }
 
 const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
-  const [fin, setFin] = useState<string>('')
+  const [fin, setFin] = useState<boolean | Number>(true)
   const [secuenciaText, setSecuenciaText] = useState<string>('')
   const [secuenciaFijaText, setSecuenciaFijaText] = useState<string>('')
   const [desde, setDesde] = useState<number>(0)
@@ -47,7 +47,9 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
       setSecuenciaText(...[String(data?.ultimo)])
       setDesde(...[Number(data?.desde)])
       setHasta(...[Number(data?.hasta)])
-      setFin(...[data?.detener])
+      const value = typeof data?.detener === 'boolean' ? data.detener : Boolean(data.detener)
+
+      setFin(value)
 
       setDateCreate(new Date(data?.fecha_vence))
     }
@@ -61,8 +63,9 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
 
   const handleClick = () => {
     const params = {
+      ncfids: data?.ncfid,
       rnc: valor.rnc,
-      tipo: 1,
+      tipo: data?.tipoid,
       fijo: secuenciaFijaText,
       desde: desde,
       hasta: hasta,
@@ -70,7 +73,7 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
       detener: fin,
       createdAt: new Date(),
       fechaVence: dateCreate,
-      estatus: 'INA'
+      estatus: 'ACT'
     }
 
     UpdateSecuencia(params)
@@ -149,6 +152,9 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
                   onChange={e => setSecuenciaFijaText(e.target.value)}
                   placeholder=''
                   className='is-[150px]'
+                  InputProps={{
+                    readOnly: true
+                  }}
                 />
               </Grid>
 
@@ -168,22 +174,19 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
                   select
                   id='select-country'
                   value={fin}
-                  onChange={e => setFin(String(e.target.value))}
+                  onChange={e => setFin(Boolean(e.target.value))}
                   className='is-[150px]'
                   SelectProps={{ displayEmpty: true }}
                   placeholder='Si/No'
+                  InputProps={{
+                    readOnly: true
+                  }}
                 >
                   {finoptions.map(options => (
-                    <MenuItem key={options.value} value={options.value}>
+                    <MenuItem key={options.value} value={options.id}>
                       {options.value}
                     </MenuItem>
                   ))}
-                  {/* <MenuItem key={1} value='no'>
-                    No
-                  </MenuItem>
-                  <MenuItem key={2} value='si'>
-                    Si
-                  </MenuItem> */}
                 </CustomTextField>
               </Grid>
 

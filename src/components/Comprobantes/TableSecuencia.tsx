@@ -39,6 +39,7 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import Alert from '@mui/material/Alert'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
@@ -128,6 +129,10 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
   const [dataNCFRow, setDataNCFRow] = useState<Secuencia>()
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const handleClickOpen = (rowdata: any) => {
     setDataNCFRow(rowdata)
@@ -273,7 +278,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
                     onClick: () => {
                       handleClickOpen(row.original)
 
-                      console.log('hola esto aqui')
+                      console.log(row.original, 'tabla')
                     }
                   }
                 },
@@ -284,11 +289,28 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
                     onClick: () => {
                       const params = {
                         rnc: row.original.rnc,
-                        ncfids: row.original.ncfids,
-                        tipo: row.original.tipo
+                        ncfids: row.original.ncfid,
+                        tipo: row.original.tipoid
                       }
 
                       DeleteSecuencia(params)
+                        .then(response => {
+                          console.log(response)
+
+                          if (response.status) {
+                            setAlert({ message: response.message, severity: 'success' })
+                          } else {
+                            setAlert({ message: 'Error: ' + response.message, severity: 'error' })
+                          }
+                        })
+                        .catch(error => {
+                          console.error('Error:', error)
+
+                          setAlert({ message: 'Failed to create secuencia', severity: 'error' })
+                        })
+                      setTimeout(() => {
+                        setAlert(null)
+                      }, 5000)
                     },
                     className: 'flex items-center gap-2 text-textSecondary'
                   }
@@ -345,6 +367,26 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
       <Card>
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
