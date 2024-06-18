@@ -26,7 +26,7 @@ export default function Referral() {
   }, [DataRequest.data])
 
   function GetValuSeriesMonth() {
-    let value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+    const value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
 
     // if (CardData.consumosLastYearByMonth) {
     //   CardData.consumosLastYearByMonth.forEach(element => {
@@ -45,6 +45,7 @@ export default function Referral() {
 
   const FacturasPerMonths = GetValuSeriesMonth()
   const Theme = useTheme()
+  
   return (
     <div style={{ display: 'flex' }}>
       <Grid  container spacing={6}>

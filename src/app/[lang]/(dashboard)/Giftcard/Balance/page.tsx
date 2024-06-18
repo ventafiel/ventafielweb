@@ -255,6 +255,8 @@ export default function Giftcard() {
             Total='Balance disponible en clientes'
             Porcertanje={String(Number(dataCards.balancePorcentage?.porcentage).toFixed())}
             chartColor={[Theme.palette.warning.main]}
+            width='320px'
+            height='220px'
           ></RadialBarChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -265,6 +267,8 @@ export default function Giftcard() {
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
             Total=''
+            width='320px'
+            height='220px'
           ></DistributedBarChartOrder>
         </Grid>
         <Grid item xs={12}>
