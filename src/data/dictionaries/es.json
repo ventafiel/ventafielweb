@@ -71,5 +71,8 @@
     "PrimosInsta": "Premios Instantaneos",
     "GanadoresSorteoInsta": "Ganadores Sorteo Instantaneo",
     "ResumenGanadores": "Resumen Ganadores Instantaneo"
+  },
+  "Referimiento": {
+    "Referidos": "Referidos"
   }
 }
