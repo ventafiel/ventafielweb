@@ -81,5 +81,8 @@
     "Logistica": "Logistics",
     "Referidos": "Referrals",
     "Tutoriales": "Tutorials"
+  },
+  "Referimiento": {
+    "Referidos": "Referred"
   }
 }

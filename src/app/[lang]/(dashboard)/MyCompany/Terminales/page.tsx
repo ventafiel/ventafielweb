@@ -113,6 +113,8 @@ export default function Terminales() {
             Total='Terminales Activas'
             Porcertanje={String(Number(Cards.porcentajeActivas).toFixed())}
             chartColor={[theme.palette.info.main]}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -122,6 +124,8 @@ export default function Terminales() {
             Total='Terminales Inactivas'
             Porcertanje={String(Number(Cards.porcentajeInactivas).toFixed())}
             chartColor={[theme.palette.error.main]}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12}>
