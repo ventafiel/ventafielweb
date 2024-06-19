@@ -31,5 +31,6 @@ export type RouteItem = {
 
     return [
         { name: translations.Referimiento.Referidos, route: '/Referral' },
+        { name: translations.Referimiento.Configuracion, route: '/Referral/Configuration' },
       ]
 }
