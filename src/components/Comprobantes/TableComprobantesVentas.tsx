@@ -444,20 +444,18 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                  select
-                  label='Tipos de Facturas'
-                  variant='outlined'
-                  className='min-is-[300px]'
-                  onChange={e => {
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = 0
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
-                  }}
+                select
+                label="Tipos de Facturas" 
+                variant='outlined'
+                className='min-is-[300px]'
+                onChange={e => { ValoresFiltro.tiposFacturas.tipos[0].tipo = 0; ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)}}
                 >
-                  {dataFiltro?.tiposFacturas.tipos.map(x => (
-                    <MenuItem key={x.tipo} value={x.tipo}>
-                      {x.nombre}
-                    </MenuItem>
-                  ))}
+                {dataFiltro?.tiposFacturas.tipos.map(x => (
+                  <MenuItem key={x.tipo} value={x.tipo}>
+                  {x.nombre}
+                </MenuItem>
+                ))
+                 }
                 </TextField>
               </div>
             </div>
