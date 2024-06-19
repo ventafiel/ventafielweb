@@ -414,7 +414,12 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
             >
               Export
             </Button>
-            <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              className='is-full sm:is-auto'
+              href='Productos/AddProducts'
+            >
               Añadir producto
             </Button>
           </div>
