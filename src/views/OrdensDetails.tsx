@@ -1,5 +1,5 @@
 'use client'
-import { Card, CardContent, CardHeader, Grid } from "@mui/material";
+import { Box, Card, CardContent, CardHeader, Grid, Typography } from "@mui/material";
 import { useSearchParams } from 'next/navigation'
 
 export default function OrdenesDetail() {
@@ -11,17 +11,47 @@ console.log(orden)
 
     return (
         <div style={{display: 'flex'}}>
-            <Card>
-                <CardHeader>
-                    <h3>Odenes Details</h3>
-                </CardHeader>
-                <CardContent>
-                    <Grid item xs={8} >
 
-                    </Grid>
-                <h3>Odenes Details</h3>
-                </CardContent>
-            </Card>
+<Box sx={{ flexGrow: 1 }}>
+
+      <Grid container spacing={5} >
+        <Grid item xs={8}>
+          <Card style={{height:'540px'}}>
+            <CardContent>
+            <Typography variant='h4'>Order Details</Typography>
+            </CardContent>
+          </Card>
+          <br/>
+          <Card style={{height:'540px'}}>
+            <CardContent>
+            <Typography variant='h4'>Shipping Activity</Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={4} >
+        <Card style={{height:'340px'}}>
+            <CardContent>
+                <Typography variant='h4'>Custom Details</Typography>
+            </CardContent>
+          </Card>
+          <br/>
+          <Card style={{height:'240px'}}>
+            <CardContent>
+            <Typography variant='h4'>Shipping Address</Typography>
+            </CardContent>
+          </Card>
+          <br/>
+          <Card style={{height:'340px'}}>
+            <CardContent>
+            <Typography variant='h4'>Billing Address</Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+    </Box>
+
+          
         </div>
     )
 }
