@@ -59,6 +59,7 @@ export default function Configuration() {
                                   variant='contained'
                                   style={{backgroundColor: 'blue'}}
                                   className={classNames('min-is-[250px]')}
+                                  
                                   //onClick={() => UpdateParametros(data)} 
                                   >
                                     Guardar
