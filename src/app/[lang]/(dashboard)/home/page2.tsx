@@ -50,6 +50,8 @@ export default function Loyalti() {
             Total='$150'
             Porcertanje='19.05%'
             series={seriesData}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -72,7 +74,7 @@ export default function Loyalti() {
           <LineChartProfit title='' subheader='' Total={10} Porcertanje={20} seriesData={seriesData} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <RadialBarChart title='' subheader='' Total='' Porcertanje='' chartColor={[theme.palette.error.main]} />
+          <RadialBarChart title='' subheader='' Total='' Porcertanje='' chartColor={[theme.palette.error.main]} width='320px' height='220px' />
         </Grid>
         <Grid item xs={12}>
           <ClientesListTable />

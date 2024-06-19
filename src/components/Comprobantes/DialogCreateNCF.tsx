@@ -33,7 +33,7 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
   const [tipo, setTipo] = useState<number>()
   const [fin, setFin] = useState<Boolean>()
   const [secuenciaText, setSecuenciaText] = useState<number>()
-  const [secuenciaFijaText, setSecuenciaFijaText] = useState<number>()
+  const [secuenciaFijaText, setSecuenciaFijaText] = useState<string>()
   const [desde, setDesde] = useState<number>()
   const [hasta, setHasta] = useState<number>()
   const [dateCreate, setDateCreate] = useState<Date | null | undefined>(null)
@@ -53,9 +53,10 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
 
   const resetFields = () => {
     setTipo(0)
+
     setFin(Boolean(0))
     setSecuenciaText(0)
-    setSecuenciaFijaText(0)
+    setSecuenciaFijaText('')
     setDesde(0)
     setHasta(0)
     setDateCreate(null)
@@ -160,7 +161,7 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
                 <Typography>Secuencia Fija</Typography>
                 <CustomTextField
                   value={secuenciaFijaText}
-                  onChange={e => setSecuenciaFijaText(Number(e.target.value))}
+                  onChange={e => setSecuenciaFijaText(e.target.value)}
                   placeholder=''
                   className='is-[150px]'
                 />
