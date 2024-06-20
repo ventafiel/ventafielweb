@@ -82,9 +82,15 @@ function AddProductos() {
         <h1>Añadir Nuevo Producto</h1>
 
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Button>Descartar</Button>
-          <Button>Guardar Producto</Button>
-          <Button>Publicar Producto</Button>
+          <Button color='secondary' variant='tonal' className='capitalize'>
+            Descartar
+          </Button>
+          <Button variant='tonal' className='capitalize'>
+            Guardar Producto
+          </Button>
+          <Button variant='contained' className='capitalize'>
+            Publicar Producto
+          </Button>
         </div>
       </div>
       <p>Orders placed across your stores</p>
@@ -122,30 +128,29 @@ function AddProductos() {
                 </div>
               </div>
               <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-2'>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-4'></div>
-                  <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                    <Grid container spacing={6}>
-                      <Grid item xs={12} sm={4} md={2} lg={5}>
-                        <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                          In Stock
-                        </InputLabel>
-                      </Grid>
-                      <Grid item xs={12} sm={8} md={6} lg={7}>
-                        <Switch></Switch>
-                      </Grid>
-                    </Grid>
-                  </div>
-                </div>
+                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'></div>
               </div>
+              <Grid item xs={12}>
+                <div className='flex items-center justify-between'>
+                  <InputLabel htmlFor='invoice-edit-client-notes' className='cursor-pointer'>
+                    On Stock
+                  </InputLabel>
+                  <Switch id='invoice-edit-client-notes' />
+                </div>
+              </Grid>
             </CardContent>
           </Card>
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={9}>
-          <Card className='' style={{ width: '100%' }}>
+          <Card className='' style={{ height: '100%' }}>
             <CardHeader title='Imagen del Producto'></CardHeader>
             <CardContent>
+              <br />
+              <br />
+              <br />
+              <br />
+
               <div {...getRootProps({ className: 'dropzone' })}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
@@ -197,22 +202,36 @@ function AddProductos() {
                   </div>
                 </div>
               </Grid>
-              <Grid item xs={12} sm={8} md={8} lg={6}>
-                <div className='flex justify-between flex-col gap-2 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-2'>
-                    <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      Category
-                    </InputLabel>
+              {/* <Grid item xs={12}>
+                <div className='flex items-center justify-between'>
+                  <InputLabel htmlFor='invoice-edit-client-notes' className='cursor-pointer'>
+                    On Stock
+                  </InputLabel>
+                  <Switch id='invoice-edit-client-notes' />
+                </div>
+              </Grid> */}
+              <Grid item xs={12}>
+                <br />
+                <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                  Category
+                </InputLabel>
+              </Grid>
+              <Grid item xs={12}>
+                <div className='flex justify-between flex-col gap-10 flex-wrap'>
+                  <div className='flex items-center justify-between'>
                     <CustomTextField
                       className='is-[200px]'
                       placeholder='SKU'
                       SelectProps={{ displayEmpty: true }}
                       select
                     ></CustomTextField>
-                    <Button startIcon={<i className='tabler-plus' />} className='is-[30px]'></Button>
+
+                    <Button startIcon={<i className='tabler-plus' />} variant='tonal' className='is-[10px]'></Button>
                   </div>
                 </div>
               </Grid>
+              <br />
+
               <Grid item xs={12} sm={8} md={8} lg={6}>
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
@@ -228,6 +247,8 @@ function AddProductos() {
                   </div>
                 </div>
               </Grid>
+              <br />
+
               <Grid item xs={12} sm={8} md={8} lg={6}>
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
@@ -243,6 +264,8 @@ function AddProductos() {
                   </div>
                 </div>
               </Grid>
+              <br />
+
               <Grid item xs={12} sm={8} md={8} lg={6}>
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
@@ -278,12 +301,6 @@ function AddProductos() {
                 Add Another Option
               </Button>
             </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={9}>
-          <Card>
-            <CardHeader title='Inventory'></CardHeader>
-            <CardContent></CardContent>
           </Card>
         </Grid>
       </Grid>
