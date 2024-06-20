@@ -12,12 +12,12 @@ import Divider from '@mui/material/Divider'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import type { Theme } from '@mui/material/styles'
 import Chip from '@mui/material/Chip'
-
+import { getLocalizedUrl } from '@/utils/i18n'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 import OptionMenu from '@core/components/option-menu'
-
+import { useParams } from 'next/navigation'
 import { getInitials } from '@/utils/getInitials'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -46,9 +46,10 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import type { OrdenType } from '@/types/apps/Shopping/Ordenes'
+import { Link } from '@mui/material'
+import type { Locale } from '@/configs/i18n'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -108,7 +109,11 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
 
+
 const Ordenes = () => {
+
+  const { lang: locale } = useParams()
+
   const tableData: OrdenType[] = [
     {
       ordenId: 1,
@@ -158,7 +163,10 @@ const Ordenes = () => {
     () => [
       columnHelper.accessor('ordenId', {
         header: 'Orden',
-        cell: ({ row }) => <Typography color='blueviolet'>#{row.original.ordenId}</Typography>
+        cell: ({ row }) => 
+        <Link href={getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ordenId}`, locale as Locale)}>
+          <Typography color='blueviolet'>#{row.original.ordenId}</Typography>
+        </Link>
       }),
       columnHelper.accessor('date', {
         header: 'Fecha',

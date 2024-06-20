@@ -7,3 +7,10 @@ export type OrdenType = {
   status: string
   metodo: string
 }
+
+export type productosType = {
+  producto: string,
+  price: number,
+  qty: number,
+  total: number
+}
