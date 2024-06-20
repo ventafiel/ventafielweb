@@ -353,6 +353,8 @@ export default function Vouchers() {
             Porcertanje='19.05%'
             series={series}
             actionSelectedColor={theme.palette.action.selected}
+            width='320px'
+            height='220px'
           />
         </One>
         <Two>

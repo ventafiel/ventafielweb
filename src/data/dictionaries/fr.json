@@ -81,5 +81,9 @@
     "Logistica": "Logistique",
     "Referidos": "Parrainages",
     "Tutoriales": "Tutoriels"
+  },
+  "Referimiento": {
+    "Referidos": "Référé",
+    "Configuracion": "Configuration"
   }
 }

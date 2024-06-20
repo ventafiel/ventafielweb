@@ -207,6 +207,8 @@ export default function Tickets() {
             Porcertanje='19.05%'
             series={series}
             actionSelectedColor={theme.palette.action.selected}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>

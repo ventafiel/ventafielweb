@@ -17,6 +17,7 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import type { RouteItem } from '@/app/AppSubMenus/home'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
+import {Referimientos} from '@/app/AppSubMenus/Referimientos'
 import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 import { Tickets } from '@/app/AppSubMenus/Tickets'
@@ -99,6 +100,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Shopping'):
           data = await Compras(String(locale))
+          break
+        case pathname.includes('/Referral'):
+          data = await Referimientos(String(locale))
           break
         default:
           data = await getHome(String(locale))
