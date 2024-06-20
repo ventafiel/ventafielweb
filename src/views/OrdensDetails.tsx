@@ -1,6 +1,8 @@
 'use client'
 import { Box, Card, CardContent, CardHeader, Grid, Link, Typography } from "@mui/material";
-import { useSearchParams } from 'next/navigation'
+
+//import { useSearchParams } from 'next/navigation'
+
 import OrdenesDetailTable from "@/components/E-Commerce/OrdensDetail";
 import CustomAvatar from '@core/components/mui/Avatar'
 import classnames from 'classnames'
@@ -13,9 +15,9 @@ import TimelineConnector from "@mui/lab/TimelineConnector";
 import TimelineContent from "@mui/lab/TimelineContent";
 
 export default function OrdenesDetail() {
-const params = useSearchParams()
+// const params = useSearchParams()
 
-const orden = params.get('orden')
+// const orden = params.get('orden')
 
 const tableData: productosType[] = [
   { producto:  'Mango' , price: 3.5, qty: 7, total: 24.5},

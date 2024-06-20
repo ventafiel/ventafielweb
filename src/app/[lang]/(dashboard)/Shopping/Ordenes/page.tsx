@@ -45,12 +45,11 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import OrdenesDetail from '@/components/E-Commerce/OrdensDetail'
-// Style Imports
+
 import tableStyles from '@core/styles/table.module.css'
 import type { OrdenType } from '@/types/apps/Shopping/Ordenes'
 import { Link } from '@mui/material'
-import { Locale } from '@/configs/i18n'
+import type { Locale } from '@/configs/i18n'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
