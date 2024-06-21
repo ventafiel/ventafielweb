@@ -38,7 +38,11 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import { GetPremiosInstantaneos, DeletePremiosInstantaneos } from '@/libs/Sorteo/PremiosIntantaneoRequest'
+import {
+  GetPremiosInstantaneos,
+  DeletePremiosInstantaneos,
+  GetEmpresaAcceso
+} from '@/libs/Sorteo/PremiosIntantaneoRequest'
 
 import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
 
@@ -137,6 +141,22 @@ const UserListTable = () => {
   }
 
   const [empresaId, setEmpresaId] = useState<String>('8')
+
+  const [menuItems, setMenuItems] = useState([])
+
+  // const menuItems = [
+  //   { rnc: '1', nombre: 'Item 1' },
+  //   { rnc: '2', nombre: 'Item 2' },
+  //   { rnc: '3', nombre: 'Item 3' },
+  //   { rnc: '8', nombre: 'Tennos Business' }
+  // ]
+
+  useEffect(() => {
+    GetEmpresaAcceso(empresaId).then(reponse => {
+      console.log('reponse', reponse)
+      setMenuItems(reponse)
+    })
+  }, [])
 
   useEffect(() => {
     GetPremiosInstantaneos(empresaId).then(response => {
@@ -264,7 +284,13 @@ const UserListTable = () => {
                 onChange={e => setEmpresaId(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
-                <MenuItem value='8'>Tennos Business</MenuItem>
+                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
+
+                {menuItems.map(item => (
+                  <MenuItem key={item.empresaId} value={item.empresaId}>
+                    {item.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
           </Grid>

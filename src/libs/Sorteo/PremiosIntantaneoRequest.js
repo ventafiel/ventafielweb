@@ -17,6 +17,21 @@ export const GetPremiosInstantaneos = async params => {
   }
 }
 
+export const GetEmpresaAcceso = async params => {
+  try {
+    console.log({ params })
+
+    const response = await fetch(`${SorteoApI}/Empresa/GetEmpresaAcceso?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}
+
 export const DeletePremiosInstantaneos = async params => {
   const { empresaid, premioid } = params
 
