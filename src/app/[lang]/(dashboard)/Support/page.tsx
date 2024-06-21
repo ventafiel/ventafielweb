@@ -116,6 +116,8 @@ const Page = () => {
             Porcertanje='19.05%'
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -141,6 +143,8 @@ const Page = () => {
             Total={String(Cards.slaCumplimiento)}
             Porcertanje={String(Cards.slaCumplimiento)}
             chartColor={[Theme.palette.warning.main]}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -150,6 +154,8 @@ const Page = () => {
             Total={String(Cards.satisfaccion)}
             Porcertanje={String(Cards.satisfaccion)}
             chartColor={[Theme.palette.error.main]}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12}>

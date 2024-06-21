@@ -142,6 +142,8 @@ export default function Loyalti() {
             Total={data.puntos_Consumidos.toString()}
             Porcertanje={porcentajeEmitidos.toString()}
             chartColor={[theme.palette.warning.main]}
+            width='320px'
+            height='220px'
           />
         </Grid>
         <Grid item xs={12}>

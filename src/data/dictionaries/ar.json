@@ -59,6 +59,7 @@
     "Secuencias": "تسلسلات",
     "Productos": "المنتجات",
     "Reporte_Venta": "تقرير المبيعات",
+    "Cliente_Final": "Final client",
     "Usuarios": "المستخدمون",
     "Terminales": "أجهزة الطرفية",
     "Configuracion": "الإعدادات",
@@ -70,5 +71,19 @@
     "PrimosInsta": "الجوائزالفورية",
     "GanadoresSorteoInsta": "الفائزينبالسحبالفوري",
     "ResumenGanadores": "ملخصالفائزين"
+  },
+  "Compras": {
+    "Crear": "إنشاء",
+    "Categoria": "فئة",
+    "Productos": "منتجات",
+    "Ordenes": "طلبات",
+    "Reportes": "تقارير",
+    "Logistica": "الخدمات اللوجستية",
+    "Referidos": "إحالات",
+    "Tutoriales": "برامج تعليمية"
+  },
+  "Referimiento": {
+    "Referidos": "المشار اليها",
+    "Configuracion": "الإعدادات"
   }
 }

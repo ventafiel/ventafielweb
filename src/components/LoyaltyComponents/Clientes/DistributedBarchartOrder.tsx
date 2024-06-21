@@ -22,13 +22,15 @@ type Props = {
   Total: string
   Porcertanje: string
   series: Array<{ data: number[] }>
-  actionSelectedColor: any
+  actionSelectedColor: any,
+  height: string,
+  width: string
 }
 
 // Vars
 // const series = [{ data: [77, 55, 23, 43, 77, 55, 89] }]
 
-const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series, actionSelectedColor }: Props) => {
+const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series, actionSelectedColor, height, width }: Props) => {
 
   // Hooks
   const theme = useTheme()
@@ -116,7 +118,7 @@ const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series
   }
 
   return (
-    <Card style={{ height: '250px' }}>
+    <Card style={{ height: height, width: width }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <CardContent className='flex flex-col'>
         <AppReactApexCharts type='bar' height={84} width='100%' options={options} series={series} />

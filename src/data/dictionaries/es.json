@@ -59,6 +59,7 @@
     "Secuencias": "Secuencias",
     "Productos": "Productos",
     "Reporte_Venta": "Reporte de Venta",
+    "Cliente_Final": "Cliente Final",
     "Usuarios": "Usuarios",
     "Terminales": "Terminales",
     "Configuracion": "Configuracion",
@@ -70,5 +71,19 @@
     "PrimosInsta": "Premios Instantaneos",
     "GanadoresSorteoInsta": "Ganadores Sorteo Instantaneo",
     "ResumenGanadores": "Resumen Ganadores Instantaneo"
+  },
+  "Compras": {
+    "Crear": "Crear",
+    "Categoria": "Categoria",
+    "Productos": "Productos",
+    "Ordenes": "Ordenes",
+    "Reportes": "Reportes",
+    "Logistica": "Logistica",
+    "Referidos": "Referidos",
+    "Tutoriales": "Tutoriales"
+  },
+  "Referimiento": {
+    "Referidos": "Referidos",
+    "Configuracion": "Configuracion"
   }
 }

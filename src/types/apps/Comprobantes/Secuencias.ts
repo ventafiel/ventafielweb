@@ -1,4 +1,6 @@
 export type Secuencia = {
+  ncfids: number
+  ncfid: number
   rnc: string
   tipo: string
   fijo: string
@@ -8,7 +10,8 @@ export type Secuencia = {
   restan: number
   fecha_vence: string | Date
   secuenciaActual: number
-  detener: string
+  detener: Boolean | number
+  tipoid: number
 }
 
 export type SecuenciasTypes = Secuencia[]
