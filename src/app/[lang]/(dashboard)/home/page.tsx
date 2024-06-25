@@ -22,6 +22,7 @@ export default function Loyalti() {
   const datarequest = UseFidelizacionRequestApi(getcardsdata, valor.empresaId)
   // const datarequest = UseFidelizacionRequestApi(getcardsdata)
   const theme = useTheme()
+  const constante = ''
 
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
@@ -98,8 +99,9 @@ export default function Loyalti() {
             Total={Number(data.puntos_Emitidos)}
             Porcertanje={Number(data.porcentaje_Emitidos)}
             series={seriesDataEmitidos}
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         {/* <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -123,8 +125,9 @@ export default function Loyalti() {
             chipText={String(data.porcentaje_Nuevos_Clientes)}
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineChartProfit
