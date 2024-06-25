@@ -22,7 +22,6 @@ export default function Loyalti() {
   const datarequest = UseFidelizacionRequestApi(getcardsdata, valor.empresaId)
   // const datarequest = UseFidelizacionRequestApi(getcardsdata)
   const theme = useTheme()
-  const constante = ''
 
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
