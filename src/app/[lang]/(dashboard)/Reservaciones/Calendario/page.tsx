@@ -1,25 +1,33 @@
-'use client'
+// MUI Imports
+import Card from '@mui/material/Card'
 
-// React Imports
-// import { useEffect, useRef } from 'react'
+// Component Imports
+import CalendarWrapper from '@components/Reservaciones/CalendarWrapper'
 
-// // MUI Imports
-// import { useTheme } from '@mui/material/styles'
+// Styled Component Imports
+import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 
-// // Third-party imports
-// import 'bootstrap-icons/font/bootstrap-icons.css'
+// async function fetchEvents() {
+//   //   // Vars
+//   const res = await fetch(`${process.env.API_URL}/apps/calendar-events`)
 
-// import FullCalendar from '@fullcalendar/react'
-// import listPlugin from '@fullcalendar/list'
-// import dayGridPlugin from '@fullcalendar/daygrid'
-// import timeGridPlugin from '@fullcalendar/timegrid'
-// import interactionPlugin from '@fullcalendar/interaction'
+//   if (!res.ok) {
+//     throw new Error('Failed to fetch data')
+//   }
 
-// Type Imports
-// import type { AddEventType, CalendarColors, CalendarType } from '@/types/apps/calendarTypes'
+//   return res.json()
+// }
 
 function Calendario() {
-  return <div>Calendario</div>
+  const res: any = []
+
+  return (
+    <Card className='overflow-visible'>
+      <AppFullCalendar className='app-calendar'>
+        <CalendarWrapper events={res.events} />
+      </AppFullCalendar>
+    </Card>
+  )
 }
 
 export default Calendario
