@@ -5,3 +5,8 @@ export type PremiosInstaType = {
   grupoid: number
   cantidad: number
 }
+
+export type selectEmpresaItems = {
+  empresaId: string
+  nombre: string
+}
