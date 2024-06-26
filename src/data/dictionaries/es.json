@@ -13,7 +13,9 @@
     "MiEmpresa": "Mi Empresa",
     "Sorteo": "Sorteo",
     "Soporte": "Soporte",
-    "Salir": "Salir"
+    "Salir": "Salir",
+    "Reservaciones": "Reservaciones",
+    "Calendario": "Calendario"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clientes",
@@ -85,5 +87,9 @@
   "Referimiento": {
     "Referidos": "Referidos",
     "Configuracion": "Configuracion"
+  },
+  "Reseervaciones": {
+    "Listado": "Listado",
+    "Calendario": "Calendario"
   }
 }
