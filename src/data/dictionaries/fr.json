@@ -13,7 +13,9 @@
     "MiEmpresa": "Mon entreprise",
     "Sorteo": "Tirage",
     "Soporte": "Soutien",
-    "Salir": "Quitter"
+    "Salir": "Quitter",
+    "Reservaciones": "Réservations",
+    "Calendario": "Calendrier"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clients",
@@ -85,5 +87,9 @@
   "Referimiento": {
     "Referidos": "Référé",
     "Configuracion": "Configuration"
+  },
+  "Reseervaciones": {
+    "Listado": "Liste",
+    "Calendario": "Calendrier"
   }
 }
