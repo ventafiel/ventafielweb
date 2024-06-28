@@ -98,8 +98,9 @@ export default function Loyalti() {
             Total={Number(data.puntos_Emitidos)}
             Porcertanje={Number(data.porcentaje_Emitidos)}
             series={seriesDataEmitidos}
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         {/* <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -123,8 +124,9 @@ export default function Loyalti() {
             chipText={String(data.porcentaje_Nuevos_Clientes)}
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineChartProfit

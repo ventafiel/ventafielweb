@@ -17,13 +17,14 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import type { RouteItem } from '@/app/AppSubMenus/home'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
-import {Referimientos} from '@/app/AppSubMenus/Referimientos'
+import { Referimientos } from '@/app/AppSubMenus/Referimientos'
 import { Support } from '@/app/AppSubMenus/Support'
 import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
 import { Tickets } from '@/app/AppSubMenus/Tickets'
 import { Vouchers } from '@/app/AppSubMenus/Comprobantes'
 import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
+import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 
 // Componente `NavbarLink` para representar cada enlace
 // const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
@@ -103,6 +104,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Referral'):
           data = await Referimientos(String(locale))
+          break
+        case pathname.includes('/Reservaciones'):
+          data = await Reservaciones(String(locale))
           break
         default:
           data = await getHome(String(locale))
