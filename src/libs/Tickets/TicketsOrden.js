@@ -1,0 +1,52 @@
+'use client'
+
+import { TicketsApi } from '../ApiConfi'
+
+export const GetTicketOrden = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetTicketOrden`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetClienteTickets = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetClientes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetTicketOrdenCards = async params => {
+  try {
+    const response = await fetch(
+      `${TicketsApi}/tickets/GetTicketOrdenCards?empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
