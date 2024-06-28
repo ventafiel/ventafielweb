@@ -54,7 +54,8 @@
     "Tickets": "التذاكر",
     "Productos": "المنتجات",
     "Lista_Clientes": "قائمة العملاء",
-    "Configuracion": "الإعدادات"
+    "Configuracion": "الإعدادات",
+    "Auditoria": "تدقيق"
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
