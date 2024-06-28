@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
+
 import { useParams } from 'next/navigation'
 
 // MUI Imports
@@ -12,7 +12,7 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
+
 import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -39,24 +39,29 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
+import {GetRol} from "@/libs/MiEmpresaApi/UserList"
+
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Usuario } from '@/types/apps/MiEmpresa/UsuariosTypes'
-import type { Locale } from '@configs/i18n'
+import type { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
+
 
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
-import CreateUser from './CreateNewUser'
+import CreateRol from './CreateNewRol'
+import Accesoss from './RolesAccesos'
+
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -67,7 +72,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type CustomerTypeWithAction = Usuario & {
+type CustomerTypeWithAction = Roles & {
   action?: string
 }
 
@@ -128,11 +133,17 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any }) => {
+const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any }) => {
 
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
+  const Values = JSON.parse(localStorage.getItem("Values")!)
+
   const [ViewModal, SetViewModal] = useState(false)
+  const [ViewAccesos, SetViewAccesos] = useState(false)
+  const [Accesos, SetAccesos] = useState([])
+
+
 
   const OpenModalCreateNewUser = () => {
     SetViewModal(true)
@@ -142,6 +153,16 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
     SetViewModal(false)
   }
 
+
+  const HandlerAccesos = async (rolid: number) => {
+    const Params = {
+      empresaId: Values.empresaId,
+      RolId: rolid
+    }
+    const DataRequest = await GetRol(Params);
+    SetAccesos(...[DataRequest])
+    SetViewAccesos(true);
+  }
 
 
 
@@ -161,8 +182,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
 
-      columnHelper.accessor('usuarioid', {
-        header: 'usuarioid',
+      columnHelper.accessor('rolid', {
+        header: 'CODIGO',
         cell: ({ row }) => (
         <div>
           <div style={{display:'inline-block', marginRight: '10px'}}>
@@ -185,23 +206,6 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
                   }
                 },
                 {
-                  text: 'Asignar Rol',
-                  icon: 'tabler-hierarchy-2 text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                    //   const params = {
-                    //     rnc: row.original.rnc,
-                    //     ncfids: row.original.ncfid,
-                    //     tipo: row.original.tipoid
-                    //   }
-                    },
-                  },
-                },
-                {
                   text: 'Eliminar',
                   icon: 'tabler-trash text-[22px]',
                   linkProps: {
@@ -212,13 +216,16 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
                      }
                 },
                 {
-                    text: 'Restablecer Clave',
+                    text: 'Configurar Permisos',
                     icon: 'tabler-lock text-[22px]',
                     linkProps: {
                         className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                       },
                     menuItemProps: { 
                         disabled: false,
+                        onClick: () => {
+                          HandlerAccesos(row.original.rolid)
+                        }
                          }
                 },
               ]}
@@ -226,7 +233,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         </div>
         <div style={{display: 'inline-block'}}>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.usuarioid}
+                {row.original.rolid}
               </Typography>
 
         </div>
@@ -235,7 +242,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre del Usuario',
+        header: 'Nombre de Rol',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -246,48 +253,12 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
           </div>
         )
       }),
-      columnHelper.accessor('correo', {
-        header: 'Nombre del Usuario',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.correo}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('rol', {
-        header: 'ROL',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.rol}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('siteadmin', {
-        header: 'Administra el sitio',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.siteadmin}
-              </Typography>
-            </div>
-          </div>
-        )
-      })
     ],
     []
   )
 
   const table = useReactTable({
-    data: data as Usuario[],
+    data: data as Roles[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -373,7 +344,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
             onClick={OpenModalCreateNewUser}
             className='is-full sm:is-auto'
           >
-            Nuevo usuario
+            Nuevo Rol
           </Button>
         </div>
       </CardContent>
@@ -431,7 +402,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
             </tbody>
           )}
         </table>
-        <CreateUser open={ViewModal} onClose={OncloseHandler} Filtros={[]}  />
+        <CreateRol open={ViewModal} onClose={OncloseHandler} Filtros={Accesos != null ? Accesos : []}  />
+        <Accesoss open={ViewAccesos} onClose={OncloseHandler} Filtros={Accesos != null ? Accesos : []}  />
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
@@ -449,4 +421,4 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
   )
 }
 
-export default TableUsuariosPlataforma
+export default TableRolessPlataforma

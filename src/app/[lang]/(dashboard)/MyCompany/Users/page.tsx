@@ -1,5 +1,6 @@
 'use client'
 import UsersList from "@/components/LoyaltyComponents/MiEmpresa/UsersList"
+import RolesList from "@/components/LoyaltyComponents/MiEmpresa/RolesList";
 import { Box, Tab, Tabs } from "@mui/material"
 import { useState } from "react";
 
@@ -54,7 +55,7 @@ return (
         <UsersList></UsersList>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        Item Two
+        <RolesList></RolesList>
       </CustomTabPanel>
     </Box>
   </div>

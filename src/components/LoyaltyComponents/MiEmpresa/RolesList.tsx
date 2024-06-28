@@ -1,6 +1,6 @@
 'use client'
 import {  Grid } from "@mui/material";
-import TableUsuarios from "./TableUsuarios";
+import TableRolessPlataforma from "./TableRoles";
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi";
 import {GetRolesList} from "@/libs/MiEmpresaApi/UserList"
 import { useEffect, useState } from "react";
@@ -26,7 +26,7 @@ console.log(Data)
 <div>
     <Grid container spacing={6}>
         <Grid item xs={12}>
-        <TableUsuarios UserTerminalesData={Data != null ? Data : []} />
+        <TableRolessPlataforma UserTerminalesData={Data != null ? Data : []} />
         </Grid>
 
     </Grid>
