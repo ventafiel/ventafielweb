@@ -107,6 +107,7 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Reservaciones'):
           data = await Reservaciones(String(locale))
+          break
         default:
           data = await getHome(String(locale))
 

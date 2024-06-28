@@ -44,7 +44,7 @@ import {
   GetEmpresaAcceso
 } from '@/libs/Sorteo/PremiosIntantaneoRequest'
 
-import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
+import type { PremiosInstaType, selectEmpresaItems } from '@/types/apps/Sorteo/PremiosInsta'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
@@ -142,7 +142,7 @@ const UserListTable = () => {
 
   const [empresaId, setEmpresaId] = useState<String>('8')
 
-  const [menuItems, setMenuItems] = useState([])
+  const [menuItems, setMenuItems] = useState<selectEmpresaItems[]>([])
 
   // const menuItems = [
   //   { rnc: '1', nombre: 'Item 1' },
