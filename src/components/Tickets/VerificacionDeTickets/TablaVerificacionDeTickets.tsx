@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState, useMemo } from 'react'
+import { useMemo } from 'react'
 
 // // Next Imports
 // import Link from 'next/link'
@@ -9,7 +9,6 @@ import { useEffect, useState, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-//import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
@@ -18,52 +17,24 @@ import Checkbox from '@mui/material/Checkbox'
 
 // import IconButton from '@mui/material/IconButton'
 
-// import { styled } from '@mui/material/styles'
-//import TablePagination from '@mui/material/TablePagination'
-import type { TextFieldProps } from '@mui/material/TextField'
-//import MenuItem from '@mui/material/MenuItem'
-
-// import Grid from '@mui/material/Grid'
-
 // Third-party Imports
 //import classnames from 'classnames'
-import { rankItem } from '@tanstack/match-sorter-utils'
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
-  getPaginationRowModel,
-  getSortedRowModel
-} from '@tanstack/react-table'
+import { createColumnHelper } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-// import type { ThemeColor } from '@core/types'
-// import type { UsersType } from '@/types/apps/userTypes'
-
 // import type { Locale } from '@configs/i18n'
 
-// Component Imports
 //import TableFilters from './TableFilters'
 //import AddUserDrawer from './AddUserDrawer'
 // import OptionMenu from '@core/components/option-menu'
-import CustomTextField from '@core/components/mui/TextField'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
 
 // // Util Imports
 // import { getInitials } from '@/utils/getInitials'
 
-// import { getLocalizedUrl } from '@/utils/i18n'
-
 // Style Imports
-import tableStyles from '@core/styles/table.module.css'
 
 // import { filtersTicketsMain } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filtersTicketsMain'
 // import fil
@@ -98,48 +69,6 @@ declare module '@tanstack/table-core' {
 // Styled Components
 // const Icon = styled('i')({})
 
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
-
-  // Return if the item should be filtered in/out
-  return itemRank.passed
-}
-
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-
 // Vars
 // const userRoleObj: UserRoleType = {
 //   admin: { icon: 'tabler-crown', color: 'error' },
@@ -166,22 +95,13 @@ type Tickets = {
 
 const columnHelper = createColumnHelper<Tickets>()
 
-const TablaVerificacionDeTickets = ({ tableData, FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
+const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
   // // States
-
-  // const [addUserOpen, setAddUserOpen] = useState(false)
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
-  const [globalFilter, setGlobalFilter] = useState('')
 
   // Hooks
   // const { lang: locale } = useParams()
-  useEffect(() => {
-    setData(...[tableData])
-  }, [tableData])
 
-  const columns = useMemo<ColumnDef<Tickets, any>[]>(
+  useMemo<ColumnDef<Tickets, any>[]>(
     () => [
       {
         id: 'select',
@@ -251,53 +171,6 @@ const TablaVerificacionDeTickets = ({ tableData, FiltersCall }: { tableData: any
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
-
-  const table = useReactTable({
-    data: data as any[],
-    columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      rowSelection,
-      globalFilter
-    },
-    initialState: {
-      pagination: {
-        pageSize: 10
-      }
-    },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
-  })
-
-  // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
-  //   const { avatar, fullName } = params
-
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} size={34} />
-  //   } else {
-  //     return <CustomAvatar size={34}>{getInitials(fullName as string)}</CustomAvatar>
-  //   }
-  // }
-  // type filters = {
-  //   company?: string
-  //   initDate?: Date
-  //   endDate?: Date
-  //   operator?: string
-  //   group?: string
-  //   terminal?: number
-  // }
 
   function FiltersTickectsMain(
     branch: string,

@@ -13,7 +13,7 @@ import type { FiltroVertificacionDeTicketsType } from '@/components/Tickets/Veri
 import CustomTextField from '@core/components/mui/TextField'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetSucursales, /*GetOperators,*/ GetTerminals } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
+import { GetSucursales /*GetOperators,*/ } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
 
 type SucursalSchema = {
   rnc?: string
@@ -28,21 +28,7 @@ type SucursalSchema = {
   city?: string
 }
 
-type TerminalsSchema = {
-  terminalid?: number
-  rnc?: string
-  terminal?: string
-  serie_Walk?: string
-  modelo?: string
-  status?: string
-  direccion1?: string
-  direccion2?: string
-  direccion3?: string
-  nombre?: string
-  realiza_sorteos?: number
-}
-
-const FiltroVerificacionDeTickets = ({ FilterData }: { FilterData: any }) => {
+const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const ActualCompany = {
@@ -55,22 +41,13 @@ const FiltroVerificacionDeTickets = ({ FilterData }: { FilterData: any }) => {
   const [cliente, setClientes] = useState<FiltroVertificacionDeTicketsType['clientes']>(null)
   const [busqueda, setBusqueda] = useState<FiltroVertificacionDeTicketsType['busqueda']>(null)
 
-  //const [group, setgroup] = useState<FilterStateType['group']>('')
-  const [filterCounter, setfilterCounter] = useState(0)
-
   // Listados de opciones de filtros
   const [sucursales, setSucursal] = useState<SucursalSchema[]>([])
-
-  // const [operators, setOperators] = useState<OperatorsSchema>({})
-  const [terminals, setTerminals] = useState<TerminalsSchema[]>([])
-
-  // const [clientsCall, setClientsCall] = useState([])
 
   // calling filters options datas
   const SucursalesRequest = UseFidelizacionHook(GetSucursales, ActualCompany)
 
   // const OperatorsRequest = UseFidelizacionHook(GetOperators, ActualCompany)
-  const TerminalsRequest = UseFidelizacionHook(GetTerminals, ActualCompany)
 
   useEffect(() => {
     if (SucursalesRequest.data) {
@@ -81,22 +58,6 @@ const FiltroVerificacionDeTickets = ({ FilterData }: { FilterData: any }) => {
   // useEffect(() => {
   //   setOperators(OperatorsRequest.data as OperatorsSchema)
   // }, [OperatorsRequest])
-
-  useEffect(() => {
-    if (TerminalsRequest.data) {
-      setTerminals(TerminalsRequest.data)
-    }
-  }, [TerminalsRequest])
-
-  useEffect(() => {
-    setfilterCounter(filterCounter + 1)
-
-    callfilterData(filterCounter)
-  }, [empresa, cliente, busqueda])
-
-  function callfilterData(filterCounter: number) {
-    FilterData(empresa, cliente, busqueda)
-  }
 
   return (
     <Grid container spacing={6}>

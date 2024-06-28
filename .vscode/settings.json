@@ -50,5 +50,10 @@
     "tanstack",
     "customizer"
   ],
-  "CodeGPT.apiKey": "Groq"
+  "CodeGPT.apiKey": "Groq",
+  "errorLens.codeLensEnabled": true,
+  "errorLens.editorHoverPartsEnabled": {
+    "messageEnabled": true
+  },
+  "errorLens.enableOnDiffView": true
 }

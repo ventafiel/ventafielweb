@@ -1,7 +1,6 @@
 'use client'
 
 import { Grid /*, Card, CardContent*/ } from '@mui/material'
-import type { ThemeColor } from '@core/types'
 import TablaVerificacionDeTickets from '@/components/Tickets/VerificacionDeTickets/TablaVerificacionDeTickets'
 import { useEffect, useState } from 'react'
 import { GetTickets /*, GetTicketsCards */ } from '@/libs/Tickets/TicketsMain.js'
@@ -104,8 +103,6 @@ export default function Verificacion_de_Tickets() {
 
   const FiltersCall = async function (
     branch: string,
-    //initDate: Date,
-    //endDate: Date,
     state: string,
     clients: number,
     terminal: string,
@@ -113,8 +110,6 @@ export default function Verificacion_de_Tickets() {
     value: number,
     initSequence: number,
     endSequence: number,
-    //ncf: string,
-    //bill: string,
     filterCounter: number
   ) {
     setticketsParams({
@@ -145,32 +140,6 @@ export default function Verificacion_de_Tickets() {
   }, [filtersCounter])
 
   // const value: any = []
-  type DataType = {
-    title: string
-    chipText: string
-    progress: number
-    subtitle: string
-    chipColor?: ThemeColor
-    progressColor?: ThemeColor
-  }
-
-  const data: DataType[] = [
-    {
-      progress: 85,
-      chipText: '+92k',
-      chipColor: 'success',
-      title: 'Tickets Activos',
-      subtitle: '1.2k new subscriber'
-    },
-    {
-      progress: 65,
-      chipText: '+38k',
-      chipColor: 'success',
-      progressColor: 'error',
-      title: 'Tickets Inactivos',
-      subtitle: '2.4k new orders'
-    }
-  ]
 
   const verificacionTickets: any[] = [
     {
