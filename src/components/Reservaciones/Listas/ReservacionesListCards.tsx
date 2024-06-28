@@ -1,7 +1,6 @@
 import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
 import BarChartRevenueGrowth from '@/components/Reservaciones/Listas/BarChartRevenueGrowth'
 import SalesOverview from '@/components/Reservaciones/Listas/SalesOverview'
-import { useTheme } from '@mui/material/styles'
 import { getServerMode } from '@core/utils/serverHelpers'
 import { Grid } from '@mui/material'
 

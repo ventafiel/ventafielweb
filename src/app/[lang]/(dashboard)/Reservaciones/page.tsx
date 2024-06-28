@@ -1,10 +1,8 @@
 import { Grid } from '@mui/material'
 import ReservacionesListTable from '../../../../components/Reservaciones/Listas/ReservacionesListTable'
 import ReservacionesListCards from '../../../../components/Reservaciones/Listas/ReservacionesListCards'
-// import { ThemeColor } from '@/@core/types'
-// Type Imports
-import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
+// Type Imports
 export default function ListadoReservaciones() {
   // const userData = [{}]
   const users: any[] = [
@@ -35,6 +33,7 @@ export default function ListadoReservaciones() {
       cantidad: '2'
     }
   ]
+
   return (
     <div>
       <Grid container spacing={6}>
