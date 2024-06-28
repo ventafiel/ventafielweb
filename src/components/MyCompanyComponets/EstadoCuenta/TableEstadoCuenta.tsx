@@ -151,8 +151,6 @@ const TableEstadoCuenta = () => {
               checked: table.getIsAllRowsSelected(),
               indeterminate: table.getIsSomeRowsSelected(),
               onChange: table.getToggleAllRowsSelectedHandler()
-
-              // onClick: () => console.log('Esto es el select que le di con el row: ', table.getIsAllRowsSelected())
             }}
           />
         ),
@@ -321,10 +319,6 @@ const TableEstadoCuenta = () => {
               startIcon={<i className='tabler-currency-dollar' />}
               href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
               className='is-full sm:is-auto'
-
-              // onClick={() => {
-              //   console.log('Hola mundo')
-              // }}
             >
               Pagar
             </Button>
