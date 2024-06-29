@@ -56,7 +56,8 @@
     "Lista_Clientes": "قائمة العملاء",
     "Ordenes": "أوامر",
     "Verificacion_de_Tickets": "التحقق من التذاكر",
-    "Configuracion": "الإعدادات"
+    "Configuracion": "الإعدادات",
+    "Auditoria": "تدقيق"
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
