@@ -112,10 +112,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableTerminals = ({TerminalData}: {TerminalData:any}) => {
-
-
-  
+const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
   const [data, setValue] = useState([])
 
   useEffect(() => {
@@ -124,7 +121,6 @@ const TableTerminals = ({TerminalData}: {TerminalData:any}) => {
     }
   }, [TerminalData])
 
- 
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -277,7 +273,7 @@ const TableTerminals = ({TerminalData}: {TerminalData:any}) => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.realiza_sorteos} 
+                {row.original.realiza_sorteos}
               </Typography>
             </div>
           </div>
@@ -294,8 +290,8 @@ const TableTerminals = ({TerminalData}: {TerminalData:any}) => {
             </div>
           </div>
         )
-      }),
-      
+      })
+
       // columnHelper.accessor('cantidadpuntos', {
       //   header: 'Cantidad de Puntos',
       //   cell: ({ row }) => (

@@ -35,6 +35,6 @@ export function Tickets(locale: string): RouteItem[] {
     { name: translations.Tickets.Ordenes, route: '/Tickets/Ordenes' },
 
     { name: translations.Tickets.Lista_Clientes, route: '/Tickets' },
-    { name: translations.Tickets.Configuracion, route: '/Tickets' }
+    { name: translations.Tickets.Configuracion, route: '/Tickets/Configuracion' }
   ]
 }
