@@ -55,7 +55,9 @@
     "Productos": "Produits",
     "Lista_Clientes": "Liste de Clients",
     "Ordenes": "Ordres",
-    "Configuracion": "Configuration"
+    "Verificacion_de_Tickets": "Vérification des Billets",
+    "Configuracion": "Configuration",
+    "Auditoria": "Audit"
   },
   "Comprobante": {
     "Comprobantes": "Comprobants",
