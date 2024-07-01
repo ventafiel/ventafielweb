@@ -93,6 +93,7 @@
   },
   "Reseervaciones": {
     "Listado": "Listado",
-    "Calendario": "Calendario"
+    "Calendario": "Calendario",
+    "Configuracion": "Configuracion"
   }
 }

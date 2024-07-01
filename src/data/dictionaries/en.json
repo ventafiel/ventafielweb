@@ -93,6 +93,7 @@
   },
   "Reseervaciones": {
     "Listado": "List",
-    "Calendario": "Calendar"
+    "Calendario": "Calendar",
+    "Configuracion": "Setting"
   }
 }
