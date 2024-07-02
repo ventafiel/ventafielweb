@@ -23,8 +23,6 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
     
     const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
 
-    const [Data, SetData] = useState<Rol>({nombre: ""})
-
 
     useEffect(()=> {
         setDataFiltro(Filtros as Rol)
