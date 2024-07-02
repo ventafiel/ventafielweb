@@ -1,7 +1,9 @@
+import CheckCard from '@/components/Reservaciones/Configuracion/CheckCard'
+
 const TiposDeNegocios = () => {
   return (
     <>
-      <h2>Tipos de negocios</h2>
+      <CheckCard />
     </>
   )
 }
