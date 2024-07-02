@@ -54,7 +54,10 @@
     "Tickets": "Tickets",
     "Productos": "Products",
     "Lista_Clientes": "Client List",
-    "Configuracion": "Settings"
+    "Ordenes": "Orders",
+    "Verificacion_de_Tickets": "Tickets Verification",
+    "Configuracion": "Settings",
+    "Auditoria": "Audit"
   },
   "Comprobante": {
     "Comprobantes": "Receipts",
@@ -90,6 +93,7 @@
   },
   "Reseervaciones": {
     "Listado": "List",
-    "Calendario": "Calendar"
+    "Calendario": "Calendar",
+    "Configuracion": "Setting"
   }
 }

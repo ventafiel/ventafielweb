@@ -54,7 +54,10 @@
     "Tickets": "التذاكر",
     "Productos": "المنتجات",
     "Lista_Clientes": "قائمة العملاء",
-    "Configuracion": "الإعدادات"
+    "Ordenes": "أوامر",
+    "Verificacion_de_Tickets": "التحقق من التذاكر",
+    "Configuracion": "الإعدادات",
+    "Auditoria": "تدقيق"
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
@@ -90,6 +93,7 @@
   },
   "Reseervaciones": {
     "Listado": "قائمة",
-    "Calendario": "تقويم"
+    "Calendario": "تقويم",
+    "Configuracion": "إعداد"
   }
 }

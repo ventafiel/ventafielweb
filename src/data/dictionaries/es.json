@@ -54,7 +54,10 @@
     "Tickets": "Tickets",
     "Productos": "Productos",
     "Lista_Clientes": "Lista de Clientes",
-    "Configuracion": "Configuracion"
+    "Ordenes": "Ordenes",
+    "Verificacion_de_Tickets": "Verificacion de Tickets",
+    "Configuracion": "Configuracion",
+    "Auditoria": "Auditoria"
   },
   "Comprobante": {
     "Comprobantes": "Comprobantes",
@@ -90,6 +93,7 @@
   },
   "Reseervaciones": {
     "Listado": "Listado",
-    "Calendario": "Calendario"
+    "Calendario": "Calendario",
+    "Configuracion": "Configuracion"
   }
 }
