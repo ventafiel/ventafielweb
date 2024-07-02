@@ -40,6 +40,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 import {GetRol} from "@/libs/MiEmpresaApi/UserList"
+import {GetProducts} from "@/libs/MiEmpresaApi/UserList"
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -142,6 +143,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
   const [Accesos, SetAccesos] = useState([])
+  const [Productos, SetProductos] = useState([])
 
 
 
@@ -153,6 +155,10 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
     SetViewModal(false)
   }
 
+  const OncloseHandlerAccesos = () => {
+    SetViewAccesos(false)
+  }
+
 
   const HandlerAccesos = async (rolid: number) => {
     const Params = {
@@ -160,7 +166,9 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
       RolId: rolid
     }
     const DataRequest = await GetRol(Params);
+    const ProductosRequest = await GetProducts(Params);
     SetAccesos(...[DataRequest])
+    SetProductos(...[ProductosRequest])
     SetViewAccesos(true);
   }
 
@@ -403,7 +411,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
           )}
         </table>
         <CreateRol open={ViewModal} onClose={OncloseHandler} Filtros={Accesos != null ? Accesos : []}  />
-        <Accesoss open={ViewAccesos} onClose={OncloseHandler} Filtros={Accesos != null ? Accesos : []}  />
+        <Accesoss open={ViewAccesos} onClose={OncloseHandlerAccesos} Filtros={Accesos != null ? Accesos : []} Products={Productos != null ? Productos : []}  />
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}

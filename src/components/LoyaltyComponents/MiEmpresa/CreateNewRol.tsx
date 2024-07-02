@@ -4,7 +4,7 @@ import DialogCloseButton from "@/components/utils/DialogCloseButton"
 import { Button, CardContent, Dialog, DialogContent, DialogTitle, Grid,  TextField, Typography } from "@mui/material"
 import { useEffect, useState } from "react"
 
-
+import {NewRol} from "@/libs/MiEmpresaApi/UserList"
 
 type Prop = {
     open: boolean
@@ -19,8 +19,8 @@ type Rol = {
 
 export default function CreateRol({ open, onClose, Filtros }: Prop) {
 
-    console.log(Filtros)
-
+    const valueslocal = JSON.parse(localStorage.getItem("Values")!)
+    
     const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
 
     const [Data, SetData] = useState<Rol>({nombre: ""})
@@ -33,6 +33,15 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
     const handleClose = () => {
         onClose()
       }
+    
+    const handlerCreate = async () => {
+        const params = {
+            empresaid: valueslocal.empresaId,
+            nombre: dataFiltro.nombre,
+            clienteid: 0
+        }
+        await NewRol(params)
+    }
 
     return (
         <Dialog
@@ -65,12 +74,12 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
                         <TextField
                         label={'Nombre Rol'}
                         className={'is-[460px]'}
-                        value={dataFiltro || ""}
-                        onChange={x=> {SetData({...Data, nombre: x.target.value})}}>
+                        value={dataFiltro.nombre || ""}
+                        onChange={x=> {setDataFiltro({...dataFiltro, nombre: x.target.value})}}>
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={2}>
-                        <Button size='large' variant='contained' color="primary">
+                        <Button size='large' variant='contained' color="primary" onClick={handlerCreate}>
                             Guardar
                         </Button>
                     </Grid>

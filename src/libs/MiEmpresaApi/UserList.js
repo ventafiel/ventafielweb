@@ -1,10 +1,10 @@
 'use client'
 
-import { ComprobantesApI } from '../ApiConfi'
+import { EmpresaApI } from '../ApiConfi'
 
 export const GetUserList = async params => {
     try {
-      const response = await fetch(`${ComprobantesApI}/Users/GetUsers?EmpresaID=${params}`, {
+      const response = await fetch(`${EmpresaApI}/Users/GetUsers?EmpresaID=${params}`, {
         method: 'GET'
       })
   
@@ -16,7 +16,7 @@ export const GetUserList = async params => {
 
   export const GetRolesList = async params => {
     try {
-      const response = await fetch(`${ComprobantesApI}/Roles/GetRoles?EmpresaID=${params}`, {
+      const response = await fetch(`${EmpresaApI}/Roles/GetRoles?EmpresaID=${params}`, {
         method: 'GET'
       })
   
@@ -28,11 +28,72 @@ export const GetUserList = async params => {
 
   export const GetRol = async params => {
     try {
-      const response = await fetch(`${ComprobantesApI}/Roles/GetRol?EmpresaID=${params.empresaId}&RolID=${params.RolId}`, {
+      const response = await fetch(`${EmpresaApI}/Roles/GetRol?EmpresaID=${params.empresaId}&RolID=${params.RolId}`, {
         method: 'GET'
       })
   
       return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+
+  export const GetProducts = async params => {
+    try {
+      const response = await fetch(`${EmpresaApI}/Roles/GetProductos?tipo=p&RolID=${params.RolId}&EmpresaID=${params.empresaId}`, {
+        method: 'GET'
+      })
+  
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const GetModulos = async params => {
+    try {
+      const response = await fetch(`${EmpresaApI}/Roles/GetModulos?tipo=p&ProductoID=${params.productoId}&Rolid=${params.RolId}&EmpresaID=${params.empresaId}`, {
+        method: 'GET'
+      })
+  
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+  
+  export const GetAcciones = async params => {
+    try {
+      const response = await fetch(`${EmpresaApI}/Roles/GetPermisos?tipo=p&ProductoID=${params.productoId}&Modulo=${params.ModuloId}&Rolid=${params.RolId}&EmpresaID=${params.empresaId}`, {
+        method: 'GET'
+      })
+  
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const UpdateProducts = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Roles/UpdateProductos?empresaid=${params.empresaId}&moduloid=${params.ModuloId}
+        &RolID=${params.RolId}&ProductoID=${params.productoId}&PermisoID=${params.PermisoID}&Value=${params.Value}`, {
+        method: 'PUT'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const NewRol = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Roles/CreateNewRol?nombre=${params.nombre}&empresaid=${params.empresaid}
+        &clienteid=${params.clienteid}`, {
+        method: 'POST'
+      })
+  
     } catch (error) {
       throw new Error(error)
     }

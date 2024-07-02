@@ -1,7 +1,7 @@
 // QA
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
-export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
+//export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
@@ -14,4 +14,5 @@ export const TicketsApi = 'https://localhost:7247/api'
 // local
 // export const SorteoApI = 'https://localhost:7015/api'
 
-// export const EmpresaApI = 'https://localhost:7060/api'
+ export const EmpresaApI = 'https://localhost:32778/api'
+
