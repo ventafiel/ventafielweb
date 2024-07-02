@@ -9,7 +9,6 @@ import { useEffect, useState, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
@@ -122,7 +121,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({ row }) => (
+        cell: () => (
           <Button>
             <i className='tabler-dots-vertical' />
           </Button>
