@@ -113,7 +113,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.code}
+                {row.original.Operador}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -127,7 +127,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.barCode}
+                {row.original.WhatsApp}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -141,7 +141,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.Cedula}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -155,7 +155,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.salePrice}
+                {row.original.Puesto}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -169,7 +169,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.measuringUnit}
+                {row.original.Disponibilidad}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
