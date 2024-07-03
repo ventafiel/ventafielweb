@@ -19,10 +19,10 @@ import { Grid } from '@mui/material'
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
-  title?: string
+  data?: object
 }
 
-const DialogCrearServicio = ({ open, setOpen, title }: RoleDialogProps) => {
+const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   // States
 
   const handleClose = () => {
@@ -42,18 +42,18 @@ const DialogCrearServicio = ({ open, setOpen, title }: RoleDialogProps) => {
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-        {title ? 'Editar Servicio' : 'Crear Servicio'}
+        {data ? 'Modificar Servicio' : 'Crear Servicio'}
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
         <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
           <Grid container spacing={12}>
             <Grid item xs={4}>
               <CustomTextField
-                label='Nombre de servicio'
+                label='Nombre del servicio'
                 variant='outlined'
                 fullWidth
                 placeholder='Secado'
-                defaultValue={title}
+                defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
@@ -63,7 +63,7 @@ const DialogCrearServicio = ({ open, setOpen, title }: RoleDialogProps) => {
                 variant='outlined'
                 fullWidth
                 placeholder='1 Hora'
-                defaultValue={title}
+                defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
@@ -73,7 +73,7 @@ const DialogCrearServicio = ({ open, setOpen, title }: RoleDialogProps) => {
                 variant='outlined'
                 fullWidth
                 placeholder='$500'
-                defaultValue={title}
+                defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
@@ -87,7 +87,7 @@ const DialogCrearServicio = ({ open, setOpen, title }: RoleDialogProps) => {
                 rows={4}
                 fullWidth
                 placeholder='Descripción...'
-                defaultValue={title}
+                defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
