@@ -40,13 +40,14 @@ import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrearServicio from '@components/Reservaciones/Configuracion/ButtonCrearServicio'
+import EditDeleteDropdown from '@components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { Button, CardContent } from '@mui/material'
+import { CardContent } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -121,11 +122,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => (
-          <Button>
-            <i className='tabler-dots-vertical' />
-          </Button>
-        )
+        cell: () => <EditDeleteDropdown />
       }),
       columnHelper.accessor('nombre', {
         header: 'nombre',
