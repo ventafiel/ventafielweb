@@ -61,7 +61,6 @@ import Accesoss from './RolesAccesos'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {

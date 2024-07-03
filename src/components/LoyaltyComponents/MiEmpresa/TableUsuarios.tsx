@@ -50,9 +50,10 @@ import type { Locale } from '@configs/i18n'
 
 import CustomTextField from '@core/components/mui/TextField'
 import CreateUser from './CreateNewUser'
+import UsuarioRol from './UsuarioRol'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -133,6 +134,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
   const [ViewModal, SetViewModal] = useState(false)
+  const [ViewAsignar, SetViewAsignar] = useState(false)
+  const [Asignar, SetAsignar] = useState([])
 
   const OpenModalCreateNewUser = () => {
     SetViewModal(true)
@@ -140,6 +143,15 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
 
   const OncloseHandler = () => {
     SetViewModal(false)
+  }
+
+  const HandlerAsignarRol = async (row: any)  => {
+    const Params:any = {
+      Rol: [{rolid: row.rolid,nombre: row.nombre}]
+    }
+
+    SetAsignar(...[Params])
+    SetViewAsignar(true);
   }
 
 
@@ -432,6 +444,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
           )}
         </table>
         <CreateUser open={ViewModal} onClose={OncloseHandler} Filtros={[]}  />
+        <UsuarioRol open={ViewModal} onClose={OncloseHandler} Filtros={[]}  />
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
