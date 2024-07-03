@@ -4,7 +4,7 @@ import DialogCloseButton from "@/components/utils/DialogCloseButton"
 import { Button, CardContent, Dialog, DialogContent, DialogTitle, Grid,  TextField, Typography } from "@mui/material"
 import { useEffect, useState } from "react"
 
-import {NewRol} from "@/libs/MiEmpresaApi/UserList"
+import {NewRol, UpdateRol} from "@/libs/MiEmpresaApi/UserList"
 
 type Prop = {
     open: boolean
@@ -13,13 +13,14 @@ type Prop = {
   }
 
 type Rol = {
-    nombre?: string
+    Rol?: {rolid?: number,nombre?: string} []
 }
  
 
 export default function CreateRol({ open, onClose, Filtros }: Prop) {
 
     const valueslocal = JSON.parse(localStorage.getItem("Values")!)
+
     
     const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
 
@@ -31,14 +32,26 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
     const handleClose = () => {
         onClose()
       }
+
+      console.log(dataFiltro)
     
     const handlerCreate = async () => {
         const params = {
             empresaid: valueslocal.empresaId,
-            nombre: dataFiltro.nombre,
-            clienteid: 0
+            nombre: dataFiltro.Rol?.map(x=> x.nombre),
+            clienteid: 0,
+            rolid: Number(dataFiltro.Rol?.map(x=> x.rolid))
         }
-        await NewRol(params)
+        console.log(params)
+        if(params.rolid > 0){
+            await UpdateRol(params)
+        }
+         else {
+            await NewRol(params)
+        }
+        location.reload()
+        onClose()
+
     }
 
     return (
@@ -62,7 +75,7 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
                     <Grid item xs={12} sm={8} md={6} lg={4}>
                         <TextField
                         label={'Codigo'}
-                        value={'{Automatico'}
+                        value={dataFiltro.Rol?.map(x=> x.rolid) || 0}
                         className={'is-[300px]'}
                         disabled={true}
                         >
@@ -72,8 +85,8 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
                         <TextField
                         label={'Nombre Rol'}
                         className={'is-[460px]'}
-                        value={dataFiltro.nombre || ""}
-                        onChange={x=> {setDataFiltro({...dataFiltro, nombre: x.target.value})}}>
+                        value={dataFiltro.Rol?.map(x=> x.nombre) || ""}
+                        onChange={x=> {setDataFiltro({...dataFiltro, Rol:[{nombre: x.target.value, rolid: Number(dataFiltro.Rol?.map(x=> x.rolid))}]})}}>
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={2}>

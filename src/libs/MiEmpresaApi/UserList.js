@@ -98,4 +98,27 @@ export const GetUserList = async params => {
       throw new Error(error)
     }
   }
+
+  export const UpdateRol = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Roles/UpdateRol?nombre=${params.nombre}&empresaid=${params.empresaid}
+        &clienteid=${params.clienteid}&rolid=${params.rolid}`, {
+        method: 'PUT'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const DeleteRol = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Roles/DeleteRol?empresaid=${params.empresaId}&clienteid=0&rolid=${params.rolid}`, {
+        method: 'DELETE'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
   

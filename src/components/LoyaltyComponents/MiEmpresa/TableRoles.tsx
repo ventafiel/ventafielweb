@@ -39,8 +39,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import {GetRol} from "@/libs/MiEmpresaApi/UserList"
-import {GetProducts} from "@/libs/MiEmpresaApi/UserList"
+import {GetProducts,GetRol, DeleteRol} from "@/libs/MiEmpresaApi/UserList"
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -143,6 +142,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
   const [Accesos, SetAccesos] = useState([])
+  const [Roles, SetRoles] = useState([])
   const [Productos, SetProductos] = useState([])
 
 
@@ -170,6 +170,20 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
     SetViewAccesos(true);
+  }
+  const HandlerDelete = async (row: any) => {
+    const Params = {rolid: row.rolid,  empresaId: Values.empresaId }
+    await DeleteRol(Params).then(()=> location.reload())
+  }
+  
+
+  const HandlerRol = async (row: any) => {
+    const Params:any = {
+      Rol: [{rolid: row.rolid,nombre: row.nombre}]
+    }
+
+    SetRoles(...[Params])
+    SetViewModal(true);
   }
 
 
@@ -207,9 +221,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
                   menuItemProps: {
                     disabled: false,
                     onClick: () => {
-                      //handleClickOpen(row.original)
-
-                      console.log(row.original, 'tabla')
+                      HandlerRol(row.original)
                     }
                   }
                 },
@@ -221,6 +233,9 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
                   },
                   menuItemProps: { 
                     disabled: false,
+                    onClick: () => {
+                      HandlerDelete(row.original)
+                    }
                      }
                 },
                 {
@@ -410,7 +425,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
             </tbody>
           )}
         </table>
-        <CreateRol open={ViewModal} onClose={OncloseHandler} Filtros={Accesos != null ? Accesos : []}  />
+        <CreateRol open={ViewModal} onClose={OncloseHandler} Filtros={Roles != null ? Roles : []}  />
         <Accesoss open={ViewAccesos} onClose={OncloseHandlerAccesos} Filtros={Accesos != null ? Accesos : []} Products={Productos != null ? Productos : []}  />
       </div>
       <TablePagination
