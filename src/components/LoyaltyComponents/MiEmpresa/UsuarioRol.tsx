@@ -59,7 +59,9 @@ export default function UsuarioRol({ open, onClose, Filtros }: Prop) {
         if(params.rolid > 0){
             await AsignarRolUsuario(params)
         }
+        
          onClose()
+
          location.reload()
     }
 

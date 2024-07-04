@@ -5,7 +5,6 @@ import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
 
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -164,15 +163,22 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
       empresaId: Values.empresaId,
       RolId: rolid
     }
+
     const DataRequest = await GetRol(Params);
     const ProductosRequest = await GetProducts(Params);
+
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
     SetViewAccesos(true);
+
   }
+
   const HandlerDelete = async (row: any) => {
+
     const Params = {rolid: row.rolid,  empresaId: Values.empresaId }
+    
     await DeleteRol(Params).then(()=> location.reload())
+
   }
   
 
@@ -198,7 +204,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
   const [globalFilter, setGlobalFilter] = useState('')
 
   // Hooks
-  const { lang: locale } = useParams()
+
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [

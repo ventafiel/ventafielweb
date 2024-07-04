@@ -1,7 +1,7 @@
 'use client'
 
 import DialogCloseButton from "@/components/utils/DialogCloseButton";
-import {  Card, CardContent, Checkbox, Dialog, DialogTitle, Grid, List, ListItem, ListItemAvatar, ListItemButton, ListItemText, ListSubheader, TextField, Typography, useTheme } from "@mui/material";
+import {  Card, CardContent, Checkbox, Dialog, DialogTitle, Grid, List, ListItem, ListItemAvatar, ListItemButton, ListItemText, ListSubheader, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import classnames from 'classnames'
 
@@ -31,9 +31,6 @@ type AddGeneralsDataPermisos = {
     data?: PermisosType
   }
 
-  const  executerequest =  async (requests: any, params: any)  =>  {
-    return await requests(params)
-}
 
 export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
 
@@ -109,28 +106,38 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
             empresaId: valueslocal.empresaId,
             RolId: rolid
         }
+
         const ProductosRequest = await GetProducts(Params)
+
         SetProductsData(ProductosRequest as ProductoType)
     }
 
     const HandlerModulos = async (params: any) => {
+
         const DataRequest = await GetModulos(params)
+
         SetModulos(prevState => ({ ...prevState, ...DataRequest }))
     }
 
     const HandlerPermisos = async (params: any) => {
+
         const DataRequest = await GetAcciones(params)
+
         SetPermisos(prevState => ({ ...prevState, ...DataRequest }))
+
     }
 
 
     const handleOpen = (Modulo: number) => async () => {
+
         const params = {
             empresaId: valueslocal.empresaId,
             productoId: Modulo,
             RolId: Number(Rol.map(x=> x.rolid))
         }
+        
         const DataRequest = await GetModulos(params)
+
         SetModulos(prevState => ({ ...prevState, ...DataRequest }))
         setVisible("visible")
         setvisiblePermisos("hidden")
@@ -143,7 +150,9 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
             RolId: Number(Rol.map(x=> x.rolid)),
             ModuloId: Opcion
         }
+
         const DataRequest = await GetAcciones(params)
+
         SetPermisos(prevState => ({ ...prevState, ...DataRequest }))
         setvisiblePermisos("visible")
     }
@@ -181,7 +190,7 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
       useEffect(()=> {
         SetRol(Filtros as RolType)
         SetProductsData(Products as ProductoType)
-    }, [Filtros, SetRol])
+    }, [Filtros, Products, SetRol])
 
     return (
         <Dialog
@@ -230,8 +239,8 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
                                 <ListItem
                                 key={value.ProductoID}
                                 secondaryAction={
+
                                     <Checkbox
-                                    //disabled={value.Acceso == 1 ? false : true}
 
                                     edge={'end'}
                                     onChange={handleToggle(value.ProductoID, 0, 0, 0, value.Acceso == 1 ? false : true)}
@@ -242,10 +251,11 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
                                 }
                                 
                                 disablePadding
+
                                 >
 
                                 <ListItemButton 
-                                //disabled={value.Acceso == 1 ? false : true} 
+
 
                                 onClick={handleOpen(value.ProductoID)}>
                                     <ListItemAvatar>

@@ -42,13 +42,15 @@ export default function CreateRol({ open, onClose, Filtros }: Prop) {
             clienteid: 0,
             rolid: Number(dataFiltro.Rol?.map(x=> x.rolid))
         }
-        console.log(params)
+
         if(params.rolid > 0){
+
             await UpdateRol(params)
         }
          else {
             await NewRol(params)
         }
+        
         location.reload()
         onClose()
 

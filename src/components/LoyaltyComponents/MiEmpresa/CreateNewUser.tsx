@@ -88,7 +88,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
             admin   : Data.siteadmin == true ? 'S' : 'N',
         }
 
-        if(dataFiltro.User?.length! > 0){
+        if(dataFiltro.User != null){
             params.usuarioid = Number(dataFiltro.User?.map(x=> x.usuarioid))
             await UpdateUsuario(params);
         }
@@ -131,7 +131,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                         <TextField
-                        disabled={dataFiltro.User?.length! > 0}
+                        disabled={dataFiltro.User !=  null}
                         label={' Contraseña'}
                         value={dataFiltro.User?.map(x=> x.nombre)}
                         type="password"
@@ -143,7 +143,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                         <TextField
                         label={'Repetir Contraseña'}
                         type="password"
-                        disabled={dataFiltro.User?.length! > 0}
+                        disabled={dataFiltro.User != null}
                         value={dataFiltro.User?.map(x=> x.nombre)}
                         className={'is-[460px]'}>
                         </TextField>
@@ -170,7 +170,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                         <TextField
                         select
                         label={'Rol'}
-                        disabled={dataFiltro.User?.length! > 0}
+                        disabled={dataFiltro.User != null}
                         className={'is-[280px]'}
                         onChange={x=> {SetData({...Data, Rol: Number(x.target.value)})}}>
                         {dataFiltro.Roles?.map((x)=> (
@@ -183,7 +183,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                     <Grid item xs={12} sm={8} md={6} lg={4}>
                         <TextField
                         select
-                        disabled={dataFiltro.User?.length! > 0}
+                        disabled={dataFiltro.User != null}
                         label={'Administrador de Sitio'}
                         className={'is-[280px]'}
                         onChange={x=> {SetData({...Data, siteadmin:  x.target.value == "true" ? true : false})}}>
@@ -198,7 +198,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                     <Grid item xs={12} sm={8} md={6} lg={3}>
                         <TextField
                         select
-                        disabled={dataFiltro.User?.length! > 0}
+                        disabled={dataFiltro.User != null}
                         label={'Otorgar Acceso a Clientes'}
                         className={'is-[280px]'}
                         onChange={x=> {SetData({...Data, Acceso: x.target.value == "true" ? true : false})}}>

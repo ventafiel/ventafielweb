@@ -4,15 +4,12 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -144,11 +141,15 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
   const OpenModalCreateNewUser = async () => {
 
     const DataRequest = await GetRolesList(Values.empresaId)
+    
     const Params:any = {
       Roles: [...DataRequest]
     }
+
     SetNewUSer(...[Params])
+
     SetViewModal(true)
+
   }
 
   const OncloseHandler = () => {
@@ -166,6 +167,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
       Rol: row.rol,
 
     }
+
     SetAsignar(...[Params])
     SetViewAsignar(true);
   }
@@ -173,11 +175,14 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
   const HandlerModificar = async (row: any)  => {
 
     const DataRequest = await GetRolesList(Values.empresaId)
+
     const UserRequest = await GetUser(row.usuarioid)
+
     const Params:any = {
       Roles: [...DataRequest],
       User: [...UserRequest]
     }
+
     SetNewUSer(...[Params])
     SetViewModal(true)
   }
@@ -208,7 +213,6 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
   const [globalFilter, setGlobalFilter] = useState('')
 
   // Hooks
-  const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
