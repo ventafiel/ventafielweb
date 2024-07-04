@@ -6,6 +6,8 @@ import { Button, CardContent, Dialog, DialogContent, DialogTitle, Grid, MenuItem
 import classnames from 'classnames'
 import { useEffect, useState } from "react"
 
+import {CreateUsuario, UpdateUsuario} from "@/libs/MiEmpresaApi/UserList"
+
 
 
 type Prop = {
@@ -14,53 +16,52 @@ type Prop = {
     Filtros: any
   }
 
-type User = {
-    User: {    
+type User = { 
         Photo?: string,
-        Nombre?: string,
-        Password?: string,
-        Correo?: string,
+        nombre?: string,
+        clave?: string,
+        correo?: string,
         Rol?: number,
-        Administrador?: boolean,
-        Acceso?: boolean}
+        siteadmin?: boolean,
+        Acceso?: boolean
+    }
 
- }
 
  type AddGeneralsDatainfoEmpresa = {
     data?: User
   }
  
  type Filtro = {
-    roles?: {rolid: number,nombre: string} []
+    Roles?: {rolid?: number,nombre?: string} [],
+    User?: {nombre?: string,correo?: string, usuarioid?: number} []
  }
  
 
 export default function CreateUser({ open, onClose, Filtros }: Prop) {
 
+    const valueslocal = JSON.parse(localStorage.getItem("Values")!)
+
     const [dataFiltro, setDataFiltro] = useState(...[Filtros as Filtro])
 
     const [data] = useState({
-        User: {
             Photo: '', 
-            Nombre: '', 
-            Password:'', 
-            Correo:'', 
+            nombre: '', 
+            clave:'', 
+            correo:'', 
             Rol: 0, 
-            Administrador:false, 
+            siteadmin:false, 
             Acceso: false}
-})
+)
 
     
     const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
-        User:{
-            Photo: data.User.Photo,
-            Nombre: data.User.Nombre,
-            Password: data.User.Password,
-            Correo: data.User.Correo,
-            Rol: data.User.Rol,
-            Administrador: data.User.Administrador,
-            Acceso: data.User.Acceso
-        }
+            Photo: data.Photo,
+            nombre: data.nombre,
+            clave: data.clave,
+            correo: data.correo,
+            Rol: data.Rol,
+            siteadmin: data.siteadmin,
+            Acceso: data.Acceso
     }
 
     const [Data, SetData] = useState<User>(initialgenearlData)
@@ -72,6 +73,30 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
 
     const handleClose = () => {
         onClose()
+      }
+
+      const handleCreate = async () => {
+        const params = {
+            usuarioid: 42,
+            empresaid: valueslocal.empresaId,
+            nombre: String(Data.nombre),
+            correo: String(Data.correo),
+            password : String(Data.clave),
+            rol: Number(Data.Rol),
+            tipo : 'p',
+            hereda  : 'N',
+            admin   : Data.siteadmin == true ? 'S' : 'N',
+        }
+
+        if(dataFiltro.User?.length! > 0){
+            params.usuarioid = Number(dataFiltro.User?.map(x=> x.usuarioid))
+            await UpdateUsuario(params);
+        }
+        else {
+            await CreateUsuario(params);
+        }
+
+        location.reload();
       }
 
     return (
@@ -99,32 +124,36 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={9}>
                         <TextField
-                        label={'Nombre'}
+                        label={dataFiltro.User?.map(x=> x.nombre) || "Nombre"}
                         className={'is-[900px]'}
-                        onChange={x=> {SetData({...Data, User:{Nombre: x.target.value}})}}>
+                        onChange={x=> {SetData({...Data, nombre: x.target.value})}}>
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                         <TextField
-                        label={'Contraseña'}
+                        disabled={dataFiltro.User?.length! > 0}
+                        label={' Contraseña'}
+                        value={dataFiltro.User?.map(x=> x.nombre)}
                         type="password"
                         className={'is-[460px]'}
-                        onChange={x=> {SetData({...Data, User:{Password: x.target.value}})}}>
+                        onChange={x=> {SetData({...Data, clave: x.target.value})}}>
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                         <TextField
                         label={'Repetir Contraseña'}
                         type="password"
+                        disabled={dataFiltro.User?.length! > 0}
+                        value={dataFiltro.User?.map(x=> x.nombre)}
                         className={'is-[460px]'}>
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                         <TextField
-                        label={'Correo Electronico'}
                         type="email"
+                        label={dataFiltro.User?.map(x=> x.correo) || "Correo"}
                         className={'is-[460px]'}
-                        onChange={x=> {SetData({...Data, User:{Correo: x.target.value}})}}>
+                        onChange={x=> {SetData({...Data, correo: x.target.value})}}>
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
@@ -141,9 +170,10 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                         <TextField
                         select
                         label={'Rol'}
+                        disabled={dataFiltro.User?.length! > 0}
                         className={'is-[280px]'}
-                        onChange={x=> {SetData({...Data, User:{Rol: Number(x.target.value)}})}}>
-                        {dataFiltro.roles?.map((x)=> (
+                        onChange={x=> {SetData({...Data, Rol: Number(x.target.value)})}}>
+                        {dataFiltro.Roles?.map((x)=> (
                             <MenuItem value={x.rolid} key={x.rolid} >
                                 {x.nombre}
                             </MenuItem>
@@ -153,9 +183,10 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                     <Grid item xs={12} sm={8} md={6} lg={4}>
                         <TextField
                         select
+                        disabled={dataFiltro.User?.length! > 0}
                         label={'Administrador de Sitio'}
                         className={'is-[280px]'}
-                        onChange={x=> {SetData({...Data, User:{Administrador: x.target.value == "true" ? true : false}})}}>
+                        onChange={x=> {SetData({...Data, siteadmin:  x.target.value == "true" ? true : false})}}>
                         <MenuItem value={'true'}>
                         {'Si'}
                         </MenuItem>
@@ -167,9 +198,10 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                     <Grid item xs={12} sm={8} md={6} lg={3}>
                         <TextField
                         select
+                        disabled={dataFiltro.User?.length! > 0}
                         label={'Otorgar Acceso a Clientes'}
                         className={'is-[280px]'}
-                        onChange={x=> {SetData({...Data, User:{Acceso: x.target.value == "true" ? true : false}})}}>
+                        onChange={x=> {SetData({...Data, Acceso: x.target.value == "true" ? true : false})}}>
                         <MenuItem value={'true'}>
                         {'Si'}
                         </MenuItem>
@@ -179,7 +211,7 @@ export default function CreateUser({ open, onClose, Filtros }: Prop) {
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={2} style={{marginLeft: '350px'}}>
-                        <Button size='large' variant='contained' color="primary">
+                        <Button size='large' variant='contained' color="primary" onClick={handleCreate}>
                             Guardar
                         </Button>
                     </Grid>

@@ -4,7 +4,7 @@ import DialogCloseButton from "@/components/utils/DialogCloseButton"
 import { Button, CardContent, Dialog, DialogContent, DialogTitle, Grid,  MenuItem,  TextField, Typography } from "@mui/material"
 import { useEffect, useState } from "react"
 
-import {NewRol, UpdateRol} from "@/libs/MiEmpresaApi/UserList"
+import {GetUser, AsignarRolUsuario} from "@/libs/MiEmpresaApi/UserList"
 
 type Prop = {
     open: boolean
@@ -17,43 +17,50 @@ type Rol = {
     Usuario?: {usuarioid?: number, nombre?: string} [],
     Rol?: string
 }
+
+type cliente = {
+    clienteid?: number 
+} []
  
 
 export default function UsuarioRol({ open, onClose, Filtros }: Prop) {
 
     const valueslocal = JSON.parse(localStorage.getItem("Values")!)
-
     
     const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
-    const [data] = useState(...[Filtros as Rol])
+    const [data, SetData] = useState(...[Filtros as Rol])
 
 
     useEffect(()=> {
         setDataFiltro(Filtros as Rol)
+        SetData(Filtros as Rol)
     }, [Filtros, setDataFiltro])
 
     const handleClose = () => {
         onClose()
       }
-
-      console.log(dataFiltro)
     
-    const handlerCreate = async () => {
+    const handlerSave = async () => {
+        const usuario = Number(dataFiltro.Usuario?.map(x=> x.usuarioid))
+
+        const cliente:cliente = await GetUser(usuario)
+
+        console.log(Number(cliente.map(x=> x.clienteid)))
+
         const params = {
             empresaid: valueslocal.empresaId,
-            nombre: dataFiltro.Roles?.map(x=> x.nombre),
-            clienteid: 0,
+            usuarioid: Number(usuario),
+            clienteid: Number(cliente.map(x=> x.clienteid)),
             rolid: Number(dataFiltro.Roles?.map(x=> x.rolid))
         }
-        if(params.rolid > 0){
-            await UpdateRol(params)
-        }
-         else {
-            await NewRol(params)
-        }
-        location.reload()
-        onClose()
 
+        console.log(params)
+
+        if(params.rolid > 0){
+            await AsignarRolUsuario(params)
+        }
+         onClose()
+         location.reload()
     }
 
     return (
@@ -86,9 +93,8 @@ export default function UsuarioRol({ open, onClose, Filtros }: Prop) {
                     <Grid item xs={12} sm={8} md={6} lg={8}>
                         <TextField
                         select
-                        label={'Nombre Rol'}
+                        label={dataFiltro.Rol }
                         className={'is-[460px]'}
-                        value={dataFiltro.Rol || ""}
                         onChange={x=> {setDataFiltro({...dataFiltro, Roles:[{nombre: x.target.value, rolid: Number(x.target.value)}]})}}>
                             {data.Roles?.map(x=> (
                                 <MenuItem value={x.rolid} key={x.rolid}>
@@ -98,7 +104,7 @@ export default function UsuarioRol({ open, onClose, Filtros }: Prop) {
                         </TextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={2}>
-                        <Button size='large' variant='contained' color="primary" onClick={handlerCreate}>
+                        <Button size='large' variant='contained' color="primary" onClick={handlerSave}>
                             Guardar
                         </Button>
                     </Grid>

@@ -14,6 +14,19 @@ export const GetUserList = async params => {
     }
   }
 
+  export const GetUser = async params => {
+    try {
+      const response = await fetch(`${EmpresaApI}/Users/GetUser?usuarioid=${params}`, {
+        method: 'GET'
+      })
+  
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+
   export const GetRolesList = async params => {
     try {
       const response = await fetch(`${EmpresaApI}/Roles/GetRoles?EmpresaID=${params}`, {
@@ -121,4 +134,51 @@ export const GetUserList = async params => {
       throw new Error(error)
     }
   }
+
+  export const AsignarRolUsuario = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Users/AsignarRol?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}&clienteid=${params.clienteid}&rolid=${params.rolid}`, {
+        method: 'PUT'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const CreateUsuario = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Users/CreateUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}
+        &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
+        &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}`, {
+        method: 'POST'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const DeleteUsuario = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Users/DeleteUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`, {
+        method: 'DELETE'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
+  export const UpdateUsuario = async params => {
+    try {
+      await fetch(`${EmpresaApI}/Users/UpdateUser?nombre=${params.nombre}&correo=${params.correo}&usuarioid=${params.usuarioid}`, {
+        method: 'PUT'
+      })
+  
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+  
   

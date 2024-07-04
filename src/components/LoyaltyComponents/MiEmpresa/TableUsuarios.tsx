@@ -44,7 +44,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { Usuario } from '@/types/apps/MiEmpresa/UsuariosTypes'
-import type { Locale } from '@configs/i18n'
+
+import {GetRolesList, DeleteUsuario, GetUser} from "@/libs/MiEmpresaApi/UserList"
 
 // Component Imports
 
@@ -133,25 +134,64 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
 
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
+  const Values = JSON.parse(localStorage.getItem("Values")!)
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAsignar, SetViewAsignar] = useState(false)
   const [Asignar, SetAsignar] = useState([])
+  const [NewUSer, SetNewUSer] = useState([])
 
-  const OpenModalCreateNewUser = () => {
+
+  const OpenModalCreateNewUser = async () => {
+
+    const DataRequest = await GetRolesList(Values.empresaId)
+    const Params:any = {
+      Roles: [...DataRequest]
+    }
+    SetNewUSer(...[Params])
     SetViewModal(true)
   }
 
   const OncloseHandler = () => {
     SetViewModal(false)
+    SetViewAsignar(false)
   }
 
   const HandlerAsignarRol = async (row: any)  => {
-    const Params:any = {
-      Rol: [{rolid: row.rolid,nombre: row.nombre}]
-    }
 
+    const DataRequest = await GetRolesList(Values.empresaId)
+
+    const Params:any = {
+      Roles: [...DataRequest],
+      Usuario: [{usuarioid: row.usuarioid, nombre: row.nombre}],
+      Rol: row.rol,
+
+    }
     SetAsignar(...[Params])
     SetViewAsignar(true);
+  }
+
+  const HandlerModificar = async (row: any)  => {
+
+    const DataRequest = await GetRolesList(Values.empresaId)
+    const UserRequest = await GetUser(row.usuarioid)
+    const Params:any = {
+      Roles: [...DataRequest],
+      User: [...UserRequest]
+    }
+    SetNewUSer(...[Params])
+    SetViewModal(true)
+  }
+
+  const HandlerDeleteUser = async (row: any)  => {
+
+    const Params = {
+      usuarioid: row.usuarioid,
+      empresaid: Values.empresaId,
+    }
+
+    await DeleteUsuario(Params)
+    location.reload()
+
   }
 
 
@@ -190,9 +230,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
                   menuItemProps: {
                     disabled: false,
                     onClick: () => {
-                      //handleClickOpen(row.original)
-
-                      console.log(row.original, 'tabla')
+                      HandlerModificar(row.original)
                     }
                   }
                 },
@@ -205,11 +243,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
                   menuItemProps: {
                     disabled: false,
                     onClick: () => {
-                    //   const params = {
-                    //     rnc: row.original.rnc,
-                    //     ncfids: row.original.ncfid,
-                    //     tipo: row.original.tipoid
-                    //   }
+                      HandlerAsignarRol(row.original)
                     },
                   },
                 },
@@ -221,6 +255,9 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
                   },
                   menuItemProps: { 
                     disabled: false,
+                    onClick: () => {
+                      HandlerDeleteUser(row.original)
+                    }
                      }
                 },
                 {
@@ -259,7 +296,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         )
       }),
       columnHelper.accessor('correo', {
-        header: 'Nombre del Usuario',
+        header: 'correo del Usuario',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -443,8 +480,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
             </tbody>
           )}
         </table>
-        <CreateUser open={ViewModal} onClose={OncloseHandler} Filtros={[]}  />
-        <UsuarioRol open={ViewModal} onClose={OncloseHandler} Filtros={[]}  />
+        <CreateUser open={ViewModal} onClose={OncloseHandler} Filtros={NewUSer != null ? NewUSer : []}  />
+        <UsuarioRol open={ViewAsignar} onClose={OncloseHandler} Filtros={Asignar != null ? Asignar : []}  />
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
