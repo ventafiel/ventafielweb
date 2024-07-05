@@ -8,8 +8,11 @@ import dynamic from 'next/dynamic'
 import OpcionesConfiguracion from '@/components/Reservaciones/Configuracion/OpcionesConfiguracion'
 import TablaOperadores from '@/components/Reservaciones/Configuracion/Operadores/TablaOperadores'
 
-const TiposDeNegocios = dynamic(() => import('@components/Reservaciones/Configuracion/Vistas/TiposDeNegocios'))
-const Servicios = dynamic(() => import('@components/Reservaciones/Configuracion/Vistas/Servicios'))
+const TiposDeNegocios = dynamic(
+  () => import('@/components/Reservaciones/Configuracion/Tipo-de-negocio/TiposDeNegocios')
+)
+
+const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicios-profesionales/Servicios'))
 
 const tabContentList = (): { [key: string]: ReactElement } => ({
   'tipo-negocios': <TiposDeNegocios />,
