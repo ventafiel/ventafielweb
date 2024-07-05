@@ -39,7 +39,7 @@ import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteType
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearServicio from '@/components/Reservaciones/Configuracion/Servicio/ButtonCrearServicio'
+import ButtonCrearRestaurante from '@/components/Reservaciones/Configuracion/Restaurantes/ButtonCrearRestaurante'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
@@ -242,7 +242,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearServicio />
+            <ButtonCrearRestaurante />
           </div>
         </div>
         <div className='overflow-x-auto'>

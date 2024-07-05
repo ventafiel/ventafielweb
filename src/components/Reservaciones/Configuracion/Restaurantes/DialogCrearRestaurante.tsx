@@ -42,7 +42,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-        {data ? 'Modificar Servicio' : 'Crear Servicio'}
+        {data ? 'Modificar Restaurante' : 'Crear Restaurante'}
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
         <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>

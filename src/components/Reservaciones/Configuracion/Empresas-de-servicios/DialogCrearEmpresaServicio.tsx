@@ -22,7 +22,7 @@ type RoleDialogProps = {
   data?: object
 }
 
-const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
+const DialogCrearEmpresaServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   // States
 
   const handleClose = () => {
@@ -106,4 +106,4 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
   )
 }
 
-export default DialogCrearRestaurante
+export default DialogCrearEmpresaServicio

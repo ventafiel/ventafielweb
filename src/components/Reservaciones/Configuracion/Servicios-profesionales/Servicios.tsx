@@ -1,4 +1,4 @@
-import TablaServicios from '@/components/Reservaciones/Configuracion/Servicio/TablaServicios'
+import TablaServicios from '@/components/Reservaciones/Configuracion/Servicios-profesionales/TablaServicios'
 import { Grid } from '@mui/material'
 
 const Servicios = () => {

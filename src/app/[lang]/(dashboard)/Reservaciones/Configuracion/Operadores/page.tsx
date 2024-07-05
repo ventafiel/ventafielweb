@@ -12,7 +12,7 @@ const TiposDeNegocios = dynamic(
   () => import('@/components/Reservaciones/Configuracion/Tipo-de-negocio/TiposDeNegocios')
 )
 
-const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicio/Servicios'))
+const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicios-profesionales/Servicios'))
 
 const tabContentList = (): { [key: string]: ReactElement } => ({
   'tipo-negocios': <TiposDeNegocios />,

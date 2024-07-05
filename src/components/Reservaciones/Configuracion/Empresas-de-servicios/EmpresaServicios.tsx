@@ -1,8 +1,8 @@
-import TablaRestaurante from '@/components/Reservaciones/Configuracion/Restaurante/TablaRestaurante'
+import TablaEmpresaServicios from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/TablaEmpresaServicios'
 import { Grid } from '@mui/material'
 
 const Restaurante = () => {
-  const users: any[] = [
+  const data: any[] = [
     {
       mesa: 1,
       cantidadPersonas: 6,
@@ -29,7 +29,7 @@ const Restaurante = () => {
   return (
     <>
       <Grid item xs={12}>
-        <TablaRestaurante tableData={users} />
+        <TablaEmpresaServicios tableData={data} />
       </Grid>
     </>
   )

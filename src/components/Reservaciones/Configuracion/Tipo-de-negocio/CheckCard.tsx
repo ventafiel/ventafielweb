@@ -50,7 +50,7 @@ const data: CustomInputHorizontalData[] = [
     )
   },
   {
-    title: 'Salon de actividades',
+    title: 'Empresa de Servicios',
     value: 'salon-actividades',
     isSelected: false,
     content: (

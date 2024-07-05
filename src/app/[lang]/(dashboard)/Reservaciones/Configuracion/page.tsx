@@ -16,11 +16,13 @@ const TiposDeNegocios = dynamic(
   () => import('@/components/Reservaciones/Configuracion/Tipo-de-negocio/TiposDeNegocios')
 )
 
-const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurante/Restaurante'))
+const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))
 
-const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicio/Servicios'))
+const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicios-profesionales/Servicios'))
 
-const Salon = dynamic(() => import('@/components/Reservaciones/Configuracion/Salon/Salon'))
+const EmpresaServicios = dynamic(
+  () => import('@/components/Reservaciones/Configuracion/Empresas-de-servicios/EmpresaServicios')
+)
 
 const Operadores = dynamic(() => import('@components/Reservaciones/Configuracion/Operadores/TablaOperadores'))
 
@@ -46,7 +48,7 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
   'tipo-negocios': <TiposDeNegocios />,
   restaurante: <Restaurante />,
   servicios: <Servicios />,
-  salon: <Salon />,
+  empresaServicios: <EmpresaServicios />,
   operadores: <Operadores tableData={operador} />
 })
 

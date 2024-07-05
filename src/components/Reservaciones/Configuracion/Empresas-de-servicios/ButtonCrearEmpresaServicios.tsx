@@ -6,23 +6,23 @@ import Button from '@mui/material/Button'
 import type { CardProps } from '@mui/material/Card'
 
 // Component Imports
-import DialogCrearServicio from '@/components/Reservaciones/Configuracion/Servicio/DialogCrearServicio'
+import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/DialogCrearEmpresaServicio'
 import OpenDialogOnElementClick from '@/components/Reservaciones/Configuracion/OpenDialogOnElementClick'
 
-const ButtonCrearServicio = () => {
+const ButtonCrearEmpresaServicios = () => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
-        Crear servicio
+        Crear Servicio
       </Button>
     )
   }
 
   return (
     <>
-      <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio} />
+      <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearEmpresaServicio} />
     </>
   )
 }
 
-export default ButtonCrearServicio
+export default ButtonCrearEmpresaServicios

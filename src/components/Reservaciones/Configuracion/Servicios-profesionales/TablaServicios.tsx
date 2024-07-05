@@ -33,13 +33,13 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import type { SalonType } from '@/types/apps/Reservaciones/salonType'
+import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
 // Component Imports
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearSalon from '@/components/Reservaciones/Configuracion/Salon/ButtonCrearSalon'
+import ButtonCrearServicio from '@/components/Reservaciones/Configuracion/Servicios-profesionales/ButtonCrearServicio'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
@@ -58,7 +58,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ReservacionesTypeWithAction = SalonType & {
+type ReservacionesTypeWithAction = ServiciosTypes & {
   action?: string
 }
 
@@ -109,7 +109,7 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const TablaSalon = ({ tableData }: { tableData: any }) => {
+const UserListTable = ({ tableData }: { tableData: any }) => {
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -124,35 +124,19 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
         header: '',
         cell: () => <EditDeleteDropdown />
       }),
-      columnHelper.accessor('mesa', {
-        header: 'mesa',
+      columnHelper.accessor('nombre', {
+        header: 'nombre',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.mesa}
+            {row.original.nombre}
           </Typography>
         )
       }),
-      columnHelper.accessor('cantidadPersonas', {
-        header: 'cantidad  de personas',
+      columnHelper.accessor('tiempo', {
+        header: 'tiempo',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidadPersonas}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('localizacion', {
-        header: 'localizacion',
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.localizacion}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('tipo', {
-        header: 'tipo',
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.tipo}
+            {row.original.tiempo}
           </Typography>
         )
       }),
@@ -161,6 +145,14 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.precio}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('descripcion', {
+        header: 'descripcion',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.descripcion}
           </Typography>
         )
       })
@@ -208,7 +200,7 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de Salones
+            Lista de servicios
           </Typography>
         </CardContent>
         <CardContent>
@@ -242,7 +234,7 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearSalon />
+            <ButtonCrearServicio />
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -315,4 +307,4 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
   )
 }
 
-export default TablaSalon
+export default UserListTable

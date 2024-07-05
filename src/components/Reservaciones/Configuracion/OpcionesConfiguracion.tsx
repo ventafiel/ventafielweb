@@ -32,7 +32,7 @@ const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: str
       case 'servicios-profesionales':
         return <Tab value='servicios' label='Servicios Profesionales' iconPosition='start' />
       case 'salon-actividades':
-        return <Tab value='salon' label='Salon de Actividades' iconPosition='start' />
+        return <Tab value='empresaServicios' label='Empresa de Servicios' iconPosition='start' />
       default:
         return null
     }
