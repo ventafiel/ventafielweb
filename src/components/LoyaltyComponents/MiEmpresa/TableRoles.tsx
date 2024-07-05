@@ -146,6 +146,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
 
 
   const OpenModalCreateNewUser = () => {
+    SetRoles([])
     SetViewModal(true)
   }
 
