@@ -12,12 +12,30 @@ import Grid from '@mui/material/Grid'
 
 // Component Imports
 import TabList from '@mui/lab/TabList'
+import { useContext } from 'react'
+import { useOptionContext } from '@/hooks/UseOptionContext'
 
 const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: string]: ReactElement } }) => {
+  const { selectedOption } = useContext(useOptionContext)
+
   const [activeTab, setActiveTab] = useState('tipo-negocios')
 
   const handleChange = (event: SyntheticEvent, value: string) => {
+    renderTabPanel()
     setActiveTab(value)
+  }
+
+  const renderTabPanel = () => {
+    switch (selectedOption) {
+      case 'restaurante':
+        return <Tab value='restaurante' label='Restaurante' iconPosition='start' />
+      case 'servicios-profesionales':
+        return <Tab value='servicios' label='Servicios Profesionales' iconPosition='start' />
+      case 'salon-actividades':
+        return <Tab value='empresaServicios' label='Empresa de Servicios' iconPosition='start' />
+      default:
+        return null
+    }
   }
 
   return (
@@ -27,7 +45,7 @@ const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: str
           <Grid item xs={12}>
             <TabList variant='scrollable' onChange={handleChange} className='border-be'>
               <Tab value='tipo-negocios' label='Tipo de negocios' iconPosition='start' />
-              <Tab value='servicios' label='Servicios' iconPosition='start' />
+              {renderTabPanel()}
               <Tab value='operadores' label='Operadores' iconPosition='start' />
             </TabList>
           </Grid>

@@ -33,14 +33,14 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+import type { SalonType } from '@/types/apps/Reservaciones/salonType'
 
 // Component Imports
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearServicio from '@components/Reservaciones/Configuracion/ButtonCrearServicio'
-import EditDeleteDropdown from '@components/Reservaciones/Configuracion/EditDeleteDropdown'
+import ButtonCrearSalon from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/ButtonCrearEmpresaServicios'
+import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
 
@@ -58,7 +58,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ReservacionesTypeWithAction = ServiciosTypes & {
+type ReservacionesTypeWithAction = SalonType & {
   action?: string
 }
 
@@ -109,7 +109,7 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const UserListTable = ({ tableData }: { tableData: any }) => {
+const TablaSalon = ({ tableData }: { tableData: any }) => {
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -124,19 +124,35 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         header: '',
         cell: () => <EditDeleteDropdown />
       }),
-      columnHelper.accessor('nombre', {
-        header: 'nombre',
+      columnHelper.accessor('mesa', {
+        header: 'mesa',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.nombre}
+            {row.original.mesa}
           </Typography>
         )
       }),
-      columnHelper.accessor('tiempo', {
-        header: 'tiempo',
+      columnHelper.accessor('cantidadPersonas', {
+        header: 'cantidad  de personas',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.tiempo}
+            {row.original.cantidadPersonas}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('localizacion', {
+        header: 'localizacion',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.localizacion}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('tipo', {
+        header: 'tipo',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.tipo}
           </Typography>
         )
       }),
@@ -145,14 +161,6 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.precio}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('descripcion', {
-        header: 'descripcion',
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.descripcion}
           </Typography>
         )
       })
@@ -200,7 +208,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de servicios
+            Lista de Servicios
           </Typography>
         </CardContent>
         <CardContent>
@@ -234,7 +242,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearServicio />
+            <ButtonCrearSalon />
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -307,4 +315,4 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
   )
 }
 
-export default UserListTable
+export default TablaSalon
