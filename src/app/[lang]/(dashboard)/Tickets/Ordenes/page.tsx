@@ -1,5 +1,9 @@
+'use client'
+
 import StatisticsCards from '@/components/Tickets/StatisticsCards'
 import TicketsOrdenTable from '@/components/Tickets/TicketsOrdenTable'
+import { GetTicketOrdenCards } from '@/libs/Tickets/TicketsMain'
+import { useState } from 'react'
 
 import type { ThemeColor } from '@core/types'
 import { Grid } from '@mui/material'
@@ -12,42 +16,53 @@ type DataType = {
 }
 
 export default function Ordenes() {
+  const [DatosCards, setDatosCards] = useState<any>({
+    ordenesConteo: 0,
+    ordenesTotal: 0,
+    ticketsPendientes: 0,
+    ticketsActivos: 0,
+    ticketsInactivos: 0
+  })
+
+  const params = {
+    empresaid: 8,
+    clienteid: 293
+  }
+
+  GetTicketOrdenCards(params).then(respon => {
+    setDatosCards(respon)
+  })
+
   const data: DataType[] = [
     {
-      stats: '230k',
+      stats: DatosCards.ordenesConteo,
       title: 'Ordenes ',
       color: 'primary',
       icon: 'tabler-checkup-list'
     },
     {
       color: 'warning',
-      stats: '8.549k',
+      stats: DatosCards.ticketsPendientes,
       title: 'Por Consumir',
       icon: 'tabler-rotate-clockwise-2'
     },
     {
       color: 'primary',
-      stats: '1.423k',
+      stats: DatosCards.ordenesTotal,
       title: 'Total',
       icon: 'tabler-ticket'
     },
     {
-      stats: '$9745',
+      stats: DatosCards.ordenesConteo,
       color: 'success',
       title: 'Activos',
       icon: 'tabler-circle-check'
     },
     {
-      stats: '$9745',
+      stats: DatosCards.ticketsInactivos,
       color: 'secondary',
       title: 'Inactivo',
       icon: 'tabler-circle-x'
-    }
-  ]
-
-  const datatable = [
-    {
-      numero: '021'
     }
   ]
 
@@ -58,7 +73,7 @@ export default function Ordenes() {
           <StatisticsCards data={data} />
         </Grid>
         <Grid item xs={12}>
-          <TicketsOrdenTable tableData={datatable} />
+          <TicketsOrdenTable />
         </Grid>
       </Grid>
     </>

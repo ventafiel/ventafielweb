@@ -14,8 +14,6 @@ export const GetEmpresaInfo = async params => {
   }
 }
 
-
-
 export const GetUsuariosTerminales = async params => {
   try {
     const response = await fetch(`${EmpresaApI}/Empresas/GetUsuariosTermianl?rncEmpresa=${params}`, {
@@ -63,5 +61,3 @@ export const GetTerminalesCards = async params => {
     throw new Error(error)
   }
 }
-
-
