@@ -6,12 +6,17 @@ import type { FilterTicketsType } from '@/components/Tickets/TicketsMainTable/Ti
 
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
+
+import { GetAuditoriaTickets } from '../../../libs/Tickets/TicketsAuditoria'
+
+//import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -37,6 +42,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { CardContent, Grid } from '@mui/material'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -66,7 +72,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const DebouncedInput = ({
   value: initialValue,
   onChange,
-  debounce = 500,
+  debounce = 1,
   ...props
 }: {
   value: string | number
@@ -99,92 +105,114 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<any>(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  // type Buscartickets = {
+  //   empresaid: number
+  //   fechadesde: Date
+  //   fechahasta: Date
+  // }
+
+  // const [updateTrigger, setUpdateTrigger] = useState(false)
+  const [initDate, setinitDate] = useState<FilterTicketsType['initDate']>(() => new Date())
+  const [endDate, setendDate] = useState<FilterTicketsType['endDate']>(() => new Date())
+
+  // const [param, setparam] = useState<Buscartickets>()
+  function formatDateString(dateString: string): string {
+    const date = new Date(dateString)
+    const year = date.getFullYear()
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const day = date.getDate().toString().padStart(2, '0')
+
+    return `${year}-${month}-${day}`
+  }
+
+  useEffect(() => {
+    const params = {
+      empresaid: 8,
+      fechadesde: formatDateString(String(initDate)),
+      fechahasta: formatDateString(String(endDate))
+    }
+
+    GetAuditoriaTickets(params)
+      .then(result => {
+        setData(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [initDate, endDate])
 
   // Hooks
   // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('date', {
+      columnHelper.accessor('fecha', {
         header: 'Fecha',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.code}
+                {formatDateString(row.original.fecha)}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('number', {
-        header: 'Numero',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.barCode}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('value', {
+      columnHelper.accessor('valor', {
         header: 'Valor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.valor}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('motiv', {
+      columnHelper.accessor('motivo', {
         header: 'Motivo',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.salePrice}
+              <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                {row.original.motivo}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('ticketNumber', {
+      columnHelper.accessor('ticketno', {
         header: 'Ticket Numero',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.measuringUnit}
+                {row.original.ticketno}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('asunto', {
+      columnHelper.accessor('subject', {
         header: 'Asunto',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.hasTax}
+                {row.original.subject}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -198,21 +226,21 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.taxPercentage}
+                {row.original.sucursal}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('client', {
+      columnHelper.accessor('cliente', {
         header: 'Cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.divideQuantity}
+                {row.original.cliente}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -252,9 +280,6 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
-
-  const [initDate, setinitDate] = useState<FilterTicketsType['initDate']>(() => new Date())
-  const [endDate, setendDate] = useState<FilterTicketsType['endDate']>(() => new Date())
 
   // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
   //   const { avatar, fullName } = params
@@ -314,14 +339,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
               placeholder='Search Ticket'
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+            <Buttonexport data={data} />
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
@@ -395,6 +413,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
           onPageChange={(_, page) => {
             table.setPageIndex(page)
           }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}

@@ -144,16 +144,8 @@ const UserListTable = () => {
 
   const [menuItems, setMenuItems] = useState<selectEmpresaItems[]>([])
 
-  // const menuItems = [
-  //   { rnc: '1', nombre: 'Item 1' },
-  //   { rnc: '2', nombre: 'Item 2' },
-  //   { rnc: '3', nombre: 'Item 3' },
-  //   { rnc: '8', nombre: 'Tennos Business' }
-  // ]
-
   useEffect(() => {
     GetEmpresaAcceso(empresaId).then(reponse => {
-      console.log('reponse', reponse)
       setMenuItems(reponse)
     })
   }, [])

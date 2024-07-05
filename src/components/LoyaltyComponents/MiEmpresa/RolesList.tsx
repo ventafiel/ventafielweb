@@ -1,0 +1,36 @@
+'use client'
+import {  Grid } from "@mui/material";
+import TableRolessPlataforma from "./TableRoles";
+import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi";
+import {GetRolesList} from "@/libs/MiEmpresaApi/UserList"
+import { useEffect, useState } from "react";
+
+export default function RolesList() {
+
+const Values = JSON.parse(localStorage.getItem("Values")!)
+
+const DataRequest = UseFidelizacionHook(GetRolesList, Values.empresaId)
+
+const [Data, SetData] = useState([DataRequest])
+
+useEffect(()=> {
+    if(DataRequest.data  && typeof DataRequest.data === 'object'){
+        SetData(...[DataRequest.data])
+    }
+}, [DataRequest.data])
+
+console.log(Data)
+
+ return (
+
+<div>
+    <Grid container spacing={6}>
+        <Grid item xs={12}>
+        <TableRolessPlataforma UserTerminalesData={Data != null ? Data : []} />
+        </Grid>
+
+    </Grid>
+</div>
+
+ )   
+}
