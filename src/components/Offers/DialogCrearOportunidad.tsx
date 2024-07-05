@@ -5,7 +5,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
 import type { Breakpoint } from '@mui/material'
-import { Grid, IconButton, List, ListItem } from '@mui/material'
+import { Avatar, Grid } from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CardContent from '@mui/material/CardContent'
@@ -34,11 +34,11 @@ type PropCreate = {
   data?: PremiosInstaType
 }
 
-type FileProp = {
-  name: string
-  type: string
-  size: number
-}
+// type FileProp = {
+//   name: string
+//   type: string
+//   size: number
+// }
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
   const [nombre, setNombre] = useState<string>('')
@@ -51,7 +51,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
 
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
-  const [files, setFiles] = useState<File[]>([])
+
+  // const [files, setFiles] = useState<File[]>([])
 
   const Title = ''
 
@@ -64,39 +65,39 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
     onClose()
   }
 
-  const renderFilePreview = (file: FileProp) => {
-    if (file.type.startsWith('image')) {
-      return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
-    } else {
-      return <i className='tabler-file-description' />
-    }
-  }
+  // const renderFilePreview = (file: FileProp) => {
+  //   if (file.type.startsWith('image')) {
+  //     return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
+  //   } else {
+  //     return <i className='tabler-file-description' />
+  //   }
+  // }
 
-  const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = files
-    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
+  // const handleRemoveFile = (file: FileProp) => {
+  //   const uploadedFiles = files
+  //   const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
-    setFiles([...filtered])
-  }
+  //   setFiles([...filtered])
+  // }
 
-  const fileList = files.map((file: FileProp) => (
-    <ListItem key={file.name}>
-      <div className='file-details'>
-        <div className='file-preview'>{renderFilePreview(file)}</div>
-        <div>
-          <Typography className='file-name'>{file.name}</Typography>
-          <Typography className='file-size' variant='body2'>
-            {Math.round(file.size / 100) / 10 > 1000
-              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-          </Typography>
-        </div>
-      </div>
-      <IconButton onClick={() => handleRemoveFile(file)}>
-        <i className='tabler-x text-xl' />
-      </IconButton>
-    </ListItem>
-  ))
+  // const fileList = files.map((file: FileProp) => (
+  //   <ListItem key={file.name}>
+  //     <div className='file-details'>
+  //       <div className='file-preview'>{renderFilePreview(file)}</div>
+  //       <div>
+  //         <Typography className='file-name'>{file.name}</Typography>
+  //         <Typography className='file-size' variant='body2'>
+  //           {Math.round(file.size / 100) / 10 > 1000
+  //             ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
+  //             : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
+  //         </Typography>
+  //       </div>
+  //     </div>
+  //     <IconButton onClick={() => handleRemoveFile(file)}>
+  //       <i className='tabler-x text-xl' />
+  //     </IconButton>
+  //   </ListItem>
+  // ))
 
   // const { getRootProps, getInputProps } = useDropzone({
   //   maxFiles: 1,
@@ -199,7 +200,18 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
                   </Grid>
                 </Grid>
 
-                <Grid item xs={12} md={4} display='flex' justifyContent='center' alignItems='center' marginTop={'20px'}>
+                <Grid
+                  item
+                  xs={12}
+                  md={4}
+                  display='flex'
+                  flexDirection='column'
+                  justifyContent='center'
+                  alignContent='center'
+                  textAlign='center'
+                  alignItems='center'
+                  marginTop={'20px'}
+                >
                   {/* <div {...getRootProps({ className: 'dropzone' })} className='flex items-center'>
                     <input {...getInputProps()} />
                     <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
@@ -211,12 +223,23 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
                       </Typography>
                     </div>
                   </div> */}
-                  Hellos
-                  {files.length ? (
+                  {/* Hellos */}
+                  {/* {files.length ? (
                     <>
                       <List>{fileList}</List>
                     </>
-                  ) : null}
+                  ) : null} */}
+                  <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
+                    <i className='tabler-camera-plus' />
+                  </Avatar>
+                  <div>
+                    <Typography variant='h4' style={{ fontSize: '15px' }}>
+                      Imagen, Video o Link de video de Youtube
+                    </Typography>
+                    <Button variant='tonal' color='primary'>
+                      Cancelar
+                    </Button>
+                  </div>
                 </Grid>
               </Grid>
 
