@@ -95,5 +95,10 @@
     "Listado": "Listado",
     "Calendario": "Calendario",
     "Configuracion": "Configuracion"
+  },
+  "Ofertas": {
+    "Listado": "Listado",
+    "Reportes": "Reportes",
+    "Configuracion": "Configuracion"
   }
 }
