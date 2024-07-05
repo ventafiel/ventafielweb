@@ -95,5 +95,10 @@
     "Listado": "List",
     "Calendario": "Calendar",
     "Configuracion": "Setting"
+  },
+  "Ofertas": {
+    "Listado": "Listing",
+    "Reportes": "Reports",
+    "Configuracion": "Configuration"
   }
 }
