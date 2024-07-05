@@ -11,6 +11,7 @@ import TablaOperadores from '@/components/Reservaciones/Configuracion/Operadores
 const TiposDeNegocios = dynamic(
   () => import('@/components/Reservaciones/Configuracion/Tipo-de-negocio/TiposDeNegocios')
 )
+
 const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicio/Servicios'))
 
 const tabContentList = (): { [key: string]: ReactElement } => ({

@@ -25,7 +25,6 @@ const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: str
     setActiveTab(value)
   }
 
-  console.log(selectedOption)
   const renderTabPanel = () => {
     switch (selectedOption) {
       case 'restaurante':

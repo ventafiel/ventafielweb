@@ -15,9 +15,13 @@ import Option from '@/components/Reservaciones/Configuracion/Option'
 const TiposDeNegocios = dynamic(
   () => import('@/components/Reservaciones/Configuracion/Tipo-de-negocio/TiposDeNegocios')
 )
+
 const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurante/Restaurante'))
+
 const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicio/Servicios'))
+
 const Salon = dynamic(() => import('@/components/Reservaciones/Configuracion/Salon/Salon'))
+
 const Operadores = dynamic(() => import('@components/Reservaciones/Configuracion/Operadores/TablaOperadores'))
 
 const operador: any[] = [

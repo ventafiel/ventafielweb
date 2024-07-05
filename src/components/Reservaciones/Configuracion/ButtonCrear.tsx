@@ -6,8 +6,6 @@ import Button from '@mui/material/Button'
 import type { CardProps } from '@mui/material/Card'
 
 // Component Imports
-import DialogCrearServicio from '@/components/Reservaciones/Configuracion/Servicio/DialogCrearServicio'
-import DialogCrearRestaurante from '@/components/Reservaciones/Configuracion/Restaurante/DialogCrearRestaurante'
 import DialogCrearSalon from '@/components/Reservaciones/Configuracion/Salon/DialogCrearSalon'
 import OpenDialogOnElementClick from '@/components/Reservaciones/Configuracion/OpenDialogOnElementClick'
 
