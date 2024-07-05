@@ -1,0 +1,36 @@
+'use client'
+import {  Grid } from "@mui/material";
+import TableUsuarios from "./TableUsuarios";
+import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi";
+import {GetUserList} from "@/libs/MiEmpresaApi/UserList"
+import { useEffect, useState } from "react";
+
+export default function UsersList() {
+
+const Values = JSON.parse(localStorage.getItem("Values")!)
+
+const DataRequest = UseFidelizacionHook(GetUserList, Values.empresaId)
+
+const [Data, SetData] = useState([DataRequest])
+
+useEffect(()=> {
+    if(DataRequest.data  && typeof DataRequest.data === 'object'){
+        SetData(...[DataRequest.data])
+    }
+}, [DataRequest.data])
+
+console.log(Data)
+
+ return (
+
+<div>
+    <Grid container spacing={6}>
+        <Grid item xs={12}>
+        <TableUsuarios UserTerminalesData={Data != null ? Data : []} />
+        </Grid>
+
+    </Grid>
+</div>
+
+ )   
+}
