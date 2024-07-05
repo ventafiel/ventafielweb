@@ -17,6 +17,8 @@ import type { CustomInputHorizontalData } from '@core/components/custom-inputs/t
 
 // Component Imports
 import CustomInputHorizontal from '@core/components/custom-inputs/Horizontal'
+import { useContext } from 'react'
+import { useOptionContext } from '@/hooks/UseOptionContext'
 
 // Styled Components
 const HorizontalContent = styled(Typography, {
@@ -63,19 +65,15 @@ const data: CustomInputHorizontalData[] = [
 ]
 
 const CheckCard = () => {
-  // Vars
-  const initialSelectedOption: string = data.filter(item => item.isSelected)[
-    data.filter(item => item.isSelected).length - 1
-  ].value
+  const { selectedOption, setOption } = useContext(useOptionContext)
 
   // States
-  const [selectedOption, setSelectedOption] = useState<string>(initialSelectedOption)
 
   const handleOptionChange = (prop: string | ChangeEvent<HTMLInputElement>) => {
     if (typeof prop === 'string') {
-      setSelectedOption(prop)
+      setOption(prop)
     } else {
-      setSelectedOption((prop.target as HTMLInputElement).value)
+      setOption((prop.target as HTMLInputElement).value)
     }
   }
 

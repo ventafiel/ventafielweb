@@ -39,8 +39,8 @@ import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearServicio from '@components/Reservaciones/Configuracion/ButtonCrearServicio'
-import EditDeleteDropdown from '@components/Reservaciones/Configuracion/EditDeleteDropdown'
+import ButtonCrearServicio from '@/components/Reservaciones/Configuracion/Servicio/ButtonCrearServicio'
+import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
 

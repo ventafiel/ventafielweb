@@ -16,7 +16,7 @@ import MenuItem from '@mui/material/MenuItem'
 // Type Imports
 
 // Hook Imports
-import DialogCrearServicio from '@/components/Reservaciones/Configuracion/DialogCrearServicio'
+import DialogCrearServicio from '@/components/Reservaciones/Configuracion/Servicio/DialogCrearServicio'
 
 const EditDeleteDropdown = () => {
   // States
