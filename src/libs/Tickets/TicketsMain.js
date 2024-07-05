@@ -75,3 +75,106 @@ export const EliminarDenominacion = async params => {
     throw new Error(err)
   }
 }
+
+export const GetTicketOrden = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetTicketOrden`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetTicketsPorOrden = async params => {
+  try {
+    const response = await fetch(
+      `${TicketsApi}/tickets/GetTicketsPorOrden?empresaid=${params.empresaid}&ordenid=${params.OrdenID}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ActivarOrden = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/ActivarOrden`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        ordenid: params.ordenid,
+        usuario: params.usuario
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const AnularOrden = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/AnularOrden`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        ordenid: params.ordenid,
+        usuario: params.usuario
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const InactivarOrden = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/InactivarOrden`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        ordenid: params.ordenid,
+        usuario: params.usuario
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetTicketOrdenCards = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetTicketOrdenCards?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
