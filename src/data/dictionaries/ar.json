@@ -95,5 +95,10 @@
     "Listado": "قائمة",
     "Calendario": "تقويم",
     "Configuracion": "إعداد"
+  },
+  "Ofertas": {
+    "Listado": "قائمة",
+    "Reportes": "تقارير",
+    "Configuracion": "الإعدادات"
   }
 }
