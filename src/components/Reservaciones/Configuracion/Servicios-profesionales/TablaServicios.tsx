@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -39,7 +38,7 @@ import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearServicio from '@/components/Reservaciones/Configuracion/Servicios-profesionales/ButtonCrearServicio'
+import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
@@ -122,7 +121,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown />
+        cell: () => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} />
       }),
       columnHelper.accessor('nombre', {
         header: 'nombre',
@@ -203,16 +202,6 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             Lista de servicios
           </Typography>
         </CardContent>
-        <CardContent>
-          <Grid container spacing={6}>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Desde' />
-            </Grid>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Hasta' />
-            </Grid>
-          </Grid>
-        </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
@@ -234,7 +223,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearServicio />
+            <ButtonCrear buttonTitle={'Crear Servicio'} tipoNegocio={'servicios-profesionales'} />
           </div>
         </div>
         <div className='overflow-x-auto'>

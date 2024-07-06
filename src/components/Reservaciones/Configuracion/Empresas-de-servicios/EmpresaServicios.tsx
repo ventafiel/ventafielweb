@@ -4,25 +4,22 @@ import { Grid } from '@mui/material'
 const Restaurante = () => {
   const data: any[] = [
     {
-      mesa: 1,
-      cantidadPersonas: 6,
-      localizacion: 'Sala VIP',
-      tipo: 'Cuadrada',
-      precio: 1000
+      nombre: 'Secado',
+      tiempo: '1 Hora',
+      precio: '$500',
+      descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.'
     },
     {
-      mesa: 5,
-      cantidadPersonas: 4,
-      localizacion: 'Sala comun',
-      tipo: 'Cuadrada',
-      precio: 500
+      nombre: 'Lavado',
+      tiempo: '1 Hora',
+      precio: '$500',
+      descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.'
     },
     {
-      mesa: 10,
-      cantidadPersonas: 6,
-      localizacion: 'Terraza',
-      tipo: 'Circular',
-      precio: 300
+      nombre: 'Corte',
+      tiempo: '2 Hora',
+      precio: '$1000',
+      descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.'
     }
   ]
 
