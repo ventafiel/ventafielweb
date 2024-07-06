@@ -18,7 +18,11 @@ import MenuItem from '@mui/material/MenuItem'
 // Hook Imports
 import DialogCrearServicio from '@/components/Reservaciones/Configuracion/Servicios-profesionales/DialogCrearServicio'
 
-const EditDeleteDropdown = () => {
+import DialogCrearRestaurante from '@/components/Reservaciones/Configuracion/Restaurantes/DialogCrearRestaurante'
+
+import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/DialogCrearEmpresaServicio'
+
+const EditDeleteDropdown = ({ tipoNegocio }: { tipoNegocio: string }) => {
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -49,6 +53,17 @@ const EditDeleteDropdown = () => {
 
   const getModeIcon = () => {
     return 'tabler-dots-vertical'
+  }
+
+  const openDialog = () => {
+    switch (tipoNegocio) {
+      case 'restaurante':
+        return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+      case 'servicios-profesionales':
+        return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+      case 'empresa-servicios':
+        return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+    }
   }
 
   return (
@@ -94,7 +109,7 @@ const EditDeleteDropdown = () => {
           </Fade>
         )}
       </Popper>
-      <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+      {openDialog()}
     </>
   )
 }

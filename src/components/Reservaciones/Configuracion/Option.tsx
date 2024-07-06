@@ -1,11 +1,11 @@
 'use client'
 import { useOptionContext } from '@/hooks/UseOptionContext'
-import { useState } from 'react'
+import { ReactNode, useState } from 'react'
 
-const Option = ({ children }) => {
+const Option = ({ children }: { children: ReactNode }) => {
   const [selectedOption, setSelectedOption] = useState('restaurante')
 
-  const setOption = option => {
+  const setOption = (option: string) => {
     setSelectedOption(option)
   }
 
