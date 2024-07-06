@@ -158,6 +158,14 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             {row.original.descripcion}
           </Typography>
         )
+      }),
+      columnHelper.accessor('descripcion', {
+        header: 'descripcion',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.descripcion}
+          </Typography>
+        )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
