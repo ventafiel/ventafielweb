@@ -62,7 +62,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
                 label='Cantidad de personas'
                 variant='outlined'
                 fullWidth
-                placeholder='$500'
+                placeholder='6'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />
