@@ -41,6 +41,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -256,6 +257,11 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
   return (
     <>
       <Card>
+        <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Buttonexport data={data} />
+          </div>
+        </div>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>

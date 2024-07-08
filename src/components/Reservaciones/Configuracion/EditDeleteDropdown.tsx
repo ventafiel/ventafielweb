@@ -22,7 +22,7 @@ import DialogCrearRestaurante from '@/components/Reservaciones/Configuracion/Res
 
 import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/DialogCrearEmpresaServicio'
 
-const EditDeleteDropdown = ({ tipoNegocio }: { tipoNegocio: string }) => {
+const EditDeleteDropdown = ({ tipoNegocio, data }: { tipoNegocio: string; data: Array<object> }) => {
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -58,11 +58,11 @@ const EditDeleteDropdown = ({ tipoNegocio }: { tipoNegocio: string }) => {
   const openDialog = () => {
     switch (tipoNegocio) {
       case 'restaurante':
-        return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+        return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={data} />
       case 'servicios-profesionales':
-        return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+        return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={data} />
       case 'empresa-servicios':
-        return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+        return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={data} />
     }
   }
 

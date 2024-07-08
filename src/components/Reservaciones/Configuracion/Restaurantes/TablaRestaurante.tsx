@@ -121,7 +121,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} />
+        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} data={data} />
       }),
       columnHelper.accessor('nombre', {
         header: 'nombre',
