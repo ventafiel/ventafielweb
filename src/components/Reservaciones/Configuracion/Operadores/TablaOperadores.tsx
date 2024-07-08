@@ -36,6 +36,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { CardContent } from '@mui/material'
 
 import NewOperadores from './NewOperadores'
+import EditDeleteDropdown from '../EditDeleteDropdown'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -106,6 +107,10 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
+      columnHelper.accessor('editar', {
+        header: '',
+        cell: () => <EditDeleteDropdown />
+      }),
       columnHelper.accessor('operador', {
         header: 'Operador',
         cell: ({ row }) => (
