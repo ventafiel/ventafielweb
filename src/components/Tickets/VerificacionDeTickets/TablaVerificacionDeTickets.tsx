@@ -38,7 +38,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // import { filtersTicketsMain } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filtersTicketsMain'
 // import fil
-import { CardContent } from '@mui/material'
+import { CardContent, Grid } from '@mui/material'
 import FiltroVerificacionDeTickets from './FiltroDeVerificacionDeTickets/FiltroVerificacionDeTickets'
 import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
 
@@ -240,6 +240,16 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
             }}
           >
             {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
+          </Button>
+
+          <Button
+            variant='contained'
+            size='medium'
+            onClick={() => {
+              setModalOpen(true)
+            }}
+          >
+            Validar Tickets
           </Button>
         </CardContent>
       </Card>
