@@ -34,6 +34,21 @@
         "Exportar": "Exportar"
       }
     },
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "Puntos Emitidos",
+        "Subtitulo": "Ultimo mes"
+      },
+      "chartCantidadClientes": {
+        "titulo": "Cantidad de Clientes",
+        "Subtitulo": "Ultimo Semanal"
+      },
+      "Funciones": {
+        "NuevoCliente": "Nuevo Cliente",
+        "Buscar": "Buscar",
+        "Exportar": "Exportar"
+      }
+    },
     "Sorteo": "Sorteo",
     "Reportes": "Reportes",
     "Sucursales": "Sucursales",
@@ -232,7 +247,9 @@
       "asunto": "Asunto",
       "sucursal": "Sucursal",
       "cliente": "Cliente"
-    }
+    },
+    "Generar": "Generar Tickets",
+    "Auditoria": "Auditoria"
   },
   "Comprobante": {
     "Comprobantes": "Comprobantes",

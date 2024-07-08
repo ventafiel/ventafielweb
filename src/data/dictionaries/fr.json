@@ -34,6 +34,21 @@
         "Exportar": "Exporter"
       }
     },
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "Points Émis",
+        "Subtitulo": "Dernier mois"
+      },
+      "chartCantidadClientes": {
+        "titulo": "Nombre de Clients",
+        "Subtitulo": "Dernière semaine"
+      },
+      "Funciones": {
+        "NuevoCliente": "Nouveau Client",
+        "Buscar": "Chercher",
+        "Exportar": "Exporter"
+      }
+    },
     "Sorteo": "Tirage",
     "Reportes": "Rapports",
     "Sucursales": "Agences",
@@ -232,7 +247,9 @@
       "asunto": "Sujet",
       "sucursal": "Succursale",
       "cliente": "Client"
-    }
+    },
+    "Generar": "Générer des billets",
+    "Auditoria": "Audit"
   },
   "Comprobante": {
     "Comprobantes": "Comprobants",

@@ -34,6 +34,21 @@
         "Exportar": "تصدير"
       }
     },
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "النقاط المصدرة",
+        "Subtitulo": "الشهر الأخير"
+      },
+      "chartCantidadClientes": {
+        "titulo": "عدد العملاء",
+        "Subtitulo": "الأسبوع الأخير"
+      },
+      "Funciones": {
+        "NuevoCliente": "عميل جديد",
+        "Buscar": "بحث",
+        "Exportar": "تصدير"
+      }
+    },
     "Sorteo": "سحب",
     "Reportes": "تقارير",
     "Sucursales": "فروع",
@@ -206,6 +221,7 @@
       "ncfPlaceholder": "ادخل NCF"
     },
     "Configuracion": "الإعدادات",
+    "Generar": "إنشاء تذاكر",
     "ConfiguracionCard": {
       "agregarValor": "إضافة قيمة",
       "accion": "إجراء",
@@ -232,7 +248,8 @@
       "asunto": "الموضوع",
       "sucursal": "الفرع",
       "cliente": "العميل"
-    }
+    },
+    "Auditoria": "تدقيق"
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",

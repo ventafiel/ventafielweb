@@ -233,6 +233,8 @@
       "sucursal": "Branch",
       "cliente": "Client"
     }
+    "Generar": "Generate Tickets",
+    "Auditoria": "Audit"
   },
   "Comprobante": {
     "Comprobantes": "Receipts",
