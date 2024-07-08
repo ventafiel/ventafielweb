@@ -2,7 +2,7 @@
 import Card from '@mui/material/Card'
 
 // Component Imports
-import CalendarWrapper from '@components/Reservaciones/CalendarWrapper'
+import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrapper'
 
 // Styled Component Imports
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'

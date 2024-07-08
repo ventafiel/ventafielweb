@@ -42,51 +42,69 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-        {data ? 'Modificar Restaurante' : 'Crear Restaurante'}
+        {data ? 'Modificar Mesa' : 'Crear Mesa'}
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
         <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
           <Grid container spacing={12}>
             <Grid item xs={4}>
               <CustomTextField
-                label='Nombre del servicio'
+                label='Nombre'
                 variant='outlined'
                 fullWidth
-                placeholder='Secado'
+                placeholder='Salon A'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Tiempo'
+                label='Cantidad de personas'
                 variant='outlined'
                 fullWidth
-                placeholder='1 Hora'
+                placeholder='6'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Precio'
+                label='Cantidad de Mesas'
                 variant='outlined'
                 fullWidth
-                placeholder='$500'
+                placeholder='8'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
           </Grid>
           <Grid container spacing={12}>
-            <Grid item xs={12}>
+            <Grid item xs={4}>
               <CustomTextField
-                label='Descripción'
+                label='Tipo'
                 variant='outlined'
-                multiline
-                rows={4}
                 fullWidth
-                placeholder='Descripción...'
+                placeholder='Vip'
+                defaultValue={data}
+                onChange={e => e.target.value}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                label='Localizacion'
+                variant='outlined'
+                fullWidth
+                placeholder='Terraza'
+                defaultValue={data}
+                onChange={e => e.target.value}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                label='Precio de Reservacion'
+                variant='outlined'
+                fullWidth
+                placeholder='$500'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />

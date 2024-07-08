@@ -28,7 +28,7 @@ const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: str
   const renderTabPanel = () => {
     switch (selectedOption) {
       case 'restaurante':
-        return <Tab value='restaurante' label='Restaurante' iconPosition='start' />
+        return <Tab value='restaurante' label='Mesas' iconPosition='start' />
       case 'servicios-profesionales':
         return <Tab value='servicios' label='Servicios Profesionales' iconPosition='start' />
       case 'salon-actividades':
