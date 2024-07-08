@@ -19,6 +19,21 @@
   },
   "FidelizacionSubmenu": {
     "Clientes": "Customers",
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "Points Issued",
+        "Subtitulo": "Last month"
+      },
+      "chartCantidadClientes": {
+        "titulo": "Number of Clients",
+        "Subtitulo": "Last week"
+      },
+      "Funciones": {
+        "NuevoCliente": "New Client",
+        "Buscar": "Search",
+        "Exportar": "Export"
+      }
+    },
     "Sorteo": "Raffle",
     "Reportes": "Reports",
     "Sucursales": "Branches",
@@ -57,6 +72,7 @@
     "Ordenes": "Orders",
     "Verificacion_de_Tickets": "Tickets Verification",
     "Configuracion": "Settings",
+    "Generar": "Generate Tickets",
     "Auditoria": "Audit"
   },
   "Comprobante": {
