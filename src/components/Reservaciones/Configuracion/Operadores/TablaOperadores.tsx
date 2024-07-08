@@ -110,6 +110,11 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
+      // columnHelper.accessor('editar', {
+      //   header: '',
+      //   cell: () => 
+      // }),
+      
       columnHelper.accessor('operador', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
         cell: ({ row }) => (
