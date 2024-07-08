@@ -19,6 +19,21 @@
   },
   "FidelizacionSubmenu": {
     "Clientes": "الزبائن",
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "النقاط المصدرة",
+        "Subtitulo": "الشهر الأخير"
+      },
+      "chartCantidadClientes": {
+        "titulo": "عدد العملاء",
+        "Subtitulo": "الأسبوع الأخير"
+      },
+      "Funciones": {
+        "NuevoCliente": "عميل جديد",
+        "Buscar": "بحث",
+        "Exportar": "تصدير"
+      }
+    },
     "Sorteo": "سحب",
     "Reportes": "تقارير",
     "Sucursales": "فروع",
@@ -57,6 +72,7 @@
     "Ordenes": "أوامر",
     "Verificacion_de_Tickets": "التحقق من التذاكر",
     "Configuracion": "الإعدادات",
+    "Generar": "إنشاء تذاكر",
     "Auditoria": "تدقيق"
   },
   "Comprobante": {
