@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -39,7 +38,7 @@ import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteType
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearRestaurante from '@/components/Reservaciones/Configuracion/Restaurantes/ButtonCrearRestaurante'
+import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
@@ -122,10 +121,18 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown />
+        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} />
+      }),
+      columnHelper.accessor('nombre', {
+        header: 'nombre',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.nombre}
+          </Typography>
+        )
       }),
       columnHelper.accessor('mesa', {
-        header: 'mesa',
+        header: 'mesas',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.mesa}
@@ -160,7 +167,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         header: 'precio',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.precio}
+            ${row.original.precio}
           </Typography>
         )
       })
@@ -208,18 +215,8 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de Restaurante
+            Lista de Mesas
           </Typography>
-        </CardContent>
-        <CardContent>
-          <Grid container spacing={6}>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Desde' />
-            </Grid>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Hasta' />
-            </Grid>
-          </Grid>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -242,7 +239,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearRestaurante />
+            <ButtonCrear buttonTitle={'Crear Mesa'} tipoNegocio={'restaurante'} />
           </div>
         </div>
         <div className='overflow-x-auto'>

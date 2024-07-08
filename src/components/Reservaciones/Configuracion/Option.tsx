@@ -2,10 +2,14 @@
 import { useOptionContext } from '@/hooks/UseOptionContext'
 import { useState } from 'react'
 
-const Option = ({ children }) => {
+interface OptionProps {
+  children: React.ReactElement | React.ReactElement[]
+}
+
+const Option = ({ children }: OptionProps) => {
   const [selectedOption, setSelectedOption] = useState('restaurante')
 
-  const setOption = option => {
+  const setOption = (option: string) => {
     setSelectedOption(option)
   }
 
