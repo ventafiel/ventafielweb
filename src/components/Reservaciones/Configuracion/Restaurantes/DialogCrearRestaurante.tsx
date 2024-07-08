@@ -19,12 +19,10 @@ import { Grid } from '@mui/material'
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
-  data?: object
+  data?: Array<object>
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
-  // States
-
   const handleClose = () => {
     setOpen(false)
   }

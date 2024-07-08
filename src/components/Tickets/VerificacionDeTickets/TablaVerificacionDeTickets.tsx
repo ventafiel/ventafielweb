@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 // // Next Imports
 // import Link from 'next/link'
@@ -38,8 +38,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // import { filtersTicketsMain } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filtersTicketsMain'
 // import fil
-import { CardContent } from '@mui/material'
+import { CardContent, Grid } from '@mui/material'
 import FiltroVerificacionDeTickets from './FiltroDeVerificacionDeTickets/FiltroVerificacionDeTickets'
+import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -97,6 +98,7 @@ const columnHelper = createColumnHelper<Tickets>()
 
 const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
   // // States
+  const [modalOpen, setModalOpen] = useState(false)
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -221,12 +223,23 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <FiltroVerificacionDeTickets FilterData={FiltersTickectsMain} />
         </CardContent>
-        <CardContent>
+        <CardContent className='flex justify-between'>
           <Button variant='contained' size='medium'>
             Buscar
           </Button>
+
+          <Button
+            variant='contained'
+            size='medium'
+            onClick={() => {
+              setModalOpen(true)
+            }}
+          >
+            Validar Tickets
+          </Button>
         </CardContent>
       </Card>
+      <DialogValidarTicket open={modalOpen} setOpen={setModalOpen} />
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
     </>
   )
