@@ -27,8 +27,6 @@ export default function Loyalti() {
 
   // const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
-  console.log(datarequest.data)
-
   const [data, setData] = useState({
     puntos_Emitidos: 0,
     porcentaje_Emitidos: 0,
