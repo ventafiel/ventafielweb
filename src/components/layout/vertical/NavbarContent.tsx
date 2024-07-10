@@ -13,10 +13,14 @@ import LanguageDropdown from '../shared/LanguageDropdown'
 // import { useLocation } from 'react-router-dom'
 // import { useSearchParam } from 'next/navigation'
 
+// import { useLocation } from 'react-router-dom'
+// import { useSearchParam } from 'next/navigation'
+
 // Importaciones de utilidades
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 // Importar `RouteItem`, `getHome` y `getGiftcard`
+import type { RouteItem } from '@/types/apps/RouteItemType'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
@@ -76,6 +80,8 @@ const NavbarContent: React.FC = () => {
   })
 
   useEffect(() => {
+    // console.log(pathname, 'PARAMS')
+
     // console.log(pathname, 'PARAMS')
 
     async function fetchMenuItems() {
@@ -148,8 +154,11 @@ const NavbarContent: React.FC = () => {
 
   ///FUNCION PARA IDENTIFICAR LOS PERMISOS Y ROLES DEL MENU PRINCIPAL
 
-  const verificacionSubmodulo = (path: string, origenPath: string) => {
+  const verificacion1 = (path: string, origenPath: string) => {
     const modulo = modulos.find((item: string) => String(item.link) === origenPath.substring(3))
+
+    console.log(path, 'path')
+    console.log(origenPath, 'origenPath')
 
     if (modulo) {
       return modulo.opcionesDto.some((item: string) => String(item.link) === path)
@@ -166,19 +175,19 @@ const NavbarContent: React.FC = () => {
     }
   }
 
-  // const verificacionSubmodulo = (path: string) => {
-  //   const modulo = modulos.find((item: any) => path.includes(item.link))
+  const verificacionSubmodulo = (path: string) => {
+    const modulo = modulos.find((item: any) => path.includes(item.link))
 
-  //   if (modulo) {
-  //     return modulo.opcionesDto.some((item: string) => String(item.link) === path)
-  //   }
+    if (modulo) {
+      return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+    }
 
-  //   if (path.split('/').filter(segment => segment.length > 0).length > 2) {
-  //     return modulo.opcionesDto.some((item: string) => String(item.link) === path)
-  //   } else {
-  //     return false
-  //   }
-  // }
+    if (path.split('/').filter(segment => segment.length > 0).length > 2) {
+      return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+    } else {
+      return false
+    }
+  }
 
   const links = menuItems.map((item, index) => (
     <a
@@ -186,7 +195,7 @@ const NavbarContent: React.FC = () => {
       href={`/${locale}${item.route}`} // Incluir el locale en la URL
       className={index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
       onClick={() => handleLinkClick(index)}
-      style={{ display: verificacionSubmodulo(String(item.route), pathname) ? 'flex' : 'none' }}
+      style={{ display: verificacion1(String(item.route), pathname) ? 'flex' : 'none' }}
     >
       {item.name}
     </a>
