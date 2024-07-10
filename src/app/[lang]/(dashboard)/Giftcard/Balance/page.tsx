@@ -218,7 +218,6 @@ export default function Giftcard() {
         data: dataCards.consumesOfYear.map(item => item.total)
       }
     ]
-    console.log(datatransaccionesPormes, 'mes')
   }
 
   if (datatransaccionesPormes?.values()) {

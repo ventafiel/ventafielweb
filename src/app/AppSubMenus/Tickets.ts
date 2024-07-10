@@ -2,11 +2,7 @@ import enTranslations from '@/data/dictionaries/en.json'
 import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
-
-export type RouteItem = {
-  name: string
-  route: string
-}
+import type { RouteItem } from '@/types/apps/RouteItemType'
 
 export function Tickets(locale: string): RouteItem[] {
   let translations

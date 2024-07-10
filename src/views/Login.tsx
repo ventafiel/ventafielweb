@@ -235,6 +235,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   </InputAdornment>
                 )
               }}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  handlerClick()
+                }
+              }}
             />
             <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
               <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
