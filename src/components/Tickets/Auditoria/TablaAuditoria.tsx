@@ -43,6 +43,8 @@ import tableStyles from '@core/styles/table.module.css'
 import { CardContent, Grid } from '@mui/material'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -101,6 +103,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
+  const params = useParams()
+
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -150,7 +154,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('fecha', {
-        header: 'Fecha',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -164,7 +168,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('valor', {
-        header: 'Valor',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.valor,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -178,7 +182,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('motivo', {
-        header: 'Motivo',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.motivo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -192,7 +196,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('ticketno', {
-        header: 'Ticket Numero',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.ticketNumero,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -206,7 +210,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('subject', {
-        header: 'Asunto',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.asunto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -220,7 +224,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('sucursal', {
-        header: 'Sucursal',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.sucursal,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -234,7 +238,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('cliente', {
-        header: 'Cliente',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -294,7 +298,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <CardHeader title='Auditoria de Tickets' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params).Tickets.AuditoriaTabla.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           {/* <FiltersGanadoresSorteo setData={setData} tableData={data} /> */}
@@ -305,8 +309,14 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
                 selected={initDate}
                 id='select-initDate'
                 onChange={(date: Date) => setinitDate(date)}
-                placeholderText='Seleccione la fecha de inicio'
-                customInput={<CustomTextField label='Fecha Inicio' required fullWidth />}
+                placeholderText={TraduccionPages(params).Tickets.AuditoriaTabla.fechaInicioPlaceholder}
+                customInput={
+                  <CustomTextField
+                    label={TraduccionPages(params).Tickets.AuditoriaTabla.fechaInicio}
+                    required
+                    fullWidth
+                  />
+                }
               />
             </Grid>
             <Grid item xs={12} sm={6} md={3} lg={3}>
@@ -314,8 +324,10 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
                 selected={endDate}
                 id='select-endDate'
                 onChange={(date: Date) => setendDate(date)}
-                placeholderText='Seleccione la fecha de Fin'
-                customInput={<CustomTextField label='Fecha Fin' required fullWidth />}
+                placeholderText={TraduccionPages(params).Tickets.AuditoriaTabla.fechaFinPlaceholder}
+                customInput={
+                  <CustomTextField label={TraduccionPages(params).Tickets.AuditoriaTabla.fechaFin} required fullWidth />
+                }
               />
             </Grid>
           </div>
@@ -336,7 +348,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Ticket'
+              placeholder={TraduccionPages(params).Tickets.AuditoriaTabla.buscar}
               className='is-full sm:is-auto'
             />
             <Buttonexport data={data} />

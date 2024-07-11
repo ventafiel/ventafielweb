@@ -149,13 +149,172 @@
   },
   "Tickets": {
     "Tickets": "التذاكر",
+    "TicketsCards": {
+      "ticketsActivos": "التذاكر النشطة",
+      "ticketsNewSus": "1.2 ألف مشترك جديد",
+      "ticketsInactivos": "التذاكر غير النشطة",
+      "ticketsNewOrd": "2.4 ألف طلب جديد",
+      "emitidosTitulo": "صدر خلال العام",
+      "emitidosConsumidos": "تم استهلاكه",
+      "emitidosPendientes": "معلقة",
+      "ventasTitulo": "مبيعات العام",
+      "totalTitulo": "إجمالي العملاء",
+      "totalSemana": "الأسبوع الماضي"
+    },
+    "TicketsFiltro": {
+      "titulo": "تذاكر",
+      "numeroTickets": "رقم التذكرة",
+      "valor": "القيمة",
+      "secuenciaInicio": "بداية التسلسل",
+      "secuenciaFin": "نهاية التسلسل",
+      "nfc": "NFC",
+      "factura": "فاتورة",
+      "terminal": "المحطة",
+      "seleccionaTerminal": "اختر المحطة",
+      "lugarConsumo": "مكان الاستهلاك",
+      "seleccionaFechaInicio": "اختر تاريخ البداية",
+      "fechaInicio": "تاريخ البداية",
+      "seleccionaFechaFin": "اختر تاريخ النهاية",
+      "fechaFin": "تاريخ النهاية",
+      "estado": "الحالة",
+      "todos": "الكل",
+      "disponible": "متاح للتعيين",
+      "activo": "نشط",
+      "inactivo": "غير نشط",
+      "consumido": "مستهلك",
+      "cancelado": "ملغى",
+      "asignadoA": "مُعيَّن لـ"
+    },
+    "TicketsTable": {
+      "numero": "رقم",
+      "secuencia": "تسلسل",
+      "valor": "قيمة",
+      "status": "الحالة",
+      "nombreCliente": "اسم العميل",
+      "fechaEmision": "تاريخ الإصدار",
+      "nfc": "NFC",
+      "fechaConsumo": "تاريخ الاستهلاك",
+      "empresaConsumo": "شركة الاستهلاك",
+      "productoConsumo": "منتج الاستهلاك",
+      "cantidadConsumo": "كمية الاستهلاك",
+      "usuarioConsumo": "مستخدم الاستهلاك",
+      "terminal": "المحطة"
+    },
     "Productos": "المنتجات",
-    "Lista_Clientes": "قائمة العملاء",
+    "ProductosTabla": {
+      "titulo": "الفائزون",
+      "boton": "إضافة منتج",
+      "buscar": "بحث",
+      "codigo": "الرمز",
+      "codigoBarra": "الباركود",
+      "nombreProducto": "اسم المنتج",
+      "precioVenta": "سعر البيع",
+      "unidadMedida": "وحدة القياس",
+      "tiene": "لديه ضريبة",
+      "porcentaje": "% الضريبة",
+      "dividir": "تقسيم الكمية",
+      "monto": "مبلغ إصدار التذكرة",
+      "propina": "بقشيش قانوني",
+      "numero": "الرقم",
+      "precio": "السعر",
+      "unidad": "الوحدة",
+      "diez": "عشرة",
+      "vente": "عشرون",
+      "trenta": "ثلاثون",
+      "si": "نعم",
+      "no": "لا",
+      "programarCambio": "جدولة تغيير السعر",
+      "diaCambio": "يوم تغيير السعر",
+      "aceptar": "موافق",
+      "cancelar": "إلغاء",
+      "datosNoDisponibles": "البيانات غير متوفرة"
+    },
     "Ordenes": "أوامر",
+    "OrdenesCard": {
+      "ordenes": "الطلبات",
+      "porConsumir": "قابل للاستهلاك",
+      "total": "الإجمالي",
+      "activos": "نشطة",
+      "inactivos": "غير نشطة"
+    },
+    "OrdenesTabla": {
+      "buscar": "البحث عن التذكرة",
+      "acciones": "الإجراءات",
+      "numero": "الرقم",
+      "fecha": "التاريخ",
+      "cantidad": "الكمية",
+      "consumidos": "المستهلكة",
+      "valor": "القيمة",
+      "porConsumir": "المتبقي",
+      "rnc": "الرقم الوطني للتجارة",
+      "nombre": "الاسم",
+      "ncf": "NCF",
+      "estado": "الحالة",
+      "ordenCapturada": "الطلب الملتقط",
+      "referencia": "الإشارة",
+      "fechaInicio": "تاريخ البداية",
+      "fechaFin": "تاريخ النهاية"
+    },
+    "Lista_Clientes": "قائمة العملاء",
     "Verificacion_de_Tickets": "التحقق من التذاكر",
+    "Verificacion_de_Tickets_Filtro": {
+      "titulo": "تحقق من التذاكر",
+      "empresa": "الشركة",
+      "cliente": "العميل",
+      "busqueda": "البحث",
+      "busquedaPlaceholder": "افصل التذاكر بفواصل “,”",
+      "buscar": "بحث",
+      "validarTicket": "تحقق من التذاكر"
+    },
+    "Verificacion_de_Tickets_Tabla": {
+      "numero": "الرقم",
+      "secuencia": "التسلسل",
+      "valor": "القيمة",
+      "status": "الحالة",
+      "nombre": "الاسم",
+      "fechaEmision": "تاريخ الاصدار",
+      "fechaConsumo": "تاريخ الاستهلاك",
+      "productoConsumo": "المنتج المستهلك",
+      "cantidadConsumo": "كمية الاستهلاك",
+      "usuarioConsumo": "مستخدم الاستهلاك",
+      "estacion": "المحطة",
+      "usuarioVerificado": "المستخدم الموثق",
+      "fechaVerificado": "تاريخ التوثيق",
+      "ncfVerificado": "NCF موثق"
+    },
+    "Verificacion_de_Tickets_Dialog": {
+      "titulo": "تحقق من التذاكر",
+      "ncf": "NCF",
+      "ncfPlaceholder": "ادخل NCF"
+    },
     "Configuracion": "الإعدادات",
+    "ConfiguracionCard": {
+      "agregarValor": "إضافة قيمة",
+      "accion": "إجراء",
+      "valorDelTicket": "قيمة التذكرة"
+    },
+    "ConfiguracionDialog": {
+      "titulo": "إنشاء تسمية جديدة",
+      "guardar": "حفظ",
+      "cancelar": "إلغاء"
+    },
     "Generar": "إنشاء تذاكر",
-    "Auditoria": "تدقيق"
+    "Auditoria": "تدقيق",
+    "AuditoriaTabla": {
+      "titulo": "تدقيق التذاكر",
+      "fechaInicio": "تاريخ البدء",
+      "fechaInicioPlaceholder": "اختر تاريخ البدء",
+      "fechaFin": "تاريخ الانتهاء",
+      "fechaFinPlaceholder": "اختر تاريخ الانتهاء",
+      "buscar": "البحث عن تذكرة",
+      "fecha": "التاريخ",
+      "valor": "القيمة",
+      "motivo": "السبب",
+      "ticketNumero": "رقم التذكرة",
+      "asunto": "الموضوع",
+      "sucursal": "الفرع",
+      "cliente": "العميل"
+    }
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
@@ -170,9 +329,78 @@
   },
   "Sorteo": {
     "Parametro": "المعلمة",
+    "ParametroTable": {
+      "TituloPrincipal": "معلمات السحب",
+      "inputCompania": "الشركة",
+      "inputSecPermisos": "قسم الجوائز الفورية:",
+      "inputSecuenciaInstantanea": "التسلسل الفوري الحالي:",
+      "inputLimiteSorteo": "الحد الفوري للسحب:",
+      "inputFechaLimite": "الموعد النهائي لإنتاج التذاكر:",
+      "inputMontoMinimo": "الحد الأدنى لإنتاج الجوائز:",
+      "inputsLineaDeMensaje": "سطر الرسالة",
+      "inputsLineaGanador": "سطر الفائز",
+      "inputsLineaPerdedor": "سطر الخاسر",
+      "inputImprimir": "طباعة التذاكر",
+      "botonGrabar": "حفظ"
+    },
     "BoletosAuto": "المعلمة",
+    "BoletosAutoFiltro": {
+      "buscar": "البحث",
+      "botonAceptar": "قبول",
+      "inputFechaInicio": "تاريخ البدء",
+      "inputFechaFin": "تاريخ الانتهاء",
+      "inputOperarios": "المشغلين",
+      "inputEstado": "الحالة",
+      "inputTerminales": "المحطات"
+    },
+    "BoletosAutoTabla": {
+      "boleto": "تذكرة",
+      "fechaCreacion": "تاريخ الإنشاء",
+      "est": "الحالة",
+      "nombre": "الاسم",
+      "cedula": "الهوية",
+      "telefono": "الهاتف",
+      "celular": "الجوال",
+      "direccion": "العنوان",
+      "terminal": "المحطة",
+      "operario": "المشغل"
+    },
     "PrimosInsta": "الجوائزالفورية",
+    "PremiosInstaTable": {
+      "buscar": "البحث",
+      "botonCrear": "إنشاء جائزة",
+      "codigo": "الرمز",
+      "nombre": "الاسم",
+      "grupoTerminal": "مجموعة المحطة",
+      "cantidad": "الكمية",
+      "action": "الإجراء"
+    },
+    "PrimosInstaDialog": {
+      "tituloCrear": "إنشاء جائزة فورية",
+      "tituloModificar": "تعديل جائزة فورية",
+      "codigo": "الكود",
+      "nombre": "الاسم",
+      "cantidad": "الكمية",
+      "grupo": "المجموعة",
+      "botonGuardar": "حفظ",
+      "botonCancelar": "إلغاء"
+    },
     "GanadoresSorteoInsta": "الفائزينبالسحبالفوري",
+    "GanadoresSorteoInstaTabla": {
+      "titulo": "الفائزين",
+      "numero": "الرقم",
+      "fecha": "التاريخ",
+      "cedula": "الهوية",
+      "operario": "العامل",
+      "terminal": "المحطة",
+      "producto": "المنتج",
+      "cantidad": "الكمية",
+      "monto": "المبلغ",
+      "impuesto": "الضريبة",
+      "total": "الإجمالي",
+      "premioOtorgado": "الجائزة الممنوحة",
+      "cantidaPremios": "عدد الجوائز"
+    },
     "ResumenGanadores": "ملخصالفائزين"
   },
   "Compras": {
@@ -187,16 +415,176 @@
   },
   "Referimiento": {
     "Referidos": "المشار اليها",
-    "Configuracion": "الإعدادات"
+    "ReferidosCards": {
+      "UsuariosReferidos": {
+        "titulo": "المستخدمون المُحالون",
+        "subtitulo": "الشهر الماضي"
+      },
+      "Indice": {
+        "titulo": "معدل تحويل المُحال",
+        "subtitulo": "10k أكثر ما تم إنفاقه من الشهر الماضي"
+      },
+      "Conversiones": {
+        "titulo": "التحويلات المعلقة",
+        "subtitulo": "هذا الشهر"
+      },
+      "Promedio": {
+        "titulo": "متوسط المُحالين اليومي",
+        "subtitulo": "الأسبوع الماضي"
+      },
+      "Clientes": {
+        "titulo": "العملاء المحتملين المولدون",
+        "subtitulo": "تقارير شهرية"
+      }
+    },
+    "ReferidosTabla": {
+      "botonNuevoProducto": "منتج جديد",
+      "clientes": "العملاء",
+      "clienteId": "معرف العميل",
+      "pais": "الدولة",
+      "pedidos": "الطلبات",
+      "unidad": "وحدة القياس"
+    },
+    "Configuracion": "الإعدادات",
+    "ConfiguracionFormulario": {
+      "titulo": "إعدادات الإحالة",
+      "porcentaje": "نسبة المحال",
+      "porcentajePlaceholder": "النسبة المئوية",
+      "tipo": "نوع التطبيق للمحال",
+      "tipoPlaceholderUno": "الشراء الأول",
+      "tipoPlaceholderDos": "جميع الشراء",
+      "boton": "حفظ"
+    }
   },
   "Reseervaciones": {
     "Listado": "قائمة",
+    "ListadoCards": {
+      "Reservas": {
+        "titulo": "الحجوزات",
+        "subtitulo": "الشهر الحالي"
+      },
+      "Crecimiento": {
+        "titulo": "نمو الإيرادات",
+        "subtitulo": "تقرير أسبوعي"
+      },
+      "Resumen": {
+        "titulo": "ملخص المبيعات",
+        "orden": "الطلب",
+        "visitas": "الزيارات"
+      }
+    },
+    "ListadoTabla": {
+      "titulo": "الحجوزات",
+      "boton": "حجز جديد",
+      "id": "المعرف",
+      "fecha": "التاريخ",
+      "tarjeta": "البطاقة",
+      "puntos": "النقاط",
+      "avatar": "الصورة الشخصية",
+      "valor": "القيمة",
+      "boletos": "التذاكر",
+      "identificacion": "الهوية",
+      "nombre": "الاسم",
+      "detalle": "التفاصيل",
+      "cantidad": "الكمية"
+    },
     "Calendario": "تقويم",
-    "Configuracion": "إعداد"
+    "CalendarioSideBar": {
+      "botonAgregarEvento": "إضافة حدث",
+      "tituloFiltro": "فلاتر الأحداث",
+      "verTodos": "عرض الكل",
+      "personal": "شخصي",
+      "negocio": "أعمال",
+      "familia": "عائلي",
+      "feriado": "عطلة",
+      "etc": "إلخ"
+    },
+    "Configuracion": "إعداد",
+    "ConfiguracionTags": {
+      "tipoNegocio": "نوع العمل",
+      "mesa": "الطاولات",
+      "serviciosProfesionales": "الخدمات المهنية",
+      "empresaServicios": "شركة الخدمات",
+      "operadores": "المشغلون"
+    },
+    "ConfiguracionCheckCards": {
+      "tituloRestaurante": "مطعم",
+      "subtituloRestaurante": "الحانات، الديسكو، غرف الطعام.",
+      "tituloServiciosProfesionales": "الخدمات المهنية",
+      "subtituloServiciosProfesionales": "أطباء، فنيين، كهربائيين، حلاقين، منظمين للفعاليات، إلخ.",
+      "tituloEmpresaServicio": "شركة الخدمات",
+      "subtituloEmpresaServicio": "عيادات، مراكز السيارات، صالونات تجميل، حلاقين، وكالات السفر، إلخ."
+    },
+    "ConfiguracionMesa": {
+      "botonCrear": "إنشاء طاولة",
+      "botonModificar": "تعديل الطاولة",
+      "botonGuardar": "حفظ",
+      "botonCancelar": "إلغاء",
+      "titulo": "قائمة الطاولات",
+      "nombre": "الاسم",
+      "mesa": "الطاولات",
+      "cantidadMesas": "عدد الطاولات",
+      "cantidadPersonas": "عدد الأشخاص",
+      "localizacion": "الموقع",
+      "tipo": "النوع",
+      "precio": "السعر"
+    },
+    "ConfiguracionServicios": {
+      "botonCrear": "إنشاء خدمة",
+      "botonModificar": "تعديل الخدمة",
+      "botonGuardar": "حفظ",
+      "botonCancelar": "إلغاء",
+      "buscar": "بحث",
+      "titulo": "قائمة الخدمات",
+      "nombre": "الاسم",
+      "nombreDelServicio": "اسم الخدمة",
+      "nombreDelServicioPlaceholder": "التجفيف",
+      "tiempo": "الوقت",
+      "tiempoPlaceholder": "1 ساعة",
+      "precio": "السعر",
+      "descripcion": "الوصف",
+      "descripcionPlaceholder": "الوصف..."
+    },
+    "ConfiguracionDropDown": {
+      "titulo": "تعديل / حذف",
+      "modificar": "تعديل",
+      "eliminar": "حذف"
+    },
+    "ConfiguracionOperadores": {
+      "botonCrear": "إنشاء مشغل",
+      "buscar": "البحث عن مشغل",
+      "titulo": "قائمة المشغلين",
+      "operadores": "المشغل",
+      "whatsapp": "واتساب",
+      "cedula": "الهوية",
+      "puesto": "المنصب",
+      "disponibilidad": "التوفر",
+      "subirFoto": "تحميل صورة المشغل",
+      "descripcionFoto1": "يسمح بملفات *.jpeg، *.jpg، *.png و *.gif",
+      "descripcionFoto2": "الحد الأقصى لحجم الملف هو 2 ميغابايت لكل ملف",
+      "nombreOperador": "اسم المشغل",
+      "correo": "البريد الإلكتروني",
+      "activo": "نشط",
+      "incativo": "غير نشط",
+      "lunes": "الاثنين",
+      "martes": "الثلاثاء",
+      "miercoles": "الأربعاء",
+      "jueves": "الخميس",
+      "viernes": "الجمعة",
+      "sabado": "السبت",
+      "domingo": "الأحد",
+      "desde": "من",
+      "hasta": "إلى",
+      "descripcion": "وصف المشغل",
+      "botonGuardar": "حفظ",
+      "botonCancelar": "إلغاء",
+      "fotoError": "يمكنك فقط تحميل 2 ملفات بحد أقصى 2 ميغابايت."
+    }
   },
   "Ofertas": {
     "Listado": "قائمة",
     "Reportes": "تقارير",
     "Configuracion": "الإعدادات"
-  }
+  },
+  "botonExportar": "تصدير"
 }

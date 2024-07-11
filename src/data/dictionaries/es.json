@@ -149,13 +149,172 @@
   },
   "Tickets": {
     "Tickets": "Tickets",
+    "TicketsCards": {
+      "ticketsActivos": "Tickets Activos",
+      "ticketsNewSus": "1.2k nuevo suscriptor",
+      "ticketsInactivos": "Tickets Inactivos",
+      "ticketsNewOrd": "2.4k nuevos pedidos",
+      "emitidosTitulo": "Emitidos en el año",
+      "emitidosConsumidos": "Consumidos",
+      "emitidosPendientes": "Pendientes",
+      "ventasTitulo": "Ventas del año",
+      "totalTitulo": "Total de Clientes",
+      "totalSemana": "La semana pasada"
+    },
+    "TicketsFiltro": {
+      "titulo": "Tickets",
+      "numeroTickets": "Numero de Ticket",
+      "valor": "Valor",
+      "secuenciaInicio": "Secuencia Inicio",
+      "secuenciaFin": "Secuencia Fin",
+      "nfc": "NFC",
+      "factura": "Factura",
+      "terminal": "Terminal",
+      "seleccionaTerminal": "Selecciona Terminal",
+      "lugarConsumo": "Lugar de Consumo",
+      "seleccionaFechaInicio": "Seleccione la fecha de inicio",
+      "fechaInicio": "Fecha Inicio",
+      "seleccionaFechaFin": "Seleccione la fecha de Fin",
+      "fechaFin": "Fecha Fin",
+      "estado": "Estado",
+      "todos": "Todos",
+      "disponible": "Disponible para asignar",
+      "activo": "Activo",
+      "inactivo": "Inactivo",
+      "consumido": "Consumido",
+      "cancelado": "Cancelado",
+      "asignadoA": "Asignado a"
+    },
+    "TicketsTable": {
+      "numero": "Numero",
+      "secuencia": "Secuencia",
+      "valor": "Valor",
+      "status": "Status",
+      "nombreCliente": "Nombre del Cliente",
+      "fechaEmision": "Fecha de Emision",
+      "nfc": "NFC",
+      "fechaConsumo": "Fecha de Consumo",
+      "empresaConsumo": "Empresa de Consumo",
+      "productoConsumo": "Producto de Consumo",
+      "cantidadConsumo": "Cantidad de Consumo",
+      "usuarioConsumo": "Usuario de Consumo",
+      "terminal": "Terminal"
+    },
     "Productos": "Productos",
-    "Lista_Clientes": "Lista de Clientes",
+    "ProductosTabla": {
+      "titulo": "Ganadores",
+      "boton": "Añadir Producto",
+      "buscar": "Buscar",
+      "codigo": "Codigo",
+      "codigoBarra": "Codigo de Barra",
+      "nombreProducto": "Nombre del Producto",
+      "precioVenta": "Precio de Venta",
+      "unidadMedida": "Unidad de Medida",
+      "tiene": "Tiene Impuesto",
+      "porcentaje": "% Impuesto",
+      "dividir": "Dividir Cantidad",
+      "monto": "Monto Generar Boleto",
+      "propina": "Propina Legal",
+      "numero": "Numero",
+      "precio": "Precio",
+      "unidad": "Unidad",
+      "diez": "Diez",
+      "vente": "Vente",
+      "trenta": "Trenta",
+      "si": "Si",
+      "no": "No",
+      "programarCambio": "Programar Cambio de Precio",
+      "diaCambio": "Dia de Cambio de Precio",
+      "aceptar": "Aceptar",
+      "cancelar": "Cancelar",
+      "datosNoDisponibles": "Datos no disponibles"
+    },
     "Ordenes": "Ordenes",
+    "OrdenesCard": {
+      "ordenes": "ordenes",
+      "porConsumir": "Por Consumir",
+      "total": "Total",
+      "activos": "Activos",
+      "inactivos": "Inactivos"
+    },
+    "OrdenesTabla": {
+      "buscar": "Buscar Ticket",
+      "acciones": "Acciones",
+      "numero": "Numero",
+      "fecha": "Fecha",
+      "cantidad": "Cantidad",
+      "consumidos": "Consumidos",
+      "valor": "Valor",
+      "porConsumir": "Por Consumir",
+      "rnc": "RNC",
+      "nombre": "Nombre",
+      "ncf": "NCF",
+      "estado": "Estado",
+      "ordenCapturada": "Orden Capturada",
+      "referencia": "Referencia",
+      "fechaInicio": "Fecha Inicio",
+      "fechaFin": "Fecha Fin"
+    },
     "Verificacion_de_Tickets": "Verificacion de Tickets",
+    "Verificacion_de_Tickets_Filtro": {
+      "titulo": "Verificacion de Tickets",
+      "empresa": "Empresa",
+      "cliente": "Cliente",
+      "busqueda": "Busqueda",
+      "busquedaPlaceholder": "Separar tickets por comas “,”",
+      "buscar": "Buscar",
+      "validarTicket": "Validar Tickets"
+    },
+    "Verificacion_de_Tickets_Tabla": {
+      "numero": "Número",
+      "secuencia": "Secuencia",
+      "valor": "Valor",
+      "status": "Status",
+      "nombre": "Nombre",
+      "fechaEmision": "Fecha de emision",
+      "fechaConsumo": "Fecha de consumo",
+      "productoConsumo": "Producto consumo",
+      "cantidadConsumo": "Cantidad consumo",
+      "usuarioConsumo": "Usuario consumo",
+      "estacion": "Estacion",
+      "usuarioVerificado": "Usuario Verificado",
+      "fechaVerificado": "Fecha Verificado",
+      "ncfVerificado": "NCF Verificado"
+    },
+    "Verificacion_de_Tickets_Dialog": {
+      "titulo": "Validar Tickets",
+      "ncf": "NCF",
+      "ncfPlaceholder": "Ingrese NCF"
+    },
+    "Lista_Clientes": "Lista de Clientes",
     "Configuracion": "Configuracion",
+    "ConfiguracionCard": {
+      "agregarValor": "Agregar Valor",
+      "accion": "Accion",
+      "valorDelTicket": "Valor del Ticket"
+    },
+    "ConfiguracionDialog": {
+      "titulo": "Crear Nueva Denominacion",
+      "guardar": "Guardar",
+      "cancelar": "Cancelar"
+    },
     "Generar": "Generar Tickets",
-    "Auditoria": "Auditoria"
+    "Auditoria": "Auditoria",
+    "AuditoriaTabla": {
+      "titulo": "Auditoria de Tickets",
+      "fechaInicio": "Fecha Inicio",
+      "fechaInicioPlaceholder": "Seleccione la fecha de Inicio",
+      "fechaFin": "Fecha Fin",
+      "fechaFinPlaceholder": "Seleccione la fecha de Fin",
+      "buscar": "Buscar Ticket",
+      "fecha": "Fecha",
+      "valor": "Valor",
+      "motivo": "Motivo",
+      "ticketNumero": "Ticket Numero",
+      "asunto": "Asunto",
+      "sucursal": "Sucursal",
+      "cliente": "Cliente"
+    }
   },
   "Comprobante": {
     "Comprobantes": "Comprobantes",
@@ -170,9 +329,78 @@
   },
   "Sorteo": {
     "Parametro": "Parametros",
+    "ParametroTable": {
+      "TituloPrincipal": "Parámetros de sorteo",
+      "inputCompania": "Compañia",
+      "inputSecPermisos": "Sec. premios instantaneos:",
+      "inputSecuenciaInstantanea": "Secuencia instantanea actual:",
+      "inputLimiteSorteo": "Límite sorteo instantaneo:",
+      "inputFechaLimite": "Fecha límite generar boletos:",
+      "inputMontoMinimo": "Monto mínimo generar premio:",
+      "inputsLineaDeMensaje": "Linea de Mensaje",
+      "inputsLineaGanador": "Linea Ganador",
+      "inputsLineaPerdedor": "Linea Perdedor",
+      "inputImprimir": "Imprimir los boletos",
+      "botonGrabar": "Grabar"
+    },
     "BoletosAuto": "Boletos Automaticos",
+    "BoletosAutoFiltro": {
+      "buscar": "Buscar",
+      "botonAceptar": "Aceptar",
+      "inputFechaInicio": "Fecha Inicio",
+      "inputFechaFin": "Fecha Fin",
+      "inputOperarios": "Operarios",
+      "inputEstado": "Estado",
+      "inputTerminales": "Terminales"
+    },
+    "BoletosAutoTabla": {
+      "boleto": "Boleto",
+      "fechaCreacion": "Fecha creacion",
+      "est": "Est",
+      "nombre": "Nombre",
+      "cedula": "Cedula",
+      "telefono": "Telefono",
+      "celular": "Celular",
+      "direccion": "direccion",
+      "terminal": "terminal",
+      "operario": "operario"
+    },
     "PrimosInsta": "Premios Instantaneos",
+    "PremiosInstaTable": {
+      "buscar": "buscar",
+      "botonCrear": "Crear Premio",
+      "codigo": "Codigo",
+      "nombre": "Nombre",
+      "grupoTerminal": "Grupo de terminal",
+      "cantidad": "Cantidad",
+      "action": "Action"
+    },
+    "PrimosInstaDialog": {
+      "tituloCrear": "Crear Premio Instantaneo",
+      "tituloModificar": "Modificar Premio Instantaneo",
+      "codigo": "Codigo",
+      "nombre": "Nombre",
+      "cantidad": "Cantidad",
+      "grupo": "Grupo",
+      "botonGuardar": "Guardar",
+      "botonCancelar": "Cancelar"
+    },
     "GanadoresSorteoInsta": "Ganadores Sorteo Instantaneo",
+    "GanadoresSorteoInstaTabla": {
+      "titulo": "Ganadores",
+      "numero": "Numero",
+      "fecha": "Fecha",
+      "cedula": "Cedula",
+      "operario": "Operario",
+      "terminal": "Terminal",
+      "producto": "producto",
+      "cantidad": "Cantidad",
+      "monto": "Monto",
+      "impuesto": "Impuesto",
+      "total": "Total",
+      "premioOtorgado": "Premio Otorgado",
+      "cantidaPremios": "Cantidad Premios"
+    },
     "ResumenGanadores": "Resumen Ganadores Instantaneo"
   },
   "Compras": {
@@ -187,16 +415,176 @@
   },
   "Referimiento": {
     "Referidos": "Referidos",
-    "Configuracion": "Configuracion"
+    "ReferidosCards": {
+      "UsuariosReferidos": {
+        "titulo": "Usuarios Referidos",
+        "subtitulo": "Ultimo Mes"
+      },
+      "Indice": {
+        "titulo": "Indice de Conversion Referido",
+        "subtitulo": "10k gastos más que el mes pasado"
+      },
+      "Conversiones": {
+        "titulo": "Conversiones Pendientes",
+        "subtitulo": "Este mes"
+      },
+      "Promedio": {
+        "titulo": "Promedio de referidos diarios",
+        "subtitulo": "La semana pasada"
+      },
+      "Clientes": {
+        "titulo": "Clientes potenciales generados",
+        "subtitulo": "Reportes mensuales"
+      }
+    },
+    "ReferidosTabla": {
+      "botonNuevoProducto": "Nuevo Producto",
+      "clientes": "Clientes",
+      "clienteId": "Cliente Id",
+      "pais": "País",
+      "pedidos": "Pedidos",
+      "unidad": "Unidad de Medida"
+    },
+    "Configuracion": "Configuracion",
+    "ConfiguracionFormulario": {
+      "titulo": "Configuracion Referimientos",
+      "porcentaje": "Porcentaje para Referidor",
+      "porcentajePlaceholder": "porcentaje",
+      "tipo": "Tipo de Aplicacion para Referidor",
+      "tipoPlaceholderUno": "Primera compra",
+      "tipoPlaceholderDos": "Todas las compras",
+      "boton": "Guardar"
+    }
   },
   "Reseervaciones": {
     "Listado": "Listado",
+    "ListadoCards": {
+      "Reservas": {
+        "titulo": "Reservas",
+        "subtitulo": "Mes actual"
+      },
+      "Crecimiento": {
+        "titulo": "Crecimiento de ingresos",
+        "subtitulo": "Reporte semanal"
+      },
+      "Resumen": {
+        "titulo": "Resumen de ventas",
+        "orden": "Orden",
+        "visitas": "Visitas"
+      }
+    },
+    "ListadoTabla": {
+      "titulo": "Reservas",
+      "boton": "Nueva Reservación",
+      "id": "id",
+      "fecha": "fecha",
+      "tarjeta": "tarjeta",
+      "puntos": "puntos",
+      "avatar": "avatar",
+      "valor": "valor",
+      "boletos": "boletos",
+      "identificacion": "identificación",
+      "nombre": "nombre",
+      "detalle": "detalle",
+      "cantidad": "cantidad"
+    },
     "Calendario": "Calendario",
-    "Configuracion": "Configuracion"
+    "CalendarioSideBar": {
+      "botonAgregarEvento": "Agregar Evento",
+      "tituloFiltro": "Filtros de eventos",
+      "verTodos": "Ver todos",
+      "personal": "Personal",
+      "negocio": "Negocio",
+      "familia": "Familia",
+      "feriado": "Dia feriado",
+      "etc": "ETC"
+    },
+    "Configuracion": "Configuracion",
+    "ConfiguracionTags": {
+      "tipoNegocio": "Tipo de negocios",
+      "mesa": "Mesas",
+      "serviciosProfesionales": "Servicios Profesionales",
+      "empresaServicios": "Empresa de Servicios",
+      "operadores": "Operadores"
+    },
+    "ConfiguracionCheckCards": {
+      "tituloRestaurante": "Restaurante",
+      "subtituloRestaurante": "Bares, Discotecas, Comedores.",
+      "tituloServiciosProfesionales": "Servicios Profesionales",
+      "subtituloServiciosProfesionales": "Doctores, Mecanicos, Electricistas, Barberos, Planificadora de eventos, etc.",
+      "tituloEmpresaServicio": "Empresa de Servicios",
+      "subtituloEmpresaServicio": "Clinicas, Centro Automotriz, Salones de Belleza, Barberias, Agencias de viaje, etc."
+    },
+    "ConfiguracionMesa": {
+      "botonCrear": "Crear Mesa",
+      "botonModificar": "Modificar Mesa",
+      "botonGuardar": "Guardar",
+      "botonCancelar": "Cancelar",
+      "titulo": "Lista de Mesas",
+      "nombre": "Nombre",
+      "mesa": "Mesas",
+      "cantidadMesas": "Cantidad de mesas",
+      "cantidadPersonas": "Cantidad  de Personas",
+      "localizacion": "Localizacion",
+      "tipo": "Tipo",
+      "precio": "Precio"
+    },
+    "ConfiguracionServicios": {
+      "botonCrear": "Crear Servicio",
+      "botonModificar": "Modificar Servicio",
+      "botonGuardar": "Guardar",
+      "botonCancelar": "Cancelar",
+      "buscar": "Buscar",
+      "titulo": "Lista de servicios",
+      "nombre": "Nombre",
+      "nombreDelServicio": "Nombre del servicio",
+      "nombreDelServicioPlaceholder": "Secado",
+      "tiempo": "Tiempo",
+      "tiempoPlaceholder": "1 Hora",
+      "precio": "Precio",
+      "descripcion": "Descripcion",
+      "descripcionPlaceholder": "Descripcion..."
+    },
+    "ConfiguracionDropDown": {
+      "titulo": "Modificar / Eliminar",
+      "modificar": "Modificar",
+      "eliminar": "Eliminar"
+    },
+    "ConfiguracionOperadores": {
+      "botonCrear": "Crear Operador",
+      "buscar": "Buscar Operador",
+      "titulo": "Lista de Operadores",
+      "operadores": "Operador",
+      "whatsapp": "Whatsapp",
+      "cedula": "Cedula",
+      "puesto": "Puesto",
+      "disponibilidad": "disponibilidad",
+      "subirFoto": "Subir fotografía del operador",
+      "descripcionFoto1": "Se permiten archivos *.jpeg, *.jpg, *.png y *.gif",
+      "descripcionFoto2": "Tamaño máximo de 2 MB por archivo",
+      "nombreOperador": "Nombre del Operador",
+      "correo": "Correo Electrónico",
+      "activo": "Activo",
+      "incativo": "Inactivo",
+      "lunes": "Lunes",
+      "martes": "Martes",
+      "miercoles": "Miercoles",
+      "jueves": "Jueves",
+      "viernes": "Viernes",
+      "sabado": "Sábado",
+      "domingo": "Domingo",
+      "desde": "Desde",
+      "hasta": "Hasta",
+      "descripcion": "Descripción del Operador",
+      "botonGuardar": "Guardar",
+      "botonCancelar": "Cancelar",
+      "fotoError": "Solo puedes cargar 2 archivos y un tamaño máximo de 2 MB."
+    }
   },
   "Ofertas": {
     "Listado": "Listado",
     "Reportes": "Reportes",
     "Configuracion": "Configuracion"
-  }
+  },
+  "botonExportar": "Exportar"
 }

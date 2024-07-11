@@ -47,6 +47,8 @@ import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDel
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,6 +111,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const TablaRestaurante = ({ tableData }: { tableData: any }) => {
+  const params = useParams()
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -121,10 +125,10 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} />
+        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} data={data} />
       }),
       columnHelper.accessor('nombre', {
-        header: 'nombre',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -132,7 +136,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('mesa', {
-        header: 'mesas',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.mesa}
@@ -140,7 +144,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('cantidadPersonas', {
-        header: 'cantidad  de personas',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.cantidadPersonas}
@@ -148,7 +152,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('localizacion', {
-        header: 'localizacion',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.localizacion}
@@ -156,7 +160,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('tipo', {
-        header: 'tipo',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.tipo}
@@ -164,7 +168,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('precio', {
-        header: 'precio',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             ${row.original.precio}
@@ -215,14 +219,14 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de Mesas
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo}
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
             className='is-full sm:is-auto'
           />
 
@@ -239,7 +243,10 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrear buttonTitle={'Crear Mesa'} tipoNegocio={'restaurante'} />
+            <ButtonCrear
+              buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+              tipoNegocio={'restaurante'}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>

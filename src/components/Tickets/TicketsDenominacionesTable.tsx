@@ -51,6 +51,8 @@ import { GetDenominaciones, EliminarDenominacion } from '@/libs/Tickets/TicketsM
 import UseClientsRequestHook from '@/hooks/UseFidelizacionRequestApi'
 import DialogCreateDeno from './DialogCreateDeno'
 import Alert from '@mui/material/Alert'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -81,6 +83,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const columnHelper = createColumnHelper<DenominacionesWithAction>()
 
 const TicketsDenominacionesTable = () => {
+  const params = useParams()
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const response: any[] = UseClientsRequestHook(GetDenominaciones, Values.empresaId).data
@@ -130,7 +133,7 @@ const TicketsDenominacionesTable = () => {
   const columns = useMemo<ColumnDef<DenominacionesWithAction, any>[]>(
     () => [
       columnHelper.accessor('Action', {
-        header: 'Accion',
+        header: TraduccionPages(params).Tickets.ConfiguracionCard.accion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -142,7 +145,7 @@ const TicketsDenominacionesTable = () => {
         )
       }),
       columnHelper.accessor('valor', {
-        header: 'Valor del Ticket',
+        header: TraduccionPages(params).Tickets.ConfiguracionCard.valorDelTicket,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -223,7 +226,7 @@ const TicketsDenominacionesTable = () => {
 
         <div className='flex justify-end flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button onClick={OpenDIalogo}>Agregar Valor</Button>
+            <Button onClick={OpenDIalogo}>{TraduccionPages(params).Tickets.ConfiguracionCard.agregarValor}</Button>
           </div>
         </div>
 

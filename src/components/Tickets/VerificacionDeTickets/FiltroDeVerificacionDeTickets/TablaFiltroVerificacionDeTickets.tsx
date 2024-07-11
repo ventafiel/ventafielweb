@@ -41,6 +41,9 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import Buttonexport from '@/components/utils/Buttonexport'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -74,6 +77,8 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => {
+  const params = useParams()
+
   // States
   /* const [addUserOpen, setAddUserOpen] = useState(false) */
   const [rowSelection, setRowSelection] = useState({})
@@ -108,7 +113,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       },
       columnHelper.accessor('numero', {
-        header: 'número',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.numero,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.numero}
@@ -116,7 +121,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('secuencia', {
-        header: 'secuencia',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.secuencia,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.secuencia}
@@ -124,7 +129,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('valor', {
-        header: 'valor',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.valor,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.valor}
@@ -132,7 +137,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('status', {
-        header: 'status',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.status,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.status}
@@ -140,7 +145,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'nombre',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -148,7 +153,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('fecha_emision', {
-        header: 'fecha_emision',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.fechaEmision,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.fecha_emision}
@@ -156,7 +161,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('fecha_consumo', {
-        header: 'fecha consumo',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.fechaConsumo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.fecha_consumo}
@@ -164,7 +169,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('producto_consumo', {
-        header: 'producto consumo',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.productoConsumo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.producto_consumo}
@@ -172,7 +177,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('cantidad_consumo', {
-        header: 'cantidad consumo',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.cantidadConsumo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.cantidad_consumo}
@@ -180,7 +185,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('usuario_consumo', {
-        header: 'usuario consumo',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.usuarioConsumo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.usuario_consumo}
@@ -188,7 +193,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('estacion', {
-        header: 'estacion',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.estacion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.estacion}
@@ -196,7 +201,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('usuario_verificado', {
-        header: 'usuario verificado',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.usuarioVerificado,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.usuario_verificado}
@@ -204,7 +209,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('fecha_verificado', {
-        header: 'fecha verificado',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.fechaVerificado,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.fecha_verificado}
@@ -212,7 +217,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
         )
       }),
       columnHelper.accessor('ncf_verificado', {
-        header: 'ncf verificado',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.ncfVerificado,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.ncf_verificado}
@@ -256,6 +261,11 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
   return (
     <>
       <Card>
+        <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Buttonexport data={data} />
+          </div>
+        </div>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>

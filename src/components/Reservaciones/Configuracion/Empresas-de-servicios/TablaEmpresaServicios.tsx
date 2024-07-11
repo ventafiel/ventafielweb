@@ -47,6 +47,8 @@ import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDel
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,6 +111,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const UserListTable = ({ tableData }: { tableData: any }) => {
+  const params = useParams()
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -121,10 +125,10 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown tipoNegocio={'empresa-servicios'} />
+        cell: () => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={data} />
       }),
       columnHelper.accessor('nombre', {
-        header: 'nombre',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -132,7 +136,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('tiempo', {
-        header: 'tiempo',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.tiempo}
@@ -140,7 +144,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('precio', {
-        header: 'precio',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.precio}
@@ -148,7 +152,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('descripcion', {
-        header: 'descripcion',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.descripcion}
@@ -199,14 +203,14 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de servicios
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.titulo}
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
             className='is-full sm:is-auto'
           />
 
@@ -223,7 +227,10 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrear buttonTitle={'Crear Servicio'} tipoNegocio={'empresa-servicios'} />
+            <ButtonCrear
+              buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear}
+              tipoNegocio={'servicios-profesionales'}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>

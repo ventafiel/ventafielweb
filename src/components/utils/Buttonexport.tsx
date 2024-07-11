@@ -40,7 +40,7 @@ const Buttonexport = ({ data }: Props) => {
       onClick={() => exportToExcel(data)}
       color='inherit'
     >
-      {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.Funciones.Exportar}
+      {TraduccionPages(useParams()).botonExportar}
     </Button>
   )
 }
