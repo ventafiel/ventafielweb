@@ -36,7 +36,8 @@ import tableStyles from '@core/styles/table.module.css'
 import { CardContent } from '@mui/material'
 
 import NewOperadores from './NewOperadores'
-import EditDeleteDropdown from '../EditDeleteDropdown'
+
+// import EditDeleteDropdown from '../EditDeleteDropdown'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -109,11 +110,12 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   // Hooks
   // const { lang: locale } = useParams()
 
+  //TODO: Agregar funcion de editar y eliminar
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown />
+        cell: () => ''
       }),
       columnHelper.accessor('operador', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
