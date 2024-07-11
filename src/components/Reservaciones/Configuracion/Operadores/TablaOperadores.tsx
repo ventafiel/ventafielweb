@@ -108,6 +108,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   // Hooks
   // const { lang: locale } = useParams()
 
+  //TODO: Agregar funcion de editar y eliminar
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       // columnHelper.accessor('editar', {
