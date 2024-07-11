@@ -7,12 +7,17 @@ import classNames from 'classnames'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { usePathname } from 'next/navigation'
+import { VerficacionFuntions } from '@/components/utils/VerficacionFuntions'
 
 type Props = {
   params: any
 }
 
 const FormCompany = ({ params }: Props) => {
+  const pathname = usePathname()
+  const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
+
   const [data] = useState({
     infoEmpresa: [
       {
@@ -287,7 +292,6 @@ const FormCompany = ({ params }: Props) => {
                         variant='outlined'
                         placeholder='Email'
                         value=''
-                        //onChange={e => setinfoEmpresa({ ...infoEmpresa, email: e.target.value })}
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
@@ -678,6 +682,7 @@ const FormCompany = ({ params }: Props) => {
             onClick={() => {
               //console.log(generaldata)
             }}
+            disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
           >
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Confirmar}
           </Button>
