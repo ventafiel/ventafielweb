@@ -4,6 +4,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import * as XLSX from 'xlsx'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type Props = {
   data: object[]

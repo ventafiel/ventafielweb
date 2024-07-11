@@ -439,7 +439,22 @@
       "cliente": "Cliente"
     },
     "Generar": "Generar Tickets",
-    "Auditoria": "Auditoria"
+    "Auditoria": "Auditoria",
+    "AuditoriaTabla": {
+      "titulo": "Auditoria de Tickets",
+      "fechaInicio": "Fecha Inicio",
+      "fechaInicioPlaceholder": "Seleccione la fecha de Inicio",
+      "fechaFin": "Fecha Fin",
+      "fechaFinPlaceholder": "Seleccione la fecha de Fin",
+      "buscar": "Buscar Ticket",
+      "fecha": "Fecha",
+      "valor": "Valor",
+      "motivo": "Motivo",
+      "ticketNumero": "Ticket Numero",
+      "asunto": "Asunto",
+      "sucursal": "Sucursal",
+      "cliente": "Cliente"
+    }
   },
   "Comprobante": {
     "Comprobantes": "Comprobantes",

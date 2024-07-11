@@ -439,7 +439,22 @@
       "cliente": "Client"
     },
     "Generar": "Générer des billets",
-    "Auditoria": "Audit"
+    "Auditoria": "Audit",
+    "AuditoriaTabla": {
+      "titulo": "Audit des Tickets",
+      "fechaInicio": "Date de Début",
+      "fechaInicioPlaceholder": "Sélectionnez la date de début",
+      "fechaFin": "Date de Fin",
+      "fechaFinPlaceholder": "Sélectionnez la date de fin",
+      "buscar": "Rechercher Ticket",
+      "fecha": "Date",
+      "valor": "Valeur",
+      "motivo": "Motif",
+      "ticketNumero": "Numéro de Ticket",
+      "asunto": "Sujet",
+      "sucursal": "Succursale",
+      "cliente": "Client"
+    }
   },
   "Comprobante": {
     "Comprobantes": "Comprobants",

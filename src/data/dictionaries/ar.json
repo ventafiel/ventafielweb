@@ -411,6 +411,16 @@
       "ncfPlaceholder": "ادخل NCF"
     },
     "Configuracion": "الإعدادات",
+    "ConfiguracionCard": {
+      "agregarValor": "إضافة قيمة",
+      "accion": "إجراء",
+      "valorDelTicket": "قيمة التذكرة"
+    },
+    "ConfiguracionDialog": {
+      "titulo": "إنشاء تسمية جديدة",
+      "guardar": "حفظ",
+      "cancelar": "إلغاء"
+    },
     "Generar": "إنشاء تذاكر",
     "ConfiguracionCard": {
       "agregarValor": "إضافة قيمة",

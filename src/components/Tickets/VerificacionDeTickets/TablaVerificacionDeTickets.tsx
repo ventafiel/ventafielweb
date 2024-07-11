@@ -249,7 +249,7 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
               setModalOpen(true)
             }}
           >
-            Validar Tickets
+            {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
           </Button>
         </CardContent>
       </Card>

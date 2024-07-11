@@ -424,7 +424,22 @@
       "cliente": "Client"
     }
     "Generar": "Generate Tickets",
-    "Auditoria": "Audit"
+    "Auditoria": "Audit",
+    "AuditoriaTabla": {
+      "titulo": "Ticket Audit",
+      "fechaInicio": "Start Date",
+      "fechaInicioPlaceholder": "Select Start Date",
+      "fechaFin": "End Date",
+      "fechaFinPlaceholder": "Select End Date",
+      "buscar": "Search Ticket",
+      "fecha": "Date",
+      "valor": "Value",
+      "motivo": "Reason",
+      "ticketNumero": "Ticket Number",
+      "asunto": "Subject",
+      "sucursal": "Branch",
+      "cliente": "Client"
+    }
   },
   "Comprobante": {
     "Comprobantes": "Receipts",
