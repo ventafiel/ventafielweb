@@ -14,6 +14,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetSucursales /*GetOperators,*/ } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type SucursalSchema = {
   rnc?: string
@@ -29,6 +31,7 @@ type SucursalSchema = {
 }
 
 const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
+  const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const ActualCompany = {
@@ -65,7 +68,7 @@ const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
         <CustomTextField
           select
           fullWidth
-          label='Empresa'
+          label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.empresa}
           required
           id='select-company'
           value={empresa}
@@ -86,7 +89,7 @@ const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
         <CustomTextField
           select
           fullWidth
-          label='Cliente'
+          label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.cliente}
           required
           id='select-company'
           value={cliente}
@@ -110,8 +113,8 @@ const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
           fullWidth
           required
           id='ticketNumber'
-          label='Búsqueda'
-          placeholder='Separar tickets por comas “,”'
+          label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
+          placeholder={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busquedaPlaceholder}
           defaultValue=''
           InputProps={{
             startAdornment: <i className='tabler-info-circle' />

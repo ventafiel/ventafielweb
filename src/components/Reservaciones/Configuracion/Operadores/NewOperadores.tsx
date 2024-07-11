@@ -25,6 +25,8 @@ import type { Breakpoint } from '@mui/material/styles'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { Checkbox, Grid } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type FileProp = {
   name: string
@@ -57,7 +59,7 @@ const NewOperadores = () => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
     },
     onDropRejected: () => {
-      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+      toast.error(TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.fotoError, {
         autoClose: 3000
       })
     }
@@ -105,7 +107,7 @@ const NewOperadores = () => {
         className='is-full sm:is-auto'
         onClick={handleClickOpen}
       >
-        Crear Operador
+        {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.botonCrear}
       </Button>
       <Dialog
         open={open}
@@ -115,7 +117,7 @@ const NewOperadores = () => {
         fullWidth={fullWidth}
       >
         <DialogTitle id='form-dialog-title' textAlign='center'>
-          Crear Operador
+          {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.botonCrear}
         </DialogTitle>
         <DialogContent>
           <Grid container spacing={3}>
@@ -127,10 +129,14 @@ const NewOperadores = () => {
                 </Avatar>
                 <div>
                   <Typography variant='h4' className='mbe-2.5'>
-                    Subir fotografía del operador
+                    {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.subirFoto}
                   </Typography>
-                  <Typography>Se permiten archivos *.jpeg, *.jpg, *.png y *.gif</Typography>
-                  <Typography>Tamaño máximo de 2 MB por archivo</Typography>
+                  <Typography>
+                    {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.descripcionFoto1}
+                  </Typography>
+                  <Typography>
+                    {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.descripcionFoto2}
+                  </Typography>
                 </div>
               </div>
               {files.length ? (
@@ -143,19 +149,49 @@ const NewOperadores = () => {
             <Grid item xs={12} md={6}>
               <div className='grid grid-cols-2 gap-4'>
                 <div>
-                  <CustomTextField required id='nombreOperador' label='Nombre del Operador' margin='dense' fullWidth />
+                  <CustomTextField
+                    required
+                    id='nombreOperador'
+                    label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.nombreOperador}
+                    margin='dense'
+                    fullWidth
+                  />
                 </div>
                 <div>
-                  <CustomTextField required id='cedula' label='Cédula' margin='dense' fullWidth />
+                  <CustomTextField
+                    required
+                    id='cedula'
+                    label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.cedula}
+                    margin='dense'
+                    fullWidth
+                  />
                 </div>
                 <div>
-                  <CustomTextField required id='email' label='Correo Electrónico' margin='dense' fullWidth />
+                  <CustomTextField
+                    required
+                    id='email'
+                    label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.correo}
+                    margin='dense'
+                    fullWidth
+                  />
                 </div>
                 <div>
-                  <CustomTextField required id='whatsapp' label='Whatsapp' margin='dense' fullWidth />
+                  <CustomTextField
+                    required
+                    id='whatsapp'
+                    label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.whatsapp}
+                    margin='dense'
+                    fullWidth
+                  />
                 </div>
                 <div>
-                  <CustomTextField required id='puesto' label='Puesto' margin='dense' fullWidth />
+                  <CustomTextField
+                    required
+                    id='puesto'
+                    label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.puesto}
+                    margin='dense'
+                    fullWidth
+                  />
                 </div>
                 <div>
                   <CustomTextField
@@ -167,8 +203,12 @@ const NewOperadores = () => {
                     margin='dense'
                     fullWidth
                   >
-                    <MenuItem value={'Activo'}>Activo</MenuItem>
-                    <MenuItem value={'Inactivo'}>Inactivo</MenuItem>
+                    <MenuItem value={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.activo}>
+                      {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.activo}
+                    </MenuItem>
+                    <MenuItem value={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.incativo}>
+                      {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.incativo}
+                    </MenuItem>
                   </CustomTextField>
                 </div>
               </div>
@@ -178,7 +218,7 @@ const NewOperadores = () => {
               <Grid container spacing={3} justifyContent='center'>
                 <Grid item xs={12} sm={4} md={1.5}>
                   <Checkbox />
-                  <label>Lunes</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.lunes}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -188,7 +228,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-lunes'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     className='is-[100px]'
@@ -199,12 +244,17 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-lunes'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
                 <Grid item xs={12} sm={6} md={1.5}>
                   <Checkbox />
-                  <label>Martes</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.martes}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -214,7 +264,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-martes'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     className='is-[100px]'
@@ -225,12 +280,17 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-martes'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
                 <Grid item xs={12} sm={6} md={1.5}>
                   <Checkbox />
-                  <label>Miercoles</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.miercoles}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -240,7 +300,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-miercoles'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     className='is-[100px]'
@@ -251,12 +316,17 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-miercoles'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
                 <Grid item xs={12} sm={6} md={1.5}>
                   <Checkbox />
-                  <label>Jueves</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.jueves}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -266,7 +336,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-jueves'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     showTimeSelect
@@ -277,12 +352,17 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-jueves'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
                 <Grid item xs={12} sm={6} md={1.5}>
                   <Checkbox />
-                  <label>Viernes</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.viernes}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -292,7 +372,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-viernes'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     className='is-[100px]'
@@ -303,12 +388,17 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-viernes'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
                 <Grid item xs={12} sm={6} md={1.5}>
                   <Checkbox />
-                  <label>Sabado</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.sabado}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -318,7 +408,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-sabado'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     className='is-[100px]'
@@ -329,12 +424,17 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-sabado'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
                 <Grid item xs={12} sm={6} md={1.5}>
                   <Checkbox />
-                  <label>Domingo</label>
+                  <label>{TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.domingo}</label>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -344,7 +444,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-desde-domingo'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Desde' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.desde}
+                        fullWidth
+                      />
+                    }
                   />
                   <AppReactDatepicker
                     className='is-[100px]'
@@ -355,7 +460,12 @@ const NewOperadores = () => {
                     dateFormat='h:mm aa'
                     id='time-only-picker-hasta-domingo'
                     onChange={(date: Date) => setTime(date)}
-                    customInput={<CustomTextField label='Hasta' fullWidth />}
+                    customInput={
+                      <CustomTextField
+                        label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth
+                      />
+                    }
                   />
                 </Grid>
               </Grid>
@@ -364,7 +474,7 @@ const NewOperadores = () => {
               <CustomTextField
                 required
                 id='descripcion'
-                label='Descripción del Operador'
+                label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.descripcion}
                 rows={4}
                 multiline
                 fullWidth
@@ -375,10 +485,10 @@ const NewOperadores = () => {
         <Grid container justifyContent='center'>
           <DialogActions className='dialog-actions-dense'>
             <Button variant='contained' onClick={handleClose}>
-              Guardar
+              {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.botonGuardar}
             </Button>
             <Button color='secondary' variant='tonal' onClick={handleClose}>
-              Cancelar
+              {TraduccionPages(useParams())?.Reseervaciones.ConfiguracionOperadores.botonCancelar}
             </Button>
           </DialogActions>
         </Grid>

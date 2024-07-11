@@ -71,6 +71,8 @@ import tableStyles from '@core/styles/table.module.css'
 import { CardContent } from '@mui/material'
 import FiltersTicketsMain from './TicketsMainFilters/filtersTicketsMain'
 import CircularProgress from '@mui/material/CircularProgress'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -190,6 +192,7 @@ type Tickets = {
 const columnHelper = createColumnHelper<Tickets>()
 
 const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
+  const params = useParams()
   // // States
 
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -229,7 +232,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       },
       columnHelper.accessor('ticketid', {
-        header: 'Numero',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.numero,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -243,7 +246,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('secuencia', {
-        header: 'Secuencia',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.secuencia,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -257,7 +260,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('valor', {
-        header: 'Valor',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.valor,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -271,7 +274,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('estado', {
-        header: 'Estatus',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.status,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -301,7 +304,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
       // }),
 
       columnHelper.accessor('clienteNombre', {
-        header: 'Nombre del Cliente',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.nombreCliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -315,7 +318,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('fecha_emision', {
-        header: 'Fecha de Emision',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.fechaEmision,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -329,7 +332,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('ncf', {
-        header: 'NCF',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.nfc,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -343,7 +346,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('consumo_fecha', {
-        header: 'Fecha de Consumo',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.fechaConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -357,7 +360,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('sucursalConsumo', {
-        header: 'Empresa de Consumo',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.empresaConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -371,7 +374,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('consumo_producto', {
-        header: 'Producto de Consumo',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.productoConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -385,7 +388,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('consumo_cantidad', {
-        header: 'Cantidad de Consumo',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.cantidadConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -399,7 +402,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('consumo_usuario', {
-        header: 'Usuario de Consumo',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.usuarioConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -413,7 +416,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
         )
       }),
       columnHelper.accessor('terminal', {
-        header: 'Terminal',
+        header: TraduccionPages(params)?.Tickets.TicketsTable.terminal,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -604,7 +607,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
   return (
     <>
       <Card>
-        <CardHeader title='Tickets' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <FiltersTicketsMain FilterData={FiltersTickectsMain} />
@@ -634,7 +637,7 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
               startIcon={<i className='tabler-upload' />}
               className='is-full sm:is-auto'
             >
-              Export
+              {TraduccionPages(useParams()).botonExportar}
             </Button>
             {/* <Button
               variant='contained'

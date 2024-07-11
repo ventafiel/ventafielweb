@@ -17,6 +17,8 @@ import type { ThemeColor } from '@core/types'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const SidebarLeft = (props: SidebarLeftProps) => {
   // Props
@@ -36,13 +38,28 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   // Vars
   const colorsArr = calendarsColor ? Object.entries(calendarsColor) : []
 
+  const getIdioma = (key: string): string | undefined => {
+    switch (key) {
+      case 'Personal':
+        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.personal
+      case 'Business':
+        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.negocio
+      case 'Family':
+        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.familia
+      case 'Holiday':
+        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.feriado
+      case 'ETC':
+        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.etc
+    }
+  }
+
   const renderFilters = colorsArr.length
     ? colorsArr.map(([key, value]: string[]) => {
         return (
           <FormControlLabel
             className='mbe-1'
             key={key}
-            label={key}
+            label={getIdioma(key)}
             control={
               <Checkbox
                 color={value as ThemeColor}
@@ -99,7 +116,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             onClick={handleSidebarToggleSidebar}
             startIcon={<i className='tabler-plus' />}
           >
-            Add Event
+            {TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
           </Button>
         </div>
         <Divider className='is-full' />
@@ -115,11 +132,11 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
         <div className='flex flex-col p-6 is-full'>
           <Typography variant='h5' className='mbe-4'>
-            Event Filters
+            {TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.tituloFiltro}
           </Typography>
           <FormControlLabel
             className='mbe-1'
-            label='View All'
+            label={TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.verTodos}
             control={
               <Checkbox
                 color='secondary'

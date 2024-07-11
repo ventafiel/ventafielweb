@@ -59,6 +59,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -117,7 +119,9 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
+const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
+  const params = useParams()
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[ProductosData])
@@ -149,7 +153,7 @@ const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
       },
 
       columnHelper.accessor('clienteid', {
-        header: 'CUSTOMERS',
+        header: TraduccionPages(params)?.Referimiento.ReferidosTabla.clientes,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -162,7 +166,7 @@ const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
         )
       }),
       columnHelper.accessor('clienteid', {
-        header: 'CUSTOMER ID',
+        header: TraduccionPages(params)?.Referimiento.ReferidosTabla.clienteId,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -175,7 +179,7 @@ const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
       }),
 
       columnHelper.accessor('pais', {
-        header: 'COUNTRY',
+        header: TraduccionPages(params)?.Referimiento.ReferidosTabla.pais,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -187,7 +191,7 @@ const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
         )
       }),
       columnHelper.accessor('id', {
-        header: 'ORDERS',
+        header: TraduccionPages(params)?.Referimiento.ReferidosTabla.pedidos,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -199,17 +203,17 @@ const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
         )
       }),
       columnHelper.accessor('id', {
-        header: 'Unidad de Medida',
+        header: TraduccionPages(params)?.Referimiento.ReferidosTabla.unidad,
         cell: () => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                 0
+                0
               </Typography>
             </div>
           </div>
         )
-      }),
+      })
     ],
     []
   )
@@ -281,7 +285,7 @@ const TableReferimientos = ({ ProductosData }: {ProductosData: any}) => {
           </CustomTextField>
           <Buttonexport data={data} />
           <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
-            Nuevo Producto
+            {TraduccionPages(params)?.Referimiento.ReferidosTabla.botonNuevoProducto}
           </Button>
         </div>
       </CardContent>

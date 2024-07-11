@@ -1,8 +1,11 @@
+'use client'
+
 import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
 import BarChartRevenueGrowth from '@/components/Reservaciones/Listas/BarChartRevenueGrowth'
 import SalesOverview from '@/components/Reservaciones/Listas/SalesOverview'
-import { getServerMode } from '@core/utils/serverHelpers'
 import { Grid } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const ReservacionesListCards = () => {
   function GetValuSeriesMonth() {
@@ -22,15 +25,14 @@ const ReservacionesListCards = () => {
   }
 
   const FacturasPerMonths = GetValuSeriesMonth()
-  const serverMode = getServerMode()
 
   return (
     <>
       <Grid container spacing={4}>
         <Grid item xs={6} sm={6} md={4} lg={1.75}>
           <LineAreaYearlySalesChart
-            title='Reservas'
-            subheader='Mes actual'
+            title={TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Reservas.titulo}
+            subheader={TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Reservas.subtitulo}
             Total={175}
             Porcertanje={16.2}
             series={FacturasPerMonths}
@@ -40,9 +42,9 @@ const ReservacionesListCards = () => {
         </Grid>
         <Grid item xs={8} sm={6} md={4} lg={4}>
           <BarChartRevenueGrowth
-            serverMode={serverMode}
-            title='Revenue Growth'
-            subheader='Weekly Report'
+            serverMode='dark'
+            title={TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Crecimiento.titulo}
+            subheader={TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Crecimiento.subtitulo}
             Total={4673}
             Porcertanje={15.2}
             height='248px'
@@ -51,7 +53,7 @@ const ReservacionesListCards = () => {
         </Grid>
         <Grid item xs={8} sm={6} md={4} lg={2}>
           <SalesOverview
-            subheader='Sales Overview'
+            subheader={TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Resumen.titulo}
             Porcentaje={18.2}
             Total={42.5}
             PorcertanjeOrder={62.2}

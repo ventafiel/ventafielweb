@@ -7,6 +7,8 @@ import { GetParametrosInfo } from '@/libs/Sorteo/ParametrosRequest'
 import type { Theme } from '@mui/material/styles'
 import classNames from 'classnames'
 import { useEffect, useState } from 'react'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type ParametrosType = {
   empresaid?: number
@@ -89,14 +91,14 @@ export default function Parametros() {
     <Card>
       <CardContent className='sm:!p-12'>
         <Grid>
-          <h1 style={{ color: 'orangered' }}>Parámetros de Sorteo</h1>
+          <h1 style={{ color: 'orangered' }}>{TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}</h1>
         </Grid>
         <br />
         <Grid item xs={12}>
           <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Compañia
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputCompania}
               </Typography>
               <TextField
                 select
@@ -111,7 +113,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Sec. premios instantaneos:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputSecPermisos}
               </Typography>
               <TextField
                 type='Number'
@@ -123,7 +125,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Secuencia instantanea actual:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputSecuenciaInstantanea}
               </Typography>
               <TextField
                 type='Number'
@@ -135,7 +137,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Límite sorteo instantaneo:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputLimiteSorteo}
               </Typography>
               <AppReactDatepicker
                 boxProps={{ className: 'is-full' }}
@@ -148,7 +150,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Fecha límite generar boletos:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputFechaLimite}
               </Typography>
               <AppReactDatepicker
                 boxProps={{ className: 'is-full' }}
@@ -161,7 +163,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Monto mínimo generar premio:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputMontoMinimo}
               </Typography>
               <TextField
                 type='Number'
@@ -173,7 +175,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea de Mensaje 1:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 1:
               </Typography>
               <TextField
                 type='Text'
@@ -186,7 +188,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea de Mensaje 2:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 2:
               </Typography>
               <TextField
                 type='Text'
@@ -199,7 +201,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea de Mensaje 3:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 3:
               </Typography>
               <TextField
                 type='Text'
@@ -212,7 +214,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea de Mensaje 4:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 4:
               </Typography>
               <TextField
                 type='Text'
@@ -225,7 +227,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea de Mensaje 5:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 5:
               </Typography>
               <TextField
                 type='Text'
@@ -238,7 +240,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Ganador 1:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 1:
               </Typography>
               <TextField
                 type='Text'
@@ -250,7 +252,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Ganador 2:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 2:
               </Typography>
               <TextField
                 type='Text'
@@ -262,7 +264,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Ganador 3:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 3:
               </Typography>
               <TextField
                 type='Text'
@@ -274,7 +276,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Ganador 4:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 4:
               </Typography>
               <TextField
                 type='Text'
@@ -286,7 +288,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Ganador 5:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 5:
               </Typography>
               <TextField
                 type='Text'
@@ -298,7 +300,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Perdedor 1:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 1:
               </Typography>
               <TextField
                 type='Text'
@@ -310,7 +312,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Perdedor 2:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 2:
               </Typography>
               <TextField
                 type='Text'
@@ -322,7 +324,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Perdedor 3:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 3:
               </Typography>
               <TextField
                 type='Text'
@@ -334,7 +336,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Perdedor 4:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 4:
               </Typography>
               <TextField
                 type='Text'
@@ -346,7 +348,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Linea Perdedor 5:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 5:
               </Typography>
               <TextField
                 type='Text'
@@ -358,7 +360,7 @@ export default function Parametros() {
             </div>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Imprimir los boletos:
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputImprimir}
               </Typography>
               <TextField
                 select

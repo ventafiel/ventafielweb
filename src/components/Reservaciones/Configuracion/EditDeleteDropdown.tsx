@@ -22,7 +22,11 @@ import DialogCrearRestaurante from '@/components/Reservaciones/Configuracion/Res
 
 import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/DialogCrearEmpresaServicio'
 
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+
 const EditDeleteDropdown = ({ tipoNegocio, data }: { tipoNegocio: string; data: Array<object> }) => {
+  const params = useParams()
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -69,7 +73,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data }: { tipoNegocio: string; data: 
   return (
     <>
       <Tooltip
-        title={'Modificar / Eliminar'}
+        title={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.titulo}
         onOpen={() => setTooltipOpen(true)}
         onClose={() => setTooltipOpen(false)}
         open={open ? false : tooltipOpen ? true : false}
@@ -97,11 +101,11 @@ const EditDeleteDropdown = ({ tipoNegocio, data }: { tipoNegocio: string; data: 
                 <MenuList onKeyDown={handleClose}>
                   <MenuItem className='gap-3' onClick={() => handleEditar()}>
                     <i className='tabler-edit  text-[22px]' />
-                    Modificar
+                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
                   </MenuItem>
                   <MenuItem className='gap-3' onClick={() => handleEliminar()}>
                     <i className='tabler-trash text-[22px]' />
-                    Eliminar
+                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.eliminar}
                   </MenuItem>
                 </MenuList>
               </ClickAwayListener>

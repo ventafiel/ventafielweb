@@ -10,6 +10,8 @@ import { styled } from '@mui/material/styles'
 
 // Custom Components Imports
 import CustomAvatar from '@core/components/mui/Avatar'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const LinearProgress = styled(MuiLinearProgress)(() => ({
   '&.MuiLinearProgress-colorInfo': { backgroundColor: 'var(--mui-palette-primary-main)' },
@@ -60,7 +62,7 @@ const SalesOverview = ({
               <CustomAvatar skin='light' color='info' variant='rounded' size={24}>
                 <i className='tabler-shopping-cart text-lg' />
               </CustomAvatar>
-              <Typography>Order</Typography>
+              <Typography>{TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Resumen.orden}</Typography>
             </div>
             <Typography variant='h5'>{PorcertanjeOrder}%</Typography>
             <Typography variant='body2' color='text.disabled'>
@@ -75,7 +77,7 @@ const SalesOverview = ({
           <div className='flex items-end flex-col plb-2'>
             <div className='flex items-center mbe-2 gap-x-[6px]'>
               <Typography color='text.secondary' className='m'>
-                Visits
+                {TraduccionPages(useParams())?.Reseervaciones.ListadoCards.Resumen.visitas}
               </Typography>
               <CustomAvatar skin='light' variant='rounded' size={24} color='primary'>
                 <i className='tabler-link text-lg' />

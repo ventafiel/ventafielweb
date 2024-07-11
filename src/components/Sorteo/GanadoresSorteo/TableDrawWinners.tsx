@@ -67,6 +67,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -175,6 +177,7 @@ const columnHelper = createColumnHelper<GanadoresInstantaneos>()
 
 const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; FiltersCall?: any }) => {
   // // States
+  const params = useParams()
 
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -213,7 +216,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       },
       columnHelper.accessor('ncf', {
-        header: 'Numero',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.numero,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -227,7 +230,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('fecha', {
-        header: 'Fecha',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -241,7 +244,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('rnc_cliente', {
-        header: 'Cedula',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.cedula,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -255,7 +258,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('usuario', {
-        header: 'Operario',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.operario,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -285,7 +288,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
       // }),
 
       columnHelper.accessor('terminal', {
-        header: 'Terminal',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.terminal,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -299,7 +302,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('producto', {
-        header: 'Producto',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -313,7 +316,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('cantidad', {
-        header: 'Cantidad',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.cantidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -327,7 +330,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('monto', {
-        header: 'Monto',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -341,7 +344,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('impuesto', {
-        header: 'Impuesto',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.impuesto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -355,7 +358,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('total', {
-        header: 'Total',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.total,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -369,7 +372,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('premio_nombre', {
-        header: 'Premio Otorgado',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.premioOtorgado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -383,7 +386,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
         )
       }),
       columnHelper.accessor('cantidad_premio', {
-        header: 'Cantidad Premios',
+        header: TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.cantidaPremios,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -555,7 +558,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
   return (
     <>
       <Card>
-        <CardHeader title='Ganadores' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params)?.Sorteo.GanadoresSorteoInstaTabla.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <FiltersGanadoresSorteo FilterData={FilterDataWinners} />
