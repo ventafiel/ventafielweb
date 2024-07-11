@@ -6,6 +6,8 @@ import classNames from 'classnames'
 import { Button } from '@mui/material'
 
 import { UpdateEmpresaConfiguracion } from '@/libs/FidelizacionApi/FidelizacionConfiguracionRequestApi'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // Define el tipo para la estructura de cada objeto
 type AddGeneralsData = {
@@ -47,7 +49,7 @@ const ButtonUpdateEmpresa = ({ data }: Props) => {
       className={classNames('min-is-[850px]')}
       onClick={() => UpdateEmpresa(data)}
     >
-      Grabar
+      {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.Funciones.Grabar}
     </Button>
   )
 }

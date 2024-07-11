@@ -70,6 +70,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -142,9 +143,13 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  params: any
+}
+
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const ClientesListTable = () => {
+const ClientesListTable = ({ params }: Props) => {
   const [pais, setPais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
 
@@ -221,7 +226,7 @@ const ClientesListTable = () => {
       },
 
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             {getAvatar({ avatar: row.original.avatar, nombre: row.original.nombre })}
@@ -235,7 +240,7 @@ const ClientesListTable = () => {
         )
       }),
       columnHelper.accessor('puntos', {
-        header: 'Puntos',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Puntos,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -248,7 +253,7 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('tarjetaid', {
-        header: 'Tarjeta',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Tarjeta,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -261,7 +266,7 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('telefono', {
-        header: 'Telefono',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Telefono,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -274,7 +279,7 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('correo', {
-        header: 'Correo',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Correo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -287,7 +292,7 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('country', {
-        header: 'Pais',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Pais,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -300,7 +305,7 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('estado', {
-        header: 'Estado',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -312,7 +317,7 @@ const ClientesListTable = () => {
         )
       }),
       columnHelper.accessor('city', {
-        header: 'Ciudad',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Ciudad,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -325,7 +330,7 @@ const ClientesListTable = () => {
       }),
 
       columnHelper.accessor('tipo', {
-        header: 'Tipo',
+        header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Tipo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -438,7 +443,7 @@ const ClientesListTable = () => {
               className='font-medium'
               color='text.primary'
             >
-              Clientes
+              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Clientes}
             </Typography>
           </CardContent>
         </Grid>
@@ -472,7 +477,9 @@ const ClientesListTable = () => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Estado</MenuItem>
+              <MenuItem value=''>
+                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
+              </MenuItem>
 
               {estadoOptions.map(option => (
                 <MenuItem key={option.regionId} value={option.regionId}>
@@ -490,7 +497,9 @@ const ClientesListTable = () => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Ciudad</MenuItem>
+              <MenuItem value=''>
+                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ciudad}
+              </MenuItem>
 
               {/* Itera sobre las opciones del objeto */}
               {ciudadOptions.map(option => (
@@ -509,7 +518,9 @@ const ClientesListTable = () => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Tipo</MenuItem>
+              <MenuItem value=''>
+                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Tipo}
+              </MenuItem>
 
               {/* Itera sobre las opciones del objeto */}
               {TipoOptions.map(option => (
@@ -525,7 +536,6 @@ const ClientesListTable = () => {
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-            <Typography className='hidden sm:block'>Show</Typography>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
@@ -542,11 +552,16 @@ const ClientesListTable = () => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
             className='is-[250px]'
           />
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            Buscar
+          <Button
+            variant='tonal'
+            startIcon={<i className='tabler-search' />}
+            className='is-full sm:is-auto'
+            onClick={handleClick}
+          >
+            {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
           </Button>
           <Buttonexport data={data} />
           <Button
@@ -556,7 +571,7 @@ const ClientesListTable = () => {
             href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
             className='is-full sm:is-auto'
           >
-            Nuevo Cliente
+            {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
           </Button>
         </div>
       </CardContent>

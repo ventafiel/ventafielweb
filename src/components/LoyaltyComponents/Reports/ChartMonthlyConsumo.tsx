@@ -12,6 +12,8 @@ import CardContent from '@mui/material/CardContent'
 // Third-party Imports
 import type { ApexOptions } from 'apexcharts'
 
+import { TraduccionPages } from '@/utils/TraduccionPages'
+
 // Type Imports
 // import type { SystemMode } from '@core/types'
 
@@ -30,7 +32,11 @@ const donutColors = {
   series5: '#b8edb8'
 }
 
-const ApexDonutChart = () => {
+type Props = {
+  params: any
+}
+
+const ApexDonutChart = ({ params }: Props) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
@@ -74,7 +80,7 @@ const ApexDonutChart = () => {
             total: {
               show: true,
               fontSize: '1.2rem',
-              label: 'Promedio Cosumo',
+              label: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ganancias,
               formatter: () => '-1.57%',
               color: rgbaToHex(`rgb(${theme.mainColorChannels[_mode]} / 0.9)`)
             }
@@ -125,7 +131,10 @@ const ApexDonutChart = () => {
 
   return (
     <Card>
-      <CardHeader title='Porcentaje de consumo del mes' subheader='' />
+      <CardHeader
+        title={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.PorcentajeConsumoMes}
+        subheader=''
+      />
       <CardContent>
         <AppReactApexCharts type='donut' width='100%' height={400} options={options} series={[85, 16, 50, 50]} />
       </CardContent>

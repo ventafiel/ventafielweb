@@ -31,7 +31,59 @@
       "Funciones": {
         "NuevoCliente": "Nuevo Cliente",
         "Buscar": "Buscar",
-        "Exportar": "Exportar"
+        "Exportar": "Exportar",
+        "Grabar": "Grabar"
+      },
+      "chartPuntosPendientes": {
+        "titulo": "Puntos Pendientes",
+        "Subtitulo": "Ultimo mes"
+      },
+      "TablasFidelizacion": {
+        "Nombre": "Nombre",
+        "Puntos": "Puntos",
+        "Tarjeta": "Tarjeta",
+        "Telefono": "Telefono",
+        "Correo": "Correo",
+        "Pais": "Pais",
+        "Estado": "Estado",
+        "Ciudad": "Ciudad",
+        "Tipo": "Tipo",
+        "ID": "ID",
+        "Fecha": "Fecha",
+        "Valor": "Valor",
+        "Boletos": "Boletos",
+        "Identificacion": "Identificacion",
+        "Detalle": "Detalle",
+        "Cantidad": "Cantidad"
+      },
+      "LabelsFidelizacion": {
+        "Clientes": "Clientes",
+        "Estado": "Estado",
+        "Ciudad": "Ciudad",
+        "Tipo": "Tipo",
+        "ConsumoAnual": "Consumo Anual",
+        "Ganancias": "Ganancias",
+        "PorcentajeConsumoMes": "Porcentaje de consumo del mes",
+        "PromedioConsumo": "Promedio Consumo",
+        "CantidadTransacciones": "Cantidad de Transacciones",
+        "ResumenGanaciasSemanales": "Resumen de Ganacias Semanales",
+        "ReporteConsumo": "Reporte de Consumo",
+        "Año": "Año",
+        "Mes": "Mes",
+        "Sucursal": "Sucursal",
+        "Montoparacalcularpuntos": "Monto para calcular puntos",
+        "Cantidaddepuntosregalar": "Cantidad de puntos a regalar",
+        "PuntosporReferimiento": "Puntos por referimiento",
+        "ValordeCadaPunto": "Valor de cada punto",
+        "MontoparaEmitirBoletos": "Monto para emitir boletos",
+        "ImprimirTotaldePuntos": "Imprimir Total de puntos",
+        "CantidadDeBoletosEmitir": "Cantidad de boletos a emitir",
+        "FechaParaLimpiarPuntos": "Fecha para limpiar puntos",
+        "RedimirBoletos": "Redimir boletos por puntos",
+        "DiasParaVencer": "Dias para vencer puntos",
+        "PuntosParaGenerarBoletos": "Puntos para generar boletos",
+        "ImprimirBoletos": "Imprimir boletos",
+        "ConfiguracionFidelizacion": "Configuracion Fidelizacion"
       }
     },
     "ClientesMenu": {
