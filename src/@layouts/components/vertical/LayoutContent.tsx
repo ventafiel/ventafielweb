@@ -2,6 +2,7 @@
 
 // Third-party Imports
 import classnames from 'classnames'
+import { usePathname, redirect } from 'next/navigation'
 
 // Type Imports
 import type { ChildrenType } from '@core/types'
@@ -22,6 +23,33 @@ const LayoutContent = ({ children }: ChildrenType) => {
   // Vars
   const contentCompact = settings.contentWidth === 'compact'
   const contentWide = settings.contentWidth === 'wide'
+  const pathname = usePathname()
+
+  const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
+
+  const VerificarMenu = (Path: string) => {
+    return modulos.some((item: any) => Path.includes(item.link))
+  }
+
+  const verificacionSubmodulo = (path: string) => {
+    const modulo = modulos.find((item: any) => path.includes(item.link))
+
+    if (modulo) {
+      return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+    } else {
+      return false
+    }
+  }
+
+  if (!VerificarMenu(pathname.substring(3))) {
+    redirect('/home')
+  }
+
+  if (pathname.split('/').filter(segment => segment.length > 0).length > 2) {
+    if (!verificacionSubmodulo(pathname.substring(3))) {
+      redirect('/home')
+    }
+  }
 
   return (
     <StyledMain
