@@ -66,6 +66,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -139,10 +140,14 @@ const DebouncedInput = ({
 //   Downloaded: { color: 'info', icon: 'tabler-arrow-down' }
 // }
 
+type Props = {
+  params: any
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableReports = () => {
+const TableReports = ({ params }: Props) => {
   // const [pais, setPais] = useState<string>('')
   // const [estado, setEstado] = useState<string>('')
   // const [ciudad, setCiudad] = useState<string>('')
@@ -210,7 +215,7 @@ const TableReports = () => {
       },
 
       columnHelper.accessor('id', {
-        header: 'ID',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.ID,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             {/* {getAvatar({ avatar: row.original.avatar, nombre: row.original.nombre })} */}
@@ -224,7 +229,7 @@ const TableReports = () => {
         )
       }),
       columnHelper.accessor('fecha', {
-        header: 'FECHA',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -237,7 +242,7 @@ const TableReports = () => {
       }),
 
       columnHelper.accessor('tarjetaid', {
-        header: 'Tarjeta',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Tarjeta,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -250,7 +255,7 @@ const TableReports = () => {
       }),
 
       columnHelper.accessor('puntos', {
-        header: 'PUNTOS',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Puntos,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -263,7 +268,7 @@ const TableReports = () => {
       }),
 
       columnHelper.accessor('valor', {
-        header: 'VALOR',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Valor,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -289,7 +294,7 @@ const TableReports = () => {
       // }),
 
       columnHelper.accessor('boletos_cantidad', {
-        header: 'BOLETOS',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Boletos,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -302,7 +307,7 @@ const TableReports = () => {
       }),
 
       columnHelper.accessor('identificacion', {
-        header: 'IDENTIFICACION',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Identificacion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -315,7 +320,7 @@ const TableReports = () => {
       }),
 
       columnHelper.accessor('nombre', {
-        header: 'NOMBRE',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -327,7 +332,7 @@ const TableReports = () => {
         )
       }),
       columnHelper.accessor('detalle', {
-        header: 'DETALLE',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Detalle,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -339,7 +344,7 @@ const TableReports = () => {
         )
       }),
       columnHelper.accessor('cantidad', {
-        header: 'CANTIDAD',
+        header: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Cantidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -477,7 +482,7 @@ const TableReports = () => {
         <Grid item xs={15} sm={6} md={4} lg={8}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <Typography variant='h1' fontWeight='bold' className='font-medium' color='text.primary'>
-              Reporte de Consumo
+              {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ReporteConsumo}
             </Typography>
           </CardContent>
         </Grid>
@@ -493,7 +498,9 @@ const TableReports = () => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Año</MenuItem>
+              <MenuItem value=''>
+                {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Año}
+              </MenuItem>
               {/* Itera sobre los años para generar opciones */}
               {yearsList.map((year, index) => (
                 <MenuItem key={index} value={year}>
@@ -511,7 +518,9 @@ const TableReports = () => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Mes</MenuItem>
+              <MenuItem value=''>
+                {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Mes}
+              </MenuItem>
               {/* Itera sobre los meses para generar opciones */}
               {monthsList.map((month, index) => (
                 <MenuItem key={index} value={month.id}>
@@ -708,7 +717,6 @@ const TableReports = () => {
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-            <Typography className='hidden sm:block'>Show</Typography>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
@@ -725,11 +733,16 @@ const TableReports = () => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
             className='is-[250px]'
           />
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            Buscar
+          <Button
+            variant='tonal'
+            startIcon={<i className='tabler-search' />}
+            className='is-full sm:is-auto'
+            onClick={handleClick}
+          >
+            {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
           </Button>
           <Buttonexport data={data} />
         </div>

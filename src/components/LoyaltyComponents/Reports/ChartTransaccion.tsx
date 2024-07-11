@@ -23,6 +23,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart'))
@@ -72,10 +73,11 @@ type Props = {
   transacciones: number
   puntos: number
   total: number
+  params: any
 }
 
 const ChartTransaccion = (
-  { series, transacciones, puntos, total }: Props
+  { series, transacciones, puntos, total, params }: Props
 
   // ,{ serverMode }: { serverMode: SystemMode }
 ) => {
@@ -154,8 +156,8 @@ const ChartTransaccion = (
   return (
     <Card>
       <CardHeader
-        title='Cantidad de Transacciones'
-        subheader='Resumen de Ganacias Semanales'
+        title={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.CantidadTransacciones}
+        subheader={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ResumenGanaciasSemanales}
         action={<OptionMenu options={['Refresh', 'Update', 'Share']} />}
       />
       <CardContent className='flex flex-col gap-5'>
