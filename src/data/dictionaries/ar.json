@@ -156,20 +156,22 @@
       "inactivos": "غير نشطة"
     },
     "OrdenesTabla": {
-      "buscar": "البحث عن التذاكر",
-      "acciones": "إجراءات",
+      "buscar": "البحث عن التذكرة",
+      "acciones": "الإجراءات",
       "numero": "الرقم",
       "fecha": "التاريخ",
       "cantidad": "الكمية",
       "consumidos": "المستهلكة",
       "valor": "القيمة",
-      "porConsumir": "قابل للاستهلاك",
-      "rnc": "الرقم الوطني للتسجيل التجاري (RNC)",
+      "porConsumir": "المتبقي",
+      "rnc": "الرقم الوطني للتجارة",
       "nombre": "الاسم",
-      "ncf": "رقم الفاتورة (NCF)",
+      "ncf": "NCF",
       "estado": "الحالة",
       "ordenCapturada": "الطلب الملتقط",
-      "referencia": "المرجع"
+      "referencia": "الإشارة",
+      "fechaInicio": "تاريخ البداية",
+      "fechaFin": "تاريخ النهاية"
     },
     "Lista_Clientes": "قائمة العملاء",
     "Verificacion_de_Tickets": "التحقق من التذاكر",

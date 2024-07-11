@@ -133,6 +133,7 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TicketsOrdenTable = () => {
   const param = useParams()
+
   // // States
 
   const [rowSelection, setRowSelection] = useState({})

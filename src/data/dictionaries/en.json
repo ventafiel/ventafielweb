@@ -163,13 +163,15 @@
       "cantidad": "Quantity",
       "consumidos": "Consumed",
       "valor": "Value",
-      "porConsumir": "To Consume",
+      "porConsumir": "Remaining",
       "rnc": "RNC",
       "nombre": "Name",
       "ncf": "NCF",
       "estado": "Status",
       "ordenCapturada": "Captured Order",
-      "referencia": "Reference"
+      "referencia": "Reference",
+      "fechaInicio": "Start Date",
+      "fechaFin": "End Date"
     },
     "Verificacion_de_Tickets": "Tickets Verification",
     "Verificacion_de_Tickets_Filtro": {

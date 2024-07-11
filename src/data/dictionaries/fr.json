@@ -156,20 +156,22 @@
       "inactivos": "Inactifs"
     },
     "OrdenesTabla": {
-      "buscar": "Rechercher des billets",
+      "buscar": "Rechercher Ticket",
       "acciones": "Actions",
       "numero": "Numéro",
       "fecha": "Date",
       "cantidad": "Quantité",
       "consumidos": "Consommés",
       "valor": "Valeur",
-      "porConsumir": "À Consommer",
+      "porConsumir": "Restant",
       "rnc": "RNC",
       "nombre": "Nom",
       "ncf": "NCF",
       "estado": "État",
       "ordenCapturada": "Commande Capturée",
-      "referencia": "Référence"
+      "referencia": "Référence",
+      "fechaInicio": "Date de Début",
+      "fechaFin": "Date de Fin"
     },
     "Lista_Clientes": "Liste de Clients",
     "Verificacion_de_Tickets": "Vérification des Billets",

@@ -112,6 +112,7 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const params = useParams()
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
