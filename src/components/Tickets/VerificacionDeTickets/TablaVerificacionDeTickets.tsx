@@ -38,7 +38,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // import { filtersTicketsMain } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filtersTicketsMain'
 // import fil
-import { CardContent, Grid } from '@mui/material'
+import { CardContent } from '@mui/material'
 import FiltroVerificacionDeTickets from './FiltroDeVerificacionDeTickets/FiltroVerificacionDeTickets'
 import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
 
