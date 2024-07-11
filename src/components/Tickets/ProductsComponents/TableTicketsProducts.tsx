@@ -69,6 +69,8 @@ import tableStyles from '@core/styles/table.module.css'
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
 import { CardContent } from '@mui/material'
 import AddNewProductDialog from './AddNewProduct'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -161,6 +163,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
+  const params = useParams()
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -196,7 +199,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       },
       columnHelper.accessor('code', {
-        header: 'Codigo',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.codigo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -210,7 +213,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('barCode', {
-        header: 'Codigo de Barra',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.codigoBarra,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -224,7 +227,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'Nombre del Producto',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.nombreProducto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -238,7 +241,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('salePrice', {
-        header: 'Precio de Venta',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.precioVenta,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -252,7 +255,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('measuringUnit', {
-        header: 'Unidad de Medida',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.unidadMedida,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -266,7 +269,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('hasTax', {
-        header: 'Tiene Impuesto',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.tiene,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -280,7 +283,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('taxPercentage', {
-        header: '% Impuesto',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.porcentaje,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -294,7 +297,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('divideQuantity', {
-        header: 'Dividir Cantidad',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.dividir,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -308,7 +311,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('amountGenerateTicket', {
-        header: 'Monto Generar Boleto',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -322,7 +325,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('legalTip', {
-        header: 'Propina Legal',
+        header: TraduccionPages(params)?.Tickets.ProductosTabla.propina,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -470,7 +473,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <CardHeader title='Ganadores' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params)?.Tickets.ProductosTabla.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           {/* <FiltersGanadoresSorteo setData={setData} tableData={data} /> */}
@@ -491,7 +494,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search User'
+              placeholder={TraduccionPages(params)?.Tickets.ProductosTabla.buscar}
               className='is-full sm:is-auto'
             />
             <Button
@@ -500,7 +503,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
               startIcon={<i className='tabler-upload' />}
               className='is-full sm:is-auto'
             >
-              Export
+              {TraduccionPages(useParams()).botonExportar}
             </Button>
             {/* <Button
               variant='contained'
@@ -546,7 +549,7 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    {TraduccionPages(params)?.Tickets.ProductosTabla.datosNoDisponibles}
                   </td>
                 </tr>
               </tbody>

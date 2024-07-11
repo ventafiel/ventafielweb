@@ -14,8 +14,11 @@ import MenuItem from '@mui/material/MenuItem'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { Grid } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const AddNewProductDialog = () => {
+  const params = useParams()
   // States
   const [open, setOpen] = useState<boolean>(false)
 
@@ -31,7 +34,7 @@ const AddNewProductDialog = () => {
         className='is-full sm:is-auto'
         onClick={handleClickOpen}
       >
-        Añadir Producto
+        {TraduccionPages(params)?.Tickets.ProductosTabla.boton}
       </Button>
       <Dialog open={open} onClose={handleClose} aria-labelledby='form-dialog-title'>
         <DialogTitle id='form-dialog-title'>Nuevo Producto</DialogTitle>
@@ -41,22 +44,29 @@ const AddNewProductDialog = () => {
           </DialogContentText> */}
           <Grid container spacing={6}>
             <Grid item xs={12} md={12}>
-              <CustomTextField required id='code' label='Codigo' />
+              <CustomTextField required id='code' label={TraduccionPages(params)?.Tickets.ProductosTabla.codigo} />
             </Grid>
             <Grid item xs={12} md={12}>
-              <CustomTextField required id='number' label='Numero' />
+              <CustomTextField required id='number' label={TraduccionPages(params)?.Tickets.ProductosTabla.numero} />
             </Grid>
             <Grid item xs={12} md={12}>
-              <CustomTextField required id='price' label='Precio' />
+              <CustomTextField required id='price' label={TraduccionPages(params)?.Tickets.ProductosTabla.precio} />
             </Grid>
             <Grid item xs={12} md={7}>
-              <CustomTextField select required fullWidth defaultValue='' label='Unidad' id='Unity'>
+              <CustomTextField
+                select
+                required
+                fullWidth
+                defaultValue=''
+                label={TraduccionPages(params)?.Tickets.ProductosTabla.unidad}
+                id='Unity'
+              >
                 <MenuItem value=''>
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={10}>Ten</MenuItem>
-                <MenuItem value={20}>Twenty</MenuItem>
-                <MenuItem value={30}>Thirty</MenuItem>
+                <MenuItem value={10}>{TraduccionPages(params)?.Tickets.ProductosTabla.diez}</MenuItem>
+                <MenuItem value={20}>{TraduccionPages(params)?.Tickets.ProductosTabla.vente}</MenuItem>
+                <MenuItem value={30}>{TraduccionPages(params)?.Tickets.ProductosTabla.trenta}</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={12} md={7}>
@@ -64,12 +74,16 @@ const AddNewProductDialog = () => {
                 <MenuItem value=''>
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={1}>Si</MenuItem>
-                <MenuItem value={0}>No</MenuItem>
+                <MenuItem value={1}>{TraduccionPages(params)?.Tickets.ProductosTabla.si}</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Tickets.ProductosTabla.no}</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={12} md={7}>
-              <CustomTextField required id='taxPercentage' label='% Impuesto' />
+              <CustomTextField
+                required
+                id='taxPercentage'
+                label={TraduccionPages(params)?.Tickets.ProductosTabla.porcentaje}
+              />
             </Grid>
             <Grid item xs={12} md={7}>
               <CustomTextField
@@ -78,14 +92,14 @@ const AddNewProductDialog = () => {
                 fullWidth
                 size='small'
                 defaultValue=''
-                label='Dividir Cantidad'
+                label={TraduccionPages(params)?.Tickets.ProductosTabla.dividir}
                 id='divideQuantity'
               >
                 <MenuItem value=''>
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={1}>Si</MenuItem>
-                <MenuItem value={0}>No</MenuItem>
+                <MenuItem value={1}>{TraduccionPages(params)?.Tickets.ProductosTabla.si}</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Tickets.ProductosTabla.no}</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={12} md={7}>
@@ -95,14 +109,14 @@ const AddNewProductDialog = () => {
                 fullWidth
                 size='small'
                 defaultValue=''
-                label='Programar Cambio de Precio'
+                label={TraduccionPages(params)?.Tickets.ProductosTabla.programarCambio}
                 id='programPrizeChange'
               >
                 <MenuItem value=''>
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={1}>Si</MenuItem>
-                <MenuItem value={0}>No</MenuItem>
+                <MenuItem value={1}>{TraduccionPages(params)?.Tickets.ProductosTabla.si}</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Tickets.ProductosTabla.no}</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={12} md={7}>
@@ -112,14 +126,14 @@ const AddNewProductDialog = () => {
                 fullWidth
                 size='small'
                 defaultValue=''
-                label='Dia de Cambio de Precio'
+                label={TraduccionPages(params)?.Tickets.ProductosTabla.diaCambio}
                 id='PrizeChangeDay'
               >
                 <MenuItem value=''>
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={1}>Si</MenuItem>
-                <MenuItem value={0}>No</MenuItem>
+                <MenuItem value={1}>{TraduccionPages(params)?.Tickets.ProductosTabla.si}</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Tickets.ProductosTabla.no}</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={12} md={7}>
@@ -129,22 +143,22 @@ const AddNewProductDialog = () => {
                 fullWidth
                 size='small'
                 defaultValue=''
-                label='Dia de Cambio de Precio'
+                label={TraduccionPages(params)?.Tickets.ProductosTabla.diaCambio}
                 id='PrizeChangeDay'
               >
                 <MenuItem value=''>
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={1}>Si</MenuItem>
-                <MenuItem value={0}>No</MenuItem>
+                <MenuItem value={1}>{TraduccionPages(params)?.Tickets.ProductosTabla.si}</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Tickets.ProductosTabla.no}</MenuItem>
               </CustomTextField>
             </Grid>
             {/* <CustomTextField id='name' autoFocus fullWidth type='email' label='Email Address' /> */}
           </Grid>
         </DialogContent>
         <DialogActions className='dialog-actions-dense'>
-          <Button onClick={handleClose}>Disagree</Button>
-          <Button onClick={handleClose}>Agree</Button>
+          <Button onClick={handleClose}>{TraduccionPages(params)?.Tickets.ProductosTabla.cancelar}</Button>
+          <Button onClick={handleClose}>{TraduccionPages(params)?.Tickets.ProductosTabla.aceptar}</Button>
         </DialogActions>
       </Dialog>
     </>

@@ -2,6 +2,8 @@
 
 import { Button } from '@mui/material'
 import * as XLSX from 'xlsx'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type Props = {
   data: object[]
@@ -38,7 +40,7 @@ const Buttonexport = ({ data }: Props) => {
       onClick={() => exportToExcel(data)}
       color='inherit'
     >
-      Exportar
+      {TraduccionPages(useParams()).botonExportar}
     </Button>
   )
 }

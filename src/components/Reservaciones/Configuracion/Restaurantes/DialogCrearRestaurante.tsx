@@ -15,6 +15,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import { Grid } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type RoleDialogProps = {
   open: boolean
@@ -23,6 +25,7 @@ type RoleDialogProps = {
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
+  const params = useParams()
   const handleClose = () => {
     setOpen(false)
   }
@@ -40,14 +43,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-        {data ? 'Modificar Mesa' : 'Crear Mesa'}
+        {data
+          ? TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonModificar
+          : TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
         <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
           <Grid container spacing={12}>
             <Grid item xs={4}>
               <CustomTextField
-                label='Nombre'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
                 variant='outlined'
                 fullWidth
                 placeholder='Salon A'
@@ -57,7 +62,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Cantidad de personas'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas}
                 variant='outlined'
                 fullWidth
                 placeholder='6'
@@ -67,7 +72,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Cantidad de Mesas'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
                 variant='outlined'
                 fullWidth
                 placeholder='8'
@@ -79,7 +84,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
           <Grid container spacing={12}>
             <Grid item xs={4}>
               <CustomTextField
-                label='Tipo'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
                 variant='outlined'
                 fullWidth
                 placeholder='Vip'
@@ -89,7 +94,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Localizacion'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
                 variant='outlined'
                 fullWidth
                 placeholder='Terraza'
@@ -99,7 +104,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Precio de Reservacion'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
                 variant='outlined'
                 fullWidth
                 placeholder='$500'
@@ -111,10 +116,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
           <Button variant='contained' type='submit' onClick={handleClose}>
-            Guardar
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonGuardar}
           </Button>
           <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>
-            Cancelar
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCancelar}
           </Button>
         </DialogActions>
       </form>
