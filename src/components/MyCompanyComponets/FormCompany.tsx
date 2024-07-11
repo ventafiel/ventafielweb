@@ -284,8 +284,6 @@ const FormCompany = () => {
                         variant='outlined'
                         placeholder='Email'
                         value=''
-                        //onChange={e => setinfoEmpresa({ ...infoEmpresa, email: e.target.value })}
-
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
