@@ -6,6 +6,7 @@ import Grid from '@mui/material/Grid'
 import SucursalesListTable from '@/components/LoyaltyComponents/Clientes/TableSucursales'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { useParams } from 'next/navigation'
 
 const Sucursales = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -21,7 +22,7 @@ const Sucursales = () => {
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12}>
-          <SucursalesListTable SucursalesData={value} />
+          <SucursalesListTable SucursalesData={value} params={useParams()} />
         </Grid>
       </Grid>
     </div>

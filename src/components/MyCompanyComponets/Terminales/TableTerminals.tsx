@@ -54,6 +54,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -110,9 +111,14 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  TerminalData: any
+  params: any
+}
+
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
+const TableTerminals = ({ TerminalData, params }: Props) => {
   const [data, setValue] = useState([])
 
   useEffect(() => {
@@ -165,7 +171,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       },
 
       columnHelper.accessor('terminalid', {
-        header: 'CODIGO',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Codigo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -178,7 +184,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'NOMBRE',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -191,7 +197,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       }),
 
       columnHelper.accessor('Serie_Walk', {
-        header: 'SERIAL',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Serial,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -204,7 +210,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       }),
 
       columnHelper.accessor('modelo', {
-        header: 'MODELO',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Modelo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -217,7 +223,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       }),
 
       columnHelper.accessor('grupo', {
-        header: 'GRUPO',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Grupo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -230,7 +236,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       }),
 
       columnHelper.accessor('direccion1', {
-        header: 'Linea1',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Linea1,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -243,7 +249,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       }),
 
       columnHelper.accessor('direccion2', {
-        header: 'linea2',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Linea2,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -255,7 +261,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
         )
       }),
       columnHelper.accessor('direccion3', {
-        header: 'linea3',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Linea3,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -268,7 +274,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       }),
 
       columnHelper.accessor('realiza_sorteos', {
-        header: 'Sorteo',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Sorteo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -280,7 +286,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
         )
       }),
       columnHelper.accessor('status', {
-        header: 'STATUS',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -359,7 +365,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
               className='font-medium'
               color='text.primary'
             >
-              Terminales
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Terminales}
             </Typography>
           </CardContent>
         </Grid>
@@ -371,7 +377,6 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-            <Typography className='hidden sm:block'>Show</Typography>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
@@ -388,11 +393,16 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
             className='is-[250px]'
           />
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            Buscar
+          <Button
+            variant='tonal'
+            startIcon={<i className='tabler-search' />}
+            className='is-full sm:is-auto'
+            onClick={handleClick}
+          >
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
           </Button>
           <Buttonexport data={data} />
           <Button
@@ -402,7 +412,7 @@ const TableTerminals = ({ TerminalData }: { TerminalData: any }) => {
             href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
             className='is-full sm:is-auto'
           >
-            Nuevo Cliente
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoCliente}
           </Button>
         </div>
       </CardContent>

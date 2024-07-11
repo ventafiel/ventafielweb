@@ -5,7 +5,6 @@ import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
 
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -38,7 +37,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import {GetProducts,GetRol, DeleteRol} from "@/libs/MiEmpresaApi/UserList"
+import { GetProducts, GetRol, DeleteRol } from '@/libs/MiEmpresaApi/UserList'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -46,20 +45,19 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
 
-
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
 import CreateRol from './CreateNewRol'
 import Accesoss from './RolesAccesos'
 
-
 // Util Imports
-
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -125,25 +123,24 @@ const DebouncedInput = ({
 
 // Modales
 
-
-
+type Props = {
+  UserTerminalesData: any
+  params: any
+}
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any }) => {
-
+const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
-  const Values = JSON.parse(localStorage.getItem("Values")!)
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
   const [Accesos, SetAccesos] = useState([])
   const [Roles, SetRoles] = useState([])
   const [Productos, SetProductos] = useState([])
-
-
 
   const OpenModalCreateNewUser = () => {
     SetRoles([])
@@ -158,41 +155,34 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
     SetViewAccesos(false)
   }
 
-
   const HandlerAccesos = async (rolid: number) => {
     const Params = {
       empresaId: Values.empresaId,
       RolId: rolid
     }
 
-    const DataRequest = await GetRol(Params);
-    const ProductosRequest = await GetProducts(Params);
+    const DataRequest = await GetRol(Params)
+    const ProductosRequest = await GetProducts(Params)
 
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
-    SetViewAccesos(true);
-
+    SetViewAccesos(true)
   }
 
   const HandlerDelete = async (row: any) => {
+    const Params = { rolid: row.rolid, empresaId: Values.empresaId }
 
-    const Params = {rolid: row.rolid,  empresaId: Values.empresaId }
-    
-    await DeleteRol(Params).then(()=> location.reload())
-
+    await DeleteRol(Params).then(() => location.reload())
   }
-  
 
   const HandlerRol = async (row: any) => {
-    const Params:any = {
-      Rol: [{rolid: row.rolid,nombre: row.nombre}]
+    const Params: any = {
+      Rol: [{ rolid: row.rolid, nombre: row.nombre }]
     }
 
     SetRoles(...[Params])
-    SetViewModal(true);
+    SetViewModal(true)
   }
-
-
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -206,73 +196,68 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
 
   // Hooks
 
-
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-
       columnHelper.accessor('rolid', {
-        
-        header: 'CODIGO',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Codigo,
         cell: ({ row }) => (
-        <div>
-          <div style={{display:'inline-block', marginRight: '10px'}}>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Modificar',
-                  icon: 'tabler-edit text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      HandlerRol(row.original)
+          <div>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
+                    icon: 'tabler-edit text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerRol(row.original)
+                      }
                     }
-                  }
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
-                  menuItemProps: { 
-                    disabled: false,
-                    onClick: () => {
-                      HandlerDelete(row.original)
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
+                    icon: 'tabler-trash text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerDelete(row.original)
+                      }
                     }
-                     }
-                },
-                {
-                    text: 'Configurar Permisos',
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ConfigurarPermisos,
                     icon: 'tabler-lock text-[22px]',
                     linkProps: {
-                        className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                      },
-                    menuItemProps: { 
-                        disabled: false,
-                        onClick: () => {
-                          HandlerAccesos(row.original.rolid)
-                        }
-                         }
-                },
-              ]}
-            />
-        </div>
-        <div style={{display: 'inline-block'}}>
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerAccesos(row.original.rolid)
+                      }
+                    }
+                  }
+                ]}
+              />
+            </div>
+            <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.rolid}
               </Typography>
-
-        </div>
-
-        </div>
+            </div>
+          </div>
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre de Rol',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreRol,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -281,9 +266,8 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
               </Typography>
             </div>
           </div>
-          
-        ),
-      }),
+        )
+      })
     ],
     []
   )
@@ -351,13 +335,12 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Typography className='hidden sm:block'>Show</Typography>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -375,7 +358,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
             onClick={OpenModalCreateNewUser}
             className='is-full sm:is-auto'
           >
-            Nuevo Rol
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoRol}
           </Button>
         </div>
       </CardContent>
@@ -433,8 +416,18 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
             </tbody>
           )}
         </table>
-        <CreateRol open={ViewModal} onClose={OncloseHandler} Filtros={Roles != null ? Roles : []}  />
-        <Accesoss open={ViewAccesos} onClose={OncloseHandlerAccesos} Filtros={Accesos != null ? Accesos : []} Products={Productos != null ? Productos : []}  />
+        <CreateRol
+          open={ViewModal}
+          onClose={OncloseHandler}
+          Filtros={Roles != null ? Roles : []}
+          params={useParams()}
+        />
+        <Accesoss
+          open={ViewAccesos}
+          onClose={OncloseHandlerAccesos}
+          Filtros={Accesos != null ? Accesos : []}
+          Products={Productos != null ? Productos : []}
+        />
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
@@ -447,8 +440,6 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
     </Card>
-
-
   )
 }
 

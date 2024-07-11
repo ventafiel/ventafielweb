@@ -9,16 +9,17 @@ import classnames from 'classnames'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
-export default function MyCompany({
-  Fetch,
-  ParamsValue,
-  TableParams
-}: {
+type Props = {
   Fetch: any
   ParamsValue: string
   TableParams: any
-}) {
+  params: any
+}
+
+export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: Props) {
   const userTerminalesData = UseFidelizacionRequestApi(Fetch, ParamsValue)
 
   const initialValue = {
@@ -35,7 +36,6 @@ export default function MyCompany({
       setValue(prevState => ({ ...prevState, ...userTerminalesData.data }))
     }
   }, [userTerminalesData.data])
-
 
   return (
     <div>
@@ -55,9 +55,10 @@ export default function MyCompany({
                   }
                 />
                 <CardContent className='flex flex-col pbs-0'>
-                  <p>Total de usuario</p>
+                  <p>{TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.TotalUsuario}</p>
                   <p>
-                    <strong>+4</strong> than last week
+                    <strong>+4</strong>{' '}
+                    {TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.QuelaSemanaPasada}
                   </p>
                 </CardContent>
               </Card>
@@ -76,9 +77,10 @@ export default function MyCompany({
                   }
                 />
                 <CardContent className='flex flex-col pbs-0'>
-                  <p>Usuarios Activos</p>
+                  <p>{TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.UsuariosActivos}</p>
                   <p>
-                    <strong>+4</strong> than last week
+                    <strong>+4</strong>{' '}
+                    {TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.QuelaSemanaPasada}
                   </p>
                 </CardContent>
               </Card>
@@ -97,9 +99,10 @@ export default function MyCompany({
                   }
                 />
                 <CardContent className='flex flex-col pbs-0'>
-                  <p>Usuarios Inactivos</p>
+                  <p>{TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Usuariosinactivos}</p>
                   <p>
-                    <strong>+4</strong> than last week
+                    <strong>+4</strong>{' '}
+                    {TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.QuelaSemanaPasada}
                   </p>
                 </CardContent>
               </Card>
@@ -114,7 +117,7 @@ export default function MyCompany({
 
       <div>
         <Card>
-          <TableParams UserTerminalesData={value.usuariosList != null ? value.usuariosList : []} />
+          <TableParams UserTerminalesData={value.usuariosList != null ? value.usuariosList : []} params={useParams()} />
         </Card>
       </div>
     </div>

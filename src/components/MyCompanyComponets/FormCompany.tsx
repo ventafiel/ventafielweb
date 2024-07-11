@@ -15,18 +15,26 @@ import type { Settings } from '@core/contexts/settingsContext'
 import { useDebounce } from 'react-use'
 import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useSettings } from '@/@core/hooks/useSettings'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+
+
 import radio from '@/@core/theme/overrides/radio'
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
   dir?: Direction
-  disableDirection?: boolean
+  disableDirection?: boolean,
+  params: any
 }
 
 type FileProp = {
   name: string
   type: string
   size: number
+}
+
+type Props = {
+  params: any
 }
 
 type DebouncedColorPickerProps = {
@@ -36,7 +44,7 @@ type DebouncedColorPickerProps = {
 }
 
 
-const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
+const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
 
   const [files, setFiles] = useState<File[]>([])
 
@@ -308,13 +316,13 @@ const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
     <div style={{display: 'flex'}}>
       <Grid>
           <Card>
-            <CardHeader title='Informacion General' />
+            <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.InformacionGeneral}/>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{xs: 2, md:3}} >
                 <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='Nombre de la Empresa'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NombreEmpresa}
                         name='companyname'
                         variant='outlined'
                         placeholder='Busness Name'
@@ -341,7 +349,7 @@ const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
                     <Grid item xs={12}>
                       <CustomTextField
                         fullWidth
-                        label='Direccion'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
                         name='Address'
                         variant='outlined'
                         placeholder='Address'
@@ -371,7 +379,7 @@ const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
                     <Grid item xs={4}>
                       <CustomTextField
                         fullWidth
-                        label='Ciudad'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
                         name='City'
                         variant='outlined'
                         placeholder='City'
@@ -382,7 +390,7 @@ const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
                     <Grid item xs={4}> 
                       <CustomTextField
                         fullWidth
-                        label='Estado'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
                         name='state'
                         variant='outlined'
                         placeholder='State'
@@ -394,7 +402,7 @@ const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
                     <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='Telefono'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Telefono}
                         name='phone'
                         variant='outlined'
                         placeholder='Telefono'
@@ -407,7 +415,7 @@ const FormCompany = ({ dir = 'ltr' }: CustomizerProps) => {
                     <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='Correo'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
                         name='email'
                         variant='outlined'
                         placeholder='Email'

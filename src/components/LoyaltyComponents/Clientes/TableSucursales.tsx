@@ -56,6 +56,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -129,10 +130,15 @@ const DebouncedInput = ({
 //   Downloaded: { color: 'info', icon: 'tabler-arrow-down' }
 // }
 
+type Props = {
+  SucursalesData: SucursalesTypes[]
+  params: any
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTypes[] }) => {
+const SucursalesListTable = ({ SucursalesData, params }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[SucursalesData])
@@ -167,7 +173,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
       },
 
       columnHelper.accessor('Customer', {
-        header: 'Customers',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Clientes,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -180,7 +186,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
         )
       }),
       columnHelper.accessor('CustomerID', {
-        header: 'Customer ID',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.ClientesID,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -193,7 +199,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
       }),
 
       columnHelper.accessor('Country', {
-        header: 'Country',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Pais,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -317,7 +323,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
               className='font-medium'
               color='text.primary'
             >
-              Sucursales
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Sucursales}
             </Typography>
           </CardContent>
         </Grid>
@@ -328,13 +334,12 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Typography className='hidden sm:block'>Show</Typography>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -353,7 +358,7 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
             href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
             className='is-full sm:is-auto'
           >
-            Nueva Sucursal
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevaSucursal}
           </Button>
         </div>
       </CardContent>
