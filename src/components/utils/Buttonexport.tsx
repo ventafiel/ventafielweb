@@ -1,6 +1,8 @@
 'use client'
 
+import { TraduccionPages } from '@/utils/TraduccionPages'
 import { Button } from '@mui/material'
+import { useParams } from 'next/navigation'
 import * as XLSX from 'xlsx'
 
 type Props = {
@@ -38,7 +40,7 @@ const Buttonexport = ({ data }: Props) => {
       onClick={() => exportToExcel(data)}
       color='inherit'
     >
-      Exportar
+      {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.Funciones.Exportar}
     </Button>
   )
 }

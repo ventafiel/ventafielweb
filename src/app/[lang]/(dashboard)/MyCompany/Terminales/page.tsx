@@ -15,31 +15,29 @@ import { GetTerminales, GetTerminalesCards } from '@/libs/MiEmpresaApi/UserTermi
 
 import type { TerminalCards } from '@/types/apps/MiEmpresa/TerminalesTypes'
 import { useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
+type Props = {
+  params: any
+}
 
-
-
-
-
-export default function Terminales() {
-
-
+export default function Terminales({ params }: Props) {
   const [datos] = useState({
-    countServiciosActivos: 0 ,
+    countServiciosActivos: 0,
     terminalesActivas: 0,
     porcentajeActivas: 0,
     terminalesInactivas: 0,
     porcentajeInactivas: 0,
     totalTerminales: 0
   })
-  
-  
+
   type AddGeneralsDataProps = {
     datos?: TerminalCards
   }
-  
+
   const initialgenearlData: AddGeneralsDataProps['datos'] = {
-    countServiciosActivos: datos.countServiciosActivos ,
+    countServiciosActivos: datos.countServiciosActivos,
     terminalesActivas: datos.terminalesActivas,
     porcentajeActivas: datos.porcentajeActivas,
     terminalesInactivas: datos.porcentajeInactivas,
@@ -47,12 +45,11 @@ export default function Terminales() {
     totalTerminales: datos.totalTerminales
   }
 
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const datarequest = UseFidelizacionRequestApi(GetTerminales, valor.rnc)
+  const datarequestCards = UseFidelizacionRequestApi(GetTerminalesCards, valor.rnc)
 
-  const valor = JSON.parse(localStorage.getItem("Values")!)
-  const datarequest = UseFidelizacionRequestApi(GetTerminales, valor.rnc);
-  const datarequestCards = UseFidelizacionRequestApi(GetTerminalesCards, valor.rnc);
-
-  const [Cards, SetCards] = useState<TerminalCards>(initialgenearlData);
+  const [Cards, SetCards] = useState<TerminalCards>(initialgenearlData)
   const [data, setData] = useState([datarequest])
 
   useEffect(() => {
@@ -61,14 +58,11 @@ export default function Terminales() {
     }
   }, [datarequest.data])
 
-  useEffect(()=> {
+  useEffect(() => {
     if (datarequestCards.data && typeof datarequestCards.data === 'object') {
       SetCards(prevState => ({ ...prevState, ...datarequestCards.data }))
     }
   }, [datarequestCards.data])
-
-
-
 
   const theme = useTheme()
 
@@ -77,9 +71,9 @@ export default function Terminales() {
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Servicios Activos'
-            subtitle='Ultima Semana'
-            stats={Cards.countServiciosActivos+'K'}
+            title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.ServiciosActivos}
+            subtitle={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.UltimaSemana}
+            stats={Cards.countServiciosActivos + 'K'}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
@@ -88,20 +82,22 @@ export default function Terminales() {
             chipText='+24.67%'
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/> 7
+            height='250px'
+            width='220px'
+          />{' '}
+          7
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <SalesOverview
             Total={String(Cards.totalTerminales)}
-            title='Terminales'
-            title1v='Activas'
-            title2v='Inactivas'
+            title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Terminales}
+            title1v={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Activas}
+            title2v={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Inactivas}
             SubVtotal={String(Cards.terminalesActivas)}
             SubStotal={String(Cards.terminalesInactivas)}
             porcertaje=''
-            SubVporcertaje={String(Number(Cards.porcentajeActivas).toFixed())+'%'}
-            SubSporcertaje={String(Number(Cards.porcentajeInactivas).toFixed())+'%'}
+            SubVporcertaje={String(Number(Cards.porcentajeActivas).toFixed()) + '%'}
+            SubSporcertaje={String(Number(Cards.porcentajeInactivas).toFixed()) + '%'}
             valor={String(Cards.porcentajeActivas)}
           />
         </Grid>
@@ -109,8 +105,8 @@ export default function Terminales() {
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
             title={String(Cards.terminalesActivas)}
-            subheader='Total'
-            Total='Terminales Activas'
+            subheader={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Total}
+            Total={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.TerminalesActivas}
             Porcertanje={String(Number(Cards.porcentajeActivas).toFixed())}
             chartColor={[theme.palette.info.main]}
             width='320px'
@@ -120,8 +116,8 @@ export default function Terminales() {
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
             title={String(Cards.terminalesInactivas)}
-            subheader='Total'
-            Total='Terminales Inactivas'
+            subheader={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Total}
+            Total={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.TerminalesInactivas}
             Porcertanje={String(Number(Cards.porcentajeInactivas).toFixed())}
             chartColor={[theme.palette.error.main]}
             width='320px'
@@ -129,7 +125,7 @@ export default function Terminales() {
           />
         </Grid>
         <Grid item xs={12}>
-          <TableTerminals TerminalData={data != undefined  ? data : []} />
+          <TableTerminals TerminalData={data != undefined ? data : []} params={useParams()} />
         </Grid>
       </Grid>
     </div>

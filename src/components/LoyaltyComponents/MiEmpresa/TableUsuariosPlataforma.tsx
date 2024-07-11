@@ -55,6 +55,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,10 +129,15 @@ const DebouncedInput = ({
 //   Downloaded: { color: 'info', icon: 'tabler-arrow-down' }
 // }
 
+type Props = {
+  UserTerminalesData: UsuariosTerminales[]
+  params: any
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: UsuariosTerminales[] }) => {
+const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
   console.log(UserTerminalesData)
 
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
@@ -175,7 +181,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: U
       },
 
       columnHelper.accessor('identificacion', {
-        header: 'Identificacion',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Identificacion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -187,7 +193,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: U
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre del Usuario',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -265,13 +271,12 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: U
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Typography className='hidden sm:block'>Show</Typography>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -290,7 +295,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: U
             href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
             className='is-full sm:is-auto'
           >
-            Nuevo usuario
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
           </Button>
         </div>
       </CardContent>
