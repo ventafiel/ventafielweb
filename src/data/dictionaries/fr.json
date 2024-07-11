@@ -67,13 +67,172 @@
   },
   "Tickets": {
     "Tickets": "Billets",
+    "TicketsCards": {
+      "ticketsActivos": "Tickets Actifs",
+      "ticketsNewSus": "1,2k nouveau abonné",
+      "ticketsInactivos": "Tickets Inactifs",
+      "ticketsNewOrd": "2,4k nouvelles commandes",
+      "emitidosTitulo": "Émis cette année",
+      "emitidosConsumidos": "Consommés",
+      "emitidosPendientes": "En attente",
+      "ventasTitulo": "Ventes cette année",
+      "totalTitulo": "Total de clients",
+      "totalSemana": "La semaine dernière"
+    },
+    "TicketsFiltro": {
+      "titulo": "billet",
+      "numeroTickets": "Numéro de Ticket",
+      "valor": "Valeur",
+      "secuenciaInicio": "Début de Séquence",
+      "secuenciaFin": "Fin de Séquence",
+      "nfc": "NFC",
+      "factura": "Facture",
+      "terminal": "Terminal",
+      "seleccionaTerminal": "Sélectionner le Terminal",
+      "lugarConsumo": "Lieu de Consommation",
+      "seleccionaFechaInicio": "Sélectionnez la date de début",
+      "fechaInicio": "Date de Début",
+      "seleccionaFechaFin": "Sélectionnez la date de fin",
+      "fechaFin": "Date de Fin",
+      "estado": "État",
+      "todos": "Tous",
+      "disponible": "Disponible pour assignation",
+      "activo": "Actif",
+      "inactivo": "Inactif",
+      "consumido": "Consommé",
+      "cancelado": "Annulé",
+      "asignadoA": "Assigné à"
+    },
+    "TicketsTable": {
+      "numero": "Numéro",
+      "secuencia": "Séquence",
+      "valor": "Valeur",
+      "status": "Statut",
+      "nombreCliente": "Nom du Client",
+      "fechaEmision": "Date d'Émission",
+      "nfc": "NFC",
+      "fechaConsumo": "Date de Consommation",
+      "empresaConsumo": "Entreprise de Consommation",
+      "productoConsumo": "Produit de Consommation",
+      "cantidadConsumo": "Quantité de Consommation",
+      "usuarioConsumo": "Utilisateur de Consommation",
+      "terminal": "Terminal"
+    },
     "Productos": "Produits",
-    "Lista_Clientes": "Liste de Clients",
+    "ProductosTabla": {
+      "titulo": "Gagnants",
+      "boton": "Ajouter un produit",
+      "buscar": "Rechercher",
+      "codigo": "Code",
+      "codigoBarra": "Code-barres",
+      "nombreProducto": "Nom du produit",
+      "precioVenta": "Prix de vente",
+      "unidadMedida": "Unité de mesure",
+      "tiene": "A des impôts",
+      "porcentaje": "% Impôt",
+      "dividir": "Diviser la quantité",
+      "monto": "Montant pour générer le ticket",
+      "propina": "Pourboire légal",
+      "numero": "Numéro",
+      "precio": "Prix",
+      "unidad": "Unité",
+      "diez": "Dix",
+      "vente": "Vingt",
+      "trenta": "Trente",
+      "si": "Oui",
+      "no": "Non",
+      "programarCambio": "Programmer le changement de prix",
+      "diaCambio": "Jour du changement de prix",
+      "aceptar": "Accepter",
+      "cancelar": "Annuler",
+      "datosNoDisponibles": "Données non disponibles"
+    },
     "Ordenes": "Ordres",
+    "OrdenesCard": {
+      "ordenes": "Commandes",
+      "porConsumir": "À Consommer",
+      "total": "Total",
+      "activos": "Actifs",
+      "inactivos": "Inactifs"
+    },
+    "OrdenesTabla": {
+      "buscar": "Rechercher Ticket",
+      "acciones": "Actions",
+      "numero": "Numéro",
+      "fecha": "Date",
+      "cantidad": "Quantité",
+      "consumidos": "Consommés",
+      "valor": "Valeur",
+      "porConsumir": "Restant",
+      "rnc": "RNC",
+      "nombre": "Nom",
+      "ncf": "NCF",
+      "estado": "État",
+      "ordenCapturada": "Commande Capturée",
+      "referencia": "Référence",
+      "fechaInicio": "Date de Début",
+      "fechaFin": "Date de Fin"
+    },
+    "Lista_Clientes": "Liste de Clients",
     "Verificacion_de_Tickets": "Vérification des Billets",
+    "Verificacion_de_Tickets_Filtro": {
+      "titulo": "Vérification des Billets",
+      "empresa": "Entreprise",
+      "cliente": "Client",
+      "busqueda": "Recherche",
+      "busquedaPlaceholder": "Séparer les billets par des virgules “,”",
+      "buscar": "Chercher",
+      "validarTicket": "Valider les Billets"
+    },
+    "Verificacion_de_Tickets_Tabla": {
+      "numero": "Numéro",
+      "secuencia": "Séquence",
+      "valor": "Valeur",
+      "status": "Statut",
+      "nombre": "Nom",
+      "fechaEmision": "Date d'émission",
+      "fechaConsumo": "Date de consommation",
+      "productoConsumo": "Produit consommé",
+      "cantidadConsumo": "Quantité consommée",
+      "usuarioConsumo": "Utilisateur consommateur",
+      "estacion": "Station",
+      "usuarioVerificado": "Utilisateur vérifié",
+      "fechaVerificado": "Date de vérification",
+      "ncfVerificado": "NCF vérifié"
+    },
+    "Verificacion_de_Tickets_Dialog": {
+      "titulo": "Valider les Billets",
+      "ncf": "NCF",
+      "ncfPlaceholder": "Entrer NCF"
+    },
     "Configuracion": "Configuration",
+    "ConfiguracionCard": {
+      "agregarValor": "Ajouter une valeur",
+      "accion": "Action",
+      "valorDelTicket": "Valeur du ticket"
+    },
+    "ConfiguracionDialog": {
+      "titulo": "Créer une nouvelle dénomination",
+      "guardar": "Enregistrer",
+      "cancelar": "Annuler"
+    },
     "Generar": "Générer des billets",
-    "Auditoria": "Audit"
+    "Auditoria": "Audit",
+    "AuditoriaTabla": {
+      "titulo": "Audit des Tickets",
+      "fechaInicio": "Date de Début",
+      "fechaInicioPlaceholder": "Sélectionnez la date de début",
+      "fechaFin": "Date de Fin",
+      "fechaFinPlaceholder": "Sélectionnez la date de fin",
+      "buscar": "Rechercher Ticket",
+      "fecha": "Date",
+      "valor": "Valeur",
+      "motivo": "Motif",
+      "ticketNumero": "Numéro de Ticket",
+      "asunto": "Sujet",
+      "sucursal": "Succursale",
+      "cliente": "Client"
+    }
   },
   "Comprobante": {
     "Comprobantes": "Comprobants",
@@ -88,9 +247,78 @@
   },
   "Sorteo": {
     "Parametro": "Paramètres",
+    "ParametroTable": {
+      "TituloPrincipal": "Paramètres de tirage",
+      "inputCompania": "Compagnie",
+      "inputSecPermisos": "Section des prix instantanés :",
+      "inputSecuenciaInstantanea": "Séquence instantanée actuelle :",
+      "inputLimiteSorteo": "Limite de tirage instantané :",
+      "inputFechaLimite": "Date limite de génération des billets :",
+      "inputMontoMinimo": "Montant minimum pour générer un prix :",
+      "inputsLineaDeMensaje": "Ligne de message",
+      "inputsLineaGanador": "Ligne du gagnant",
+      "inputsLineaPerdedor": "Ligne du perdant",
+      "inputImprimir": "Imprimer les billets",
+      "botonGrabar": "Enregistrer"
+    },
     "BoletosAuto": "Billets Automatiques",
+    "BoletosAutoFiltro": {
+      "buscar": "Rechercher",
+      "botonAceptar": "Accepter",
+      "inputFechaInicio": "Date de début",
+      "inputFechaFin": "Date de fin",
+      "inputOperarios": "Opérateurs",
+      "inputEstado": "État",
+      "inputTerminales": "Terminaux"
+    },
+    "BoletosAutoTabla": {
+      "boleto": "Billet",
+      "fechaCreacion": "Date de création",
+      "est": "État",
+      "nombre": "Nom",
+      "cedula": "Carte d'identité",
+      "telefono": "Téléphone",
+      "celular": "Portable",
+      "direccion": "Adresse",
+      "terminal": "Terminal",
+      "operario": "Opérateur"
+    },
     "PrimosInsta": "Prix Instantanés",
+    "PremiosInstaTable": {
+      "buscar": "Rechercher",
+      "botonCrear": "Créer un prix",
+      "codigo": "Code",
+      "nombre": "Nom",
+      "grupoTerminal": "Groupe de terminal",
+      "cantidad": "Quantité",
+      "action": "Action"
+    },
+    "PrimosInstaDialog": {
+      "tituloCrear": "Créer un Prix Instantané",
+      "tituloModificar": "Modifier le Prix Instantané",
+      "codigo": "Code",
+      "nombre": "Nom",
+      "cantidad": "Quantité",
+      "grupo": "Groupe",
+      "botonGuardar": "Enregistrer",
+      "botonCancelar": "Annuler"
+    },
     "GanadoresSorteoInsta": "Gagnants Tirage Instantané",
+    "GanadoresSorteoInstaTabla": {
+      "titulo": "Gagnants",
+      "numero": "Numéro",
+      "fecha": "Date",
+      "cedula": "Carte d'identité",
+      "operario": "Opérateur",
+      "terminal": "Terminal",
+      "producto": "Produit",
+      "cantidad": "Quantité",
+      "monto": "Montant",
+      "impuesto": "Impôt",
+      "total": "Total",
+      "premioOtorgado": "Prix attribué",
+      "cantidaPremios": "Nombre de prix"
+    },
     "ResumenGanadores": "Résumé des Gagnants Instantané"
   },
   "Compras": {
@@ -105,16 +333,176 @@
   },
   "Referimiento": {
     "Referidos": "Référé",
-    "Configuracion": "Configuration"
+    "ReferidosCards": {
+      "UsuariosReferidos": {
+        "titulo": "Utilisateurs Référencés",
+        "subtitulo": "Le Mois Dernier"
+      },
+      "Indice": {
+        "titulo": "Taux de Conversion Référencé",
+        "subtitulo": "10k dépensés de plus que le mois dernier"
+      },
+      "Conversiones": {
+        "titulo": "Conversions en Attente",
+        "subtitulo": "Ce Mois-ci"
+      },
+      "Promedio": {
+        "titulo": "Moyenne des Références Quotidiennes",
+        "subtitulo": "La Semaine Dernière"
+      },
+      "Clientes": {
+        "titulo": "Leads Générés",
+        "subtitulo": "Rapports Mensuels"
+      }
+    },
+    "ReferidosTabla": {
+      "botonNuevoProducto": "Nouveau Produit",
+      "clientes": "Clients",
+      "clienteId": "ID Client",
+      "pais": "Pays",
+      "pedidos": "Commandes",
+      "unidad": "Unité de Mesure"
+    },
+    "Configuracion": "Configuration",
+    "ConfiguracionFormulario": {
+      "titulo": "Paramètres de Référencement",
+      "porcentaje": "Pourcentage pour le Référent",
+      "porcentajePlaceholder": "pourcentage",
+      "tipo": "Type d'Application pour le Référent",
+      "tipoPlaceholderUno": "Premier achat",
+      "tipoPlaceholderDos": "Tous les achats",
+      "boton": "Enregistrer"
+    }
   },
   "Reseervaciones": {
     "Listado": "Liste",
+    "ListadoCards": {
+      "Reservas": {
+        "titulo": "Réservations",
+        "subtitulo": "Mois en cours"
+      },
+      "Crecimiento": {
+        "titulo": "Croissance des revenus",
+        "subtitulo": "Rapport hebdomadaire"
+      },
+      "Resumen": {
+        "titulo": "Résumé des ventes",
+        "orden": "Commande",
+        "visitas": "Visites"
+      }
+    },
+    "ListadoTabla": {
+      "titulo": "Réservations",
+      "boton": "Nouvelle réservation",
+      "id": "id",
+      "fecha": "date",
+      "tarjeta": "carte",
+      "puntos": "points",
+      "avatar": "avatar",
+      "valor": "valeur",
+      "boletos": "billets",
+      "identificacion": "identification",
+      "nombre": "nom",
+      "detalle": "détail",
+      "cantidad": "quantité"
+    },
     "Calendario": "Calendrier",
-    "Configuracion": "Paramètre"
+    "CalendarioSideBar": {
+      "botonAgregarEvento": "Ajouter un événement",
+      "tituloFiltro": "Filtres d'événements",
+      "verTodos": "Voir tout",
+      "personal": "Personnel",
+      "negocio": "Affaires",
+      "familia": "Famille",
+      "feriado": "Férié",
+      "etc": "ETC"
+    },
+    "Configuracion": "Paramètre",
+    "ConfiguracionTags": {
+      "tipoNegocio": "Type de commerce",
+      "mesa": "Tables",
+      "serviciosProfesionales": "Services professionnels",
+      "empresaServicios": "Entreprise de services",
+      "operadores": "Opérateurs"
+    },
+    "ConfiguracionCheckCards": {
+      "tituloRestaurante": "Restaurant",
+      "subtituloRestaurante": "Bars, Discothèques, Salles à manger.",
+      "tituloServiciosProfesionales": "Services professionnels",
+      "subtituloServiciosProfesionales": "Médecins, Mécaniciens, Électriciens, Coiffeurs, Organisateurs d'événements, etc.",
+      "tituloEmpresaServicio": "Entreprise de services",
+      "subtituloEmpresaServicio": "Cliniques, Centres automobiles, Salons de beauté, Barbiers, Agences de voyage, etc."
+    },
+    "ConfiguracionMesa": {
+      "botonCrear": "Créer Table",
+      "botonModificar": "Modifier Table",
+      "botonGuardar": "Enregistrer",
+      "botonCancelar": "Annuler",
+      "titulo": "Liste des Tables",
+      "nombre": "Nom",
+      "mesa": "Tables",
+      "cantidadMesas": "Nombre de tables",
+      "cantidadPersonas": "Nombre de personnes",
+      "localizacion": "Localisation",
+      "tipo": "Type",
+      "precio": "Prix"
+    },
+    "ConfiguracionServicios": {
+      "botonCrear": "Créer un service",
+      "botonModificar": "Modifier le service",
+      "botonGuardar": "Enregistrer",
+      "botonCancelar": "Annuler",
+      "buscar": "Rechercher",
+      "titulo": "Liste des services",
+      "nombre": "Nom",
+      "nombreDelServicio": "Nom du service",
+      "nombreDelServicioPlaceholder": "Séchage",
+      "tiempo": "Temps",
+      "tiempoPlaceholder": "1 heure",
+      "precio": "Prix",
+      "descripcion": "Description",
+      "descripcionPlaceholder": "Description..."
+    },
+    "ConfiguracionDropDown": {
+      "titulo": "Modifier / Supprimer",
+      "modificar": "Modifier",
+      "eliminar": "Supprimer"
+    },
+    "ConfiguracionOperadores": {
+      "botonCrear": "Créer un Opérateur",
+      "buscar": "Rechercher un Opérateur",
+      "titulo": "Liste des Opérateurs",
+      "operadores": "Opérateur",
+      "whatsapp": "Whatsapp",
+      "cedula": "Cedula",
+      "puesto": "Poste",
+      "disponibilidad": "disponibilité",
+      "subirFoto": "Télécharger la photo de l'opérateur",
+      "descripcionFoto1": "Les fichiers *.jpeg, *.jpg, *.png et *.gif sont autorisés",
+      "descripcionFoto2": "Taille maximale de 2 Mo par fichier",
+      "nombreOperador": "Nom de l'Opérateur",
+      "correo": "Adresse Email",
+      "activo": "Actif",
+      "incativo": "Inactif",
+      "lunes": "Lundi",
+      "martes": "Mardi",
+      "miercoles": "Mercredi",
+      "jueves": "Jeudi",
+      "viernes": "Vendredi",
+      "sabado": "Samedi",
+      "domingo": "Dimanche",
+      "desde": "De",
+      "hasta": "À",
+      "descripcion": "Description de l'Opérateur",
+      "botonGuardar": "Enregistrer",
+      "botonCancelar": "Annuler",
+      "fotoError": "Vous ne pouvez télécharger que 2 fichiers et la taille maximale est de 2 Mo."
+    }
   },
   "Ofertas": {
     "Listado": "Listage",
     "Reportes": "Rapports",
     "Configuracion": "Configuration"
-  }
+  },
+  "botonExportar": "Exporter"
 }

@@ -48,6 +48,8 @@ import type { PremiosInstaType, selectEmpresaItems } from '@/types/apps/Sorteo/P
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -111,6 +113,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
 
 const UserListTable = () => {
+  const params = useParams()
+
   const tableData: PremiosInstaType[] = []
 
   // States
@@ -159,23 +163,23 @@ const UserListTable = () => {
   const columns = useMemo<ColumnDef<PremioInstaTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('premioid', {
-        header: 'Codigo',
+        header: TraduccionPages(params)?.Sorteo.PremiosInstaTable.codigo,
         cell: ({ row }) => <Typography>{row.original.premioid}</Typography>
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(params)?.Sorteo.PremiosInstaTable.nombre,
         cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
       }),
       columnHelper.accessor('grupoid', {
-        header: 'Grupo de Terminal',
+        header: TraduccionPages(params)?.Sorteo.PremiosInstaTable.grupoTerminal,
         cell: ({ row }) => <Typography>{row.original.grupoid}</Typography>
       }),
       columnHelper.accessor('cantidad', {
-        header: 'Cantidad',
+        header: TraduccionPages(params)?.Sorteo.PremiosInstaTable.cantidad,
         cell: ({ row }) => <Typography>{row.original.cantidad}</Typography>
       }),
       columnHelper.accessor('action', {
-        header: 'Action',
+        header: TraduccionPages(params)?.Sorteo.PremiosInstaTable.action,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
@@ -302,7 +306,7 @@ const UserListTable = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar Nombre'
+              placeholder={TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.buscar}
               className='is-full sm:is-auto'
             />
             <Button
@@ -319,7 +323,7 @@ const UserListTable = () => {
               onClick={() => handleClickOpen(null, 0)}
               className='is-full sm:is-auto'
             >
-              Crear Premio
+              {TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.botonCrear}
             </Button>
           </div>
         </div>

@@ -45,6 +45,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -130,6 +132,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TicketsOrdenTable = () => {
+  const param = useParams()
+
   // // States
 
   const [rowSelection, setRowSelection] = useState({})
@@ -314,7 +318,7 @@ const TicketsOrdenTable = () => {
       }),
 
       columnHelper.accessor('ordenid', {
-        header: 'Numero',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.numero,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -327,7 +331,7 @@ const TicketsOrdenTable = () => {
       }),
 
       columnHelper.accessor('Fecha', {
-        header: 'Fecha',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -339,7 +343,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('cantidad', {
-        header: 'Cantidad',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.cantidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -351,7 +355,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('consumidos', {
-        header: 'Consumidos',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.consumidos,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -363,7 +367,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('Valor', {
-        header: 'Valor',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.valor,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -375,7 +379,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('porconsumir', {
-        header: 'Por Consumir',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.porConsumir,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -387,7 +391,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('RNC', {
-        header: 'RNC',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.rnc,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -399,7 +403,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('cliente_nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -411,7 +415,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('ncf', {
-        header: 'NCF',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.ncf,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -423,7 +427,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('status', {
-        header: 'Estado',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -435,7 +439,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('ordencapturada', {
-        header: 'Orden Capturada',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.ordenCapturada,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -447,7 +451,7 @@ const TicketsOrdenTable = () => {
         )
       }),
       columnHelper.accessor('referencia', {
-        header: 'Referencia',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.referencia,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -551,7 +555,7 @@ const TicketsOrdenTable = () => {
           <AppReactDatepicker
             boxProps={{ className: 'is-full' }}
             selected={startdate}
-            placeholderText='Fecha Inicio'
+            placeholderText={TraduccionPages(param).Tickets.OrdenesTabla.fechaInicio}
             dateFormat={'yyyy-MM-dd'}
             className='is-[300px]'
             onChange={(date: Date) => SetStartdate(date)}
@@ -560,7 +564,7 @@ const TicketsOrdenTable = () => {
           <AppReactDatepicker
             boxProps={{ className: 'is-full' }}
             selected={enddate}
-            placeholderText='Fecha Fin'
+            placeholderText={TraduccionPages(param).Tickets.OrdenesTabla.fechaFin}
             dateFormat={'yyyy-MM-dd'}
             className='is-[300px]'
             onChange={(date: Date) => SetEnddate(date)}
@@ -596,7 +600,7 @@ const TicketsOrdenTable = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Tickets'
+              placeholder={TraduccionPages(param).Tickets.OrdenesTabla.buscar}
               className='is-full sm:is-auto'
             />
             <Buttonexport data={data} />

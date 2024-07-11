@@ -1,5 +1,6 @@
 // Type Imports
 export type VerificacionDeTicketsType = {
+  validar: string
   numero: number
   secuencia: number
   valor: number

@@ -47,6 +47,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,6 +111,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const UserListTable = ({ tableData }: { tableData: any }) => {
+  const params = useParams()
+
   // States
   const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -143,7 +147,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       },
       columnHelper.accessor('id', {
-        header: 'id',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.id,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.id}
@@ -151,7 +155,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('fecha', {
-        header: 'fecha',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.fecha,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.fecha}
@@ -159,7 +163,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('tarjeta', {
-        header: 'Tarjeta',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.tarjeta,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.tarjeta}
@@ -167,7 +171,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('puntos', {
-        header: 'Puntos',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.puntos,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.puntos}
@@ -175,11 +179,11 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('avatar', {
-        header: 'Avatar',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.avatar,
         cell: ({ row }) => <img src={row.original.avatar} alt='Avatar' className='avatar-image' />
       }),
       columnHelper.accessor('valor', {
-        header: 'Valor',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.valor,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.valor}
@@ -187,7 +191,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('boletos', {
-        header: 'Boletos',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.boletos,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.boletos}
@@ -195,7 +199,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('identificacion', {
-        header: 'Identificación',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.identificacion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.identificacion}
@@ -203,7 +207,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -211,7 +215,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('detalle', {
-        header: 'Detalle',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.detalle,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.detalle}
@@ -219,7 +223,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('cantidad', {
-        header: 'Cantidad',
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.cantidad,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.cantidad}
@@ -270,7 +274,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Reservas
+            {TraduccionPages(params)?.Reseervaciones.ListadoTabla.titulo}
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
@@ -299,7 +303,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
               onClick={() => setAddUserOpen(!addUserOpen)}
               className='is-full sm:is-auto'
             >
-              Nueva Reservación
+              {TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton}
             </Button>
           </div>
         </div>

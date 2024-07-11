@@ -36,6 +36,8 @@ import tableStyles from '@core/styles/table.module.css'
 import { CardContent } from '@mui/material'
 
 import NewOperadores from './NewOperadores'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -94,6 +96,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
+  const params = useParams()
+
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -107,7 +111,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('operador', {
-        header: 'Operador',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -121,7 +125,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('whatsapp', {
-        header: 'WhatsApp',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -135,7 +139,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('cedula', {
-        header: 'Cedula',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.cedula,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -149,7 +153,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('puesto', {
-        header: 'Puesto',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.puesto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -163,7 +167,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('disponibilidad', {
-        header: 'Disponibilidad',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -223,7 +227,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <CardHeader title='Lista de Operadores' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           {/* <FiltersGanadoresSorteo setData={setData} tableData={data} /> */}
@@ -244,7 +248,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Operador'
+              placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.buscar}
               className='is-full sm:is-auto'
             />
             <Button

@@ -7,6 +7,8 @@ import { useState } from 'react'
 
 import type { ThemeColor } from '@core/types'
 import { Grid } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type DataType = {
   icon: string
@@ -36,32 +38,32 @@ export default function Ordenes() {
   const data: DataType[] = [
     {
       stats: DatosCards.ordenesConteo,
-      title: 'Ordenes ',
+      title: TraduccionPages(useParams()).Tickets.OrdenesCard.ordenes,
       color: 'primary',
       icon: 'tabler-checkup-list'
     },
     {
       color: 'warning',
       stats: DatosCards.ticketsPendientes,
-      title: 'Por Consumir',
+      title: TraduccionPages(useParams()).Tickets.OrdenesCard.porConsumir,
       icon: 'tabler-rotate-clockwise-2'
     },
     {
       color: 'primary',
       stats: DatosCards.ordenesTotal,
-      title: 'Total',
+      title: TraduccionPages(useParams()).Tickets.OrdenesCard.total,
       icon: 'tabler-ticket'
     },
     {
       stats: DatosCards.ordenesConteo,
       color: 'success',
-      title: 'Activos',
+      title: TraduccionPages(useParams()).Tickets.OrdenesCard.activos,
       icon: 'tabler-circle-check'
     },
     {
       stats: DatosCards.ticketsInactivos,
       color: 'secondary',
-      title: 'Inactivo',
+      title: TraduccionPages(useParams()).Tickets.OrdenesCard.inactivos,
       icon: 'tabler-circle-x'
     }
   ]
