@@ -78,6 +78,7 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => {
   const params = useParams()
+
   // States
   /* const [addUserOpen, setAddUserOpen] = useState(false) */
   const [rowSelection, setRowSelection] = useState({})

@@ -38,18 +38,22 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   // Vars
   const colorsArr = calendarsColor ? Object.entries(calendarsColor) : []
 
+  const params = useParams()
+
   const getIdioma = (key: string): string | undefined => {
     switch (key) {
       case 'Personal':
-        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.personal
+        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.personal
       case 'Business':
-        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.negocio
+        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.negocio
       case 'Family':
-        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.familia
+        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.familia
       case 'Holiday':
-        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.feriado
+        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.feriado
       case 'ETC':
-        return TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.etc
+        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.etc
+      default:
+        return undefined
     }
   }
 
@@ -116,7 +120,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             onClick={handleSidebarToggleSidebar}
             startIcon={<i className='tabler-plus' />}
           >
-            {TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
+            {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
           </Button>
         </div>
         <Divider className='is-full' />
@@ -132,11 +136,11 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
         <div className='flex flex-col p-6 is-full'>
           <Typography variant='h5' className='mbe-4'>
-            {TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.tituloFiltro}
+            {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.tituloFiltro}
           </Typography>
           <FormControlLabel
             className='mbe-1'
-            label={TraduccionPages(useParams())?.Reseervaciones.CalendarioSideBar.verTodos}
+            label={TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.verTodos}
             control={
               <Checkbox
                 color='secondary'

@@ -32,6 +32,8 @@ type PropCreate = {
 }
 
 const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCreate) => {
+  const params = useParams()
+
   const [codigo, setCodigo] = useState<string>('')
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -50,8 +52,8 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
 
   const Title =
     type === 1
-      ? TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.tituloModificar
-      : TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.tituloCrear
+      ? TraduccionPages(params)?.Sorteo.PrimosInstaDialog.tituloModificar
+      : TraduccionPages(params)?.Sorteo.PrimosInstaDialog.tituloCrear
 
   const handleClose = () => {
     onClose()
@@ -103,7 +105,7 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8}>
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                <Typography>{TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.codigo}</Typography>
+                <Typography>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.codigo}</Typography>
                 <CustomTextField
                   value={codigo}
                   onChange={e => setCodigo(e.target.value)}
@@ -113,7 +115,7 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
               </Grid>
 
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                <Typography>{TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.nombre}</Typography>
+                <Typography>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.nombre}</Typography>
                 <CustomTextField
                   value={nombre}
                   onChange={e => setNombre(e.target.value)}
@@ -123,7 +125,7 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
               </Grid>
 
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                <Typography>{TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.cantidad}</Typography>
+                <Typography>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.cantidad}</Typography>
                 <CustomTextField
                   value={cantidad}
                   onChange={e => setCantidad(e.target.value)}
@@ -133,7 +135,7 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
               </Grid>
 
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                <Typography>{TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.grupo}</Typography>
+                <Typography>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.grupo}</Typography>
                 <CustomTextField
                   value={grupo}
                   onChange={e => setGrupo(e.target.value)}
@@ -145,12 +147,12 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
               <Grid item container spacing={8}>
                 <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
                   <Button onClick={handleGuardar} variant='tonal'>
-                    {TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.botonGuardar}
+                    {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={8} md={6} lg={3.7}>
                   <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    {TraduccionPages(useParams())?.Sorteo.PrimosInstaDialog.botonCancelar}
+                    {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
                   </Button>
                 </Grid>
               </Grid>

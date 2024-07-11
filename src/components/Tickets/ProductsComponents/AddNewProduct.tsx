@@ -19,6 +19,7 @@ import { useParams } from 'next/navigation'
 
 const AddNewProductDialog = () => {
   const params = useParams()
+
   // States
   const [open, setOpen] = useState<boolean>(false)
 

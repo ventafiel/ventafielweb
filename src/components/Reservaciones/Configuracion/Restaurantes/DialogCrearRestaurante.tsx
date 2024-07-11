@@ -26,6 +26,7 @@ type RoleDialogProps = {
 
 const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams()
+
   const handleClose = () => {
     setOpen(false)
   }
