@@ -1,9 +1,9 @@
 'use client'
 
-import { Button } from '@mui/material'
-import * as XLSX from 'xlsx'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
+import * as XLSX from 'xlsx'
 
 type Props = {
   data: object[]

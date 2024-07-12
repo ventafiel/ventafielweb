@@ -6,10 +6,15 @@ import { CardContent, Card, Grid, CardHeader, Button, MenuItem, TextField } from
 import classNames from 'classnames'
 
 import CustomTextField from '@/@core/components/mui/TextField'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 import { usePathname } from 'next/navigation'
 import { VerficacionFuntions } from '@/components/utils/VerficacionFuntions'
 
-const FormCompany = () => {
+type Props = {
+  params: any
+}
+
+const FormCompany = ({ params }: Props) => {
   const pathname = usePathname()
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
 
@@ -160,7 +165,10 @@ const FormCompany = () => {
       <Grid container spacing={6}>
         <Grid item xs={12}>
           <Card>
-            <CardHeader title='Informacion General' className='pbe-0' />
+            <CardHeader
+              title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.InformacionGeneral}
+              className='pbe-0'
+            />
             <CardContent>
               <Grid>
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
@@ -168,7 +176,7 @@ const FormCompany = () => {
                     <Grid>
                       <CustomTextField
                         fullWidth
-                        label='Nombre de la Empresa'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NombreEmpresa}
                         name='companyname'
                         variant='outlined'
                         placeholder='Busness Name'
@@ -200,7 +208,7 @@ const FormCompany = () => {
                     <Grid>
                       <CustomTextField
                         fullWidth
-                        label='Direccion'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
                         name='Address'
                         variant='outlined'
                         placeholder='Address'
@@ -215,7 +223,7 @@ const FormCompany = () => {
                   <div className='flex flex-col gap-3'>
                     <Grid>
                       <TextField
-                        label='Pais/Región'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa['Pais/Region']}
                         name='Country'
                         select
                         variant='outlined'
@@ -235,7 +243,7 @@ const FormCompany = () => {
                     <Grid>
                       <CustomTextField
                         fullWidth
-                        label='Ciudad'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
                         name='City'
                         variant='outlined'
                         placeholder='City'
@@ -249,7 +257,7 @@ const FormCompany = () => {
                     <Grid>
                       <CustomTextField
                         fullWidth
-                        label='Estado'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
                         name='state'
                         variant='outlined'
                         placeholder='State'
@@ -263,7 +271,7 @@ const FormCompany = () => {
                     <Grid>
                       <CustomTextField
                         fullWidth
-                        label='Telefono'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Telefono}
                         name='phone'
                         variant='outlined'
                         placeholder='Telefono'
@@ -279,7 +287,7 @@ const FormCompany = () => {
                     <Grid>
                       <CustomTextField
                         fullWidth
-                        label='Correo'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
                         name='email'
                         variant='outlined'
                         placeholder='Email'
@@ -676,7 +684,7 @@ const FormCompany = () => {
             }}
             disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
           >
-            Confirmar
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Confirmar}
           </Button>
         </Grid>
       </Grid>

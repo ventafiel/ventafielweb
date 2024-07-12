@@ -70,6 +70,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -160,10 +161,15 @@ const DebouncedInput = ({
 
 //const tableData = [{}]
 
+type Props = {
+  params: any
+  tableData?: any[]
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TableProducts = ({ tableData }: { tableData?: any[] }) => {
+const TableProducts = ({ tableData, params }: Props) => {
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -199,7 +205,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       },
       columnHelper.accessor('code', {
-        header: 'Producto',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -213,7 +219,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('barCode', {
-        header: 'Categoria',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Categoria,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -227,7 +233,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'Stock',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Existencia,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -241,7 +247,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'SKU',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.SKU,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -255,7 +261,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'Price',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Precio,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -269,7 +275,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'QTY',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.QTY,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -283,7 +289,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'Status',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -297,7 +303,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('productName', {
-        header: 'Actions',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -347,7 +353,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <CardHeader title='Filtro' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={8}>
@@ -403,7 +409,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Product'
+              placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
               className='is-full sm:is-auto'
             />
             <Button
@@ -420,7 +426,7 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
               className='is-full sm:is-auto'
               href='Productos/AddProducts'
             >
-              Añadir producto
+              {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}
             </Button>
           </div>
         </div>

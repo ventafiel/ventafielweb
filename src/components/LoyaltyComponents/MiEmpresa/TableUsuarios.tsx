@@ -42,7 +42,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { Usuario } from '@/types/apps/MiEmpresa/UsuariosTypes'
 
-import {GetRolesList, DeleteUsuario, GetUser} from "@/libs/MiEmpresaApi/UserList"
+import { GetRolesList, DeleteUsuario, GetUser } from '@/libs/MiEmpresaApi/UserList'
 
 // Component Imports
 
@@ -52,10 +52,11 @@ import UsuarioRol from './UsuarioRol'
 
 // Util Imports
 
-
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -121,35 +122,33 @@ const DebouncedInput = ({
 
 // Modales
 
-
-
+type Props = {
+  UserTerminalesData: any
+  params: any
+}
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any }) => {
-
+const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
-  const Values = JSON.parse(localStorage.getItem("Values")!)
+  const Values = JSON.parse(localStorage.getItem('Values')!)
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAsignar, SetViewAsignar] = useState(false)
   const [Asignar, SetAsignar] = useState([])
   const [NewUSer, SetNewUSer] = useState([])
 
-
   const OpenModalCreateNewUser = async () => {
-
     const DataRequest = await GetRolesList(Values.empresaId)
-    
-    const Params:any = {
+
+    const Params: any = {
       Roles: [...DataRequest]
     }
 
     SetNewUSer(...[Params])
 
     SetViewModal(true)
-
   }
 
   const OncloseHandler = () => {
@@ -157,28 +156,25 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
     SetViewAsignar(false)
   }
 
-  const HandlerAsignarRol = async (row: any)  => {
-
+  const HandlerAsignarRol = async (row: any) => {
     const DataRequest = await GetRolesList(Values.empresaId)
 
-    const Params:any = {
+    const Params: any = {
       Roles: [...DataRequest],
-      Usuario: [{usuarioid: row.usuarioid, nombre: row.nombre}],
-      Rol: row.rol,
-
+      Usuario: [{ usuarioid: row.usuarioid, nombre: row.nombre }],
+      Rol: row.rol
     }
 
     SetAsignar(...[Params])
-    SetViewAsignar(true);
+    SetViewAsignar(true)
   }
 
-  const HandlerModificar = async (row: any)  => {
-
+  const HandlerModificar = async (row: any) => {
     const DataRequest = await GetRolesList(Values.empresaId)
 
     const UserRequest = await GetUser(row.usuarioid)
 
-    const Params:any = {
+    const Params: any = {
       Roles: [...DataRequest],
       User: [...UserRequest]
     }
@@ -187,20 +183,15 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
     SetViewModal(true)
   }
 
-  const HandlerDeleteUser = async (row: any)  => {
-
+  const HandlerDeleteUser = async (row: any) => {
     const Params = {
       usuarioid: row.usuarioid,
-      empresaid: Values.empresaId,
+      empresaid: Values.empresaId
     }
 
     await DeleteUsuario(Params)
     location.reload()
-
   }
-
-
-
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -216,79 +207,76 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-
       columnHelper.accessor('usuarioid', {
-        header: 'usuarioid',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.UsuarioID,
         cell: ({ row }) => (
-        <div>
-          <div style={{display:'inline-block', marginRight: '10px'}}>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Modificar',
-                  icon: 'tabler-edit text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      HandlerModificar(row.original)
-                    }
-                  }
-                },
-                {
-                  text: 'Asignar Rol',
-                  icon: 'tabler-hierarchy-2 text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      HandlerAsignarRol(row.original)
+          <div>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
+                    icon: 'tabler-edit text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
-                  },
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: { 
-                    disabled: false,
-                    onClick: () => {
-                      HandlerDeleteUser(row.original)
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerModificar(row.original)
+                      }
                     }
-                     }
-                },
-                {
-                    text: 'Restablecer Clave',
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.AsignarRol,
+                    icon: 'tabler-hierarchy-2 text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerAsignarRol(row.original)
+                      }
+                    }
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
+                    icon: 'tabler-trash text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerDeleteUser(row.original)
+                      }
+                    }
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Restablecer,
                     icon: 'tabler-lock text-[22px]',
                     linkProps: {
-                        className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                      },
-                    menuItemProps: { 
-                        disabled: false,
-                         }
-                },
-              ]}
-            />
-        </div>
-        <div style={{display: 'inline-block'}}>
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false
+                    }
+                  }
+                ]}
+              />
+            </div>
+            <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.usuarioid}
               </Typography>
-
-        </div>
-
-        </div>
+            </div>
+          </div>
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre del Usuario',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -300,7 +288,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         )
       }),
       columnHelper.accessor('correo', {
-        header: 'correo del Usuario',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.CorreoUsuario,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -312,7 +300,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         )
       }),
       columnHelper.accessor('rol', {
-        header: 'ROL',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Rol,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -324,7 +312,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         )
       }),
       columnHelper.accessor('siteadmin', {
-        header: 'Administra el sitio',
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.AdministraSitio,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -402,13 +390,12 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Typography className='hidden sm:block'>Show</Typography>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -426,7 +413,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
             onClick={OpenModalCreateNewUser}
             className='is-full sm:is-auto'
           >
-            Nuevo usuario
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
           </Button>
         </div>
       </CardContent>
@@ -484,8 +471,18 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
             </tbody>
           )}
         </table>
-        <CreateUser open={ViewModal} onClose={OncloseHandler} Filtros={NewUSer != null ? NewUSer : []}  />
-        <UsuarioRol open={ViewAsignar} onClose={OncloseHandler} Filtros={Asignar != null ? Asignar : []}  />
+        <CreateUser
+          open={ViewModal}
+          onClose={OncloseHandler}
+          Filtros={NewUSer != null ? NewUSer : []}
+          params={useParams()}
+        />
+        <UsuarioRol
+          open={ViewAsignar}
+          onClose={OncloseHandler}
+          Filtros={Asignar != null ? Asignar : []}
+          params={useParams()}
+        />
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
@@ -498,8 +495,6 @@ const TableUsuariosPlataforma = ({ UserTerminalesData }: { UserTerminalesData: a
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
     </Card>
-
-
   )
 }
 

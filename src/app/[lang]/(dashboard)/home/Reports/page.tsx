@@ -10,6 +10,8 @@ import ChartMonthlyConsumo from '@/components/LoyaltyComponents/Reports/ChartMon
 import TableReports from '@/components/LoyaltyComponents/Reports/TableReports'
 import { GetCardsConsumos } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 interface Data {
   total: number
@@ -44,7 +46,6 @@ const data: Data = {
 }
 
 const Page = () => {
-  
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, valor.empresaId)
@@ -184,7 +185,7 @@ const Page = () => {
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <ChartStatus
-            titulo='Consumo Anual'
+            titulo={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ConsumoAnual}
             total={Number(amount[1]) + Number(amount[0])}
             porcentaje={data.porcentaje}
             subtitulo2={subtitles[1]}
@@ -195,7 +196,7 @@ const Page = () => {
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
-          <ChartMonthlyConsumo />
+          <ChartMonthlyConsumo params={useParams()} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <ChartTransaccion
@@ -203,10 +204,11 @@ const Page = () => {
             transacciones={transacciones}
             puntos={puntos}
             total={total}
+            params={useParams()}
           />
         </Grid>
         <Grid item xs={12}>
-          <TableReports />
+          <TableReports params={useParams()} />
         </Grid>
       </Grid>
     </div>

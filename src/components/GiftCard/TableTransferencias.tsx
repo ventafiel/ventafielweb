@@ -58,6 +58,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -114,10 +115,15 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  params: any
+  CustomersData: TransferenciasType[]
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasType[] }) => {
+const TableTransferencias = ({ CustomersData, params }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[CustomersData])
@@ -154,7 +160,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
       },
 
       columnHelper.accessor('Transferenciasid', {
-        header: '#Trans',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas['#Trans'],
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -167,7 +173,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
         )
       }),
       columnHelper.accessor('fecha', {
-        header: 'Fecha',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -179,7 +185,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
         )
       }),
       columnHelper.accessor('monto', {
-        header: 'Monto',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -191,7 +197,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Cliente',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -203,7 +209,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
         )
       }),
       columnHelper.accessor('tarjetaid', {
-        header: 'Tarjeta',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Tarjeta,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -215,7 +221,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
         )
       }),
       columnHelper.accessor('metodo', {
-        header: 'Method',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Metodo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -227,7 +233,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
         )
       }),
       columnHelper.accessor('pais', {
-        header: 'Pais',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Pais,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -339,7 +345,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Año</MenuItem>
+              <MenuItem value=''>{TraduccionPages(params).Giftcard.GiftCardMenu.Labels.Año}</MenuItem>
               {/* Itera sobre los años para generar opciones */}
               {yearsList.map((year, index) => (
                 <MenuItem key={index} value={year}>
@@ -357,7 +363,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>Mes</MenuItem>
+              <MenuItem value=''>{TraduccionPages(params).Giftcard.GiftCardMenu.Labels.Mes}</MenuItem>
               {/* Itera sobre los meses para generar opciones */}
               {monthsList.map((month, index) => (
                 <MenuItem key={index} value={month.id}>
@@ -370,7 +376,7 @@ const TableTransferencias = ({ CustomersData }: { CustomersData: TransferenciasT
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.Buscar}
               className='is-[250px]'
             />
           </Grid>

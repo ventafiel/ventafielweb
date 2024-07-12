@@ -53,6 +53,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,9 +110,13 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  param: any
+}
+
 const columnHelper = createColumnHelper<EstadoCuentaWithAction>()
 
-const TableEstadoCuenta = () => {
+const TableEstadoCuenta = ({ param }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const params = { clientCode: valor.clientcode, company: valor.companycode }
@@ -167,7 +172,7 @@ const TableEstadoCuenta = () => {
       },
 
       columnHelper.accessor('invoiceNumber', {
-        header: '# Factura',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa['#Factura'],
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -180,7 +185,7 @@ const TableEstadoCuenta = () => {
         )
       }),
       columnHelper.accessor('postDate', {
-        header: 'Fecha de Factura',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.FechaFactura,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -193,7 +198,7 @@ const TableEstadoCuenta = () => {
       }),
 
       columnHelper.accessor('expirationDate', {
-        header: 'Fecha de Vencimiento',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.FechaVencimiento,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -206,7 +211,7 @@ const TableEstadoCuenta = () => {
       }),
 
       columnHelper.accessor('importRemain', {
-        header: 'Estado',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -219,7 +224,7 @@ const TableEstadoCuenta = () => {
       }),
 
       columnHelper.accessor('importRemain', {
-        header: 'Monto',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -232,7 +237,7 @@ const TableEstadoCuenta = () => {
       }),
 
       columnHelper.accessor('importRemain', {
-        header: 'Balance Pendiente',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -245,7 +250,7 @@ const TableEstadoCuenta = () => {
       }),
 
       columnHelper.accessor('invoiceDescription', {
-        header: 'Descripcion',
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -302,7 +307,6 @@ const TableEstadoCuenta = () => {
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-            <Typography className='hidden sm:block'>Show</Typography>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
@@ -320,7 +324,7 @@ const TableEstadoCuenta = () => {
               href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
               className='is-full sm:is-auto'
             >
-              Pagar
+              {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
             </Button>
           </div>
         </div>
@@ -328,7 +332,7 @@ const TableEstadoCuenta = () => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search Invoice'
+            placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
             className='is-[250px]'
           />
           {/* <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
