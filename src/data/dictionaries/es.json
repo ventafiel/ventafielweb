@@ -166,7 +166,13 @@
         "Linea2": "Linea2",
         "Linea3": "Linea3",
         "Sorteo": "Sorteo",
-        "Estado": "Estado"
+        "Estado": "Estado",
+        "#Factura": "#Factura",
+        "FechaFactura": "Fcha de Factura",
+        "FechaVencimiento": "Fecha de Vencimiento",
+        "Monto": "Monto",
+        "BalancePendiente": "Balance Pendiente",
+        "Descripcion": "Descripcion"
       },
       "Funciones": {
         "Confirmar": "Confirmar",
@@ -182,7 +188,8 @@
         "Restablecer": "Restablecer Clave",
         "Guardar": "Guardar",
         "Cancelar": "Cancelar",
-        "NuevoCliente": "Nuevo Cliente"
+        "NuevoCliente": "Nuevo Cliente",
+        "Pagar": "Pagar"
       },
       "chartsEmpresa": {
         "TotalUsuario": "Total de usuario",
@@ -565,7 +572,43 @@
     "Reportes": "Reportes",
     "Logistica": "Logistica",
     "Referidos": "Referidos",
-    "Tutoriales": "Tutoriales"
+    "Tutoriales": "Tutoriales",
+    "ComprasSubMenu": {
+      "Labels": {
+        "VentasEnLaTienda": "Ventas En La Tienda",
+        "VentasdeSitioWeb": "Ventas de Sitio Web",
+        "Descuento": "Descuento",
+        "Afiliados": "Afiliados",
+        "Ordenes": "Ordenes",
+        "Filtro": "Filtro",
+        "PagosPendientes": "Pagos pendientes",
+        "Completados": "Completados",
+        "Reembolsados": "Reembolsados",
+        "Fallido": "Fallido"
+      },
+      "Funciones": {
+        "Buscar": "Buscar",
+        "AñadirProducto": "Añadir Producto",
+        "Modificar": "Modificar",
+        "Eliminar": "Eliminar"
+      },
+      "Tablas": {
+        "Producto": "Producto",
+        "Categoria": "Categoria",
+        "Existencia": "Existencia",
+        "SKU": "SKU",
+        "Precio": "Precio",
+        "QTY": "QTY",
+        "Estado": "Estado",
+        "Acciones": "Acciones",
+        "Orden": "Orden",
+        "Fecha": "Fecha",
+        "Cliente": "Cliente",
+        "Pago": "Pago",
+        "Metodo": "Metodo",
+        "Accion": "Accion"
+      }
+    }
   },
   "Referimiento": {
     "Referidos": "Referidos",
