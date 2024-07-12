@@ -197,7 +197,56 @@
     "Ventas": "Sales",
     "Transferencias": "Transfers",
     "Reprote": "Reissue",
-    "Configuracion": "Configuration"
+    "Configuracion": "Configuration",
+    "GiftCardMenu": {
+      "Labels": {
+        "Clientes": "Customer",
+        "Alafecha": "To date",
+        "EstadoClientes": "Client Status",
+        "Activos": "Active",
+        "Inactivos": "Inactive",
+        "ComprasAnual": "Annual Purchases",
+        "ConsumoAnual": "Annual Consumption",
+        "Balance": "Balance",
+        "BalanceDisponible": "Available Balance in Customer",
+        "Transferencias": "Transfers",
+        "Año": "Year",
+        "Mes": "Month",
+        "VentasTotales": "Total Sales",
+        "VentasLocales": "Total Sales",
+        "UltimoMes": "Last Month",
+        "VentasInternacionales": "International Sales",
+        "PromedioDiario": "Daily Average",
+        "TransferenciasAnuales": "Annual Transfers",
+        "TransferenciasTotales": "Total Transfers",
+        "TransferenciasLocales": "Local Transfers",
+        "TransferenciasInternacionales": "International Transfers",
+        "Transacciones": "Transactions"
+      },
+      "Funciones": {
+        "Buscar": "Search",
+        "AñadirCliente": "Add Client"
+      },
+      "Tablas": {
+        "#Tarjeta": "#Card",
+        "Balance": "Balance",
+        "Estado": "State",
+        "Cedula": "ID",
+        "FechaUltimaRecarga": "Last Reload Date",
+        "MontoUltimaRecarga": "Last Reload Amount",
+        "FechaUltimoConsumo": "Last Consumption Date",
+        "MontoUltimoConsumo": "Last Consumption Amount",
+        "#Trans": "#Trans",
+        "Fecha": "Date",
+        "Monto": "Amount",
+        "Cliente": "Customer",
+        "TarjetaID": "Card ID",
+        "Pais": "Country",
+        "Tarjeta": "Card",
+        "Metodo": "Method",
+        "UltimoConsumo": "Last Consumption"
+      }
+    }
   },
   "Tickets": {
     "Tickets": "Tickets",

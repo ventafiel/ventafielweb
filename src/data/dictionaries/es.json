@@ -212,7 +212,56 @@
     "Ventas": "Ventas",
     "Transferencias": "Transferencias",
     "Reprote": "Reprote",
-    "Configuracion": "Configuracion"
+    "Configuracion": "Configuracion",
+    "GiftCardMenu": {
+      "Labels": {
+        "Clientes": "Clientes",
+        "Alafecha": "A la fecha",
+        "EstadoClientes": "Estado de Clientes",
+        "Activos": "Activos",
+        "Inactivos": "Inactivos",
+        "ComprasAnual": "Compras del año",
+        "ConsumoAnual": "Consumos  del año",
+        "Balance": "Balance",
+        "BalanceDisponible": "Balance disponible en clientes",
+        "Transferencias": "Transferencias",
+        "Año": "Año",
+        "Mes": "Mes",
+        "VentasTotales": "Ventas Totales",
+        "VentasLocales": "Ventas Totales",
+        "UltimoMes": "Ultimo Mes",
+        "VentasInternacionales": "Ventas Internacionales",
+        "PromedioDiario": "Promedio Diario",
+        "TransferenciasAnuales": "Transferencias Del Año",
+        "TransferenciasTotales": "Transferencias Totales",
+        "TransferenciasLocales": "Transferencias Locales",
+        "TransferenciasInternacionales": "Transferencias Internacionales",
+        "Transacciones": "Transacciones"
+      },
+      "Funciones": {
+        "Buscar": "Buscar",
+        "AñadirCliente": "Añadir Cliente"
+      },
+      "Tablas": {
+        "#Tarjeta": "#Tarjeta",
+        "Balance": "Balance",
+        "Estado": "Estado",
+        "Cedula": "Cedula",
+        "FechaUltimaRecarga": "Fecha Ultima Recarga",
+        "MontoUltimaRecarga": "Monto Ultima Recarga",
+        "FechaUltimoConsumo": "Fecha Ultimo Consumo",
+        "MontoUltimoConsumo": "Monto Ultimo Consumo",
+        "#Trans": "#Trans",
+        "Fecha": "Fecha",
+        "Monto": "Monto",
+        "Cliente": "Cliente",
+        "TarjetaID": "Tarjeta ID",
+        "Pais": "Pais",
+        "Tarjeta": "Tarjeta",
+        "Metodo": "Metodo",
+        "UltimoConsumo": "Ultimo Consumo"
+      }
+    }
   },
   "Tickets": {
     "Tickets": "Tickets",

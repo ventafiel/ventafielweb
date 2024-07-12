@@ -212,7 +212,56 @@
     "Ventas": "Ventas",
     "Transferencias": "التحويلات",
     "Reprote": "إعادة الإصدار",
-    "Configuracion": "الإعدادات"
+    "Configuracion": "الإعدادات",
+    "GiftCardMenu": {
+      "Labels": {
+        "Clientes": "العملاء",
+        "Alafecha": "حتى الآن",
+        "EstadoClientes": "حالة العملاء",
+        "Activos": "نشط",
+        "Inactivos": "غير نشط",
+        "ComprasAnual": "المشتريات السنوية",
+        "ConsumoAnual": "الاستهلاك السنوي",
+        "Balance": "الرصيد",
+        "BalanceDisponible": "الرصيد المتاح للعملاء",
+        "Transferencias": "التحويلات",
+        "Año": "السنة",
+        "Mes": "الشهر",
+        "VentasTotales": "إجمالي المبيعات",
+        "VentasLocales": "المبيعات الإجمالية",
+        "UltimoMes": "الشهر الماضي",
+        "VentasInternacionales": "المبيعات الدولية",
+        "PromedioDiario": "المتوسط اليومي",
+        "TransferenciasAnuales": "التحويلات السنوية",
+        "TransferenciasTotales": "إجمالي التحويلات",
+        "TransferenciasLocales": "التحويلات المحلية",
+        "TransferenciasInternacionales": "التحويلات الدولية",
+        "Transacciones": "المعاملات"
+      },
+      "Funciones": {
+        "Buscar": "البحث",
+        "AñadirCliente": "إضافة عميل"
+      },
+      "Tablas": {
+        "#Tarjeta": "#البطاقة",
+        "Balance": "الرصيد",
+        "Estado": "الحالة",
+        "Cedula": "الهوية",
+        "FechaUltimaRecarga": "تاريخ أخر إعادة تعبئة",
+        "MontoUltimaRecarga": "مبلغ آخر إعادة تعبئة",
+        "FechaUltimoConsumo": "تاريخ آخر استهلاك",
+        "MontoUltimoConsumo": "مبلغ آخر استهلاك",
+        "#Trans": "#التحويل",
+        "Fecha": "التاريخ",
+        "Monto": "المبلغ",
+        "Cliente": "العميل",
+        "TarjetaID": "معرف البطاقة",
+        "Pais": "البلد",
+        "Tarjeta": "البطاقة",
+        "Metodo": "الطريقة",
+        "UltimoConsumo": "آخر استهلاك"
+      }
+    }
   },
   "Tickets": {
     "Tickets": "التذاكر",
