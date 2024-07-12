@@ -12,6 +12,7 @@ import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClie
 
 import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+import { useParams } from 'next/navigation'
 
 // import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 // import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
@@ -43,8 +44,9 @@ const CustomerPage = () => {
             Total={100}
             Porcertanje={19}
             series={seriesData}
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
@@ -54,8 +56,8 @@ const CustomerPage = () => {
             Total='$150'
             Porcertanje='19.05%'
             series={seriesData}
-            height="250px"
-            width="220px"
+            height='250px'
+            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -71,8 +73,9 @@ const CustomerPage = () => {
             chipText='+24.67%'
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineChartProfit
@@ -84,11 +87,18 @@ const CustomerPage = () => {
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <RadialBarChart title='' subheader='' Total='' Porcertanje='' chartColor={[theme.palette.error.main] } height="250px"
-            width="220px" />
+          <RadialBarChart
+            title=''
+            subheader=''
+            Total=''
+            Porcertanje=''
+            chartColor={[theme.palette.error.main]}
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12}>
-          <ClientesListTable />
+          <ClientesListTable params={useParams()} />
         </Grid>
       </Grid>
     </div>
