@@ -151,7 +151,13 @@
         "Linea2": "السطر 2",
         "Linea3": "السطر 3",
         "Sorteo": "السحب",
-        "Estado": "الحالة"
+        "Estado": "الحالة",
+        "#Factura": "#فاتورة",
+        "FechaFactura": "تاريخ الفاتورة",
+        "FechaVencimiento": "تاريخ الاستحقاق",
+        "Monto": "المبلغ",
+        "BalancePendiente": "الرصيد المتبقي",
+        "Descripcion": "الوصف"
       },
       "Funciones": {
         "Confirmar": "تأكيد",
@@ -167,7 +173,8 @@
         "Restablecer": "إعادة تعيين كلمة المرور",
         "Guardar": "حفظ",
         "Cancelar": "إلغاء",
-        "NuevoCliente": "عميل جديد"
+        "NuevoCliente": "عميل جديد",
+        "Pagar": "دفع"
       },
       "chartsEmpresa": {
         "TotalUsuario": "إجمالي المستخدمين",
@@ -512,7 +519,43 @@
     "Reportes": "تقارير",
     "Logistica": "الخدمات اللوجستية",
     "Referidos": "إحالات",
-    "Tutoriales": "برامج تعليمية"
+    "Tutoriales": "برامج تعليمية",
+    "ComprasSubMenu": {
+      "Labels": {
+        "VentasEnLaTienda": "مبيعات في المتجر",
+        "VentasdeSitioWeb": "مبيعات الموقع الإلكتروني",
+        "Descuento": "خصم",
+        "Afiliados": "الشركاء",
+        "Ordenes": "الطلبيات",
+        "Filtro": "تصفية",
+        "PagosPendientes": "المدفوعات المعلقة",
+        "Completados": "تم الانتهاء",
+        "Reembolsados": "مسترد",
+        "Fallido": "فشل"
+      },
+      "Funciones": {
+        "Buscar": "بحث",
+        "AñadirProducto": "إضافة منتج",
+        "Modificar": "تعديل",
+        "Eliminar": "حذف"
+      },
+      "Tablas": {
+        "Producto": "المنتج",
+        "Categoria": "الفئة",
+        "Existencia": "المخزون",
+        "SKU": "رمز المنتج",
+        "Precio": "السعر",
+        "QTY": "الكمية",
+        "Estado": "الحالة",
+        "Acciones": "الإجراءات",
+        "Orden": "الطلب",
+        "Fecha": "التاريخ",
+        "Cliente": "العميل",
+        "Pago": "الدفع",
+        "Metodo": "الطريقة",
+        "Accion": "الإجراء"
+      }
+    }
   },
   "Referimiento": {
     "Referidos": "المشار اليها",

@@ -151,7 +151,13 @@
         "Linea2": "Ligne 2",
         "Linea3": "Ligne 3",
         "Sorteo": "Tirage",
-        "Estado": "État"
+        "Estado": "État",
+        "#Factura": "#Facture",
+        "FechaFactura": "Date de la facture",
+        "FechaVencimiento": "Date d'échéance",
+        "Monto": "Montant",
+        "BalancePendiente": "Solde impayé",
+        "Descripcion": "Description"
       },
       "Funciones": {
         "Confirmar": "Confirmer",
@@ -167,7 +173,8 @@
         "Restablecer": "Réinitialiser le Mot de passe",
         "Guardar": "Enregistrer",
         "Cancelar": "Annuler",
-        "NuevoCliente": "Nouveau Client"
+        "NuevoCliente": "Nouveau Client",
+        "Pagar": "Payer"
       },
       "chartsEmpresa": {
         "TotalUsuario": "Total des Utilisateurs",
@@ -512,7 +519,43 @@
     "Reportes": "Rapports",
     "Logistica": "Logistique",
     "Referidos": "Parrainages",
-    "Tutoriales": "Tutoriels"
+    "Tutoriales": "Tutoriels",
+    "ComprasSubMenu": {
+      "Labels": {
+        "VentasEnLaTienda": "Ventes en magasin",
+        "VentasdeSitioWeb": "Ventes sur le site web",
+        "Descuento": "Remise",
+        "Afiliados": "Affiliés",
+        "Ordenes": "Commandes",
+        "Filtro": "Filtre",
+        "PagosPendientes": "Paiements en attente",
+        "Completados": "Complétés",
+        "Reembolsados": "Remboursés",
+        "Fallido": "Échoué"
+      },
+      "Funciones": {
+        "Buscar": "Rechercher",
+        "AñadirProducto": "Ajouter un produit",
+        "Modificar": "Modifier",
+        "Eliminar": "Supprimer"
+      },
+      "Tablas": {
+        "Producto": "Produit",
+        "Categoria": "Catégorie",
+        "Existencia": "Stock",
+        "SKU": "SKU",
+        "Precio": "Prix",
+        "QTY": "Quantité",
+        "Estado": "État",
+        "Acciones": "Actions",
+        "Orden": "Commande",
+        "Fecha": "Date",
+        "Cliente": "Client",
+        "Pago": "Paiement",
+        "Metodo": "Méthode",
+        "Accion": "Action"
+      }
+    }
   },
   "Referimiento": {
     "Referidos": "Référé",
