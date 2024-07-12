@@ -6,6 +6,8 @@ import { Grid } from '@mui/material'
 import TableTransferencias from '@/components/GiftCard/TableTransferencias'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineAreaDailySalesChart2 from '@/components/GiftCard/LineAreaDailySalesChart'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 export default function Transferencias() {
   const theme = useTheme()
@@ -21,7 +23,7 @@ export default function Transferencias() {
           <LineAreaDailySalesChart
             avatarIcon='tabler-transfer'
             series={series!}
-            title='Transferencias del año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasAnuales}
             avatarColor={theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
@@ -29,8 +31,8 @@ export default function Transferencias() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Transferencias Totales'
-            subtitle='Ultima mes'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasTotales}
+            subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
             stats={String(10)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
@@ -40,13 +42,14 @@ export default function Transferencias() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Transferencias Locales'
-            subtitle='Año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasLocales}
+            subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}
             stats={String(10)}
             avatarColor='info'
             avatarIcon='tabler-map-dollar'
@@ -56,13 +59,14 @@ export default function Transferencias() {
             chipText={String(10)}
             chipColor='info'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>{' '}
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Transferencias Internacionales'
-            subtitle='Año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasInternacionales}
+            subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}
             stats={String(10)}
             avatarColor='error'
             avatarIcon='tabler-world-dollar'
@@ -72,14 +76,20 @@ export default function Transferencias() {
             chipText={String(10)}
             chipColor='error'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <LineAreaDailySalesChart2 title='Promedio Diario' Subtitulo='Transacciones' total={10} series={series} />
+          <LineAreaDailySalesChart2
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.PromedioDiario}
+            Subtitulo={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Transacciones}
+            total={10}
+            series={series}
+          />
         </Grid>
         <Grid item xs={12}>
-          <TableTransferencias CustomersData={value} />
+          <TableTransferencias CustomersData={value} params={useParams()} />
         </Grid>
       </Grid>
     </div>

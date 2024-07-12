@@ -42,7 +42,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
 
-
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
@@ -62,7 +61,10 @@ import type { RequestType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { Typography } from '@mui/material'
+
+// import { Typography } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -115,7 +117,7 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
+const TableComponent = ({ Data, columns }: { Data: any; columns: any }) => {
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
 
@@ -134,7 +136,6 @@ const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
   // if (true) {
   //   setData(fakeTerminalsData)
   // }
-
 
   function getMonthsList() {
     const months = [
@@ -179,7 +180,6 @@ const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
 
   // Hooks
 
-
   const table = useReactTable({
     data: data as RequestType[],
     columns,
@@ -219,7 +219,6 @@ const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-            <Typography className='hidden sm:block'>Show</Typography>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
@@ -233,54 +232,52 @@ const TableComponent = ({ Data, columns }: { Data: any, columns: any }) => {
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
-        <Grid container spacing={4}>
-        <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-            <div className='flex flex-col gap-2'>
-            <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder='Buscar'
-                className='is-[250px]'
-            />
-            </div>
-            <div className='flex flex-col gap-2'>
+          <Grid container spacing={4}>
+            <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+              <div className='flex flex-col gap-2'>
+                <DebouncedInput
+                  value={globalFilter ?? ''}
+                  onChange={value => setGlobalFilter(String(value))}
+                  placeholder={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Funciones.Buscar}
+                  className='is-[250px]'
+                />
+              </div>
+              <div className='flex flex-col gap-2'>
                 <CustomTextField
-                select
-                id='select-year'
-                value={año}
-                onChange={e => setAño(e.target.value)}
-                className='is-[200px]'
-                SelectProps={{ displayEmpty: true }}
+                  select
+                  id='select-year'
+                  value={año}
+                  onChange={e => setAño(e.target.value)}
+                  className='is-[200px]'
+                  SelectProps={{ displayEmpty: true }}
                 >
-                <MenuItem value=''>Año</MenuItem>
-                {/* Itera sobre los años para generar opciones */}
-                {yearsList.map((year, index) => (
+                  <MenuItem value=''>{TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}</MenuItem>
+                  {/* Itera sobre los años para generar opciones */}
+                  {yearsList.map((year, index) => (
                     <MenuItem key={index} value={year}>
-                    {year}
+                      {year}
                     </MenuItem>
-                ))}
+                  ))}
                 </CustomTextField>
-            </div>
-                <CustomTextField
+              </div>
+              <CustomTextField
                 select
                 id='select-month'
                 value={mes}
                 onChange={e => setMes(e.target.value)}
                 className='is-[200px]'
                 SelectProps={{ displayEmpty: true }}
-                >
-                <MenuItem value=''>Mes</MenuItem>
+              >
+                <MenuItem value=''>{TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Mes}</MenuItem>
                 {/* Itera sobre los meses para generar opciones */}
                 {monthsList.map((month, index) => (
-                    <MenuItem key={index} value={month}>
+                  <MenuItem key={index} value={month}>
                     {month}
-                    </MenuItem>
+                  </MenuItem>
                 ))}
-                </CustomTextField>
-                </div>
-            </Grid>
-
+              </CustomTextField>
+            </div>
+          </Grid>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

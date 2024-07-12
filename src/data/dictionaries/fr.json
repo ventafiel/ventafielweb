@@ -197,7 +197,56 @@
     "Ventas": "Ventas",
     "Transferencias": "Transferts",
     "Reprote": "Réémission",
-    "Configuracion": "Configuration"
+    "Configuracion": "Configuration",
+    "GiftCardMenu": {
+      "Labels": {
+        "Clientes": "Clients",
+        "Alafecha": "À ce jour",
+        "EstadoClientes": "État des clients",
+        "Activos": "Actifs",
+        "Inactivos": "Inactifs",
+        "ComprasAnual": "Achats annuels",
+        "ConsumoAnual": "Consommation annuelle",
+        "Balance": "Solde",
+        "BalanceDisponible": "Solde disponible chez les clients",
+        "Transferencias": "Transferts",
+        "Año": "Année",
+        "Mes": "Mois",
+        "VentasTotales": "Ventes Totales",
+        "VentasLocales": "Ventes totales",
+        "UltimoMes": "Dernier mois",
+        "VentasInternacionales": "Ventes internationales",
+        "PromedioDiario": "Moyenne quotidienne",
+        "TransferenciasAnuales": "Transferts annuels",
+        "TransferenciasTotales": "Transferts totaux",
+        "TransferenciasLocales": "Transferts locaux",
+        "TransferenciasInternacionales": "Transferts internationaux",
+        "Transacciones": "Transactions"
+      },
+      "Funciones": {
+        "Buscar": "Rechercher",
+        "AñadirCliente": "Ajouter un client"
+      },
+      "Tablas": {
+        "#Tarjeta": "#Carte",
+        "Balance": "Solde",
+        "Estado": "État",
+        "Cedula": "CIN",
+        "FechaUltimaRecarga": "Date du dernier rechargement",
+        "MontoUltimaRecarga": "Montant du dernier rechargement",
+        "FechaUltimoConsumo": "Date du dernier achat",
+        "MontoUltimoConsumo": "Montant du dernier achat",
+        "#Trans": "#Trans",
+        "Fecha": "Date",
+        "Monto": "Montant",
+        "Cliente": "Client",
+        "TarjetaID": "ID de la carte",
+        "Pais": "Pays",
+        "Tarjeta": "Carte",
+        "Metodo": "Méthode",
+        "UltimoConsumo": "Dernier achat"
+      }
+    }
   },
   "Tickets": {
     "Tickets": "Billets",
