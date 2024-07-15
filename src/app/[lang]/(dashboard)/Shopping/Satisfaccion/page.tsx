@@ -10,11 +10,17 @@ function Satisfaccion() {
   const Opniones: any[] = [
     {
       product: 'OnePlus 7Pro',
+      avatar: 'https://t3.ftcdn.net/jpg/02/43/12/34/360_F_243123463_zTooub557xEWABDLk0jJklDyLSGl2jrr.jpg',
       reviewer: 'Jordan Stevenson',
       review: <Rating readOnly value={5} name='read-only' />,
+      reviewTitle: 'I just love it!',
+      reviewContent:
+        'I bought this hat for my boyfriend, but then i found out he cheated on me so I kept it and I love it!! I wear it all the time and there is no problem with the fit even though its a mens hat.',
       fecha: '2024-05-08',
       estado: 'Publicado',
-      acciones: ''
+      acciones: '',
+      FotoProducto:
+        'https://s3-alpha-sig.figma.com/img/7ef0/0eab/d5bca52916749e53fed352d4cbcb6e14?Expires=1722211200&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=QbLprQg9c2SfnTtifUDm0F4QkeDFEH-Uqwq1DIdklFME4KjX2gCyeh30MoBDrnGKww2L7zgMUiPBC9VKu2C~FQSbOoq8eDHBc6tp37OmVd5mKNVk7Sml6ZEPNfAWK8dXyelWKsAW9C7JWlXRZEM6YmqYcew6aDUkrrpgIZ5~HBhw6E8KH5s24GcXZuO1yfqaR6IEXbkcjrN~Fu8teQL3U03~x5DhSHSTclgBym-fwUnC33zjCozy7PG2LDSUJ0lwTq0YOAYgO8gM292hN175Rzmqo6jDhyl-bLFH3jQ6mHFFlByBFQIXb11wYt0pgwbeEmWMGw1oymAdK~al54a5YQ__'
     }
   ]
 

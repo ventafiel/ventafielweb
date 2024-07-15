@@ -25,7 +25,7 @@ import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 
-import Grid from '@mui/material/Grid'
+// import Grid from '@mui/material/Grid'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -69,8 +69,10 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-import { CardContent, Icon } from '@mui/material'
+import { Chip, Icon } from '@mui/material'
 import Buttonexport from '../utils/Buttonexport'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+import { getInitials } from '@/utils/getInitials'
 
 // import { TraduccionPages } from '@/utils/TraduccionPages'
 // import Buttonexport from '../utils/Buttonexport'
@@ -153,6 +155,10 @@ type Ratings = {
   review: string
   fecha: Date
   estado: string
+  avatar: string
+  FotoProducto: string
+  reviewTitle: string
+  reviewContent: string
 }
 
 // Column Definitions
@@ -199,7 +205,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         header: 'Producto',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.product}
@@ -213,7 +219,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         header: 'Reviewer',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            {getAvatar({ avatar: row.original.avatar, reviewer: row.original.reviewer })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.reviewer}
@@ -229,8 +235,12 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
+              <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
                 {row.original.review}
+                <br />
+                <strong>{row.original.reviewTitle}</strong>
+                <br />
+                {row.original.reviewContent}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -253,17 +263,9 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
       }),
       columnHelper.accessor('estado', {
         header: 'Estado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.estado}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
+        cell: ({ row }) => {
+          return <Chip label={row.original.estado} color='success' size='small' variant='tonal' />
+        }
       }),
       columnHelper.accessor('acciones', {
         header: 'Acciones',
@@ -312,6 +314,20 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
+
+  const getAvatar = (params: Pick<Ratings, 'avatar' | 'reviewer'>) => {
+    const { avatar, reviewer } = params
+
+    if (avatar) {
+      return <CustomAvatar src={avatar} skin='light' size={34} />
+    } else {
+      return (
+        <CustomAvatar skin='light' size={34}>
+          {getInitials(reviewer as string)}
+        </CustomAvatar>
+      )
+    }
+  }
 
   return (
     <>
