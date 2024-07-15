@@ -200,7 +200,7 @@ const NewOperadores = () => {
                     select
                     required
                     defaultValue='Activo'
-                    label='Disponibilidad'
+                    label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad}
                     id='disponibilidad'
                     margin='dense'
                     fullWidth

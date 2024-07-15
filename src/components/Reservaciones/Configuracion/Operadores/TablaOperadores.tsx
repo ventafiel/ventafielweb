@@ -264,7 +264,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
               startIcon={<i className='tabler-upload' />}
               className='is-full sm:is-auto'
             >
-              Export
+              {TraduccionPages(params)?.botonExportar}
             </Button>
             <NewOperadores />
             {/* <Button

@@ -514,6 +514,42 @@
   "Compras": {
     "Crear": "Créer",
     "Categoria": "Catégorie",
+    "CategoriaTabla": {
+      "buscarCategoria": "Rechercher une catégorie",
+      "botonCrear": "Ajouter une catégorie",
+      "categoria": "Catégorie",
+      "totalProductos": "Total des produits",
+      "totalGanacias": "Total des gains",
+      "acciones": "Actions"
+    },
+    "CategoriaDrawer": {
+      "tituloAgregar": "Ajouter une nouvelle catégorie",
+      "tituloModificar": "Modifier la catégorie",
+      "titulo": "Titre",
+      "tituloPlaceholder": "Entrez le titre de la catégorie",
+      "slug": "Slug",
+      "slugPlaceholder": "Entrez le slug",
+      "adjunto": "Pièce jointe",
+      "adjuntoPlaceholder": "Aucun fichier choisi",
+      "elegir": "Choisir",
+      "categoriaPrincipal": "Catégorie principale",
+      "categoriaPrincipalPlaceholder": "Sélectionnez la catégorie principale",
+      "descripcion": "Description",
+      "descripcionPlaceholder": "Entrez la description de la catégorie...",
+      "estado": "Sélectionner l'état de la catégorie",
+      "add": "Ajouter",
+      "descartar": "Annuler"
+    },
+    "CategoriaDropDown": {
+      "modificar": "Modifier",
+      "eliminar": "Supprimer"
+    },
+    "CategoriaEliminar": {
+      "titulo": "Êtes-vous sûr ?",
+      "subtitulo": "Cette action est irréversible, la catégorie sera supprimée.",
+      "botonEliminar": "Supprimer la catégorie",
+      "botonCancelar": "Annuler"
+    },
     "Productos": "Produits",
     "Ordenes": "Commandes",
     "Reportes": "Rapports",
@@ -700,8 +736,8 @@
       "titulo": "Liste des Opérateurs",
       "operadores": "Opérateur",
       "whatsapp": "Whatsapp",
-      "cedula": "Cedula",
-      "puesto": "Poste",
+      "cedula": "Carte d'identité",
+      "puesto": "Position",
       "disponibilidad": "disponibilité",
       "subirFoto": "Télécharger la photo de l'opérateur",
       "descripcionFoto1": "Les fichiers *.jpeg, *.jpg, *.png et *.gif sont autorisés",

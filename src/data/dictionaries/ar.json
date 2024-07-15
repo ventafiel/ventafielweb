@@ -514,6 +514,42 @@
   "Compras": {
     "Crear": "إنشاء",
     "Categoria": "فئة",
+    "CategoriaTabla": {
+      "buscarCategoria": "البحث عن الفئة",
+      "botonCrear": "إضافة فئة",
+      "categoria": "الفئة",
+      "totalProductos": "إجمالي المنتجات",
+      "totalGanacias": "إجمالي الأرباح",
+      "acciones": "الإجراءات"
+    },
+    "CategoriaDrawer": {
+      "tituloAgregar": "إضافة فئة جديدة",
+      "tituloModificar": "تعديل الفئة",
+      "titulo": "العنوان",
+      "tituloPlaceholder": "أدخل عنوان الفئة",
+      "slug": "الرابط",
+      "slugPlaceholder": "أدخل الرابط",
+      "adjunto": "المرفقات",
+      "adjuntoPlaceholder": "لم يتم اختيار ملف",
+      "elegir": "اختيار",
+      "categoriaPrincipal": "الفئة الرئيسية",
+      "categoriaPrincipalPlaceholder": "اختر الفئة الرئيسية",
+      "descripcion": "الوصف",
+      "descripcionPlaceholder": "أدخل وصف الفئة...",
+      "estado": "اختر حالة الفئة",
+      "add": "إضافة",
+      "descartar": "تجاهل"
+    },
+    "CategoriaDropDown": {
+      "modificar": "تعديل",
+      "eliminar": "حذف"
+    },
+    "CategoriaEliminar": {
+      "titulo": "هل أنت متأكد؟",
+      "subtitulo": "هذا الإجراء لا يمكن عكسه، سيتم حذف الفئة.",
+      "botonEliminar": "حذف الفئة",
+      "botonCancelar": "إلغاء"
+    },
     "Productos": "منتجات",
     "Ordenes": "طلبات",
     "Reportes": "تقارير",
