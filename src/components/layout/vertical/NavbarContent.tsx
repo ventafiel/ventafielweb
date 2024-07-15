@@ -29,6 +29,8 @@ import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
+import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+
 
 // Componente `NavbarLink` para representar cada enlace
 // const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
@@ -116,6 +118,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Offers'):
           data = await Offers(String(locale))
+          break
+        case pathname.includes('/CreditLine'):
+          data = await CreditLine(String(locale))
           break
         default:
           data = await getHome(String(locale))

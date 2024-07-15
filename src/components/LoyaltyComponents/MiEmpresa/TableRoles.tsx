@@ -211,6 +211,7 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
     () => [
 
       columnHelper.accessor('rolid', {
+        
         header: 'CODIGO',
         cell: ({ row }) => (
         <div>
@@ -280,7 +281,8 @@ const TableRolessPlataforma = ({ UserTerminalesData }: { UserTerminalesData: any
               </Typography>
             </div>
           </div>
-        )
+          
+        ),
       }),
     ],
     []

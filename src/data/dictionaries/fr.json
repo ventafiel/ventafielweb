@@ -116,5 +116,8 @@
     "Listado": "Listage",
     "Reportes": "Rapports",
     "Configuracion": "Configuration"
+  },
+  "CreditLine": {
+    "Panel": "Panneau"
   }
 }
