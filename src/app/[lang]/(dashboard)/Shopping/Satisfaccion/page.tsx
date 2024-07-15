@@ -34,12 +34,7 @@ function Satisfaccion() {
                 <Grid item xs={12} sm={6} className='border-r'>
                   <div style={{ display: 'flex', alignItems: 'center', color: '#7367F0' }}>
                     <h2>4.8&nbsp;</h2>
-                    <Icon
-                      className='tabler-star-filled'
-                      size={24}
-                      color='primary'
-                      style={{ verticalAlign: 'middle' }}
-                    />
+                    <Icon className='tabler-star-filled' color='primary' />
                   </div>
                   <Typography style={{ color: 'black' }}>
                     <strong>187 Opiniones en Total</strong>

@@ -70,7 +70,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
 import { Chip, Icon } from '@mui/material'
-import Buttonexport from '../utils/Buttonexport'
+import Buttonexport from '@/components/utils/Buttonexport'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { getInitials } from '@/utils/getInitials'
 
@@ -377,7 +377,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
                 1 &nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
             </CustomTextField>
-            <Buttonexport data={data} />
+            <Buttonexport data={data != null ? data : []} />
           </div>
         </div>
         <div className='overflow-x-auto'>
