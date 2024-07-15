@@ -16,6 +16,8 @@ import type { ApexOptions } from 'apexcharts'
 // Components Imports
 import OptionMenu from '@core/components/option-menu'
 import CustomAvatar from '@core/components/mui/Avatar'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart'))
@@ -152,7 +154,9 @@ const ChartStatus = ({ titulo, total, porcentaje, subtitulo1, subtitulo2, amount
               <Typography className='font-medium' color='text.primary'>
                 {formatCurrency(total)}
               </Typography>
-              <Typography variant='body2'>Ganancias</Typography>
+              <Typography variant='body2'>
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ganancias}{' '}
+              </Typography>
             </div>
             <Typography className='font-medium' color='success.main'>
               {porcentaje}

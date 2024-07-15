@@ -62,7 +62,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
   ///FUNCION PARA IDENTIFICAR LOS PERMISOS Y ROLES DEL MENU PRINCIPAL
   const VerificarMen = (Path: string) => {
-    return modulos.some((item: string) => String(item.link) === Path)
+    if (modulos) {
+      return modulos.some((item: string) => String(item.link) === Path)
+    } else {
+      return false
+    }
   }
 
   return (
