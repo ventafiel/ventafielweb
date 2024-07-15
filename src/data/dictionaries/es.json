@@ -324,6 +324,42 @@
   "Compras": {
     "Crear": "Crear",
     "Categoria": "Categoria",
+    "CategoriaTabla": {
+      "buscarCategoria": "Buscar Categoria",
+      "botonCrear": "Agregar Categoria",
+      "categoria": "Categoria",
+      "totalProductos": "Total de productos",
+      "totalGanacias": "Total de Ganacias",
+      "acciones": "Acciones"
+    },
+    "CategoriaDrawer": {
+      "tituloAgregar": "Agregar nueva categoria",
+      "tituloModificar": "Modificar Categoria",
+      "titulo": "Titulo",
+      "tituloPlaceholder": "Ingrese el titulo de la categoria",
+      "slug": "Slug",
+      "slugPlaceholder": "Ingrese el slug",
+      "adjunto": "Adjunto",
+      "adjuntoPlaceholder": "Ningún archivo elegido",
+      "elegir": "Elegir",
+      "categoriaPrincipal": "Categoría principal",
+      "categoriaPrincipalPlaceholder": "Seleccionar categoría principal",
+      "descripcion": "Descripción",
+      "descripcionPlaceholder": "Ingrese la descripción de la categoría...",
+      "estado": "Seleccionar estado de categoría",
+      "add": "Añadir",
+      "descartar": "Descartar"
+    },
+    "CategoriaDropDown": {
+      "modificar": "Modificar",
+      "eliminar": "Eliminar"
+    },
+    "CategoriaEliminar": {
+      "titulo": "¿Estas Seguro?",
+      "subtitulo": "Esta accion no es reversible, la categoria sera eliminada.",
+      "botonEliminar": "Eliminar Categoria",
+      "botonCancelar": "Cancelar"
+    },
     "Productos": "Productos",
     "Ordenes": "Ordenes",
     "Reportes": "Reportes",

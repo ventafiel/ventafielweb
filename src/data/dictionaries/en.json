@@ -324,6 +324,42 @@
   "Compras": {
     "Crear": "Create",
     "Categoria": "Category",
+    "CategoriaTabla": {
+      "buscarCategoria": "Search Category",
+      "botonCrear": "Add Category",
+      "categoria": "Category",
+      "totalProductos": "Total Products",
+      "totalGanacias": "Total Profits",
+      "acciones": "Actions"
+    },
+    "CategoriaDrawer": {
+      "tituloAgregar": "Add New Category",
+      "tituloModificar": "Modify Category",
+      "titulo": "Title",
+      "tituloPlaceholder": "Enter category title",
+      "slug": "Slug",
+      "slugPlaceholder": "Enter slug",
+      "adjunto": "Attachment",
+      "adjuntoPlaceholder": "No file chosen",
+      "elegir": "Choose",
+      "categoriaPrincipal": "Main Category",
+      "categoriaPrincipalPlaceholder": "Select main category",
+      "descripcion": "Description",
+      "descripcionPlaceholder": "Enter category description...",
+      "estado": "Select category status",
+      "add": "Add",
+      "descartar": "Discard"
+    },
+    "CategoriaDropDown": {
+      "modificar": "Modify",
+      "eliminar": "Delete"
+    },
+    "CategoriaEliminar": {
+      "titulo": "Are you sure?",
+      "subtitulo": "This action is irreversible, the category will be deleted.",
+      "botonEliminar": "Delete Category",
+      "botonCancelar": "Cancel"
+    },
     "Productos": "Products",
     "Ordenes": "Orders",
     "Reportes": "Reports",
