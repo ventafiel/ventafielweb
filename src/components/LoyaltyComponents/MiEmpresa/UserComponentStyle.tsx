@@ -43,7 +43,7 @@ export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: P
         <Grid item xs={12}>
           <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
             <div className='flex flex-col gap-2'>
-              <Card style={{ height: '150px', width: '450px' }}>
+              <Card style={{ height: '150px', width: '440px' }}>
                 <CardHeader
                   title={
                     <div>
@@ -65,7 +65,7 @@ export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: P
             </div>
 
             <div className='flex flex-col gap-2'>
-              <Card style={{ height: '150px', width: '450px' }}>
+              <Card style={{ height: '150px', width: '440px' }}>
                 <CardHeader
                   title={
                     <div>
@@ -87,7 +87,7 @@ export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: P
             </div>
 
             <div className='flex flex-col gap-2'>
-              <Card style={{ height: '150px', width: '450px' }}>
+              <Card style={{ height: '150px', width: '440px' }}>
                 <CardHeader
                   title={
                     <div>
