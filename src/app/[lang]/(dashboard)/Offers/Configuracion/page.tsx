@@ -143,10 +143,7 @@ const UserListTable = () => {
     GetOffertas(empresaId).then(response => {
       let data = response
 
-      console.log('Esta es la data: ', data)
       if (estadoSelected !== 'ALL') data = response.filter((item: OfertasType) => item.estado === estadoSelected)
-
-      console.log('Esta es la data despues del filtro: ', data)
 
       setData(data)
     })
@@ -254,7 +251,6 @@ const UserListTable = () => {
   return (
     <>
       <Card>
-        {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <DialogCrearOferta
           open={openCreate}
           onClose={handleClose}

@@ -14,6 +14,18 @@ export const GetOffertas = async params => {
   }
 }
 
+export const GetcategoriesWithOffers = async params => {
+  try {
+    const response = await fetch(`${OffertsApi}/offert/getcatoriesWithOffers?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertCategory = async params => {
   const { nombre, empresaid, descripcion, estado } = params
 
