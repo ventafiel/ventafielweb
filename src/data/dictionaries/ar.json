@@ -95,13 +95,19 @@
   "Empresa": {
     "Generales": "عام",
     "Sucursales": "فروع",
-    "Usuario": "مستخدم",
+    "Usuario": "مستخدمون",
     "EstadoCuenta": "حالة الحساب",
     "Usuario_Terminales": "محطات",
     "Usuario_Plataforma": "مستخدم المنصة",
     "TerminosCondiciones": "الشروط والأحكام",
     "Tutoriales": "دروس",
     "terminales": "النقاط",
+    "EmpresaTabs": {
+      "usuariosWeb": "مستخدمو الويب",
+      "usuariosTerminales": "مستخدمو الأجهزة الطرفية",
+      "listaUsuarios": "قائمة المستخدمين",
+      "RolesPermisos": "الأدوار والأذونات"
+    },
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "معلومات عامة",

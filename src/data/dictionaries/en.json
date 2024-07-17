@@ -95,13 +95,19 @@
   "Empresa": {
     "Generales": "General",
     "Sucursales": "Branches",
-    "Usuario": "User",
+    "Usuario": "Users",
     "Usuario_Terminales": "Terminals User",
     "Usuario_Plataforma": "Platform User",
     "EstadoCuenta": "Account Status",
     "TerminosCondiciones": "Terms and Conditions",
     "Tutoriales": "Tutorials",
     "terminales": "Terminals",
+    "EmpresaTabs": {
+      "usuariosWeb": "Web Users",
+      "usuariosTerminales": "Terminal Users",
+      "listaUsuarios": "Users List",
+      "RolesPermisos": "Roles and Permissions"
+    },
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "General Information",

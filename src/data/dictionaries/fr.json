@@ -95,13 +95,19 @@
   "Empresa": {
     "Generales": "Général",
     "Sucursales": "Succursales",
-    "Usuario": "Utilisateur",
+    "Usuario": "utilisateurs",
     "EstadoCuenta": "État du compte",
     "Usuario_Terminales": "Utilisateur Bornes",
     "Usuario_Plataforma": "Utilisateur de la plate-forme",
     "TerminosCondiciones": "Termes et Conditions",
     "Tutoriales": "Tutoriels",
     "terminales": "Terminaux",
+    "EmpresaTabs": {
+      "usuariosWeb": "Utilisateurs Web",
+      "usuariosTerminales": "Utilisateurs Terminaux",
+      "listaUsuarios": "Liste des Utilisateurs",
+      "RolesPermisos": "Rôles et Permissions"
+    },
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "Informations Générales",
