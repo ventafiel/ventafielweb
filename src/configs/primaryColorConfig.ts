@@ -1,4 +1,4 @@
-export type PrimaryColorConfig = {
+export type PrimaryColorConfigType = {
   name?: string
   light?: string
   main: string
@@ -6,7 +6,7 @@ export type PrimaryColorConfig = {
 }
 
 // Primary color config object
-const primaryColorConfig: PrimaryColorConfig[] = [
+const primaryColorConfig: PrimaryColorConfigType[] = [
   {
     name: 'primary-1',
     light: '#8F85F3',

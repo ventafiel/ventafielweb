@@ -413,7 +413,6 @@
       "cancelar": "إلغاء"
     },
     "Generar": "إنشاء تذاكر",
-    "Auditoria": "تدقيق",
     "AuditoriaTabla": {
       "titulo": "تدقيق التذاكر",
       "fechaInicio": "تاريخ البدء",
@@ -428,7 +427,8 @@
       "asunto": "الموضوع",
       "sucursal": "الفرع",
       "cliente": "العميل"
-    }
+    },
+    "Auditoria": "تدقيق"
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
@@ -559,7 +559,7 @@
     "Productos": "منتجات",
     "Ordenes": "طلبات",
     "Reportes": "تقارير",
-    "Logistica": "الخدمات اللوجستية",
+    "Satisfaccion": "رضا",
     "Referidos": "إحالات",
     "Tutoriales": "برامج تعليمية",
     "ComprasSubMenu": {
@@ -771,6 +771,9 @@
     "Listado": "قائمة",
     "Reportes": "تقارير",
     "Configuracion": "الإعدادات"
+  },
+  "CreditLine": {
+    "Panel": "خشب"
   },
   "botonExportar": "تصدير"
 }

@@ -97,8 +97,8 @@ const Page = () => {
 
   return (
     <div>
-      <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid container spacing={{ xs: 2, md: 3 }} style={{ display: 'flex' }}>
+        <Grid item xs={3.3}>
           <LineAreaDailySalesChart
             avatarIcon='tabler-clipboard-text'
             series={datatransaccionesPormes!}
@@ -108,7 +108,7 @@ const Page = () => {
             coloricon='error'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={2}>
           <DistributedBarChartOrder
             title='Puntos Emitidos'
             subheader='Ultimo Mes'
@@ -116,11 +116,11 @@ const Page = () => {
             Porcertanje='19.05%'
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
-            width='320px'
-            height='220px'
+            width='220px'
+            height='263px'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={2}>
           <CardStatVertical
             title='Solicitudes Pendientes'
             subtitle='Ultima Semana'
@@ -133,29 +133,30 @@ const Page = () => {
             chipText='+24.67%'
             chipColor='error'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+            height='263px'
+            width='220px'
+          />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={2} lg={2.35}>
           <RadialBarChart
             title='Cumplimiento SLA'
             subheader='Expenses more'
             Total={String(Cards.slaCumplimiento)}
             Porcertanje={String(Cards.slaCumplimiento)}
             chartColor={[Theme.palette.warning.main]}
-            width='320px'
-            height='220px'
+            width='260px'
+            height='263px'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={2}>
           <RadialBarChart
             title='Indice de Satisfaccion'
             subheader='Than Last Month'
             Total={String(Cards.satisfaccion)}
             Porcertanje={String(Cards.satisfaccion)}
             chartColor={[Theme.palette.error.main]}
-            width='320px'
-            height='220px'
+            width='260px'
+            height='263px'
           />
         </Grid>
         <Grid item xs={12}>

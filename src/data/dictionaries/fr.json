@@ -559,7 +559,7 @@
     "Productos": "Produits",
     "Ordenes": "Commandes",
     "Reportes": "Rapports",
-    "Logistica": "Logistique",
+    "Satisfaccion": "Satisfaction",
     "Referidos": "Parrainages",
     "Tutoriales": "Tutoriels",
     "ComprasSubMenu": {
@@ -771,6 +771,9 @@
     "Listado": "Listage",
     "Reportes": "Rapports",
     "Configuracion": "Configuration"
+  },
+  "CreditLine": {
+    "Panel": "Panneau"
   },
   "botonExportar": "Exporter"
 }
