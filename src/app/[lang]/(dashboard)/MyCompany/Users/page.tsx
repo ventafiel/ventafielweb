@@ -23,7 +23,7 @@ function CustomTabPanel(props: TabPanelProps) {
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+      {value === index && <Box sx={{ paddingTop: '24px' }}>{children}</Box>}
     </div>
   )
 }
@@ -46,7 +46,7 @@ const Page = () => {
   return (
     <div>
       <Box sx={{ width: '100%' }}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '320px' }}>
           <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
             <Tab label={TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosWeb} {...a11yProps(0)} />
             <Tab label={TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosTerminales} {...a11yProps(1)} />
