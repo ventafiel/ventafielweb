@@ -2,23 +2,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { GetEmpresaInfo } from '@/libs/MiEmpresaApi/UserTerminales'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CardContent, Card, Grid, CardHeader, Button, MenuItem, TextField, Avatar, Typography, List, ListItem, IconButton, Breakpoint, Direction, Popper, Fade, ClickAwayListener, Paper } from '@mui/material'
+import { CardContent, Card, Grid, CardHeader, Button, MenuItem, Avatar, Typography, List, ListItem, IconButton, Popper, Fade, ClickAwayListener, Paper } from '@mui/material'
 import classNames from 'classnames'
 import { useDropzone } from 'react-dropzone'
 import { toast } from 'react-toastify'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { usePathname } from 'next/navigation'
 import { VerficacionFuntions } from '@/components/utils/VerficacionFuntions'
-import primaryColorConfig, { PrimaryColorConfig } from '@/configs/primaryColorConfig'
+import PrimaryColorConfig from '@/configs/primaryColorConfig'
 import styles from './styles.module.css'
-import type { Settings } from '@core/contexts/settingsContext'
 import { useDebounce } from 'react-use'
 import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
-
-import radio from '@/@core/theme/overrides/radio'
+import type { PrimaryColorConfigType } from '@/configs/primaryColorConfig'
+import type { Settings } from '@core/contexts/settingsContext'
+import type {Breakpoint, Direction} from '@mui/material'
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
@@ -33,30 +33,25 @@ type FileProp = {
   size: number
 }
 
-type Props = {
-  params: any
-}
-
 type DebouncedColorPickerProps = {
   settings: Settings
-  isColorFromPrimaryConfig: PrimaryColorConfig | undefined
+  isColorFromPrimaryConfig: PrimaryColorConfigType | undefined
   handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void
 }
 
 
-const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
+const FormCompany = ({ params }: CustomizerProps) => {
 
   const [files, setFiles] = useState<File[]>([])
 
-  const [direction, setDirection] = useState(dir)
   const [UpFile, SetUpFile] = useState('')
 
 
-  const {settings, updateSettings, resetSettings, isSettingsChanged } = useSettings()
+  const {settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   
-  const isColorFromPrimaryConfig = primaryColorConfig.find(item => item.main === settings.primaryColor)
+  const isColorFromPrimaryConfig = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
 
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
@@ -98,7 +93,7 @@ const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
     const { settings, isColorFromPrimaryConfig, handleChange } = props
   
     // States
-    const [debouncedColor, setDebouncedColor] = useState(settings.primaryColor ?? primaryColorConfig[0].main)
+    const [debouncedColor, setDebouncedColor] = useState(settings.primaryColor ?? PrimaryColorConfig[0].main)
   
     // Hooks
     useDebounce(() => handleChange('primaryColor', debouncedColor), 200, [debouncedColor])
@@ -106,12 +101,12 @@ const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
     return (
       <>
         <HexColorPicker
-          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? primaryColorConfig[0].main : '#eee'}
+          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? PrimaryColorConfig[0].main : '#eee'}
           onChange={setDebouncedColor}
         />
         <HexColorInput
           className={styles.colorInput}
-          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? primaryColorConfig[0].main : '#eee'}
+          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? PrimaryColorConfig[0].main : '#eee'}
           onChange={setDebouncedColor}
           prefixed
           placeholder='Type a color'
@@ -285,7 +280,7 @@ const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
   const handleChange = (field: keyof Settings | 'direction', value: Settings[keyof Settings] | Direction) => {
     // Update direction state
     if (field === 'direction') {
-      setDirection(value as Direction)
+      
     } else {
       // Update settings in cookie
       updateSettings({ [field]: value })
@@ -328,7 +323,9 @@ const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
                         placeholder='Busness Name'
                         value={infoEmpresa?.infoEmpresa.map(x => x.nombre)}
                         onChange={e => setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ nombre: e.target.value }] })}
+
                         //className={'is-[650px]'}
+
                       ></CustomTextField>
                     </Grid>
 
@@ -476,7 +473,7 @@ const FormCompany = ({ dir = 'ltr', params }: CustomizerProps) => {
                   <Typography variant='h5'>Personaliza el color de tu Pagina</Typography>
                   <br/>
                 <div className='flex items-center justify-between'>
-                  {primaryColorConfig.map(item => (
+                  {PrimaryColorConfig.map(item => (
                     <div
                       key={item.main}
                       className={classNames(styles.primaryColorWrapper, {

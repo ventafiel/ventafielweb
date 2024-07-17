@@ -21,7 +21,6 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 // Importar `RouteItem`, `getHome` y `getGiftcard`
 import type { RouteItem } from '@/types/apps/RouteItemType'
-import type { RouteItem } from '@/types/apps/RouteItemType'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
 import { Referimientos } from '@/app/AppSubMenus/Referimientos'

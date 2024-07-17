@@ -26,7 +26,7 @@ import PerfectScrollbar from 'react-perfect-scrollbar'
 // Type Imports
 import type { Settings } from '@core/contexts/settingsContext'
 import type { Direction } from '@core/types'
-import type { PrimaryColorConfig } from '@configs/primaryColorConfig'
+import type { PrimaryColorConfigType } from '@configs/primaryColorConfig'
 
 // Icon Imports
 import SkinDefault from '@core/svg/SkinDefault'
@@ -65,7 +65,7 @@ const getLocalePath = (pathName: string, locale: string) => {
 
 type DebouncedColorPickerProps = {
   settings: Settings
-  isColorFromPrimaryConfig: PrimaryColorConfig | undefined
+  isColorFromPrimaryConfig: PrimaryColorConfigType | undefined
   handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void
 }
 
