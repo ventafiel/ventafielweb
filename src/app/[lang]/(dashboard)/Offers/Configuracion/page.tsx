@@ -14,6 +14,8 @@ import Typography from '@mui/material/Typography'
 
 import OptionMenu from '@core/components/option-menu'
 
+import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
+
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
@@ -39,7 +41,6 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
 import type { OfertasType } from '@/types/apps/Offers/Oferta'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -107,31 +108,22 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<OfertasTypeWithAction>()
 
 const UserListTable = () => {
-  const tableData: OfertasType[] = [
-    { id: 1, categoria: 'Categoria 1', estado: 'Estado 1', descripcion: 'Descripcion 1' },
-    { id: 2, categoria: 'Categoria 2', estado: 'Estado 2', descripcion: 'Descripcion 2' },
-    { id: 3, categoria: 'Categoria 3', estado: 'Estado 3', descripcion: 'Descripcion 3' },
-    { id: 4, categoria: 'Categoria 4', estado: 'Estado 4', descripcion: 'Descripcion 4' },
-    { id: 5, categoria: 'Categoria 5', estado: 'Estado 5', descripcion: 'Descripcion 5' }
-  ]
+  const tableData: OfertasType[] = []
 
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(tableData)
 
-  // const [deleteTrigger, setDeleteTrigger] = useState(false)
-  // const [updateTrigger, setUpdateTrigger] = useState(false)
-
+  const [updateTrigger, setUpdateTrigger] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
-  const [dataPremioInsta, setDataPremioInsta] = useState<PremiosInstaType>()
+  const [type, setType] = useState<number>(0)
+  const [dataOffer, setDataOffer] = useState<OfertasType>()
 
   const handleClickOpen = (rowdata: any, type: number) => {
-    console.log(type)
-
-    // setType(type)
-    setDataPremioInsta(rowdata)
+    setType(type)
+    setDataOffer(rowdata)
     setOpenCreate(true)
   }
 
@@ -140,35 +132,36 @@ const UserListTable = () => {
   }
 
   const handleCloseUpdate = () => {
-    // setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenCreate(false)
   }
 
   const [empresaId, setEmpresaId] = useState<String>('8')
 
+  useEffect(() => {
+    GetOffertas(empresaId).then(response => {
+      console.log('Esta es la respuesta: ', response)
+      setData(response)
+    })
+  }, [empresaId, updateTrigger])
+
   const menuItems = [
     { id: '1', nombre: 'Item 1' },
-    { id: '2', nombre: 'Item 2' },
-    { id: '3', nombre: 'Item 3' },
     { id: '8', nombre: 'Tennos Business' }
   ]
 
   const columns = useMemo<ColumnDef<OfertasTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('id', {
-        header: 'Codigo',
-        cell: ({ row }) => <Typography>{row.original.id}</Typography>
-      }),
-      columnHelper.accessor('categoria', {
-        header: 'Nombre',
-        cell: ({ row }) => <Typography>{row.original.categoria}</Typography>
+      columnHelper.accessor('nombre', {
+        header: 'Categoria',
+        cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
       }),
       columnHelper.accessor('estado', {
-        header: 'Grupo de Terminal',
-        cell: ({ row }) => <Typography>{row.original.estado}</Typography>
+        header: 'Estado',
+        cell: ({ row }) => <Typography>{row.original.estado == 'ACT' ? 'Activo' : 'Inactivo'}</Typography>
       }),
       columnHelper.accessor('descripcion', {
-        header: 'Cantidad',
+        header: 'Descripcion',
         cell: ({ row }) => <Typography>{row.original.descripcion}</Typography>
       }),
       columnHelper.accessor('action', {
@@ -180,7 +173,7 @@ const UserListTable = () => {
               options={[
                 {
                   text: 'Modificar',
-                  icon: 'tabler-download text-[22px]',
+                  icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -189,7 +182,7 @@ const UserListTable = () => {
                   }
                 },
                 {
-                  text: 'Eliminar',
+                  text: 'Activar',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -197,6 +190,22 @@ const UserListTable = () => {
                       const { id } = row.original
 
                       console.log('Logica de eliminar', id)
+                      setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+
+                      // setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
+                    }
+                  }
+                },
+                {
+                  text: 'Desactivar',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      const { id } = row.original
+
+                      console.log('Logica de eliminar', id)
+                      setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
 
                       // setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
                     }
@@ -242,16 +251,6 @@ const UserListTable = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
-  //   const { avatar, fullName } = params
-
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} size={34} />
-  //   } else {
-  //     return <CustomAvatar size={34}>{getInitials(fullName as string)}</CustomAvatar>
-  //   }
-  // }
-
   return (
     <>
       <Card>
@@ -260,7 +259,8 @@ const UserListTable = () => {
           open={openCreate}
           onClose={handleClose}
           onCloseUpdate={handleCloseUpdate}
-          data={dataPremioInsta}
+          data={dataOffer}
+          type={type}
         />
         <CardContent>
           <Grid container spacing={6}>
@@ -273,8 +273,6 @@ const UserListTable = () => {
                 onChange={e => setEmpresaId(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
-                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
                 {menuItems.map(item => (
                   <MenuItem key={item.id} value={item.id}>
                     {item.nombre}
@@ -291,8 +289,6 @@ const UserListTable = () => {
                 onChange={e => setEmpresaId(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
-                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
                 {menuItems.map(item => (
                   <MenuItem key={item.id} value={item.id}>
                     {item.nombre}
@@ -309,8 +305,6 @@ const UserListTable = () => {
                 onChange={e => setEmpresaId(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
-                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
                 {menuItems.map(item => (
                   <MenuItem key={item.id} value={item.id}>
                     {item.nombre}
