@@ -14,7 +14,7 @@ import Typography from '@mui/material/Typography'
 
 import OptionMenu from '@core/components/option-menu'
 
-import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
+import { GetOffertas, ActiveCategory, InactivarCategory } from '@/libs/OffersApi/categoriaRequest'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -109,6 +109,7 @@ const columnHelper = createColumnHelper<OfertasTypeWithAction>()
 
 const UserListTable = () => {
   const tableData: OfertasType[] = []
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -136,18 +137,25 @@ const UserListTable = () => {
     setOpenCreate(false)
   }
 
-  const [empresaId, setEmpresaId] = useState<String>('8')
+  const [estadoSelected, setEstadoSelected] = useState<String>('ALL')
 
   useEffect(() => {
     GetOffertas(empresaId).then(response => {
-      console.log('Esta es la respuesta: ', response)
-      setData(response)
+      let data = response
+
+      console.log('Esta es la data: ', data)
+      if (estadoSelected !== 'ALL') data = response.filter((item: OfertasType) => item.estado === estadoSelected)
+
+      console.log('Esta es la data despues del filtro: ', data)
+
+      setData(data)
     })
-  }, [empresaId, updateTrigger])
+  }, [estadoSelected, updateTrigger, empresaId])
 
   const menuItems = [
-    { id: '1', nombre: 'Item 1' },
-    { id: '8', nombre: 'Tennos Business' }
+    { id: 'ALL', nombre: 'Todos' },
+    { id: 'ACT', nombre: 'Activo' },
+    { id: 'INA', nombre: 'Inactivo' }
   ]
 
   const columns = useMemo<ColumnDef<OfertasTypeWithAction, any>[]>(
@@ -182,29 +190,21 @@ const UserListTable = () => {
                   }
                 },
                 {
-                  text: 'Activar',
+                  text: row.original.estado == 'INA' ? 'Activar' : 'Desactivar',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const { id } = row.original
+                      const { id, estado } = row.original
 
-                      console.log('Logica de eliminar', id)
-                      setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+                      if (estado == 'INA') {
+                        console.log('Activando')
+                        ActiveCategory({ id, empresaId })
+                      } else {
+                        InactivarCategory({ id, empresaId })
+                        console.log('Desactivando')
+                      }
 
-                      // setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
-                    }
-                  }
-                },
-                {
-                  text: 'Desactivar',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      const { id } = row.original
-
-                      console.log('Logica de eliminar', id)
                       setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
 
                       // setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
@@ -269,40 +269,8 @@ const UserListTable = () => {
                 select
                 fullWidth
                 id='select-plan'
-                value={empresaId}
-                onChange={e => setEmpresaId(e.target.value)}
-                SelectProps={{ displayEmpty: true }}
-              >
-                {menuItems.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <CustomTextField
-                select
-                fullWidth
-                id='select-plan'
-                value={empresaId}
-                onChange={e => setEmpresaId(e.target.value)}
-                SelectProps={{ displayEmpty: true }}
-              >
-                {menuItems.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <CustomTextField
-                select
-                fullWidth
-                id='select-plan'
-                value={empresaId}
-                onChange={e => setEmpresaId(e.target.value)}
+                value={estadoSelected}
+                onChange={e => setEstadoSelected(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
                 {menuItems.map(item => (

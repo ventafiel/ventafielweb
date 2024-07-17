@@ -14,7 +14,7 @@ import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 
-import { InsertCategory } from '@/libs/OffersApi/categoriaRequest'
+import { InsertCategory, UpdateCategory } from '@/libs/OffersApi/categoriaRequest'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { OfertasType } from '@/types/apps/Offers/Oferta'
@@ -29,8 +29,6 @@ type PropCreate = {
 
 const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCreate) => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
-
-  // console.log('valor: ', valor)
 
   const [nombre, setNombre] = useState<string>('')
   const [estado, setEstado] = useState<string>('')
@@ -53,15 +51,14 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
       nombre,
       estado,
       empresaid: empresaId,
-      descripcion
+      descripcion,
+      id: data?.id
     }
-
-    console.log('HandelGuardar: ', request)
 
     if (type === 0) {
       InsertCategory(request)
     } else {
-      console.log('Este es el de editar')
+      UpdateCategory(request)
     }
 
     onCloseUpdate()

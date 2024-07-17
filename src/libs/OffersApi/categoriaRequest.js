@@ -45,8 +45,42 @@ export const ActiveCategory = async params => {
   console.log(params)
 
   try {
-    const response = await fetch(`${OffertsApi}/offert/activecategory?ofertaid=${id}&empresaid${empresaId}`, {
+    const response = await fetch(`${OffertsApi}/offert/activecategory?ofertaid=${id}&empresaid=${empresaId}`, {
       method: 'PUT'
+    })
+
+    return response.json()
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}
+
+export const InactivarCategory = async params => {
+  const { id, empresaId } = params
+
+  console.log(params)
+
+  try {
+    const response = await fetch(`${OffertsApi}/offert/inactivecategory?ofertaid=${id}&empresaid=${empresaId}`, {
+      method: 'PUT'
+    })
+
+    return response.json()
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}
+
+export const UpdateCategory = async params => {
+  try {
+    const response = await fetch(`${OffertsApi}/offert/updatecategory`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
     })
 
     return response.json()
