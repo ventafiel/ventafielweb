@@ -86,6 +86,21 @@
         "ConfiguracionFidelizacion": "Paramètres de fidélisation"
       }
     },
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "Points Émis",
+        "Subtitulo": "Dernier mois"
+      },
+      "chartCantidadClientes": {
+        "titulo": "Nombre de Clients",
+        "Subtitulo": "Dernière semaine"
+      },
+      "Funciones": {
+        "NuevoCliente": "Nouveau Client",
+        "Buscar": "Chercher",
+        "Exportar": "Exporter"
+      }
+    },
     "Sorteo": "Tirage",
     "Reportes": "Rapports",
     "Sucursales": "Agences",
@@ -405,6 +420,23 @@
       "titulo": "Créer une nouvelle dénomination",
       "guardar": "Enregistrer",
       "cancelar": "Annuler"
+    },
+    "Generar": "Générer des billets",
+    "Auditoria": "Audit",
+    "AuditoriaTabla": {
+      "titulo": "Audit des Tickets",
+      "fechaInicio": "Date de Début",
+      "fechaInicioPlaceholder": "Sélectionnez la date de début",
+      "fechaFin": "Date de Fin",
+      "fechaFinPlaceholder": "Sélectionnez la date de fin",
+      "buscar": "Rechercher Ticket",
+      "fecha": "Date",
+      "valor": "Valeur",
+      "motivo": "Motif",
+      "ticketNumero": "Numéro de Ticket",
+      "asunto": "Sujet",
+      "sucursal": "Succursale",
+      "cliente": "Client"
     },
     "Generar": "Générer des billets",
     "Auditoria": "Audit",
@@ -765,6 +797,9 @@
     "Listado": "Listage",
     "Reportes": "Rapports",
     "Configuracion": "Configuration"
+  },
+  "CreditLine": {
+    "Panel": "Panneau"
   },
   "botonExportar": "Exporter"
 }

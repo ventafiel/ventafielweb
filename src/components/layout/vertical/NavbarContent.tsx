@@ -13,10 +13,14 @@ import LanguageDropdown from '../shared/LanguageDropdown'
 // import { useLocation } from 'react-router-dom'
 // import { useSearchParam } from 'next/navigation'
 
+// import { useLocation } from 'react-router-dom'
+// import { useSearchParam } from 'next/navigation'
+
 // Importaciones de utilidades
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 // Importar `RouteItem`, `getHome` y `getGiftcard`
+import type { RouteItem } from '@/types/apps/RouteItemType'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
@@ -29,6 +33,8 @@ import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
+import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+
 
 // Componente `NavbarLink` para representar cada enlace
 // const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
@@ -76,6 +82,8 @@ const NavbarContent: React.FC = () => {
   useEffect(() => {
     // console.log(pathname, 'PARAMS')
 
+    // console.log(pathname, 'PARAMS')
+
     async function fetchMenuItems() {
       let data: RouteItem[]
 
@@ -116,6 +124,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Offers'):
           data = await Offers(String(locale))
+          break
+        case pathname.includes('/CreditLine'):
+          data = await CreditLine(String(locale))
           break
         default:
           data = await getHome(String(locale))

@@ -86,6 +86,21 @@
         "ConfiguracionFidelizacion": "إعدادات الولاء"
       }
     },
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "النقاط المصدرة",
+        "Subtitulo": "الشهر الأخير"
+      },
+      "chartCantidadClientes": {
+        "titulo": "عدد العملاء",
+        "Subtitulo": "الأسبوع الأخير"
+      },
+      "Funciones": {
+        "NuevoCliente": "عميل جديد",
+        "Buscar": "بحث",
+        "Exportar": "تصدير"
+      }
+    },
     "Sorteo": "سحب",
     "Reportes": "تقارير",
     "Sucursales": "فروع",
@@ -407,6 +422,17 @@
       "cancelar": "إلغاء"
     },
     "Generar": "إنشاء تذاكر",
+    "ConfiguracionCard": {
+      "agregarValor": "إضافة قيمة",
+      "accion": "إجراء",
+      "valorDelTicket": "قيمة التذكرة"
+    },
+    "ConfiguracionDialog": {
+      "titulo": "إنشاء تسمية جديدة",
+      "guardar": "حفظ",
+      "cancelar": "إلغاء"
+    },
+    "Generar": "إنشاء تذاكر",
     "Auditoria": "تدقيق",
     "AuditoriaTabla": {
       "titulo": "تدقيق التذاكر",
@@ -422,7 +448,8 @@
       "asunto": "الموضوع",
       "sucursal": "الفرع",
       "cliente": "العميل"
-    }
+    },
+    "Auditoria": "تدقيق"
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
@@ -765,6 +792,9 @@
     "Listado": "قائمة",
     "Reportes": "تقارير",
     "Configuracion": "الإعدادات"
+  },
+  "CreditLine": {
+    "Panel": "خشب"
   },
   "botonExportar": "تصدير"
 }

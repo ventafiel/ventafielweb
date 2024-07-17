@@ -86,6 +86,21 @@
         "ConfiguracionFidelizacion": "Configuracion Fidelizacion"
       }
     },
+    "ClientesMenu": {
+      "chartPuntosEmitidos": {
+        "titulo": "Puntos Emitidos",
+        "Subtitulo": "Ultimo mes"
+      },
+      "chartCantidadClientes": {
+        "titulo": "Cantidad de Clientes",
+        "Subtitulo": "Ultimo Semanal"
+      },
+      "Funciones": {
+        "NuevoCliente": "Nuevo Cliente",
+        "Buscar": "Buscar",
+        "Exportar": "Exportar"
+      }
+    },
     "Sorteo": "Sorteo",
     "Reportes": "Reportes",
     "Sucursales": "Sucursales",
@@ -405,6 +420,23 @@
       "titulo": "Crear Nueva Denominacion",
       "guardar": "Guardar",
       "cancelar": "Cancelar"
+    },
+    "Generar": "Generar Tickets",
+    "Auditoria": "Auditoria",
+    "AuditoriaTabla": {
+      "titulo": "Auditoria de Tickets",
+      "fechaInicio": "Fecha Inicio",
+      "fechaInicioPlaceholder": "Seleccione la fecha de Inicio",
+      "fechaFin": "Fecha Fin",
+      "fechaFinPlaceholder": "Seleccione la fecha de Fin",
+      "buscar": "Buscar Ticket",
+      "fecha": "Fecha",
+      "valor": "Valor",
+      "motivo": "Motivo",
+      "ticketNumero": "Ticket Numero",
+      "asunto": "Asunto",
+      "sucursal": "Sucursal",
+      "cliente": "Cliente"
     },
     "Generar": "Generar Tickets",
     "Auditoria": "Auditoria",
@@ -765,6 +797,9 @@
     "Listado": "Listado",
     "Reportes": "Reportes",
     "Configuracion": "Configuracion"
+  },
+  "CreditLine": {
+    "Panel": "Panel"
   },
   "botonExportar": "Exportar"
 }
