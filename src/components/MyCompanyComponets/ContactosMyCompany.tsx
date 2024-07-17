@@ -2,37 +2,8 @@
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Card, CardContent, CardHeader, Grid } from '@mui/material'
 import classNames from 'classnames'
-import { useState } from 'react'
 
 function ContactosMyCompany() {
-  const [DataContacto, SetDataContacto] = useState({
-    id: 0,
-    nombre: '',
-    correo: '',
-    direccion: '',
-    cargo: '',
-    telofono: '',
-    area: '',
-    pais: '',
-    ciudad: '',
-    status: '',
-    estado: '',
-    telefono: ''
-  })
-
-  type AddContactData = {
-    nombre?: string
-    id?: number
-    area?: string
-    direccion?: string
-    telefono?: string
-    status?: string
-    pais?: string
-    ciudad?: string
-    estado?: string
-    cargo?: string
-  }
-
   return (
     <>
       <Grid container spacing={{ xs: 1, md: 6 }}>
@@ -48,8 +19,6 @@ function ContactosMyCompany() {
                     name='contactname'
                     variant='outlined'
                     placeholder='Nombre'
-                    // value={generaldata?.contactname}
-                    // onChange={e => setGeneraldata({ ...generaldata, contactname: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -61,8 +30,6 @@ function ContactosMyCompany() {
                     name='ID'
                     variant='outlined'
                     placeholder='ID'
-                    // value={generaldata?.IdContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, IdContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -74,8 +41,6 @@ function ContactosMyCompany() {
                     name='Address'
                     variant='outlined'
                     placeholder='Address'
-                    // value={generaldata?.AddressContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, AddressContact: e.target.value })}
                     className={classNames('min-is-[1000px]')}
                   ></CustomTextField>
                 </Grid>
@@ -88,8 +53,6 @@ function ContactosMyCompany() {
                     name='Country'
                     variant='outlined'
                     placeholder='United States'
-                    // value={generaldata?.CountryContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, CountryContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -101,8 +64,6 @@ function ContactosMyCompany() {
                     name='City'
                     variant='outlined'
                     placeholder='City'
-                    // value={generaldata?.CityContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, CityContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -114,8 +75,6 @@ function ContactosMyCompany() {
                     name='state'
                     variant='outlined'
                     placeholder='State'
-                    // value={generaldata?.stateContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, stateContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -127,8 +86,6 @@ function ContactosMyCompany() {
                     name='phone'
                     variant='outlined'
                     placeholder='Telefono'
-                    // value={generaldata?.phoneContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, phoneContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -140,8 +97,6 @@ function ContactosMyCompany() {
                     name='email'
                     variant='outlined'
                     placeholder='Email'
-                    // value={generaldata?.emailContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, emailContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -161,8 +116,6 @@ function ContactosMyCompany() {
                     name='contactname'
                     variant='outlined'
                     placeholder='Nombre'
-                    // value={generaldata?.contactname}
-                    // onChange={e => setGeneraldata({ ...generaldata, contactname: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -174,8 +127,6 @@ function ContactosMyCompany() {
                     name='ID'
                     variant='outlined'
                     placeholder='ID'
-                    // value={generaldata?.IdContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, IdContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -187,8 +138,6 @@ function ContactosMyCompany() {
                     name='Address'
                     variant='outlined'
                     placeholder='Address'
-                    // value={generaldata?.AddressContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, AddressContact: e.target.value })}
                     className={classNames('min-is-[1000px]')}
                   ></CustomTextField>
                 </Grid>
@@ -201,8 +150,6 @@ function ContactosMyCompany() {
                     name='Country'
                     variant='outlined'
                     placeholder='United States'
-                    // value={generaldata?.CountryContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, CountryContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -214,8 +161,6 @@ function ContactosMyCompany() {
                     name='City'
                     variant='outlined'
                     placeholder='City'
-                    // value={generaldata?.CityContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, CityContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -227,8 +172,6 @@ function ContactosMyCompany() {
                     name='state'
                     variant='outlined'
                     placeholder='State'
-                    // value={generaldata?.stateContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, stateContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -240,8 +183,6 @@ function ContactosMyCompany() {
                     name='phone'
                     variant='outlined'
                     placeholder='Telefono'
-                    // value={generaldata?.phoneContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, phoneContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -253,8 +194,6 @@ function ContactosMyCompany() {
                     name='email'
                     variant='outlined'
                     placeholder='Email'
-                    // value={generaldata?.emailContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, emailContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -274,8 +213,6 @@ function ContactosMyCompany() {
                     name='contactname'
                     variant='outlined'
                     placeholder='Nombre'
-                    // value={generaldata?.contactname}
-                    // onChange={e => setGeneraldata({ ...generaldata, contactname: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -287,8 +224,6 @@ function ContactosMyCompany() {
                     name='ID'
                     variant='outlined'
                     placeholder='ID'
-                    // value={generaldata?.IdContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, IdContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -300,8 +235,6 @@ function ContactosMyCompany() {
                     name='Address'
                     variant='outlined'
                     placeholder='Address'
-                    // value={generaldata?.AddressContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, AddressContact: e.target.value })}
                     className={classNames('min-is-[1000px]')}
                   ></CustomTextField>
                 </Grid>
@@ -314,8 +247,6 @@ function ContactosMyCompany() {
                     name='Country'
                     variant='outlined'
                     placeholder='United States'
-                    // value={generaldata?.CountryContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, CountryContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -327,8 +258,6 @@ function ContactosMyCompany() {
                     name='City'
                     variant='outlined'
                     placeholder='City'
-                    // value={generaldata?.CityContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, CityContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -340,8 +269,6 @@ function ContactosMyCompany() {
                     name='state'
                     variant='outlined'
                     placeholder='State'
-                    // value={generaldata?.stateContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, stateContact: e.target.value })}
                     className={classNames('min-is-[300px]')}
                   ></CustomTextField>
                 </Grid>
@@ -353,8 +280,6 @@ function ContactosMyCompany() {
                     name='phone'
                     variant='outlined'
                     placeholder='Telefono'
-                    // value={generaldata?.phoneContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, phoneContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
@@ -366,8 +291,6 @@ function ContactosMyCompany() {
                     name='email'
                     variant='outlined'
                     placeholder='Email'
-                    // value={generaldata?.emailContact}
-                    // onChange={e => setGeneraldata({ ...generaldata, emailContact: e.target.value })}
                     className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
