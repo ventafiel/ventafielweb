@@ -91,7 +91,7 @@ export default function Parametros() {
     <Card>
       <CardContent className='sm:!p-12'>
         <Typography variant='h4' component='h3' className='text-center font-medium'>
-          {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}
+          {TraduccionPages(useParams())?.Sorteo.ParametroTabTypoituloPrincipal}
         </Typography>
         <br />
         <Grid container spacing={6}>
