@@ -21,7 +21,6 @@ const ButtonUpdateSorteo = ({ data }: any) => {
     <Button
       size='large'
       variant='contained'
-      style={{ backgroundColor: 'orangered' }}
       className={classNames('min-is-[850px]')}
       onClick={() => UpdateParametros(data)}
     >

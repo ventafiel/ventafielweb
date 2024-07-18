@@ -91,7 +91,7 @@ export default function Parametros() {
     <Card>
       <CardContent className='sm:!p-12'>
         <Grid>
-          <h1 style={{ color: 'orangered' }}>{TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}</h1>
+          <h1>{TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}</h1>
         </Grid>
         <br />
         <Grid item xs={12}>
