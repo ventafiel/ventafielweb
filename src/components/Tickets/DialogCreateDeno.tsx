@@ -15,6 +15,8 @@ import Alert from '@mui/material/Alert'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useState } from 'react'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type Prop = {
   open: boolean
@@ -22,6 +24,7 @@ type Prop = {
 }
 
 const DialogCreateDeno = ({ open, onClose }: Prop) => {
+  const param = useParams()
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const [denominacion, setDenominacion] = useState<number>(0)
@@ -87,7 +90,7 @@ const DialogCreateDeno = ({ open, onClose }: Prop) => {
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            Crear Nueva Denominacion
+            {TraduccionPages(param).Tickets.ConfiguracionDialog.titulo}
           </Typography>
 
           <DialogCloseButton
@@ -111,12 +114,12 @@ const DialogCreateDeno = ({ open, onClose }: Prop) => {
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={8}>
                 <Button onClick={handleOnclick} variant='tonal'>
-                  Guardar
+                  {TraduccionPages(param).Tickets.ConfiguracionDialog.guardar}
                 </Button>
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
-                  Cancelar
+                  {TraduccionPages(param).Tickets.ConfiguracionDialog.cancelar}
                 </Button>
               </Grid>
             </Grid>

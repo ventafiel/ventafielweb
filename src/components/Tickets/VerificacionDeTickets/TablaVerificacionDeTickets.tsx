@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 // // Next Imports
 // import Link from 'next/link'
@@ -40,10 +40,13 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // import fil
 import { CardContent } from '@mui/material'
 import FiltroVerificacionDeTickets from './FiltroDeVerificacionDeTickets/FiltroVerificacionDeTickets'
+import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
 // import Table from '@mui/material/Table'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -96,7 +99,10 @@ type Tickets = {
 const columnHelper = createColumnHelper<Tickets>()
 
 const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
+  const params = useParams()
+
   // // States
+  const [modalOpen, setModalOpen] = useState(false)
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -126,7 +132,7 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
         )
       },
       columnHelper.accessor('empresa', {
-        header: 'Empresa',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.empresa,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -140,7 +146,7 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
         )
       }),
       columnHelper.accessor('cliente', {
-        header: 'Cliente',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -154,7 +160,7 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
         )
       }),
       columnHelper.accessor('busqueda', {
-        header: 'Busqueda',
+        header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -215,18 +221,29 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
             variant='h4' // Cambia el tamaño de la letra a un tamaño grande (h4)
             color='text.primary'
           >
-            Verificacion de Tickets
+            {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.titulo}
           </Typography>
         </CardContent>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <FiltroVerificacionDeTickets FilterData={FiltersTickectsMain} />
         </CardContent>
-        <CardContent>
+        <CardContent className='flex justify-between'>
           <Button variant='contained' size='medium'>
-            Buscar
+            {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
+          </Button>
+
+          <Button
+            variant='contained'
+            size='medium'
+            onClick={() => {
+              setModalOpen(true)
+            }}
+          >
+            {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
           </Button>
         </CardContent>
       </Card>
+      <DialogValidarTicket open={modalOpen} setOpen={setModalOpen} />
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
     </>
   )

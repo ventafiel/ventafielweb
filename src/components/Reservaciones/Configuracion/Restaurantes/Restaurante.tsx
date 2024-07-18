@@ -2,7 +2,7 @@ import TablaRestaurante from '@/components/Reservaciones/Configuracion/Restauran
 import { Grid } from '@mui/material'
 
 const Restaurante = () => {
-  const users: any[] = [
+  const data: any[] = [
     {
       nombre: 'Mesa 1',
       mesa: 1,
@@ -32,7 +32,7 @@ const Restaurante = () => {
   return (
     <>
       <Grid item xs={12}>
-        <TablaRestaurante tableData={users} />
+        <TablaRestaurante tableData={data} />
       </Grid>
     </>
   )

@@ -56,6 +56,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -112,15 +113,19 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  params: any
+  CustomersData: any
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
+const TableCustomers = ({ CustomersData, params }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[CustomersData])
   const [globalFilter, setGlobalFilter] = useState('')
-
 
   // Hooks
   const { lang: locale } = useParams()
@@ -151,7 +156,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
       },
 
       columnHelper.accessor('nombre', {
-        header: 'Cliente',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -164,7 +169,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
         )
       }),
       columnHelper.accessor('tarjetaid', {
-        header: 'Tarjeta',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Tarjeta,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -176,7 +181,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
         )
       }),
       columnHelper.accessor('status', {
-        header: 'Estado',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -188,7 +193,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
         )
       }),
       columnHelper.accessor('monto_ultimo_consumo', {
-        header: 'Ultimo Consumo',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.UltimoConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -200,7 +205,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
         )
       }),
       columnHelper.accessor('balance', {
-        header: 'Balance',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Balance,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -262,7 +267,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.Buscar}
               className='is-[250px]'
             />
           </div>
@@ -286,7 +291,7 @@ const TableCustomers = ({ CustomersData }: { CustomersData: any }) => {
             href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
             className='is-full sm:is-auto'
           >
-            Add Customer
+            {TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.AñadirCliente}
           </Button>
         </div>
       </CardContent>

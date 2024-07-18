@@ -15,6 +15,8 @@ import TextField from '@/@core/components/mui/TextField'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { GetConfiguracionEmpresa } from '@/libs/FidelizacionApi/FidelizacionConfiguracionRequestApi'
 import ButtonUpdateEmpresa from '@/components/utils/buttonUpdateEmpresa'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const Page = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -88,21 +90,22 @@ const Page = () => {
     }
   }, [datacompany.data])
 
-
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
   return (
     <Card>
       <CardContent className='sm:!p-12'>
         <Grid>
-          <h2>Configuracion Fidelizacion</h2>
+          <h2>
+            {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ConfiguracionFidelizacion}
+          </h2>
         </Grid>
         <br />
         <Grid item xs={12}>
           <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Sucursal
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Sucursal}
               </Typography>
               <TextField
                 select
@@ -118,7 +121,10 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Monto para calcular puntos
+                {
+                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                    .Montoparacalcularpuntos
+                }{' '}
               </Typography>
               <TextField
                 type='Number'
@@ -131,7 +137,10 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Cantidad de puntos a regalar
+                {
+                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                    .Cantidaddepuntosregalar
+                }
               </Typography>
               <TextField
                 type='Number'
@@ -143,7 +152,7 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Puntos por referimiento
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.PuntosporReferimiento}
               </Typography>
               <TextField
                 type='Number'
@@ -155,7 +164,7 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Valor de cada punto
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ValordeCadaPunto}
               </Typography>
               <TextField
                 type='Number'
@@ -167,7 +176,10 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Monto para emitir boletos
+                {
+                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                    .MontoparaEmitirBoletos
+                }
               </Typography>
               <TextField
                 type='Number'
@@ -179,7 +191,7 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Imprimir Total de puntos
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ImprimirTotaldePuntos}
               </Typography>
               <TextField
                 select
@@ -204,7 +216,10 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Cantidad de boletos a emitir
+                {
+                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                    .CantidadDeBoletosEmitir
+                }
               </Typography>
               <TextField
                 type='Number'
@@ -216,7 +231,10 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Fecha para limpiar puntos
+                {
+                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                    .FechaParaLimpiarPuntos
+                }
               </Typography>
               <TextField
                 type='date'
@@ -228,7 +246,7 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Redimir boletos por puntos
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.RedimirBoletos}
               </Typography>
               <TextField
                 select
@@ -247,7 +265,7 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Dias para vencer puntos
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer}
               </Typography>
               <TextField
                 type='Number'
@@ -259,7 +277,10 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Puntos para generar boletos
+                {
+                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                    .PuntosParaGenerarBoletos
+                }
               </Typography>
               <TextField
                 type='Number'
@@ -271,7 +292,7 @@ const Page = () => {
 
             <div className='flex flex-col gap-2'>
               <Typography className='font-medium' color='text.primary'>
-                Imprimir boletos
+                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ImprimirBoletos}
               </Typography>
               <TextField
                 select

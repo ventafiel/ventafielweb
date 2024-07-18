@@ -11,6 +11,8 @@ import TicketsMainTable from '@/components/Tickets/TicketsMainTable/TicketsMainT
 import { useEffect, useState } from 'react'
 import { GetTickets /*, GetTicketsCards */ } from '@/libs/Tickets/TicketsMain.js'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type TicketsSchema = {
   ticketid?: string
@@ -80,6 +82,7 @@ type TicketsParamsSchema = {
 let TicketsRequestAfterFilter: TicketsSchema[] = []
 
 export default function Tickets() {
+  const params = useParams()
   const theme = useTheme()
 
   const [filtersCounter, setfiltersCounter] = useState(0)
@@ -165,16 +168,16 @@ export default function Tickets() {
       progress: 85,
       chipText: '+92k',
       chipColor: 'success',
-      title: 'Tickets Activos',
-      subtitle: '1.2k new subscriber'
+      title: TraduccionPages(params)?.Tickets.TicketsCards.ticketsActivos,
+      subtitle: TraduccionPages(params)?.Tickets.TicketsCards.ticketsNewSus
     },
     {
       progress: 65,
       chipText: '+38k',
       chipColor: 'success',
       progressColor: 'error',
-      title: 'Tickets Inactivos',
-      subtitle: '2.4k new orders'
+      title: TraduccionPages(params)?.Tickets.TicketsCards.ticketsInactivos,
+      subtitle: TraduccionPages(params)?.Tickets.TicketsCards.ticketsNewOrd
     }
   ]
 
@@ -184,9 +187,9 @@ export default function Tickets() {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <SalesOverview
             Total={'10'}
-            title='Emitidos en el año'
-            title1v='Consumidos'
-            title2v='Pendientes'
+            title={TraduccionPages(params)?.Tickets.TicketsCards.emitidosTitulo}
+            title1v={TraduccionPages(params)?.Tickets.TicketsCards.emitidosConsumidos}
+            title2v={TraduccionPages(params)?.Tickets.TicketsCards.emitidosPendientes}
             SubVtotal={'10'}
             SubStotal={'10'}
             porcertaje=''
@@ -197,11 +200,11 @@ export default function Tickets() {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <ChartsStatus data={data} title='Ticket' />
+          <ChartsStatus data={data} title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <DistributedBarChartOrder
-            title='Ventas del año'
+            title={TraduccionPages(params)?.Tickets.TicketsCards.ventasTitulo}
             subheader=''
             Total='$150'
             Porcertanje='19.05%'
@@ -213,8 +216,8 @@ export default function Tickets() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Total de Clientes'
-            subtitle='Last Week'
+            title={TraduccionPages(params)?.Tickets.TicketsCards.totalTitulo}
+            subtitle={TraduccionPages(params)?.Tickets.TicketsCards.totalSemana}
             stats={String(10)}
             avatarColor='success'
             avatarIcon='tabler-users-group'

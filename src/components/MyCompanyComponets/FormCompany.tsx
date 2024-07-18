@@ -1,17 +1,142 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GetEmpresaInfo } from '@/libs/MiEmpresaApi/UserTerminales'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CardContent, Card, Grid, CardHeader, Button, MenuItem, TextField } from '@mui/material'
+import { CardContent, Card, Grid, CardHeader, Button, MenuItem, Avatar, Typography, List, ListItem, IconButton, Popper, Fade, ClickAwayListener, Paper } from '@mui/material'
 import classNames from 'classnames'
-
+import { useDropzone } from 'react-dropzone'
+import { toast } from 'react-toastify'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { usePathname } from 'next/navigation'
 import { VerficacionFuntions } from '@/components/utils/VerficacionFuntions'
+import PrimaryColorConfig from '@/configs/primaryColorConfig'
+import styles from './styles.module.css'
+import { useDebounce } from 'react-use'
+import { HexColorInput, HexColorPicker } from 'react-colorful'
+import { useSettings } from '@/@core/hooks/useSettings'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
-const FormCompany = () => {
+import type { PrimaryColorConfigType } from '@/configs/primaryColorConfig'
+import type { Settings } from '@core/contexts/settingsContext'
+import type {Breakpoint, Direction} from '@mui/material'
+
+type CustomizerProps = {
+  breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
+  dir?: Direction
+  disableDirection?: boolean,
+  params: any
+}
+
+type FileProp = {
+  name: string
+  type: string
+  size: number
+}
+
+type DebouncedColorPickerProps = {
+  settings: Settings
+  isColorFromPrimaryConfig: PrimaryColorConfigType | undefined
+  handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void
+}
+
+
+const FormCompany = ({ params }: CustomizerProps) => {
+
+  const [files, setFiles] = useState<File[]>([])
+
+  const [UpFile, SetUpFile] = useState('')
+
+
+  const {settings, updateSettings } = useSettings()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  
+  const isColorFromPrimaryConfig = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
+
+  const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
+    onDrop: (acceptedFiles: File[]) => {
+      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      SetUpFile('none')
+    },
+    onDropRejected: () => {
+      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+        autoClose: 3000
+      })
+    }
+  })
+
+
+  
+  const renderFilePreview = (file: FileProp) => {
+    if (file.type.startsWith('image')) {
+      return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
+    } else {
+      return <i className='tabler-file-description' />
+    }
+  }
+
+  const handleRemoveFile = (file: FileProp) => {
+    const uploadedFiles = files
+    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
+
+    setFiles([...filtered])
+    SetUpFile('')
+  }
+
+  const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
+    // Props
+    const { settings, isColorFromPrimaryConfig, handleChange } = props
+  
+    // States
+    const [debouncedColor, setDebouncedColor] = useState(settings.primaryColor ?? PrimaryColorConfig[0].main)
+  
+    // Hooks
+    useDebounce(() => handleChange('primaryColor', debouncedColor), 200, [debouncedColor])
+  
+    return (
+      <>
+        <HexColorPicker
+          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? PrimaryColorConfig[0].main : '#eee'}
+          onChange={setDebouncedColor}
+        />
+        <HexColorInput
+          className={styles.colorInput}
+          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? PrimaryColorConfig[0].main : '#eee'}
+          onChange={setDebouncedColor}
+          prefixed
+          placeholder='Type a color'
+        />
+      </>
+    )
+  }
+
+  const fileList = files.map((file: FileProp) => (
+    <ListItem key={file.name}>
+      <div className='file-details'>
+        <div className='file-preview'>{renderFilePreview(file)}</div>
+        <div>
+          <Typography className='file-name'>{file.name}</Typography>
+          <Typography className='file-size' variant='body2'>
+            {Math.round(file.size / 100) / 10 > 1000
+              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
+              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
+          </Typography>
+        </div>
+      </div>
+      <IconButton onClick={() => handleRemoveFile(file)}>
+        <i className='tabler-x text-xl' />
+      </IconButton>
+    </ListItem>
+  ))
+
   const pathname = usePathname()
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
+  const anchorRef = useRef<HTMLDivElement | null>(null)
 
   const [data] = useState({
     infoEmpresa: [
@@ -147,7 +272,34 @@ const FormCompany = () => {
     }
   }, [DataRequest.data])
 
-  console.log(infoEmpresa.countryes)
+  const handleRemoveAllFiles = () => {
+    SetUpFile('')
+    setFiles([])
+  }
+
+  const handleChange = (field: keyof Settings | 'direction', value: Settings[keyof Settings] | Direction) => {
+    // Update direction state
+    if (field === 'direction') {
+      
+    } else {
+      // Update settings in cookie
+      updateSettings({ [field]: value })
+    }
+  }
+
+  const handleMenuClose = (event: MouseEvent | TouchEvent): void => {
+    if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+      return
+    }
+
+    setIsMenuOpen(false)
+  }
+
+  const handlerVision = (event: any) => () => {
+    event.preventDefault();
+    SetUpFile('none')
+    console.log(UpFile, "asdasd")
+  }
 
   // useEffect(() => {
   //   if (DataRequest.data && typeof DataRequest.data === 'object') {
@@ -156,51 +308,45 @@ const FormCompany = () => {
   // }, [DataRequest.data])
 
   return (
-    <div>
-      <Grid container spacing={6}>
-        <Grid item xs={12}>
+    <div style={{display: 'flex'}}>
+      <Grid>
           <Card>
-            <CardHeader title='Informacion General' className='pbe-0' />
-            <CardContent>
-              <Grid>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+            <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.InformacionGeneral}/>
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{xs: 2, md:3}} >
+                <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='Nombre de la Empresa'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NombreEmpresa}
                         name='companyname'
                         variant='outlined'
                         placeholder='Busness Name'
                         value={infoEmpresa?.infoEmpresa.map(x => x.nombre)}
                         onChange={e => setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ nombre: e.target.value }] })}
-                        className={classNames('min-is-[500px]')}
+
+                        //className={'is-[650px]'}
+
                       ></CustomTextField>
                     </Grid>
-                  </div>
 
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+                    <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='ID'
+                        label='RNC / ID / NICK / CEDULA'
                         disabled
                         name='ID'
                         variant='outlined'
                         placeholder='PIN Code'
-                        value={infoEmpresa?.infoEmpresa.map(x => x.empresaid)}
+                        value={infoEmpresa?.infoEmpresa.map(x => x.rnc)}
                         onChange={e =>
-                          setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ empresaid: Number(e.target.value) }] })
+                          setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ rnc: e.target.value }] })
                         }
-                        className={classNames('min-is-[500px]')}
-                      ></CustomTextField>
-                    </Grid>
-                  </div>
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+                        ></CustomTextField>
+                      </Grid>
+                    <Grid item xs={12}>
                       <CustomTextField
                         fullWidth
-                        label='Direccion'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
                         name='Address'
                         variant='outlined'
                         placeholder='Address'
@@ -208,48 +354,40 @@ const FormCompany = () => {
                         onChange={e =>
                           setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ direccion1: e.target.value }] })
                         }
-                        className={classNames('min-is-[1200px]')}
                       ></CustomTextField>
                     </Grid>
-                  </div>
-                  <div className='flex flex-col gap-3'>
-                    <Grid>
-                      <TextField
+                    <Grid item xs={4}>
+                    <CustomTextField
+                        fullWidth
+                        select
                         label='Pais/Región'
                         name='Country'
-                        select
                         variant='outlined'
                         placeholder='Countrys'
                         onChange={e => setinfoEmpresa({ ...infoEmpresa, countryes: [{ country: e.target.value }] })}
-                        className={classNames('min-is-[300px]')}
                       >
                         {infoEmpresa.countryes.map(x => (
                           <MenuItem value={x.country} key={x.countryId}>
                             {x.country}
                           </MenuItem>
                         ))}
-                      </TextField>
+                      </CustomTextField>
                     </Grid>
-                  </div>
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+                    <Grid item xs={4}>
                       <CustomTextField
                         fullWidth
-                        label='Ciudad'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
                         name='City'
                         variant='outlined'
                         placeholder='City'
                         value={infoEmpresa?.infoEmpresa.map(x => x.ciudad)}
                         onChange={e => setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ ciudad: e.target.value }] })}
-                        className={classNames('min-is-[300px]')}
                       ></CustomTextField>
                     </Grid>
-                  </div>
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+                    <Grid item xs={4}> 
                       <CustomTextField
                         fullWidth
-                        label='Estado'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
                         name='state'
                         variant='outlined'
                         placeholder='State'
@@ -258,12 +396,10 @@ const FormCompany = () => {
                         className={classNames('min-is-[300px]')}
                       ></CustomTextField>
                     </Grid>
-                  </div>
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+                    <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='Telefono'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Telefono}
                         name='phone'
                         variant='outlined'
                         placeholder='Telefono'
@@ -271,15 +407,12 @@ const FormCompany = () => {
                         onChange={e =>
                           setinfoEmpresa({ ...infoEmpresa, infoEmpresa: [{ direccion3: e.target.value }] })
                         }
-                        className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
-                  </div>
-                  <div className='flex flex-col gap-2'>
-                    <Grid>
+                    <Grid item xs={6}>
                       <CustomTextField
                         fullWidth
-                        label='Correo'
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
                         name='email'
                         variant='outlined'
                         placeholder='Email'
@@ -287,11 +420,145 @@ const FormCompany = () => {
                         className={classNames('min-is-[500px]')}
                       ></CustomTextField>
                     </Grid>
-                  </div>
-                </div>
               </Grid>
             </CardContent>
           </Card>
+          <br/>
+          <Card>
+          <CardHeader title='Personalización de tu Pagina' />
+            <CardContent style={{marginTop: '40px'}}>
+            
+            <Grid container spacing={{xs: 2, md: 8}}>
+              <Grid item xs={4}  display='flex' justifyContent='center' marginLeft={50} alignItems='center' style={{borderRadius: '20px', border: 'dashed 3px #2F2B3D1F'}}>
+                {UpFile.length == 0 ? (
+                <div {...getRootProps({ className: 'dropzone' })}>
+                <input {...getInputProps()} />
+                <div className='flex items-center flex-col' style={{alignItems: 'center', alignContent: 'center', display:UpFile}}>
+                  <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                    <i className='tabler-upload' />
+                  </Avatar>
+                  <Typography variant='h4' className='mbe-2.5'>
+                    Sube tu Logo Aqui
+                  </Typography>
+                  <Typography>
+                    PNG con Fondo Transparente 512 x 512 px máximo {' '}
+                    <a href='/' onClick={e => handlerVision(e)} className='text-textPrimary no-underline'>
+                      
+                    </a>{' '}
+                    
+                  </Typography>
+                  <br/>
+                  <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>Browse Image</Button>
+                  <br/>
+                  
+                </div>
+              </div>
+                ) : null }
+
+                  {files.length ? (
+                    <>
+                      <List>{fileList}</List>
+                      <div className='buttons'>
+                        <Button color='error' className={classNames('min-is-[150px]')} variant='outlined' onClick={handleRemoveAllFiles}>
+                          Remove All
+                        </Button>
+                        <Button variant='contained' className={classNames('min-is-[150px]')}>
+                          Upload Files
+                        </Button>
+                      </div>
+                    </>
+                  ) : null}
+                </Grid>
+                <Grid item xs={4} marginLeft={10} alignItems={'center'} style={{ alignItems: 'center', alignContent: 'center'}}>
+                  <Typography variant='h5'>Personaliza el color de tu Pagina</Typography>
+                  <br/>
+                <div className='flex items-center justify-between'>
+                  {PrimaryColorConfig.map(item => (
+                    <div
+                      key={item.main}
+                      className={classNames(styles.primaryColorWrapper, {
+                        [styles.active]: settings.primaryColor === item.main
+                      })}
+                      onClick={() => handleChange('primaryColor', item.main)}
+                    >
+                      <div className={styles.primaryColor} style={{ backgroundColor: item.main }} />
+                    </div>
+                  ))}
+                  <div
+                    ref={anchorRef}
+                    className={classNames(styles.primaryColorWrapper, {
+                      [styles.active]: !isColorFromPrimaryConfig
+                    })}
+                    onClick={() => setIsMenuOpen(prev => !prev)}
+                  >
+                    <div
+                      className={classNames(styles.primaryColor, 'flex items-center justify-center')}
+                      style={{
+                        backgroundColor: !isColorFromPrimaryConfig
+                          ? settings.primaryColor
+                          : 'var(--mui-palette-action-selected)',
+                        color: isColorFromPrimaryConfig
+                          ? 'var(--mui-palette-text-primary)'
+                          : 'var(--mui-palette-primary-contrastText)'
+                      }}
+                    >
+                      <i className='tabler-color-picker text-xl' />
+                    </div>
+                  </div>
+                  <Popper
+                    transition
+                    open={isMenuOpen}
+                    disablePortal
+                    anchorEl={anchorRef.current}
+                    placement='bottom-end'
+                    className='z-[1]'
+                  >
+                    {({ TransitionProps }) => (
+                      <Fade {...TransitionProps} style={{ transformOrigin: 'right top' }}>
+                        <Paper elevation={6} className={styles.colorPopup}>
+                          <ClickAwayListener onClickAway={handleMenuClose}>
+                            <div>
+                              <DebouncedColorPicker
+                                settings={settings}
+                                isColorFromPrimaryConfig={isColorFromPrimaryConfig}
+                                handleChange={handleChange}
+                              />
+                            </div>
+                          </ClickAwayListener>
+                        </Paper>
+                      </Fade>
+                    )}
+                  </Popper>
+                </div>
+                
+                </Grid>
+  
+              </Grid>
+              <br/>
+              <br/>
+              <br/>
+              <br/>
+              <br/>
+              <br/>
+              <br/>
+              <br/>
+
+            </CardContent>
+          </Card>
+          <br/>
+          <Grid item xs={14}>
+          <Button
+            size='large'
+            variant='contained'
+            className={classNames('min-is-[200px]')}
+            onClick={() => {
+              //console.log(generaldata)
+            }}
+            disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
+          >
+            Confirmar
+          </Button>
+        </Grid>
         </Grid>
 
         {/* <Grid item xs={12}>
@@ -666,20 +933,7 @@ const FormCompany = () => {
             </CardContent>
           </Card>
         </Grid> */}
-        <Grid item xs={14}>
-          <Button
-            size='large'
-            variant='contained'
-            className={classNames('min-is-[1160px]')}
-            onClick={() => {
-              //console.log(generaldata)
-            }}
-            disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
-          >
-            Confirmar
-          </Button>
-        </Grid>
-      </Grid>
+        
     </div>
   )
 }

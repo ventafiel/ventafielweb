@@ -31,7 +31,59 @@
       "Funciones": {
         "NuevoCliente": "New Client",
         "Buscar": "Search",
-        "Exportar": "Export"
+        "Exportar": "Export",
+        "Grabar": "Save"
+      },
+      "chartPuntosPendientes": {
+        "titulo": "Pending Points",
+        "Subtitulo": "Last Month"
+      },
+      "TablasFidelizacion": {
+        "Nombre": "Name",
+        "Puntos": "Points",
+        "Tarjeta": "Card",
+        "Telefono": "Phone",
+        "Correo": "Email",
+        "Pais": "Country",
+        "Estado": "State",
+        "Ciudad": "City",
+        "Tipo": "Type",
+        "ID": "ID",
+        "Fecha": "Date",
+        "Valor": "Value",
+        "Boletos": "Tickets",
+        "Identificacion": "Identification",
+        "Detalle": "Detail",
+        "Cantidad": "Quantity"
+      },
+      "LabelsFidelizacion": {
+        "Clientes": "Clients",
+        "Estado": "State",
+        "Ciudad": "City",
+        "Tipo": "Type",
+        "ConsumoAnual": "Annual Consumption",
+        "Ganancias": "Profits",
+        "PorcentajeConsumoMes": "Monthly Consumption Percentage",
+        "PromedioConsumo": "Average Consumption",
+        "CantidadTransacciones": "Transaction Count",
+        "ResumenGanaciasSemanales": "Weekly Profit Summary",
+        "ReporteConsumo": "Consumption Report",
+        "Año": "Year",
+        "Mes": "Month",
+        "Sucursal": "Branch",
+        "Montoparacalcularpuntos": "Amount to calculate points",
+        "Cantidaddepuntosregalar": "Amount of points to give away",
+        "PuntosporReferimiento": "Points per referral",
+        "ValordeCadaPunto": "Value of each point",
+        "MontoparaEmitirBoletos": "Amount to issue tickets",
+        "ImprimirTotaldePuntos": "Print Total points",
+        "CantidadDeBoletosEmitir": "Quantity of tickets to issue",
+        "FechaParaLimpiarPuntos": "Date to clear points",
+        "RedimirBoletos": "Redeem tickets for points",
+        "DiasParaVencer": "Days to expire points",
+        "PuntosParaGenerarBoletos": "Points to generate tickets",
+        "ImprimirBoletos": "Print tickets",
+        "ConfiguracionFidelizacion": "Loyalty Program Settings"
       }
     },
     "Sorteo": "Raffle",
@@ -43,13 +95,108 @@
   "Empresa": {
     "Generales": "General",
     "Sucursales": "Branches",
-    "Usuario": "User",
+    "Usuario": "Users",
     "Usuario_Terminales": "Terminals User",
     "Usuario_Plataforma": "Platform User",
     "EstadoCuenta": "Account Status",
     "TerminosCondiciones": "Terms and Conditions",
     "Tutoriales": "Tutorials",
-    "terminales": "Terminales"
+    "terminales": "Terminals",
+    "EmpresaTabs": {
+      "usuariosWeb": "Web Users",
+      "usuariosTerminales": "Terminal Users",
+      "listaUsuarios": "Users List",
+      "RolesPermisos": "Roles and Permissions"
+    },
+    "EmpresaSubMenu": {
+      "LabelsEmpresa": {
+        "InformacionGeneral": "General Information",
+        "NombreEmpresa": "Company Name",
+        "Direccion": "Address",
+        "Pais/Region": "Country/Region",
+        "Ciudad": "City",
+        "Estado": "State",
+        "Telefono": "Phone",
+        "Correo": "Email",
+        "Sucursales": "Branches",
+        "Usuarios": "Users",
+        "Roles/Permisos": "Roles/Permissions",
+        "CrearUsuario": "Create User",
+        "Nombre": "Name",
+        "Contraseña": "Password",
+        "RepetirContraseña": "Repeat Password",
+        "Codigo": "Code",
+        "Rol": "Role",
+        "AdministraSitio": "Manage Site",
+        "OtorgaAcceso": "Grant Access to Clients",
+        "CrearRol": "Create Role",
+        "NombreRol": "Role Name",
+        "Terminales": "Terminals"
+      },
+      "TablasEmpresa": {
+        "Clientes": "Customers",
+        "ClientesID": "Customer ID",
+        "Pais": "Country",
+        "Codigo": "Code",
+        "NombreUsuario": "Username",
+        "Turno": "Shift",
+        "Limite": "Limit",
+        "Administrador": "Administrator",
+        "RecargaCelular": "Mobile Recharge",
+        "Identificacion": "Identification",
+        "UsuarioID": "User ID",
+        "CorreoUsuario": "User Email",
+        "Rol": "Role",
+        "AdministraSitio": "Manage Site",
+        "NombreRol": "Role Name",
+        "Nombre": "Name",
+        "Serial": "Serial",
+        "Modelo": "Model",
+        "Grupo": "Group",
+        "Linea1": "Line 1",
+        "Linea2": "Line 2",
+        "Linea3": "Line 3",
+        "Sorteo": "Draw",
+        "Estado": "Status",
+        "#Factura": "#Invoice",
+        "FechaFactura": "Invoice Date",
+        "FechaVencimiento": "Due Date",
+        "Monto": "Amount",
+        "BalancePendiente": "Outstanding Balance",
+        "Descripcion": "Description"
+      },
+      "Funciones": {
+        "Confirmar": "Confirm",
+        "Buscar": "Search",
+        "NuevaSucursal": "New Branch",
+        "Exportar": "Export",
+        "NuevoUsuario": "New User",
+        "NuevoRol": "New Role",
+        "Modificar": "Modify",
+        "Eliminar": "Delete",
+        "ConfigurarPermisos": "Configure Permissions",
+        "AsignarRol": "Assign Role",
+        "Restablecer": "Reset Password",
+        "Guardar": "Save",
+        "Cancelar": "Cancel",
+        "NuevoCliente": "New Client",
+        "Pagar": "Pay"
+      },
+      "chartsEmpresa": {
+        "TotalUsuario": "Total Users",
+        "UsuariosActivos": "Active Users",
+        "Usuariosinactivos": "Inactive Users",
+        "QuelaSemanaPasada": "Than Last Week",
+        "ServiciosActivos": "Active Services",
+        "UltimaSemana": "Last Week",
+        "Terminales": "Terminals",
+        "Activas": "Active",
+        "Inactivas": "Inactive",
+        "Total": "Total",
+        "TerminalesActivas": "Active Terminals",
+        "TerminalesInactivas": "Inactive Terminals"
+      }
+    }
   },
   "Support": {
     "Soporte": "Support",
@@ -63,17 +210,225 @@
     "Ventas": "Sales",
     "Transferencias": "Transfers",
     "Reprote": "Reissue",
-    "Configuracion": "Configuration"
+    "Configuracion": "Configuration",
+    "GiftCardMenu": {
+      "Labels": {
+        "Clientes": "Customer",
+        "Alafecha": "To date",
+        "EstadoClientes": "Client Status",
+        "Activos": "Active",
+        "Inactivos": "Inactive",
+        "ComprasAnual": "Annual Purchases",
+        "ConsumoAnual": "Annual Consumption",
+        "Balance": "Balance",
+        "BalanceDisponible": "Available Balance in Customer",
+        "Transferencias": "Transfers",
+        "Año": "Year",
+        "Mes": "Month",
+        "VentasTotales": "Total Sales",
+        "VentasLocales": "Total Sales",
+        "UltimoMes": "Last Month",
+        "VentasInternacionales": "International Sales",
+        "PromedioDiario": "Daily Average",
+        "TransferenciasAnuales": "Annual Transfers",
+        "TransferenciasTotales": "Total Transfers",
+        "TransferenciasLocales": "Local Transfers",
+        "TransferenciasInternacionales": "International Transfers",
+        "Transacciones": "Transactions"
+      },
+      "Funciones": {
+        "Buscar": "Search",
+        "AñadirCliente": "Add Client"
+      },
+      "Tablas": {
+        "#Tarjeta": "#Card",
+        "Balance": "Balance",
+        "Estado": "State",
+        "Cedula": "ID",
+        "FechaUltimaRecarga": "Last Reload Date",
+        "MontoUltimaRecarga": "Last Reload Amount",
+        "FechaUltimoConsumo": "Last Consumption Date",
+        "MontoUltimoConsumo": "Last Consumption Amount",
+        "#Trans": "#Trans",
+        "Fecha": "Date",
+        "Monto": "Amount",
+        "Cliente": "Customer",
+        "TarjetaID": "Card ID",
+        "Pais": "Country",
+        "Tarjeta": "Card",
+        "Metodo": "Method",
+        "UltimoConsumo": "Last Consumption"
+      }
+    }
   },
   "Tickets": {
     "Tickets": "Tickets",
+    "TicketsCards": {
+      "ticketsActivos": "Active Tickets",
+      "ticketsNewSus": "1.2k new subscriber",
+      "ticketsInactivos": "Inactive Tickets",
+      "ticketsNewOrd": "2.4k new orders",
+      "emitidosTitulo": "Issued This Year",
+      "emitidosConsumidos": "Consumed",
+      "emitidosPendientes": "Pending",
+      "ventasTitulo": "Sales This Year",
+      "totalTitulo": "Total Customers",
+      "totalSemana": "Last Week"
+    },
+    "TicketsFiltro": {
+      "titulo": "Tickets",
+      "numeroTickets": "Ticket Number",
+      "valor": "Value",
+      "secuenciaInicio": "Sequence Start",
+      "secuenciaFin": "Sequence End",
+      "nfc": "NFC",
+      "factura": "Invoice",
+      "terminal": "Terminal",
+      "seleccionaTerminal": "Select Terminal",
+      "lugarConsumo": "Consumption Place",
+      "seleccionaFechaInicio": "Select start date",
+      "fechaInicio": "Start Date",
+      "seleccionaFechaFin": "Select end date",
+      "fechaFin": "End Date",
+      "estado": "Status",
+      "todos": "All",
+      "disponible": "Available for assignment",
+      "activo": "Active",
+      "inactivo": "Inactive",
+      "consumido": "Consumed",
+      "cancelado": "Cancelled",
+      "asignadoA": "Assigned to"
+    },
+    "TicketsTable": {
+      "numero": "Number",
+      "secuencia": "Sequence",
+      "valor": "Value",
+      "status": "Status",
+      "nombreCliente": "Customer Name",
+      "fechaEmision": "Issuance Date",
+      "nfc": "NFC",
+      "fechaConsumo": "Consumption Date",
+      "empresaConsumo": "Consumption Company",
+      "productoConsumo": "Consumption Product",
+      "cantidadConsumo": "Consumption Quantity",
+      "usuarioConsumo": "Consumption User",
+      "terminal": "Terminal"
+    },
     "Productos": "Products",
-    "Lista_Clientes": "Client List",
+    "ProductosTabla": {
+      "titulo": "Winners",
+      "boton": "Add Product",
+      "buscar": "Search",
+      "codigo": "Code",
+      "codigoBarra": "Barcode",
+      "nombreProducto": "Product Name",
+      "precioVenta": "Selling Price",
+      "unidadMedida": "Unit of Measure",
+      "tiene": "Has Tax",
+      "porcentaje": "Tax Percentage",
+      "dividir": "Split Quantity",
+      "monto": "Ticket Generation Amount",
+      "propina": "Legal Tip",
+      "numero": "Number",
+      "precio": "Price",
+      "unidad": "Unit",
+      "diez": "Ten",
+      "vente": "Twenty",
+      "trenta": "Thirty",
+      "si": "Yes",
+      "no": "No",
+      "programarCambio": "Schedule Price Change",
+      "diaCambio": "Price Change Day",
+      "aceptar": "Accept",
+      "cancelar": "Cancel",
+      "datosNoDisponibles": "Data not available"
+    },
     "Ordenes": "Orders",
+    "OrdenesCard": {
+      "ordenes": "Orders",
+      "porConsumir": "To Consume",
+      "total": "Total",
+      "activos": "Active",
+      "inactivos": "Inactive"
+    },
+    "OrdenesTabla": {
+      "buscar": "Search Ticket",
+      "acciones": "Actions",
+      "numero": "Number",
+      "fecha": "Date",
+      "cantidad": "Quantity",
+      "consumidos": "Consumed",
+      "valor": "Value",
+      "porConsumir": "Remaining",
+      "rnc": "RNC",
+      "nombre": "Name",
+      "ncf": "NCF",
+      "estado": "Status",
+      "ordenCapturada": "Captured Order",
+      "referencia": "Reference",
+      "fechaInicio": "Start Date",
+      "fechaFin": "End Date"
+    },
     "Verificacion_de_Tickets": "Tickets Verification",
+    "Verificacion_de_Tickets_Filtro": {
+      "titulo": "Verification of Tickets",
+      "empresa": "Company",
+      "cliente": "Client",
+      "busqueda": "Search",
+      "busquedaPlaceholder": "Separate tickets by commas “,”",
+      "buscar": "Search",
+      "validarTicket": "Validate Tickets"
+    },
+    "Verificacion_de_Tickets_Tabla": {
+      "numero": "Number",
+      "secuencia": "Sequence",
+      "valor": "Value",
+      "status": "Status",
+      "nombre": "Name",
+      "fechaEmision": "Issue Date",
+      "fechaConsumo": "Consumption Date",
+      "productoConsumo": "Consumption Product",
+      "cantidadConsumo": "Consumption Quantity",
+      "usuarioConsumo": "Consumption User",
+      "estacion": "Station",
+      "usuarioVerificado": "Verified User",
+      "fechaVerificado": "Verification Date",
+      "ncfVerificado": "Verified NCF"
+    },
+    "Verificacion_de_Tickets_Dialog": {
+      "titulo": "Validate Tickets",
+      "ncf": "NCF",
+      "ncfPlaceholder": "Enter NCF"
+    },
+    "Lista_Clientes": "Client List",
     "Configuracion": "Settings",
+    "ConfiguracionCard": {
+      "agregarValor": "Add Value",
+      "accion": "Action",
+      "valorDelTicket": "Ticket Value"
+    },
+    "ConfiguracionDialog": {
+      "titulo": "Create New Denomination",
+      "guardar": "Save",
+      "cancelar": "Cancel"
+    },
     "Generar": "Generate Tickets",
-    "Auditoria": "Audit"
+    "Auditoria": "Audit",
+    "AuditoriaTabla": {
+      "titulo": "Ticket Audit",
+      "fechaInicio": "Start Date",
+      "fechaInicioPlaceholder": "Select Start Date",
+      "fechaFin": "End Date",
+      "fechaFinPlaceholder": "Select End Date",
+      "buscar": "Search Ticket",
+      "fecha": "Date",
+      "valor": "Value",
+      "motivo": "Reason",
+      "ticketNumero": "Ticket Number",
+      "asunto": "Subject",
+      "sucursal": "Branch",
+      "cliente": "Client"
+    }
   },
   "Comprobante": {
     "Comprobantes": "Receipts",
@@ -88,33 +443,337 @@
   },
   "Sorteo": {
     "Parametro": "Parameters",
+    "ParametroTable": {
+      "TituloPrincipal": "Draw Parameters",
+      "inputCompania": "Company",
+      "inputSecPermisos": "Instant Prize Section:",
+      "inputSecuenciaInstantanea": "Current Instant Sequence:",
+      "inputLimiteSorteo": "Instant Draw Limit:",
+      "inputFechaLimite": "Ticket Generation Deadline:",
+      "inputMontoMinimo": "Minimum Prize Generation Amount:",
+      "inputsLineaDeMensaje": "Message Line",
+      "inputsLineaGanador": "Winner Line",
+      "inputsLineaPerdedor": "Loser Line",
+      "inputImprimir": "Print Tickets",
+      "botonGrabar": "Save"
+    },
     "BoletosAuto": "Automatic Tickets",
+    "BoletosAutoFiltro": {
+      "buscar": "Search",
+      "botonAceptar": "Accept",
+      "inputFechaInicio": "Start Date",
+      "inputFechaFin": "End Date",
+      "inputOperarios": "Operators",
+      "inputEstado": "Status",
+      "inputTerminales": "Terminals"
+    },
+    "BoletosAutoTabla": {
+      "boleto": "Ticket",
+      "fechaCreacion": "Creation Date",
+      "est": "Status",
+      "nombre": "Name",
+      "cedula": "ID Card",
+      "telefono": "Phone",
+      "celular": "Cellphone",
+      "direccion": "Address",
+      "terminal": "Terminal",
+      "operario": "Operator"
+    },
     "PrimosInsta": "Instant Prizes",
+    "PremiosInstaTable": {
+      "buscar": "Search",
+      "botonCrear": "Create Award",
+      "codigo": "Code",
+      "nombre": "Name",
+      "grupoTerminal": "Terminal Group",
+      "cantidad": "Quantity",
+      "action": "Action"
+    },
+    "PrimosInstaDialog": {
+      "tituloCrear": "Create Instant Prize",
+      "tituloModificar": "Modify Instant Prize",
+      "codigo": "Code",
+      "nombre": "Name",
+      "cantidad": "Quantity",
+      "grupo": "Group",
+      "botonGuardar": "Save",
+      "botonCancelar": "Cancel"
+    },
     "GanadoresSorteoInsta": "Instant Draw Winners",
+    "GanadoresSorteoInstaTabla": {
+      "titulo": "Winners",
+      "numero": "Number",
+      "fecha": "Date",
+      "cedula": "ID",
+      "operario": "Operator",
+      "terminal": "Terminal",
+      "producto": "Product",
+      "cantidad": "Quantity",
+      "monto": "Amount",
+      "impuesto": "Tax",
+      "total": "Total",
+      "premioOtorgado": "Awarded Prize",
+      "cantidaPremios": "Number of Prizes"
+    },
     "ResumenGanadores": "Instant Winners Summary"
   },
   "Compras": {
     "Crear": "Create",
     "Categoria": "Category",
+    "CategoriaTabla": {
+      "buscarCategoria": "Search Category",
+      "botonCrear": "Add Category",
+      "categoria": "Category",
+      "totalProductos": "Total Products",
+      "totalGanacias": "Total Profits",
+      "acciones": "Actions"
+    },
+    "CategoriaDrawer": {
+      "tituloAgregar": "Add New Category",
+      "tituloModificar": "Modify Category",
+      "titulo": "Title",
+      "tituloPlaceholder": "Enter category title",
+      "slug": "Slug",
+      "slugPlaceholder": "Enter slug",
+      "adjunto": "Attachment",
+      "adjuntoPlaceholder": "No file chosen",
+      "elegir": "Choose",
+      "categoriaPrincipal": "Main Category",
+      "categoriaPrincipalPlaceholder": "Select main category",
+      "descripcion": "Description",
+      "descripcionPlaceholder": "Enter category description...",
+      "estado": "Select category status",
+      "add": "Add",
+      "descartar": "Discard"
+    },
+    "CategoriaDropDown": {
+      "modificar": "Modify",
+      "eliminar": "Delete"
+    },
+    "CategoriaEliminar": {
+      "titulo": "Are you sure?",
+      "subtitulo": "This action is irreversible, the category will be deleted.",
+      "botonEliminar": "Delete Category",
+      "botonCancelar": "Cancel"
+    },
     "Productos": "Products",
     "Ordenes": "Orders",
     "Reportes": "Reports",
-    "Logistica": "Logistics",
+    "Satisfaccion": "Satisfaction",
     "Referidos": "Referrals",
-    "Tutoriales": "Tutorials"
+    "Tutoriales": "Tutorials",
+    "ComprasSubMenu": {
+      "Labels": {
+        "VentasEnLaTienda": "In-Store Sales",
+        "VentasdeSitioWeb": "Website Sales",
+        "Descuento": "Discount",
+        "Afiliados": "Affiliates",
+        "Ordenes": "Orders",
+        "Filtro": "Filter",
+        "PagosPendientes": "Pending Payments",
+        "Completados": "Completed",
+        "Reembolsados": "Refunded",
+        "Fallido": "Failed"
+      },
+      "Funciones": {
+        "Buscar": "Search",
+        "AñadirProducto": "Add Product",
+        "Modificar": "Modify",
+        "Eliminar": "Delete"
+      },
+      "Tablas": {
+        "Producto": "Product",
+        "Categoria": "Category",
+        "Existencia": "Stock",
+        "SKU": "SKU",
+        "Precio": "Price",
+        "QTY": "QTY",
+        "Estado": "Status",
+        "Acciones": "Actions",
+        "Orden": "Order",
+        "Fecha": "Date",
+        "Cliente": "Client",
+        "Pago": "Payment",
+        "Metodo": "Method",
+        "Accion": "Action"
+      }
+    }
   },
   "Referimiento": {
     "Referidos": "Referred",
-    "Configuracion": "Configuration"
+    "ReferidosCards": {
+      "UsuariosReferidos": {
+        "titulo": "Referred Users",
+        "subtitulo": "Last Month"
+      },
+      "Indice": {
+        "titulo": "Referral Conversion Rate",
+        "subtitulo": "10k more spent than last month"
+      },
+      "Conversiones": {
+        "titulo": "Pending Conversions",
+        "subtitulo": "This Month"
+      },
+      "Promedio": {
+        "titulo": "Average Daily Referrals",
+        "subtitulo": "Last Week"
+      },
+      "Clientes": {
+        "titulo": "Generated Leads",
+        "subtitulo": "Monthly Reports"
+      }
+    },
+    "ReferidosTabla": {
+      "botonNuevoProducto": "New Product",
+      "clientes": "Customer",
+      "clienteId": "Customer Id",
+      "pais": "Country",
+      "pedidos": "Orders",
+      "unidad": "Unit of Measure"
+    },
+    "Configuracion": "Configuration",
+    "ConfiguracionFormulario": {
+      "titulo": "Referral Settings",
+      "porcentaje": "Referrer Percentage",
+      "porcentajePlaceholder": "percentage",
+      "tipo": "Referrer Application Type",
+      "tipoPlaceholderUno": "First Purchase",
+      "tipoPlaceholderDos": "All Purchases",
+      "boton": "Save"
+    }
   },
   "Reseervaciones": {
     "Listado": "List",
+    "ListadoCards": {
+      "Reservas": {
+        "titulo": "Reservations",
+        "subtitulo": "Current month"
+      },
+      "Crecimiento": {
+        "titulo": "Revenue growth",
+        "subtitulo": "Weekly report"
+      },
+      "Resumen": {
+        "titulo": "Sales summary",
+        "orden": "Order",
+        "visitas": "Visits"
+      }
+    },
+    "ListadoTabla": {
+      "titulo": "Reservations",
+      "boton": "New Reservation",
+      "id": "id",
+      "fecha": "date",
+      "tarjeta": "card",
+      "puntos": "points",
+      "avatar": "avatar",
+      "valor": "value",
+      "boletos": "tickets",
+      "identificacion": "identification",
+      "nombre": "name",
+      "detalle": "details",
+      "cantidad": "quantity"
+    },
     "Calendario": "Calendar",
-    "Configuracion": "Setting"
+    "CalendarioSideBar": {
+      "botonAgregarEvento": "Add Event",
+      "tituloFiltro": "Event Filters",
+      "verTodos": "View All",
+      "personal": "Personal",
+      "negocio": "Business",
+      "familia": "Family",
+      "feriado": "Holiday",
+      "etc": "ETC"
+    },
+    "Configuracion": "Setting",
+    "ConfiguracionTags": {
+      "tipoNegocio": "Business Type",
+      "mesa": "Tables",
+      "serviciosProfesionales": "Professional Services",
+      "empresaServicios": "Service Company",
+      "operadores": "Operators"
+    },
+    "ConfiguracionCheckCards": {
+      "tituloRestaurante": "Restaurant",
+      "subtituloRestaurante": "Bars, Nightclubs, Dining Rooms.",
+      "tituloServiciosProfesionales": "Professional Services",
+      "subtituloServiciosProfesionales": "Doctors, Mechanics, Electricians, Barbers, Event Planners, etc.",
+      "tituloEmpresaServicio": "Service Company",
+      "subtituloEmpresaServicio": "Clinics, Automotive Centers, Beauty Salons, Barbershops, Travel Agencies, etc."
+    },
+    "ConfiguracionMesa": {
+      "botonCrear": "Create Table",
+      "botonModificar": "Modify Table",
+      "botonGuardar": "Save",
+      "botonCancelar": "Cancel",
+      "titulo": "Table List",
+      "nombre": "Name",
+      "mesa": "Tables",
+      "cantidadMesas": "Number of Tables",
+      "cantidadPersonas": "Number of People",
+      "localizacion": "Location",
+      "tipo": "Type",
+      "precio": "Price"
+    },
+    "ConfiguracionServicios": {
+      "botonCrear": "Create Service",
+      "botonModificar": "Modify Service",
+      "botonGuardar": "Save",
+      "botonCancelar": "Cancel",
+      "buscar": "Search",
+      "titulo": "List of services",
+      "nombre": "Name",
+      "nombreDelServicio": "Service Name",
+      "nombreDelServicioPlaceholder": "Drying",
+      "tiempo": "Time",
+      "tiempoPlaceholder": "1 Hour",
+      "precio": "Price",
+      "descripcion": "Description",
+      "descripcionPlaceholder": "Description..."
+    },
+    "ConfiguracionDropDown": {
+      "titulo": "Modify / Delete",
+      "modificar": "Modify",
+      "eliminar": "Delete"
+    },
+    "ConfiguracionOperadores": {
+      "botonCrear": "Create Operator",
+      "buscar": "Search Operator",
+      "titulo": "Operators List",
+      "operadores": "Operator",
+      "whatsapp": "Whatsapp",
+      "cedula": "ID",
+      "puesto": "Position",
+      "disponibilidad": "Availability",
+      "subirFoto": "Upload Operator's Photo",
+      "descripcionFoto1": "Allowed file types: *.jpeg, *.jpg, *.png, and *.gif",
+      "descripcionFoto2": "Maximum file size: 2 MB per file",
+      "nombreOperador": "Operator's Name",
+      "correo": "Email",
+      "activo": "Active",
+      "incativo": "Inactive",
+      "lunes": "Monday",
+      "martes": "Tuesday",
+      "miercoles": "Wednesday",
+      "jueves": "Thursday",
+      "viernes": "Friday",
+      "sabado": "Saturday",
+      "domingo": "Sunday",
+      "desde": "From",
+      "hasta": "To",
+      "descripcion": "Operator's Description",
+      "botonGuardar": "Save",
+      "botonCancelar": "Cancel",
+      "fotoError": "You can only upload 2 files with a maximum size of 2 MB each."
+    }
   },
   "Ofertas": {
     "Listado": "Listing",
     "Reportes": "Reports",
     "Configuracion": "Configuration"
-  }
+  },
+  "CreditLine": {
+    "Panel": "Panel"
+  },
+  "botonExportar": "Export"
 }
