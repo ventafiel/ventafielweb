@@ -11,6 +11,8 @@ export const ReferimientosApi = 'https://localhost:7210/api'
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
 
+export const UploadFile = 'https://localhost:7155/api'
+
 export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
 // local
