@@ -182,32 +182,34 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const router = useRouter()
   return (
     <div className='flex bs-full justify-center'>
-      {/* <div className={classnames('flex items-center justify-center flex-1 min-h-[100vh] w-full p-0 m-0')}> */}
-      {/* <LoginIllustration src='/images/illustrations/auth/LoginPage.png' alt='character-illustration' /> */}
-      <img src='/images/illustrations/auth/LoginPage.png' width={1400} height={950}></img>
-      {/* </div> */}
-
-      <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[480px]'>
-        <div className='absolute block-start-5 sm:block-start-[33px] inline-start-6 sm:inline-start-[38px]'>
-          {/* <Logo /> */}
+      <div className={classnames('flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative m-0 ')}>
+        <div className='flex items-center justify-center flex-1  p-0 m-0 md:is-[100px]'>
+          <div
+            style={{
+              width: '100vw',
+              minWidth: '100vw',
+              height: '100vh',
+              maxHeight: '100vh',
+              margin: 'auto'
+            }}
+          >
+            <img
+              style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }}
+              src='/images/illustrations/auth/LoginPage.png'
+              alt='Login Page Illustration'
+            />
+          </div>
         </div>
+      </div>
+
+      <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[700px]'>
         <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
           <div className='flex flex-col gap-1'>
             <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
             <Typography>Please sign-in to your account and start the adventure</Typography>
           </div>
 
-          <form
-            noValidate
-            autoComplete='off'
-            // onSubmit={e => {
-            //   // UserData.push(AuthLogin(email, pass))
-            //   const Data = AuthLogin(params)
-            //   console.log(Data);
-
-            // }}
-            className='flex flex-col gap-5'
-          >
+          <form noValidate autoComplete='off' className='flex flex-col gap-5'>
             {alert()}
 
             <CustomTextField
@@ -261,27 +263,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             >
               Login
             </LoadingButton>
-            <div className='flex justify-center items-center flex-wrap gap-2'>
-              {/* <Typography>New on our platform?</Typography>
-              <Typography component={Link} href={getLocalizedUrl('/registro', locale as Locale)} color='primary'>
-                Create an account
-              </Typography> */}
-            </div>
-            {/* <Divider className='gap-2 text-textPrimary'>or</Divider> */}
-            {/* <div className='flex justify-center items-center gap-1.5'>
-              <IconButton className='text-facebook' size='small'>
-                <i className='tabler-brand-facebook-filled' />
-              </IconButton>
-              <IconButton className='text-twitter' size='small'>
-                <i className='tabler-brand-twitter-filled' />
-              </IconButton>
-              <IconButton className='text-textPrimary' size='small'>
-                <i className='tabler-brand-github-filled' />
-              </IconButton>
-              <IconButton className='text-error' size='small'>
-                <i className='tabler-brand-google-filled' />
-              </IconButton>
-            </div> */}
+            <div className='flex justify-center items-center flex-wrap gap-2'></div>
           </form>
         </div>
       </div>
