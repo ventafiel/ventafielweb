@@ -4,8 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -45,17 +43,19 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
-import type { Locale } from '@configs/i18n'
+
+import { GetEmpresasByEmpresaid } from '@/libs/UserData'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import DialogCreateSucursales from '@/components/MyCompanyComponets/Sucursales/DialogCreateSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -65,7 +65,11 @@ declare module '@tanstack/table-core' {
     itemRank: RankingInfo
   }
 }
-
+type optionsEmpresas = {
+  empresaid: number
+  nombre: string
+  rnc: string
+}[]
 type CustomerTypeWithAction = SucursalesTypes & {
   action?: string
 }
@@ -119,16 +123,6 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// // Vars
-// const invoiceStatusObj: InvoiceStatusObj = {
-//   Sent: { color: 'secondary', icon: 'tabler-send-2' },
-//   Paid: { color: 'success', icon: 'tabler-check' },
-//   Draft: { color: 'primary', icon: 'tabler-mail' },
-//   'Partial Payment': { color: 'warning', icon: 'tabler-chart-pie-2' },
-//   'Past Due': { color: 'error', icon: 'tabler-alert-circle' },
-//   Downloaded: { color: 'info', icon: 'tabler-arrow-down' }
-// }
-
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
@@ -137,9 +131,36 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[SucursalesData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [Create, setCreate] = useState<boolean>(false)
+
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+
+  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
+  const [empresa, setEmpresa] = useState(0)
+
+  const dataStatus = [
+    {
+      name: 'Todos',
+      id: ''
+    },
+    {
+      name: 'Activo',
+      id: 'ACT'
+    },
+    {
+      name: 'Inactivo',
+      id: 'INA'
+    }
+  ]
+
+  useEffect(() => {
+    if (optionsEmpresas) {
+      console.log(optionsEmpresas[0], 'nombr4e')
+    }
+  }),
+    [optionsEmpresas]
 
   // Hooks
-  const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -306,8 +327,17 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
     setData(filteredData)
   }, [SucursalesData, setData])
 
+  const handleOnClick = () => {
+    setCreate(true)
+  }
+
+  const handleClose = () => {
+    setCreate(false)
+  }
+
   return (
     <Card>
+      <DialogCreateSucursales open={true} onClose={handleClose} />
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={2}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -323,6 +353,45 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
         </Grid>
       </Grid>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+        <Grid container spacing={8}>
+          <Grid item xs={15} sm={8} md={5} lg={3}>
+            <CustomTextField
+              select
+              fullWidth
+              required
+              id='select-company'
+              value={empresa}
+              onChange={e => setEmpresa(Number(e.target.value))}
+              SelectProps={{ displayEmpty: true }}
+            >
+              {optionsEmpresas.map((option: any) => (
+                <MenuItem key={option.empresaid} value={option.empresaid}>
+                  {option.nombre}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+
+          <Grid item xs={15} sm={8} md={5} lg={3}>
+            <CustomTextField
+              select
+              fullWidth
+              required
+              id='select-company'
+              value={empresa}
+              onChange={e => setEmpresa(Number(e.target.value))}
+              SelectProps={{ displayEmpty: true }}
+            >
+              {dataStatus.map((option: any) => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+        </Grid>
+      </CardContent>
+      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
             <DebouncedInput
@@ -334,7 +403,6 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Typography className='hidden sm:block'>Show</Typography>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -348,9 +416,8 @@ const SucursalesListTable = ({ SucursalesData }: { SucursalesData: SucursalesTyp
           <Buttonexport data={data} />
           <Button
             variant='contained'
-            component={Link}
             startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
+            onClick={handleOnClick}
             className='is-full sm:is-auto'
           >
             Nueva Sucursal
