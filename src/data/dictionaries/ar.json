@@ -654,19 +654,15 @@
       }
     },
     "ListadoTabla": {
-      "titulo": "الحجوزات",
+      "Title": "الحجوزات",
       "boton": "حجز جديد",
       "id": "المعرف",
       "fecha": "التاريخ",
-      "tarjeta": "البطاقة",
-      "puntos": "النقاط",
-      "avatar": "الصورة الشخصية",
-      "valor": "القيمة",
-      "boletos": "التذاكر",
-      "identificacion": "الهوية",
-      "nombre": "الاسم",
-      "detalle": "التفاصيل",
-      "cantidad": "الكمية"
+      "duracion": "مدة",
+      "Descripcion": "وصف",
+      "isEnable": "متوفر",
+      "EventType": "حدث",
+      "Execute": "تنفيذ"
     },
     "Calendario": "تقويم",
     "CalendarioSideBar": {

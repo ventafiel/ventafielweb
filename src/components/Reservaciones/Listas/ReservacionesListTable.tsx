@@ -46,7 +46,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent } from '@mui/material'
+import { CardContent, Link } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -124,33 +124,27 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('id', {
         header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.id,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.id}
+           <Link href={'#'}> {row.original.id}</Link>
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('Title', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.Title,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.Title}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('Descripcion', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.Descripcion,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.Descripcion}
           </Typography>
         )
       }),
@@ -162,71 +156,35 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('tarjeta', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.tarjeta,
+      columnHelper.accessor('duracion', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.duracion,
         cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.tarjeta}
+          <Typography className='capitalize' color='primary'>
+            {row.original.duracion}
           </Typography>
         )
       }),
-      columnHelper.accessor('puntos', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.puntos,
+      columnHelper.accessor('EventType', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.EventType,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.puntos}
+            {row.original.EventType}
           </Typography>
         )
       }),
-      columnHelper.accessor('avatar', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.avatar,
-        cell: ({ row }) => <img src={row.original.avatar} alt='Avatar' className='avatar-image' />
-      }),
-      columnHelper.accessor('valor', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.valor,
+      columnHelper.accessor('isEnable', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.isEnable,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.valor}
+            {row.original.isEnable}
           </Typography>
         )
       }),
-      columnHelper.accessor('boletos', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.boletos,
+      columnHelper.accessor('Execute', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.Execute,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.boletos}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('identificacion', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.identificacion,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.identificacion}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('nombre', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.nombre,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.nombre}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('detalle', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.detalle,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.detalle}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('cantidad', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.cantidad,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidad}
+            {row.original.Execute}
           </Typography>
         )
       })
@@ -274,7 +232,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            {TraduccionPages(params)?.Reseervaciones.ListadoTabla.titulo}
+            {TraduccionPages(params)?.Reseervaciones.ListadoTabla.Title}
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>

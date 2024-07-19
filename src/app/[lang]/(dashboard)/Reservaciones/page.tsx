@@ -38,9 +38,6 @@ export default function ListadoReservaciones() {
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12}>
-          <ReservacionesListCards />
-        </Grid>
-        <Grid item xs={12}>
           <ReservacionesListTable tableData={users} />
         </Grid>
       </Grid>

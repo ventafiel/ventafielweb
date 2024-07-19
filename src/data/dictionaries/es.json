@@ -654,19 +654,15 @@
       }
     },
     "ListadoTabla": {
-      "titulo": "Reservas",
+      "Title": "Reservas",
       "boton": "Nueva Reservación",
       "id": "id",
       "fecha": "fecha",
-      "tarjeta": "tarjeta",
-      "puntos": "puntos",
-      "avatar": "avatar",
-      "valor": "valor",
-      "boletos": "boletos",
-      "identificacion": "identificación",
-      "nombre": "nombre",
-      "detalle": "detalle",
-      "cantidad": "cantidad"
+      "duracion": "duracion",
+      "Descripcion": "Descripcion",
+      "isEnable": "Disponible",
+      "EventType": "Evento",
+      "Execute": "Ejecutado"
     },
     "Calendario": "Calendario",
     "CalendarioSideBar": {
