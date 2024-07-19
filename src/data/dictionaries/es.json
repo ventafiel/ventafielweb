@@ -653,6 +653,15 @@
         "visitas": "Visitas"
       }
     },
+    "DrawerAddReservaciones": {
+      "titulo": "Titulo",
+      "Descripcion": "Descripcion",
+      "Duracion": "Duracion",
+      "QTY": "Cantidad",
+      "Fecha": "Fecha",
+      "price": "Precio",
+      "Total": "Total"
+    },
     "ListadoTabla": {
       "Title": "Reservas",
       "boton": "Nueva Reservación",

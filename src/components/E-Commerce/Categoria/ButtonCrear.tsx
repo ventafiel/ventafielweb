@@ -10,7 +10,7 @@ import AddCategoryDrawer from './AddCategoryDrawer'
 
 import OpenDialogOnElementClick from '@/components/E-Commerce/Categoria/OpenDialogOnElementClick'
 
-const ButtonCrearSalon = ({ buttonTitle }: { buttonTitle: string }) => {
+const ButtonCrearSalon = ({ buttonTitle, Dialog }: { buttonTitle: string, Dialog:any }) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -24,7 +24,7 @@ const ButtonCrearSalon = ({ buttonTitle }: { buttonTitle: string }) => {
       <OpenDialogOnElementClick
         element={Card}
         elementProps={CardProps}
-        dialog={AddCategoryDrawer}
+        dialog={Dialog}
         titulo={buttonTitle}
       />
     </>

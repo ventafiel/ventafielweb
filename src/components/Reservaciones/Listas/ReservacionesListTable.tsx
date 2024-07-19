@@ -14,7 +14,7 @@ import Checkbox from '@mui/material/Checkbox'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-
+import AddReservacionDrawer from './AddReservacionDrawer'
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -49,6 +49,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, Link } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import ButtonCrear from '@/components/E-Commerce/Categoria/ButtonCrear'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -255,14 +256,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             />
 
             <Buttonexport data={data} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setAddUserOpen(!addUserOpen)}
-              className='is-full sm:is-auto'
-            >
-              {TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton}
-            </Button>
+            <ButtonCrear buttonTitle={TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton} Dialog={AddReservacionDrawer} />
           </div>
         </div>
         <div className='overflow-x-auto'>

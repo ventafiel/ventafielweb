@@ -653,6 +653,15 @@
         "visitas": "الزيارات"
       }
     },
+    "DrawerAddReservaciones": {
+      "titulo": "العنوان",
+      "Descripcion": "الوصف",
+      "Duracion": "المدة",
+      "QTY": "الكمية",
+      "Fecha": "تاريخ",
+      "price": "السعر",
+      "Total": "المجموع"
+    },
     "ListadoTabla": {
       "Title": "الحجوزات",
       "boton": "حجز جديد",
