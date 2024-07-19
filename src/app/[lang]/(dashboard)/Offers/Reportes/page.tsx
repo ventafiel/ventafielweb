@@ -6,18 +6,10 @@ import { useEffect, useState, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid'
-import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
-import CardContent from '@mui/material/CardContent'
-import CardHeader from '@mui/material/CardHeader'
-import Chip from '@mui/material/Chip'
-import Progress from '@mui/material/LinearProgress'
-import type { ThemeColor } from '@core/types'
-import { useTheme } from '@mui/material/styles'
-
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
-import OptionMenu from '@core/components/option-menu'
+// import OptionMenu from '@core/components/option-menu'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -25,8 +17,6 @@ import MenuItem from '@mui/material/MenuItem'
 
 // import DialogCreatePremio from '@/components/Sorteo/DialogModificarPremio'
 import DialogCreateOportunidad from '@/components/Offers/DialogCrearOportunidad'
-
-import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChart'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -54,6 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
+import { CardContent } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -114,73 +105,63 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<OfertaItemsTypeWithAction>()
 
 const UserListTable = () => {
-  const theme = useTheme()
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const tableData: OfertaItemsType[] = [
     {
       id: 1,
+      empresaid: 1,
       nombre: 'Oferta 1',
-      categoria: 'Categoria 1',
-      vistas: 100,
-      favoritos: 50,
-      compras: 20,
-      calificacion: 4,
-      comentarios: 10,
-      fechaInicio: '01/01/2021',
-      fechaFin: '01/01/2022',
-      estado: 'Activo'
+      categoriaid: 1,
+      descripcion: 'Descripcion 1',
+      fecha_inicio: '2021-10-01',
+      fecha_fin: '2021-10-31',
+      img1: 'img1',
+      estado: 'ACT'
     },
     {
       id: 2,
+      empresaid: 1,
       nombre: 'Oferta 2',
-      categoria: 'Categoria 2',
-      vistas: 200,
-      favoritos: 100,
-      compras: 40,
-      calificacion: 3,
-      comentarios: 20,
-      fechaInicio: '01/01/2021',
-      fechaFin: '01/01/2022',
-      estado: 'Activo'
+      categoriaid: 1,
+      descripcion: 'Descripcion 2',
+      fecha_inicio: '2021-10-01',
+      fecha_fin: '2021-10-31',
+      img1: 'img1',
+      estado: 'INA'
     },
     {
       id: 3,
+      empresaid: 1,
       nombre: 'Oferta 3',
-      categoria: 'Categoria 3',
-      vistas: 300,
-      favoritos: 150,
-      compras: 60,
-      calificacion: 2,
-      comentarios: 30,
-      fechaInicio: '01/01/2021',
-      fechaFin: '01/01/2022',
-      estado: 'Activo'
+      categoriaid: 1,
+      descripcion: 'Descripcion 3',
+      fecha_inicio: '2021-10-01',
+      fecha_fin: '2021-10-31',
+      img1: 'img1',
+      estado: 'ACT'
     },
     {
       id: 4,
+      empresaid: 1,
       nombre: 'Oferta 4',
-      categoria: 'Categoria 4',
-      vistas: 400,
-      favoritos: 200,
-      compras: 80,
-      calificacion: 1,
-      comentarios: 40,
-      fechaInicio: '01/01/2021',
-      fechaFin: '01/01/2022',
-      estado: 'Activo'
+      categoriaid: 1,
+      descripcion: 'Descripcion 4',
+      fecha_inicio: '2021-10-01',
+      fecha_fin: '2021-10-31',
+      img1: 'img1',
+      estado: 'INA'
     },
     {
       id: 5,
+      empresaid: 1,
       nombre: 'Oferta 5',
-      categoria: 'Categoria 5',
-      vistas: 500,
-      favoritos: 250,
-      compras: 100,
-      calificacion: 5,
-      comentarios: 50,
-      fechaInicio: '01/01/2021',
-      fechaFin: '01/01/2022',
-      estado: 'Activo'
+      categoriaid: 1,
+      descripcion: 'Descripcion 5',
+      fecha_inicio: '2021-10-01',
+      fecha_fin: '2021-10-31',
+      img1: 'img1',
+      estado: 'ACT'
     }
   ]
 
@@ -188,6 +169,8 @@ const UserListTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(tableData)
+
+  useEffect(() => {}, empresaId)
 
   // const [deleteTrigger, setDeleteTrigger] = useState(false)
   // const [updateTrigger, setUpdateTrigger] = useState(false)
@@ -213,121 +196,37 @@ const UserListTable = () => {
     setOpenCreate(false)
   }
 
-  const [empresaId, setEmpresaId] = useState<String>('8')
-
-  const menuItems = [
-    { id: '1', nombre: 'Item 1' },
-    { id: '2', nombre: 'Item 2' },
-    { id: '3', nombre: 'Item 3' },
-    { id: '8', nombre: 'Tennos Business' }
-  ]
-
-  type DataType = {
-    title: string
-    chipText: string
-    progress: number
-    subtitle: string
-    chipColor?: ThemeColor
-    progressColor?: ThemeColor
-  }
-
-  const dataCard: DataType[] = [
-    {
-      progress: 85,
-      chipText: '+92k',
-      chipColor: 'success',
-      title: 'Comprados',
-      subtitle: 'Porcentaje'
-    },
-    {
-      progress: 65,
-      chipText: '+38k',
-      chipColor: 'success',
-      progressColor: 'info',
-      title: 'Compartidas',
-      subtitle: 'Porcentaje'
-    }
-  ]
-
   const columns = useMemo<ColumnDef<OfertaItemsTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: 'Titulo de Contenido',
         cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
       }),
-      columnHelper.accessor('categoria', {
-        header: 'Categoria',
-        cell: ({ row }) => <Typography>{row.original.categoria}</Typography>
+      columnHelper.accessor('fecha_inicio', {
+        header: 'Fecha de Inicio',
+        cell: ({ row }) => <Typography>{row.original.fecha_inicio}</Typography>
       }),
-      columnHelper.accessor('vistas', {
-        header: 'Vistas',
-        cell: ({ row }) => <Typography>{row.original.vistas}</Typography>
+      columnHelper.accessor('fecha_fin', {
+        header: 'Fecha de Fin',
+        cell: ({ row }) => <Typography>{row.original.fecha_fin}</Typography>
       }),
-      columnHelper.accessor('favoritos', {
-        header: 'Favoritos',
-        cell: ({ row }) => <Typography>{row.original.favoritos}</Typography>
-      }),
-      columnHelper.accessor('compras', {
-        header: 'Compras',
-        cell: ({ row }) => <Typography>{row.original.compras}</Typography>
-      }),
-      columnHelper.accessor('calificacion', {
-        header: 'Calificacion',
-        cell: ({ row }) => <Typography>{row.original.calificacion}</Typography>
-      }),
-      columnHelper.accessor('comentarios', {
-        header: 'Comentarios',
-        cell: ({ row }) => <Typography>{row.original.comentarios}</Typography>
-      }),
-      columnHelper.accessor('fechaInicio', {
-        header: 'Inicio',
-        cell: ({ row }) => <Typography>{row.original.fechaInicio}</Typography>
-      }),
-      columnHelper.accessor('fechaFin', {
-        header: 'Fin',
-        cell: ({ row }) => <Typography>{row.original.fechaFin}</Typography>
+      columnHelper.accessor('descripcion', {
+        header: 'Descripción',
+        cell: ({ row }) => <Typography>{row.original.descripcion}</Typography>
       }),
       columnHelper.accessor('estado', {
         header: 'Estado',
         cell: ({ row }) => <Typography>{row.original.estado}</Typography>
       }),
-      columnHelper.accessor('favoritos', {
-        header: 'Favoritos',
-        cell: ({ row }) => <Typography>{row.original.favoritos}</Typography>
-      }),
       columnHelper.accessor('action', {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Modificar',
-                  icon: 'tabler-download text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 1)
-                    }
-                  }
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      const { id } = row.original
-
-                      console.log('Logica de eliminar', id)
-
-                      // setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
-                    }
-                  }
-                }
-              ]}
-            />
+            <Button style={{ color: row.original.estado === 'ACT' ? 'white' : 'gray' }}>
+              <i
+                className={row.original.estado === 'ACT' ? 'tabler-eye text-[22px]' : 'tabler-eye-off text-[22px]'}
+              ></i>
+            </Button>
           </div>
         ),
         enableSorting: false
@@ -375,131 +274,13 @@ const UserListTable = () => {
         data={dataOfertas}
       />
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
-          <SalesOverview
-            Total={String('Ofertas')}
-            title='Total'
-            title1v='Activos'
-            title2v='Inactivos'
-            SubVtotal={String('200')}
-            SubStotal={String('300')}
-            porcertaje=''
-            SubVporcertaje={'200' + '%'}
-            SubSporcertaje={'300' + '%'}
-            valor={'40'}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
-          <Card>
-            <CardHeader title='Statistics' action={<OptionMenu options={['Refresh', 'Share', 'Update']} />} />
-            <CardContent className='flex flex-col gap-y-6'>
-              {dataCard.map((item, index) => (
-                <div key={index} className='flex flex-col gap-2'>
-                  <div className='flex items-center justify-between gap-3'>
-                    <Typography variant='h6'>{item.title}</Typography>
-                    <Chip variant='tonal' label={item.chipText} size='small' color={item.chipColor} />
-                  </div>
-                  <div>
-                    <div className='flex items-center justify-between gap-3'>
-                      <Typography>{item.subtitle}</Typography>
-                      <Typography variant='body2' color='text.disabled'>
-                        {item.progress}%
-                      </Typography>
-                    </div>
-                    <Progress
-                      variant='determinate'
-                      value={item.progress}
-                      className='bs-2 mbs-1'
-                      color={item.progressColor}
-                    />
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
-          <SalesOverview
-            Total={String('Me Gusta')}
-            title='Total'
-            title1v='Ofertas Activas'
-            title2v='Ofertas Inactivas'
-            SubVtotal={String('622')}
-            SubStotal={String('225')}
-            porcertaje=''
-            SubVporcertaje={'62.2' + '%'}
-            SubSporcertaje={'25.5' + '%'}
-            valor={'62.2'}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
-          <LineAreaDailySalesChart
-            avatarIcon='tabler-user-plus'
-            series={[{ data: [0, 19, 7, 27, 15, 40] }]}
-            title='Consumos del año'
-            avatarColor={theme.palette.error.main}
-            Porcertanje={80}
-            coloricon='error'
-          ></LineAreaDailySalesChart>
-        </Grid>
         <Grid item xs={12}>
           <Card>
             <CardContent>
               <Grid container spacing={6}>
-                <Grid item xs={12} sm={4}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    id='select-plan'
-                    value={empresaId}
-                    onChange={e => setEmpresaId(e.target.value)}
-                    SelectProps={{ displayEmpty: true }}
-                  >
-                    {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
-                    {menuItems.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.nombre}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    id='select-plan'
-                    value={empresaId}
-                    onChange={e => setEmpresaId(e.target.value)}
-                    SelectProps={{ displayEmpty: true }}
-                  >
-                    {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
-                    {menuItems.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.nombre}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    id='select-plan'
-                    value={empresaId}
-                    onChange={e => setEmpresaId(e.target.value)}
-                    SelectProps={{ displayEmpty: true }}
-                  >
-                    {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
-                    {menuItems.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.nombre}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                </Grid>
+                <Typography fontSize={30} fontWeight={500} style={{ marginLeft: 15, marginTop: 10 }}>
+                  Contenido
+                </Typography>
               </Grid>
             </CardContent>
             <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>

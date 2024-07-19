@@ -3,11 +3,9 @@ import Typography from '@mui/material/Typography'
 import { useState, useEffect } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import MenuItem from '@mui/material/MenuItem'
 import type { Breakpoint } from '@mui/material'
 import { Avatar, Grid } from '@mui/material'
 
-// import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CardContent from '@mui/material/CardContent'
 
 import Dialog from '@mui/material/Dialog'
@@ -16,16 +14,8 @@ import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 
-// import { toast } from 'react-toastify'
-
-// import { useDropzone } from 'react-dropzone'
-
-// import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
-
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
-
-// import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
 type PropCreate = {
   open: boolean
@@ -33,12 +23,6 @@ type PropCreate = {
   onCloseUpdate: () => void
   data?: PremiosInstaType
 }
-
-// type FileProp = {
-//   name: string
-//   type: string
-//   size: number
-// }
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
   const [nombre, setNombre] = useState<string>('')
@@ -52,68 +36,15 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
 
-  // const [files, setFiles] = useState<File[]>([])
-
   const Title = ''
 
   const handleCloseUpdate = () => {
-    console.log()
     onCloseUpdate()
   }
 
   const handleClose = () => {
     onClose()
   }
-
-  // const renderFilePreview = (file: FileProp) => {
-  //   if (file.type.startsWith('image')) {
-  //     return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
-  //   } else {
-  //     return <i className='tabler-file-description' />
-  //   }
-  // }
-
-  // const handleRemoveFile = (file: FileProp) => {
-  //   const uploadedFiles = files
-  //   const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-
-  //   setFiles([...filtered])
-  // }
-
-  // const fileList = files.map((file: FileProp) => (
-  //   <ListItem key={file.name}>
-  //     <div className='file-details'>
-  //       <div className='file-preview'>{renderFilePreview(file)}</div>
-  //       <div>
-  //         <Typography className='file-name'>{file.name}</Typography>
-  //         <Typography className='file-size' variant='body2'>
-  //           {Math.round(file.size / 100) / 10 > 1000
-  //             ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-  //             : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-  //         </Typography>
-  //       </div>
-  //     </div>
-  //     <IconButton onClick={() => handleRemoveFile(file)}>
-  //       <i className='tabler-x text-xl' />
-  //     </IconButton>
-  //   </ListItem>
-  // ))
-
-  // const { getRootProps, getInputProps } = useDropzone({
-  //   maxFiles: 1,
-  //   maxSize: 2000000,
-  //   accept: {
-  //     'image/*': ['.png', '.jpg', '.jpeg', '.gif']
-  //   },
-  //   onDrop: (acceptedFiles: File[]) => {
-  //     setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-  //   },
-  //   onDropRejected: () => {
-  //     toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-  //       autoClose: 3000
-  //     })
-  //   }
-  // })
 
   return (
     <>
@@ -212,32 +143,15 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
                   alignItems='center'
                   marginTop={'20px'}
                 >
-                  {/* <div {...getRootProps({ className: 'dropzone' })} className='flex items-center'>
-                    <input {...getInputProps()} />
-                    <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
-                      <i className='tabler-camera-plus' />
-                    </Avatar>
-                    <div>
-                      <Typography variant='h4' className='mbe-2.5'>
-                        Imagen, Video o Link de video de Youtube
-                      </Typography>
-                    </div>
-                  </div> */}
-                  {/* Hellos */}
-                  {/* {files.length ? (
-                    <>
-                      <List>{fileList}</List>
-                    </>
-                  ) : null} */}
-                  <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
+                  <Avatar variant='rounded' className='mbe-3'>
                     <i className='tabler-camera-plus' />
                   </Avatar>
                   <div>
-                    <Typography variant='h4' style={{ fontSize: '15px' }}>
+                    <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                       Imagen, Video o Link de video de Youtube
                     </Typography>
                     <Button variant='tonal' color='primary'>
-                      Cancelar
+                      Subir
                     </Button>
                   </div>
                 </Grid>
