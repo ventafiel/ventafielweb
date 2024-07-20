@@ -18,6 +18,9 @@ import Card from '@mui/material/Card'
 
 // Hook Imports
 
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import AddSolicitudDrawer from './AddSolicitudDrawer'
 import DetallesDrawer from './DetallesDrawer'
 import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import type { CardProps } from '@mui/material/Card'
@@ -27,7 +30,9 @@ import type { CardProps } from '@mui/material/Card'
   row?: object
 } */
 
-const EditDeleteDropdown = ({ data }: { data: object }) => {
+const EditDeleteDropdown = ({ titulo, data }: { titulo: string; data: object }) => {
+  const params = useParams()
+
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -58,10 +63,18 @@ const EditDeleteDropdown = ({ data }: { data: object }) => {
     )
   }
 
+  const CardEditProps: CardProps = {
+    children: (
+      <MenuItem className='gap-3'>
+        <i className='tabler-edit text-textPrimary' /> Modificar
+      </MenuItem>
+    )
+  }
+
   return (
     <>
       <Tooltip
-        title='Detalle | Cancelar Solicitud'
+        title={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.titulo}
         onOpen={() => setTooltipOpen(true)}
         onClose={() => setTooltipOpen(false)}
         open={open ? false : tooltipOpen ? true : false}
@@ -92,12 +105,18 @@ const EditDeleteDropdown = ({ data }: { data: object }) => {
                     elementProps={CardDetalleProps}
                     dialog={DetallesDrawer}
                     titulo='Detalle de la Solicitud'
+                    data={{}}
+                  />
+                  <OpenDialogOnElementClick
+                    element={Card}
+                    elementProps={CardEditProps}
+                    dialog={AddSolicitudDrawer}
+                    titulo={titulo}
                     data={data}
                   />
-
                   <Card>
                     <MenuItem className='gap-3'>
-                      <i className='tabler-trash text-[22px]' /> Cancelar solicitud
+                      <i className='tabler-trash text-[22px]' /> Eliminar
                     </MenuItem>
                   </Card>
                 </MenuList>

@@ -228,7 +228,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EditDeleteDropdown data={row.original} />
+              <EditDeleteDropdown titulo='Modificar Solicitud' data={row.original} />
             </div>
           </div>
         )
@@ -467,6 +467,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
                 </MenuItem>
               ))} */}
           </CustomTextField>
+
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}

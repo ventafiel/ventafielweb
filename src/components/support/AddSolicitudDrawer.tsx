@@ -12,8 +12,11 @@ import { styled } from '@mui/material/styles'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Grid } from '@mui/material'
-import type { RequestType } from '@/types/apps/Request'
+import { Grid, TextField } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
+import { RequestType } from '@/types/apps/Request'
 
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -37,6 +40,8 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
+  const params = useParams()
+
   const initialData: RequestType = {
     Product: data?.Product || '',
     serviceType: data?.serviceType || '',
@@ -74,7 +79,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
       variant='temporary'
       onClose={handleReset}
       ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 532, sm: 732 } } }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
         <Typography variant='h5'>{titulo}</Typography>
@@ -133,8 +138,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
             <MenuItem value='USA'>Sorteo</MenuItem>
             <MenuItem value='Australia'>Reporte</MenuItem>
           </CustomTextField>
-          <Grid container spacing={6} alignItems='center'>
-            <Grid item xs={10.2}>
+          <Grid container spacing={8} alignItems='center'>
+            <Grid item xs={8}>
               <CustomTextField
                 label='Adjuntar imagen'
                 fullWidth
@@ -143,8 +148,15 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 onChange={e => setFormData({ ...formData, imagenPath: e.target.value })}
               />
             </Grid>
-            <Grid item xs={1.8} className='pt-12'>
-              <Button color='primary' variant='tonal' component='label' role={undefined} tabIndex={-1} className='h-9'>
+            <Grid item xs={4} className='pt-12'>
+              <Button
+                color='primary'
+                variant='tonal'
+                component='label'
+                role={undefined}
+                tabIndex={-1}
+                className='h-9 px-7'
+              >
                 Elegir
                 <VisuallyHiddenInput type='file' />
               </Button>
@@ -152,14 +164,14 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
           </Grid>
           <CustomTextField
             label='Descripcion'
-            rows={14}
+            rows={4}
             multiline
             fullWidth
             placeholder=''
             value={formData.comentary}
             onChange={e => setFormData({ ...formData, comentary: e.target.value })}
           />
-          <div className='flex justify-end gap-4'>
+          <div className='flex items-center gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
               Cancelar
             </Button>
