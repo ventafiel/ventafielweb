@@ -181,7 +181,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
   )
 
   // const [operarioOptions] = useState<any[]>(...[initialValue])
-  const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
+  //const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
 
   const [estadoOptions] = useState<any[]>([
     { id: 'ACT', value: 'Ganador' },
@@ -222,8 +222,6 @@ const TableBoletosAuto = ({ Params }: Props) => {
       } else {
         setAlert({ message: response, severity: 'warning' })
       }
-      console.log('Respuesta::')
-      console.log(response)
     })
     setTimeout(() => {
       setAlert(null)
