@@ -181,7 +181,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
   )
 
   // const [operarioOptions] = useState<any[]>(...[initialValue])
-  //const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
+  const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
 
   const [estadoOptions] = useState<any[]>([
     { id: 'ACT', value: 'Ganador' },
@@ -192,6 +192,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
   const handleButtonBuscar = () => {
     setBotonClicked(true)
   }
+
 
   useEffect(() => {
     const parametros = {
@@ -560,6 +561,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
+            <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
             <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
               {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
             </Button>

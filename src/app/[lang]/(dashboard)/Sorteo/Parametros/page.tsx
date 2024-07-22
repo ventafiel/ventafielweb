@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import CustomTextField from '@/@core/components/mui/TextField'
+import CustomTextField from '@/@core/components/mui/TextField'
 
 type ParametrosType = {
   empresaid?: number
@@ -78,7 +79,6 @@ export default function Parametros() {
   }
 
   const [value, setValue] = useState<ParametrosType>(initialgenearlData)
-
   //const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
   useEffect(() => {
@@ -90,6 +90,9 @@ export default function Parametros() {
   return (
     <Card>
       <CardContent className='sm:!p-12'>
+        <Typography variant='h4' component='h3' className='text-center font-medium'>
+          {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}
+        </Typography>
         <Typography variant='h4' component='h3' className='text-center font-medium'>
           {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}
         </Typography>
@@ -188,7 +191,6 @@ export default function Parametros() {
               type='Text'
               value={'' || ''}
               name='monto_calcular_puntos'
-
               //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
             />
           </Grid>
@@ -227,7 +229,6 @@ export default function Parametros() {
               type='Text'
               value={'' || ''}
               name='monto_calcular_puntos'
-
               //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
             />
           </Grid>
@@ -304,7 +305,6 @@ export default function Parametros() {
               type='Text'
               value={'' || ''}
               name='monto_calcular_puntos'
-
               //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
             />
           </Grid>
