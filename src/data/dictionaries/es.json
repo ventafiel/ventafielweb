@@ -445,6 +445,7 @@
     "Parametro": "Parametros",
     "ParametroTable": {
       "TituloPrincipal": "Parámetros de sorteo",
+      "TituloSecundario": "Linea de mensajes, ganadores y perdedores",
       "inputCompania": "Compañia",
       "inputSecPermisos": "Sec. premios instantaneos:",
       "inputSecuenciaInstantanea": "Secuencia instantanea actual:",
@@ -455,7 +456,7 @@
       "inputsLineaGanador": "Linea Ganador",
       "inputsLineaPerdedor": "Linea Perdedor",
       "inputImprimir": "Imprimir los boletos",
-      "botonGrabar": "Grabar"
+      "botonGrabar": "Guardar"
     },
     "BoletosAuto": "Boletos Automaticos",
     "BoletosAutoFiltro": {

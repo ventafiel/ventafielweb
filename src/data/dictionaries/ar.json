@@ -445,6 +445,7 @@
     "Parametro": "المعلمة",
     "ParametroTable": {
       "TituloPrincipal": "معلمات السحب",
+      "TituloSecundario": "خط الرسائل، الفائزون والخاسرون",
       "inputCompania": "الشركة",
       "inputSecPermisos": "قسم الجوائز الفورية:",
       "inputSecuenciaInstantanea": "التسلسل الفوري الحالي:",
