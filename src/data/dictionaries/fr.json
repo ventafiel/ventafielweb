@@ -445,6 +445,7 @@
     "Parametro": "Paramètres",
     "ParametroTable": {
       "TituloPrincipal": "Paramètres de tirage",
+      "TituloSecundario": "Ligne de messages, gagnants et perdants",
       "inputCompania": "Compagnie",
       "inputSecPermisos": "Section des prix instantanés :",
       "inputSecuenciaInstantanea": "Séquence instantanée actuelle :",

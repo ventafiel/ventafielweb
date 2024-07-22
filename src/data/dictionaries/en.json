@@ -445,6 +445,7 @@
     "Parametro": "Parameters",
     "ParametroTable": {
       "TituloPrincipal": "Draw Parameters",
+      "TituloSecundario": "Line of messages, winners and losers",
       "inputCompania": "Company",
       "inputSecPermisos": "Instant Prize Section:",
       "inputSecuenciaInstantanea": "Current Instant Sequence:",
