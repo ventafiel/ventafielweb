@@ -681,20 +681,25 @@
         "visitas": "Visites"
       }
     },
+    "DrawerAddReservaciones": {
+      "titulo": "Titre",
+      "Descripcion": "Description",
+      "Duracion": "Durée",
+      "QTY": "Quantité",
+      "price": "Prix",
+      "Fecha": "Date",
+      "Total": "Total"
+    },
     "ListadoTabla": {
-      "titulo": "Réservations",
+      "Title": "Réservations",
       "boton": "Nouvelle réservation",
       "id": "id",
       "fecha": "date",
-      "tarjeta": "carte",
-      "puntos": "points",
-      "avatar": "avatar",
-      "valor": "valeur",
-      "boletos": "billets",
-      "identificacion": "identification",
-      "nombre": "nom",
-      "detalle": "détail",
-      "cantidad": "quantité"
+      "duracion": "Durée",
+      "Descripcion": "Description",
+      "isEnable": "Disponible",
+      "EventType": "Événement",
+      "Execute": "Exécuté"
     },
     "Calendario": "Calendrier",
     "CalendarioSideBar": {

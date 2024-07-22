@@ -12,8 +12,10 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
+import AddCategoryDrawer from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
 
 // Third-party Imports
+
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -248,7 +250,7 @@ const TablaCategoria = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrear buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar} />
+            <ButtonCrear buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar} Dialog={AddCategoryDrawer} />
           </div>
         </div>
         <div className='overflow-x-auto'>
