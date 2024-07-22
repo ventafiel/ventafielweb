@@ -54,7 +54,7 @@ export default function MyCompany() {
         <FormCompany params={useParams()} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <ContactosMyCompany></ContactosMyCompany>
+        <ContactosMyCompany params={useParams()} />
       </CustomTabPanel>
     </div>
   )

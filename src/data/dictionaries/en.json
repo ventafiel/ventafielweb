@@ -111,6 +111,9 @@
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "General Information",
+        "CardTitulo1": "Main Contact",
+        "CardTitulo2": "Billing and Payments Contact",
+        "CardTitulo3": "System Administrator Contact",
         "NombreEmpresa": "Company Name",
         "Direccion": "Address",
         "Pais/Region": "Country/Region",
@@ -131,7 +134,18 @@
         "OtorgaAcceso": "Grant Access to Clients",
         "CrearRol": "Create Role",
         "NombreRol": "Role Name",
-        "Terminales": "Terminals"
+        "Terminales": "Terminals",
+        "BotonAceptar": "Accept"
+      },
+      "formcontactos": {
+        "nombre": "Name",
+        "ID": "ID",
+        "Direccion": "Address",
+        "Pais": "Country",
+        "ciudad": "City",
+        "estado": "State",
+        "telefono": "Phone",
+        "correo": "Email"
       },
       "TablasEmpresa": {
         "Clientes": "Customers",
@@ -195,6 +209,13 @@
         "Total": "Total",
         "TerminalesActivas": "Active Terminals",
         "TerminalesInactivas": "Inactive Terminals"
+      },
+      "CardInfoDiseño": {
+        "TituloColores": "Customize your Page color",
+        "TituloCardLogo": "Customize your Page",
+        "STituloCardLogo": "Upload your logo here",
+        "SubTituloCardLogo": "PNG with Transparent Background 512 x 512 px maximum",
+        "BotonUpload": "Browse Image"
       }
     }
   },
