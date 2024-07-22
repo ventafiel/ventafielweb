@@ -109,6 +109,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         isEnable : true,
         total: parseFloat((formData.QTY * formData.price).toString()+'.00')
     }
+    
      await CreateReservaciones_Espacio(params)
      location.reload()
   }

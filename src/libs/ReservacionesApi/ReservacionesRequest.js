@@ -7,7 +7,9 @@ export const GetReservaciones = async (params) => {
                 method: 'GET'
             }
         )
+
         return response.json()
+        
     }
     catch(error){
         console.log('Error: ', error)

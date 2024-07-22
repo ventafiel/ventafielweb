@@ -4,7 +4,7 @@ import ReservacionesListTable from '../../../../components/Reservaciones/Listas/
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import {GetReservaciones} from "@/libs/ReservacionesApi/ReservacionesRequest"
 import { useEffect, useState } from 'react'
-import { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
+import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
 // Type Imports
 export default function ListadoReservaciones() {
