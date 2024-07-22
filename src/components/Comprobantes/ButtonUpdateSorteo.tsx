@@ -18,13 +18,7 @@ const UpdateParametros = async (params: any) => {
 
 const ButtonUpdateSorteo = ({ data }: any) => {
   return (
-    <Button
-      size='large'
-      variant='contained'
-      style={{ backgroundColor: 'orangered' }}
-      className={classNames('min-is-[850px]')}
-      onClick={() => UpdateParametros(data)}
-    >
+    <Button variant='contained' size='medium' onClick={() => UpdateParametros(data)}>
       {TraduccionPages(useParams())?.Sorteo.ParametroTable.botonGrabar}
     </Button>
   )

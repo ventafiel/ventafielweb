@@ -139,11 +139,11 @@ const TableBoletosAuto = ({ Params }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const terminalesrequest: TipoTerminal[] = UseFidelizacionHook(GetTerminales, '101008172').data
+  const terminalesrequest: TipoTerminal[] = UseFidelizacionHook(GetTerminales, valor.rnc).data
 
   // const terminalesUsersrequest: any[] = UseFidelizacionHook(GetUsuariosTerminales, valor.rnc).data
 
-  const userTerminalesData = UseFidelizacionHook(GetUsuariosTerminales, '101008172')
+  const userTerminalesData = UseFidelizacionHook(GetUsuariosTerminales, valor.rnc)
 
   const initialValue = {
     totalUsers: 0,
@@ -167,7 +167,6 @@ const TableBoletosAuto = ({ Params }: Props) => {
 
   // const terminalesrequest = UseFidelizacionHook(GetTerminales, valor.rnc)
 
-  console.log(terminalesrequest)
   const [data, setData] = useState<any[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [dateCreate, setDateCreate] = useState<Date>(new Date())
@@ -175,6 +174,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
   const [operario, setOperario] = useState<string>('')
   const [estado, setEstado] = useState<string>('')
   const [terminales, setTerminales] = useState<any>()
+  const [botonClicked, setBotonClicked] = useState(false)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -183,13 +183,15 @@ const TableBoletosAuto = ({ Params }: Props) => {
   // const [operarioOptions] = useState<any[]>(...[initialValue])
   const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
 
-  console.log(terminalesOptions, 'optiones')
-
   const [estadoOptions] = useState<any[]>([
     { id: 'ACT', value: 'Ganador' },
     { id: 'ANU', value: 'Anulado' },
     { id: 'EMI', value: 'Todos los Estados' }
   ])
+
+  const handleButtonBuscar = () => {
+    setBotonClicked(true)
+  }
 
   useEffect(() => {
     const parametros = {
@@ -220,7 +222,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
       } else {
         setAlert({ message: response, severity: 'warning' })
       }
-
+      console.log('Respuesta::')
       console.log(response)
     })
     setTimeout(() => {
@@ -230,7 +232,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
     // const dataRequest = UseFidelizacionHook(GetBoletosAutomaticos(), parametros)
 
     console.log(data)
-  }, [dateCreate, dateEnd, operario, terminales, valor.empresaid, estado, globalFilter])
+  }, [dateCreate, dateEnd, operario, terminales, valor.empresaid, estado, globalFilter, botonClicked])
 
   const columns = useMemo<ColumnDef<BoletosTypesWithAction, any>[]>(
     () => [
@@ -560,7 +562,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
-            <Button variant='contained' className='is-full sm:is-auto'>
+            <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
               {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
             </Button>
           </div>

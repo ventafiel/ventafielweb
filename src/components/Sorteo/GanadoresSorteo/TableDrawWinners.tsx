@@ -69,6 +69,7 @@ import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSor
 import { CardContent } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -175,7 +176,7 @@ type GanadoresInstantaneos = {
 
 const columnHelper = createColumnHelper<GanadoresInstantaneos>()
 
-const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; FiltersCall?: any }) => {
+const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: object[]; FiltersCall?: any }) => {
   // // States
   const params = useParams()
 
@@ -493,7 +494,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
   )
 
   const table = useReactTable({
-    data: data as any[],
+    data: data as GanadoresInstantaneos[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -539,6 +540,14 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
   //   terminal?: number
   // }
 
+  const handleClick = async () => {
+    try {
+      console.log('parmas')
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
+  }
+
   function FilterDataWinners(
     company: string,
     initDate: Date,
@@ -576,20 +585,16 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: any[]; Filte
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+              Buscar
+            </Button>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search User'
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+            <Buttonexport data={[]} /> {/*TODO*/}
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
