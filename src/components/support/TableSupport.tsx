@@ -4,8 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -14,7 +12,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -54,7 +51,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Locale } from '@configs/i18n'
+//import type { Locale } from '@configs/i18n'
 
 // import { getInitials } from '@/utils/getInitials'
 
@@ -65,7 +62,7 @@ import type { Locale } from '@configs/i18n'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+// import { getLocalizedUrl } from '@/utils/i18n'
 import type { RequestType } from '@/types/apps/Request'
 
 // Style Imports
@@ -132,7 +129,6 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = ({ Data }: { Data: any }) => {
-  const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
   const [sucursales, setSucursales] = useState<string>('')
 
@@ -185,7 +181,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
   }
 
   // Función para obtener la lista de 5 años con el año actual primero
-  function getYearsList() {
+  /* function getYearsList() {
     const currentYear = new Date().getFullYear() // Año actual
 
     // Crea una lista de 5 años, comenzando por el año actual
@@ -196,13 +192,12 @@ const TableSupport = ({ Data }: { Data: any }) => {
     }
 
     return yearsList
-  }
+  } */
 
   const monthsList = getMonthsList()
-  const yearsList = getYearsList()
 
   // Hooks
-  const { lang: locale } = useParams()
+  // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -233,7 +228,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EditDeleteDropdown titulo='Modificar Solicitud' data={row.original} />
+              <EditDeleteDropdown data={row.original} />
             </div>
           </div>
         )
