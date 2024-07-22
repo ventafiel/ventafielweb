@@ -16,6 +16,7 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FormControl, FormControlLabel, MenuItem, Switch } from '@mui/material'
+import { CreateReservaciones_Espacio } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 
 interface PickerProps {
@@ -47,6 +48,11 @@ type FormDataType = {
 // Vars
 
 const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
+
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+  const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
+
+
   const params = useParams()
 
   const initialData: FormDataType = {
@@ -54,8 +60,8 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     StartDate: new Date(),
     EndDate: new Date(),
     description: data?.categoriaDescripcion || '',
-    EventType: 0,
-    EventTypes: [{id: 0, nombre:'Terraza'}],
+    EventType: 1,
+    EventTypes: [{id: 1, nombre:'Terraza'}],
     allDay: false,
     QTY: 0,
     price: 0,
@@ -78,13 +84,33 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       StartDate: new Date(),
       EndDate: new Date(),
       description: '',
-      EventType: 0,
-      EventTypes: [{id: 0, nombre:''}],
+      EventType: 1,
+      EventTypes: [{id: 1, nombre:''}],
       allDay: false,
       QTY: 0,
       price: 0,
       Total: 0
     })
+  }
+
+  const handleCreate = async () => {
+    const params = {
+        empresaid: InfoUser.empresaId,
+        tipoNegocio: TipoNegocios,
+        title: formData.title,
+        startDate:formData.StartDate,
+        endDate: formData.EndDate,
+        description: formData.description,
+        EventType: formData.EventType,
+        allDay: formData.allDay,
+        QTY: formData.QTY,
+        price: parseFloat(formData.price.toString()+'.00'),                     
+        executed : false,
+        isEnable : true,
+        total: parseFloat((formData.QTY * formData.price).toString()+'.00')
+    }
+     await CreateReservaciones_Espacio(params)
+     location.reload()
   }
 
   const handleStartDate = (date: Date) => {
@@ -214,7 +240,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>
-            <Button variant='contained' type='submit'>
+            <Button variant='contained' type='submit' onClick={handleCreate}>
               {TraduccionPages(params).Compras.CategoriaDrawer.add}
             </Button>
           </div>
