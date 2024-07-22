@@ -18,8 +18,6 @@ import Card from '@mui/material/Card'
 
 // Hook Imports
 
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
 import DetallesDrawer from './DetallesDrawer'
 import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import type { CardProps } from '@mui/material/Card'
@@ -30,8 +28,6 @@ import type { CardProps } from '@mui/material/Card'
 } */
 
 const EditDeleteDropdown = ({ data }: { data: object }) => {
-  const params = useParams()
-
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)

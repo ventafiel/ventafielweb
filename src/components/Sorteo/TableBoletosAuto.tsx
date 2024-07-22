@@ -181,7 +181,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
   )
 
   // const [operarioOptions] = useState<any[]>(...[initialValue])
-  const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
+  //const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
 
   const [estadoOptions] = useState<any[]>([
     { id: 'ACT', value: 'Ganador' },

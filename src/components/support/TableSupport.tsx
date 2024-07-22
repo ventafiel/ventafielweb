@@ -228,7 +228,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EditDeleteDropdown titulo='Modificar Solicitud' data={row.original} />
+              <EditDeleteDropdown data={row.original} />
             </div>
           </div>
         )

@@ -79,6 +79,7 @@ export default function Parametros() {
   }
 
   const [value, setValue] = useState<ParametrosType>(initialgenearlData)
+
   //const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
   useEffect(() => {
@@ -191,6 +192,7 @@ export default function Parametros() {
               type='Text'
               value={'' || ''}
               name='monto_calcular_puntos'
+
               //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
             />
           </Grid>
@@ -229,6 +231,7 @@ export default function Parametros() {
               type='Text'
               value={'' || ''}
               name='monto_calcular_puntos'
+
               //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
             />
           </Grid>
