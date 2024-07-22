@@ -91,7 +91,7 @@ export default function Parametros() {
     <Card>
       <CardContent className='sm:!p-12'>
         <Typography variant='h4' component='h3' className='text-center font-medium'>
-          {TraduccionPages(useParams())?.Sorteo.ParametroTabTypoituloPrincipal}
+          {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}
         </Typography>
         <br />
         <Grid container spacing={6}>
@@ -260,6 +260,44 @@ export default function Parametros() {
           <Grid item xs={12} sm={8} md={4}>
             <Typography className='font-medium' color='text.primary'>
               {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 3:
+            </Typography>
+            <CustomTextField
+              fullWidth
+              type='Text'
+              value={'' || ''}
+              name='monto_calcular_puntos'
+
+              //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+            />
+          </Grid>
+          <Grid item xs={12} sm={8} md={4}>
+            <Typography className='font-medium' color='text.primary'>
+              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 3:
+            </Typography>
+            <CustomTextField
+              fullWidth
+              type='Text'
+              value={value.sorteo_mensaje_ganador3 || ''}
+              name='sorteo_mensaje_ganador3'
+              onChange={e => setValue({ ...value, sorteo_mensaje_ganador3: e.target.value })}
+            />
+          </Grid>
+          <Grid item xs={12} sm={8} md={4}>
+            <Typography className='font-medium' color='text.primary'>
+              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 3:
+            </Typography>
+            <CustomTextField
+              fullWidth
+              value={value.sorteo_mensaje_perdedor3 || ''}
+              name='sorteo_mensaje_perdedor3'
+              onChange={e => setValue({ ...value, sorteo_mensaje_perdedor3: e.target.value })}
+            />
+          </Grid>
+        </Grid>
+        <Grid container spacing={6} className='pt-2'>
+          <Grid item xs={12} sm={8} md={4}>
+            <Typography className='font-medium' color='text.primary'>
+              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 4:
             </Typography>
             <CustomTextField
               fullWidth
