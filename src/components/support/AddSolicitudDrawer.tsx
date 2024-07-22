@@ -12,11 +12,8 @@ import { styled } from '@mui/material/styles'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Grid, TextField } from '@mui/material'
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
-import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
-import { RequestType } from '@/types/apps/Request'
+import { Grid } from '@mui/material'
+import type { RequestType } from '@/types/apps/Request'
 
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -40,8 +37,6 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
-  const params = useParams()
-
   const initialData: RequestType = {
     Product: data?.Product || '',
     serviceType: data?.serviceType || '',
