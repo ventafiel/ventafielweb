@@ -4,8 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -39,24 +37,28 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
-import type { Locale } from '@configs/i18n'
+
+import { GetEmpresasByEmpresaid } from '@/libs/UserData'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+
+// import DialogCreateSucursales from '@/components/MyCompanyComponets/Sucursales/DialogCreateSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -66,7 +68,11 @@ declare module '@tanstack/table-core' {
     itemRank: RankingInfo
   }
 }
-
+type optionsEmpresas = {
+  empresaid: number
+  nombre: string
+  rnc: string
+}[]
 type CustomerTypeWithAction = SucursalesTypes & {
   action?: string
 }
@@ -120,16 +126,6 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// // Vars
-// const invoiceStatusObj: InvoiceStatusObj = {
-//   Sent: { color: 'secondary', icon: 'tabler-send-2' },
-//   Paid: { color: 'success', icon: 'tabler-check' },
-//   Draft: { color: 'primary', icon: 'tabler-mail' },
-//   'Partial Payment': { color: 'warning', icon: 'tabler-chart-pie-2' },
-//   'Past Due': { color: 'error', icon: 'tabler-alert-circle' },
-//   Downloaded: { color: 'info', icon: 'tabler-arrow-down' }
-// }
-
 type Props = {
   SucursalesData: SucursalesTypes[]
   params: any
@@ -138,14 +134,76 @@ type Props = {
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const SucursalesListTable = ({ SucursalesData, params }: Props) => {
+const SucursalesListTable = ({ params }: Props) => {
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[SucursalesData])
+  const [data, setData] = useState<SucursalesTypes[]>([])
+
   const [globalFilter, setGlobalFilter] = useState('')
+  const [status, setStatus] = useState('ACT')
+
+  // const [setCreate] = useState<boolean>(false)
+
+  const [prevStatus, setPrevStatus] = useState(status)
+
+  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
+  const [empresa, setEmpresa] = useState(0)
+
+  const param = {
+    rnc: Values.rnc,
+    status: status
+  }
+
+  const SucursalesData = UseFidelizacionHook(GetSucursales, param)
+
+  const dataStatus = [
+    {
+      name: 'Todos',
+      id: 'All'
+    },
+    {
+      name: 'Activo',
+      id: 'ACT'
+    },
+    {
+      name: 'Inactivo',
+      id: 'INA'
+    }
+  ]
+
+  useEffect(() => {
+    if (SucursalesData.data) {
+      setData(SucursalesData.data)
+
+      console.log(SucursalesData.data, 'data')
+      console.log(data, 'tabla')
+
+      // setData(SucursalesData)
+    }
+  }, [SucursalesData.data])
+
+  useEffect(() => {
+    if (status != prevStatus) {
+      GetSucursales(param).then(res => {
+        setData(res)
+      })
+    }
+
+    setPrevStatus(status)
+  }, [status, param, prevStatus])
+
+  useEffect(() => {
+    if (optionsEmpresas) {
+      console.log(optionsEmpresas[0], 'nombr4e')
+    }
+
+    // setData(prevState => ({ ...prevState, ...SucursalesData.data }))
+  }),
+    [optionsEmpresas]
 
   // Hooks
-  const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -306,14 +364,23 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
   //   }
   // }
 
-  useEffect(() => {
-    const filteredData = SucursalesData
+  // useEffect(() => {
+  //   const filteredData = SucursalesData
 
-    setData(filteredData)
-  }, [SucursalesData, setData])
+  //   setData(filteredData)
+  // }, [SucursalesData, setData])
+
+  // const handleOnClick = () => {
+  //   setCreate(true)
+  // }
+
+  // const handleClose = () => {
+  //   setCreate(false)
+  // }
 
   return (
     <Card>
+      {/* <DialogCreateSucursales open={false} onClose={handleClose} /> */}
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={2}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -328,6 +395,45 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
           </CardContent>
         </Grid>
       </Grid>
+      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+        <Grid container spacing={8}>
+          <Grid item xs={15} sm={8} md={5} lg={3}>
+            <CustomTextField
+              select
+              fullWidth
+              required
+              id='select-company'
+              value={empresa}
+              onChange={e => setEmpresa(Number(e.target.value))}
+              SelectProps={{ displayEmpty: true }}
+            >
+              {optionsEmpresas.map((option: any) => (
+                <MenuItem key={option.empresaid} value={option.empresaid}>
+                  {option.nombre}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+
+          <Grid item xs={15} sm={8} md={5} lg={3}>
+            <CustomTextField
+              select
+              fullWidth
+              required
+              id='select-company'
+              value={status}
+              onChange={e => setStatus(String(e.target.value))}
+              SelectProps={{ displayEmpty: true }}
+            >
+              {dataStatus.map((option: any) => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+        </Grid>
+      </CardContent>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
@@ -351,13 +457,7 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            component={Link}
-            startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
-            className='is-full sm:is-auto'
-          >
+          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevaSucursal}
           </Button>
         </div>
