@@ -41,12 +41,34 @@ const LayoutContent = ({ children }: ChildrenType) => {
     }
   }
 
+  const verificacionAcciones = (path: string) => {
+    const modulo = modulos.find((item: any) => path.includes(item.link))
+
+    if (modulo) {
+      const submenu = modulo.opcionesDto.find((item: any) => path.includes(item.link))
+
+      if (submenu) {
+        return submenu.accionesDtos.some((item: string) => String(item.link) === path)
+      } else {
+        return false
+      }
+    }
+  }
+
   if (!VerificarMenu(pathname.substring(3))) {
     redirect('/home')
   }
 
-  if (pathname.split('/').filter(segment => segment.length > 0).length > 2) {
+  const path = pathname.split('/').filter(segment => segment.length > 0)
+
+  if (path.length == 3) {
     if (!verificacionSubmodulo(pathname.substring(3))) {
+      redirect('/home')
+    }
+  }
+
+  if (path.length == 4) {
+    if (!verificacionAcciones(pathname.substring(3))) {
       redirect('/home')
     }
   }
