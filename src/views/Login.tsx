@@ -39,13 +39,13 @@ import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
 import Image from 'next/image'
+import { useSettings } from '@/@core/hooks/useSettings'
 
 // Config Imports
 // import themeConfig from '@configs/themeConfig'
 
 // Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
-import { useSettings } from '@core/hooks/useSettings'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 
 import type { SystemMode } from '@core/types'
@@ -112,6 +112,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const [loading, setLoading] = useState(false)
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const { updateSettings } = useSettings()
 
   const handlerClick = async () => {
     setLoading(true)
@@ -123,7 +124,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     if (tokens != 'Credeciales no valida') {
       const valueRequest = await AuthInfo(tokens)
 
-      console.log(valueRequest)
+      updateSettings({ primaryColor: valueRequest.colorsWeb })
+
       localStorage.setItem('Values', JSON.stringify(valueRequest))
       localStorage.setItem('Token', JSON.stringify(tokens))
       router.push(`home`)
@@ -256,7 +258,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               loadingPosition='end'
               endIcon={<SvgIcon />}
               type='button'
-              color='primary'
+              style={{ backgroundColor: '#436CFF' }}
               onClick={async () => {
                 await handlerClick()
               }}

@@ -37,6 +37,7 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -56,6 +57,8 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+
+// import DialogCreateSucursales from '@/components/MyCompanyComponets/Sucursales/DialogCreateSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -141,22 +144,34 @@ type Props = {
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const SucursalesListTable = ({ SucursalesData, params }: Props) => {
+const SucursalesListTable = ({ params }: Props) => {
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[SucursalesData])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [Create, setCreate] = useState<boolean>(false)
+  const [data, setData] = useState<SucursalesTypes[]>([])
 
-  const Values = JSON.parse(localStorage.getItem('Values')!)
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [status, setStatus] = useState('ACT')
+
+  // const [setCreate] = useState<boolean>(false)
+
+  const [prevStatus, setPrevStatus] = useState(status)
 
   const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
   const [empresa, setEmpresa] = useState(0)
 
+  const param = {
+    rnc: Values.rnc,
+    status: status
+  }
+
+  const SucursalesData = UseFidelizacionHook(GetSucursales, param)
+
   const dataStatus = [
     {
       name: 'Todos',
-      id: ''
+      id: 'All'
     },
     {
       name: 'Activo',
@@ -169,9 +184,32 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
   ]
 
   useEffect(() => {
+    if (SucursalesData.data) {
+      setData(SucursalesData.data)
+
+      console.log(SucursalesData.data, 'data')
+      console.log(data, 'tabla')
+
+      // setData(SucursalesData)
+    }
+  }, [SucursalesData.data])
+
+  useEffect(() => {
+    if (status != prevStatus) {
+      GetSucursales(param).then(res => {
+        setData(res)
+      })
+    }
+
+    setPrevStatus(status)
+  }, [status, param, prevStatus])
+
+  useEffect(() => {
     if (optionsEmpresas) {
       console.log(optionsEmpresas[0], 'nombr4e')
     }
+
+    // setData(prevState => ({ ...prevState, ...SucursalesData.data }))
   }),
     [optionsEmpresas]
 
@@ -336,23 +374,23 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
   //   }
   // }
 
-  useEffect(() => {
-    const filteredData = SucursalesData
+  // useEffect(() => {
+  //   const filteredData = SucursalesData
 
-    setData(filteredData)
-  }, [SucursalesData, setData])
+  //   setData(filteredData)
+  // }, [SucursalesData, setData])
 
-  const handleOnClick = () => {
-    setCreate(true)
-  }
+  // const handleOnClick = () => {
+  //   setCreate(true)
+  // }
 
-  const handleClose = () => {
-    setCreate(false)
-  }
+  // const handleClose = () => {
+  //   setCreate(false)
+  // }
 
   return (
     <Card>
-      <DialogCreateSucursales open={true} onClose={handleClose} />
+      {/* <DialogCreateSucursales open={false} onClose={handleClose} /> */}
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={2}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -393,8 +431,8 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
               fullWidth
               required
               id='select-company'
-              value={empresa}
-              onChange={e => setEmpresa(Number(e.target.value))}
+              value={status}
+              onChange={e => setStatus(String(e.target.value))}
               SelectProps={{ displayEmpty: true }}
             >
               {dataStatus.map((option: any) => (
@@ -429,12 +467,7 @@ const SucursalesListTable = ({ SucursalesData, params }: Props) => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            startIcon={<i className='tabler-plus' />}
-            onClick={handleOnClick}
-            className='is-full sm:is-auto'
-          >
+          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevaSucursal}
           </Button>
         </div>
