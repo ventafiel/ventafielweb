@@ -562,7 +562,6 @@ const TableBoletosAuto = ({ Params }: Props) => {
             </CustomTextField>
             <Buttonexport data={data} />
             <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
-            <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
               {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
             </Button>
           </div>

@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import CustomTextField from '@/@core/components/mui/TextField'
-import CustomTextField from '@/@core/components/mui/TextField'
 
 type ParametrosType = {
   empresaid?: number
@@ -308,7 +307,9 @@ export default function Parametros() {
               type='Text'
               value={'' || ''}
               name='monto_calcular_puntos'
+
               //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+              
             />
           </Grid>
           <Grid item xs={12} sm={8} md={4}>
