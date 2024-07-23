@@ -187,7 +187,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           >
             {dictionary['navigation'].Soporte}
           </MenuItem>
-          <MenuItem href={`/${locale}/about`} icon={<i className='tabler-logout' />}>
+          <MenuItem href={`/${locale}/login`} icon={<i className='tabler-logout' />}>
             {dictionary['navigation'].Salir}
           </MenuItem>
         </MenuSection>

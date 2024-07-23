@@ -4,8 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -14,7 +12,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -54,7 +51,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Locale } from '@configs/i18n'
+//import type { Locale } from '@configs/i18n'
 
 // import { getInitials } from '@/utils/getInitials'
 
@@ -65,12 +62,14 @@ import type { Locale } from '@configs/i18n'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+// import { getLocalizedUrl } from '@/utils/i18n'
 import type { RequestType } from '@/types/apps/Request'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
+import ButtonCrear from './ButtonCrear'
+import EditDeleteDropdown from './EditDeleteDropdown'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -130,7 +129,6 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = ({ Data }: { Data: any }) => {
-  const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
   const [sucursales, setSucursales] = useState<string>('')
 
@@ -183,7 +181,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
   }
 
   // Función para obtener la lista de 5 años con el año actual primero
-  function getYearsList() {
+  /* function getYearsList() {
     const currentYear = new Date().getFullYear() // Año actual
 
     // Crea una lista de 5 años, comenzando por el año actual
@@ -194,13 +192,12 @@ const TableSupport = ({ Data }: { Data: any }) => {
     }
 
     return yearsList
-  }
+  } */
 
   const monthsList = getMonthsList()
-  const yearsList = getYearsList()
 
   // Hooks
-  const { lang: locale } = useParams()
+  // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -226,6 +223,16 @@ const TableSupport = ({ Data }: { Data: any }) => {
           />
         )
       },
+      columnHelper.accessor('action', {
+        header: 'Acciones',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div>
+              <EditDeleteDropdown data={row.original} />
+            </div>
+          </div>
+        )
+      }),
 
       columnHelper.accessor('id', {
         header: 'N.Solicitud',
@@ -412,86 +419,6 @@ const TableSupport = ({ Data }: { Data: any }) => {
 
   return (
     <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
-        </Grid>
-      </Grid>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <Grid container spacing={8}>
-          <Grid item xs={15} sm={8} md={5} lg={4}>
-            <CustomTextField
-              select
-              id='select-year'
-              value={año}
-              onChange={e => setAño(e.target.value)}
-              className='is-[350px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>Año</MenuItem>
-              {/* Itera sobre los años para generar opciones */}
-              {yearsList.map((year, index) => (
-                <MenuItem key={index} value={year}>
-                  {year}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={4}>
-            <CustomTextField
-              select
-              id='select-month'
-              value={mes}
-              onChange={e => setMes(e.target.value)}
-              className='is-[350px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>Mes</MenuItem>
-              {/* Itera sobre los meses para generar opciones */}
-              {monthsList.map((month, index) => (
-                <MenuItem key={index} value={month}>
-                  {month}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={4}>
-            <CustomTextField
-              select
-              id='select-sucursal'
-              value={sucursales}
-              onChange={e => setSucursales(e.target.value)}
-              className='is-[350px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>Sucursales</MenuItem>
-              {/* {yearsList.map((year, index) => (
-                <MenuItem key={index} value={year}>
-                  {year}
-                </MenuItem>
-              ))} */}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={10} lg={8}>
-            <CustomTextField
-              select
-              id='select-sucursal'
-              value={sucursales}
-              onChange={e => setSucursales(e.target.value)}
-              className='is-[1225px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>Creador</MenuItem>
-              {/* {yearsList.map((year, index) => (
-                <MenuItem key={index} value={year}>
-                  {year}
-                </MenuItem>
-              ))} */}
-            </CustomTextField>
-          </Grid>
-        </Grid>
-      </CardContent>
-
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
@@ -509,6 +436,37 @@ const TableSupport = ({ Data }: { Data: any }) => {
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+          <CustomTextField
+            select
+            id='select-month'
+            value={mes}
+            onChange={e => setMes(e.target.value)}
+            className='is-[200px]'
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value=''>Ultimo mes</MenuItem>
+            {/* Itera sobre los meses para generar opciones */}
+            {monthsList.map((month, index) => (
+              <MenuItem key={index} value={month}>
+                {month}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+          <CustomTextField
+            select
+            id='select-sucursal'
+            value={sucursales}
+            onChange={e => setSucursales(e.target.value)}
+            className='is-[200px]'
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value=''>Estado</MenuItem>
+            {/* {yearsList.map((year, index) => (
+                <MenuItem key={index} value={year}>
+                  {year}
+                </MenuItem>
+              ))} */}
+          </CustomTextField>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
@@ -519,15 +477,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
             Buscar
           </Button>
           <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            component={Link}
-            startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
-            className='is-full sm:is-auto'
-          >
-            Nueva Solicitud
-          </Button>
+          <ButtonCrear buttonTitle='Nueva Solicitud' />
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

@@ -8,14 +8,14 @@ import { useEffect, useState, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
+import AddReservacionDrawer from './AddReservacionDrawer'
 
 // Third-party Imports
+
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -49,6 +49,8 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import ButtonCrear from '@/components/E-Commerce/Categoria/ButtonCrear'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -110,123 +112,119 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const UserListTable = ({ tableData }: { tableData: any }) => {
+
+
+const UserListTable = ({ tableData, tipo_negocio }: { tableData: any, tipo_negocio: number }) => {
   const params = useParams()
 
   // States
   const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState([tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  useEffect(()=> {
+    setData(...[tableData])
+  })
+
+  const DrawerOptions = (resp: any) => {
+    if(resp == 1){
+      return <ButtonCrear buttonTitle={TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton} Dialog={AddReservacionDrawer} />
+    }
+    else if(resp == 2){
+      return <ButtonCrear buttonTitle={TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton} Dialog={AddReservacionDrawer} />
+    }
+    else {
+      return <ButtonCrear buttonTitle={TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton} Dialog={AddReservacionDrawer} />
+    }
+  }
 
   // Hooks
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('id', {
         header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.id,
         cell: ({ row }) => (
+          <div>
+             <div style={{ display: 'inline-block', marginRight: '10px' }}>
+                  <OptionMenu 
+                   iconClassName='text-[22px] text-textSecondary'
+                   options={[
+                    {
+                      text: 'Editar',
+                      icon: 'tabler-edit text-[22px]',
+                      linkProps: {
+                        className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary',
+                      },
+                    }
+                   ]}/>
+             </div>
+
+             <div style={{ display: 'inline-block' }}>
+             <Typography className='capitalize' color='primary'>
+           {row.original.id}
+          </Typography>
+              </div>
+          </div>
+
+
+        )
+      }),
+      columnHelper.accessor('title', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.Title,
+        cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.id}
+            {row.original.title}
           </Typography>
         )
       }),
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('description', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.Descripcion,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.description}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('startDate', {
         header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.fecha,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.fecha}
+            {row.original.startDate}
           </Typography>
         )
       }),
-      columnHelper.accessor('tarjeta', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.tarjeta,
+      columnHelper.accessor('duracion', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.duracion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.tarjeta}
+            {row.original.duracion+" h"}
           </Typography>
         )
       }),
-      columnHelper.accessor('puntos', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.puntos,
+      columnHelper.accessor('eventType', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.EventType,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.puntos}
+            {row.original.eventType}
           </Typography>
         )
       }),
-      columnHelper.accessor('avatar', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.avatar,
-        cell: ({ row }) => <img src={row.original.avatar} alt='Avatar' className='avatar-image' />
-      }),
-      columnHelper.accessor('valor', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.valor,
+      columnHelper.accessor('isEnable', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.isEnable,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.valor}
+            {row.original.isEnable == true ? 'Si' : 'No'}
           </Typography>
         )
       }),
-      columnHelper.accessor('boletos', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.boletos,
+      columnHelper.accessor('executed', {
+        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.Execute,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.boletos}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('identificacion', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.identificacion,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.identificacion}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('nombre', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.nombre,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.nombre}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('detalle', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.detalle,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.detalle}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('cantidad', {
-        header: TraduccionPages(params)?.Reseervaciones.ListadoTabla.cantidad,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidad}
+            {row.original.executed == true ? 'Si' : 'No'}
           </Typography>
         )
       })
@@ -274,7 +272,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            {TraduccionPages(params)?.Reseervaciones.ListadoTabla.titulo}
+            {TraduccionPages(params)?.Reseervaciones.ListadoTabla.Title}
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
@@ -297,14 +295,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             />
 
             <Buttonexport data={data} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setAddUserOpen(!addUserOpen)}
-              className='is-full sm:is-auto'
-            >
-              {TraduccionPages(params)?.Reseervaciones.ListadoTabla.boton}
-            </Button>
+            {DrawerOptions(tipo_negocio)}
           </div>
         </div>
         <div className='overflow-x-auto'>
