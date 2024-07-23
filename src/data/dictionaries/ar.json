@@ -111,6 +111,9 @@
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "معلومات عامة",
+        "CardTitulo1": "جهة الاتصال الرئيسية",
+        "CardTitulo2": "جهة اتصال الفواتير والمدفوعات",
+        "CardTitulo3": "جهة اتصال مسؤول النظام",
         "NombreEmpresa": "اسم الشركة",
         "Direccion": "العنوان",
         "Pais/Region": "البلد/المنطقة",
@@ -131,7 +134,18 @@
         "OtorgaAcceso": "منح الوصول للعملاء",
         "CrearRol": "إنشاء دور",
         "NombreRol": "اسم الدور",
-        "Terminales": "النقاط"
+        "Terminales": "النقاط",
+        "BotonAceptar": "قبول"
+      },
+      "formcontactos": {
+        "nombre": "الاسم",
+        "ID": "المعرف",
+        "Direccion": "العنوان",
+        "Pais": "البلد",
+        "ciudad": "المدينة",
+        "estado": "الولاية",
+        "telefono": "الهاتف",
+        "correo": "البريد الإلكتروني"
       },
       "TablasEmpresa": {
         "Clientes": "العملاء",
@@ -195,6 +209,13 @@
         "Total": "إجمالي",
         "TerminalesActivas": "النقاط النشطة",
         "TerminalesInactivas": "النقاط غير النشطة"
+      },
+      "CardInfoDiseño": {
+        "TituloColores": "خصص لون صفحتك",
+        "TituloCardLogo": "تخصيص صفحتك",
+        "STituloCardLogo": "ارفع شعارك هنا",
+        "SubTituloCardLogo": "PNG بخلفية شفافة بحد أقصى 512 × 512 بكسل",
+        "BotonUpload": "بحث عن صورة"
       }
     }
   },
@@ -445,6 +466,7 @@
     "Parametro": "المعلمة",
     "ParametroTable": {
       "TituloPrincipal": "معلمات السحب",
+      "TituloSecundario": "خط الرسائل، الفائزون والخاسرون",
       "inputCompania": "الشركة",
       "inputSecPermisos": "قسم الجوائز الفورية:",
       "inputSecuenciaInstantanea": "التسلسل الفوري الحالي:",
@@ -659,20 +681,25 @@
         "visitas": "الزيارات"
       }
     },
+    "DrawerAddReservaciones": {
+      "titulo": "العنوان",
+      "Descripcion": "الوصف",
+      "Duracion": "المدة",
+      "QTY": "الكمية",
+      "Fecha": "تاريخ",
+      "price": "السعر",
+      "Total": "المجموع"
+    },
     "ListadoTabla": {
-      "titulo": "الحجوزات",
+      "Title": "الحجوزات",
       "boton": "حجز جديد",
       "id": "المعرف",
       "fecha": "التاريخ",
-      "tarjeta": "البطاقة",
-      "puntos": "النقاط",
-      "avatar": "الصورة الشخصية",
-      "valor": "القيمة",
-      "boletos": "التذاكر",
-      "identificacion": "الهوية",
-      "nombre": "الاسم",
-      "detalle": "التفاصيل",
-      "cantidad": "الكمية"
+      "duracion": "مدة",
+      "Descripcion": "وصف",
+      "isEnable": "متوفر",
+      "EventType": "حدث",
+      "Execute": "تنفيذ"
     },
     "Calendario": "تقويم",
     "CalendarioSideBar": {

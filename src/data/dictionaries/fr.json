@@ -111,6 +111,9 @@
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "Informations Générales",
+        "CardTitulo1": "Contact Principal",
+        "CardTitulo2": "Contact pour les Factures et les Paiements",
+        "CardTitulo3": "Contact Administrateur du Système",
         "NombreEmpresa": "Nom de l'Entreprise",
         "Direccion": "Adresse",
         "Pais/Region": "Pays/Région",
@@ -131,7 +134,18 @@
         "OtorgaAcceso": "Accorder l'Accès aux Clients",
         "CrearRol": "Créer un Rôle",
         "NombreRol": "Nom du Rôle",
-        "Terminales": "Terminaux"
+        "Terminales": "Terminaux",
+        "BotonAceptar": "Accepter"
+      },
+      "formcontactos": {
+        "nombre": "Nom",
+        "ID": "ID",
+        "Direccion": "Adresse",
+        "Pais": "Pays",
+        "ciudad": "Ville",
+        "estado": "État",
+        "telefono": "Téléphone",
+        "correo": "Email"
       },
       "TablasEmpresa": {
         "Clientes": "Clients",
@@ -195,6 +209,13 @@
         "Total": "Total",
         "TerminalesActivas": "Terminaux Actifs",
         "TerminalesInactivas": "Terminaux Inactifs"
+      },
+      "CardInfoDiseño": {
+        "TituloColores": "Personnalisez la couleur de votre Page",
+        "TituloCardLogo": "Personnalisation de votre Page",
+        "STituloCardLogo": "Téléchargez votre Logo Ici",
+        "SubTituloCardLogo": "PNG avec fond transparent 512 x 512 px maximum",
+        "BotonUpload": "Rechercher une image"
       }
     }
   },
@@ -445,6 +466,7 @@
     "Parametro": "Paramètres",
     "ParametroTable": {
       "TituloPrincipal": "Paramètres de tirage",
+      "TituloSecundario": "Ligne de messages, gagnants et perdants",
       "inputCompania": "Compagnie",
       "inputSecPermisos": "Section des prix instantanés :",
       "inputSecuenciaInstantanea": "Séquence instantanée actuelle :",
@@ -659,20 +681,25 @@
         "visitas": "Visites"
       }
     },
+    "DrawerAddReservaciones": {
+      "titulo": "Titre",
+      "Descripcion": "Description",
+      "Duracion": "Durée",
+      "QTY": "Quantité",
+      "price": "Prix",
+      "Fecha": "Date",
+      "Total": "Total"
+    },
     "ListadoTabla": {
-      "titulo": "Réservations",
+      "Title": "Réservations",
       "boton": "Nouvelle réservation",
       "id": "id",
       "fecha": "date",
-      "tarjeta": "carte",
-      "puntos": "points",
-      "avatar": "avatar",
-      "valor": "valeur",
-      "boletos": "billets",
-      "identificacion": "identification",
-      "nombre": "nom",
-      "detalle": "détail",
-      "cantidad": "quantité"
+      "duracion": "Durée",
+      "Descripcion": "Description",
+      "isEnable": "Disponible",
+      "EventType": "Événement",
+      "Execute": "Exécuté"
     },
     "Calendario": "Calendrier",
     "CalendarioSideBar": {

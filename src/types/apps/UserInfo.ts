@@ -6,6 +6,7 @@ export type Values = {
   empresaName?: string
   rnc?: string
   tipoUsuariO?: string
+  colorWeb?: string
   modulos?: modulos
 }
 
