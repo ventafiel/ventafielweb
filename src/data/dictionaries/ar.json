@@ -135,7 +135,10 @@
         "CrearRol": "إنشاء دور",
         "NombreRol": "اسم الدور",
         "Terminales": "النقاط",
-        "BotonAceptar": "قبول"
+        "BotonAceptar": "قبول",
+        "pais": "بلد",
+        "modificar": "تعديل",
+        "eliminar": "حذف"
       },
       "formcontactos": {
         "nombre": "الاسم",
@@ -216,6 +219,17 @@
         "STituloCardLogo": "ارفع شعارك هنا",
         "SubTituloCardLogo": "PNG بخلفية شفافة بحد أقصى 512 × 512 بكسل",
         "BotonUpload": "بحث عن صورة"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "تعديل الفرع",
+        "tituloCrear": "إنشاء فرع",
+        "rnc": "RNC الفرع",
+        "nombre": "الاسم",
+        "texto1": "سطر النص 1",
+        "texto2": "سطر النص 2",
+        "texto3": "سطر النص 3",
+        "boton1": "حفظ",
+        "boton2": "إلغاء"
       }
     }
   },
