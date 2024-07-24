@@ -1,13 +1,11 @@
 export type OfertaItemsType = {
   id: number
+  empresaid: number
   nombre: string
-  categoria: string
-  vistas: number
-  favoritos: number
-  compras: number
-  calificacion: number
-  comentarios: number
-  fechaInicio: string
-  fechaFin: string
+  categoriaid: number
+  descripcion: string
+  fecha_inicio: Date
+  fecha_fin: Date
+  img1: string
   estado: string
 }

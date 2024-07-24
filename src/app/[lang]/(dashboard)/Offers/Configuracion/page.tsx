@@ -14,6 +14,8 @@ import Typography from '@mui/material/Typography'
 
 import OptionMenu from '@core/components/option-menu'
 
+import { GetOffertas, ActiveCategory, InactivarCategory } from '@/libs/OffersApi/categoriaRequest'
+
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
@@ -39,7 +41,6 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
 import type { OfertasType } from '@/types/apps/Offers/Oferta'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -107,31 +108,23 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<OfertasTypeWithAction>()
 
 const UserListTable = () => {
-  const tableData: OfertasType[] = [
-    { id: 1, categoria: 'Categoria 1', estado: 'Estado 1', descripcion: 'Descripcion 1' },
-    { id: 2, categoria: 'Categoria 2', estado: 'Estado 2', descripcion: 'Descripcion 2' },
-    { id: 3, categoria: 'Categoria 3', estado: 'Estado 3', descripcion: 'Descripcion 3' },
-    { id: 4, categoria: 'Categoria 4', estado: 'Estado 4', descripcion: 'Descripcion 4' },
-    { id: 5, categoria: 'Categoria 5', estado: 'Estado 5', descripcion: 'Descripcion 5' }
-  ]
+  const tableData: OfertasType[] = []
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(tableData)
 
-  // const [deleteTrigger, setDeleteTrigger] = useState(false)
-  // const [updateTrigger, setUpdateTrigger] = useState(false)
-
+  const [updateTrigger, setUpdateTrigger] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
-  const [dataPremioInsta, setDataPremioInsta] = useState<PremiosInstaType>()
+  const [type, setType] = useState<number>(0)
+  const [dataOffer, setDataOffer] = useState<OfertasType>()
 
   const handleClickOpen = (rowdata: any, type: number) => {
-    console.log(type)
-
-    // setType(type)
-    setDataPremioInsta(rowdata)
+    setType(type)
+    setDataOffer(rowdata)
     setOpenCreate(true)
   }
 
@@ -140,37 +133,30 @@ const UserListTable = () => {
   }
 
   const handleCloseUpdate = () => {
-    // setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenCreate(false)
   }
 
-  const [empresaId, setEmpresaId] = useState<String>('8')
+  const [estadoSelected, setEstadoSelected] = useState<String>('ALL')
+
+  useEffect(() => {
+    GetOffertas(empresaId).then(response => {
+      let data = response
+
+      if (estadoSelected !== 'ALL') data = response.filter((item: OfertasType) => item.estado === estadoSelected)
+
+      setData(data)
+    })
+  }, [estadoSelected, updateTrigger, empresaId])
 
   const menuItems = [
-    { id: '1', nombre: 'Item 1' },
-    { id: '2', nombre: 'Item 2' },
-    { id: '3', nombre: 'Item 3' },
-    { id: '8', nombre: 'Tennos Business' }
+    { id: 'ALL', nombre: 'Todos' },
+    { id: 'ACT', nombre: 'Activo' },
+    { id: 'INA', nombre: 'Inactivo' }
   ]
 
   const columns = useMemo<ColumnDef<OfertasTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('id', {
-        header: 'Codigo',
-        cell: ({ row }) => <Typography>{row.original.id}</Typography>
-      }),
-      columnHelper.accessor('categoria', {
-        header: 'Nombre',
-        cell: ({ row }) => <Typography>{row.original.categoria}</Typography>
-      }),
-      columnHelper.accessor('estado', {
-        header: 'Grupo de Terminal',
-        cell: ({ row }) => <Typography>{row.original.estado}</Typography>
-      }),
-      columnHelper.accessor('descripcion', {
-        header: 'Cantidad',
-        cell: ({ row }) => <Typography>{row.original.descripcion}</Typography>
-      }),
       columnHelper.accessor('action', {
         header: 'Action',
         cell: ({ row }) => (
@@ -180,7 +166,7 @@ const UserListTable = () => {
               options={[
                 {
                   text: 'Modificar',
-                  icon: 'tabler-download text-[22px]',
+                  icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -189,14 +175,20 @@ const UserListTable = () => {
                   }
                 },
                 {
-                  text: 'Eliminar',
+                  text: row.original.estado == 'INA' ? 'Activar' : 'Desactivar',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const { id } = row.original
+                      const { id, estado } = row.original
 
-                      console.log('Logica de eliminar', id)
+                      if (estado == 'INA') {
+                        ActiveCategory({ id, empresaId })
+                      } else {
+                        InactivarCategory({ id, empresaId })
+                      }
+
+                      setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
 
                       // setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
                     }
@@ -207,6 +199,18 @@ const UserListTable = () => {
           </div>
         ),
         enableSorting: false
+      }),
+      columnHelper.accessor('nombre', {
+        header: 'Categoria',
+        cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
+      }),
+      columnHelper.accessor('estado', {
+        header: 'Estado',
+        cell: ({ row }) => <Typography>{row.original.estado == 'ACT' ? 'Activo' : 'Inactivo'}</Typography>
+      }),
+      columnHelper.accessor('descripcion', {
+        header: 'Descripcion',
+        cell: ({ row }) => <Typography>{row.original.descripcion}</Typography>
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -242,26 +246,23 @@ const UserListTable = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
-  //   const { avatar, fullName } = params
-
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} size={34} />
-  //   } else {
-  //     return <CustomAvatar size={34}>{getInitials(fullName as string)}</CustomAvatar>
-  //   }
-  // }
-
   return (
     <>
       <Card>
-        {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <DialogCrearOferta
           open={openCreate}
           onClose={handleClose}
           onCloseUpdate={handleCloseUpdate}
-          data={dataPremioInsta}
+          data={dataOffer}
+          type={type}
         />
+        <CardContent>
+          <Grid container spacing={6}>
+            <Typography fontSize={30} fontWeight={500} style={{ marginLeft: 15, marginTop: 10 }}>
+              Configuracion de Categoria
+            </Typography>
+          </Grid>
+        </CardContent>
         <CardContent>
           <Grid container spacing={6}>
             <Grid item xs={12} sm={4}>
@@ -269,48 +270,10 @@ const UserListTable = () => {
                 select
                 fullWidth
                 id='select-plan'
-                value={empresaId}
-                onChange={e => setEmpresaId(e.target.value)}
+                value={estadoSelected}
+                onChange={e => setEstadoSelected(e.target.value)}
                 SelectProps={{ displayEmpty: true }}
               >
-                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
-                {menuItems.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <CustomTextField
-                select
-                fullWidth
-                id='select-plan'
-                value={empresaId}
-                onChange={e => setEmpresaId(e.target.value)}
-                SelectProps={{ displayEmpty: true }}
-              >
-                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
-                {menuItems.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <CustomTextField
-                select
-                fullWidth
-                id='select-plan'
-                value={empresaId}
-                onChange={e => setEmpresaId(e.target.value)}
-                SelectProps={{ displayEmpty: true }}
-              >
-                {/* <MenuItem value='8'>Tennos Business</MenuItem> */}
-
                 {menuItems.map(item => (
                   <MenuItem key={item.id} value={item.id}>
                     {item.nombre}
@@ -352,7 +315,7 @@ const UserListTable = () => {
               onClick={() => handleClickOpen(null, 0)}
               className='is-full sm:is-auto'
             >
-              Crear Premio
+              Crear Categoria
             </Button>
           </div>
         </div>
