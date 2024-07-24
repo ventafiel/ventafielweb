@@ -17,6 +17,24 @@ export const GetReservaciones = async (params) => {
     }
 }
 
+export const GetReservaciones_Disponibles = async (params) => {
+    try {
+        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, 
+            {
+                method: 'GET'
+            }
+        )
+
+        return response.json()
+        
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+
 export const CreateReservaciones_Espacio = async (params) => {
     try {
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
@@ -46,6 +64,78 @@ export const CreateReservaciones_Espacio = async (params) => {
                 })
             }
         )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const CreateReservaciones_Disponibles = async (params) => {
+    try {
+     await fetch(`${ReservacionesApi}/Reservas/CreateReservaDisponible`, 
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                    empresaId: params.empresaid,
+                    nombre:  params.Nombre,
+                    cantidad: params.Cantidad,
+                    precio: params.precio,
+                    descripcion :  params.Descripcion,
+                    enable : true,
+                    CantidadPersona : params.CantidadPersona,
+                    imgUrl : params.imgUrl || null,
+                    localizacion :  params.Localidad
+                })
+            }
+        )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const UpdateReservacionDisponible = async (params) => {
+    try {
+        console.log(params)
+     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, 
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                    Id: params.Id,
+                    empresaId: params.empresaid,
+                    nombre:  params.Nombre,
+                    cantidad: params.Cantidad,
+                    precio: params.precio,
+                    descripcion :  params.Descripcion,
+                    enable : true,
+                    CantidadPersona : params.CantidadPersona,
+                    imgUrl : params.imgUrl || null,
+                    localizacion :  params.Localidad
+                })
+            }
+        )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const UpdateReservacionDisponibleStatus = async (params) => {
+    try {
+        await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}`, 
+            {
+                method: 'PUT'
+            }
+        )        
     }
     catch(error){
         console.log('Error: ', error)

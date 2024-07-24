@@ -1,38 +1,29 @@
 import TablaRestaurante from '@/components/Reservaciones/Configuracion/Restaurantes/TablaRestaurante'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetReservaciones_Disponibles } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { Grid } from '@mui/material'
+import { useEffect, useState } from 'react'
 
 const Restaurante = () => {
-  const data: any[] = [
-    {
-      nombre: 'Mesa 1',
-      mesa: 1,
-      cantidadPersonas: 6,
-      localizacion: 'Sala VIP',
-      tipo: 'Cuadrada',
-      precio: 1000
-    },
-    {
-      nombre: 'Mesa 2',
-      mesa: 5,
-      cantidadPersonas: 4,
-      localizacion: 'Sala comun',
-      tipo: 'Cuadrada',
-      precio: 500
-    },
-    {
-      nombre: 'Mesa 3',
-      mesa: 10,
-      cantidadPersonas: 6,
-      localizacion: 'Terraza',
-      tipo: 'Circular',
-      precio: 300
+
+  const Values = JSON.parse(localStorage.getItem("Values")!)
+
+  const DataRequest = UseFidelizacionHook(GetReservaciones_Disponibles,Values.empresaId)
+
+  const [data, SetData] = useState([DataRequest])
+
+  useEffect(()=> {
+    if(DataRequest.data != null && typeof DataRequest.data === 'object' ){
+      SetData(...[DataRequest.data])
     }
-  ]
+  }, [DataRequest.data])
+
+  console.log(DataRequest )
 
   return (
     <>
       <Grid item xs={12}>
-        <TablaRestaurante tableData={data} />
+        <TablaRestaurante tableData={data != null ? data : []} />
       </Grid>
     </>
   )

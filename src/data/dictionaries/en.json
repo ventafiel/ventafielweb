@@ -721,8 +721,13 @@
       "operadores": "Operators"
     },
     "ConfiguracionCheckCards": {
-      "tituloRestaurante": "Restaurant",
-      "subtituloRestaurante": "Bars, Nightclubs, Dining Rooms.",
+      "tituloRestaurante": "Item Reservations",
+      "DescripcionRestaurante": "Business Type for",
+      "subtituloRestaurante": [
+        "Bars",
+        "Nightclubs",
+        "Dining Rooms"
+      ],
       "tituloServiciosProfesionales": "Professional Services",
       "subtituloServiciosProfesionales": "Doctors, Mechanics, Electricians, Barbers, Event Planners, etc.",
       "tituloEmpresaServicio": "Service Company",

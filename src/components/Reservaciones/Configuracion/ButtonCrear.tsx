@@ -14,7 +14,7 @@ import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion
 
 import OpenDialogOnElementClick from '@/components/Reservaciones/Configuracion/OpenDialogOnElementClick'
 
-const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; tipoNegocio: string }) => {
+const ButtonCrearSalon = ({ buttonTitle, tipoNegocio, data }: { buttonTitle: string; tipoNegocio: string, data:any }) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -26,11 +26,11 @@ const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; t
   const openDialog = () => {
     switch (tipoNegocio) {
       case 'restaurante':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante} />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante} data={data} />
       case 'servicios-profesionales':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio} />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio} data={data} />
       case 'empresa-servicios':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearEmpresaServicio} />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearEmpresaServicio} data={data} />
     }
   }
 
