@@ -9,13 +9,16 @@ export const ComprobantesApI = 'https://localhost:32770/api'
 export const ReferimientosApi = 'https://localhost:7210/api'
 export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/api'
 
-
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
 
 export const UploadFile = 'https://localhost:7155/api'
 
 export const AuditoriaTicketsApi = 'https://localhost:32768/api'
+
+export const OffertsApi = 'http://localhost:5231/api'
+
+// export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 // local
 // export const SorteoApI = 'https://localhost:7015/api'
