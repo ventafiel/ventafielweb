@@ -135,7 +135,10 @@
         "CrearRol": "Crear Rol",
         "NombreRol": "Nombre del Rol",
         "Terminales": "Terminales",
-        "BotonAceptar": "Aceptar"
+        "BotonAceptar": "Aceptar",
+        "pais": "Pais",
+        "modificar": "Modificar",
+        "eliminar": "Eliminar"
       },
       "formcontactos": {
         "nombre": "Nombre",
@@ -216,6 +219,17 @@
         "STituloCardLogo": "Sube Tu logo aqui",
         "SubTituloCardLogo": "PNG con Fondo Transparente 512 x 512 px máximo",
         "BotonUpload": "Buscar Imagen"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "Modificar Sucursal",
+        "tituloCrear": "Crear Sucursal",
+        "rnc": "RNC Sucursal",
+        "nombre": "Nombre",
+        "texto1": "Linea de texto 1",
+        "texto2": "Linea de texto 2",
+        "texto3": "Linea de texto 3",
+        "boton1": "Guardar",
+        "boton2": "Cancelar"
       }
     }
   },
