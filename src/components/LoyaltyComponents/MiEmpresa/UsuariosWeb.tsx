@@ -47,8 +47,7 @@ const UsuariosWeb = () => {
               borderRadius: 0,
               borderTopLeftRadius: '4px',
               borderBottomLeftRadius: '4px',
-              borderRightWidth: 0,
-              backgroundColor: value === 0 ? '#675cd8' : ''
+              borderRightWidth: 0
             }}
             onClick={event => handleChange(event, 0)}
           >
@@ -61,8 +60,7 @@ const UsuariosWeb = () => {
               borderRadius: 0,
               borderTopRightRadius: '4px',
               borderBottomRightRadius: '4px',
-              borderRightWidth: 0,
-              backgroundColor: value === 1 ? '#675cd8' : ''
+              borderRightWidth: 0
             }}
             onClick={event => handleChange(event, 1)}
           >

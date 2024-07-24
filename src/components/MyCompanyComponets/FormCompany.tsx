@@ -384,6 +384,20 @@ const FormCompany = ({ params }: CustomizerProps) => {
               <Grid item xs={6}>
                 <CustomTextField
                   fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
+                  name='Address'
+                  variant='outlined'
+                  placeholder='Address'
+                  value={infoEmpresa.infoEmpresa[0].direccion1}
+                  onChange={e => handleInputChange('direccion1', e.target.value)}
+                ></CustomTextField>
+
+                {/* */}
+              </Grid>
+              <Grid item xs={12}></Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  fullWidth
                   label='RNC / ID / NICK / CEDULA'
                   disabled
                   name='ID'
@@ -392,20 +406,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   value={infoEmpresa.infoEmpresa[0].rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 ></CustomTextField>
-              </Grid>
-              <Grid item xs={12}>
-                <CustomTextField
-                  fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
-                  name='Address'
-                  variant='outlined'
-                  placeholder='Address'
-                  value={infoEmpresa.infoEmpresa[0].direccion1}
-                  onChange={e => handleInputChange('direccion1', e.target.value)}
-                ></CustomTextField>
-              </Grid>
-              <Grid item xs={4}>
-                <CustomTextField
+                {/* <CustomTextField
                   fullWidth
                   select
                   label='Pais/Región'
@@ -420,9 +421,19 @@ const FormCompany = ({ params }: CustomizerProps) => {
                       {option.country}
                     </MenuItem>
                   ))}
-                </CustomTextField>
+                </CustomTextField> */}
               </Grid>
               <Grid item xs={4}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Telefono}
+                  name='phone'
+                  variant='outlined'
+                  placeholder='Telefono'
+                  value={infoEmpresa.infoEmpresa[0].direccion3}
+                  onChange={e => handleInputChange('direccion3', e.target.value)}
+                ></CustomTextField>
+
                 {/* <CustomTextField
                   select
                   id='select-country'
@@ -442,6 +453,73 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   ))}
                 </CustomTextField> */}
 
+                {/* <CustomTextField
+                  select
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
+                  name='City'
+                  variant='outlined'
+                  placeholder='City'
+                  value={infoEmpresa.infoEmpresa[0].ciudad}
+                  onChange={e => handleInputChange('ciudad', String(e.target.value))}
+                >
+                  {ciudadOptions.map(option => (
+                    <MenuItem key={option.cityId} value={option.cityId}>
+                      {option.city}
+                    </MenuItem>
+                  ))}
+                </CustomTextField> */}
+              </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
+                  name='email'
+                  variant='outlined'
+                  placeholder='Email'
+                  value={infoEmpresa.infoEmpresa[0].email}
+                  onChange={e => handleInputChange('email', e.target.value)}
+                ></CustomTextField>
+              </Grid>
+              {/* <Grid intem xs={4}>
+                <CustomTextField
+                  select
+                  id='select-country'
+                  onChange={e => handleInputChange('estado', e.target.value)}
+                  className='is-[250px]'
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  <MenuItem value=''>
+                    {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
+                  </MenuItem>
+
+                  {estadoOptions.map(option => (
+                    <MenuItem key={option.regionId} value={option.regionId}>
+                      {option.region}
+                    </MenuItem>
+                  ))}
+                  </CustomTextField>
+                  </Grid> */}
+
+              <Grid item xs={4}>
+                <CustomTextField
+                  fullWidth
+                  select
+                  label='Pais/Región'
+                  name='Country'
+                  variant='outlined'
+                  value={infoEmpresa.infoEmpresa[0].pais}
+                  placeholder='Countrys'
+                  onChange={e => handleInputChange('pais', String(e.target.value))}
+                >
+                  {countryOptions.map(option => (
+                    <MenuItem key={option.countryId} value={option.countryId}>
+                      {option.country}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={4}>
                 <CustomTextField
                   select
                   fullWidth
@@ -481,49 +559,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     </MenuItem>
                   ))}
                 </CustomTextField>
-              </Grid>
-              {/* <Grid intem xs={4}>
-                <CustomTextField
-                  select
-                  id='select-country'
-                  onChange={e => handleInputChange('estado', e.target.value)}
-                  className='is-[250px]'
-                  SelectProps={{ displayEmpty: true }}
-                >
-                  <MenuItem value=''>
-                    {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-                  </MenuItem>
-
-                  {estadoOptions.map(option => (
-                    <MenuItem key={option.regionId} value={option.regionId}>
-                      {option.region}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid> */}
-
-              <Grid item xs={6}>
-                <CustomTextField
-                  fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Telefono}
-                  name='phone'
-                  variant='outlined'
-                  placeholder='Telefono'
-                  value={infoEmpresa.infoEmpresa[0].direccion3}
-                  onChange={e => handleInputChange('direccion3', e.target.value)}
-                ></CustomTextField>
-              </Grid>
-              <Grid item xs={6}>
-                <CustomTextField
-                  fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
-                  name='email'
-                  variant='outlined'
-                  placeholder='Email'
-                  value={infoEmpresa.infoEmpresa[0].email}
-                  onChange={e => handleInputChange('email', e.target.value)}
-                  className={classNames('min-is-[500px]')}
-                ></CustomTextField>
               </Grid>
             </Grid>
           </CardContent>

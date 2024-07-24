@@ -75,7 +75,15 @@ export default function UsuarioRol({ open, onClose, Filtros, params }: Prop) {
   }
 
   return (
-    <Dialog onClose={handleClose} open={open} fullWidth={true} maxWidth={'lg'}>
+    <Dialog
+      onClose={handleClose}
+      aria-labelledby='customized-dialog-title'
+      open={open}
+      maxWidth='md'
+      fullWidth
+      sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+    >
+      {' '}
       <DialogTitle align='center'>
         <Typography variant='h3' component='span'>
           {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearRol}
@@ -91,7 +99,6 @@ export default function UsuarioRol({ open, onClose, Filtros, params }: Prop) {
               <TextField
                 label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario}
                 value={dataFiltro.Usuario?.map(x => x.nombre) || ''}
-                className={'is-[300px]'}
                 disabled={true}
               ></TextField>
             </Grid>
