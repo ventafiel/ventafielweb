@@ -10,6 +10,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 // import OptionMenu from '@core/components/option-menu'
+import { GetOfferta, inactivarOfferta, activarOfferta, RemoveOfferta } from '@/libs/OffersApi/ofertaRequest'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -36,8 +37,6 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
-
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
@@ -45,6 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { CardContent } from '@mui/material'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -107,82 +107,33 @@ const columnHelper = createColumnHelper<OfertaItemsTypeWithAction>()
 const UserListTable = () => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-  const tableData: OfertaItemsType[] = [
-    {
-      id: 1,
-      empresaid: 1,
-      nombre: 'Oferta 1',
-      categoriaid: 1,
-      descripcion: 'Descripcion 1',
-      fecha_inicio: '2021-10-01',
-      fecha_fin: '2021-10-31',
-      img1: 'img1',
-      estado: 'ACT'
-    },
-    {
-      id: 2,
-      empresaid: 1,
-      nombre: 'Oferta 2',
-      categoriaid: 1,
-      descripcion: 'Descripcion 2',
-      fecha_inicio: '2021-10-01',
-      fecha_fin: '2021-10-31',
-      img1: 'img1',
-      estado: 'INA'
-    },
-    {
-      id: 3,
-      empresaid: 1,
-      nombre: 'Oferta 3',
-      categoriaid: 1,
-      descripcion: 'Descripcion 3',
-      fecha_inicio: '2021-10-01',
-      fecha_fin: '2021-10-31',
-      img1: 'img1',
-      estado: 'ACT'
-    },
-    {
-      id: 4,
-      empresaid: 1,
-      nombre: 'Oferta 4',
-      categoriaid: 1,
-      descripcion: 'Descripcion 4',
-      fecha_inicio: '2021-10-01',
-      fecha_fin: '2021-10-31',
-      img1: 'img1',
-      estado: 'INA'
-    },
-    {
-      id: 5,
-      empresaid: 1,
-      nombre: 'Oferta 5',
-      categoriaid: 1,
-      descripcion: 'Descripcion 5',
-      fecha_inicio: '2021-10-01',
-      fecha_fin: '2021-10-31',
-      img1: 'img1',
-      estado: 'ACT'
-    }
-  ]
+  const tableData: OfertaItemsType[] = []
 
   // States
   const [rowSelection, setRowSelection] = useState({})
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(tableData)
 
-  useEffect(() => {}, empresaId)
-
-  // const [deleteTrigger, setDeleteTrigger] = useState(false)
-  // const [updateTrigger, setUpdateTrigger] = useState(false)
+  const [updateTrigger, setUpdateTrigger] = useState(false)
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
-  const [dataOfertas, setDataOfertas] = useState<PremiosInstaType>()
+  const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
+  const [type, setType] = useState(0)
+
+  // useEffect(() => {
+
+  // }, [])
+
+  useEffect(() => {
+    GetOfferta(empresaId).then(resp => {
+      setData(resp)
+    })
+  }, [empresaId, updateTrigger])
 
   const handleClickOpen = (rowdata: any, type: number) => {
-    console.log(type)
-
-    // setType(type)
+    setType(type)
     setDataOfertas(rowdata)
     setOpenCreate(true)
   }
@@ -192,23 +143,58 @@ const UserListTable = () => {
   }
 
   const handleCloseUpdate = () => {
-    // setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenCreate(false)
   }
 
   const columns = useMemo<ColumnDef<OfertaItemsTypeWithAction, any>[]>(
     () => [
+      columnHelper.accessor('action', {
+        header: 'Action',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Editar Contenido',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 1)
+                    }
+                  }
+                },
+                {
+                  text: 'Eliminar Contenido',
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      RemoveOfferta({ id: row.original.id, empresaId })
+
+                      setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+                    }
+                  }
+                }
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
+      }),
       columnHelper.accessor('nombre', {
         header: 'Titulo de Contenido',
         cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
       }),
       columnHelper.accessor('fecha_inicio', {
         header: 'Fecha de Inicio',
-        cell: ({ row }) => <Typography>{row.original.fecha_inicio}</Typography>
+        cell: ({ row }) => <Typography>{row.original.fecha_inicio?.toString() ?? ''}</Typography>
       }),
       columnHelper.accessor('fecha_fin', {
         header: 'Fecha de Fin',
-        cell: ({ row }) => <Typography>{row.original.fecha_fin}</Typography>
+        cell: ({ row }) => <Typography>{row.original.fecha_fin?.toString() ?? ''}</Typography>
       }),
       columnHelper.accessor('descripcion', {
         header: 'Descripción',
@@ -222,7 +208,18 @@ const UserListTable = () => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button style={{ color: row.original.estado === 'ACT' ? 'white' : 'gray' }}>
+            <Button
+              onClick={async () => {
+                if (row.original.estado === 'ACT') {
+                  inactivarOfferta({ id: row.original.id, empresaId })
+                } else {
+                  activarOfferta({ id: row.original.id, empresaId })
+                }
+
+                setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+              }}
+              style={{ color: row.original.estado === 'ACT' ? 'white' : 'gray' }}
+            >
               <i
                 className={row.original.estado === 'ACT' ? 'tabler-eye text-[22px]' : 'tabler-eye-off text-[22px]'}
               ></i>
@@ -272,6 +269,7 @@ const UserListTable = () => {
         onClose={handleClose}
         onCloseUpdate={handleCloseUpdate}
         data={dataOfertas}
+        typeId={type}
       />
       <Grid container spacing={6}>
         <Grid item xs={12}>
@@ -315,7 +313,7 @@ const UserListTable = () => {
                   onClick={() => handleClickOpen(null, 0)}
                   className='is-full sm:is-auto'
                 >
-                  Crear Oferta
+                  Crear Contenido
                 </Button>
               </div>
             </div>

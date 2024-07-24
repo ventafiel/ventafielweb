@@ -4,8 +4,8 @@ export type OfertaItemsType = {
   nombre: string
   categoriaid: number
   descripcion: string
-  fecha_inicio: string
-  fecha_fin: string
+  fecha_inicio: Date
+  fecha_fin: Date
   img1: string
   estado: string
 }

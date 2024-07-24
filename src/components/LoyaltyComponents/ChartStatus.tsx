@@ -14,7 +14,6 @@ import { useTheme } from '@mui/material/styles'
 import type { ApexOptions } from 'apexcharts'
 
 // Components Imports
-import OptionMenu from '@core/components/option-menu'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 // Styled Component Imports
@@ -141,7 +140,7 @@ const ChartStatus = ({ titulo, total, porcentaje, subtitulo1, subtitulo2, amount
 
   return (
     <Card>
-      <CardHeader title={titulo} action={<OptionMenu options={['Share', 'Refresh', 'Update']} />} />
+      <CardHeader title={titulo} />
       <CardContent className='flex flex-col gap-6'>
         <div className='flex items-center gap-4'>
           <CustomAvatar skin='light' variant='rounded' color='primary'>

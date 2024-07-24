@@ -157,18 +157,6 @@ const UserListTable = () => {
 
   const columns = useMemo<ColumnDef<OfertasTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('nombre', {
-        header: 'Categoria',
-        cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
-      }),
-      columnHelper.accessor('estado', {
-        header: 'Estado',
-        cell: ({ row }) => <Typography>{row.original.estado == 'ACT' ? 'Activo' : 'Inactivo'}</Typography>
-      }),
-      columnHelper.accessor('descripcion', {
-        header: 'Descripcion',
-        cell: ({ row }) => <Typography>{row.original.descripcion}</Typography>
-      }),
       columnHelper.accessor('action', {
         header: 'Action',
         cell: ({ row }) => (
@@ -195,11 +183,9 @@ const UserListTable = () => {
                       const { id, estado } = row.original
 
                       if (estado == 'INA') {
-                        console.log('Activando')
                         ActiveCategory({ id, empresaId })
                       } else {
                         InactivarCategory({ id, empresaId })
-                        console.log('Desactivando')
                       }
 
                       setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
@@ -213,6 +199,18 @@ const UserListTable = () => {
           </div>
         ),
         enableSorting: false
+      }),
+      columnHelper.accessor('nombre', {
+        header: 'Categoria',
+        cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
+      }),
+      columnHelper.accessor('estado', {
+        header: 'Estado',
+        cell: ({ row }) => <Typography>{row.original.estado == 'ACT' ? 'Activo' : 'Inactivo'}</Typography>
+      }),
+      columnHelper.accessor('descripcion', {
+        header: 'Descripcion',
+        cell: ({ row }) => <Typography>{row.original.descripcion}</Typography>
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -258,6 +256,13 @@ const UserListTable = () => {
           data={dataOffer}
           type={type}
         />
+        <CardContent>
+          <Grid container spacing={6}>
+            <Typography fontSize={30} fontWeight={500} style={{ marginLeft: 15, marginTop: 10 }}>
+              Configuracion de Categoria
+            </Typography>
+          </Grid>
+        </CardContent>
         <CardContent>
           <Grid container spacing={6}>
             <Grid item xs={12} sm={4}>
@@ -310,7 +315,7 @@ const UserListTable = () => {
               onClick={() => handleClickOpen(null, 0)}
               className='is-full sm:is-auto'
             >
-              Crear Premio
+              Crear Categoria
             </Button>
           </div>
         </div>
