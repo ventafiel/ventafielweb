@@ -13,7 +13,8 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import type { Theme } from '@mui/material/styles'
 import Chip from '@mui/material/Chip'
 import { getLocalizedUrl } from '@/utils/i18n'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 import OptionMenu from '@core/components/option-menu'
@@ -50,6 +51,8 @@ import tableStyles from '@core/styles/table.module.css'
 import type { OrdenType } from '@/types/apps/Shopping/Ordenes'
 import { Link } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -106,12 +109,14 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  params: any
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
 
-
-const Ordenes = () => {
-
+const Ordenes = ({ params }: Props) => {
   const { lang: locale } = useParams()
 
   const tableData: OrdenType[] = [
@@ -129,22 +134,22 @@ const Ordenes = () => {
   const dataCard = [
     {
       title: '56',
-      subtitle: 'Pagos pendientes',
+      subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.PagosPendientes,
       icon: 'tabler-calendar-time'
     },
     {
       title: '12,689',
-      subtitle: 'Completados',
+      subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Completados,
       icon: 'tabler-checks'
     },
     {
       title: '124',
-      subtitle: 'Reembolsados',
+      subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Reembolsados,
       icon: 'tabler-wallet'
     },
     {
       title: '32',
-      subtitle: 'Fallido',
+      subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Fallido,
       icon: 'tabler-alert-octagon'
     }
   ]
@@ -162,18 +167,21 @@ const Ordenes = () => {
   const columns = useMemo<ColumnDef<PremioInstaTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('ordenId', {
-        header: 'Orden',
-        cell: ({ row }) => 
-        <Link href={getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ordenId}`, locale as Locale)}>
-          <Typography color='blueviolet'>#{row.original.ordenId}</Typography>
-        </Link>
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
+        cell: ({ row }) => (
+          <Link
+            href={getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ordenId}`, locale as Locale)}
+          >
+            <Typography color='blueviolet'>#{row.original.ordenId}</Typography>
+          </Link>
+        )
       }),
       columnHelper.accessor('date', {
-        header: 'Fecha',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
         cell: ({ row }) => <Typography>{row.original.date}</Typography>
       }),
       columnHelper.accessor('customer', {
-        header: 'Cliente',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             {getAvatar({ avatar: row.original.avatar, customer: row.original.customer })}
@@ -188,11 +196,11 @@ const Ordenes = () => {
         // <Typography>{row.original.customer}</Typography>
       }),
       columnHelper.accessor('payment', {
-        header: 'Pago',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Pago,
         cell: ({ row }) => <Typography>{row.original.payment}</Typography>
       }),
       columnHelper.accessor('status', {
-        header: 'Estado',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
         cell: ({ row }) => {
           return <Chip label={row.original.status} color='success' size='small' variant='tonal' />
 
@@ -200,25 +208,25 @@ const Ordenes = () => {
         }
       }),
       columnHelper.accessor('metodo', {
-        header: 'Metodo',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Metodo,
         cell: ({ row }) => <Typography>{row.original.metodo}</Typography>
       }),
       columnHelper.accessor('action', {
-        header: 'Action',
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
         cell: () => (
           <div className='flex items-center'>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Modificar',
+                  text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Modificar,
                   icon: 'tabler-download text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary'
                   }
                 },
                 {
-                  text: 'Eliminar',
+                  text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Eliminar,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary'
@@ -321,7 +329,7 @@ const Ordenes = () => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar orden'
+            placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
             className='is-full sm:is-auto'
           />
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -335,14 +343,8 @@ const Ordenes = () => {
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+
+            <Buttonexport data={data} />
           </div>
         </div>
         <div className='overflow-x-auto'>

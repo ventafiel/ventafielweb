@@ -2,11 +2,7 @@ import enTranslations from '@/data/dictionaries/en.json'
 import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
-
-export type RouteItem = {
-  name: string
-  route: string
-}
+import type { RouteItem } from '@/types/apps/RouteItemType'
 
 export function getHome(locale: string): RouteItem[] {
   let translations
@@ -29,13 +25,16 @@ export function getHome(locale: string): RouteItem[] {
       break
   }
 
+  ///LISTADO DE SUB MODULOS
+
   return [
     { name: translations.FidelizacionSubmenu.Clientes, route: '/home' },
     { name: translations.FidelizacionSubmenu.Sorteo, route: '/home' },
     { name: translations.FidelizacionSubmenu.Reportes, route: '/home/Reports' },
 
     // { name: translations.FidelizacionSubmenu.Sucursales, route: '/home/Sucursales' },
-    { name: translations.FidelizacionSubmenu.Tutorial, route: '/home' },
-    { name: translations.FidelizacionSubmenu.Configuracion, route: '/home/Settings' }
+
+    { name: translations.FidelizacionSubmenu.Configuracion, route: '/home/Settings' },
+    { name: translations.FidelizacionSubmenu.Tutorial, route: '/home' }
   ]
 }

@@ -18,7 +18,16 @@ import MenuItem from '@mui/material/MenuItem'
 // Hook Imports
 import DialogCrearServicio from '@/components/Reservaciones/Configuracion/Servicios-profesionales/DialogCrearServicio'
 
-const EditDeleteDropdown = () => {
+import DialogCrearRestaurante from '@/components/Reservaciones/Configuracion/Restaurantes/DialogCrearRestaurante'
+
+import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/DialogCrearEmpresaServicio'
+
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+
+const EditDeleteDropdown = ({ tipoNegocio, data }: { tipoNegocio: string; data: Array<object> }) => {
+  const params = useParams()
+
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -51,10 +60,21 @@ const EditDeleteDropdown = () => {
     return 'tabler-dots-vertical'
   }
 
+  const openDialog = () => {
+    switch (tipoNegocio) {
+      case 'restaurante':
+        return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={data} />
+      case 'servicios-profesionales':
+        return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={data} />
+      case 'empresa-servicios':
+        return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={data} />
+    }
+  }
+
   return (
     <>
       <Tooltip
-        title={'Modificar / Eliminar'}
+        title={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.titulo}
         onOpen={() => setTooltipOpen(true)}
         onClose={() => setTooltipOpen(false)}
         open={open ? false : tooltipOpen ? true : false}
@@ -82,11 +102,11 @@ const EditDeleteDropdown = () => {
                 <MenuList onKeyDown={handleClose}>
                   <MenuItem className='gap-3' onClick={() => handleEditar()}>
                     <i className='tabler-edit  text-[22px]' />
-                    Modificar
+                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
                   </MenuItem>
                   <MenuItem className='gap-3' onClick={() => handleEliminar()}>
                     <i className='tabler-trash text-[22px]' />
-                    Eliminar
+                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.eliminar}
                   </MenuItem>
                 </MenuList>
               </ClickAwayListener>
@@ -94,7 +114,7 @@ const EditDeleteDropdown = () => {
           </Fade>
         )}
       </Popper>
-      <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={{ hola: 'hola' }} />
+      {openDialog()}
     </>
   )
 }

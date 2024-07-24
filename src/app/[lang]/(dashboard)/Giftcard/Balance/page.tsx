@@ -11,6 +11,8 @@ import { GetAllCardsBalance, GetAllCardsBalanceCards } from '@/libs/GiftCardApi/
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import { createColumnHelper } from '@tanstack/table-core'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -27,7 +29,11 @@ const MonthMap: { [key: string]: number } = {
   December: 11
 }
 
-export default function Giftcard() {
+type Props = {
+  params: any
+}
+
+export default function Giftcard({ params }: Props) {
   const [datos] = useState({
     consumesOfYear: [],
     weekCardCount: [],
@@ -101,7 +107,7 @@ export default function Giftcard() {
       },
 
       columnHelper.accessor('tarjetaid', {
-        header: '#NUMERO',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas['#Trans'],
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -114,7 +120,7 @@ export default function Giftcard() {
         )
       }),
       columnHelper.accessor('balance', {
-        header: 'BALANCE',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Balance,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -127,7 +133,7 @@ export default function Giftcard() {
       }),
 
       columnHelper.accessor('status', {
-        header: 'STATUS',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -140,7 +146,7 @@ export default function Giftcard() {
       }),
 
       columnHelper.accessor('cedula', {
-        header: 'CEDULA',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cedula,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -153,7 +159,7 @@ export default function Giftcard() {
       }),
 
       columnHelper.accessor('fecha_ultima_recarga', {
-        header: 'FECHA ULTIMA RECARGA',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.FechaUltimaRecarga,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -165,7 +171,7 @@ export default function Giftcard() {
         )
       }),
       columnHelper.accessor('monto_ultima_recarga', {
-        header: 'MONTO ULTIMA RECARGA',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.MontoUltimaRecarga,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -178,7 +184,7 @@ export default function Giftcard() {
       }),
 
       columnHelper.accessor('fecha_ultimo_consumo', {
-        header: 'FECHA ULTIMO CONSUMO',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.FechaUltimoConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -191,7 +197,7 @@ export default function Giftcard() {
       }),
 
       columnHelper.accessor('monto_ultimo_consumo', {
-        header: 'MONTO ULTIMO CONSUMO',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.MontoUltimoConsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -218,7 +224,6 @@ export default function Giftcard() {
         data: dataCards.consumesOfYear.map(item => item.total)
       }
     ]
-    console.log(datatransaccionesPormes, 'mes')
   }
 
   if (datatransaccionesPormes?.values()) {
@@ -232,7 +237,7 @@ export default function Giftcard() {
           <LineAreaDailySalesChart
             series={datatransaccionesPormes!}
             avatarIcon='tabler-shopping-cart'
-            title='Compras del año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual}
             avatarColor={Theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
@@ -242,7 +247,7 @@ export default function Giftcard() {
           <LineAreaDailySalesChart
             avatarIcon='tabler-box'
             series={datatransaccionesPormes!}
-            title='Consumos del año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ConsumoAnual}
             avatarColor={Theme.palette.warning.main}
             Porcertanje={80}
             coloricon='warning'
@@ -251,8 +256,8 @@ export default function Giftcard() {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <RadialBarChart
             title={String(dataCards.balancePorcentage?.balanceTotal) + 'K'}
-            subheader='Balance'
-            Total='Balance disponible en clientes'
+            subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Balance}
+            Total={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.BalanceDisponible}
             Porcertanje={String(Number(dataCards.balancePorcentage?.porcentage).toFixed())}
             chartColor={[Theme.palette.warning.main]}
             width='320px'
@@ -262,7 +267,7 @@ export default function Giftcard() {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DistributedBarChartOrder
             title='284k'
-            subheader='Transaferencia'
+            subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Transferencias}
             Porcertanje=''
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}

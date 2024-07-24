@@ -10,11 +10,17 @@ import classnames from 'classnames'
 import UserDropdown from '@components/layout/shared/UserDropdown'
 import LanguageDropdown from '../shared/LanguageDropdown'
 
+// import { useLocation } from 'react-router-dom'
+// import { useSearchParam } from 'next/navigation'
+
+// import { useLocation } from 'react-router-dom'
+// import { useSearchParam } from 'next/navigation'
+
 // Importaciones de utilidades
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 // Importar `RouteItem`, `getHome` y `getGiftcard`
-import type { RouteItem } from '@/app/AppSubMenus/home'
+import type { RouteItem } from '@/types/apps/RouteItemType'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
 import { Referimientos } from '@/app/AppSubMenus/Referimientos'
@@ -26,6 +32,8 @@ import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
+import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+
 
 // Componente `NavbarLink` para representar cada enlace
 // const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
@@ -71,6 +79,10 @@ const NavbarContent: React.FC = () => {
   })
 
   useEffect(() => {
+    // console.log(pathname, 'PARAMS')
+
+    // console.log(pathname, 'PARAMS')
+
     async function fetchMenuItems() {
       let data: RouteItem[]
 
@@ -112,6 +124,9 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/Offers'):
           data = await Offers(String(locale))
           break
+        case pathname.includes('/CreditLine'):
+          data = await CreditLine(String(locale))
+          break
         default:
           data = await getHome(String(locale))
 
@@ -134,12 +149,49 @@ const NavbarContent: React.FC = () => {
     window.location.href = locale + route
   }
 
+  const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
+
+  ///FUNCION PARA IDENTIFICAR LOS PERMISOS Y ROLES DEL MENU PRINCIPAL
+
+  const verificacionSubmodulo = (path: string, origenPath: string) => {
+    const modulo = modulos.find((item: string) => String(item.link) === origenPath.substring(3))
+
+    if (modulo) {
+      return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+    } else {
+      if (origenPath.split('/').filter(segment => segment.length > 0).length > 2) {
+        const modulo = modulos.find((item: any) => path.includes(item.link))
+
+        // const modulo = modulos.find((item: string) => String(item.link) === origenPath.substring(3))
+
+        return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+      } else {
+        return false
+      }
+    }
+  }
+
+  // const verificacionSubmodulo = (path: string) => {
+  //   const modulo = modulos.find((item: any) => path.includes(item.link))
+
+  //   if (modulo) {
+  //     return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+  //   }
+
+  //   if (path.split('/').filter(segment => segment.length > 0).length > 2) {
+  //     return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+  //   } else {
+  //     return false
+  //   }
+  // }
+
   const links = menuItems.map((item, index) => (
     <a
       key={index}
       href={`/${locale}${item.route}`} // Incluir el locale en la URL
       className={index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
       onClick={() => handleLinkClick(index)}
+      style={{ display: verificacionSubmodulo(String(item.route), pathname) ? 'flex' : 'none' }}
     >
       {item.name}
     </a>

@@ -15,15 +15,17 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import { Grid } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
-  data?: object
+  data?: Array<object>
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
-  // States
+  const params = useParams()
 
   const handleClose = () => {
     setOpen(false)
@@ -42,34 +44,68 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-        {data ? 'Modificar Restaurante' : 'Crear Restaurante'}
+        {data
+          ? TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonModificar
+          : TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
         <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
           <Grid container spacing={12}>
             <Grid item xs={4}>
               <CustomTextField
-                label='Nombre del servicio'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
                 variant='outlined'
                 fullWidth
-                placeholder='Secado'
+                placeholder='Salon A'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Tiempo'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas}
                 variant='outlined'
                 fullWidth
-                placeholder='1 Hora'
+                placeholder='6'
                 defaultValue={data}
                 onChange={e => e.target.value}
               />
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
-                label='Precio'
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
+                variant='outlined'
+                fullWidth
+                placeholder='8'
+                defaultValue={data}
+                onChange={e => e.target.value}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={12}>
+            <Grid item xs={4}>
+              <CustomTextField
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
+                variant='outlined'
+                fullWidth
+                placeholder='Vip'
+                defaultValue={data}
+                onChange={e => e.target.value}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
+                variant='outlined'
+                fullWidth
+                placeholder='Terraza'
+                defaultValue={data}
+                onChange={e => e.target.value}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
                 variant='outlined'
                 fullWidth
                 placeholder='$500'
@@ -78,27 +114,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data }: RoleDialogProps) => {
               />
             </Grid>
           </Grid>
-          <Grid container spacing={12}>
-            <Grid item xs={12}>
-              <CustomTextField
-                label='Descripción'
-                variant='outlined'
-                multiline
-                rows={4}
-                fullWidth
-                placeholder='Descripción...'
-                defaultValue={data}
-                onChange={e => e.target.value}
-              />
-            </Grid>
-          </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
           <Button variant='contained' type='submit' onClick={handleClose}>
-            Guardar
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonGuardar}
           </Button>
           <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>
-            Cancelar
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCancelar}
           </Button>
         </DialogActions>
       </form>

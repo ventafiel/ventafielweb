@@ -6,12 +6,17 @@ import type { FilterTicketsType } from '@/components/Tickets/TicketsMainTable/Ti
 
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
+
+import { GetAuditoriaTickets } from '../../../libs/Tickets/TicketsAuditoria'
+
+//import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -37,6 +42,9 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { CardContent, Grid } from '@mui/material'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import Buttonexport from '@/components/utils/Buttonexport'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -66,7 +74,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const DebouncedInput = ({
   value: initialValue,
   onChange,
-  debounce = 500,
+  debounce = 1,
   ...props
 }: {
   value: string | number
@@ -95,96 +103,120 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
+  const params = useParams()
+
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<any>(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  // type Buscartickets = {
+  //   empresaid: number
+  //   fechadesde: Date
+  //   fechahasta: Date
+  // }
+
+  // const [updateTrigger, setUpdateTrigger] = useState(false)
+  const [initDate, setinitDate] = useState<FilterTicketsType['initDate']>(() => new Date())
+  const [endDate, setendDate] = useState<FilterTicketsType['endDate']>(() => new Date())
+
+  // const [param, setparam] = useState<Buscartickets>()
+  function formatDateString(dateString: string): string {
+    const date = new Date(dateString)
+    const year = date.getFullYear()
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const day = date.getDate().toString().padStart(2, '0')
+
+    return `${year}-${month}-${day}`
+  }
+
+  useEffect(() => {
+    const params = {
+      empresaid: 8,
+      fechadesde: formatDateString(String(initDate)),
+      fechahasta: formatDateString(String(endDate))
+    }
+
+    GetAuditoriaTickets(params)
+      .then(result => {
+        setData(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [initDate, endDate])
 
   // Hooks
   // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('date', {
-        header: 'Fecha',
+      columnHelper.accessor('fecha', {
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.code}
+                {formatDateString(row.original.fecha)}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('number', {
-        header: 'Numero',
+      columnHelper.accessor('valor', {
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.valor,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.barCode}
+                {row.original.valor}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('value', {
-        header: 'Valor',
+      columnHelper.accessor('motivo', {
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.motivo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+              <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                {row.original.motivo}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('motiv', {
-        header: 'Motivo',
+      columnHelper.accessor('ticketno', {
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.ticketNumero,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.salePrice}
+                {row.original.ticketno}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('ticketNumber', {
-        header: 'Ticket Numero',
+      columnHelper.accessor('subject', {
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.asunto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.measuringUnit}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('asunto', {
-        header: 'Asunto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.hasTax}
+                {row.original.subject}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -192,27 +224,27 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('sucursal', {
-        header: 'Sucursal',
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.sucursal,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.taxPercentage}
+                {row.original.sucursal}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('client', {
-        header: 'Cliente',
+      columnHelper.accessor('cliente', {
+        header: TraduccionPages(params).Tickets.AuditoriaTabla.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.divideQuantity}
+                {row.original.cliente}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -253,9 +285,6 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const [initDate, setinitDate] = useState<FilterTicketsType['initDate']>(() => new Date())
-  const [endDate, setendDate] = useState<FilterTicketsType['endDate']>(() => new Date())
-
   // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
   //   const { avatar, fullName } = params
 
@@ -269,7 +298,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <CardHeader title='Auditoria de Tickets' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params).Tickets.AuditoriaTabla.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           {/* <FiltersGanadoresSorteo setData={setData} tableData={data} /> */}
@@ -280,8 +309,14 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
                 selected={initDate}
                 id='select-initDate'
                 onChange={(date: Date) => setinitDate(date)}
-                placeholderText='Seleccione la fecha de inicio'
-                customInput={<CustomTextField label='Fecha Inicio' required fullWidth />}
+                placeholderText={TraduccionPages(params).Tickets.AuditoriaTabla.fechaInicioPlaceholder}
+                customInput={
+                  <CustomTextField
+                    label={TraduccionPages(params).Tickets.AuditoriaTabla.fechaInicio}
+                    required
+                    fullWidth
+                  />
+                }
               />
             </Grid>
             <Grid item xs={12} sm={6} md={3} lg={3}>
@@ -289,8 +324,10 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
                 selected={endDate}
                 id='select-endDate'
                 onChange={(date: Date) => setendDate(date)}
-                placeholderText='Seleccione la fecha de Fin'
-                customInput={<CustomTextField label='Fecha Fin' required fullWidth />}
+                placeholderText={TraduccionPages(params).Tickets.AuditoriaTabla.fechaFinPlaceholder}
+                customInput={
+                  <CustomTextField label={TraduccionPages(params).Tickets.AuditoriaTabla.fechaFin} required fullWidth />
+                }
               />
             </Grid>
           </div>
@@ -311,17 +348,10 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Ticket'
+              placeholder={TraduccionPages(params).Tickets.AuditoriaTabla.buscar}
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+            <Buttonexport data={data} />
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
@@ -395,6 +425,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
           onPageChange={(_, page) => {
             table.setPageIndex(page)
           }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}

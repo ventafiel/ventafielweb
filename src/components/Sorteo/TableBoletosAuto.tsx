@@ -65,6 +65,8 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetBoletosAutomaticos } from '@/libs/Sorteo/BoletosAutomaticosRequest'
 import { GetTerminales, GetUsuariosTerminales } from '@/libs/MiEmpresaApi/UserTerminales'
 import type { TipoTerminal } from '@/types/apps/MiEmpresa/TerminalesTypes'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -126,18 +128,22 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+type Props = {
+  Params: any
+}
+
 const columnHelper = createColumnHelper<BoletosTypesWithAction>()
 
-const TableBoletosAuto = () => {
+const TableBoletosAuto = ({ Params }: Props) => {
   // BoletosData = dataRequest
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const terminalesrequest: TipoTerminal[] = UseFidelizacionHook(GetTerminales, '101008172').data
+  const terminalesrequest: TipoTerminal[] = UseFidelizacionHook(GetTerminales, valor.rnc).data
 
   // const terminalesUsersrequest: any[] = UseFidelizacionHook(GetUsuariosTerminales, valor.rnc).data
 
-  const userTerminalesData = UseFidelizacionHook(GetUsuariosTerminales, '101008172')
+  const userTerminalesData = UseFidelizacionHook(GetUsuariosTerminales, valor.rnc)
 
   const initialValue = {
     totalUsers: 0,
@@ -161,7 +167,6 @@ const TableBoletosAuto = () => {
 
   // const terminalesrequest = UseFidelizacionHook(GetTerminales, valor.rnc)
 
-  console.log(terminalesrequest)
   const [data, setData] = useState<any[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [dateCreate, setDateCreate] = useState<Date>(new Date())
@@ -169,21 +174,24 @@ const TableBoletosAuto = () => {
   const [operario, setOperario] = useState<string>('')
   const [estado, setEstado] = useState<string>('')
   const [terminales, setTerminales] = useState<any>()
+  const [botonClicked, setBotonClicked] = useState(false)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
   // const [operarioOptions] = useState<any[]>(...[initialValue])
-  const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
-
-  console.log(terminalesOptions, 'optiones')
+  //const [terminalesOptions] = useState<TipoTerminal[]>(...[terminalesrequest])
 
   const [estadoOptions] = useState<any[]>([
     { id: 'ACT', value: 'Ganador' },
     { id: 'ANU', value: 'Anulado' },
     { id: 'EMI', value: 'Todos los Estados' }
   ])
+
+  const handleButtonBuscar = () => {
+    setBotonClicked(true)
+  }
 
   useEffect(() => {
     const parametros = {
@@ -214,8 +222,6 @@ const TableBoletosAuto = () => {
       } else {
         setAlert({ message: response, severity: 'warning' })
       }
-
-      console.log(response)
     })
     setTimeout(() => {
       setAlert(null)
@@ -224,7 +230,7 @@ const TableBoletosAuto = () => {
     // const dataRequest = UseFidelizacionHook(GetBoletosAutomaticos(), parametros)
 
     console.log(data)
-  }, [dateCreate, dateEnd, operario, terminales, valor.empresaid, estado, globalFilter])
+  }, [dateCreate, dateEnd, operario, terminales, valor.empresaid, estado, globalFilter, botonClicked])
 
   const columns = useMemo<ColumnDef<BoletosTypesWithAction, any>[]>(
     () => [
@@ -252,7 +258,7 @@ const TableBoletosAuto = () => {
       },
 
       columnHelper.accessor('boleto', {
-        header: 'Boleto',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.boleto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -265,7 +271,7 @@ const TableBoletosAuto = () => {
         )
       }),
       columnHelper.accessor('fecha_creacion', {
-        header: 'Fecha Creacion',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.fechaCreacion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -278,7 +284,7 @@ const TableBoletosAuto = () => {
       }),
 
       columnHelper.accessor('status', {
-        header: 'est',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.est,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -291,7 +297,7 @@ const TableBoletosAuto = () => {
       }),
 
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -304,7 +310,7 @@ const TableBoletosAuto = () => {
       }),
 
       columnHelper.accessor('identificacion', {
-        header: 'Cedula',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.cedula,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -316,7 +322,7 @@ const TableBoletosAuto = () => {
         )
       }),
       columnHelper.accessor('telefono', {
-        header: 'telefono',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.telefono,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -328,7 +334,7 @@ const TableBoletosAuto = () => {
         )
       }),
       columnHelper.accessor('celular', {
-        header: 'celular',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.celular,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -341,7 +347,7 @@ const TableBoletosAuto = () => {
       }),
 
       columnHelper.accessor('direccion', {
-        header: 'direccion',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.direccion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -353,7 +359,7 @@ const TableBoletosAuto = () => {
         )
       }),
       columnHelper.accessor('terminal', {
-        header: 'terminal',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.terminal,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -365,7 +371,7 @@ const TableBoletosAuto = () => {
         )
       }),
       columnHelper.accessor('usuario', {
-        header: 'operario',
+        header: TraduccionPages(Params)!.Sorteo.BoletosAutoTabla.operario,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -446,7 +452,7 @@ const TableBoletosAuto = () => {
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={10}>
             <Grid item xs={15} sm={6} md={2} lg={2.2}>
-              <Typography>Fecha Inicio</Typography>
+              <Typography>{TraduccionPages(useParams())!.Sorteo.BoletosAutoFiltro.inputFechaInicio}</Typography>
               <AppReactDatepicker
                 boxProps={{ className: 'is-full' }}
                 selected={dateCreate}
@@ -458,19 +464,19 @@ const TableBoletosAuto = () => {
               />
             </Grid>
             <Grid item xs={15} sm={6} md={2} lg={2.2}>
-              <Typography>Fecha Fin</Typography>
+              <Typography>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputFechaFin}</Typography>
               <AppReactDatepicker
                 boxProps={{ className: 'is-full' }}
                 selected={dateEnd}
                 className='is-[200px]'
-                placeholderText='Fecha Fin'
+                placeholderText={TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputFechaFin}
                 dateFormat={'yyyy-MM-dd'}
                 onChange={(date: Date) => setDateEnd(date)}
                 customInput={<CustomTextField fullWidth />}
               />
             </Grid>
             <Grid item xs={15} sm={6} md={2} lg={2.7}>
-              <Typography>Operarios</Typography>
+              <Typography>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputOperarios}</Typography>
 
               <CustomTextField
                 select
@@ -480,7 +486,7 @@ const TableBoletosAuto = () => {
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
               >
-                <MenuItem value=''>Operarios</MenuItem>
+                <MenuItem value=''>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputOperarios}</MenuItem>
 
                 {value.usuariosList.map(option => (
                   <MenuItem key={option.usuarioId} value={option.usuarioId}>
@@ -490,7 +496,7 @@ const TableBoletosAuto = () => {
               </CustomTextField>
             </Grid>{' '}
             <Grid item xs={15} sm={6} md={2} lg={2.2}>
-              <Typography>Estado</Typography>
+              <Typography>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputEstado}</Typography>
 
               <CustomTextField
                 select
@@ -500,7 +506,7 @@ const TableBoletosAuto = () => {
                 className='is-[200px]'
                 SelectProps={{ displayEmpty: true }}
               >
-                <MenuItem value=''>Estado</MenuItem>
+                <MenuItem value=''>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputEstado}</MenuItem>
 
                 {estadoOptions.map(option => (
                   <MenuItem key={option.id} value={option.id}>
@@ -510,7 +516,7 @@ const TableBoletosAuto = () => {
               </CustomTextField>
             </Grid>
             <Grid item xs={12} sm={6} md={2} lg={2}>
-              <Typography>Terminales</Typography>
+              <Typography>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputTerminales}</Typography>
 
               <CustomTextField
                 select
@@ -537,7 +543,7 @@ const TableBoletosAuto = () => {
               <DebouncedInput
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
-                placeholder='Buscar'
+                placeholder={TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.buscar}
                 className='is-[250px]'
               />
             </div>
@@ -554,8 +560,8 @@ const TableBoletosAuto = () => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
-            <Button variant='contained' className='is-full sm:is-auto'>
-              Aceptar
+            <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
+              {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
             </Button>
           </div>
         </CardContent>

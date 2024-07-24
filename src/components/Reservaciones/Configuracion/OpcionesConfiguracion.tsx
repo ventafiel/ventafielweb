@@ -14,8 +14,12 @@ import Grid from '@mui/material/Grid'
 import TabList from '@mui/lab/TabList'
 import { useContext } from 'react'
 import { useOptionContext } from '@/hooks/UseOptionContext'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: string]: ReactElement } }) => {
+  const params = useParams()
+
   const { selectedOption } = useContext(useOptionContext)
 
   const [activeTab, setActiveTab] = useState('tipo-negocios')
@@ -28,11 +32,29 @@ const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: str
   const renderTabPanel = () => {
     switch (selectedOption) {
       case 'restaurante':
-        return <Tab value='restaurante' label='Restaurante' iconPosition='start' />
+        return (
+          <Tab
+            value='restaurante'
+            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionTags.mesa}
+            iconPosition='start'
+          />
+        )
       case 'servicios-profesionales':
-        return <Tab value='servicios' label='Servicios Profesionales' iconPosition='start' />
+        return (
+          <Tab
+            value='servicios'
+            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionTags.serviciosProfesionales}
+            iconPosition='start'
+          />
+        )
       case 'salon-actividades':
-        return <Tab value='empresaServicios' label='Empresa de Servicios' iconPosition='start' />
+        return (
+          <Tab
+            value='empresaServicios'
+            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionTags.empresaServicios}
+            iconPosition='start'
+          />
+        )
       default:
         return null
     }
@@ -44,9 +66,17 @@ const OpcionesConfiguracion = ({ tabContentList }: { tabContentList: { [key: str
         <Grid container spacing={6}>
           <Grid item xs={12}>
             <TabList variant='scrollable' onChange={handleChange} className='border-be'>
-              <Tab value='tipo-negocios' label='Tipo de negocios' iconPosition='start' />
+              <Tab
+                value='tipo-negocios'
+                label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionTags.tipoNegocio}
+                iconPosition='start'
+              />
               {renderTabPanel()}
-              <Tab value='operadores' label='Operadores' iconPosition='start' />
+              <Tab
+                value='operadores'
+                label={TraduccionPages(useParams())?.Reseervaciones.ConfiguracionTags.operadores}
+                iconPosition='start'
+              />
             </TabList>
           </Grid>
           <Grid item xs={12}>

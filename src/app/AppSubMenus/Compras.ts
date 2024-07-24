@@ -4,10 +4,7 @@ import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 
-export type RouteItem = {
-  name: string
-  route: string
-}
+import type { RouteItem } from '@/types/apps/RouteItemType'
 
 export function Compras(locale: string): RouteItem[] {
   let translations
@@ -36,7 +33,7 @@ export function Compras(locale: string): RouteItem[] {
     { name: translations.Compras.Productos, route: '/Shopping/Productos' },
     { name: translations.Compras.Ordenes, route: '/Shopping/Ordenes' },
     { name: translations.Compras.Reportes, route: '/Shopping/Reportes' },
-    { name: translations.Compras.Logistica, route: '/Shopping/Logistica' },
+    { name: translations.Compras.Satisfaccion, route: '/Shopping/Satisfaccion' },
     { name: translations.Compras.Referidos, route: '/Shopping/Referidos' },
     { name: translations.Compras.Tutoriales, route: '/Shopping/Tutoriales' }
   ]

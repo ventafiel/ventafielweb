@@ -3,21 +3,14 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 
-// // Next Imports
-// import Link from 'next/link'
-// import { useParams } from 'next/navigation'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 
-// import Chip from '@mui/material/Chip'
-
-// import IconButton from '@mui/material/IconButton'
-
-// import { styled } from '@mui/material/styles'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import OptionMenu from '@/@core/components/option-menu'
+import CircularProgress from '@mui/material/CircularProgress'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 // import Grid from '@mui/material/Grid'
 
@@ -38,39 +31,22 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { GetClienteTickets } from '@/libs/Tickets/TicketsOrden'
-import type { Clientes } from '@/types/apps/Tickets/Clientes'
+import Alert from '@mui/material/Alert'
+
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { Button, CardContent, MenuItem, Typography } from '@mui/material'
+import { CardContent, MenuItem, Typography } from '@mui/material'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetTicketOrden, ActivarOrden, AnularOrden, InactivarOrden } from '@/libs/Tickets/TicketsMain'
+import VerTicketsDialog from './VerTicketsDialog'
+import { GetClienteByEmpresaid, GetEmpresasByEmpresaid } from '@/libs/UserData'
 
-// Type Imports
-// import type { ThemeColor } from '@core/types'
-// import type { UsersType } from '@/types/apps/userTypes'
-
-// import type { Locale } from '@configs/i18n'
-
-// Component Imports
-//import TableFilters from './TableFilters'
-//import AddUserDrawer from './AddUserDrawer'
-// import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-// // Util Imports
-// import { getInitials } from '@/utils/getInitials'
-
-// import { getLocalizedUrl } from '@/utils/i18n'
-
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-
-//import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-
-// import CardsGanadoresSorteo from './cardsGanadoresSorteo'
-// import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
-// import Table from '@mui/material/Table'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -85,16 +61,30 @@ type UsersTypeWithAction = any & {
   action?: string
 }
 
-// type UserRoleType = {
-//   [key: string]: { icon: string; color: string }
-// }
+type optionsClientes = {
+  clienteid: number
+  nombre: string
+  rnc: string
+}[]
 
-// type UserStatusType = {
-//   [key: string]: ThemeColor
-// }
+type optionsEmpresas = {
+  empresaid: number
+  nombre: string
+  rnc: string
+}[]
 
-// Styled Components
-// const Icon = styled('i')({})
+interface Params {
+  empresaid: any
+  clienteid?: any
+  fechadesde?: any
+  fechahasta?: any
+  buscar?: any
+  status?: any
+}
+interface State {
+  id: string
+  description: string
+}
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -141,47 +131,87 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
+const TicketsOrdenTable = () => {
+  const param = useParams()
+
   // // States
-  // const [addUserOpen, setAddUserOpen] = useState(false)
+
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
   const Values = JSON.parse(localStorage.getItem('Values')!)
-  const [startdate, SetStartdate] = useState<Date | null | undefined>(null)
-  const [enddate, SetEnddate] = useState<Date | null | undefined>(null)
+  const [startdate, SetStartdate] = useState<Date | null | undefined>(new Date())
+  const [enddate, SetEnddate] = useState<Date | null | undefined>(new Date())
+  const [open, setOpen] = useState<boolean>(false)
+  const [dataDialog, setDataDialog] = useState<any>([])
+  const [empresa, SetEmprea] = useState<number>()
+  const [estatus, SetEstates] = useState<string>()
 
-  // const listclientes: DataClientes = UseFidelizacionHook(GetClienteTickets, Values.empresaId).data
-
-  // const response = UseClientsRequestHook(GetClienteTickets, Values.empresaId)
-
-  // const listclientes: DataClientes | undefined = response?.data
-
-  const [optionsListClient, SetOptionsListClient] = useState<Clientes[]>([])
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const [cliente, Setcliente] = useState<number>()
 
-  GetClienteTickets(Values.empresaId)
-    .then(result => {
-      SetOptionsListClient(result.clientes)
-    })
-    .catch(error => {
-      console.error('Error fetching cities:', error)
-    })
+  const params: Params = {
+    empresaid: Values.empresaId,
+    fechadesde: formatDateString(String(startdate)),
+    fechahasta: formatDateString(String(enddate))
+  }
+
+  const optionsClientes = UseFidelizacionHook(GetClienteByEmpresaid, Values.empresaId).data as optionsClientes
+  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
+
+  const tabletdataTicketOrdenes = UseFidelizacionHook(GetTicketOrden, params).data
+
+  const states: State[] = [
+    { id: 'ACT', description: 'Active' },
+    { id: 'ANU', description: 'Annual' },
+    { id: 'INA', description: 'Inactive' }
+  ]
+
+  function formatDateString(dateString: string): string {
+    const date = new Date(dateString)
+    const year = date.getFullYear()
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const day = date.getDate().toString().padStart(2, '0')
+
+    return `${year}-${month}-${day}`
+  }
 
   useEffect(() => {
-    console.log(cliente)
-  }, [cliente])
+    setData([])
+    params.clienteid = cliente
+    params.empresaid = empresa
+    params.fechadesde = formatDateString(String(startdate))
+    params.fechahasta = formatDateString(String(enddate))
+    params.status = estatus
+    params.buscar = globalFilter
+    GetTicketOrden(params).then(result => {
+      setData(...[result])
+    })
+  }, [cliente, empresa, enddate, startdate, estatus, globalFilter])
 
-  // // Hooks
-  // const { lang: locale } = useParams()
+  useEffect(() => {
+    if (tabletdataTicketOrdenes && typeof tabletdataTicketOrdenes === 'object') {
+      console.log(tabletdataTicketOrdenes)
+      setData(...[tabletdataTicketOrdenes])
+    }
+  }, [tabletdataTicketOrdenes])
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('numero', {
         header: 'Acciones',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
@@ -193,27 +223,43 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
                   menuItemProps: {
-                    onClick: () => {}
+                    onClick: () => {
+                      const data = {
+                        ordenid: row.original.ordenid,
+                        cliente_nombre: row.original.cliente_nombre,
+                        Valor: row.original.Valor,
+                        Fecha: row.original.Fecha
+                      }
+
+                      setDataDialog(data)
+                      setOpen(true)
+                    }
                   }
                 },
                 {
                   text: 'Activar Tickets',
                   icon: 'tabler-ticket text-[22px]',
-
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary'
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      const data = {
+                        ordenid: row.original.ordenid,
+                        usuario: Values.empresaId,
+                        empresaid: Values.empresaId
+                      }
+
+                      ActivarOrden(data).then(response => {
+                        if (response == 'Tickets activados correctamente') {
+                          setAlert({ message: response, severity: 'success' })
+                        } else {
+                          setAlert({ message: response, severity: 'error' })
+                        }
+                      })
+                    }
                   }
-                },
-                {
-                  text: 'Activar Lotes',
-                  icon: 'tabler-circle-check text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
                 },
                 {
                   text: 'Anular Orden',
@@ -221,39 +267,49 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      const data = {
+                        ordenid: row.original.ordenid,
+                        usuario: Values.empresaId,
+                        empresaid: Values.empresaId
+                      }
+
+                      AnularOrden(data).then(response => {
+                        if (response == 'Tickets cancelados correctamente') {
+                          setAlert({ message: response, severity: 'success' })
+                        } else {
+                          setAlert({ message: response, severity: 'error' })
+                        }
+                      })
+                    }
+                  }
                 },
                 {
-                  text: 'Asignación de Tickets',
-                  icon: 'tabler-share text-[22px]',
+                  text: 'Inactivas Orden',
+                  icon: 'tabler-circle-x text-[22px]',
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                },
-                {
-                  text: 'Activación de Orden Log  ',
-                  icon: 'tabler-circle-check text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                },
-                {
-                  text: 'Reasignar Orden Log',
-                  icon: 'tabler-switch-3 text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                },
-                {
-                  text: 'Reasignar Lote Log',
-                  icon: 'tabler-switch-2 text-[22px]',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      const data = {
+                        ordenid: row.original.ordenid,
+                        usuario: Values.empresaId,
+                        empresaid: Values.empresaId
+                      }
+
+                      InactivarOrden(data).then(response => {
+                        if (response == 'Tickets inactivados correctamente') {
+                          setAlert({ message: response, severity: 'success' })
+                        } else {
+                          setAlert({ message: response, severity: 'error' })
+                        }
+                      })
+                    }
+                  }
                 }
               ]}
             />
@@ -261,263 +317,151 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
 
-      columnHelper.accessor('numero', {
-        header: 'Numero',
+      columnHelper.accessor('ordenid', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.numero,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.numero}
+                {row.original.ordenid}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
 
       columnHelper.accessor('Fecha', {
-        header: 'Fecha',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.Fecha}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('Cantidad', {
-        header: 'Cantidad',
+      columnHelper.accessor('cantidad', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.cantidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Cantidad}
+                {row.original.cantidad}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('Consumidos', {
-        header: 'Consumidos',
+      columnHelper.accessor('consumidos', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.consumidos,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Consumidos}
+                {row.original.consumidos}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
       columnHelper.accessor('Valor', {
-        header: 'Valor',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.valor,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.Valor}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('Pendientes', {
-        header: 'Por Consumir',
+      columnHelper.accessor('porconsumir', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.porConsumir,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Pendientes}
+                {row.original.porconsumir}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
       columnHelper.accessor('RNC', {
-        header: 'RNC',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.rnc,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.RNC}
+                {row.original.cliente_rnc}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('Nombre', {
-        header: 'Nombre',
+      columnHelper.accessor('cliente_nombre', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Nombre}
+                {row.original.cliente_nombre}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('NCF', {
-        header: 'NCF',
+      columnHelper.accessor('ncf', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.ncf,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.NCF}
+                {row.original.ncf}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
-      }),
-      columnHelper.accessor('Estado', {
-        header: 'Estado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.Estado}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('Orden', {
-        header: 'Orden',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.Orden}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('Referencia', {
-        header: 'Referencia',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.Referencia}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      })
-
-      /*
-      columnHelper.accessor('fullName', {
-        header: 'User',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.fullName}
-              </Typography>
-              <Typography variant='body2'>{row.original.username}</Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('role', {
-        header: 'Role',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-2'>
-            <Icon
-              className={userRoleObj[row.original.role].icon}
-              sx={{ color: `var(--mui-palette-${userRoleObj[row.original.role].color}-main)` }}
-            />
-            <Typography className='capitalize' color='text.primary'>
-              {row.original.role}
-            </Typography>
-          </div>
-        )
-      }),
-      columnHelper.accessor('currentPlan', {
-        header: 'Plan',
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.currentPlan}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('billing', {
-        header: 'Billing',
-        cell: ({ row }) => <Typography>{row.original.billing}</Typography>
       }),
       columnHelper.accessor('status', {
-        header: 'Status',
+        header: TraduccionPages(param).Tickets.OrdenesTabla.estado,
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              variant='tonal'
-              className='capitalize'
-              label={row.original.status}
-              color={userStatusObj[row.original.status]}
-              size='small'
-            />
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.status}
+              </Typography>
+            </div>
           </div>
         )
       }),
-      columnHelper.accessor('action', {
-        header: 'Action',
-        cell: () => (
-          <div className='flex items-center'>
-            <IconButton>
-              <i className='tabler-trash text-[22px] text-textSecondary' />
-            </IconButton>
-            <IconButton>
-              <Link href={getLocalizedUrl('apps/user/view', locale as Locale)} className='flex'>
-                <i className='tabler-eye text-[22px] text-textSecondary' />
-              </Link>
-            </IconButton>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Download',
-                  icon: 'tabler-download text-[22px]',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                },
-                {
-                  text: 'Edit',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                }
-              ]}
-            />
+      columnHelper.accessor('ordencapturada', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.ordenCapturada,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.ordencapturada}
+              </Typography>
+            </div>
           </div>
-        ),
-        enableSorting: false
+        )
+      }),
+      columnHelper.accessor('referencia', {
+        header: TraduccionPages(param).Tickets.OrdenesTabla.referencia,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.referencia}
+              </Typography>
+            </div>
+          </div>
+        )
       })
-      */
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -552,47 +496,58 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
-  //   const { avatar, fullName } = params
-
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} size={34} />
-  //   } else {
-  //     return <CustomAvatar size={34}>{getInitials(fullName as string)}</CustomAvatar>
-  //   }
-  // }
-
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+      <VerTicketsDialog
+        open={open}
+        onClose={handleClose}
+        Valor={dataDialog.Valor}
+        cliente_nombre={dataDialog.cliente_nombre}
+        ordenid={dataDialog.ordenid}
+        Fecha={dataDialog.Fecha}
+      />
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <CustomTextField
             select
-            value={table.getState().pagination.pageSize}
-            onChange={e => Setcliente(Number(e.target.value))}
+            value={empresa}
+            onChange={e => SetEmprea(Number(e.target.value))}
             className='is-[1200px]'
           >
-            <MenuItem disabled value=''>
-              <em>Empresa</em>
-            </MenuItem>
-            {optionsListClient.map(option => (
-              <MenuItem key={option.clienteid} value={option.clienteid}>
-                {option.nombreCliente}
+            {optionsEmpresas.map(option => (
+              <MenuItem key={option.empresaid} value={option.empresaid}>
+                {option.nombre}
               </MenuItem>
             ))}
           </CustomTextField>
           <CustomTextField
             select
-            value={table.getState().pagination.pageSize}
+            value={cliente}
             onChange={e => Setcliente(Number(e.target.value))}
-            className='is-[1200px]'
+            className='is-[1000px]'
           >
-            <MenuItem disabled value=''>
-              <em>Empresa</em>
-            </MenuItem>
-            {optionsListClient.map(option => (
+            {optionsClientes.map(option => (
               <MenuItem key={option.clienteid} value={option.clienteid}>
-                {option.nombreCliente}
+                {option.nombre}
               </MenuItem>
             ))}
           </CustomTextField>
@@ -600,7 +555,7 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
           <AppReactDatepicker
             boxProps={{ className: 'is-full' }}
             selected={startdate}
-            placeholderText='Fecha Inicio'
+            placeholderText={TraduccionPages(param).Tickets.OrdenesTabla.fechaInicio}
             dateFormat={'yyyy-MM-dd'}
             className='is-[300px]'
             onChange={(date: Date) => SetStartdate(date)}
@@ -609,7 +564,7 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
           <AppReactDatepicker
             boxProps={{ className: 'is-full' }}
             selected={enddate}
-            placeholderText='Fecha Fin'
+            placeholderText={TraduccionPages(param).Tickets.OrdenesTabla.fechaFin}
             dateFormat={'yyyy-MM-dd'}
             className='is-[300px]'
             onChange={(date: Date) => SetEnddate(date)}
@@ -617,16 +572,13 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
           />
           <CustomTextField
             select
-            value={table.getState().pagination.pageSize}
-            onChange={e => Setcliente(Number(e.target.value))}
+            value={estatus}
+            onChange={e => SetEstates(String(e.target.value))}
             className='is-[1200px]'
           >
-            <MenuItem disabled value=''>
-              <em>Empresa</em>
-            </MenuItem>
-            {optionsListClient.map(option => (
-              <MenuItem key={option.clienteid} value={option.clienteid}>
-                {option.nombreCliente}
+            {states.map(option => (
+              <MenuItem key={option.id} value={option.id}>
+                {option.description}
               </MenuItem>
             ))}
           </CustomTextField>
@@ -643,29 +595,15 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
+
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Tickets'
+              placeholder={TraduccionPages(param).Tickets.OrdenesTabla.buscar}
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
-            {/* <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setAddUserOpen(!addUserOpen)}
-              className='is-full sm:is-auto'
-            >
-              Añadir producto
-            </Button> */}
+            <Buttonexport data={data} />
           </div>
         </div>
 
@@ -702,7 +640,7 @@ const TicketsOrdenTable = ({ tableData }: { tableData?: any[] }) => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    <CircularProgress disableShrink />
                   </td>
                 </tr>
               </tbody>

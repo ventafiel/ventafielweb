@@ -16,6 +16,8 @@ import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import ClientesListTable from '@/components/LoyaltyComponents/Clientes/TableClientes'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 export default function Loyalti() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -26,8 +28,6 @@ export default function Loyalti() {
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
   // const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
-
-  console.log(datarequest.data)
 
   const [data, setData] = useState({
     puntos_Emitidos: 0,
@@ -93,8 +93,8 @@ export default function Loyalti() {
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineAreaYearlySalesChart
-            title='Puntos Emitidos'
-            subheader='Ultimo Mes'
+            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosEmitidos.titulo}
+            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosEmitidos.Subtitulo}
             Total={Number(data.puntos_Emitidos)}
             Porcertanje={Number(data.porcentaje_Emitidos)}
             series={seriesDataEmitidos}
@@ -113,8 +113,8 @@ export default function Loyalti() {
         </Grid> */}
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
-            title='Cantidad de Clientes'
-            subtitle='Ultima Semana'
+            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartCantidadClientes.titulo}
+            subtitle={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartCantidadClientes.Subtitulo}
             stats={String(data.nuevos_clientesUltimaSemana)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
@@ -130,8 +130,8 @@ export default function Loyalti() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineChartProfit
-            title='Puntos Pendientes'
-            subheader='Ultimo Mes'
+            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
+            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
             Total={data.puntos_Pendientes}
             Porcertanje={data.porcentaje_Pendientes}
             seriesData={seriesDataPendientes}
@@ -139,17 +139,17 @@ export default function Loyalti() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
-            title='Puntos Pendientes'
-            subheader='Ultimo Mes'
+            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
+            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
             Total={data.puntos_Consumidos.toString()}
             Porcertanje={porcentajeEmitidos.toString()}
             chartColor={[theme.palette.warning.main]}
             width='320px'
-            height='220px'
+            height='250px'
           />
         </Grid>
         <Grid item xs={12}>
-          <ClientesListTable />
+          <ClientesListTable params={useParams()} />
         </Grid>
       </Grid>
     </div>

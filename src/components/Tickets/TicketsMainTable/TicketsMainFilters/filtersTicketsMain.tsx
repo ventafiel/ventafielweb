@@ -15,6 +15,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetSucursales, /*GetOperators,*/ GetTerminals } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // import Sucursales from '../../home/Sucursales/page'
 //import { data } from '../../../../../components/Comprobantes/TableComprobantes';
@@ -64,6 +66,7 @@ type TerminalsSchema = {
 }
 
 const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
+  const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const ActualCompany = {
@@ -169,7 +172,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           fullWidth
           required
           id='ticketNumber'
-          label='Numero de Ticket'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.numeroTickets}
           defaultValue=''
         />
       </Grid>
@@ -180,7 +183,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           fullWidth
           required
           id='value'
-          label='Valor'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.valor}
           defaultValue=''
         />
       </Grid>
@@ -191,7 +194,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           fullWidth
           required
           id='initSequence'
-          label='Secuencia Inicio'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.secuenciaInicio}
           defaultValue=''
         />
       </Grid>
@@ -202,7 +205,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           fullWidth
           required
           id='endSequence'
-          label='Secuencia Fin'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.secuenciaFin}
           defaultValue=''
         />
       </Grid>
@@ -213,7 +216,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           fullWidth
           required
           id='ncf'
-          label='NCF'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.nfc}
           defaultValue=''
         />
       </Grid>
@@ -224,7 +227,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           fullWidth
           required
           id='bill'
-          label='Factura'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.factura}
           defaultValue=''
         />
       </Grid>
@@ -232,14 +235,14 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
         <CustomTextField
           select
           fullWidth
-          label='Terminal'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.terminal}
           required
           id='select-terminal'
           value={terminal}
           onChange={e => setterminal(e.target.value)}
           SelectProps={{ displayEmpty: true }}
         >
-          <MenuItem value=''>Selecciona Terminal</MenuItem>
+          <MenuItem value=''>{TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaTerminal}</MenuItem>
           {terminals.map(trminal => {
             return (
               <MenuItem key={trminal.terminalid} value={trminal.terminal}>
@@ -253,14 +256,14 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
         <CustomTextField
           select
           fullWidth
-          label='Lugar de Consumo'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.lugarConsumo}
           required
           id='select-company'
           value={branch}
           onChange={e => setbranch(e.target.value)}
           SelectProps={{ displayEmpty: true }}
         >
-          <MenuItem value=''>Selecciona Terminal</MenuItem>
+          <MenuItem value=''>{TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaTerminal}</MenuItem>
           {sucursales.map(sucursal => {
             return (
               <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
@@ -294,8 +297,10 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           selected={initDate}
           id='select-initDate'
           onChange={(date: Date) => setinitDate(date)}
-          placeholderText='Seleccione la fecha de inicio'
-          customInput={<CustomTextField label='Fecha Inicio' required fullWidth />}
+          placeholderText={TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaFechaInicio}
+          customInput={
+            <CustomTextField label={TraduccionPages(params)?.Tickets.TicketsFiltro.fechaInicio} required fullWidth />
+          }
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} lg={3}>
@@ -303,8 +308,10 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           selected={endDate}
           id='select-endDate'
           onChange={(date: Date) => setendDate(date)}
-          placeholderText='Seleccione la fecha de Fin'
-          customInput={<CustomTextField label='Fecha Fin' required fullWidth />}
+          placeholderText={TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaFechaFin}
+          customInput={
+            <CustomTextField label={TraduccionPages(params)?.Tickets.TicketsFiltro.fechaFin} required fullWidth />
+          }
         />
       </Grid>
       {/* <Grid item xs={12} sm={6} md={2} lg={2}>
@@ -343,19 +350,19 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
         <CustomTextField
           select
           fullWidth
-          label='Estado'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.estado}
           required
           id='select-state'
           value={state}
           onChange={e => setstate(e.target.value)}
           SelectProps={{ displayEmpty: true }}
         >
-          <MenuItem value={0}>Todos</MenuItem>
-          <MenuItem value={1}>Disponible para asignar</MenuItem>
-          <MenuItem value={2}>Activo</MenuItem>
-          <MenuItem value={3}>Inactivo</MenuItem>
-          <MenuItem value={4}>Consumido</MenuItem>
-          <MenuItem value={5}>Cancelado</MenuItem>
+          <MenuItem value={0}>{TraduccionPages(params)?.Tickets.TicketsFiltro.todos}</MenuItem>
+          <MenuItem value={1}>{TraduccionPages(params)?.Tickets.TicketsFiltro.disponible}</MenuItem>
+          <MenuItem value={2}>{TraduccionPages(params)?.Tickets.TicketsFiltro.activo}</MenuItem>
+          <MenuItem value={3}>{TraduccionPages(params)?.Tickets.TicketsFiltro.inactivo}</MenuItem>
+          <MenuItem value={4}>{TraduccionPages(params)?.Tickets.TicketsFiltro.consumido}</MenuItem>
+          <MenuItem value={5}>{TraduccionPages(params)?.Tickets.TicketsFiltro.cancelado}</MenuItem>
           {/* {terminals.map(terminal => {
             return (
               <MenuItem key={terminal.terminalid} value={terminal.terminal}>
@@ -369,14 +376,14 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
         <CustomTextField
           select
           fullWidth
-          label='Asignado a'
+          label={TraduccionPages(params)?.Tickets.TicketsFiltro.asignadoA}
           required
           id='select-state'
           value={clients}
           onChange={e => setclients(Number(e.target.value))}
           SelectProps={{ displayEmpty: true }}
         >
-          <MenuItem value=''>Selecciona Terminal</MenuItem>
+          <MenuItem value=''>{TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaTerminal}</MenuItem>
           {/* {clientsCall.map(client => {
             return (
               <MenuItem key={client.terminalid} value={client.terminal}>

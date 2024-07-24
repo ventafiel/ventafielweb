@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -39,7 +38,7 @@ import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearServicio from '@/components/Reservaciones/Configuracion/Servicios-profesionales/ButtonCrearServicio'
+import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
@@ -48,6 +47,8 @@ import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDel
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -110,6 +111,8 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const UserListTable = ({ tableData }: { tableData: any }) => {
+  const params = useParams()
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -122,10 +125,10 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown />
+        cell: () => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={data} />
       }),
       columnHelper.accessor('nombre', {
-        header: 'nombre',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -133,7 +136,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('tiempo', {
-        header: 'tiempo',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.tiempo}
@@ -141,7 +144,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('precio', {
-        header: 'precio',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.precio}
@@ -149,7 +152,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('descripcion', {
-        header: 'descripcion',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.descripcion}
@@ -200,24 +203,14 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de servicios
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.titulo}
           </Typography>
-        </CardContent>
-        <CardContent>
-          <Grid container spacing={6}>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Desde' />
-            </Grid>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Hasta' />
-            </Grid>
-          </Grid>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
             className='is-full sm:is-auto'
           />
 
@@ -234,7 +227,10 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearServicio />
+            <ButtonCrear
+              buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear}
+              tipoNegocio={'servicios-profesionales'}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>

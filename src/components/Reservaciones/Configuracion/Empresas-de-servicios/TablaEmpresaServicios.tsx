@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -33,13 +32,13 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import type { SalonType } from '@/types/apps/Reservaciones/salonType'
+import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
 // Component Imports
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import ButtonCrearSalon from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/ButtonCrearEmpresaServicios'
+import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 
 // Util Imports
@@ -48,6 +47,8 @@ import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDel
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -58,7 +59,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ReservacionesTypeWithAction = SalonType & {
+type ReservacionesTypeWithAction = ServiciosTypes & {
   action?: string
 }
 
@@ -109,7 +110,9 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const TablaSalon = ({ tableData }: { tableData: any }) => {
+const UserListTable = ({ tableData }: { tableData: any }) => {
+  const params = useParams()
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -122,45 +125,37 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown />
+        cell: () => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={data} />
       }),
-      columnHelper.accessor('mesa', {
-        header: 'mesa',
+      columnHelper.accessor('nombre', {
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.mesa}
+            {row.original.nombre}
           </Typography>
         )
       }),
-      columnHelper.accessor('cantidadPersonas', {
-        header: 'cantidad  de personas',
+      columnHelper.accessor('tiempo', {
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidadPersonas}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('localizacion', {
-        header: 'localizacion',
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.localizacion}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('tipo', {
-        header: 'tipo',
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.tipo}
+            {row.original.tiempo}
           </Typography>
         )
       }),
       columnHelper.accessor('precio', {
-        header: 'precio',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.precio}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('descripcion', {
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.descripcion}
           </Typography>
         )
       })
@@ -208,24 +203,14 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            Lista de Servicios
+            {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.titulo}
           </Typography>
-        </CardContent>
-        <CardContent>
-          <Grid container spacing={6}>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Desde' />
-            </Grid>
-            <Grid item xs={2.2}>
-              <CustomTextField fullWidth label='' placeholder='Hasta' />
-            </Grid>
-          </Grid>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
             className='is-full sm:is-auto'
           />
 
@@ -242,7 +227,10 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrearSalon />
+            <ButtonCrear
+              buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear}
+              tipoNegocio={'servicios-profesionales'}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -315,4 +303,4 @@ const TablaSalon = ({ tableData }: { tableData: any }) => {
   )
 }
 
-export default TablaSalon
+export default UserListTable

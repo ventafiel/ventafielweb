@@ -84,7 +84,7 @@ const Logo = () => {
   // return <Img src='/next.svg' width={100} height={25} alt='logo' /> // for example
   return (
     <Link href={getLocalizedUrl('/', locale as Locale)} className='flex items-center'>
-      <VuexyLogo />
+      <VuexyLogo Img=''/>
     </Link>
   )
 }

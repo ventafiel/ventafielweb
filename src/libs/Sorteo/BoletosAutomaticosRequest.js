@@ -1,8 +1,10 @@
 'use client'
 
+import { SorteoApI } from '../ApiConfi'
+
 export const GetBoletosAutomaticos = async params => {
   try {
-    const response = await fetch(`https://localhost:7015/api/sorteos/GetBoletosAutomaticos`, {
+    const response = await fetch(`${SorteoApI}/sorteos/GetBoletosAutomaticos`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

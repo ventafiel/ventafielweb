@@ -1,13 +1,28 @@
 export type Values = {
-    clientcode?: string
-    clienteId?: number
-    companycode?: string
-    empresaId?: number
-    empresaName?: string
-    rnc?: string
-    tipoUsuariO?: string
+  clientcode?: string
+  clienteId?: number
+  companycode?: string
+  empresaId?: number
+  empresaName?: string
+  rnc?: string
+  tipoUsuariO?: string
+  colorWeb?: string
+  modulos?: modulos
 }
 
 export type Token = {
-    token?: string
+  token?: string
+}
+
+export type modulos = {
+  moduloid?: number
+  nombre?: string
+  link?: string
+  accionesDtos?: opcionesDto
+}
+
+export type opcionesDto = {
+  accionid?: number
+  nombre?: string
+  link?: string
 }

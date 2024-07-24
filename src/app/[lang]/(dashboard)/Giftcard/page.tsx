@@ -9,6 +9,8 @@ import type { CustomersCardType } from '@/types/apps/GiftCard/Customers'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import TableCustomers from '@/components/GiftCard/TableCustomers'
 import { useEffect, useState } from 'react'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 export default function Giftcard() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -72,15 +74,21 @@ export default function Giftcard() {
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <LineChartProfit title='Clientes' subheader='A la fecha' Total={100} Porcertanje={110} seriesData={series} />
+          <LineChartProfit
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Clientes}
+            subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Alafecha}
+            Total={100}
+            Porcertanje={110}
+            seriesData={series}
+          />
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <SalesOverview
             Total={String(dataCards.estadosCard?.total)}
-            title='Estado de Clinetes'
-            title1v='Activos'
-            title2v='Inactivos'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.EstadoClientes}
+            title1v={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Activos}
+            title2v={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Inactivos}
             SubVtotal={String(dataCards.estadosCard?.activos)}
             SubStotal={String(dataCards.estadosCard?.inactivos)}
             porcertaje=''
@@ -93,7 +101,7 @@ export default function Giftcard() {
           <LineAreaDailySalesChart
             series={series!}
             avatarIcon='tabler-users'
-            title='Compras del año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual}
             avatarColor={theme.palette.Slider.primaryTrack}
             Porcertanje={80}
             coloricon='primary'
@@ -103,7 +111,7 @@ export default function Giftcard() {
           <LineAreaDailySalesChart
             avatarIcon='tabler-user-plus'
             series={series!}
-            title='Consumos del año'
+            title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ConsumoAnual}
             avatarColor={theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
@@ -111,7 +119,7 @@ export default function Giftcard() {
         </Grid>
 
         <Grid item xs={12}>
-          <TableCustomers CustomersData={data != null ? data : []} />
+          <TableCustomers CustomersData={data != null ? data : []} params={useParams()} />
         </Grid>
       </Grid>
     </div>

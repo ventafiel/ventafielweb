@@ -69,7 +69,13 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-import { CardContent } from '@mui/material'
+import { CardContent, Chip } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import Buttonexport from '@/components/utils/Buttonexport'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+import { getInitials } from '@/utils/getInitials'
+import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import EDDropDown from './EDDropDown'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -160,16 +166,36 @@ const DebouncedInput = ({
 
 //const tableData = [{}]
 
+type DropStatus = {
+  estado: string
+}
+type DropCategoria = {
+  categoria: string
+}
+type DropStock = {
+  stock: string
+}
+
+type Props = {
+  params: any
+  tableData?: any[]
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TableProducts = ({ tableData }: { tableData?: any[] }) => {
+const TableProducts = ({ tableData, params }: Props) => {
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const [status, setStatus] = useState<DropStatus['estado']>('')
+  const [statusCategoria, setCategoria] = useState<DropCategoria['categoria']>('')
+
+  const [Stock, setStock] = useState<DropStock['stock']>('')
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -198,114 +224,113 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
           />
         )
       },
-      columnHelper.accessor('code', {
-        header: 'Producto',
+      columnHelper.accessor('producto', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            {getAvatar({ avatar: row.original.avatar, producto: row.original.producto })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.code}
+                <strong>{row.original.producto}</strong>
+                <br />
+                {row.original.productoSub}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('barCode', {
-        header: 'Categoria',
+      columnHelper.accessor('categoria', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Categoria,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
+            {row.original.iconCategoria}
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.barCode}
+                {row.original.categoria}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
-        header: 'Stock',
+      columnHelper.accessor('stock', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Existencia,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.stock}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
-        header: 'SKU',
+      columnHelper.accessor('sku', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.SKU,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.sku}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
-        header: 'Price',
+      columnHelper.accessor('precio', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Precio,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.precio}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
-        header: 'QTY',
+      columnHelper.accessor('qty', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.QTY,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.qty}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
-        header: 'Status',
+      columnHelper.accessor('status', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                <Chip label={row.original.status} color='success' size='small' variant='tonal'></Chip>
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
-        header: 'Actions',
+      columnHelper.accessor('acciones', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            <div>
+              <EDDropDown data={row.original} titulo='Modificar' />
             </div>
           </div>
         )
@@ -344,10 +369,24 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const getAvatar = (params: Pick<ProductosTypes, 'avatar' | 'producto'>) => {
+    const { avatar, producto } = params
+
+    if (avatar) {
+      return <CustomAvatar src={avatar} skin='light' size={34} variant='square' />
+    } else {
+      return (
+        <CustomAvatar skin='light' size={34} variant='square'>
+          {getInitials(producto as string)}
+        </CustomAvatar>
+      )
+    }
+  }
+
   return (
     <>
       <Card>
-        <CardHeader title='Filtro' className='pbe-4' />
+        <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={8}>
@@ -357,9 +396,10 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
                 id='select-country'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
-                placeholder='Select Status'
+                value={status}
+                onChange={e => setStatus(e.target.value)}
               >
-                <MenuItem value='10'>Select Status</MenuItem>
+                <MenuItem value=''>Select Status</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
@@ -368,9 +408,10 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
                 id='select-country'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
-                placeholder='Select Categoria'
+                value={statusCategoria}
+                onChange={e => setCategoria(e.target.value)}
               >
-                <MenuItem value='10'>Select Categoria</MenuItem>
+                <MenuItem value=''>Select Categoria</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
@@ -379,9 +420,10 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
                 id='select-country'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
-                placeholder='Select Stock'
+                value={Stock}
+                onChange={e => setStock(e.target.value)}
               >
-                <MenuItem value='10'>Select Stock</MenuItem>
+                <MenuItem value=''>Select Stock</MenuItem>
               </CustomTextField>
             </Grid>
           </Grid>
@@ -403,24 +445,17 @@ const TableProducts = ({ tableData }: { tableData?: any[] }) => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Product'
+              placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+            <Buttonexport data={data != null ? data : []} />
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               className='is-full sm:is-auto'
               href='Productos/AddProducts'
             >
-              Añadir producto
+              {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}
             </Button>
           </div>
         </div>
