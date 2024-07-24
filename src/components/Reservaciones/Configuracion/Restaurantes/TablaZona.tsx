@@ -215,7 +215,6 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             <ButtonCrear
               buttonTitle={'Crear Zona'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
               tipoNegocio={'restaurante'}
-              data={[]}
             />
           </div>
         </div>

@@ -8,13 +8,12 @@ type OpenDialogOnElementClickProps = {
   element: ComponentType<any>
   dialog: ComponentType<any>
   elementProps?: any
-  dialogProps?: any,
-  data: any
+  dialogProps?: any
 }
 
 const OpenDialogOnElementClick = (props: OpenDialogOnElementClickProps) => {
   // Props
-  const { element: Element, dialog: Dialog, elementProps, dialogProps, data } = props
+  const { element: Element, dialog: Dialog, elementProps, dialogProps } = props
 
   // States
   const [open, setOpen] = useState(false)
@@ -33,7 +32,7 @@ const OpenDialogOnElementClick = (props: OpenDialogOnElementClickProps) => {
       {/* Receive element component as prop and we will pass onclick event which changes state to open */}
       <Element onClick={handleOnClick} {...restElementProps} />
       {/* Receive dialog component as prop and we will pass open and setOpen props to that component */}
-      <Dialog open={open} setOpen={setOpen} data={data} />
+      <Dialog open={open} setOpen={setOpen} data={dialogProps} />
     </>
   )
 }

@@ -4,7 +4,8 @@ import TabContext from "@mui/lab/TabContext";
 import TabPanel from "@mui/lab/TabPanel";
 import { Box, Tab, Tabs } from "@mui/material"
 import dynamic from "next/dynamic";
-import { SyntheticEvent, useState  } from "react";
+import { useState  } from "react";
+import type {SyntheticEvent} from "react"
 import TablaZona from "./Restaurantes/TablaZona";
 
 const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))

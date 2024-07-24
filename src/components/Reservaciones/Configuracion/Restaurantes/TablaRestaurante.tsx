@@ -49,7 +49,6 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { alignProperty } from '@mui/material/styles/cssUtils'
 import { GetReservaciones_Disponibles, UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 declare module '@tanstack/table-core' {
@@ -94,9 +93,13 @@ const DebouncedInput = ({
 
 
   useEffect(() => {
+
     setValue(initialValue)
+
     const timeout = setTimeout(() => {
+      
       onChange(value)
+
     }, debounce)
 
     return () => clearTimeout(timeout)
@@ -123,14 +126,17 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const [globalFilter, setGlobalFilter] = useState('')
   
   const UpdateStatus = async (row: any) => {
+    
     const params = {
       empresaid: InfoUser.empresaId,
       status: (row.enable == true ? false : true),
       Reservacion: row.id
     }
+    
     await UpdateReservacionDisponibleStatus(params)
 
     const dataRequest = await GetReservaciones_Disponibles(params.empresaid)
+
     setData(dataRequest)
   }
 
@@ -272,7 +278,6 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             <ButtonCrear
               buttonTitle={'Crear Articulo'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
               tipoNegocio={'restaurante'}
-              data={[]}
             />
           </div>
         </div>

@@ -11,7 +11,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Divider, Drawer, IconButton, MenuItem, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
+import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { useState } from 'react'
 import { CreateReservaciones_Disponibles, UpdateReservacionDisponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
@@ -72,6 +72,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     else { 
       await CreateReservaciones_Disponibles(params)
     }
+    
      location.reload()
   }
 

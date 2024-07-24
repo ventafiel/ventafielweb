@@ -1,6 +1,7 @@
 'use client'
 
 import Articulos from '@/components/Reservaciones/Configuracion/TabArticulos'
+
 // Next Imports
 // import dynamic from 'next/dynamic'
 
