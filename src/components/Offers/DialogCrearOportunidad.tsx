@@ -275,20 +275,10 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                     <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                       Imagen, Video o Link de video de Youtube
                     </Typography>
+                    <Button onClick={handleClose} variant='tonal' style={{ marginBottom: '15px' }}>
+                      Buscar Archivo
+                    </Button>
                     <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
-                    {/* <input type='file' accept='image/*, video/*' onChange={handleFileChange} /> */}
-                    {/* Opcional: campo para ingresar el enlace de YouTube */}
-                    {/* <input type="text" onChange={handleLinkChange} /> */}
-                    {/* <Button type='file' variant='tonal' color='primary'>
-                      Buscar imagen
-                    </Button> */}
-
-                    {/* <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                      Imagen, Video o Link de video de Youtube
-                    </Typography>
-                    <Button variant='tonal' color='primary'>
-                      Subir
-                    </Button> */}
                   </div>
                 </Grid>
               </Grid>
