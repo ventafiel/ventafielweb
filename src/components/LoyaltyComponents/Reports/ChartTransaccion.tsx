@@ -92,7 +92,7 @@ const ChartTransaccion = (
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
   const primaryColorWithOpacity = rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`)
 
-  if (!series) {
+  if (!series || series.length == 1) {
     series = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
   }
 
