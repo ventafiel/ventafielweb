@@ -4,21 +4,7 @@ import { useState, useEffect } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 import type { Breakpoint } from '@mui/material'
-import {
-  Avatar,
-
-  // ClickAwayListener,
-  // Fade,
-  FormControlLabel,
-  Grid,
-  IconButton,
-  List,
-  ListItem,
-
-  // Paper,
-  // Popper,
-  Switch
-} from '@mui/material'
+import { Avatar, FormControlLabel, Grid, Switch } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -27,21 +13,12 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { useDropzone } from 'react-dropzone'
-import { toast } from 'react-toastify'
 
-import classNames from 'classnames'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
 import { InsertOffert, UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
-
-type FileProp = {
-  name: string
-  type: string
-  size: number
-}
 
 type PropCreate = {
   open: boolean
@@ -57,6 +34,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   const [itemsSelected, setItemsSelected] = useState<OfertaItemsType[]>([])
 
   const [nombre, setNombre] = useState<string>('')
+
+  // const [estado, setEstado] = useState<string>('')
 
   const [checked, setChecked] = useState(false)
   const [categoriaId, setCategoriaId] = useState<string>('')
@@ -78,8 +57,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
-  const [UpFile, SetUpFile] = useState('')
-  const [files, setFiles] = useState<File[]>([])
 
   const Title = typeId == 0 ? 'Crear Contenido' : 'Editar Contenido'
 
@@ -91,70 +68,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     })
   }, [])
 
-  const { getRootProps, getInputProps } = useDropzone({
-    maxFiles: 1,
-    maxSize: 2000000,
-    accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
-    },
-    onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      SetUpFile('none')
-    },
-    onDropRejected: () => {
-      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-        autoClose: 3000
-      })
-    }
-  })
-
-  const renderFilePreview = (file: FileProp) => {
-    if (file.type.startsWith('image')) {
-      return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
-    } else {
-      return <i className='tabler-file-description' />
-    }
-  }
-
-  const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = files
-    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-
-    setFiles([...filtered])
-    SetUpFile('')
-  }
-
-  const fileList = files.map((file: FileProp) => (
-    <ListItem key={file.name}>
-      <div className='file-details'>
-        <div className='file-preview'>{renderFilePreview(file)}</div>
-        <div>
-          <Typography className='file-name'>{file.name}</Typography>
-          <Typography className='file-size' variant='body2'>
-            {Math.round(file.size / 100) / 10 > 1000
-              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-          </Typography>
-        </div>
-      </div>
-      <IconButton onClick={() => handleRemoveFile(file)}>
-        <i className='tabler-x text-xl' />
-      </IconButton>
-    </ListItem>
-  ))
-
-  const handleRemoveAllFiles = () => {
-    SetUpFile('')
-    setFiles([])
-  }
-
-  const handlerVision = (event: any) => () => {
-    event.preventDefault()
-    SetUpFile('none')
-    console.log(UpFile, 'asdasd')
-  }
-
-  const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setInitDate(null)
     setEndDate(null)
     setChecked(event.target.checked)
@@ -207,6 +121,27 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   const handleClose = () => {
     onClose()
   }
+
+  // const menuItems = [
+  //   {
+  //     id: '1',
+  //     nombre: 'Navidad'
+  //   }
+  // ]
+
+  // const handleFileChange = (event: any) => {
+  //   const file = event.target.files[0]
+
+  //   console.log(file)
+
+  //   // Aquí podrías hacer algo con el archivo seleccionado, como subirlo al servidor
+  // }
+
+  // const handleLinkChange = (event: any) => {
+  //   const youtubeLink = event.target.value
+
+  //   console.log(youtubeLink)
+  // }
 
   return (
     <>
@@ -263,7 +198,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
                 <Grid item xs={12} sm={12} md={12} lg={12}>
                   <FormControlLabel
-                    control={<Switch defaultChecked checked={checked} onChange={handleChangeCheck} />}
+                    control={<Switch defaultChecked checked={checked} onChange={handleChange} />}
                     label='Programar contenido'
                   />
                 </Grid>
@@ -333,68 +268,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                   alignItems='center'
                   marginTop={'20px'}
                 >
-                  {UpFile.length == 0 && img.length <= 0 ? (
-                    <>
-                      <div {...getRootProps({ className: 'dropzone' })}>
-                        <input {...getInputProps()} />
-                        <div
-                          className='flex items-center flex-col'
-                          style={{ alignItems: 'center', alignContent: 'center', display: UpFile }}
-                        >
-                          <Avatar variant='rounded' className='mbe-3'>
-                            <i className='tabler-camera-plus' />
-                          </Avatar>
-                          {/* <Typography variant='h4' className='mbe-2.5'>
-                          Texto
-                        </Typography> */}
-                          <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                            Imagen, Video o Link de video de Youtube
-                            <a
-                              href='/'
-                              onClick={e => handlerVision(e)}
-                              className='text-textPrimary no-underline'
-                            ></a>{' '}
-                          </Typography>
-                          <br />
-                          {/* <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>
-                          Browse Image
-                        </Button> */}
-                          <Button onClick={e => handlerVision(e)} variant='tonal' style={{ marginBottom: '15px' }}>
-                            Buscar Archivo
-                          </Button>
-
-                          <br />
-                        </div>
-                      </div>
-                    </>
-                  ) : null}
-                  {!files.length ? (
-                    <>
-                      <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                        Link de Youtube
-                      </Typography>
-                      <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
-                    </>
-                  ) : null}
-                  {files.length && img.length <= 0 ? (
-                    <>
-                      <List>{fileList}</List>
-                      <div className='buttons'>
-                        <Button
-                          color='error'
-                          className={classNames('min-is-[150px]')}
-                          variant='outlined'
-                          onClick={handleRemoveAllFiles}
-                        >
-                          Remove All
-                        </Button>
-                        <Button variant='contained' className={classNames('min-is-[150px]')}>
-                          Upload Files
-                        </Button>
-                      </div>
-                    </>
-                  ) : null}
-                  {/* <Avatar variant='rounded' className='mbe-3'>
+                  <Avatar variant='rounded' className='mbe-3'>
                     <i className='tabler-camera-plus' />
                   </Avatar>
                   <div>
@@ -405,7 +279,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                       Buscar Archivo
                     </Button>
                     <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
-                  </div> */}
+                  </div>
                 </Grid>
               </Grid>
 
