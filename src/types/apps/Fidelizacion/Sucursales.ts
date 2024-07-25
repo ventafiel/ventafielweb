@@ -7,6 +7,18 @@ export type SucursalesTypes = {
   Country: string
   Orders: number
   Monto: number
+
+  Estado: string
+  ciudad: string
+  bandera: string
+  pais: string
+  direccion1: string
+  direccion2: string
+  direccion3: string
+  paisid: string
+  ciudadid: string
+  estadoid: string
+  empresaid: number
 }
 
 export type SucursalesCompanyTypes = {

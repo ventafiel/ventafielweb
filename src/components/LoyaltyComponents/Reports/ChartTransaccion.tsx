@@ -18,7 +18,6 @@ import classnames from 'classnames'
 import type { ThemeColor } from '@core/types'
 
 // Components Imports
-import OptionMenu from '@core/components/option-menu'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 // Util Imports
@@ -158,7 +157,6 @@ const ChartTransaccion = (
       <CardHeader
         title={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.CantidadTransacciones}
         subheader={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ResumenGanaciasSemanales}
-        action={<OptionMenu options={['Refresh', 'Update', 'Share']} />}
       />
       <CardContent className='flex flex-col gap-5'>
         {data.map((item, index) => (
