@@ -170,8 +170,6 @@ const Page = () => {
     String(montosFidelizacionAnual.monto[1])
   ]
 
-  console.log(subtitles, 'subtietulos')
-
   if (!datatransaccionesPordia) {
     datatransaccionesPordia = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
   }
@@ -179,6 +177,12 @@ const Page = () => {
   if (!datatransaccionesPormes) {
     datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
   }
+
+  if (datatransaccionesPormes.length == 1) {
+    datatransaccionesPormes = [{ ...datatransaccionesPormes, data: [0, 0, 0] }]
+  }
+
+  console.log('Transacciones por dia')
 
   return (
     <div>
