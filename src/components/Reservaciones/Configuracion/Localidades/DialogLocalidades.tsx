@@ -1,0 +1,136 @@
+'use client'
+
+// React Imports
+
+// MUI Imports
+import Button from '@mui/material/Button'
+
+import CustomTextField from '@core/components/mui/TextField'
+
+// Style Imports
+import { Divider, Drawer, IconButton, MenuItem, Typography } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
+import { useState } from 'react'
+import { CreateLocalidad, UpdateLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
+
+type ArticulosType = {
+  Nombre: string,
+  Img_url: string,
+  Price: number
+}
+
+type RoleDialogProps = {
+  open: boolean
+  setOpen: (open: boolean) => void
+  data?: ZonaType,
+  title: string
+}
+
+const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
+  const params = useParams()
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+
+  const initialData: ArticulosType = {
+    Nombre: data?.Nombre || '',
+    Img_url: '',
+    Price: data?.Precio || 0,
+  }
+
+
+
+
+  const [formData, setFormData] = useState<ArticulosType>(initialData)
+
+  const handleCreate = async () => {
+    const params = {
+        id: data?.ID,
+        empresaId: InfoUser.empresaId,
+        nombre: formData.Nombre,
+        price: formData.Price,
+        imG_url: formData.Img_url
+    }
+
+    console.log(params)
+
+    if(title != null){
+        await UpdateLocalidad(params)
+    }
+    else { 
+        await CreateLocalidad(params)
+    }
+
+     //location.reload()
+  }
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setOpen(false)
+    setFormData(initialData)
+  }
+
+  return (
+    <Drawer
+    open={open}
+    anchor='right'
+    variant='temporary'
+    onClose={handleClose}
+    ModalProps={{ keepMounted: true }}
+    sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+  >
+    <div className='flex items-center justify-between plb-5 pli-6'>
+      <Typography variant='h5'>{title || 'Crear Articulo'}</Typography>
+      <IconButton onClick={handleClose}>
+        <i className='tabler-x text-textPrimary' />
+      </IconButton>
+    </div>
+    <Divider />
+    <div>
+      <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+              <CustomTextField
+                label={'Nombre'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
+                variant='outlined'
+                fullWidth
+                placeholder='Localizacion'
+                value={formData.Nombre}
+                onChange={e => setFormData({...formData, Nombre: e.target.value})}
+              />
+            <CustomTextField
+                  label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
+                  variant='outlined'
+                  type={'file'}
+                  fullWidth
+                  placeholder=''
+                  value={formData.Img_url}
+                  onChange={e => setFormData({...formData, Img_url: e.target.value})}
+                />
+              <CustomTextField
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
+                variant='outlined'
+                type='number'
+                fullWidth
+                placeholder='$0'
+                value={formData.Price}
+                onChange={e => setFormData({...formData, Price: Number(e.target.value)})}
+              />
+
+        <div className='flex items-center gap-4'>
+        <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
+            {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
+          </Button>
+          <Button variant='contained' type='submit' onClick={handleCreate}>
+            {TraduccionPages(params).Compras.CategoriaDrawer.add}
+          </Button>
+        </div>
+      </form>
+    </div>
+  </Drawer>
+  )
+}
+
+export default DialogCrearRestaurante
