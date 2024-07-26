@@ -17,13 +17,15 @@ const PaymentsButton = ({ callback }: Props) => {
 
   const getInvoices = () => {
     const data = JSON.parse(window.localStorage.getItem('facturas') ?? '')
+
     return data
   }
+
   return (
     <>
       <PayPalScriptProvider
         options={{
-          'client-id': 'AYe6pQ-D72JjaCMcf4n5r-kdWb4szdlKcXjjam2PH-6-VMGujFSsqxLHuvc2pUUh9_6vOHAKVo5rbGrJ',
+          clientId: 'AYe6pQ-D72JjaCMcf4n5r-kdWb4szdlKcXjjam2PH-6-VMGujFSsqxLHuvc2pUUh9_6vOHAKVo5rbGrJ',
           currency: 'USD'
         }}
       >
@@ -31,9 +33,11 @@ const PaymentsButton = ({ callback }: Props) => {
           style={{ layout: 'horizontal', color: 'white' }}
           createOrder={async () => {
             const facturas = getInvoices()
+
             if (facturas && facturas.length == 0) {
               alert('No hay facturas seleccionadas')
               callback()
+
               return
             }
 
@@ -42,14 +46,17 @@ const PaymentsButton = ({ callback }: Props) => {
 
               body: JSON.stringify(facturas)
             })
+
             const data = await res.json()
+
             return data.result
           }}
-          onCancel={data => {}}
           onApprove={async (data, actions) => {
-            const { orderID, payerID, billingToken, paymentID /*paymentSource*/ } = data
+            // const { orderID, payerID, billingToken, paymentID /*paymentSource*/ } = data
+
             await actions.order?.capture()
             callback()
+
             /*
                   info de pago luego que el cliente acepta el monto
               billingToken: null

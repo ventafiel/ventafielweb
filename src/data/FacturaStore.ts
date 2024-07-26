@@ -1,28 +1,18 @@
 import { create } from 'zustand'
-import { devtools } from 'zustand/middleware'
 
 type FacturaStoreType = {
-  facturas: []
-  addFactura: (factura) => void
-  removeFactura: (factura) => void
+  facturas: any[]
+  addFactura: (factura: any) => void
+  removeFactura: (factura: any) => void
 }
 
-export const useFacturasSelecionadasStore = create<FacturaStoreType>(
-  devtools(
-    set => ({
-      facturas: [],
+export const useFacturasSelecionadasStore = create<FacturaStoreType>(set => ({
+  facturas: [],
 
-      addFactura: factura =>
-        set(state => ({
-          facturas: [
-            ...state.facturas.filter(facturaItem => facturaItem.invoiceNumber !== factura.invoiceNumber),
-            factura
-          ]
-        })),
+  addFactura: factura =>
+    set(state => ({
+      facturas: [...state.facturas.filter(facturaItem => facturaItem.invoiceNumber !== factura.invoiceNumber), factura]
+    })),
 
-      removeFactura: factura =>
-        set(state => ({ facturas: state.facturas.filter(facturaItem => facturaItem !== factura) }))
-    }),
-    { enabled: true }
-  )
-)
+  removeFactura: factura => set(state => ({ facturas: state.facturas.filter(facturaItem => facturaItem !== factura) }))
+}))
