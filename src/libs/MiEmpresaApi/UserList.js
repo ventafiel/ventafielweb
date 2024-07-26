@@ -198,11 +198,11 @@ export const UpdateUsuario = async params => {
   }
 }
 
-export const UpdateEmpresasContacsInfo = async params => {
+export const UpdateEmpresasContacsInfo = async (params, empresaid) => {
   console.log(params.colorWeb, 'colores')
 
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/UpdateEmpresasContacsInfo`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateEmpresasContacsInfo?empresaid=${empresaid}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

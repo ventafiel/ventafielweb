@@ -197,6 +197,7 @@
         "Guardar": "Save",
         "Cancelar": "Cancel",
         "NuevoCliente": "New Client",
+        "ActivarTerminal": "Activate Terminal",
         "Pagar": "Pay"
       },
       "chartsEmpresa": {

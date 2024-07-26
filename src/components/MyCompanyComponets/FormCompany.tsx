@@ -729,7 +729,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
             variant='contained'
             className={classNames('min-is-[200px]')}
             onClick={() => {
-              UpdateEmpresasContacsInfo(infoEmpresa)
+              UpdateEmpresasContacsInfo(infoEmpresa,valor.empresaId)
                 .then(response => {
                   setAlert({ message: response, severity: 'success' })
                 })
