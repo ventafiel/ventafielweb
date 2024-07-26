@@ -12,7 +12,6 @@ const UseFidelizacionHook = (fn, params) => {
     try {
       const response = await fn(params)
 
-      console.log('Esta es la respuseta de la respuesta', response)
       setData(response)
     } catch (error) {
     } finally {
