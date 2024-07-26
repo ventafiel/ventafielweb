@@ -56,6 +56,14 @@ module.exports = {
         count: 1
       }
     ],
+    'import/named': 0,
+    'import/no-unresolved': [
+      'error',
+      {
+        ignore: ['^uuid/V4/.+']
+      }
+    ],
+    'import/no-named-as-default': 0,
     'import/order': [
       'off',
       {

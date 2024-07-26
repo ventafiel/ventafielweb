@@ -72,7 +72,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
   )
 
   const [files, setFiles] = useState<File[]>([])
-  const [logo, SetLogo] = useState(null)
   const [UpFile, SetUpFile] = useState('')
 
   const { settings, updateSettings } = useSettings()
@@ -99,16 +98,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
-      return (
-        <img
-          className='w-400 h-60 inline-block mr-5'
-          alt={file.name}
-          onDragEnd={e => {
-            console.log('termino de dibugar ')
-          }}
-          src={URL.createObjectURL(file as any)}
-        />
-      )
+      return <img className='w-400 h-60 inline-block mr-5' alt={file.name} src={URL.createObjectURL(file as any)} />
     } else {
       return <i className='tabler-file-description' />
     }
@@ -343,19 +333,25 @@ const FormCompany = ({ params }: CustomizerProps) => {
       })) as [any]
     }))
   }
+
   const UploadFile = async () => {
     if (files.length > 0 && files.length == 1) {
       const file = files[0]
 
       const formulario = new FormData()
+
       formulario.append('file', file)
 
       const resp = await fetch('/api/Empresa', {
         body: formulario,
         method: 'POST'
       })
+
       const res = await resp.json()
       const { url } = res
+
+      console.info('esta es la url de la imagen', url)
+
       //TODO: guardar la imagen url en la base de datos
     }
   }

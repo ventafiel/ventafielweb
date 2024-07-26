@@ -63,8 +63,9 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "src/components/Reservaciones/Configuracion/SelectedOptionContext.js"
-, "src/utils/DataUsers.js"  ],
+    "src/components/Reservaciones/Configuracion/SelectedOptionContext.js",
+    "src/utils/DataUsers.js"
+  ],
   "exclude": [
     "node_modules"
   ]
