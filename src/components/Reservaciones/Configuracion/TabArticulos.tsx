@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useState  } from "react";
 import type {SyntheticEvent} from "react"
 import TablaZona from "./Restaurantes/TablaZona";
+import Localidad from "./Localidades/Localidades";
 
 const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))
 
@@ -30,13 +31,13 @@ const Articulos = () => {
                     aria-label="primary tabs example"
                     >
                         <Tab value="one" label="Articulos" />
-                        <Tab value="two" label="Zonas" />
+                        <Tab value="two" label="localizaciones" />
                     </Tabs>
                 <TabPanel value="one">
                     <Restaurante/>
                 </TabPanel>
                 <TabPanel value="two">
-                    <TablaZona tableData={[]}/>
+                    <Localidad/>
                 </TabPanel>
             </Box>
             </TabContext>

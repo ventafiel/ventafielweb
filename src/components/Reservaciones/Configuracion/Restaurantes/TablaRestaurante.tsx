@@ -190,11 +190,11 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('localizacion', {
+      columnHelper.accessor('localizacionName', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.localizacion}
+            {row.original.localizacionName}
           </Typography>
         )
       }),
