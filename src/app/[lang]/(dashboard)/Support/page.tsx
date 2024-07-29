@@ -4,6 +4,7 @@ import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
 import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
+import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import TableSupport from '@/components/support/TableSupport'
@@ -97,6 +98,8 @@ const Page = () => {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
+            height='200px'
+            width='268px'
           />
         </Grid>
         <Grid item xs={2.4}>
@@ -109,6 +112,8 @@ const Page = () => {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
+            height='200px'
+            width='268px'
           />
         </Grid>
         <Grid item xs={2.4}>
@@ -121,6 +126,8 @@ const Page = () => {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
+            height='200px'
+            width='268px'
           />
         </Grid>
         <Grid item xs={2} lg={2.35}>
@@ -130,6 +137,8 @@ const Page = () => {
             Total={String(Cards.slaCumplimiento)}
             Porcertanje={String(Cards.slaCumplimiento)}
             chartColor={[Theme.palette.warning.main]}
+            width='260px'
+            height='200px'
           />
         </Grid>
         <Grid item xs={2.2}>
@@ -139,6 +148,8 @@ const Page = () => {
             Total={String(Cards.satisfaccion)}
             Porcertanje={String(Cards.satisfaccion)}
             chartColor={[Theme.palette.error.main]}
+            width='272px'
+            height='200px'
           />
         </Grid>
         <Grid item xs={12}>
