@@ -1,5 +1,6 @@
 // Type Imports
 export type ProductosTypes = {
+  id: number
   producto: string
   productoSub: string
   avatar: string
@@ -7,7 +8,9 @@ export type ProductosTypes = {
   iconCategoria: string
   stock: string
   sku: string
-  precio: string
-  qty: string
+  precio: number
+  qty: number
   status: string
+  code: string
+  empresaid: number
 }
