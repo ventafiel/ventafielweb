@@ -61,7 +61,8 @@ import type { TransitionProps } from '@mui/material/transitions'
 import { Dialog, DialogActions, DialogContent, DialogTitle, Slide } from '@mui/material'
 import React from 'react'
 
-import PaymentsButtons from '@components/PaymentsButtons/page'
+//import PaymentsButtons from '@components/PaymentsButtons/page'
+
 import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -400,7 +401,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
         </DialogTitle>
         <DialogContent>
           <div>
-            <PaymentsButtons callback={handleClose} />
+            {/* <PaymentsButtons callback={handleClose} /> */}
           </div>
 
           {/* <DialogContentText id='alert-dialog-slide-description'>
