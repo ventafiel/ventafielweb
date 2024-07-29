@@ -1,6 +1,7 @@
 // QA
-// export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
-export const FidelizacionAPI = 'http://localhost:5268/api'
+export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
+
+// export const FidelizacionAPI = 'http://localhost:5268/api'
 
 // export const FidelizacionAPI = 'http://localhost:5268/api'
 
