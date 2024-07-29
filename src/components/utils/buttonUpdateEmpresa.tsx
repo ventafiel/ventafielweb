@@ -33,12 +33,9 @@ type Props = {
 }
 
 const UpdateEmpresa = async (params: any) => {
-  console.log(params)
   params.empresaid = 8
 
-  const response = await UpdateEmpresaConfiguracion(params)
-
-  console.log(response)
+  await UpdateEmpresaConfiguracion(params)
 }
 
 const ButtonUpdateEmpresa = ({ data }: Props) => {
