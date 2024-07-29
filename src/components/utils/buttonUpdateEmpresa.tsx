@@ -33,12 +33,11 @@ type Props = {
 }
 
 const UpdateEmpresa = async (params: any) => {
-  console.log(params)
-  params.empresaid = 8
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-  const response = await UpdateEmpresaConfiguracion(params)
+  params.empresaid = empresaId
 
-  console.log(response)
+  await UpdateEmpresaConfiguracion(params)
 }
 
 const ButtonUpdateEmpresa = ({ data }: Props) => {

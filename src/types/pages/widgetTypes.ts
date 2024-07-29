@@ -38,11 +38,9 @@ export type CardStatsVerticalProps = {
   avatarIconSize?: number
   avatarSkin?: CustomAvatarProps['skin']
   avatarColor?: ThemeColor
-  chipText: string
+  chipText?: string
   chipColor?: ThemeColor
   chipVariant?: ChipProps['variant']
-  height: string
-  width: string
 }
 
 export type CardStatsWithAreaChartProps = {

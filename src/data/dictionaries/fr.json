@@ -3,7 +3,7 @@
     "Productos": "Produits",
     "Fidelizacion": "Fidélisation",
     "GiftCard": "Carte-cadeau",
-    "Ofertas": "Offres",
+    "Ofertas": "Contenu",
     "Compras": "Achats",
     "Referimientos": "Recommandations",
     "Linesacredito": "Ligne de crédit",
@@ -119,13 +119,20 @@
         "Pais/Region": "Pays/Région",
         "Ciudad": "Ville",
         "Estado": "État",
+        "clave": "Clé",
         "Telefono": "Téléphone",
         "Correo": "Email",
         "Sucursales": "Succursales",
         "Usuarios": "Utilisateurs",
         "Roles/Permisos": "Rôles/Permissions",
         "CrearUsuario": "Créer un Utilisateur",
+        "ModificarUsuario": "Modifier Utilisateur",
         "Nombre": "Nom",
+        "Cedula": "Cédula",
+        "turno": "Tour",
+        "admin": "Administrateur",
+        "Recarga": "Mobile Recharge",
+        "limite": "Limite",
         "Contraseña": "Mot de passe",
         "RepetirContraseña": "Répéter le Mot de passe",
         "Codigo": "Code",
@@ -135,7 +142,10 @@
         "CrearRol": "Créer un Rôle",
         "NombreRol": "Nom du Rôle",
         "Terminales": "Terminaux",
-        "BotonAceptar": "Accepter"
+        "BotonAceptar": "Accepter",
+        "pais": "Pays",
+        "modificar": "Modifier",
+        "eliminar": "Supprimer"
       },
       "formcontactos": {
         "nombre": "Nom",
@@ -194,6 +204,7 @@
         "Guardar": "Enregistrer",
         "Cancelar": "Annuler",
         "NuevoCliente": "Nouveau Client",
+        "ActivarTerminal": "Activer le terminal",
         "Pagar": "Payer"
       },
       "chartsEmpresa": {
@@ -216,6 +227,17 @@
         "STituloCardLogo": "Téléchargez votre Logo Ici",
         "SubTituloCardLogo": "PNG avec fond transparent 512 x 512 px maximum",
         "BotonUpload": "Rechercher une image"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "Modifier Sucursal",
+        "tituloCrear": "Créer Sucursal",
+        "rnc": "RNC Sucursal",
+        "nombre": "Nom",
+        "texto1": "Ligne de texte 1",
+        "texto2": "Ligne de texte 2",
+        "texto3": "Ligne de texte 3",
+        "boton1": "Enregistrer",
+        "boton2": "Annuler"
       }
     }
   },

@@ -69,23 +69,13 @@ export default function Loyalti() {
             chipText='+24.67%'
             chipColor='success'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineChartProfit title='' subheader='' Total={10} Porcertanje={20} seriesData={seriesData} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <RadialBarChart
-            title=''
-            subheader=''
-            Total=''
-            Porcertanje=''
-            chartColor={[theme.palette.error.main]}
-            width='320px'
-            height='220px'
-          />
+          <RadialBarChart title='' subheader='' Total='' Porcertanje='' chartColor={[theme.palette.error.main]} />
         </Grid>
         <Grid item xs={12}>
           <ClientesListTable params={useParams()} />

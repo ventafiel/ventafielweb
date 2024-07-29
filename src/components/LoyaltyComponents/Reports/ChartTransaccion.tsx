@@ -18,7 +18,6 @@ import classnames from 'classnames'
 import type { ThemeColor } from '@core/types'
 
 // Components Imports
-import OptionMenu from '@core/components/option-menu'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 // Util Imports
@@ -93,7 +92,7 @@ const ChartTransaccion = (
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
   const primaryColorWithOpacity = rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`)
 
-  if (!series) {
+  if (!series || series.length == 1) {
     series = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
   }
 
@@ -158,7 +157,6 @@ const ChartTransaccion = (
       <CardHeader
         title={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.CantidadTransacciones}
         subheader={TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ResumenGanaciasSemanales}
-        action={<OptionMenu options={['Refresh', 'Update', 'Share']} />}
       />
       <CardContent className='flex flex-col gap-5'>
         {data.map((item, index) => (

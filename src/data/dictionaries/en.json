@@ -3,7 +3,7 @@
     "Productos": "Products",
     "Fidelizacion": "Loyalty",
     "GiftCard": "Gift Card",
-    "Ofertas": "Offers",
+    "Ofertas": "Content",
     "Compras": "Purchases",
     "Referimientos": "Referrals",
     "Linesacredito": "Line of Credit",
@@ -125,7 +125,14 @@
         "Usuarios": "Users",
         "Roles/Permisos": "Roles/Permissions",
         "CrearUsuario": "Create User",
+        "ModificarUsuario": "Modify User",
         "Nombre": "Name",
+        "Cedula": "ID Card",
+        "clave": "Key",
+        "turno": "Shift",
+        "admin": "Administrator",
+        "Recarga": "Recharge Mobile",
+        "limite": "Limit",
         "Contraseña": "Password",
         "RepetirContraseña": "Repeat Password",
         "Codigo": "Code",
@@ -135,7 +142,10 @@
         "CrearRol": "Create Role",
         "NombreRol": "Role Name",
         "Terminales": "Terminals",
-        "BotonAceptar": "Accept"
+        "BotonAceptar": "Accept",
+        "pais": "Country",
+        "modificar": "Modify",
+        "eliminar": "Delete"
       },
       "formcontactos": {
         "nombre": "Name",
@@ -194,6 +204,7 @@
         "Guardar": "Save",
         "Cancelar": "Cancel",
         "NuevoCliente": "New Client",
+        "ActivarTerminal": "Activate Terminal",
         "Pagar": "Pay"
       },
       "chartsEmpresa": {
@@ -216,6 +227,17 @@
         "STituloCardLogo": "Upload your logo here",
         "SubTituloCardLogo": "PNG with Transparent Background 512 x 512 px maximum",
         "BotonUpload": "Browse Image"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "Modify Branch",
+        "tituloCrear": "Create Branch",
+        "rnc": "Branch RNC",
+        "nombre": "Name",
+        "texto1": "Text line 1",
+        "texto2": "Text line 2",
+        "texto3": "Text line 3",
+        "boton1": "Save",
+        "boton2": "Cancel"
       }
     }
   },
@@ -721,8 +743,13 @@
       "operadores": "Operators"
     },
     "ConfiguracionCheckCards": {
-      "tituloRestaurante": "Restaurant",
-      "subtituloRestaurante": "Bars, Nightclubs, Dining Rooms.",
+      "tituloRestaurante": "Item Reservations",
+      "DescripcionRestaurante": "Business Type for",
+      "subtituloRestaurante": [
+        "Bars",
+        "Nightclubs",
+        "Dining Rooms"
+      ],
       "tituloServiciosProfesionales": "Professional Services",
       "subtituloServiciosProfesionales": "Doctors, Mechanics, Electricians, Barbers, Event Planners, etc.",
       "tituloEmpresaServicio": "Service Company",

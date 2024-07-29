@@ -240,8 +240,6 @@ export default function Giftcard({ params }: Props) {
             chipText={'30'}
             chipColor='success'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
 
@@ -258,8 +256,6 @@ export default function Giftcard({ params }: Props) {
             chipText={'30'}
             chipColor='info'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
 
@@ -276,8 +272,6 @@ export default function Giftcard({ params }: Props) {
             chipText={'30'}
             chipColor='error'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
 

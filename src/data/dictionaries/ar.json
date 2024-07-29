@@ -3,7 +3,7 @@
     "Productos": "المنتجات",
     "Fidelizacion": "الولاء",
     "GiftCard": "بطاقة هدية",
-    "Ofertas": "العروض",
+    "Ofertas": "محتوى",
     "Compras": "المشتريات",
     "Referimientos": "الإحالات",
     "Linesacredito": "خط الائتمان",
@@ -125,7 +125,14 @@
         "Usuarios": "المستخدمون",
         "Roles/Permisos": "الأدوار/الصلاحيات",
         "CrearUsuario": "إنشاء مستخدم",
+        "ModificarUsuario": "تعديل مستخدم",
         "Nombre": "الاسم",
+        "limite": "حد",
+        "turno": "نوبة",
+        "clave": "مفتاح",
+        "Recarga": "إعادة الشحن",
+        "admin": "مسؤول",
+        "Cedula": "بطاقة الهوية",
         "Contraseña": "كلمة المرور",
         "RepetirContraseña": "تكرار كلمة المرور",
         "Codigo": "الرمز",
@@ -135,7 +142,10 @@
         "CrearRol": "إنشاء دور",
         "NombreRol": "اسم الدور",
         "Terminales": "النقاط",
-        "BotonAceptar": "قبول"
+        "BotonAceptar": "قبول",
+        "pais": "بلد",
+        "modificar": "تعديل",
+        "eliminar": "حذف"
       },
       "formcontactos": {
         "nombre": "الاسم",
@@ -194,6 +204,7 @@
         "Guardar": "حفظ",
         "Cancelar": "إلغاء",
         "NuevoCliente": "عميل جديد",
+        "ActivarTerminal": "تفعيل المحطة",
         "Pagar": "دفع"
       },
       "chartsEmpresa": {
@@ -216,6 +227,17 @@
         "STituloCardLogo": "ارفع شعارك هنا",
         "SubTituloCardLogo": "PNG بخلفية شفافة بحد أقصى 512 × 512 بكسل",
         "BotonUpload": "بحث عن صورة"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "تعديل الفرع",
+        "tituloCrear": "إنشاء فرع",
+        "rnc": "RNC الفرع",
+        "nombre": "الاسم",
+        "texto1": "سطر النص 1",
+        "texto2": "سطر النص 2",
+        "texto3": "سطر النص 3",
+        "boton1": "حفظ",
+        "boton2": "إلغاء"
       }
     }
   },

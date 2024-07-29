@@ -3,11 +3,9 @@
 import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
-import { GetRequest, GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
+import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
-import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import CardStatVertical from '@/components/card-statistics/Vertical'
-import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChart'
 import TableSupport from '@/components/support/TableSupport'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useEffect, useState } from 'react'
@@ -57,17 +55,9 @@ const Page = () => {
   }
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode)
   const RequestDataCards = UseFidelizacionHook(GetRequestCard, valor.clientcode)
 
   const [Cards, SetCards] = useState<CardsType>(initialgenearlData)
-  const [data, setData] = useState([RequestData])
-
-  useEffect(() => {
-    if (RequestData.data && typeof RequestData.data === 'object') {
-      setData(...[RequestData.data])
-    }
-  }, [RequestData.data])
 
   useEffect(() => {
     if (RequestDataCards.data && typeof RequestDataCards.data === 'object') {
@@ -86,7 +76,6 @@ const Page = () => {
         data: Cards.solicitudesPorMes.map(item => item.total)
       }
     ]
-    console.log(datatransaccionesPormes, 'mes')
   }
 
   if (datatransaccionesPormes?.values()) {
@@ -98,69 +87,62 @@ const Page = () => {
   return (
     <div>
       <Grid container spacing={{ xs: 2, md: 3 }} style={{ display: 'flex' }}>
-        <Grid item xs={3.3}>
-          <LineAreaDailySalesChart
-            avatarIcon='tabler-clipboard-text'
-            series={datatransaccionesPormes!}
-            title='Solicitudes del año'
-            avatarColor={Theme.palette.warning.main}
-            Porcertanje={80}
-            coloricon='error'
-          />
-        </Grid>
-        <Grid item xs={2}>
-          <DistributedBarChartOrder
-            title='Puntos Emitidos'
-            subheader='Ultimo Mes'
-            Total='$150'
-            Porcertanje='19.05%'
-            actionSelectedColor={Theme.palette.warning.main}
-            series={datatransaccionesPormes!}
-            width='220px'
-            height='263px'
-          />
-        </Grid>
-        <Grid item xs={2}>
+        <Grid item xs={2.4}>
           <CardStatVertical
             title='Solicitudes Pendientes'
-            subtitle='Ultima Semana'
+            subtitle=''
             stats={String(Cards.solicitudesPendientes)}
             avatarColor='error'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText='+24.67%'
-            chipColor='error'
-            chipVariant='tonal'
-            height='263px'
-            width='220px'
+          />
+        </Grid>
+        <Grid item xs={2.4}>
+          <CardStatVertical
+            title='Solicitudes Diarias Cerradas'
+            subtitle=''
+            stats={`${Cards.solicitudesDiariasCerradas[0] == undefined ? 0 : Cards.solicitudesDiariasCerradas[0]}`}
+            avatarColor='success'
+            avatarIcon='tabler-clipboard-text'
+            avatarSkin='light'
+            avatarSize={44}
+            avatarIconSize={28}
+          />
+        </Grid>
+        <Grid item xs={2.4}>
+          <CardStatVertical
+            title='Solicitudes Por Mes'
+            subtitle={`${Cards.solicitudesPorMes[0]?.months == undefined ? '' : 'Mes de ' + Cards.solicitudesPorMes[0]?.months}`}
+            stats={` ${Cards.solicitudesPorMes[0]?.total == undefined ? 0 : Cards.solicitudesPorMes[0]?.total}`}
+            avatarColor='warning'
+            avatarIcon='tabler-clipboard-text'
+            avatarSkin='light'
+            avatarSize={44}
+            avatarIconSize={28}
           />
         </Grid>
         <Grid item xs={2} lg={2.35}>
           <RadialBarChart
             title='Cumplimiento SLA'
-            subheader='Expenses more'
+            subheader=''
             Total={String(Cards.slaCumplimiento)}
             Porcertanje={String(Cards.slaCumplimiento)}
             chartColor={[Theme.palette.warning.main]}
-            width='260px'
-            height='263px'
           />
         </Grid>
-        <Grid item xs={2}>
+        <Grid item xs={2.2}>
           <RadialBarChart
             title='Indice de Satisfaccion'
-            subheader='Than Last Month'
+            subheader=''
             Total={String(Cards.satisfaccion)}
             Porcertanje={String(Cards.satisfaccion)}
             chartColor={[Theme.palette.error.main]}
-            width='260px'
-            height='263px'
           />
         </Grid>
         <Grid item xs={12}>
-          <TableSupport Data={data != undefined ? data : []} />
+          <TableSupport />
         </Grid>
       </Grid>
     </div>

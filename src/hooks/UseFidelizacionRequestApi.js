@@ -2,27 +2,19 @@
 import { useEffect, useState } from 'react'
 
 const UseFidelizacionHook = (fn, params) => {
-
   const [data, setData] = useState([])
 
   const [loading, setLoading] = useState(false)
 
   const fetchData = async () => {
-
     setLoading(true)
 
     try {
-
       const response = await fn(params)
 
       setData(response)
-
-    } 
-    catch (error) {
-
-    } 
-    finally {
-
+    } catch (error) {
+    } finally {
       setLoading(false)
     }
   }
@@ -34,7 +26,6 @@ const UseFidelizacionHook = (fn, params) => {
   const refresh = async () => fetchData()
 
   return { data, loading, refresh }
-
 }
 
 export default UseFidelizacionHook

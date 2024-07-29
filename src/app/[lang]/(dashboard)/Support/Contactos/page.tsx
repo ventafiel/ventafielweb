@@ -77,38 +77,34 @@ const Contacts = () => {
   }, [getContatocs.data])
 
   return (
-    <div>
-      <Grid item xs={12}>
-        <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-          <div className='flex flex-col gap-2'>
-            <ContactsComponent
-              Nombre={value?.agenteDeCobro != null ? value.agenteDeCobro.name : ''}
-              Contacto={value.agenteDeCobro != null ? value.agenteDeCobro.number : ''}
-              departamento={value.agenteDeCobro != null ? 'Agente De Cobros' : ''}
-              imageUrl={value.agenteDeCobro != null ? value.agenteDeCobro.imageUrl : ''}
-            />
-          </div>
-
-          <div className='flex flex-col gap-2'>
-            <ContactsComponent
-              Nombre={value.servicioAlCliente != null ? value.servicioAlCliente.name : ''}
-              Contacto={value.servicioAlCliente != null ? value.servicioAlCliente.number : ''}
-              departamento={value.servicioAlCliente != null ? 'Servicio al Cliente' : ''}
-              imageUrl={value.servicioAlCliente != null ? value.servicioAlCliente.imageUrl : ''}
-            />
-          </div>
-
-          <div className='flex flex-col gap-2'>
-            <ContactsComponent
-              Nombre={value.vendedor != null ? value.vendedor.name : ''}
-              Contacto={value.vendedor != null ? value.vendedor.number : ''}
-              departamento={value.vendedor != null ? 'Vendedor' : ''}
-              imageUrl={value.vendedor != null ? value.vendedor.imageUrl : ''}
-            />
-          </div>
-        </div>
+    <Grid container>
+      <Grid xs={12} md={4} className='mb-4 flex justify-center'>
+        <ContactsComponent
+          Nombre={value?.agenteDeCobro != null ? value.agenteDeCobro.name : ''}
+          Contacto={value.agenteDeCobro != null ? value.agenteDeCobro.number : ''}
+          departamento={value.agenteDeCobro != null ? 'Agente De Cobros' : ''}
+          imageUrl={value.agenteDeCobro != null ? value.agenteDeCobro.imageUrl : ''}
+        />
       </Grid>
-    </div>
+
+      <Grid xs={12} md={4} className='mb-4 flex justify-center'>
+        <ContactsComponent
+          Nombre={value.servicioAlCliente != null ? value.servicioAlCliente.name : ''}
+          Contacto={value.servicioAlCliente != null ? value.servicioAlCliente.number : ''}
+          departamento={value.servicioAlCliente != null ? 'Servicio al Cliente' : ''}
+          imageUrl={value.servicioAlCliente != null ? value.servicioAlCliente.imageUrl : ''}
+        />
+      </Grid>
+
+      <Grid xs={12} md={4} className='mb-4 flex justify-center'>
+        <ContactsComponent
+          Nombre={value.vendedor != null ? value.vendedor.name : ''}
+          Contacto={value.vendedor != null ? value.vendedor.number : ''}
+          departamento={value.vendedor != null ? 'Vendedor' : ''}
+          imageUrl={value.vendedor != null ? value.vendedor.imageUrl : ''}
+        />
+      </Grid>
+    </Grid>
   )
 }
 

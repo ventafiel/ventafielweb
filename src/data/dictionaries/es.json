@@ -3,7 +3,7 @@
     "Productos": "Productos",
     "Fidelizacion": "Fidelizacion",
     "GiftCard": "Tarjeta de regalo",
-    "Ofertas": "Ofertas",
+    "Ofertas": "Contenido",
     "Compras": "Compras",
     "Referimientos": "Referimientos",
     "Linesacredito": "Linea de Credito",
@@ -125,9 +125,16 @@
         "Usuarios": "Usuarios",
         "Roles/Permisos": "Roles/Permisos",
         "CrearUsuario": "Crear Usuario",
+        "ModificarUsuario": "Modificar Usuario",
         "Nombre": "Nombre",
+        "Cedula": "Cedula",
+        "limite": "Limite",
         "Contraseña": "Contraseña",
         "RepetirContraseña": "Repetir Contraseña",
+        "turno": "Turno",
+        "admin": "Administrador",
+        "Recarga": "Recarga Celular",
+        "clave": "Clave",
         "Codigo": "Codigo",
         "Rol": "Rol",
         "AdministraSitio": "Administra el Sitio",
@@ -135,7 +142,10 @@
         "CrearRol": "Crear Rol",
         "NombreRol": "Nombre del Rol",
         "Terminales": "Terminales",
-        "BotonAceptar": "Aceptar"
+        "BotonAceptar": "Aceptar",
+        "pais": "Pais",
+        "modificar": "Modificar",
+        "eliminar": "Eliminar"
       },
       "formcontactos": {
         "nombre": "Nombre",
@@ -193,6 +203,7 @@
         "Restablecer": "Restablecer Clave",
         "Guardar": "Guardar",
         "Cancelar": "Cancelar",
+        "ActivarTerminal": "Activar Terminal",
         "NuevoCliente": "Nuevo Cliente",
         "Pagar": "Pagar"
       },
@@ -216,6 +227,17 @@
         "STituloCardLogo": "Sube Tu logo aqui",
         "SubTituloCardLogo": "PNG con Fondo Transparente 512 x 512 px máximo",
         "BotonUpload": "Buscar Imagen"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "Modificar Sucursal",
+        "tituloCrear": "Crear Sucursal",
+        "rnc": "RNC Sucursal",
+        "nombre": "Nombre",
+        "texto1": "Linea de texto 1",
+        "texto2": "Linea de texto 2",
+        "texto3": "Linea de texto 3",
+        "boton1": "Guardar",
+        "boton2": "Cancelar"
       }
     }
   },
@@ -721,7 +743,7 @@
       "operadores": "Operadores"
     },
     "ConfiguracionCheckCards": {
-      "tituloRestaurante": "Restaurante",
+      "tituloRestaurante": "Reservaciones de Articulos",
       "subtituloRestaurante": "Bares, Discotecas, Comedores.",
       "tituloServiciosProfesionales": "Servicios Profesionales",
       "subtituloServiciosProfesionales": "Doctores, Mecanicos, Electricistas, Barberos, Planificadora de eventos, etc.",

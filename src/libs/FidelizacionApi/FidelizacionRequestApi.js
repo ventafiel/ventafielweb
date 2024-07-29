@@ -66,7 +66,7 @@ export const getConsumos = async params => {
 
 export const GetCardsConsumos = async params => {
   const dataparams = {
-    empresaid: params.empresaid
+    empresaid: params
   }
 
   try {
