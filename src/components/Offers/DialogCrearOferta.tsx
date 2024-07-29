@@ -123,13 +123,13 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
 
               <Grid item container spacing={1}>
                 <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
-                  <Button onClick={handleGuardar} variant='tonal'>
-                    Guardar
+                  <Button onClick={handleClose} variant='tonal' color='secondary'>
+                    Cancelar
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    Cancelar
+                  <Button onClick={handleGuardar} variant='tonal'>
+                    Guardar
                   </Button>
                 </Grid>
               </Grid>
