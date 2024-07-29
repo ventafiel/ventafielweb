@@ -185,8 +185,10 @@ const TableEstadoCuenta = ({ param }: Props) => {
             const {
               original: { importRemain, invoiceNumber }
             } = row
+
             addFactura({ importRemain, invoiceNumber })
           }
+
           return (
             <Checkbox
               {...{
@@ -252,31 +254,31 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('importRemain', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.importRemain}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('Monto', {
+      //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.importRemain}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
 
-      columnHelper.accessor('importRemain', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.importRemain}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('BalancePendiente', {
+      //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.importRemain}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
 
       columnHelper.accessor('invoiceDescription', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
@@ -321,6 +323,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
+
   const [open, setOpen] = React.useState(false)
 
   const handleClickOpen = () => {
@@ -330,6 +333,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
   const handleClose = () => {
     setOpen(false)
   }
+
   // manejo de items selecionado
 
   return (

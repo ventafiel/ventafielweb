@@ -300,8 +300,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>
-              <div className='flex flex-col gap-2'>
-
+                <div className='flex flex-col gap-2'>
                   <Typography>TOTAL</Typography>
                   <CustomNumberInput
                     id='country'
