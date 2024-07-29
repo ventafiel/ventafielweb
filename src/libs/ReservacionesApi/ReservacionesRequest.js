@@ -55,26 +55,6 @@ export const GetReservaciones_Disponible = async (params) => {
 export const CreateReservaciones_Espacio = async (params) => {
     try {
 
-        console.log(JSON.stringify({
-            empresaid : params.empresaid,
-            tipoNegocio : params.tipoNegocio,
-            articulo :  params.Articulo,
-            description :  params.description ,
-            startDate : params.startDate,
-            endDate : params.endDate ,
-            allDay : params.allDay,
-            EventTypeBool :  params.EventType ,
-            executed : params.executed,
-            isEnable : params.isEnable,
-            reservacion_Espacio : {
-              empresaID : params.empresaid,
-              title :  ''+params.Articulo+'',
-              qty : params.qty,
-              price : params.price,
-              total : params.total
-           }
-       }))
-
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
             {
                 method: 'POST',
@@ -94,7 +74,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                      isEnable : params.isEnable,
                      reservacion_Espacio : {
                        empresaID : params.empresaid,
-                       title :  params.Articulo ,
+                       title : ' ' ,
                        qty : params.qty,
                        price : params.price,
                        total : params.total
@@ -174,6 +154,40 @@ export const UpdateReservacionDisponibleStatus = async (params) => {
                 method: 'PUT'
             }
         )        
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const ValidReservacion = async (params) => {
+    try {
+
+        console.log(JSON.stringify({
+            empresaid : params.empresaid,
+            Articulo :  params.Articulo,
+            startDate : params.startDate,
+            endDate : params.endDate ,
+        }))
+
+        const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, 
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                    empresaid : params.empresaid,
+                    Articulo :  params.Articulo,
+                    startDate : params.startDate,
+                    endDate : params.endDate ,
+                })
+            }
+
+        )
+        
+        return response.json()
     }
     catch(error){
         console.log('Error: ', error)

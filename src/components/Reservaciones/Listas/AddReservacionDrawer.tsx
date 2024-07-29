@@ -16,10 +16,9 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
-import { CreateReservaciones_Espacio } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservaciones_Espacio, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { GetReservaciones_Disponibles } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import {
   Unstable_NumberInput as BaseNumberInput,
   numberInputClasses,
@@ -143,8 +142,20 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     
      await CreateReservaciones_Espacio(params)
 
-     //location.reload()
+     location.reload()
+  }
 
+  const handlerValidacion = async () => {
+    const params = {
+      empresaid: InfoUser.empresaId,
+      Articulo: formData.Articulo,
+      startDate:formData.StartDate,
+      endDate: formData.EndDate,
+  }
+
+    const value = await ValidReservacion(params)
+
+    console.log(value)
   }
 
   const handleStartDate = (date: Date) => {
@@ -189,8 +200,8 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     return (
       <BaseNumberInput
         slots={{
-          root: StyledInputRoot,
-          input: StyledInputElement,
+           root: StyledInputRoot,
+           input: StyledInputElement,
         }}
         {...props}
         ref={ref}
@@ -260,7 +271,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               selected={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
-              dateFormat={!formData.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
+              dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='Start Date' registername='startDate' />}
               onChange={(date: Date) => setFormData({ ...formData, StartDate: new Date(date) })}
               onSelect={handleStartDate}
@@ -273,11 +284,11 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               minDate={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
-              dateFormat={!formData.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
+              dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='End Date' registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate: new Date(date) })}
             />
-              <Button variant='contained' startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
+              <Button variant='contained' onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
                 Validar Reservacion
               </Button>
             <FormControl>
@@ -368,12 +379,8 @@ const StyledInputRoot = styled('div')(
   color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
   background: ${theme.palette.mode === 'dark' ? grey[900] : '#fff'};
   border: 1px solid ${theme.palette.mode === 'dark' ? grey[700] : grey[200]};
-   box-shadow: 0px 2px 4px ${
-     theme.palette.mode === 'dark' ? 'rgba(0,0,0, 0.5)' : 'rgba(0,0,0, 0.05)'
-   };
+ 
 
-  overflow: hidden;
-  column-gap: 8px;
   padding: 4px;
 
   &.${numberInputClasses.focused} {
@@ -398,15 +405,12 @@ const StyledInputElement = styled('input')(
   font-family: inherit;
   font-weight: 400;
   width: 200px;
-  line-height: 1.5;
-  grid-column: 1/2;
-  grid-row: 1/3;
+
   color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
   background: inherit;
   border: none;
   border-radius: inherit;
-  padding: 8px 12px;
-  outline: 0;
+
 `,
 );
 
