@@ -5,6 +5,7 @@ export type Usuarios = {
   limite: number
   administrador: string
   recarga_celular: number
+  clave: string
 }
 
 export type UsuariosTerminales = {

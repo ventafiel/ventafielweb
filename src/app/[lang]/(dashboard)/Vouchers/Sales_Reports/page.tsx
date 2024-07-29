@@ -151,8 +151,6 @@ export default function Giftcard() {
             chipText={String(CardData.consumosSemanaPasada) + 'k'}
             chipColor='success'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2.5}>
@@ -168,8 +166,6 @@ export default function Giftcard() {
             chipText={String(CardData.impuestoSemanaPasada) + 'k'}
             chipColor='error'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2.6}>
@@ -185,8 +181,6 @@ export default function Giftcard() {
             chipText={String(CardData.propinaSemanaPasada) + 'k'}
             chipColor='primary'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -202,8 +196,6 @@ export default function Giftcard() {
             chipText={String(CardData.totalSemanaPasada) + 'k'}
             chipColor='info'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12}>

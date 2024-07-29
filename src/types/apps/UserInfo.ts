@@ -7,6 +7,7 @@ export type Values = {
   rnc?: string
   tipoUsuariO?: string
   colorWeb?: string
+  imageURL?: string
   modulos?: modulos
 }
 

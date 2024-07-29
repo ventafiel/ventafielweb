@@ -176,6 +176,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         estado: '',
         direccion3: '',
         colorWeb: '',
+        ImagUrl: '',
         email: ''
       }
     ],
@@ -203,6 +204,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         direccion3?: string
         email?: string
         colorWeb?: string
+        ImagUrl?: string
       }
     ]
 
@@ -236,6 +238,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         estado: data.infoEmpresa[0].estado,
         direccion3: data.infoEmpresa[0].direccion3,
         email: data.infoEmpresa[0].email,
+        ImagUrl: data.infoEmpresa[0].ImagUrl,
         colorWeb: valor.colorWeb
       }
     ],
@@ -350,7 +353,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
       const res = await resp.json()
       const { url } = res
 
-      console.info('esta es la url de la imagen', url)
+      handleInputChange('ImagUrl', url)
+
+      console.log(infoEmpresa.infoEmpresa[0])
 
       //TODO: guardar la imagen url en la base de datos
     }
@@ -729,14 +734,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
             variant='contained'
             className={classNames('min-is-[200px]')}
             onClick={() => {
-              UpdateEmpresasContacsInfo(infoEmpresa)
+              UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                 .then(response => {
                   setAlert({ message: response, severity: 'success' })
                 })
                 .catch(error => {
                   setAlert({ message: error, severity: 'error' })
                 })
-              console.log(infoEmpresa)
             }}
             disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
           >

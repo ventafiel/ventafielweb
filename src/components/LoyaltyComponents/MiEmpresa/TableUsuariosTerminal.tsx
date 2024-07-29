@@ -4,7 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 // MUI Imports
@@ -12,7 +11,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 
 // import Grid from '@mui/material/Grid'
@@ -38,6 +36,8 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import DialogCreaNewUserTerminal from './DialogCreaNewUserTerminal'
+import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
@@ -46,18 +46,18 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { Usuarios } from '@/types/apps/MiEmpresa/UsuariosTerminalesTypes'
-import type { Locale } from '@configs/i18n'
 
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+import OptionMenu from '@/@core/components/option-menu'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { DeleteUsuarioTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -147,6 +147,7 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[UserTerminalesData])
+  const [ViewModal, SetViewModal] = useState(false)
 
   useEffect(() => {
     setData(UserTerminalesData)
@@ -154,33 +155,58 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
 
   const [globalFilter, setGlobalFilter] = useState('')
 
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
   // Hooks
-  const { lang: locale } = useParams()
+  const [NewUSer, SetNewUSer] = useState([])
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+      columnHelper.accessor('clave', {
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.UsuarioID,
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
+          <div>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
+                    icon: 'tabler-edit text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerModificar(row.original)
+                      }
+                    }
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
+                    icon: 'tabler-trash text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        DeleteUsuarioTerminal(row.original.usuarioId, Values.rnc)
+                      }
+                    }
+                  }
+                ]}
+              />
+            </div>
+          </div>
         )
-      },
+      }),
 
       columnHelper.accessor('usuarioId', {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Codigo,
@@ -197,7 +223,9 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
       columnHelper.accessor('usuario', {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: '' })}
+
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.usuario}
@@ -340,8 +368,23 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
 
   //     setData(filteredData)
   //   }, [pais, UserTerminalesData, setData])
+
+  const Close = () => {
+    SetViewModal(false)
+  }
+
+  const HandlerModificar = async (row: any) => {
+    // const Params: any = {
+    //   User: [...row]
+    // }
+
+    SetNewUSer(row)
+    SetViewModal(true)
+  }
+
   return (
     <Card>
+      <DialogCreaNewUserTerminal open={ViewModal} onClose={Close} params={useParams()} datos={NewUSer} />
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
@@ -367,10 +410,12 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
           <Buttonexport data={data} />
           <Button
             variant='contained'
-            component={Link}
             startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
             className='is-full sm:is-auto'
+            onClick={() => {
+              SetNewUSer([])
+              SetViewModal(true)
+            }}
           >
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
           </Button>

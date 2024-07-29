@@ -793,7 +793,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
               className={classNames('min-is-[200px]')}
               disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
               onClick={() => {
-                UpdateEmpresasContacsInfo(infoEmpresa)
+                UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                   .then(response => {
                     setAlert({ message: response, severity: 'success' })
                   })
