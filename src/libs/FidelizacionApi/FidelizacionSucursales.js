@@ -95,7 +95,6 @@ export const InsertUsuarioTerminale = async (params, rnc) => {
       },
       body: JSON.stringify({
         rnc: String(rnc),
-        usuarioId: params.usuarioId,
         usuario: params.usuario,
         turno: params.turno,
         limite: params.limite,
