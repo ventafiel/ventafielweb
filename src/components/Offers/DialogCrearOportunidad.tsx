@@ -3,11 +3,9 @@ import Typography from '@mui/material/Typography'
 import { useState, useEffect } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import MenuItem from '@mui/material/MenuItem'
 import type { Breakpoint } from '@mui/material'
-import { Avatar, Grid } from '@mui/material'
+import { Avatar, FormControlLabel, Grid, Switch } from '@mui/material'
 
-// import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CardContent from '@mui/material/CardContent'
 
 import Dialog from '@mui/material/Dialog'
@@ -16,48 +14,107 @@ import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 
-// import { toast } from 'react-toastify'
-
-// import { useDropzone } from 'react-dropzone'
-
-// import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
-
 import DialogCloseButton from '@components/utils/DialogCloseButton'
-import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
-
-// import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
+import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
+import { InsertOffert, UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
 
 type PropCreate = {
   open: boolean
   onClose: () => void
   onCloseUpdate: () => void
-  data?: PremiosInstaType
+  data?: OfertaItemsType
+  typeId: number
 }
 
-// type FileProp = {
-//   name: string
-//   type: string
-//   size: number
-// }
+const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: PropCreate) => {
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
+  const [itemsSelected, setItemsSelected] = useState<OfertaItemsType[]>([])
+
   const [nombre, setNombre] = useState<string>('')
-  const [estado, setEstado] = useState<string>('')
+
+  // const [estado, setEstado] = useState<string>('')
+
+  const [checked, setChecked] = useState(false)
+  const [categoriaId, setCategoriaId] = useState<string>('')
+  const [initDate, setInitDate] = useState<Date | null | undefined>(null)
+  const [endDate, setEndDate] = useState<Date | null | undefined>(null)
+  const [descripcion, setDescripcion] = useState<string>('')
+  const [img, setImg] = useState<string>('')
 
   useEffect(() => {
     setNombre(...[String(data ? data.nombre : '')])
-    setEstado(...[String(data ? data?.premioid : '')])
+    setCategoriaId(...[String(data ? data.categoriaid : '')])
+    setInitDate(...[data ? data.fecha_inicio : null])
+    setEndDate(...[data ? data.fecha_fin : null])
+    setDescripcion(...[String(data ? data.descripcion : '')])
+    setImg(...[String(data ? data.img1 : '')])
+
+    setChecked(data?.fecha_fin && data?.fecha_inicio ? true : false)
   }, [data])
 
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
 
-  // const [files, setFiles] = useState<File[]>([])
+  const Title = typeId == 0 ? 'Crear Contenido' : 'Editar Contenido'
 
-  const Title = ''
+  useEffect(() => {
+    GetOffertas(empresaId).then(response => {
+      const data = response
+
+      setItemsSelected(data)
+    })
+  }, [])
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setInitDate(null)
+    setEndDate(null)
+    setChecked(event.target.checked)
+  }
 
   const handleCloseUpdate = () => {
-    console.log()
+    const request = {
+      id: data?.id,
+      empresaid: empresaId,
+      nombre: nombre,
+      categoriaid: Number(categoriaId),
+      descripcion: descripcion,
+      fecha_inicio: initDate,
+      fecha_fin: endDate,
+      img1: img,
+      estado: 'INA'
+    }
+
+    if (typeId == 0) {
+      InsertOffert(request)
+    } else {
+      UpdateOffert(request)
+    }
+
+    onCloseUpdate()
+  }
+
+  const handlePostCloseUpdate = () => {
+    const request = {
+      id: data?.id,
+      empresaid: empresaId,
+      nombre: nombre,
+      categoriaid: Number(categoriaId),
+      descripcion: descripcion,
+      fecha_inicio: initDate,
+      fecha_fin: endDate,
+      img1: img,
+      estado: 'ACT'
+    }
+
+    if (typeId == 0) {
+      InsertOffert(request)
+    } else {
+      UpdateOffert(request)
+    }
+
     onCloseUpdate()
   }
 
@@ -65,55 +122,26 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
     onClose()
   }
 
-  // const renderFilePreview = (file: FileProp) => {
-  //   if (file.type.startsWith('image')) {
-  //     return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
-  //   } else {
-  //     return <i className='tabler-file-description' />
+  // const menuItems = [
+  //   {
+  //     id: '1',
+  //     nombre: 'Navidad'
   //   }
+  // ]
+
+  // const handleFileChange = (event: any) => {
+  //   const file = event.target.files[0]
+
+  //   console.log(file)
+
+  //   // Aquí podrías hacer algo con el archivo seleccionado, como subirlo al servidor
   // }
 
-  // const handleRemoveFile = (file: FileProp) => {
-  //   const uploadedFiles = files
-  //   const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
+  // const handleLinkChange = (event: any) => {
+  //   const youtubeLink = event.target.value
 
-  //   setFiles([...filtered])
+  //   console.log(youtubeLink)
   // }
-
-  // const fileList = files.map((file: FileProp) => (
-  //   <ListItem key={file.name}>
-  //     <div className='file-details'>
-  //       <div className='file-preview'>{renderFilePreview(file)}</div>
-  //       <div>
-  //         <Typography className='file-name'>{file.name}</Typography>
-  //         <Typography className='file-size' variant='body2'>
-  //           {Math.round(file.size / 100) / 10 > 1000
-  //             ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-  //             : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-  //         </Typography>
-  //       </div>
-  //     </div>
-  //     <IconButton onClick={() => handleRemoveFile(file)}>
-  //       <i className='tabler-x text-xl' />
-  //     </IconButton>
-  //   </ListItem>
-  // ))
-
-  // const { getRootProps, getInputProps } = useDropzone({
-  //   maxFiles: 1,
-  //   maxSize: 2000000,
-  //   accept: {
-  //     'image/*': ['.png', '.jpg', '.jpeg', '.gif']
-  //   },
-  //   onDrop: (acceptedFiles: File[]) => {
-  //     setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-  //   },
-  //   onDropRejected: () => {
-  //     toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-  //       autoClose: 3000
-  //     })
-  //   }
-  // })
 
   return (
     <>
@@ -142,64 +170,92 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
 
         <DialogContent>
           <CardContent>
-            <Grid container spacing={2} display='flex' justifyContent='center' alignItems='center' marginLeft={'20px'}>
-              <Grid item xs={12} sm={8} md={6} lg={6}>
-                <Typography>Nombre Oferta</Typography>
-                <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} className='is-[300px]' />
+            <Grid container spacing={2} display='flex' justifyContent='center' alignItems='center'>
+              <Grid container xs={12} sm={12} md={12} lg={12} marginLeft={'50px'}>
+                <Grid item xs={12} sm={8} md={6} lg={6}>
+                  <Typography>Nombre Contenido</Typography>
+                  <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} className='is-[300px]' />
+                </Grid>
+
+                <Grid item xs={12} sm={8} md={6} lg={6}>
+                  <Typography>Categoria</Typography>
+                  <CustomTextField
+                    select
+                    fullWidth
+                    id='select-plan'
+                    value={categoriaId}
+                    placeholder='Selecciona una categoria'
+                    onChange={e => setCategoriaId(e.target.value)}
+                    SelectProps={{ displayEmpty: true }}
+                  >
+                    {itemsSelected.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.nombre}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+
+                <Grid item xs={12} sm={12} md={12} lg={12}>
+                  <FormControlLabel
+                    control={<Switch defaultChecked checked={checked} onChange={handleChange} />}
+                    label='Programar contenido'
+                  />
+                </Grid>
+
+                {checked && (
+                  <>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Fecha de Inicio</Typography>
+                      <AppReactDatepicker
+                        boxProps={{ className: 'is-full' }}
+                        selected={initDate}
+                        className='is-[300px]'
+                        placeholderText='YYYY-MM-DD'
+                        dateFormat={'yyyy-MM-dd'}
+                        onChange={(date: Date) => setInitDate(date)}
+                        customInput={<CustomTextField fullWidth />}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Fecha de Fin</Typography>
+                      <AppReactDatepicker
+                        boxProps={{ className: 'is-full' }}
+                        selected={endDate}
+                        className='is-[300px]'
+                        placeholderText='YYYY-MM-DD'
+                        dateFormat={'yyyy-MM-dd'}
+                        onChange={(date: Date) => setEndDate(date)}
+                        customInput={<CustomTextField fullWidth />}
+                      />
+                    </Grid>
+                  </>
+                )}
               </Grid>
 
-              <Grid item xs={12} sm={8} md={6} lg={6}>
-                <Typography>Categoria</Typography>
-                <CustomTextField select value={estado} onChange={e => setEstado(e.target.value)} className='is-[300px]'>
-                  <MenuItem value='0'>Navidad</MenuItem>
-                  <MenuItem value='1'>Dia de las madre</MenuItem>
-                </CustomTextField>
-              </Grid>
-
-              <Grid item xs={12} sm={8} md={12} lg={12}>
+              <Grid item xs={12} sm={8} md={12} lg={12} marginLeft={'50px'}>
                 <Typography>Descipcion</Typography>
                 <CustomTextField
                   rows={4}
                   multiline
-                  defaultValue='Default Value'
+                  value={descripcion}
+                  onChange={e => setDescripcion(e.target.value)}
+                  defaultValue=''
                   id='textarea-outlined-static'
                   className='is-[700px]'
                 />
               </Grid>
 
-              <Grid container spacing={0} display='flex' justifyContent='center' alignItems='center' marginTop={'20px'}>
-                <Grid container spacing={5} xs={12} sm={8} md={6} lg={8}>
-                  <Grid item xs={12} sm={8} md={6} lg={4}>
-                    <Typography>Precio de Lista</Typography>
-                    <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} className='is-[220px]' />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={6} lg={4} marginLeft={'50px'}>
-                    <Typography>Precio de Oferta</Typography>
-                    <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} className='is-[220px]' />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={6} lg={4}>
-                    <Typography>Fecha Inicio</Typography>
-                    <CustomTextField
-                      type='date'
-                      value={nombre}
-                      onChange={e => setNombre(e.target.value)}
-                      className='is-[220px]'
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={6} lg={4} marginLeft={'50px'}>
-                    <Typography>Fecha Fin</Typography>
-                    <CustomTextField
-                      type='date'
-                      value={nombre}
-                      onChange={e => setNombre(e.target.value)}
-                      className='is-[220px]'
-                    />
-                  </Grid>
-                </Grid>
-
+              <Grid
+                container
+                spacing={0}
+                display='flex'
+                justifyContent='center'
+                alignItems='center'
+                marginTop={'20px'}
+                style={{ border: '1px dashed #e0e0e0', padding: '20px', width: '100%' }}
+              >
                 <Grid
                   item
                   xs={12}
@@ -212,33 +268,27 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
                   alignItems='center'
                   marginTop={'20px'}
                 >
-                  {/* <div {...getRootProps({ className: 'dropzone' })} className='flex items-center'>
-                    <input {...getInputProps()} />
-                    <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
-                      <i className='tabler-camera-plus' />
-                    </Avatar>
-                    <div>
-                      <Typography variant='h4' className='mbe-2.5'>
-                        Imagen, Video o Link de video de Youtube
-                      </Typography>
-                    </div>
-                  </div> */}
-                  {/* Hellos */}
-                  {/* {files.length ? (
-                    <>
-                      <List>{fileList}</List>
-                    </>
-                  ) : null} */}
-                  <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
+                  <Avatar variant='rounded' className='mbe-3'>
                     <i className='tabler-camera-plus' />
                   </Avatar>
                   <div>
-                    <Typography variant='h4' style={{ fontSize: '15px' }}>
+                    <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
+                      Imagen, Video o Link de video de Youtube
+                    </Typography>
+                    <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
+                    {/* <input type='file' accept='image/*, video/*' onChange={handleFileChange} /> */}
+                    {/* Opcional: campo para ingresar el enlace de YouTube */}
+                    {/* <input type="text" onChange={handleLinkChange} /> */}
+                    {/* <Button type='file' variant='tonal' color='primary'>
+                      Buscar imagen
+                    </Button> */}
+
+                    {/* <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                       Imagen, Video o Link de video de Youtube
                     </Typography>
                     <Button variant='tonal' color='primary'>
-                      Cancelar
-                    </Button>
+                      Subir
+                    </Button> */}
                   </div>
                 </Grid>
               </Grid>
@@ -246,26 +296,25 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
               <Grid
                 item
                 container
-                spacing={1}
                 display='flex'
                 justifyContent='center'
                 alignItems='center'
-                alignContent='space-evenly'
+                width={'650px'}
                 marginTop={'20px'}
               >
-                <Grid item xs={12} sm={8} md={6} lg={2}>
-                  <Button onClick={handleCloseUpdate} variant='tonal'>
-                    Guardar
+                <Grid item xs={12} sm={8} md={6} lg={3}>
+                  <Button onClick={handleClose} variant='tonal' color='secondary'>
+                    Descartar
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={8} md={6} lg={3}>
                   <Button onClick={handleCloseUpdate} variant='tonal'>
-                    Buscar Oferta
+                    Guardar Oferta
                   </Button>
                 </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={2}>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    Cancelar
+                <Grid item xs={12} sm={8} md={6} lg={3}>
+                  <Button onClick={handlePostCloseUpdate} variant='tonal'>
+                    Publicar Oferta
                   </Button>
                 </Grid>
               </Grid>

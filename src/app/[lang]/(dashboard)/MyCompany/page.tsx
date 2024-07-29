@@ -5,6 +5,7 @@ import FormCompany from '@/components/MyCompanyComponets/FormCompany'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import ContactosMyCompany from '@/components/MyCompanyComponets/ContactosMyCompany'
+import FormApp from '@/components/MyCompanyComponets/FormApp'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -44,17 +45,21 @@ export default function MyCompany() {
 
   return (
     <div>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '220px' }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '310px' }}>
         <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
           <Tab label='Generales' {...a11yProps(0)} />
           <Tab label='Contactos' {...a11yProps(1)} />
+          <Tab label='App' {...a11yProps(2)} />
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
         <FormCompany params={useParams()} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <ContactosMyCompany></ContactosMyCompany>
+        <ContactosMyCompany params={useParams()} />
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={2}>
+        <FormApp></FormApp>
       </CustomTabPanel>
     </div>
   )

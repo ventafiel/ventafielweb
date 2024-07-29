@@ -21,6 +21,8 @@ import TablePagination from '@mui/material/TablePagination'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
+// import carnetpng from '@public/images/carnetpng.png'
+// import carnet from '../public/images/Logo/CarnetImg.png'
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -54,6 +56,13 @@ import { getLocalizedUrl } from '@/utils/i18n'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import type { TransitionProps } from '@mui/material/transitions'
+import { Dialog, DialogActions, DialogContent, DialogTitle, Slide } from '@mui/material'
+import React from 'react'
+
+import PaymentsButtons from '@components/PaymentsButtons/page'
+import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
+import { useShallow } from 'zustand/react/shallow'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -116,6 +125,15 @@ type Props = {
 
 const columnHelper = createColumnHelper<EstadoCuentaWithAction>()
 
+const Transition = React.forwardRef(function Transition(
+  props: TransitionProps & {
+    children: React.ReactElement<any, any>
+  },
+  ref: React.Ref<unknown>
+) {
+  return <Slide direction='up' ref={ref} {...props} />
+})
+
 const TableEstadoCuenta = ({ param }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -146,6 +164,8 @@ const TableEstadoCuenta = ({ param }: Props) => {
   // Hooks
   const { lang: locale } = useParams()
 
+  const addFactura = useFacturasSelecionadasStore(useShallow(state => state.addFactura))
+
   const columns = useMemo<ColumnDef<EstadoCuentaWithAction, any>[]>(
     () => [
       {
@@ -159,16 +179,26 @@ const TableEstadoCuenta = ({ param }: Props) => {
             }}
           />
         ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
+        cell: ({ row }) => {
+          if (row.getIsSelected()) {
+            const {
+              original: { importRemain, invoiceNumber }
+            } = row
+
+            addFactura({ importRemain, invoiceNumber })
+          }
+
+          return (
+            <Checkbox
+              {...{
+                checked: row.getIsSelected(),
+                disabled: !row.getCanSelect(),
+                indeterminate: row.getIsSomeSelected(),
+                onChange: row.getToggleSelectedHandler()
+              }}
+            />
+          )
+        }
       },
 
       columnHelper.accessor('invoiceNumber', {
@@ -223,31 +253,31 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('importRemain', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.importRemain}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('Monto', {
+      //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.importRemain}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
 
-      columnHelper.accessor('importRemain', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.importRemain}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('BalancePendiente', {
+      //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.importRemain}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
 
       columnHelper.accessor('invoiceDescription', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
@@ -293,6 +323,18 @@ const TableEstadoCuenta = ({ param }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const [open, setOpen] = React.useState(false)
+
+  const handleClickOpen = () => {
+    setOpen(true)
+  }
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  // manejo de items selecionado
+
   return (
     <Card>
       <Grid container spacing={6}>
@@ -319,6 +361,10 @@ const TableEstadoCuenta = ({ param }: Props) => {
             </CustomTextField>
             <Button
               variant='contained'
+              onClick={() => {
+                //console.log('pagar was clicked')
+                handleClickOpen()
+              }}
               component={Link}
               startIcon={<i className='tabler-currency-dollar' />}
               href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
@@ -340,6 +386,31 @@ const TableEstadoCuenta = ({ param }: Props) => {
           </Button> */}
         </div>
       </CardContent>
+      <Dialog
+        open={open}
+        TransitionComponent={Transition}
+        keepMounted
+        onClose={handleClose}
+        aria-describedby='alert-dialog-slide-description'
+      >
+        <DialogTitle>
+          {' '}
+          <h2> {'Selecione un metodo de pago'} </h2>{' '}
+        </DialogTitle>
+        <DialogContent>
+          <div>
+            <PaymentsButtons callback={handleClose} />
+          </div>
+
+          {/* <DialogContentText id='alert-dialog-slide-description'>
+            Selecione un metodo de pago para completar la transaccion
+          </DialogContentText> */}
+        </DialogContent>
+        <DialogActions>
+          {/* <Button onClick={handleClose}>Disagree</Button> */}
+          <Button onClick={handleClose}>Cancelar</Button>
+        </DialogActions>
+      </Dialog>
       <div className='overflow-x-auto'>
         <table className={tableStyles.table}>
           <thead>

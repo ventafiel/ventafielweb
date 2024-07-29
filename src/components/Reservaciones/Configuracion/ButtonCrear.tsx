@@ -26,9 +26,9 @@ const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; t
   const openDialog = () => {
     switch (tipoNegocio) {
       case 'restaurante':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante} />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante}  />
       case 'servicios-profesionales':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio} />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio}  />
       case 'empresa-servicios':
         return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearEmpresaServicio} />
     }

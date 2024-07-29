@@ -1,0 +1,280 @@
+import Typography from '@mui/material/Typography'
+import { Grid, MenuItem } from '@mui/material'
+import CardContent from '@mui/material/CardContent'
+import { useState, useEffect } from 'react'
+
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import Button from '@mui/material/Button'
+import CustomTextField from '@core/components/mui/TextField'
+import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import { InsertNewSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+
+import DialogCloseButton from '@components/utils/DialogCloseButton'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import Alert from '@mui/material/Alert'
+
+type Prop = {
+  open: boolean
+  onClose: () => void
+}
+interface Country {
+  countryId: number
+  country: string
+  countryCode: string
+}
+
+type Sucursales = {
+  empresaid: number
+  nombre: string
+  nuevornc: string
+  realrnc: string
+  direccion1: string
+  direccion2: string
+  direccion3: string
+  pais: string
+  estado: string
+  ciudad: string
+  telefono: string
+}
+
+const DialogCreateSucursales = ({ open, onClose }: Prop) => {
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+
+  const handleClose = () => {
+    onClose()
+  }
+
+  const [data, setData] = useState<Sucursales>({
+    empresaid: Values.empresaId,
+    nombre: '',
+    nuevornc: '',
+    realrnc: Values.rnc,
+    direccion1: '',
+    direccion2: '',
+    direccion3: '',
+    pais: '',
+    estado: '',
+    ciudad: '',
+    telefono: ''
+  })
+
+  const handleInputChange = (field: keyof Sucursales, value: string | number) => {
+    setData(prevData => ({
+      ...prevData,
+      [field]: value
+    }))
+  }
+
+  const [pais] = useState<number>(68)
+
+  const [prevPais, setPrevPais] = useState(pais)
+  const [estadoOptions, setEstadoOptions] = useState<any[]>([])
+  const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
+
+  const countryOptions = UseFidelizacionRequestApi(getAllCountries).data as Country[]
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  useEffect(() => {
+    getAllCities(data.pais)
+      .then(result => {
+        setCiudadOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching cities:', error)
+      })
+
+    getAllStates(data.pais)
+      .then(result => {
+        setEstadoOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+
+    setPrevPais(pais)
+  }, [data.pais, prevPais])
+
+  setTimeout(() => {
+    if (alert) window.location.reload()
+    setAlert(null)
+  }, 5000)
+
+  const InsertarData = () => {
+    InsertNewSucursal(data)
+      .then(response => {
+        setAlert({ message: response, severity: 'success' })
+        onClose()
+      })
+      .catch(error => {
+        setAlert({ message: error, severity: 'error' })
+      })
+  }
+
+  return (
+    <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
+      <Dialog
+        onClose={handleClose}
+        aria-labelledby='customized-dialog-title'
+        open={open}
+        maxWidth='md'
+        fullWidth
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogTitle
+          id='customized-dialog-title'
+          sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+        >
+          <Typography variant='h3' component='span'>
+            {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.tituloCrear}
+          </Typography>
+
+          <DialogCloseButton
+            onClick={handleClose}
+            disableRipple
+            sx={{ position: 'absolute', top: '8px', right: '8px' }}
+          >
+            <i className='tabler-x' />
+          </DialogCloseButton>
+        </DialogTitle>
+
+        <DialogContent>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+            <Grid container spacing={6}>
+              <Grid item xs={12} sm={2} md={6} lg={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
+                  fullWidth
+                  value={data.nuevornc}
+                  onChange={e => handleInputChange('nuevornc', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={2} md={6} lg={8}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
+                  fullWidth
+                  value={data.nombre}
+                  onChange={e => handleInputChange('nombre', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={8} md={6} lg={12}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
+                  fullWidth
+                  value={data.direccion1}
+                  onChange={e => handleInputChange('direccion1', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={8} md={6} lg={12}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
+                  fullWidth
+                  value={data.direccion2}
+                  onChange={e => handleInputChange('direccion2', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={8} md={6} lg={12}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
+                  fullWidth
+                  value={data.direccion3}
+                  onChange={e => handleInputChange('direccion3', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.pais}
+                  select
+                  fullWidth
+                  id='select-country'
+                  variant='outlined'
+                  value={data.pais}
+                  onChange={e => handleInputChange('pais', String(e.target.value))}
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  {countryOptions.map(option => (
+                    <MenuItem key={option.countryId} value={option.countryId}>
+                      {option.country}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
+                  select
+                  fullWidth
+                  name='City'
+                  variant='outlined'
+                  placeholder='City'
+                  value={data.ciudad}
+                  onChange={e => handleInputChange('ciudad', String(e.target.value))}
+                >
+                  {ciudadOptions.map(option => (
+                    <MenuItem key={option.cityId} value={option.cityId}>
+                      {option.city}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+                  select
+                  fullWidth
+                  name='state'
+                  variant='outlined'
+                  placeholder='State'
+                  value={data.estado}
+                  onChange={e => handleInputChange('estado', String(e.target.value))}
+                >
+                  {estadoOptions.map(option => (
+                    <MenuItem key={option.regionId} value={option.regionId}>
+                      {option.region}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
+                <Button onClick={handleClose} variant='tonal' color='secondary'>
+                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
+                </Button>
+                <Button onClick={InsertarData} variant='tonal'>
+                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
+                </Button>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+export default DialogCreateSucursales

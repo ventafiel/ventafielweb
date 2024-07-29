@@ -58,7 +58,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
-  const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
+  const modulos = JSON.parse(window.localStorage.getItem('Values')!).modulos
 
   ///FUNCION PARA IDENTIFICAR LOS PERMISOS Y ROLES DEL MENU PRINCIPAL
   const VerificarMen = (Path: string) => {

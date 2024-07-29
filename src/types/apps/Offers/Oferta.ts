@@ -1,6 +1,7 @@
 export type OfertasType = {
   id: number
-  categoria: string
+  nombre: string
+  empresaid: number
   estado: string
   descripcion: string
 }

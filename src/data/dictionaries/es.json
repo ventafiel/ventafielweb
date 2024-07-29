@@ -111,6 +111,9 @@
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "Informacion General",
+        "CardTitulo1": "Contacto Principal",
+        "CardTitulo2": "Contacto Facturas y Pagos",
+        "CardTitulo3": "Contacto Administrador del Sistema",
         "NombreEmpresa": "Nombre Empresa",
         "Direccion": "Direccion",
         "Pais/Region": "Pais/Region",
@@ -131,7 +134,21 @@
         "OtorgaAcceso": "Otorgar Acceso a Clientes",
         "CrearRol": "Crear Rol",
         "NombreRol": "Nombre del Rol",
-        "Terminales": "Terminales"
+        "Terminales": "Terminales",
+        "BotonAceptar": "Aceptar",
+        "pais": "Pais",
+        "modificar": "Modificar",
+        "eliminar": "Eliminar"
+      },
+      "formcontactos": {
+        "nombre": "Nombre",
+        "ID": "Id",
+        "Direccion": "Direccion",
+        "Pais": "Pais",
+        "ciudad ": "cidudad",
+        "estado": "estado",
+        "telefono": "telefono",
+        "correo": "correo"
       },
       "TablasEmpresa": {
         "Clientes": "Clientes",
@@ -195,6 +212,24 @@
         "Total": "Total",
         "TerminalesActivas": "Terminales Activas",
         "TerminalesInactivas": "Terminales Inactivas"
+      },
+      "CardInfoDiseño": {
+        "TituloColores": "Personaliza el color de tu Pagina",
+        "TituloCardLogo": "Personalización de tu Pagina",
+        "STituloCardLogo": "Sube Tu logo aqui",
+        "SubTituloCardLogo": "PNG con Fondo Transparente 512 x 512 px máximo",
+        "BotonUpload": "Buscar Imagen"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "Modificar Sucursal",
+        "tituloCrear": "Crear Sucursal",
+        "rnc": "RNC Sucursal",
+        "nombre": "Nombre",
+        "texto1": "Linea de texto 1",
+        "texto2": "Linea de texto 2",
+        "texto3": "Linea de texto 3",
+        "boton1": "Guardar",
+        "boton2": "Cancelar"
       }
     }
   },
@@ -660,20 +695,25 @@
         "visitas": "Visitas"
       }
     },
+    "DrawerAddReservaciones": {
+      "titulo": "Titulo",
+      "Descripcion": "Descripcion",
+      "Duracion": "Duracion",
+      "QTY": "Cantidad",
+      "Fecha": "Fecha",
+      "price": "Precio",
+      "Total": "Total"
+    },
     "ListadoTabla": {
-      "titulo": "Reservas",
+      "Title": "Reservas",
       "boton": "Nueva Reservación",
       "id": "id",
       "fecha": "fecha",
-      "tarjeta": "tarjeta",
-      "puntos": "puntos",
-      "avatar": "avatar",
-      "valor": "valor",
-      "boletos": "boletos",
-      "identificacion": "identificación",
-      "nombre": "nombre",
-      "detalle": "detalle",
-      "cantidad": "cantidad"
+      "duracion": "duracion",
+      "Descripcion": "Descripcion",
+      "isEnable": "Disponible",
+      "EventType": "Evento",
+      "Execute": "Ejecutado"
     },
     "Calendario": "Calendario",
     "CalendarioSideBar": {
@@ -695,7 +735,7 @@
       "operadores": "Operadores"
     },
     "ConfiguracionCheckCards": {
-      "tituloRestaurante": "Restaurante",
+      "tituloRestaurante": "Reservaciones de Articulos",
       "subtituloRestaurante": "Bares, Discotecas, Comedores.",
       "tituloServiciosProfesionales": "Servicios Profesionales",
       "subtituloServiciosProfesionales": "Doctores, Mecanicos, Electricistas, Barberos, Planificadora de eventos, etc.",
