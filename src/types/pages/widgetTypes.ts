@@ -41,8 +41,6 @@ export type CardStatsVerticalProps = {
   chipText?: string
   chipColor?: ThemeColor
   chipVariant?: ChipProps['variant']
-  height: string
-  width: string
 }
 
 export type CardStatsWithAreaChartProps = {
