@@ -37,6 +37,7 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import DialogCreaNewUserTerminal from './DialogCreaNewUserTerminal'
+import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
@@ -154,6 +155,12 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
 
   const [globalFilter, setGlobalFilter] = useState('')
 
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
   // Hooks
   const [NewUSer, SetNewUSer] = useState([])
   const Values = JSON.parse(localStorage.getItem('Values')!)
@@ -216,7 +223,9 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
       columnHelper.accessor('usuario', {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: '' })}
+
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.usuario}
