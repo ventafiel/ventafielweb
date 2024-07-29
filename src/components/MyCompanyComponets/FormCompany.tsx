@@ -72,7 +72,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
   )
 
   const [files, setFiles] = useState<File[]>([])
-  const [logo, SetLogo] = useState(null)
+
+  // const [logo, SetLogo] = useState(null)
   const [UpFile, SetUpFile] = useState('')
 
   const { settings, updateSettings } = useSettings()
@@ -104,7 +105,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
           className='w-400 h-60 inline-block mr-5'
           alt={file.name}
           onDragEnd={e => {
-            console.log('termino de dibugar ')
+            console.log('termino de dibugar ', e)
           }}
           src={URL.createObjectURL(file as any)}
         />
@@ -186,6 +187,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         estado: '',
         direccion3: '',
         colorWeb: '',
+        ImagUrl: '',
         email: ''
       }
     ],
@@ -213,6 +215,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         direccion3?: string
         email?: string
         colorWeb?: string
+        ImagUrl?: string
       }
     ]
 
@@ -246,6 +249,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         estado: data.infoEmpresa[0].estado,
         direccion3: data.infoEmpresa[0].direccion3,
         email: data.infoEmpresa[0].email,
+        ImagUrl: data.infoEmpresa[0].ImagUrl,
         colorWeb: valor.colorWeb
       }
     ],
@@ -343,19 +347,27 @@ const FormCompany = ({ params }: CustomizerProps) => {
       })) as [any]
     }))
   }
+
   const UploadFile = async () => {
     if (files.length > 0 && files.length == 1) {
       const file = files[0]
 
       const formulario = new FormData()
+
       formulario.append('file', file)
 
       const resp = await fetch('/api/Empresa', {
         body: formulario,
         method: 'POST'
       })
+
       const res = await resp.json()
       const { url } = res
+
+      handleInputChange('ImagUrl', url)
+
+      console.log(infoEmpresa.infoEmpresa[0])
+
       //TODO: guardar la imagen url en la base de datos
     }
   }
@@ -733,14 +745,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
             variant='contained'
             className={classNames('min-is-[200px]')}
             onClick={() => {
-              UpdateEmpresasContacsInfo(infoEmpresa,valor.empresaId)
+              UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                 .then(response => {
                   setAlert({ message: response, severity: 'success' })
                 })
                 .catch(error => {
                   setAlert({ message: error, severity: 'error' })
                 })
-              console.log(infoEmpresa)
             }}
             disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
           >

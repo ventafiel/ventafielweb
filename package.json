@@ -84,6 +84,7 @@
     "@types/react-dates": "^21.8.6",
     "@types/react-dom": "^18.2.21",
     "@types/react-draft-wysiwyg": "^1.13.8",
+    "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "7.1.1",
     "@typescript-eslint/parser": "7.1.1",
     "autoprefixer": "10.4.18",

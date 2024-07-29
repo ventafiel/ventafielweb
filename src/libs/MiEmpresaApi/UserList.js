@@ -216,6 +216,7 @@ export const UpdateEmpresasContacsInfo = async (params, empresaid) => {
           estado: params.infoEmpresa[0].estado,
           pais: params.infoEmpresa[0].pais,
           telefono: params.infoEmpresa[0].direccion3,
+          ImagUrl: params.infoEmpresa[0].ImagUrl,
           colorWeb: params.infoEmpresa[0].colorWeb
         },
 
