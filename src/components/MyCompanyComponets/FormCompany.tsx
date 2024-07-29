@@ -72,6 +72,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
   )
 
   const [files, setFiles] = useState<File[]>([])
+
+  // const [logo, SetLogo] = useState(null)
   const [UpFile, SetUpFile] = useState('')
 
   const { settings, updateSettings } = useSettings()

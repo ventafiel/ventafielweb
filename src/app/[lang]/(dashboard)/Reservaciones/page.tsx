@@ -19,6 +19,9 @@ export default function ListadoReservaciones() {
     }
   }, [DataRequest.data])
   
+
+  console.log(Data)
+
  localStorage.setItem("Tipo_negocio_Reservas", (Data.tipoNegocio != null ? Data.tipoNegocio.toString() : '0'))
 
   return (
