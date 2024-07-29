@@ -9,7 +9,7 @@ export type RequestType = {
   statuss?: number
   id?: number
   validate?: boolean
-  Product?: string
+  product?: string
   serviceRequestId?: number
   Tecnico?: string
   valoracionId?: number
@@ -17,10 +17,9 @@ export type RequestType = {
   createdBy?: string
   comentary?: string
   sla?: number
-  reference?: number
+  reference?: string
   CreatedByAccount?: number
   CodeCreated?: number
   cantidad?: number
-  modulo?: string
-  imagenPath?: string
+  file?: File[]
 }
