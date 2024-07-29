@@ -8,9 +8,9 @@ import type { CardProps } from '@mui/material/Card'
 // Component Imports
 import AddSolicitudDrawer from '@/components/support/AddSolicitudDrawer'
 
-import OpenDialogOnElementClick from '@/components/E-Commerce/Categoria/OpenDialogOnElementClick'
+import OpenDialogOnElementClick from '@/components/support/OpenDialogOnElementClick'
 
-const ButtonCrearSalon = ({ buttonTitle }: { buttonTitle: string }) => {
+const ButtonCrearSalon = ({ buttonTitle, updateTable }: { buttonTitle: string; updateTable: () => void }) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -26,6 +26,7 @@ const ButtonCrearSalon = ({ buttonTitle }: { buttonTitle: string }) => {
         elementProps={CardProps}
         dialog={AddSolicitudDrawer}
         titulo={buttonTitle}
+        updateTable={updateTable}
       />
     </>
   )

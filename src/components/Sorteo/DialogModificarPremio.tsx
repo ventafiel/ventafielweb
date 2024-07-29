@@ -42,6 +42,7 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
   const [nombre, setNombre] = useState<string>('')
   const [cantidad, setCantidad] = useState<string>('')
   const [grupo, setGrupo] = useState<string>('')
+  const [validacion, setValidacion] = useState(false)
 
   useEffect(() => {
     setCodigo(...[String(data ? data?.premioid : '')])
@@ -56,6 +57,7 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
       : TraduccionPages(params)?.Sorteo.PrimosInstaDialog.tituloCrear
 
   const handleClose = () => {
+    setValidacion(false)
     onClose()
   }
 
@@ -71,7 +73,14 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
     if (type === 1) {
       await UpdatePremiosInstantaneos(request)
     } else {
-      await InsertPremiosInstantaneos(request)
+      const errorExist = await InsertPremiosInstantaneos(request)
+
+      // valida si el fetch
+      if (errorExist == true) {
+        setValidacion(true)
+
+        return
+      }
     }
 
     onCloseUpdate()
@@ -107,6 +116,8 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
                 <Typography>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.codigo}</Typography>
                 <CustomTextField
+                  error={validacion}
+                  helperText={validacion == true ? 'Este codigo ya existe' : ''}
                   value={codigo}
                   onChange={e => setCodigo(e.target.value)}
                   placeholder=''

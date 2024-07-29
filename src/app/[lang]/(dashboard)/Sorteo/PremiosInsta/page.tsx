@@ -53,6 +53,7 @@ import { useParams } from 'next/navigation'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -309,14 +310,7 @@ const UserListTable = () => {
               placeholder={TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.buscar}
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+            <Buttonexport data={data} />
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
