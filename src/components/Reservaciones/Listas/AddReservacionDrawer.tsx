@@ -15,16 +15,17 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { FormControl, FormControlLabel, Grid, Input, MenuItem, styled, Switch } from '@mui/material'
+import { FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
 import { CreateReservaciones_Espacio } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { GetReservaciones_Disponibles } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import {
   Unstable_NumberInput as BaseNumberInput,
-  NumberInputProps,
   numberInputClasses,
 } from '@mui/base/Unstable_NumberInput';
+
+import type {NumberInputProps} from '@mui/base/Unstable_NumberInput';
 
 
 
@@ -141,7 +142,9 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     console.log(params)
     
      await CreateReservaciones_Espacio(params)
+
      //location.reload()
+
   }
 
   const handleStartDate = (date: Date) => {
@@ -167,15 +170,15 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     setFormData({ ...formData, EventType: Number(event), QTY: 0 })
     const Data = ArticulosRequest.data as Articulos
     const Values = {articulos: Data.articulos?.filter(x => x.localizacion == Number(event))}
-    console.log(Values)
+
      if(Values != null)
      SetArticulo(Values as Articulos)
   }
 
   const handlerChangeArticulo = (event: any) => {
     setFormData({ ...formData, Articulo: event, QTY: 0 })
-    console.log(event, Articulo.articulos)
     const Articulovalues = Articulo.articulos?.find(x=> x.id == Number(event))
+
     SetMaxValue(Number(Articulovalues?.cantidad))
   }
 
@@ -239,7 +242,9 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             select
             disabled={formData.EventType == 0}
             placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+
            // value={formData.title}
+
             onChange={e => handlerChangeArticulo(e.target.value)}
           >
             {Articulo.articulos?.map(x=> (

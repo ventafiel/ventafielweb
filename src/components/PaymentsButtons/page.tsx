@@ -16,7 +16,9 @@ const PaymentsButton = ({ callback }: Props) => {
   }, [facturas])
 
   const getInvoices = () => {
+
     const data = JSON.parse(window.localStorage.getItem('facturas') ?? '')
+
     return data
   }
   return (
@@ -42,6 +44,7 @@ const PaymentsButton = ({ callback }: Props) => {
 
               body: JSON.stringify(facturas)
             })
+            
             const data = await res.json()
             return data.result
           }}

@@ -1,5 +1,5 @@
 import { S3 } from '@aws-sdk/client-s3'
-import { secureHeapUsed } from 'crypto'
+
 export const endpoint = 'https://nyc3.digitaloceanspaces.com'
 
 export const HardDriveHelper = new S3({

@@ -6,7 +6,6 @@ import { Box, Tab, Tabs } from "@mui/material"
 import dynamic from "next/dynamic";
 import { useState  } from "react";
 import type {SyntheticEvent} from "react"
-import TablaZona from "./Restaurantes/TablaZona";
 import Localidad from "./Localidades/Localidades";
 
 const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))

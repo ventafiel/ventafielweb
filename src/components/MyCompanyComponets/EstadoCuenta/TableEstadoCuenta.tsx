@@ -15,16 +15,16 @@ import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
-import moment, { argThresholdOpts } from 'moment'
+import moment from 'moment'
 
 import TablePagination from '@mui/material/TablePagination'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
-import Image from 'next/image'
 // import carnetpng from '@public/images/carnetpng.png'
 // import carnet from '../public/images/Logo/CarnetImg.png'
 // Third-party Imports
+
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -57,13 +57,14 @@ import { getLocalizedUrl } from '@/utils/i18n'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { TransitionProps } from '@mui/material/transitions'
-import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Slide } from '@mui/material'
+import type { TransitionProps } from '@mui/material/transitions'
+import { Dialog, DialogActions, DialogContent, DialogTitle, Slide } from '@mui/material'
 import React from 'react'
 
 import PaymentsButtons from '@components/PaymentsButtons/page'
 import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
 import { useShallow } from 'zustand/react/shallow'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -124,6 +125,7 @@ type Props = {
 }
 
 const columnHelper = createColumnHelper<EstadoCuentaWithAction>()
+
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
     children: React.ReactElement<any, any>
@@ -250,7 +252,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('Monto', {
+      columnHelper.accessor('importRemain', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -263,7 +265,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('BalancePendiente', {
+      columnHelper.accessor('importRemain', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
