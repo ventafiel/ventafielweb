@@ -164,6 +164,14 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
     setAlert(null)
   }, 5000)
 
+  let titulo
+
+  if (pass) {
+    titulo = TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario
+  } else {
+    titulo = TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.ModificarUsuario
+  }
+
   return (
     <>
       {alert && (
@@ -196,7 +204,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
       >
         <DialogTitle align='center'>
           <Typography variant='h3' component='span'>
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario}
+            {titulo}
           </Typography>
           <DialogCloseButton onClick={handleClose}>
             <i className='tabler-x' />
@@ -205,7 +213,12 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
         <DialogContent>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <Grid
+                item
+                xs={12}
+                md={2}
+                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 30 }}
+              >
                 <label htmlFor='upload-photo'>
                   <input
                     style={{ display: 'none' }}
@@ -245,7 +258,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                           <CustomTextField
                             {...field}
                             fullWidth
-                            label='First Name'
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
                             placeholder='John'
                             {...(errors.usuario && { error: true, helperText: 'This field is required.' })}
                           />
@@ -257,7 +270,13 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                         name='cedula'
                         control={control}
                         rules={{ required: true }}
-                        render={({ field }) => <CustomTextField {...field} fullWidth label='cedula' />}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Cedula}
+                          />
+                        )}
                       />
                     </Grid>
                     <Grid item xs={12} sm={4} sx={{ marginTop: 5 }}>
@@ -273,7 +292,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                               id='outlined-adornment-password'
                               type={isPasswordShown ? 'text' : 'password'}
                               {...field}
-                              label='clave'
+                              label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.clave}
                               {...(errors.clave && { error: true, helperText: 'This field is required.' })}
                               InputProps={{
                                 endAdornment: (
@@ -302,7 +321,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                           <CustomTextField
                             {...field}
                             fullWidth
-                            label='turno'
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.turno}
                             {...(errors.turno && { error: true, helperText: 'This field is required.' })}
                           />
                         )}
@@ -317,7 +336,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                           <CustomTextField
                             {...field}
                             fullWidth
-                            label='cedula'
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.limite}
                             {...(errors.limite && { error: true, helperText: 'This field is required.' })}
                           />
                         )}
@@ -336,7 +355,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                                 onChange={e => field.onChange(e.target.checked ? 'S' : 'N')}
                               />
                             }
-                            label='Administrador'
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.admin}
                           />
                         )}
                       />
@@ -354,7 +373,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                                 onChange={e => field.onChange(e.target.checked ? 1 : 2)}
                               />
                             }
-                            label='Recarga Celular'
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Recarga}
                           />
                         )}
                       />
@@ -363,7 +382,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                   <br />
                   <br />
                   <br />
-                  <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3, marginTop: 10 }}>
+                  <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3, marginRight: 50 }}>
                     <Button
                       variant='tonal'
                       color='secondary'
@@ -373,11 +392,10 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                         handleClose()
                       }}
                     >
-                      {' '}
-                      Cancelar
+                      {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
                     </Button>
                     <Button variant='tonal' type='submit'>
-                      Guardar
+                      {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
                     </Button>
                   </Grid>
                 </form>
