@@ -70,6 +70,7 @@ import type { RequestType } from '@/types/apps/Request'
 import tableStyles from '@core/styles/table.module.css'
 import ButtonCrear from './ButtonCrear'
 import EditDeleteDropdown from './EditDeleteDropdown'
+import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,19 +129,69 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = ({ Data }: { Data: any }) => {
-  const [mes, setMes] = useState<string>('')
-  const [sucursales, setSucursales] = useState<string>('')
+const TableSupport = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [mes, setMes] = useState<string>('Ultimo mes')
+  const [estado, setEstado] = useState(0)
 
   const [rowSelection, setRowSelection] = useState({})
 
-  const [data, setValue] = useState([])
+  const [updated, setUpdateTable] = useState(false)
+  const [deleted, setDeleteTable] = useState(false)
+
+  //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
+
+  const updateTable = () => {
+    setUpdateTable(updated => !updated)
+  }
+
+  const deleteTable = () => {
+    setDeleteTable(deleted => !deleted)
+  }
+
+  const [data, setData] = useState([])
 
   useEffect(() => {
-    if (data && typeof data === 'object') {
-      setValue(...[Data])
-    }
-  }, [Data])
+    GetRequest(valor.clientcode).then(response => {
+      if (Array.isArray(response)) {
+        const now = new Date()
+
+        let startDate: Date | null = null
+
+        switch (mes) {
+          case 'Ultimo mes':
+            startDate = new Date(now.setMonth(now.getMonth() - 1))
+            break
+          case 'Ultimos dos meses':
+            startDate = new Date(now.setMonth(now.getMonth() - 2))
+            break
+          case 'Ultimos tres meses':
+            startDate = new Date(now.setMonth(now.getMonth() - 3))
+            break
+          case 'Todos':
+            startDate = null
+            break
+          default:
+            startDate = null
+        }
+
+        const responseFiltradoEstado = response.filter(item => item.statuss === estado)
+
+        console.log(responseFiltradoEstado)
+
+        const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
+          const itemDate = new Date(item.fecha)
+
+          return startDate ? itemDate >= startDate : true
+        })
+
+        console.log(responseFiltradoFecha)
+
+        setData(responseFiltradoFecha)
+      }
+    })
+  }, [updated, deleted, estado, mes])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -156,30 +207,6 @@ const TableSupport = ({ Data }: { Data: any }) => {
     }
   }
 
-  function getMonthsList() {
-    const months = [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre'
-    ]
-
-    const currentMonthIndex = new Date().getMonth() // Índice del mes actual (0 para enero, 11 para diciembre)
-
-    // Mueve el mes actual al principio de la lista
-    const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
-
-    return monthsList
-  }
-
   // Función para obtener la lista de 5 años con el año actual primero
   /* function getYearsList() {
     const currentYear = new Date().getFullYear() // Año actual
@@ -193,8 +220,6 @@ const TableSupport = ({ Data }: { Data: any }) => {
 
     return yearsList
   } */
-
-  const monthsList = getMonthsList()
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -228,7 +253,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EditDeleteDropdown data={row.original} />
+              <EditDeleteDropdown data={row.original} deleteTable={deleteTable} />
             </div>
           </div>
         )
@@ -286,20 +311,20 @@ const TableSupport = ({ Data }: { Data: any }) => {
         )
       }),
 
-      columnHelper.accessor('Product', {
+      columnHelper.accessor('product', {
         header: 'Producto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Product}
+                {row.original.product}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('reference', {
+      /* columnHelper.accessor('reference', {
         header: 'Referencia',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -310,9 +335,9 @@ const TableSupport = ({ Data }: { Data: any }) => {
             </div>
           </div>
         )
-      }),
+      }), */
 
-      columnHelper.accessor('cantidad', {
+      /* columnHelper.accessor('cantidad', {
         header: 'Cantidad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -323,8 +348,8 @@ const TableSupport = ({ Data }: { Data: any }) => {
             </div>
           </div>
         )
-      }),
-      columnHelper.accessor('Tecnico', {
+      }), */
+      /* columnHelper.accessor('Tecnico', {
         header: 'Tecnico Asignado',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -335,7 +360,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
             </div>
           </div>
         )
-      }),
+      }), */
 
       columnHelper.accessor('statuss', {
         header: 'Status',
@@ -349,7 +374,10 @@ const TableSupport = ({ Data }: { Data: any }) => {
           </div>
         )
       }),
+
+      /*
       columnHelper.accessor('sla', {
+
         header: 'SLA',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -372,9 +400,9 @@ const TableSupport = ({ Data }: { Data: any }) => {
             </div>
           </div>
         )
-      }),
+      }), */
       columnHelper.accessor('comentary', {
-        header: 'Comentario de la calificacion',
+        header: 'Descripcion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -386,7 +414,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
         )
       })
     ],
-    []
+    [data, mes, estado]
   )
 
   const table = useReactTable({
@@ -442,30 +470,25 @@ const TableSupport = ({ Data }: { Data: any }) => {
             value={mes}
             onChange={e => setMes(e.target.value)}
             className='is-[200px]'
-            SelectProps={{ displayEmpty: true }}
           >
-            <MenuItem value=''>Ultimo mes</MenuItem>
-            {/* Itera sobre los meses para generar opciones */}
-            {monthsList.map((month, index) => (
-              <MenuItem key={index} value={month}>
-                {month}
-              </MenuItem>
-            ))}
+            <MenuItem value='Ultimo mes'>Ultimo mes</MenuItem>
+            <MenuItem value='Ultimo dos meses'>Ultimo dos meses</MenuItem>
+            <MenuItem value='Ultimo tres meses'>Ultimo tres meses</MenuItem>
+            <MenuItem value='Todos'>Todos</MenuItem>
           </CustomTextField>
           <CustomTextField
             select
             id='select-sucursal'
-            value={sucursales}
-            onChange={e => setSucursales(e.target.value)}
+            value={estado}
+            onChange={e => setEstado(parseInt(e.target.value))}
             className='is-[200px]'
-            SelectProps={{ displayEmpty: true }}
           >
-            <MenuItem value=''>Estado</MenuItem>
-            {/* {yearsList.map((year, index) => (
-                <MenuItem key={index} value={year}>
-                  {year}
-                </MenuItem>
-              ))} */}
+            <MenuItem value={0}>Nuevos</MenuItem>
+            <MenuItem value={3}>En progreso</MenuItem>
+            <MenuItem value={4}>Cerrada</MenuItem>
+            <MenuItem value={5}>Validada</MenuItem>
+            <MenuItem value={9}>Cancelada</MenuItem>
+            <MenuItem value={14}>Completada</MenuItem>
           </CustomTextField>
           <DebouncedInput
             value={globalFilter ?? ''}
@@ -477,7 +500,7 @@ const TableSupport = ({ Data }: { Data: any }) => {
             Buscar
           </Button>
           <Buttonexport data={data} />
-          <ButtonCrear buttonTitle='Nueva Solicitud' />
+          <ButtonCrear buttonTitle='Nueva Solicitud' updateTable={updateTable} />
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

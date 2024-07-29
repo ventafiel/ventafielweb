@@ -3,7 +3,7 @@
     "Productos": "Produits",
     "Fidelizacion": "Fidélisation",
     "GiftCard": "Carte-cadeau",
-    "Ofertas": "Offres",
+    "Ofertas": "Contenu",
     "Compras": "Achats",
     "Referimientos": "Recommandations",
     "Linesacredito": "Ligne de crédit",
@@ -135,7 +135,10 @@
         "CrearRol": "Créer un Rôle",
         "NombreRol": "Nom du Rôle",
         "Terminales": "Terminaux",
-        "BotonAceptar": "Accepter"
+        "BotonAceptar": "Accepter",
+        "pais": "Pays",
+        "modificar": "Modifier",
+        "eliminar": "Supprimer"
       },
       "formcontactos": {
         "nombre": "Nom",
@@ -216,6 +219,17 @@
         "STituloCardLogo": "Téléchargez votre Logo Ici",
         "SubTituloCardLogo": "PNG avec fond transparent 512 x 512 px maximum",
         "BotonUpload": "Rechercher une image"
+      },
+      "DialogSucursal": {
+        "tituloModificar": "Modifier Sucursal",
+        "tituloCrear": "Créer Sucursal",
+        "rnc": "RNC Sucursal",
+        "nombre": "Nom",
+        "texto1": "Ligne de texte 1",
+        "texto2": "Ligne de texte 2",
+        "texto3": "Ligne de texte 3",
+        "boton1": "Enregistrer",
+        "boton2": "Annuler"
       }
     }
   },

@@ -71,8 +71,19 @@ export const InsertPremiosInstantaneos = async params => {
       body: JSON.stringify(param)
     })
 
+    if (!response.ok) {
+      const errorData = await response.json()
+
+      if (errorData == 'Este codigo ya existe') {
+        return true
+      }
+
+      throw new Error(response)
+    }
+
     return await response.json()
   } catch (error) {
+    console.log('Error: ', error)
     throw new Error(error)
   }
 }

@@ -218,7 +218,7 @@ const UserListTable = () => {
 
                 setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
               }}
-              style={{ color: row.original.estado === 'ACT' ? 'white' : 'gray' }}
+              style={{ color: row.original.estado === 'ACT' ? 'black' : 'gray' }}
             >
               <i
                 className={row.original.estado === 'ACT' ? 'tabler-eye text-[22px]' : 'tabler-eye-off text-[22px]'}

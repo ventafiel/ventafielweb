@@ -1,12 +1,8 @@
 'use client'
 
-import Image from 'next/image'
-
-import { Card, CardContent, CardHeader } from '@mui/material'
+import { Card, CardContent, CardHeader, Grid, Typography } from '@mui/material'
 
 import CustomAvatar from '@core/components/mui/Avatar'
-
-import whatsapp from '@assets/img/whatsapp.jpg'
 
 const ContactsComponent = ({
   Nombre,
@@ -16,18 +12,19 @@ const ContactsComponent = ({
 }: {
   Nombre: string
   departamento: string
-  Contacto: string,
+  Contacto: string
   imageUrl: string
 }) => {
   return (
+    <div className=''>
+      <link rel='preconnect' href='https://fonts.googleapis.com' />
+      <link rel='preconnect' href='https://fonts.gstatic.com' />
+      <link
+        href='https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap'
+        rel='stylesheet'
+      ></link>
 
-
-    <div className='flex flex-col gap-2'>
-      <link rel="preconnect" href="https://fonts.googleapis.com"/>
-      <link rel="preconnect" href="https://fonts.gstatic.com" />
-      <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet"></link>
-          
-      <Card style={{ height: '400px', width: '400px' }}>
+      <Card className='w-[400px] h-[400px]'>
         <CardHeader
           style={{ marginLeft: 75 }}
           title={
@@ -39,14 +36,26 @@ const ContactsComponent = ({
           }
         ></CardHeader>
         <CardContent className='flex flex-col pbs-0'>
-          <strong>
-            <p style={{fontFamily: "Public Sans"}}>{Nombre}</p>
-          </strong>
-          <p style={{ marginBottom: 20, marginTop: 10, fontFamily: 'initial' }}>{departamento}</p>
-          <Image width={30} height={30} src={whatsapp} alt='whatsapp' />{' '}
-          <a href='#' style={{ marginTop: -30, marginLeft: 40 }}>
-            {Contacto}
-          </a>
+          <Typography variant='h5' className='font-medium' sx={{ fontFamily: 'Public Sans', color: '#2F2B3D' }}>
+            {Nombre}
+          </Typography>
+          <p style={{ marginBottom: 20, marginTop: 10, fontFamily: 'Public Sans', fontSize: 13 }}>{departamento}</p>
+          <Grid container spacing={0.2}>
+            <Grid item xs={2}>
+              <CustomAvatar variant='rounded' skin='light' size={40} color='success'>
+                <i className='tabler-brand-whatsapp text-[28px]' />{' '}
+              </CustomAvatar>
+            </Grid>
+            <Grid item xs={10} className='mt-2'>
+              <a
+                href='#'
+                className='text-[15px]'
+                style={{ fontFamily: 'Public Sans', fontWeight: 500, color: '#2F2B3D' }}
+              >
+                {Contacto}
+              </a>
+            </Grid>
+          </Grid>
         </CardContent>
       </Card>
     </div>

@@ -46,9 +46,10 @@ import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDel
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent } from '@mui/material'
+import { CardContent, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { GetReservaciones_Disponibles, UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -89,18 +90,21 @@ const DebouncedInput = ({
   // States
   const [value, setValue] = useState(initialValue)
 
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
+
 
   useEffect(() => {
+
+    setValue(initialValue)
+
     const timeout = setTimeout(() => {
+      
       onChange(value)
+
     }, debounce)
 
     return () => clearTimeout(timeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, initialValue])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
@@ -113,57 +117,84 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const params = useParams()
 
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+  
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  
+  const UpdateStatus = async (row: any) => {
+    
+    const params = {
+      empresaid: InfoUser.empresaId,
+      status: (row.enable == true ? false : true),
+      Reservacion: row.id
+    }
+    
+    await UpdateReservacionDisponibleStatus(params)
+
+    const dataRequest = await GetReservaciones_Disponibles(params.empresaid)
+
+    setData(dataRequest)
+  }
+
+  useEffect(()=> {
+    setData(tableData)
+  }, [tableData, setData])
 
   // Hooks
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
-        header: '',
-        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} data={data} />
+        header: 'Acciones',
+        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'restaurante'} data={row.original} title='Editar Articulo' />
       }),
       columnHelper.accessor('nombre', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+        header: 'Articulo', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
           </Typography>
         )
       }),
-      columnHelper.accessor('mesa', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.mesa}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('cantidadPersonas', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidadPersonas}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('localizacion', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.localizacion}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('tipo', {
+      columnHelper.accessor('descripcion', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.tipo}
+            {row.original.descripcion}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('cantidad', {
+        header: 'Cantidad',  //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa, 
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.cantidad}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('enable',{
+        header: 'Disponible', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio,
+        cell: ({ row }) => (
+          <Switch checked={row.original.enable} onClick={()=> UpdateStatus(row.original)}  color='primary'></Switch>
+        ),
+      }),
+      columnHelper.accessor('cantidad_Persona', {
+        header: 'Cantidad de Personas Disponibles', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.cantidad_Persona}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('localizacionName', {
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.localizacionName}
           </Typography>
         )
       }),
@@ -219,7 +250,8 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-            {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo}
+           {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
+            Lista de Articulos
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
@@ -244,7 +276,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
             <Buttonexport data={data} />
             <ButtonCrear
-              buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+              buttonTitle={'Crear Articulo'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
               tipoNegocio={'restaurante'}
             />
           </div>

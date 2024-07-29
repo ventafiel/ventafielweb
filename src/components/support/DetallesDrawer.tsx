@@ -2,20 +2,19 @@
 import { useState } from 'react'
 
 // MUI Imports
-import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
-import { styled } from '@mui/material/styles'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { Grid } from '@mui/material'
+
 import type { RequestType } from '@/types/apps/Request'
 
-const VisuallyHiddenInput = styled('input')({
+/* const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
   clipPath: 'inset(50%)',
   height: 1,
@@ -25,7 +24,7 @@ const VisuallyHiddenInput = styled('input')({
   left: 0,
   whiteSpace: 'nowrap',
   width: 1
-})
+}) */
 
 type Props = {
   open: boolean
@@ -38,12 +37,10 @@ type Props = {
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const initialData: RequestType = {
-    Product: data?.Product || '',
+    product: data?.product || '',
     serviceType: data?.serviceType || '',
-    modulo: data?.modulo || '',
-    cantidad: data?.cantidad || 0,
     comentary: data?.comentary || '',
-    imagenPath: data?.imagenPath || ''
+    file: data?.file || []
   }
 
   // States
@@ -52,12 +49,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const handleReset = () => {
     setOpen(false)
     setFormData({
-      Product: '',
+      product: '',
       serviceType: '',
-      modulo: '',
-      cantidad: 0,
       comentary: '',
-      imagenPath: ''
+      file: []
     })
   }
 
@@ -79,68 +74,56 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
       <Divider />
       <div className='flex flex-col gap-6 p-6'>
         <CustomTextField
-          select
           disabled
           fullWidth
           id='Solicitud'
           value={formData.serviceType}
           onChange={e => setFormData({ ...formData, serviceType: e.target.value })}
-          label='Tipo de Solicitud'
-          inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
-        >
-          <MenuItem value='UK'>Soporte Web</MenuItem>
-          <MenuItem value='USA'>APP</MenuItem>
-          <MenuItem value='Australia'>Terminales</MenuItem>
-          <MenuItem value='Germany'>Nuevo desarrollo</MenuItem>
-        </CustomTextField>
+          label={formData.serviceType}
+        ></CustomTextField>
         <CustomTextField
           select
           disabled
           fullWidth
           id='Producto'
-          value={formData.Product}
-          onChange={e => setFormData({ ...formData, Product: e.target.value })}
+          value={formData.product}
+          onChange={e => setFormData({ ...formData, product: e.target.value })}
           label='Producto'
           inputProps={{ placeholder: 'seleccionar' }}
         >
           <MenuItem value='Fidelizacion'>Fidelizacion</MenuItem>
-          <MenuItem value='Tarjeta'>Tarjeta de regalo</MenuItem>
+          <MenuItem value='Giftcard'>Giftcard</MenuItem>
+          <MenuItem value='Sorteo'>Sorteo</MenuItem>
           <MenuItem value='Ofertas'>Ofertas</MenuItem>
-          <MenuItem value='Compras'>Compras</MenuItem>
-          <MenuItem value='Compras'>Sorteo</MenuItem>
-          <MenuItem value='Compras'>Reservaciones</MenuItem>
-          <MenuItem value='Compras'>Linea de Credito</MenuItem>
-          <MenuItem value='Compras'>Comprobantes</MenuItem>
-          <MenuItem value='Compras'>Tickets</MenuItem>
-          <MenuItem value='Compras'>Mi Empresa</MenuItem>
-          <MenuItem value='Compras'>Soporte</MenuItem>
+          <MenuItem value='Ecommerce'>Ecommerce</MenuItem>
+          <MenuItem value='Reservaciones'>Reservaciones</MenuItem>
+          <MenuItem value='Tickets'>Tickets</MenuItem>
+          <MenuItem value='Referimientos'>Referimientos</MenuItem>
+          <MenuItem value='Linea de Credito'>Linea de Credito</MenuItem>
         </CustomTextField>
         <CustomTextField
-          select
           disabled
+          rows={10}
+          multiline
           fullWidth
-          id='Modulo'
-          value={formData.modulo}
-          onChange={e => setFormData({ ...formData, modulo: e.target.value })} //TODO Crear tipo modulo
-          label='Modulo'
-          inputProps={{ placeholder: 'seleccionar' }}
-        >
-          <MenuItem value='UK'>Cliente</MenuItem>
-          <MenuItem value='USA'>Sorteo</MenuItem>
-          <MenuItem value='Australia'>Reporte</MenuItem>
-        </CustomTextField>
+          label='Descripción'
+          className='text-slate-900'
+          placeholder=''
+          value={formData.comentary}
+          onChange={e => setFormData({ ...formData, comentary: e.target.value })}
+        />
         <Grid container spacing={6} alignItems='center'>
-          <Grid item xs={10.2}>
+          {/*<Grid item xs={10.2}>
             <CustomTextField
               disabled
               label='Adjuntar imagen'
               fullWidth
               placeholder='Ningun archivo elegido'
-              value={formData.imagenPath}
-              onChange={e => setFormData({ ...formData, imagenPath: e.target.value })}
+              value={formData.file}
+              onChange={e => setFormData({ ...formData, file: e.target.value })}
             />
-          </Grid>
-          <Grid item xs={1.8} className='pt-12'>
+          </Grid> */}
+          {/* <Grid item xs={1.8} className='pt-12'>
             <Button
               disabled
               color='primary'
@@ -153,19 +136,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
               Elegir
               <VisuallyHiddenInput type='file' />
             </Button>
-          </Grid>
+          </Grid> */}
         </Grid>
-        <CustomTextField
-          disabled
-          rows={14}
-          multiline
-          fullWidth
-          label='Descripción'
-          className='text-slate-900'
-          placeholder=''
-          value={formData.comentary}
-          onChange={e => setFormData({ ...formData, comentary: e.target.value })}
-        />
       </div>
     </Drawer>
   )

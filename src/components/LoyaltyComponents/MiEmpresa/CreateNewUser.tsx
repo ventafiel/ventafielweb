@@ -104,7 +104,15 @@ export default function CreateUser({ open, onClose, Filtros, params }: Prop) {
   }
 
   return (
-    <Dialog onClose={handleClose} open={open} fullWidth={true} maxWidth={'lg'}>
+    <Dialog
+      onClose={handleClose}
+      aria-labelledby='customized-dialog-title'
+      open={open}
+      maxWidth='lg'
+      fullWidth
+      sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+    >
+      {' '}
       <DialogTitle align='center'>
         <Typography variant='h3' component='span'>
           {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario}
@@ -222,13 +230,13 @@ export default function CreateUser({ open, onClose, Filtros, params }: Prop) {
               </TextField>
             </Grid>
             <Grid item xs={12} sm={8} md={6} lg={2} style={{ marginLeft: '350px' }}>
-              <Button size='large' variant='contained' color='primary' onClick={handleCreate}>
-                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
+              <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
+                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
               </Button>
             </Grid>
             <Grid item xs={12} sm={8} md={6} lg={3}>
-              <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
-                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
+              <Button size='large' variant='contained' color='primary' onClick={handleCreate}>
+                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
               </Button>
             </Grid>
           </Grid>
