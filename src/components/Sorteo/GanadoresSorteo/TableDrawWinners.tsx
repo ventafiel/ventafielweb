@@ -176,7 +176,7 @@ type GanadoresInstantaneos = {
 
 const columnHelper = createColumnHelper<GanadoresInstantaneos>()
 
-const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: object[]; FiltersCall?: any }) => {
+const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData: GanadoresInstantaneos[]; FiltersCall?: any }) => {
   // // States
   const params = useParams()
 
@@ -594,7 +594,7 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData?: object[]; Fi
               placeholder='Search User'
               className='is-full sm:is-auto'
             />
-            <Buttonexport data={[]} /> {/*TODO*/}
+            <Buttonexport data={data} />
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}

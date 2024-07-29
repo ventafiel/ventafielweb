@@ -8,64 +8,154 @@ import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
-import { styled } from '@mui/material/styles'
+
+/* import { styled } from '@mui/material/styles'
+import { useDropzone } from 'react-dropzone'
+import { toast } from 'react-toastify' */
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Grid } from '@mui/material'
-import type { RequestType } from '@/types/apps/Request'
 
-const VisuallyHiddenInput = styled('input')({
-  clip: 'rect(0 0 0 0)',
-  clipPath: 'inset(50%)',
-  height: 1,
-  overflow: 'hidden',
-  position: 'absolute',
-  bottom: 0,
-  left: 0,
-  whiteSpace: 'nowrap',
-  width: 1
-})
+/* import { Avatar, Grid, List, ListItem } from '@mui/material' */
+import type { RequestType } from '@/types/apps/Request'
+import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
 
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
   data?: RequestType
+  updateTable: () => void
 }
+
+/* type FileProp = {
+  name: string
+  type: string
+  size: number
+} */
 
 // Vars
 
-const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
+const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const initialData: RequestType = {
-    Product: data?.Product || '',
-    serviceType: data?.serviceType || '',
-    modulo: data?.modulo || '',
+    productCode: data?.productCode || 0,
+    serviceTypeId: data?.serviceTypeId || 0,
     cantidad: data?.cantidad || 0,
     comentary: data?.comentary || '',
-    imagenPath: data?.imagenPath || ''
+    reference: '',
+    file: []
   }
 
   // States
   const [formData, setFormData] = useState<RequestType>(initialData)
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [tipoDeSolicitudOptions] = useState<any[]>([
+    { id: 375, value: 'Soporte Web' },
+    { id: 376, value: 'APP' },
+    { id: 377, value: 'Terminales' },
+    { id: 378, value: 'Nuevo desarrollo' }
+  ])
+
+  const [productoOptions] = useState<any[]>([
+    { id: 32, value: 'Fidelizacion' },
+    { id: 33, value: 'Giftcard' },
+    { id: 34, value: 'Sorteo' },
+    { id: 35, value: 'Ofertas' },
+    { id: 36, value: 'Ecommerce' },
+    { id: 37, value: 'Reservaciones' },
+    { id: 38, value: 'Tickets' },
+    { id: 39, value: 'Referimientos' },
+    { id: 40, value: 'Linea de Credito' }
+  ])
+
+  /* const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
+    onDrop: acceptedFiles => {
+      setFormData({ ...formData, file: acceptedFiles.map((file: File) => Object.assign(file)) })
+    },
+    onDropRejected: () => {
+      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+        autoClose: 3000
+      })
+    }
+  }) */
+
+  /* const renderFilePreview = (file: FileProp) => {
+    if (file.type.startsWith('image')) {
+      return <img width={150} height={120} alt={file.name} src={URL.createObjectURL(file as any)} />
+    } else {
+      return <i className='tabler-file-description' />
+    }
+  } */
+
+  /* const handleRemoveFile = (file: FileProp) => {
+    const uploadedFiles = formData.file
+    const filtered = uploadedFiles?.filter((i: FileProp) => i.name !== file.name)
+
+    setFormData({ ...formData, file: filtered })
+  } */
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
+    const params = {
+      ClientCode: valor.clientcode,
+      productCode: formData.productCode,
+      cantidad: formData.cantidad,
+      serviceTypeId: formData.serviceTypeId,
+      companyCode: valor.companycode,
+      comentary: formData.comentary,
+      status: true,
+      validate: false,
+      reference: formData.reference,
+      file: formData.file
+    }
+
     setOpen(false)
+    await InsertSolicitud(params)
     setFormData(initialData)
+    updateTable()
   }
+
+  /* const fileList = formData.file?.map((file: FileProp) => (
+    <ListItem key={file.name}>
+      <div className='file-details'>
+        <div className='file-preview'>{renderFilePreview(file)}</div>
+        <div>
+          <Typography className='file-name'>{file.name}</Typography>
+          <Typography className='file-size' variant='body2'>
+            {Math.round(file.size / 100) / 10 > 1000
+              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
+              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
+          </Typography>
+        </div>
+      </div>
+      <IconButton onClick={() => handleRemoveFile(file)}>
+        <i className='tabler-x text-xl' />
+      </IconButton>
+    </ListItem>
+  )) */
 
   const handleReset = () => {
     setOpen(false)
     setFormData({
-      Product: '',
-      serviceType: '',
-      modulo: '',
+      productCode: 0,
+      serviceTypeId: 0,
       cantidad: 0,
       comentary: '',
-      imagenPath: ''
+      file: []
     })
   }
+
+  /* const handlerVision = (event: any) => () => {
+    event.preventDefault()
+  } */
 
   return (
     <Drawer
@@ -89,58 +179,83 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
             select
             fullWidth
             id='Solicitud'
-            value={formData.serviceType}
-            onChange={e => setFormData({ ...formData, serviceType: e.target.value })}
+            value={formData.serviceTypeId}
+            onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
             label='Tipo de Solicitud'
             inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
           >
-            <MenuItem value='UK'>Soporte Web</MenuItem>
-            <MenuItem value='USA'>APP</MenuItem>
-            <MenuItem value='Australia'>Terminales</MenuItem>
-            <MenuItem value='Germany'>Nuevo desarrollo</MenuItem>
+            {tipoDeSolicitudOptions.map(option => (
+              <MenuItem key={option.id} value={option.id}>
+                {option.value}
+              </MenuItem>
+            ))}
           </CustomTextField>
           <CustomTextField
             select
             fullWidth
             id='Producto'
-            value={formData.Product}
-            onChange={e => setFormData({ ...formData, Product: e.target.value })}
+            value={formData.productCode}
+            onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
             label='Producto'
             inputProps={{ placeholder: 'seleccionar' }}
           >
-            <MenuItem value='Fidelizacion'>Fidelizacion</MenuItem>
-            <MenuItem value='Tarjeta'>Tarjeta de regalo</MenuItem>
-            <MenuItem value='Ofertas'>Ofertas</MenuItem>
-            <MenuItem value='Compras'>Compras</MenuItem>
-            <MenuItem value='Compras'>Sorteo</MenuItem>
-            <MenuItem value='Compras'>Reservaciones</MenuItem>
-            <MenuItem value='Compras'>Linea de Credito</MenuItem>
-            <MenuItem value='Compras'>Comprobantes</MenuItem>
-            <MenuItem value='Compras'>Tickets</MenuItem>
-            <MenuItem value='Compras'>Mi Empresa</MenuItem>
-            <MenuItem value='Compras'>Soporte</MenuItem>
+            {productoOptions.map(option => (
+              <MenuItem key={option.id} value={option.id}>
+                {option.value}
+              </MenuItem>
+            ))}
           </CustomTextField>
           <CustomTextField
-            select
+            label='Descripcion'
+            rows={10}
+            multiline
             fullWidth
-            id='Modulo'
-            value={formData.modulo}
-            onChange={e => setFormData({ ...formData, modulo: e.target.value })} //TODO Crear tipo modulo
-            label='Modulo'
-            inputProps={{ placeholder: 'seleccionar' }}
+            placeholder=''
+            value={formData.comentary}
+            onChange={e => setFormData({ ...formData, comentary: e.target.value })}
+          />
+          {/* <Grid
+            item
+            xs={12}
+            display='flex'
+            justifyContent='center'
+            alignItems='center'
+            style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F' }}
           >
-            <MenuItem value='UK'>Cliente</MenuItem>
-            <MenuItem value='USA'>Sorteo</MenuItem>
-            <MenuItem value='Australia'>Reporte</MenuItem>
-          </CustomTextField>
-          <Grid container spacing={6} alignItems='center'>
+            <div {...getRootProps({ className: 'dropzone' })}>
+              <input {...getInputProps()} />
+              <div className='flex items-center flex-col' style={{ alignItems: 'center', alignContent: 'center' }}>
+                <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                  <i className='tabler-upload' />
+                </Avatar>
+                <Typography variant='h4' className='mbe-2.5'>
+                  Sube tu Imagen Aqui
+                </Typography>
+                <Typography>
+                  Archivos de tipo .png, .jpg, .jpeg y .gif{' '}
+                  <a href='/' onClick={e => handlerVision(e)} className='text-textPrimary no-underline'></a>{' '}
+                </Typography>
+                <br />
+                <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>
+                  Browse Image
+                </Button>
+                <br />
+              </div>
+            </div>
+            {formData.file?.length ? (
+              <>
+                <List>{fileList}</List>
+              </>
+            ) : null}
+          </Grid> */}
+          {/* <Grid container spacing={6} alignItems='center'>
             <Grid item xs={10.2}>
               <CustomTextField
                 label='Adjuntar imagen'
                 fullWidth
                 placeholder='Ningun archivo elegido'
-                value={formData.imagenPath}
-                onChange={e => setFormData({ ...formData, imagenPath: e.target.value })}
+                value={formData.file}
+                onChange={e => setFormData({ ...formData, file: e.target.value })}
               />
             </Grid>
             <Grid item xs={1.8} className='pt-12'>
@@ -149,16 +264,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 <VisuallyHiddenInput type='file' />
               </Button>
             </Grid>
-          </Grid>
-          <CustomTextField
-            label='Descripcion'
-            rows={14}
-            multiline
-            fullWidth
-            placeholder=''
-            value={formData.comentary}
-            onChange={e => setFormData({ ...formData, comentary: e.target.value })}
-          />
+          </Grid> */}
           <div className='flex justify-end gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
               Cancelar
