@@ -29,6 +29,12 @@ const CardStatsVertical = (props: CardStatsVerticalProps) => {
     chipVariant
   } = props
 
+  const validateIfChipExists = () => {
+    if (chipColor && chipText && chipVariant != undefined) {
+      return <Chip label={chipText} color={chipColor} variant={chipVariant} size='small' />
+    }
+  }
+
   return (
     <Card>
       <CardContent className='flex flex-col gap-y-3 items-start '>
@@ -40,7 +46,7 @@ const CardStatsVertical = (props: CardStatsVerticalProps) => {
           <Typography color='text.disabled'>{subtitle}</Typography>
           <Typography color='text.primary'>{stats}</Typography>
         </div>
-        <Chip label={chipText} color={chipColor} variant={chipVariant} size='small' />
+        {validateIfChipExists()}
       </CardContent>
     </Card>
   )

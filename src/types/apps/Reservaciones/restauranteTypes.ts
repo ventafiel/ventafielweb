@@ -7,6 +7,7 @@ export type RestauranteType = {
   cantidad_Persona: number
   localizacion: string,
   Localidades: [{Id: number, nombre:string}],
+  localizacionName: string,
   descripcion: string
   precio: number,
   enable: boolean
@@ -15,6 +16,7 @@ export type RestauranteType = {
 export type ZonaType = {
   editar: string,
   ID: number,
-  nombre: string
-  precio: number
+  Nombre: string
+  IMG_url: string
+  Precio: number
 }

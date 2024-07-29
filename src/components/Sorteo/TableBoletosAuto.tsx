@@ -189,13 +189,26 @@ const TableBoletosAuto = ({ Params }: Props) => {
     { id: 'EMI', value: 'Todos los Estados' }
   ])
 
-  const handleButtonBuscar = () => {
-    setBotonClicked(true)
+  const handleButtonAceptar = () => {
+    setBotonClicked(!botonClicked)
   }
 
   useEffect(() => {
+    // type Props = {
+    //   array: TipoTerminal[]
+    //   id: Number
+    // }
+
+    // const filtrarIdTerminal = ({ array, id }: Props) => {
+    //   return array.filter(function (t) {
+    //     return t.terminalid === id
+    //   })
+    // }
+
+    //console.log(filtrarIdTerminal({ terminalesrequest, terminales }))
+
     const parametros = {
-      empresaid: valor.empresaid,
+      empresaid: valor.empresaId,
       fechaIni: dateCreate,
       fechaFin: dateEnd,
       identif: globalFilter,
@@ -228,7 +241,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
     }, 5000)
 
     // const dataRequest = UseFidelizacionHook(GetBoletosAutomaticos(), parametros)
-
+    console.log('Datos')
     console.log(data)
   }, [dateCreate, dateEnd, operario, terminales, valor.empresaid, estado, globalFilter, botonClicked])
 
@@ -489,7 +502,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
                 <MenuItem value=''>{TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.inputOperarios}</MenuItem>
 
                 {value.usuariosList.map(option => (
-                  <MenuItem key={option.usuarioId} value={option.usuarioId}>
+                  <MenuItem key={option.usuarioId} value={option.usuario}>
                     {option.usuario}
                   </MenuItem>
                 ))}
@@ -529,7 +542,8 @@ const TableBoletosAuto = ({ Params }: Props) => {
                 {/* <MenuItem value=''>Terminales</MenuItem> */}
 
                 {terminalesrequest.map(option => (
-                  <MenuItem key={option.terminalid} value={option.terminalid}>
+                  <MenuItem key={option.terminalid} value={option.nombre}>
+                    {' '}
                     {option.nombre}
                   </MenuItem>
                 ))}
@@ -560,7 +574,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
-            <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonBuscar}>
+            <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonAceptar}>
               {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
             </Button>
           </div>

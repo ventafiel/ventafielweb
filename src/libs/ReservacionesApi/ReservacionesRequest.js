@@ -19,6 +19,23 @@ export const GetReservaciones = async (params) => {
 
 export const GetReservaciones_Disponibles = async (params) => {
     try {
+        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, 
+            {
+                method: 'GET'
+            }
+        )
+
+        return response.json()
+        
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const GetReservaciones_Disponible = async (params) => {
+    try {
         const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, 
             {
                 method: 'GET'
@@ -37,6 +54,27 @@ export const GetReservaciones_Disponibles = async (params) => {
 
 export const CreateReservaciones_Espacio = async (params) => {
     try {
+
+        console.log(JSON.stringify({
+            empresaid : params.empresaid,
+            tipoNegocio : params.tipoNegocio,
+            articulo :  params.Articulo,
+            description :  params.description ,
+            startDate : params.startDate,
+            endDate : params.endDate ,
+            allDay : params.allDay,
+            EventTypeBool :  params.EventType ,
+            executed : params.executed,
+            isEnable : params.isEnable,
+            reservacion_Espacio : {
+              empresaID : params.empresaid,
+              title :  ''+params.Articulo+'',
+              qty : params.qty,
+              price : params.price,
+              total : params.total
+           }
+       }))
+
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
             {
                 method: 'POST',
@@ -46,7 +84,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                 body: JSON.stringify({
                      empresaid : params.empresaid,
                      tipoNegocio : params.tipoNegocio,
-                     title :  params.title ,
+                     Articulo :  params.Articulo,
                      description :  params.description ,
                      startDate : params.startDate,
                      endDate : params.endDate ,
@@ -56,7 +94,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                      isEnable : params.isEnable,
                      reservacion_Espacio : {
                        empresaID : params.empresaid,
-                       title :  params.title ,
+                       title :  params.Articulo ,
                        qty : params.qty,
                        price : params.price,
                        total : params.total
@@ -83,10 +121,10 @@ export const CreateReservaciones_Disponibles = async (params) => {
                     empresaId: params.empresaid,
                     nombre:  params.Nombre,
                     cantidad: params.Cantidad,
-                    precio: params.precio,
+                    precio: params.Price,
                     descripcion :  params.Descripcion,
                     enable : true,
-                    CantidadPersona : params.CantidadPersona,
+                    cantidad_Persona : params.CantidadPersona,
                     imgUrl : params.imgUrl || null,
                     localizacion :  params.Localidad
                 })
@@ -113,10 +151,10 @@ export const UpdateReservacionDisponible = async (params) => {
                     empresaId: params.empresaid,
                     nombre:  params.Nombre,
                     cantidad: params.Cantidad,
-                    precio: params.precio,
+                    precio: params.Price,
                     descripcion :  params.Descripcion,
                     enable : true,
-                    CantidadPersona : params.CantidadPersona,
+                    cantidad_Persona : params.CantidadPersona,
                     imgUrl : params.imgUrl || null,
                     localizacion :  params.Localidad
                 })

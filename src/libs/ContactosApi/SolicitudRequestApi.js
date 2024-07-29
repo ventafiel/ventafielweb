@@ -1,0 +1,80 @@
+'use client'
+
+export const getToken = async () => {
+  const data = new URLSearchParams()
+
+  // Esto se debe poner en un .env
+  data.append('grant_type', 'password')
+  data.append('username', 'agreyes@magycorp.com')
+  data.append('password', 123456)
+
+  try {
+    const response = await fetch('http://apicloud.magycorp.com:48095/Token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: data
+    })
+
+    const tokenData = await response.json()
+
+    return tokenData.access_token
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+export const InsertSolicitud = async params => {
+  const token = await getToken()
+
+  let formData = new FormData()
+
+  formData.append('ClientCode', params.ClientCode)
+  formData.append('productCode', params.productCode)
+  formData.append('cantidad', params.cantidad)
+  formData.append('serviceTypeId', params.serviceTypeId)
+  formData.append('companyCode', params.companyCode)
+  formData.append('comentary', params.comentary)
+  formData.append('Status', params.status)
+  formData.append('validate', params.validate)
+  formData.append('reference', params.comentary)
+
+  /* if (params.file) {
+    formData.append('file', params.file[0])
+  } */
+
+  try {
+    const response = await fetch(`http://apicloud.magycorp.com:48095/api/Solicitudes/NewSolicitud`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: formData
+    })
+
+    return response.json()
+  } catch (error) {}
+}
+
+export const CancelSolicitud = async params => {
+  const token = await getToken()
+  const comment = 'Se cancelo la solicitud'
+  const userAccount = 'Anderson Gomez'
+
+  try {
+    const response = await fetch(
+      `http://apicloud.magycorp.com:48095/api/Solicitudes/CancelSolicitud?requestId=${params}&userAccount=${userAccount}&comment=${comment}`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    console.log(error)
+  }
+}

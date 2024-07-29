@@ -1,5 +1,5 @@
 // React Imports
-import { useState, forwardRef } from 'react'
+import { useState, forwardRef, useEffect } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -15,8 +15,18 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { FormControl, FormControlLabel, MenuItem, Switch } from '@mui/material'
+import { FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
 import { CreateReservaciones_Espacio } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { GetReservaciones_Disponibles } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import {
+  Unstable_NumberInput as BaseNumberInput,
+  numberInputClasses,
+} from '@mui/base/Unstable_NumberInput';
+
+import type {NumberInputProps} from '@mui/base/Unstable_NumberInput';
+
 
 
 interface PickerProps {
@@ -35,6 +45,7 @@ type Props = {
 type FormDataType = {
   title: string
   StartDate: Date,
+  Articulo: number,
   EndDate: Date,
   description: string,
   EventType: number,
@@ -45,6 +56,13 @@ type FormDataType = {
   Total: number
 }
 
+type Localidades = {
+  localidad?: {ID: number, Nombre: string} []
+}
+type Articulos = {
+  articulos?: {id: number, nombre: string, localizacion: number,  cantidad: number, precio: number} []
+}
+
 // Vars
 
 const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
@@ -52,11 +70,20 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
   const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
 
+  const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
+  const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
+
+
+  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
+  const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
+
+  const [MaxValue, SetMaxValue] = useState(0)
 
   const params = useParams()
 
   const initialData: FormDataType = {
     title: data?.categoria || '',
+    Articulo: 0,
     StartDate: new Date(),
     EndDate: new Date(),
     description: data?.categoriaDescripcion || '',
@@ -81,10 +108,11 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     setOpen(false)
     setFormData({
       title: '',
+      Articulo: 0,
       StartDate: new Date(),
       EndDate: new Date(),
       description: '',
-      EventType: 1,
+      EventType: 0,
       EventTypes: [{id: 1, nombre:''}],
       allDay: false,
       QTY: 0,
@@ -98,6 +126,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         empresaid: InfoUser.empresaId,
         tipoNegocio: TipoNegocios,
         title: formData.title,
+        Articulo: formData.Articulo,
         startDate:formData.StartDate,
         endDate: formData.EndDate,
         description: formData.description,
@@ -109,9 +138,13 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         isEnable : true,
         total: parseFloat((formData.QTY * formData.price).toString()+'.00')
     }
+
+    console.log(params)
     
      await CreateReservaciones_Espacio(params)
-     location.reload()
+
+     //location.reload()
+
   }
 
   const handleStartDate = (date: Date) => {
@@ -133,6 +166,43 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     )
   })
 
+  const handleChangeLocalidad = (event: number) => {
+    setFormData({ ...formData, EventType: Number(event), QTY: 0 })
+    const Data = ArticulosRequest.data as Articulos
+    const Values = {articulos: Data.articulos?.filter(x => x.localizacion == Number(event))}
+
+     if(Values != null)
+     SetArticulo(Values as Articulos)
+  }
+
+  const handlerChangeArticulo = (event: any) => {
+    setFormData({ ...formData, Articulo: event, QTY: 0 })
+    const Articulovalues = Articulo.articulos?.find(x=> x.id == Number(event))
+
+    SetMaxValue(Number(Articulovalues?.cantidad))
+  }
+
+  const CustomNumberInput = forwardRef(function CustomNumberInput(
+    props: NumberInputProps,
+    ref: React.ForwardedRef<HTMLDivElement>,
+  ) {
+    return (
+      <BaseNumberInput
+        slots={{
+          root: StyledInputRoot,
+          input: StyledInputElement,
+        }}
+        {...props}
+        ref={ref}
+      />
+    );
+  });
+
+  useEffect(()=> {
+    SetLocalidades(DataRequest.data as Localidades)
+    SetArticulo(ArticulosRequest.data as Articulos)
+  }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+
   return (
     <Drawer
       open={open}
@@ -151,13 +221,38 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       <Divider />
       <div>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
-          <CustomTextField
-            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            <CustomTextField
+            select
             fullWidth
+            id='country'
+            value={formData.EventType}
+            onChange={e => handleChangeLocalidad(Number(e.target.value))}
+            label={'Localidad'}
+            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
+            >
+              {Localidad.localidad?.map(x=> (              
+                <MenuItem key={x.ID} value={x.ID}>
+                  {x.Nombre}
+                </MenuItem>
+                ))}
+          </CustomTextField>
+          <CustomTextField
+            label={'Articulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            fullWidth
+            select
+            disabled={formData.EventType == 0}
             placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
-            value={formData.title}
-            onChange={e => setFormData({ ...formData, title: e.target.value })}
-          />
+
+           // value={formData.title}
+
+            onChange={e => handlerChangeArticulo(e.target.value)}
+          >
+            {Articulo.articulos?.map(x=> (
+              <MenuItem key={x.id} value={x.id}>
+                {x.nombre}
+              </MenuItem>
+            ))}
+          </CustomTextField>
             <AppReactDatepicker
               selectsStart
               id='event-start-date'
@@ -182,6 +277,9 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               customInput={<PickersComponent label='End Date' registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate: new Date(date) })}
             />
+              <Button variant='contained' startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
+                Validar Reservacion
+              </Button>
             <FormControl>
               <FormControlLabel
                 label='All Day'
@@ -190,42 +288,30 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 }
               />
             </FormControl>
-            <CustomTextField
-            select
-            fullWidth
-            id='country'
-            value={formData.EventType}
-            onChange={e => setFormData({ ...formData, EventType: Number(e.target.value) })}
-            label={'Localidad'}
-            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
-            >
-             ({formData.EventTypes.map(x=> (
-                <MenuItem key={x.id} value={x.id}>
-                {x.nombre}
-                </MenuItem>
-             ))})
-          </CustomTextField>
-          <CustomTextField
-            type={'number'}
-            fullWidth
-            id='country'
-            value={formData.QTY}
-            onChange={e => setFormData({ ...formData, QTY: Number(e.target.value) })}
-            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}
-            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
-          >
-          </CustomTextField>
 
-          <CustomTextField
-            fullWidth
-            type={'number'}
-            id='country'
-            value={formData.price}
-            onChange={e => setFormData({ ...formData, price: Number(e.target.value) })}
-            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
-            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price }}
-          >
-          </CustomTextField>
+            <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+              <div className='flex flex-col gap-2'>
+              <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
+                  <CustomNumberInput           
+                  id='country'
+                  max={MaxValue}
+                  value={formData.QTY}
+                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
+                  </CustomNumberInput>
+                </div>
+                <div className='flex flex-col gap-2'>
+                  <Typography>TOTAL</Typography>
+                  <CustomNumberInput
+                    id='country'
+                    disabled={true}
+                    value={formData.price}
+                    placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
+                    onChange={(event, value) => setFormData({ ...formData, price: Number(value) })}
+                  >
+                  </CustomNumberInput>
+                </div>
+            </div>
 
           <CustomTextField
             label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
@@ -250,5 +336,80 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     </Drawer>
   )
 }
+
+
+const blue = {
+  100: '#DAECFF',
+  200: '#80BFFF',
+  400: '#3399FF',
+  500: '#007FFF',
+  600: '#0072E5',
+  700: '#0059B2',
+};
+
+const grey = {
+  50: '#F3F6F9',
+  100: '#E5EAF2',
+  200: '#DAE2ED',
+  300: '#C7D0DD',
+  400: '#B0B8C4',
+  500: '#9DA8B7',
+  600: '#6B7A90',
+  700: '#434D5B',
+  800: '#303740',
+  900: '#1C2025',
+};
+
+const StyledInputRoot = styled('div')(
+  ({ theme }) => `
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 400;
+  border-radius: 8px;
+  color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
+  background: ${theme.palette.mode === 'dark' ? grey[900] : '#fff'};
+  border: 1px solid ${theme.palette.mode === 'dark' ? grey[700] : grey[200]};
+   box-shadow: 0px 2px 4px ${
+     theme.palette.mode === 'dark' ? 'rgba(0,0,0, 0.5)' : 'rgba(0,0,0, 0.05)'
+   };
+
+  overflow: hidden;
+  column-gap: 8px;
+  padding: 4px;
+
+  &.${numberInputClasses.focused} {
+    border-color: ${blue[400]};
+    box-shadow: 0 0 0 3px ${theme.palette.mode === 'dark' ? blue[700] : blue[200]};
+  }
+
+  &:hover {
+    border-color: ${blue[400]};
+  }
+
+  // firefox
+  &:focus-visible {
+    outline: 0;
+  }
+`,
+);
+
+const StyledInputElement = styled('input')(
+  ({ theme }) => `
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 400;
+  width: 200px;
+  line-height: 1.5;
+  grid-column: 1/2;
+  grid-row: 1/3;
+  color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
+  background: inherit;
+  border: none;
+  border-radius: inherit;
+  padding: 8px 12px;
+  outline: 0;
+`,
+);
+
+
 
 export default AddReservacionDrawer

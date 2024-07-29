@@ -119,27 +119,39 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
+  useEffect(()=> {
+    setData(tableData)
+  }, [tableData, setData])
+
   // Hooks
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown tipoNegocio={'restaurante'} data={data} title='Editar Zona'/>
+        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion'/>
       }),
-      columnHelper.accessor('nombre', {
-        header: 'Zona', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+      columnHelper.accessor('ID', {
+        header: 'ID', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.nombre}
+            {row.original.ID}
           </Typography>
         )
       }),
-      columnHelper.accessor('precio', {
+      columnHelper.accessor('Nombre', {
+        header: 'Zona', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.Nombre}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('Precio', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            ${row.original.precio}
+            ${row.original.Precio}
           </Typography>
         )
       })
@@ -188,7 +200,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             color='text.primary'
           >
            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
-            Lista de Zonas
+            Lista de localizaciones
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
@@ -214,7 +226,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             <Buttonexport data={data} />
             <ButtonCrear
               buttonTitle={'Crear Zona'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
-              tipoNegocio={'restaurante'}
+              tipoNegocio={'Localidades'}
             />
           </div>
         </div>

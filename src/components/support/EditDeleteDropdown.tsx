@@ -21,13 +21,15 @@ import Card from '@mui/material/Card'
 import DetallesDrawer from './DetallesDrawer'
 import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import type { CardProps } from '@mui/material/Card'
+import { CancelSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
+import type { RequestType } from '@/types/apps/Request'
 
 /* type CategoriaTypeWithAction = CategoriaTypes & {
   action?: string
   row?: object
 } */
 
-const EditDeleteDropdown = ({ data }: { data: object }) => {
+const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteTable: () => void }) => {
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -48,6 +50,12 @@ const EditDeleteDropdown = ({ data }: { data: object }) => {
 
   const getModeIcon = () => {
     return 'tabler-dots-vertical'
+  }
+
+  const handleCancelarSolicitud = () => {
+    CancelSolicitud(data?.serviceRequestId)
+    setOpen(false)
+    deleteTable()
   }
 
   const CardDetalleProps: CardProps = {
@@ -93,10 +101,11 @@ const EditDeleteDropdown = ({ data }: { data: object }) => {
                     dialog={DetallesDrawer}
                     titulo='Detalle de la Solicitud'
                     data={data}
+                    deleteTable={deleteTable}
                   />
 
                   <Card>
-                    <MenuItem className='gap-3'>
+                    <MenuItem className='gap-3' onClick={handleCancelarSolicitud}>
                       <i className='tabler-trash text-[22px]' /> Cancelar solicitud
                     </MenuItem>
                   </Card>
