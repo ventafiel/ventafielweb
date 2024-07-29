@@ -12,8 +12,10 @@ import { Divider, Drawer, IconButton, MenuItem, Typography } from '@mui/material
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CreateReservaciones_Disponibles, UpdateReservacionDisponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 
 type ArticulosType = {
   Nombre: string,
@@ -22,8 +24,11 @@ type ArticulosType = {
   Cantidad: number,
   CantidadPersonas: number,
   Localidad: number,
-  Localidades: {nombre: string, Id: number} [],
   Price: number
+}
+
+type Localidades = {
+  localidad?: {ID: number, Nombre: string} []
 }
 
 type RoleDialogProps = {
@@ -37,6 +42,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
 
+  const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
+
+  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
+
+  useEffect(()=> {
+    SetLocalidades(DataRequest.data as Localidades)
+  }, [DataRequest.data, SetLocalidades])
+
   const initialData: ArticulosType = {
     Nombre: data?.nombre || '',
     Descripcion: data?.descripcion || '',
@@ -44,7 +57,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     Cantidad: data?.cantidad || 0,
     CantidadPersonas: data?.cantidad_Persona || 0,
     Localidad: 1,
-    Localidades: [{Id: 1, nombre:'Terraza'}],
     Price: data?.precio || 0,
   }
 
@@ -86,6 +98,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     setFormData(initialData)
   }
 
+
   return (
     <Drawer
     open={open}
@@ -108,7 +121,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
                 variant='outlined'
                 fullWidth
-                placeholder='Arituclo'
+                placeholder='Articulo'
                 value={formData.Nombre}
                 onChange={e => setFormData({...formData, Nombre: e.target.value})}
               />
@@ -129,23 +142,23 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 value={formData.Localidad}
                 onChange={e => setFormData({...formData, Localidad: Number(e.target.value)})}
               >
-              {formData.Localidades.map(x=> (              
-                <MenuItem key={x.Id} value={x.Id}>
-                  {x.nombre}
+              {Localidad.localidad?.map(x=> (              
+                <MenuItem key={x.ID} value={x.ID}>
+                  {x.Nombre}
                 </MenuItem>
                 ))}
             </CustomTextField>
             <CustomTextField
-                  label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
+                  label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
                   variant='outlined'
                   type={'file'}
                   fullWidth
-                  placeholder='Descripcion ...'
+                  placeholder=''
                   value={formData.Img_url}
                   onChange={e => setFormData({...formData, Img_url: e.target.value})}
                 />
               <CustomTextField
-                label={'Cantidad'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
+                label={'Cantidad de Articulos'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
                 variant='outlined'
                 fullWidth
                 type='number'
@@ -154,7 +167,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 onChange={e => setFormData({...formData, Cantidad: Number(e.target.value)})}
               />
               <CustomTextField
-                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas}
+                label={'Capacidad de personas'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas}
                 variant='outlined'
                 fullWidth
                 type='number'

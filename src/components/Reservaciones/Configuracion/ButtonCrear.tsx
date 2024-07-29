@@ -13,6 +13,7 @@ import DialogCrearServicio from '@/components/Reservaciones/Configuracion/Servic
 import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion/Empresas-de-servicios/DialogCrearEmpresaServicio'
 
 import OpenDialogOnElementClick from '@/components/Reservaciones/Configuracion/OpenDialogOnElementClick'
+import DialogLocalidades from './Localidades/DialogLocalidades'
 
 const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; tipoNegocio: string }) => {
   const CardProps: CardProps = {
@@ -31,6 +32,8 @@ const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; t
         return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio}  />
       case 'empresa-servicios':
         return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearEmpresaServicio} />
+        case 'Localidades':
+          return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogLocalidades} />
     }
   }
 
