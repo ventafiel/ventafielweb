@@ -160,7 +160,33 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setChecked(event.target.checked)
   }
 
-  const handleCloseUpdate = () => {
+  const UploadFile = async () => {
+    if (files.length > 0 && files.length == 1) {
+      const file = files[0]
+
+      console.log('Este es el file', file)
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+      const { url } = res
+
+      setImg(url)
+
+      //TODO: guardar la imagen url en la base de datos
+    }
+  }
+
+  const handleCloseUpdate = async () => {
+    await UploadFile()
+
     const request = {
       id: data?.id,
       empresaid: empresaId,
@@ -182,7 +208,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     onCloseUpdate()
   }
 
-  const handlePostCloseUpdate = () => {
+  const handlePostCloseUpdate = async () => {
+    await UploadFile()
+
     const request = {
       id: data?.id,
       empresaid: empresaId,
@@ -388,9 +416,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                         >
                           Remove All
                         </Button>
-                        <Button variant='contained' className={classNames('min-is-[150px]')}>
+                        {/* <Button variant='contained' className={classNames('min-is-[150px]')}>
                           Upload Files
-                        </Button>
+                        </Button> */}
                       </div>
                     </>
                   ) : null}
