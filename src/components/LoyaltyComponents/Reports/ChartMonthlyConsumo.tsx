@@ -47,7 +47,7 @@ const ApexDonutChart = ({ params, consumosDelMes }: Props) => {
   const theme = useTheme()
   const { mode } = useColorScheme()
 
-  const labels = consumosDelMes?.map(({ nombre }: any) => nombre)
+  const labels = consumosDelMes?.consumosList.map(({ nombre }: any) => nombre)
 
   // Vars
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
@@ -89,7 +89,7 @@ const ApexDonutChart = ({ params, consumosDelMes }: Props) => {
               show: true,
               fontSize: '1.2rem',
               label: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ganancias,
-              formatter: () => '-1.57%',
+              formatter: () => `${consumosDelMes?.totalConsumo | 0}%`,
               color: rgbaToHex(`rgb(${theme.mainColorChannels[_mode]} / 0.9)`)
             }
           }
@@ -137,7 +137,7 @@ const ApexDonutChart = ({ params, consumosDelMes }: Props) => {
     ]
   }
 
-  const consumos = consumosDelMes?.map(({ cantidad }: any) => cantidad)
+  const consumos = consumosDelMes?.consumosList.map(({ cantidad }: any) => cantidad)
 
   return (
     <Card>

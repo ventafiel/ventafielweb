@@ -49,7 +49,7 @@ const data: Data = {
 const Page = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, valor.empresaId)
+  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, { empresaid: valor.empresaId })
 
   // let transacciones = 0
   // let puntos = 0
@@ -200,12 +200,12 @@ const Page = () => {
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <ChartStatus
             titulo={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ConsumoAnual}
-            total={Number(amount[1]) + Number(amount[0])}
+            total={Number(amount[1]) + Number(amount[0]) || 0}
             porcentaje={data.porcentaje}
             subtitulo2={subtitles[1]}
             subtitulo1={subtitles[0]}
-            amount2={String(amount[1])}
-            amount1={String(amount[0])}
+            amount2={String(amount[1] || 0)}
+            amount1={String(amount[0] || 0)}
             series={datatransaccionesPormes}
           />
         </Grid>
