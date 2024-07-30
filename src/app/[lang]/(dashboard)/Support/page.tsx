@@ -4,7 +4,6 @@ import Grid from '@mui/material/Grid'
 
 import { useTheme } from '@mui/material/styles'
 import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
-import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import TableSupport from '@/components/support/TableSupport'
