@@ -15,7 +15,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
+import { Alert, FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
 import { CreateReservaciones_Espacio, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
@@ -76,6 +76,9 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
   const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+  const [DisableBotton, SetDisableBotton] = useState(true)
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
 
   const [MaxValue, SetMaxValue] = useState(0)
 
@@ -90,7 +93,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     EventType: 1,
     EventTypes: [{id: 1, nombre:'Terraza'}],
     allDay: false,
-    QTY: 0,
+    QTY: 1,
     price: 0,
     Total: 0
   }
@@ -115,7 +118,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       EventType: 0,
       EventTypes: [{id: 1, nombre:''}],
       allDay: false,
-      QTY: 0,
+      QTY: 1,
       price: 0,
       Total: 0
     })
@@ -127,8 +130,8 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         tipoNegocio: TipoNegocios,
         title: formData.title,
         Articulo: formData.Articulo,
-        startDate:formData.StartDate,
-        endDate: formData.EndDate,
+        startDate:FormateDate(formData.StartDate),
+        endDate: FormateDate(formData.EndDate),
         description: formData.description,
         EventType: formData.EventType,
         allDay: formData.allDay,
@@ -147,17 +150,52 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   }
 
   const handlerValidacion = async () => {
+
     const params = {
       empresaid: InfoUser.empresaId,
       Articulo: formData.Articulo,
-      startDate: String(formData.StartDate),
-      endDate: String(formData.EndDate)
+      startDate:FormateDate(formData.StartDate),
+      endDate: FormateDate(formData.EndDate)
   }
 
+  
 
-    const value = await ValidReservacion(params)
+  const resp:any = await ValidReservacion(params)
 
-    console.log(value)
+  console.log(resp.disponible)
+
+  SetMaxValue(MaxValue - Number(resp.disponible))
+  
+    if (MaxValue == 0) {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+    } else {
+      SetVisibleTrueAlert(true)
+      SetVisibleFalseAlert(false)
+    }
+    
+  }
+
+  const alert = () => {
+    if (VisibleFalseAlert) {
+      return <Alert severity='error'>Reservacion no Disponible</Alert>
+    } 
+    else if(VisibleTrueAlert){
+      return <Alert severity='success'>Reservacion Disponible</Alert>
+    }
+  }
+
+  const FormateDate = (fecha: Date) => {
+    const dateObj = new Date(fecha);
+
+    const year = dateObj.getUTCFullYear();
+    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2); // Months are zero-based
+    const day = ('0' + dateObj.getUTCDate()).slice(-2);
+    const hour = dateObj.getHours()
+    const Minutes = (dateObj.getMinutes())
+
+
+    return `${year}-${month}-${day} ${hour}:${Minutes}`;
   }
 
   const handleStartDate = (date: Date) => {
@@ -252,13 +290,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             label={'Articulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
             fullWidth
+            required={true}
             select
             disabled={formData.EventType == 0}
             placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
 
            // value={formData.title}
 
-            onChange={e => handlerChangeArticulo(e.target.value)}
+            onChange={e => {handlerChangeArticulo(e.target.value), SetDisableBotton(false)}}
           >
             {Articulo.articulos?.map(x=> (
               <MenuItem key={x.id} value={x.id}>
@@ -291,7 +330,8 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               customInput={<PickersComponent label='End Date' registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
-              <Button variant='contained' onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
+            {alert()}
+              <Button id='button' variant='contained' disabled={DisableBotton} onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
                 Validar Reservacion
               </Button>
             <FormControl>
@@ -308,6 +348,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
                   <CustomNumberInput           
                   id='country'
+                  required={true}
                   max={MaxValue}
                   value={formData.QTY}
                   onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
@@ -341,7 +382,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>
-            <Button variant='contained' type='submit' onClick={handleCreate}>
+            <Button variant='contained' disabled={VisibleTrueAlert == false} type='submit' onClick={handleCreate}>
               {TraduccionPages(params).Compras.CategoriaDrawer.add}
             </Button>
           </div>

@@ -75,7 +75,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                      reservacion_Espacio : {
                        empresaID : params.empresaid,
                        title : ' ' ,
-                       qty : params.qty,
+                       qty : params.QTY,
                        price : params.price,
                        total : params.total
                     }
