@@ -164,8 +164,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     if (files.length > 0 && files.length == 1) {
       const file = files[0]
 
-      console.log('Este es el file', file)
-
       const formulario = new FormData()
 
       formulario.append('file', file)
