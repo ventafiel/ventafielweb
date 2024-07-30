@@ -148,6 +148,8 @@ type Props = {
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const TableReports = ({ params }: Props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   // const [pais, setPais] = useState<string>('')
   // const [estado, setEstado] = useState<string>('')
   // const [ciudad, setCiudad] = useState<string>('')
@@ -158,7 +160,7 @@ const TableReports = ({ params }: Props) => {
   const [año, setAño] = useState<string>(currentYearIndex.toString())
   const [mes, setMes] = useState<string>(currentMonthIndex.toString())
 
-  const parmas = { empresaid: 430, year: año, month: mes }
+  const parmas = { empresaid: valor.empresaId, year: año, month: mes }
 
   // const datacustomers = UseFidelizacionRequestApi(getConsumos, parmas)
 
@@ -178,7 +180,7 @@ const TableReports = ({ params }: Props) => {
 
   useEffect(() => {
     try {
-      parmas.empresaid = 8
+      parmas.empresaid = valor.empresaId
 
       getConsumos(parmas).then(data => {
         setData(data.consumos)
@@ -192,7 +194,7 @@ const TableReports = ({ params }: Props) => {
 
   const handleClick = async () => {
     try {
-      parmas.empresaid = 8
+      parmas.empresaid = valor.empresaId
 
       const result = await getConsumos(parmas)
 
