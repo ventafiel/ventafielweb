@@ -443,22 +443,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 alignItems='center'
                 width={'650px'}
                 marginTop={'20px'}
+                gap={4}
               >
-                <Grid item xs={12} sm={8} md={6} lg={3}>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    Descartar
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={3}>
-                  <Button onClick={handleCloseUpdate} variant='tonal'>
-                    Guardar Oferta
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={3}>
-                  <Button onClick={handlePostCloseUpdate} variant='tonal'>
-                    Publicar Oferta
-                  </Button>
-                </Grid>
+                <Button onClick={handleClose} variant='tonal' color='secondary'>
+                  Descartar
+                </Button>
+                <Button onClick={handleCloseUpdate} variant='tonal'>
+                  Guardar Oferta
+                </Button>
+                <Button onClick={handlePostCloseUpdate} variant='tonal'>
+                  Publicar Oferta
+                </Button>
               </Grid>
             </Grid>
           </CardContent>
