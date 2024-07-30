@@ -61,6 +61,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     code: ''
   })
 
+  console.log(dataEdit)
+
   const initialData: ProductosTypes = {
     id: data?.id,
     empresaid: 0,
