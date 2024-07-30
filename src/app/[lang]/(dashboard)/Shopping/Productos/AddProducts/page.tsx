@@ -1,8 +1,8 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import InfoProductsCard from '@/components/E-Commerce/InfoProductsCard'
-import { Button, Card, CardContent, CardHeader, Grid, InputLabel, Switch } from '@mui/material'
+// import InfoProductsCard from '@/components/E-Commerce/InfoProductsCard'
+import { Button, Card, CardContent, CardHeader, Grid, InputLabel, MenuItem, Switch } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -20,20 +20,76 @@ import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { useDropzone } from 'react-dropzone'
+import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
+import ProductosRequest from '@/hooks/UseFidelizacionRequestApi'
+import { InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
 
 type FileProp = {
   name: string
   type: string
   size: number
+  data?: ProductosTypes
 }
+
+// const InsertProducts = async (params: any) => {
+//   console.log(params)
+//   params.empresaid = 8
+
+//   const response = await InsertProducts(params)
+
+//   console.log(response)
+// }
 
 function AddProductos() {
   const [files, setFiles] = useState<File[]>([])
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const dataproducts = ProductosRequest(InsertProducts, valor.empresaId)
+
+  const [data, setData] = useState({
+    producto: '',
+    productoSub: '',
+    avatar: '',
+    categoria: '',
+    iconCategoria: '',
+    stock: '',
+    sku: '',
+    precio: 0,
+    qty: 0,
+    status: '',
+    code: '',
+    empresaid: 8
+  })
+
+  useEffect(() => {
+    if (dataproducts.data && typeof dataproducts.data === 'object') {
+      setData(prevState => ({ ...prevState, ...dataproducts.data }))
+    }
+  }, [dataproducts.data])
+
+  const initialgeneralData: ProductosTypes = {
+    producto: data.producto,
+    productoSub: data.productoSub,
+    avatar: data.avatar,
+    categoria: data.categoria,
+    iconCategoria: data.iconCategoria,
+    stock: data.stock,
+    sku: data.sku,
+    precio: data.precio,
+    qty: data.qty,
+    status: data.status,
+    code: data.code,
+    empresaid: data.empresaid
+  }
+
+  const [value, setValue] = useState<ProductosTypes>(initialgeneralData)
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      setValue({ ...value, avatar: files[0].name })
     }
   })
 
@@ -50,6 +106,27 @@ function AddProductos() {
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
     setFiles([...filtered])
+  }
+
+  const GuardarProducto = async (params: ProductosTypes) => {
+    console.log(params)
+
+    params.empresaid = valor.empresaId
+    params.producto = value.producto
+    params.productoSub = value.productoSub
+    params.avatar = value.avatar
+    params.categoria = value.categoria
+    params.iconCategoria = value.iconCategoria
+    params.stock = value.stock
+    params.sku = value.sku
+    params.precio = value.precio
+    params.qty = value.qty
+    params.status = value.status
+    params.code = value.code
+
+    await InsertProducts(params)
+
+    // console.log(response)
   }
 
   const fileList = files.map((file: FileProp) => (
@@ -71,10 +148,6 @@ function AddProductos() {
     </ListItem>
   ))
 
-  const handleRemoveAllFiles = () => {
-    setFiles([])
-  }
-
   return (
     <div>
       {' '}
@@ -85,7 +158,7 @@ function AddProductos() {
           <Button color='secondary' variant='tonal' className='capitalize'>
             Descartar
           </Button>
-          <Button variant='tonal' className='capitalize'>
+          <Button variant='tonal' className='capitalize' onClick={() => GuardarProducto(data)}>
             Guardar Producto
           </Button>
           <Button variant='contained' className='capitalize'>
@@ -96,7 +169,72 @@ function AddProductos() {
       <p>Orders placed across your stores</p>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={9}>
-          <InfoProductsCard></InfoProductsCard>
+          <Card>
+            <CardHeader title='Product Information' />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+              <Grid container spacing={6}>
+                <Grid item xs={12}>
+                  <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                    Nombre
+                  </InputLabel>
+                  <CustomTextField
+                    fullWidth
+                    multiline
+                    className='border rounded'
+                    placeholder='Product Title'
+                    value={value?.producto}
+                    onChange={e => setValue({ ...value, producto: e.target.value })}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={8} md={8} lg={6}>
+                  <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                    <div className='flex flex-col gap-4'>
+                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                        SKU
+                      </InputLabel>
+                      <CustomTextField
+                        className='is-[480px]'
+                        placeholder='SKU'
+                        value={value?.sku}
+                        onChange={e => setValue({ ...value, sku: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                </Grid>
+                <Grid item xs={12} sm={8} md={8} lg={6}>
+                  <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                    <div className='flex flex-col gap-4'>
+                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                        Codigo de Barra
+                      </InputLabel>
+                      <CustomTextField
+                        className='is-[480px]'
+                        placeholder='0123-4567'
+                        value={value?.code}
+                        onChange={e => setValue({ ...value, code: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                </Grid>
+                <Grid item xs={12} sm={8} md={8} lg={12}>
+                  <div className='flex items-center justify-between'>
+                    <div className='flex flex-col gap-4'>
+                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                        Descripcion (Opcional)
+                      </InputLabel>
+                      <AppReactDraftWysiwyg />
+                    </div>
+                  </div>
+                </Grid>
+                {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+              <CustomTextField></CustomTextField>
+            </Grid>
+            <Grid item xs={15} sm={8} md={5} lg={3}>
+              <CustomTextField></CustomTextField>
+            </Grid> */}
+              </Grid>
+            </CardContent>
+          </Card>
         </Grid>
         <Grid item xs={12} sm={4} md={2} lg={3}>
           <Card>
@@ -108,7 +246,12 @@ function AddProductos() {
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
                       Precio Base
                     </InputLabel>
-                    <CustomTextField className='is-[260px]' placeholder='Price' />
+                    <CustomTextField
+                      className='is-[260px]'
+                      placeholder='Price'
+                      value={value?.precio}
+                      onChange={e => setValue({ ...value, precio: Number(e.target.value) })}
+                    />
                   </div>
                 </div>
               </Grid>
@@ -172,12 +315,6 @@ function AddProductos() {
               {files.length ? (
                 <>
                   <List>{fileList}</List>
-                  <div className='buttons'>
-                    <Button color='error' variant='outlined' onClick={handleRemoveAllFiles}>
-                      Remove All
-                    </Button>
-                    <Button variant='contained'>Upload Files</Button>
-                  </div>
                 </>
               ) : null}
             </CardContent>
@@ -185,7 +322,7 @@ function AddProductos() {
         </Grid>
         <Grid item xs={12} sm={4} md={2} lg={3}>
           <Card>
-            <CardHeader title='Pricing'></CardHeader>
+            <CardHeader title='Organize'></CardHeader>
             <CardContent>
               <Grid item xs={12} sm={8} md={8} lg={6}>
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
@@ -224,7 +361,13 @@ function AddProductos() {
                       placeholder='SKU'
                       SelectProps={{ displayEmpty: true }}
                       select
-                    ></CustomTextField>
+                      value={value?.categoria}
+                      onChange={e => setValue({ ...value, categoria: e.target.value })}
+                    >
+                      <MenuItem value='22'>House</MenuItem>
+                      <MenuItem value='23'>Electronic</MenuItem>
+                      <MenuItem value='21'>Office</MenuItem>
+                    </CustomTextField>
 
                     <Button startIcon={<i className='tabler-plus' />} variant='tonal' className='is-[10px]'></Button>
                   </div>
@@ -260,7 +403,13 @@ function AddProductos() {
                       placeholder='SKU'
                       SelectProps={{ displayEmpty: true }}
                       select
-                    ></CustomTextField>
+                      value={value?.status}
+                      onChange={e => setValue({ ...value, status: e.target.value })}
+                    >
+                      <MenuItem value='2'>Published</MenuItem>
+                      <MenuItem value='3'>Scheduled</MenuItem>
+                      <MenuItem value='4'>Inactive</MenuItem>
+                    </CustomTextField>
                   </div>
                 </div>
               </Grid>

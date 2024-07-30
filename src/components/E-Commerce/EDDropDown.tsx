@@ -8,7 +8,8 @@ import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
-import Paper from '@mui/material/Paper'
+
+// import Paper from '@mui/material/Paper'
 import ClickAwayListener from '@mui/material/ClickAwayListener'
 import MenuList from '@mui/material/MenuList'
 import MenuItem from '@mui/material/MenuItem'
@@ -34,9 +35,13 @@ import EditDrawer from './EditDrawer'
 const EDDropDown = ({ data, titulo }: { data: ProductosTypes; titulo: string }) => {
   const params = useParams()
 
+  console.log(data)
+
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
+
+  const [editProduct, seteditProduct] = useState(false)
 
   // Refs
   const anchorRef = useRef<HTMLButtonElement>(null)
@@ -66,7 +71,7 @@ const EDDropDown = ({ data, titulo }: { data: ProductosTypes; titulo: string }) 
 
   const CardEditProps: CardProps = {
     children: (
-      <MenuItem className='gap-3'>
+      <MenuItem className='gap-3' onClick={() => seteditProduct(!editProduct)}>
         <i className='tabler-edit text-textPrimary' /> {TraduccionPages(params).Compras.CategoriaDropDown.modificar}
       </MenuItem>
     )
@@ -98,9 +103,9 @@ const EDDropDown = ({ data, titulo }: { data: ProductosTypes; titulo: string }) 
             {...TransitionProps}
             style={{ transformOrigin: placement === 'bottom-start' ? 'left top' : 'right top' }}
           >
-            <Paper>
+            <div>
               <ClickAwayListener onClickAway={handleClose}>
-                <MenuList onKeyDown={handleClose}>
+                <MenuList>
                   <OpenDialogOnElementClick
                     element={Card}
                     elementProps={CardEditProps}
@@ -111,10 +116,11 @@ const EDDropDown = ({ data, titulo }: { data: ProductosTypes; titulo: string }) 
                   <OpenDialogOnElementClick element={Card} elementProps={CardDeletedProps} dialog={ConfirmarDelete} />
                 </MenuList>
               </ClickAwayListener>
-            </Paper>
+            </div>
           </Fade>
         )}
       </Popper>
+      {/* <EditDrawer open={editProduct} handleClose={() => seteditProduct(!editProduct)} titulo={'Editar Producto'} /> */}
     </>
   )
 }
