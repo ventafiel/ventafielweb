@@ -148,10 +148,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setFiles([])
   }
 
-  const handlerVision = (event: any) => () => {
+  const handlerVision = (event: any) => async () => {
     event.preventDefault()
     SetUpFile('none')
     console.log(UpFile, 'asdasd')
+
+    await UploadFile()
   }
 
   const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -176,6 +178,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       const res = await resp.json()
       const { url } = res
 
+      console.log('url', url)
+
       setImg(url)
 
       //TODO: guardar la imagen url en la base de datos
@@ -183,8 +187,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   }
 
   const handleCloseUpdate = async () => {
-    await UploadFile()
-
     const request = {
       id: data?.id,
       empresaid: empresaId,
@@ -196,6 +198,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       img1: img,
       estado: 'INA'
     }
+
+    console.log('request ', request)
 
     if (typeId == 0) {
       InsertOffert(request)
@@ -394,7 +398,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                       </div>
                     </>
                   ) : null}
-                  {!files.length ? (
+                  {!files.length || img.length > 0 ? (
                     <>
                       <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                         Link de Youtube
@@ -414,9 +418,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                         >
                           Remove All
                         </Button>
-                        {/* <Button variant='contained' className={classNames('min-is-[150px]')}>
+                        <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[150px]')}>
                           Upload Files
-                        </Button> */}
+                        </Button>
                       </div>
                     </>
                   ) : null}
