@@ -25,6 +25,7 @@ import {
 } from '@mui/base/Unstable_NumberInput';
 
 import type {NumberInputProps} from '@mui/base/Unstable_NumberInput';
+import { locale } from 'moment'
 
 
 
@@ -149,9 +150,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     const params = {
       empresaid: InfoUser.empresaId,
       Articulo: formData.Articulo,
-      startDate:formData.StartDate,
-      endDate: formData.EndDate,
+      startDate: String(formData.StartDate),
+      endDate: String(formData.EndDate)
   }
+
 
     const value = await ValidReservacion(params)
 
@@ -267,6 +269,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             <AppReactDatepicker
               selectsStart
               id='event-start-date'
+              locale={locale.name}
               endDate={formData.EndDate as EventDateType}
               selected={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}
@@ -286,7 +289,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='End Date' registername='endDate' />}
-              onChange={(date: Date) => setFormData({ ...formData, EndDate: new Date(date) })}
+              onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
               <Button variant='contained' onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
                 Validar Reservacion

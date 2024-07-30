@@ -164,13 +164,6 @@ export const UpdateReservacionDisponibleStatus = async (params) => {
 export const ValidReservacion = async (params) => {
     try {
 
-        console.log(JSON.stringify({
-            empresaid : params.empresaid,
-            Articulo :  params.Articulo,
-            startDate : params.startDate,
-            endDate : params.endDate ,
-        }))
-
         const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, 
             {
                 method: 'POST',
