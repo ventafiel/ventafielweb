@@ -15,7 +15,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { FormControlLabel, Grid, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 
 import { UpdateProductos } from '@/libs/ShoppingApi/ProductosRequest'
 
@@ -63,7 +63,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   console.log(dataEdit)
 
-  const initialData: ProductosTypes = {
+  const initialData: ProductosTypes2 = {
     id: data?.id,
     empresaid: 0,
     producto: data?.nombre || '',
@@ -80,7 +80,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   }
 
   // States
-  const [value, setValue] = useState<ProductosTypes>(initialData)
+  const [value, setValue] = useState<ProductosTypes2>(initialData)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
