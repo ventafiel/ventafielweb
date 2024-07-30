@@ -68,8 +68,6 @@ export default function Referral() {
             Total={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.subtitulo}
             Porcertanje={String(10)}
             chartColor={[Theme.palette.warning.main]}
-            width='220px'
-            height='300px'
           />
         </Grid>
         <Grid item xs={8} sm={6} md={4} lg={2.2}>
@@ -97,8 +95,6 @@ export default function Referral() {
             chipText={String(10) + 'k'}
             chipColor='success'
             chipVariant='tonal'
-            height='300px'
-            width='220px'
           />
         </Grid>
 

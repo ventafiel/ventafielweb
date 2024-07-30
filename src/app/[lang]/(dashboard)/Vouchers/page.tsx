@@ -11,11 +11,9 @@ import Typs from '@/components/Comprobantes/Typs'
 import type { DataTypes2 } from '@/types/apps/Comprobantes/Datatypes'
 import ComprobantesListTable from '@/components/Comprobantes/TableComprobantes'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import {GetAllComprobantes, GetAllComprobantesCards} from '@/libs/ComprobantesApi/ComprobantesRequest'
+import { GetAllComprobantes, GetAllComprobantesCards } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import type { FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 import { useEffect, useState } from 'react'
-
-
 
 const Wrapper = styled(Box)(({}) => ({
   maxWidth: '1200px',
@@ -78,7 +76,7 @@ const Eight = styled(Box)({
 
 const Nine = styled(Box)({
   gridColumn: '1/6',
-  gridRow: '5',
+  gridRow: '5'
 })
 
 const MonthMap: { [key: string]: number } = {
@@ -97,19 +95,18 @@ const MonthMap: { [key: string]: number } = {
 }
 
 export default function Vouchers() {
-
   const [datos] = useState({
-    canceladasPorMes  : 0,
-    canceladasPorYear  : 0,
-    totalPorMes  : 0,
-    totalPorYear  : 0,
-    tiposConsumos  : [],
-    sumaConsumosSemanaPasada  : 0,
-    sumaImpuestosSemanaPasada  : 0,
-    consumosDelMesPorDia  : [],
-    consumosDelAñoPorMes :[],
-    porcentajeCanceladasPorMes : 0,
-    porcentajeCanceladasPorYear : 0
+    canceladasPorMes: 0,
+    canceladasPorYear: 0,
+    totalPorMes: 0,
+    totalPorYear: 0,
+    tiposConsumos: [],
+    sumaConsumosSemanaPasada: 0,
+    sumaImpuestosSemanaPasada: 0,
+    consumosDelMesPorDia: [],
+    consumosDelAñoPorMes: [],
+    porcentajeCanceladasPorMes: 0,
+    porcentajeCanceladasPorYear: 0
   })
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -117,8 +114,8 @@ export default function Vouchers() {
   const Fecha = new Date()
 
   const params = {
-    rnc : valor.rnc,
-    month: Fecha.getMonth()+1,
+    rnc: valor.rnc,
+    month: Fecha.getMonth() + 1,
     year: 2023
   }
 
@@ -130,17 +127,17 @@ export default function Vouchers() {
   }
 
   const initialgenearlData: AddGeneralsDataProps['datos'] = {
-    canceladasPorMes : datos.canceladasPorMes,
-    canceladasPorYear : datos.canceladasPorYear,
-    totalPorMes : datos.totalPorMes,
-    totalPorYear : datos.totalPorYear,
-    tiposConsumos : datos.tiposConsumos,
-    sumaConsumosSemanaPasada  : datos.sumaConsumosSemanaPasada,
-    sumaImpuestosSemanaPasada   : datos.sumaImpuestosSemanaPasada,
-    consumosDelMesPorDia   : datos.consumosDelMesPorDia,
-    consumosDelAñoPorMes  :datos.consumosDelMesPorDia,
-    porcentajeCanceladasPorMes  : datos.porcentajeCanceladasPorMes,
-    porcentajeCanceladasPorYear  : datos.porcentajeCanceladasPorYear
+    canceladasPorMes: datos.canceladasPorMes,
+    canceladasPorYear: datos.canceladasPorYear,
+    totalPorMes: datos.totalPorMes,
+    totalPorYear: datos.totalPorYear,
+    tiposConsumos: datos.tiposConsumos,
+    sumaConsumosSemanaPasada: datos.sumaConsumosSemanaPasada,
+    sumaImpuestosSemanaPasada: datos.sumaImpuestosSemanaPasada,
+    consumosDelMesPorDia: datos.consumosDelMesPorDia,
+    consumosDelAñoPorMes: datos.consumosDelMesPorDia,
+    porcentajeCanceladasPorMes: datos.porcentajeCanceladasPorMes,
+    porcentajeCanceladasPorYear: datos.porcentajeCanceladasPorYear
   }
 
   const [Data, SetData] = useState([DataRequest])
@@ -161,43 +158,42 @@ export default function Vouchers() {
   const theme = useTheme()
 
   function GetValuSeriesMonth() {
-    let value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+    let value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
 
     if (DataCards.consumosDelAñoPorMes) {
-        DataCards.consumosDelAñoPorMes.forEach(element=> {
-          value.map(x=> {
-                      x.data[MonthMap[element.months]] = element.count
-                  })
-              }
-          )
-    }
-    else{
+      DataCards.consumosDelAñoPorMes.forEach(element => {
+        value.map(x => {
+          x.data[MonthMap[element.months]] = element.count
+        })
+      })
+    } else {
       value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
     }
 
     return value
   }
 
-  function GetValueSeriesDay(){
-    let value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0] }]
+  function GetValueSeriesDay() {
+    let value = [
+      { data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+    ]
 
-    if(DataCards.consumosDelMesPorDia){
-      DataCards.consumosDelMesPorDia.forEach(Element=> {
-        value.map(x=> {
-            x.data[Element.days] = Element.count
+    if (DataCards.consumosDelMesPorDia) {
+      DataCards.consumosDelMesPorDia.forEach(Element => {
+        value.map(x => {
+          x.data[Element.days] = Element.count
         })
       })
-    }
-    else {
-      value =  [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0] }]
+    } else {
+      value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
     }
 
     return value
   }
 
-  const series = GetValuSeriesMonth();
+  const series = GetValuSeriesMonth()
 
-  const SeriesDay = GetValueSeriesDay();
+  const SeriesDay = GetValueSeriesDay()
 
   let FACTURACONVALORFISCAL = 0
   let SINCOMPROBANTE = 0
@@ -206,40 +202,35 @@ export default function Vouchers() {
   let UNICOINGRESO = 0
   let CONSUMIDORFINAL = 0
 
-  DataCards.tiposConsumos?.forEach((x)=> {
-
-    switch (x.nombre_tipo){
-
-      case "FACTURA PARA CREDITO FISCAL":
+  DataCards.tiposConsumos?.forEach(x => {
+    switch (x.nombre_tipo) {
+      case 'FACTURA PARA CREDITO FISCAL':
         FACTURACONVALORFISCAL = x.count
-        break;
+        break
 
-      case "SIN COMPROBANTE":
+      case 'SIN COMPROBANTE':
         SINCOMPROBANTE = x.count
-        break;
+        break
 
-      case "FACTURA GUBERNAMENTAL":
+      case 'FACTURA GUBERNAMENTAL':
         FACTURAGUBERNAMENTAL = x.count
-        break;
+        break
 
-      case "FACTURA REGIMEN ESPECIAL":
+      case 'FACTURA REGIMEN ESPECIAL':
         REGIMENESPECIAL = x.count
-        break;
+        break
 
-      case "COMPROBANTE UNICO INGRESO":
+      case 'COMPROBANTE UNICO INGRESO':
         UNICOINGRESO = x.count
-        break;
+        break
 
-      case "FACTURA CONSUMIDOR FINAL":
+      case 'FACTURA CONSUMIDOR FINAL':
         CONSUMIDORFINAL = x.count
-        break;
-      
-      case "":
-        
+        break
+
+      case '':
     }
-
   })
-
 
   type DataType = {
     title: string
@@ -349,7 +340,7 @@ export default function Vouchers() {
           <DistributedBarChartOrder
             title='Total'
             subheader='Año Actual'
-            Total={String(DataCards.totalPorYear)+'K'}
+            Total={String(DataCards.totalPorYear) + 'K'}
             Porcertanje='19.05%'
             series={series}
             actionSelectedColor={theme.palette.action.selected}
@@ -364,8 +355,9 @@ export default function Vouchers() {
             Total={DataCards.totalPorMes!}
             Porcertanje={10}
             series={SeriesDay}
-            height="250px"
-            width="220px"/>
+            height='250px'
+            width='220px'
+          />
         </Two>
         <Three>
           <ChartsStatus data={data} title='Total Cancelado' />
@@ -386,8 +378,7 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='error'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+          />
         </Five>
         <Six>
           <CardStatVertical
@@ -402,8 +393,7 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='error'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+          />
         </Six>
         <Seven>
           <CardStatVertical
@@ -418,8 +408,7 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+          />
         </Seven>
         <Eight>
           <CardStatVertical
@@ -434,11 +423,10 @@ export default function Vouchers() {
             chipText={String(10)}
             chipColor='success'
             chipVariant='tonal'
-            height="250px"
-            width="220px"/>
+          />
         </Eight>
         <Nine>
-          <br/>
+          <br />
           <ComprobantesListTable FacturasData={Data != null ? Data : []} />
         </Nine>
       </Wrapper>

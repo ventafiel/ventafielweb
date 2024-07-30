@@ -69,13 +69,15 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-import { CardContent, Chip } from '@mui/material'
+import { CardContent, Chip, FormControlLabel, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import CustomAvatar from '@/@core/components/mui/Avatar'
-import { getInitials } from '@/utils/getInitials'
-import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+
+// import CustomAvatar from '@/@core/components/mui/Avatar'
+// import { getInitials } from '@/utils/getInitials'
+// import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 import EDDropDown from './EDDropDown'
+import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -197,6 +199,22 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   const [Stock, setStock] = useState<DropStock['stock']>('')
 
+  useEffect(() => {
+    const params = {
+      empresaid: 8,
+      status: String(status),
+      statusCategoria: String(statusCategoria)
+    }
+
+    GetProducts(params)
+      .then(result => {
+        setData(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [status, statusCategoria])
+
   // Hooks
   // const { lang: locale } = useParams()
 
@@ -228,12 +246,12 @@ const TableProducts = ({ tableData, params }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.avatar, producto: row.original.producto })}
+            {/* {getAvatar({ avatar: row.original.avatar, producto: row.original.producto })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                <strong>{row.original.producto}</strong>
+                <strong>{row.original.nombre}</strong>
                 <br />
-                {row.original.productoSub}
+                {row.original.descripcion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -248,7 +266,7 @@ const TableProducts = ({ tableData, params }: Props) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.categoria}
+                {row.original.nombreCategoria}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -261,6 +279,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
+              <FormControlLabel control={<Switch defaultChecked disabled />} label='' />
               <Typography color='text.primary' className='font-medium'>
                 {row.original.stock}
               </Typography>
@@ -304,7 +323,7 @@ const TableProducts = ({ tableData, params }: Props) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.qty}
+                {row.original.quantity}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -318,7 +337,13 @@ const TableProducts = ({ tableData, params }: Props) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                <Chip label={row.original.status} color='success' size='small' variant='tonal'></Chip>
+                {row.original.estadoId === 2 ? (
+                  <Chip label={row.original.nombreEstados} color='success' size='small' variant='tonal' />
+                ) : row.original.estadoId === 3 ? (
+                  <Chip label={row.original.nombreEstados} color='warning' size='small' variant='tonal' />
+                ) : (
+                  <Chip label={row.original.nombreEstados} color='error' size='small' variant='tonal' />
+                )}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -369,19 +394,19 @@ const TableProducts = ({ tableData, params }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<ProductosTypes, 'avatar' | 'producto'>) => {
-    const { avatar, producto } = params
+  // const getAvatar = (params: Pick<ProductosTypes, 'avatar' | 'producto'>) => {
+  //   const { avatar, producto } = params
 
-    if (avatar) {
-      return <CustomAvatar src={avatar} skin='light' size={34} variant='square' />
-    } else {
-      return (
-        <CustomAvatar skin='light' size={34} variant='square'>
-          {getInitials(producto as string)}
-        </CustomAvatar>
-      )
-    }
-  }
+  //   if (avatar) {
+  //     return <CustomAvatar src={avatar} skin='light' size={34} variant='square' />
+  //   } else {
+  //     return (
+  //       <CustomAvatar skin='light' size={34} variant='square'>
+  //         {getInitials(producto as string)}
+  //       </CustomAvatar>
+  //     )
+  //   }
+  // }
 
   return (
     <>
@@ -393,31 +418,38 @@ const TableProducts = ({ tableData, params }: Props) => {
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
-                id='select-country'
+                id='select-status'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
                 value={status}
                 onChange={e => setStatus(e.target.value)}
               >
                 <MenuItem value=''>Select Status</MenuItem>
+                <MenuItem value='2'>Published</MenuItem>
+                <MenuItem value='3'>Scheduled</MenuItem>
+                <MenuItem value='0'>Inactive</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
-                id='select-country'
+                id='select-category'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
                 value={statusCategoria}
                 onChange={e => setCategoria(e.target.value)}
               >
                 <MenuItem value=''>Select Categoria</MenuItem>
+                <MenuItem value='22'>Electronic</MenuItem>
+                <MenuItem value='23'>Home Decor</MenuItem>
+                <MenuItem value='21'>Shoes</MenuItem>
+                <MenuItem value='1'>Accesories</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
-                id='select-country'
+                id='select-stock'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
                 value={Stock}

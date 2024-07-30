@@ -73,8 +73,6 @@ const CustomerPage = () => {
             chipText='+24.67%'
             chipColor='success'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -87,15 +85,7 @@ const CustomerPage = () => {
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <RadialBarChart
-            title=''
-            subheader=''
-            Total=''
-            Porcertanje=''
-            chartColor={[theme.palette.error.main]}
-            height='250px'
-            width='220px'
-          />
+          <RadialBarChart title='' subheader='' Total='' Porcertanje='' chartColor={[theme.palette.error.main]} />
         </Grid>
         <Grid item xs={12}>
           <ClientesListTable params={useParams()} />
