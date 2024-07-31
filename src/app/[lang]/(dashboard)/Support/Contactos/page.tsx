@@ -9,9 +9,11 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetContacts } from '@/libs/ContactosApi/ContactosRequestApi'
 
 const Contacts = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const params = {
-    ClienteCode: 'CL001279',
-    companycode: 'TB'
+    ClienteCode: valor.clientcode,
+    companycode: valor.companycode
   }
 
   const getContatocs = UseFidelizacionHook(GetContacts, params)

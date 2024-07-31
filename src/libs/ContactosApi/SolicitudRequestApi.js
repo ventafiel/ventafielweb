@@ -9,7 +9,7 @@ export const getToken = async () => {
   data.append('password', 123456)
 
   try {
-    const response = await fetch('http://apicloud.magycorp.com:48095/Token', {
+    const response = await fetch('https://apicloud.magycorp.com:48099/Token', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
@@ -45,7 +45,7 @@ export const InsertSolicitud = async params => {
   } */
 
   try {
-    const response = await fetch(`http://apicloud.magycorp.com:48095/api/Solicitudes/NewSolicitud`, {
+    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/NewSolicitud`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`
@@ -64,7 +64,7 @@ export const CancelSolicitud = async params => {
 
   try {
     const response = await fetch(
-      `http://apicloud.magycorp.com:48095/api/Solicitudes/CancelSolicitud?requestId=${params}&userAccount=${userAccount}&comment=${comment}`,
+      `https://apicloud.magycorp.com:48099/api/Solicitudes/CancelSolicitud?requestId=${params}&userAccount=${userAccount}&comment=${comment}`,
       {
         method: 'POST',
         headers: {
