@@ -18,5 +18,7 @@ export type ZonaType = {
   ID: number,
   Nombre: string
   IMG_url: string
-  Precio: number
+  Precio: number,
+  isEnable: boolean,
+  Enable_Precio: boolean
 }

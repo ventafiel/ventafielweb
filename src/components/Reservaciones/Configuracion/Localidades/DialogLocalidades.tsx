@@ -8,7 +8,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
-import { Divider, Drawer, IconButton, Typography } from '@mui/material'
+import { Divider, Drawer, IconButton, Switch, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
@@ -18,7 +18,8 @@ import { CreateLocalidad, UpdateLocalidad } from '@/libs/ReservacionesApi/Locali
 type ArticulosType = {
   Nombre: string,
   Img_url: string,
-  Price: number
+  Price: number,
+  Enable_Precio: boolean
 }
 
 type RoleDialogProps = {
@@ -36,6 +37,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     Nombre: data?.Nombre || '',
     Img_url: '',
     Price: data?.Precio || 0,
+    Enable_Precio: data?.Enable_Precio || false
   }
 
 
@@ -92,6 +94,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     <Divider />
     <div>
       <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+
               <CustomTextField
                 label={'Nombre'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
                 variant='outlined'
@@ -100,7 +103,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 value={formData.Nombre}
                 onChange={e => setFormData({...formData, Nombre: e.target.value})}
               />
-            <CustomTextField
+
+            {/* <CustomTextField
                   label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
                   variant='outlined'
                   type={'file'}
@@ -108,7 +112,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                   placeholder=''
                   value={formData.Img_url}
                   onChange={e => setFormData({...formData, Img_url: e.target.value})}
-                />
+                /> */}
+
               <CustomTextField
                 label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
                 variant='outlined'
