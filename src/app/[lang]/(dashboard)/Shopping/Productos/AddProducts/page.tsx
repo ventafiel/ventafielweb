@@ -161,9 +161,6 @@ function AddProductos() {
           <Button variant='tonal' className='capitalize' onClick={() => GuardarProducto(data)}>
             Guardar Producto
           </Button>
-          <Button variant='contained' className='capitalize'>
-            Publicar Producto
-          </Button>
         </div>
       </div>
       <p>Orders placed across your stores</p>

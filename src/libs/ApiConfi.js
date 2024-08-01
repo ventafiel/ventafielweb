@@ -21,9 +21,9 @@ export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 // export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
-export const ProductosApi = 'http://localhost:5259/api'
+export const EcommerceApI = 'http://localhost:5259/api'
 
 // local
 // export const SorteoApI = 'https://localhost:7015/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+// export const EmpresaApI = 'https://localhost:7060/api'
