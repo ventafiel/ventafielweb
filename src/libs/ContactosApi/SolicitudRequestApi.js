@@ -3,7 +3,7 @@
 export const getToken = async () => {
   const data = new URLSearchParams()
 
-  // Esto se debe poner en un .env
+  // Esto se debe poner en un .env.
   data.append('grant_type', 'password')
   data.append('username', 'agreyes@magycorp.com')
   data.append('password', 123456)
