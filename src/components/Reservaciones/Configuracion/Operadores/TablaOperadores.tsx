@@ -35,10 +35,9 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { CardContent, Switch } from '@mui/material'
 
-import NewOperadores from './NewOperadores'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
+import type { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -116,6 +115,8 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
       Reservacion: row.id
     }
     
+    console.log(params)
+
     // await UpdateReservacionDisponibleStatus(params)
 
     // const dataRequest = await GetReservaciones_Disponible(params.empresaid)
