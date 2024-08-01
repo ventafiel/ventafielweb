@@ -187,18 +187,18 @@ const TablaCategoria = () => {
           </div>
         )
       }),
-      columnHelper.accessor('totalProductos', {
+      columnHelper.accessor('cantidadProducto', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalProductos,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.totalProductos}
+            {row.original.cantidadProducto}
           </Typography>
         )
       }),
       columnHelper.accessor('totalGanacias', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
         cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
+          <Typography className='capitalize justify-center' color='text.primary'>
             ${row.original.totalGanacias}
           </Typography>
         )

@@ -6,7 +6,7 @@ export type CategoriaTypes = {
   id: number
   nombre: string
   descripcion: string
-  totalProductos: number
+  cantidadProducto: number
   totalGanacias: number
   categoriaPrincipalNombre: string
   isEnable: any
