@@ -81,7 +81,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
         setCategorias(response)
       }
     })
-  }, [categorias, updateCategorias])
+  }, [updateCategorias])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
