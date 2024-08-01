@@ -18,7 +18,6 @@ const Restaurante = () => {
     }
   }, [DataRequest.data])
 
-  console.log(DataRequest )
 
   return (
     <>
