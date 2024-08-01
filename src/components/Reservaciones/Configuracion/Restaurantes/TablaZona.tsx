@@ -126,8 +126,11 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
 
   const RefreshData = async () => {
+
     const data = await GetLocalidades(InfoUser.empresaId)
+
     setData(data)
+    
   }
 
   const parameters = (value: ZonaType) => {

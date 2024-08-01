@@ -8,7 +8,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
-import { Divider, Drawer, IconButton, Switch, Typography } from '@mui/material'
+import { Divider, Drawer, IconButton, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
