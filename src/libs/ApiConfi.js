@@ -36,4 +36,4 @@ export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 // local
 // export const SorteoApI = 'https://localhost:7015/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+// export const EmpresaApI = 'https://localhost:7060/api'
