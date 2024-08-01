@@ -33,11 +33,12 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
 
-import { CardContent } from '@mui/material'
+import { CardContent, Switch } from '@mui/material'
 
 import NewOperadores from './NewOperadores'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -48,7 +49,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type UsersTypeWithAction = any & {
+type UsersTypeWithAction = OperadoresType & {
   action?: string
 }
 
@@ -104,6 +105,27 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+
+
+  const UpdateStatus = async (row: any) => {
+    
+    const params = {
+      empresaid: InfoUser.empresaId,
+      status: (row.enable == true ? false : true),
+      Reservacion: row.id
+    }
+    
+    // await UpdateReservacionDisponibleStatus(params)
+
+    // const dataRequest = await GetReservaciones_Disponible(params.empresaid)
+
+    // setData(dataRequest)
+  }
+
+  useEffect(()=> {
+    setData(tableData)
+  }, [tableData, setData])
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -116,72 +138,82 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
       //   cell: () => 
       // }),
       
-      columnHelper.accessor('operador', {
+      columnHelper.accessor('id', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Operador}
+                {row.original.id}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('whatsapp', {
+      columnHelper.accessor('nombre', {
+        header: 'Nombre',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.nombre} {row.original.apellido}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('titulo', {
+        header: 'titulo',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.titulo}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('telefono', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.WhatsApp}
+                {row.original.telefono}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('cedula', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.cedula,
+      columnHelper.accessor('fechaCreacion', {
+        header: 'Fecha Creacion',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.Cedula}
+              <Typography  className='capitalize' color='text.primary'>
+                {row.original.fechaCreacion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('puesto', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.puesto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.Puesto}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('disponibilidad', {
+      columnHelper.accessor('isEnable', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.Disponibilidad}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+              <Switch color='primary' onClick={()=> UpdateStatus(row.original)} checked={row.original.isEnable}></Switch>
             </div>
           </div>
         )
@@ -265,7 +297,15 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             >
               {TraduccionPages(params)?.botonExportar}
             </Button>
-            <NewOperadores />
+            <Button 
+            color='primary'
+            startIcon={<i className='tabler-plus' />}
+            variant='contained'
+            className='is-full sm:is-auto'
+            href='Configuracion/AddOperario'
+            >
+            Crear Operario
+            </Button>
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}

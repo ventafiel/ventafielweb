@@ -200,7 +200,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             color='text.primary'
           >
            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
-            Lista de localizaciones
+            Lista de Zonas
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
