@@ -15,7 +15,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import { FormControlLabel, Grid, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
+
+import { UpdateProductos } from '@/libs/ShoppingApi/ProductosRequest'
 
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -33,56 +35,64 @@ type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
-  data?: ProductosTypes
-}
-
-type FormDataType = {
-  producto: string
-  productoSub: string
-  avatar: string
-  categoria: string
-  iconCategoria: string
-  stock: string
-  sku: string
-  precio: string
-  qty: string
-  status: string
+  data?: any
 }
 
 // Vars
 
 const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const params = useParams()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const initialData: FormDataType = {
-    producto: data?.producto || '',
-    productoSub: data?.productoSub || '',
-    categoria: data?.categoria || '',
-    avatar: data?.avatar || '',
+  // console.log('ESto es la data: ', data)
+
+  const [dataEdit, setData] = useState({
+    id: 0,
+    producto: '',
+    productoSub: '',
+    avatar: '',
+    categoria: '',
+    iconCategoria: '',
+    stock: '',
+    sku: '',
+    precio: 0,
+    qty: 0,
+    status: '',
+    code: ''
+  })
+
+  console.log(dataEdit)
+
+  const initialData: ProductosTypes2 = {
+    id: data?.id,
+    empresaid: 0,
+    producto: data?.nombre || '',
+    productoSub: data?.descripcion || '',
+    categoria: data?.categoryId || '',
+    avatar: data?.imageUrl || '',
     iconCategoria: data?.iconCategoria || '',
     stock: data?.stock || '',
     sku: data?.sku || '',
-    precio: data?.precio || '',
-    qty: data?.qty || '',
-    status: data?.status || ''
+    precio: data?.precio || 0,
+    qty: data?.quantity || 0,
+    status: data?.estadoId || '',
+    code: data?.code || ''
   }
 
-  // const handleSwitchChange = e => {
-  //   setFormData({ ...formData, stock: e.target.checked })
-  // }
-
   // States
-  const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [value, setValue] = useState<ProductosTypes2>(initialData)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setOpen(false)
-    setFormData(initialData)
+    setData(initialData)
   }
 
   const handleReset = () => {
     setOpen(false)
-    setFormData({
+
+    setData({
+      id: 0,
       producto: '',
       productoSub: '',
       categoria: '',
@@ -90,10 +100,19 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       iconCategoria: '',
       stock: '',
       sku: '',
-      precio: '',
-      qty: '',
-      status: ''
+      precio: 0,
+      qty: 0,
+      status: '',
+      code: ''
     })
+  }
+
+  const UpdateProducto = async (params: any) => {
+    params.empresaid = valor.empresaId
+
+    await UpdateProductos(params)
+
+    location.reload()
   }
 
   return (
@@ -118,15 +137,15 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label='Producto'
             fullWidth
             placeholder='Producto'
-            value={formData.producto}
-            onChange={e => setFormData({ ...formData, producto: e.target.value })}
+            value={value.producto}
+            onChange={e => setValue({ ...value, producto: e.target.value })}
           />
           <CustomTextField
             label='Subtitulo del Producto'
             fullWidth
             placeholder='Subtitulo del Producto'
-            value={formData.productoSub}
-            onChange={e => setFormData({ ...formData, productoSub: e.target.value })}
+            value={value?.productoSub}
+            onChange={e => setValue({ ...value, productoSub: e.target.value })}
           />
           <Grid container spacing={8} alignItems='center'>
             <Grid item xs={8}>
@@ -134,8 +153,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 label='Avatar'
                 fullWidth
                 placeholder='Avatar'
-                value={formData.avatar}
-                onChange={e => setFormData({ ...formData, avatar: e.target.value })}
+                value={value?.avatar}
+                onChange={e => setValue({ ...value, avatar: e.target.value })}
               />
             </Grid>
             <Grid item xs={4} className='pt-12'>
@@ -148,56 +167,58 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            id='category'
-            value={formData.categoria}
-            onChange={e => setFormData({ ...formData, categoria: e.target.value })}
+            id='country'
+            value={value?.categoria}
+            onChange={e => setValue({ ...value, categoria: e.target.value })}
             label='Categoria'
           >
-            <MenuItem value='Electronic'>Electronic</MenuItem>
-            <MenuItem value='HomeDecor'>Home Decor</MenuItem>
-            <MenuItem value='Shoes'>Shoes</MenuItem>
-            <MenuItem value='Accesories'>Accesories</MenuItem>
+            <MenuItem value='22'>Electronic</MenuItem>
+            <MenuItem value='23'>Home Decor</MenuItem>
+            <MenuItem value='21'>Shoes</MenuItem>
+            <MenuItem value='1'>Accesories</MenuItem>
           </CustomTextField>
 
-          <FormControlLabel control={<Switch defaultChecked />} label='Existencia' value={formData.stock} />
-
-          <CustomTextField
-            label='SKU'
-            fullWidth
-            placeholder={TraduccionPages(params).Compras.CategoriaDrawer.descripcionPlaceholder}
-            value={formData.sku}
-            onChange={e => setFormData({ ...formData, sku: e.target.value })}
-          />
+          <FormControlLabel control={<Switch defaultChecked disabled />} label='Existencia' />
           <CustomTextField
             label='Precio'
             fullWidth
             placeholder='Precio'
-            value={formData.precio}
-            onChange={e => setFormData({ ...formData, precio: e.target.value })}
+            value={value.precio || 0}
+            onChange={e => setValue({ ...value, precio: Number(e.target.value) })}
           />
           <CustomTextField
             label='Qty'
             fullWidth
             placeholder='Qty'
-            value={formData.qty}
-            onChange={e => setFormData({ ...formData, qty: e.target.value })}
+            value={value.qty || 0}
+            onChange={e => setValue({ ...value, qty: Number(e.target.value) })}
+          />
+
+          <CustomTextField
+            label='SKU'
+            fullWidth
+            placeholder='SKU'
+            value={value.sku}
+            onChange={e => setValue({ ...value, sku: e.target.value })}
           />
 
           <CustomTextField
             select
             fullWidth
             id='country'
-            value={formData.status}
-            onChange={e => setFormData({ ...formData, status: e.target.value })}
+            value={value?.status}
+            onChange={e => setValue({ ...value, status: e.target.value })}
             label='Status'
+            inputProps={{ placeholder: 'Status' }}
+            onClick={e => e.stopPropagation()}
           >
-            <MenuItem value='Published'>Published</MenuItem>
-            <MenuItem value='Scheduled'>Scheduled</MenuItem>
-            <MenuItem value='Inactive'>Inactive</MenuItem>
+            <MenuItem value='2'>Published</MenuItem>
+            <MenuItem value='3'>Scheduled</MenuItem>
+            <MenuItem value='0'>Inactive</MenuItem>
           </CustomTextField>
 
           <div className='flex items-center gap-4'>
-            <Button variant='contained' type='submit'>
+            <Button variant='contained' type='submit' onClick={() => UpdateProducto(value)}>
               {TraduccionPages(params).Compras.CategoriaDrawer.add}
             </Button>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>

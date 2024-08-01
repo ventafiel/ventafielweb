@@ -124,8 +124,6 @@ export default function Loyalti() {
             chipText={String(data.porcentaje_Nuevos_Clientes)}
             chipColor='success'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -144,8 +142,6 @@ export default function Loyalti() {
             Total={data.puntos_Consumidos.toString()}
             Porcertanje={porcentajeEmitidos.toString()}
             chartColor={[theme.palette.warning.main]}
-            width='320px'
-            height='250px'
           />
         </Grid>
         <Grid item xs={12}>

@@ -56,8 +56,8 @@ const Page = () => {
     fecha_limpiar_puntos?: string
     redimir_boletos?: boolean
     dias_vencer_puntos?: number
-    Generar_boletos_puntos?: number
-    Imprime_boletos?: boolean
+    generar_boletos_puntos?: number
+    imprime_boletos?: boolean
     empresaid: number
   }
 
@@ -77,8 +77,8 @@ const Page = () => {
     fecha_limpiar_puntos: data.fecha_limpiar_puntos,
     redimir_boletos: data.redimir_boletos,
     dias_vencer_puntos: data.dias_vencer_puntos,
-    Generar_boletos_puntos: data.generar_boletos_puntos,
-    Imprime_boletos: data.imprime_boletos,
+    generar_boletos_puntos: data.generar_boletos_puntos,
+    imprime_boletos: data.imprime_boletos,
     empresaid: valor.empresaId
   }
 
@@ -91,6 +91,38 @@ const Page = () => {
   }, [datacompany.data])
 
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
+
+  const handleSelectChange = (e: any) => {
+    const newValue = e.target.value === 'Si' ? true : false
+
+    setValue({ ...value, imprime_boletos: newValue })
+  }
+
+  const formatDate = (date: string) => {
+    if (!date) return ''
+
+    const dateTime = new Date(date)
+
+    const year = dateTime.getFullYear()
+    const month = String(dateTime.getMonth() + 1).padStart(2, '0')
+    const day = String(dateTime.getDate()).padStart(2, '0')
+    const formattedDate = `${year}-${month}-${day}`
+
+    return formattedDate
+  }
+
+  const formatDateToYYYYMMDD = (dateString: any) => {
+    if (!dateString) return ''
+
+    const dateTime = new Date(dateString)
+
+    const year = dateTime.getFullYear()
+    const month = String(dateTime.getMonth() + 1).padStart(2, '0')
+    const day = String(dateTime.getDate()).padStart(2, '0')
+    const formattedDate = `${month}/${Number(day) + 1}/${year}`
+
+    return formattedDate
+  }
 
   return (
     <Card>
@@ -170,7 +202,7 @@ const Page = () => {
                 type='Number'
                 className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
                 value={value?.puntos_valor || 0}
-                onChange={e => setValue({ ...value, puntos_referimiento: Number(e.target.value) })}
+                onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
               ></TextField>
             </div>
 
@@ -239,8 +271,8 @@ const Page = () => {
               <TextField
                 type='date'
                 className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.fecha_limpiar_puntos || ''}
-                onChange={e => setValue({ ...value, fecha_limpiar_puntos: e.target.value })}
+                value={formatDate(value?.fecha_limpiar_puntos ?? '')}
+                onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
               ></TextField>
             </div>
 
@@ -285,8 +317,8 @@ const Page = () => {
               <TextField
                 type='Number'
                 className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.Generar_boletos_puntos || 0}
-                onChange={e => setValue({ ...value, Generar_boletos_puntos: Number(e.target.value) })}
+                value={value?.generar_boletos_puntos || 0}
+                onChange={e => setValue({ ...value, generar_boletos_puntos: Number(e.target.value) })}
               ></TextField>
             </div>
 
@@ -297,15 +329,11 @@ const Page = () => {
               <TextField
                 select
                 className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.Imprime_boletos == true ? 'Si' : 'No' || ''}
-                onChange={e => setValue({ ...value, Imprime_boletos: e.target.value == 'Si' ? true : false })}
+                value={value.imprime_boletos ? 'Si' : 'No'}
+                onChange={handleSelectChange}
               >
-                <MenuItem value={value.Imprime_boletos == true ? 'Si' : 'Si'} key={String(value.Imprime_boletos)}>
-                  {value.Imprime_boletos == true ? 'Si' : 'Si'}
-                </MenuItem>
-                <MenuItem value={value.Imprime_boletos == true ? 'No' : 'No'} key={String(value.Imprime_boletos)}>
-                  {value.Imprime_boletos == true ? 'No' : 'No'}
-                </MenuItem>
+                <MenuItem value='Si'>Si</MenuItem>
+                <MenuItem value='No'>No</MenuItem>
               </TextField>
             </div>
 

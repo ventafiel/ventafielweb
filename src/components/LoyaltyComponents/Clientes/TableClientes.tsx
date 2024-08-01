@@ -4,8 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -15,6 +13,8 @@ import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
+
+import DialogNewCliente from '@/components/LoyaltyComponents/Clientes/DialogNewCliente'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -55,7 +55,6 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { CustomersType } from '@/types/apps/Customers'
-import type { Locale } from '@configs/i18n'
 
 // import { valor } from '@/views/Login'
 
@@ -66,11 +65,11 @@ import type { Locale } from '@configs/i18n'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -150,6 +149,8 @@ type Props = {
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const ClientesListTable = ({ params }: Props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const [pais, setPais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
 
@@ -157,7 +158,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
 
-  const parmas = { pais: pais, empresaid: 8, ciudad: ciudad, estado: estado, tipo: tipo }
+  let parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
@@ -166,6 +167,55 @@ const ClientesListTable = ({ params }: Props) => {
 
   const [estadoOptions, setEstadoOptions] = useState<State[]>([])
   const [ciudadOptions, setCiudadOptions] = useState<Cities[]>([])
+
+  const [openCreate, setOpenCreate] = useState<boolean>(false)
+  const [updateTrigger, setUpdateTrigger] = useState(false)
+
+  const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const params = { pais, empresaid: 8, ciudad, estado, tipo }
+  //       const result = await getAllCustomers(params)
+
+  //       setData(result)
+  //     } catch (error) {
+  //       console.error('Error fetching customers:', error)
+  //     }
+  //   }
+
+  //   fetchData()
+  // }, [])
+
+  useEffect(() => {
+    try {
+      const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
+
+      // parmas.empresaid = 8
+
+      getAllCustomers(parmas).then(result => {
+        setData(result)
+      })
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
+  }, [updateTrigger, estado, pais, ciudad, tipo, valor.empresaId])
+
+  const handleClickOpen = (rowdata: any) => {
+    console.log(dataOfertas)
+    setDataOfertas(rowdata)
+    setOpenCreate(true)
+  }
+
+  const handleClose = () => {
+    setOpenCreate(false)
+  }
+
+  const handleCloseUpdate = () => {
+    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+    setOpenCreate(false)
+  }
 
   useEffect(() => {
     if (datacontries) {
@@ -186,11 +236,10 @@ const ClientesListTable = ({ params }: Props) => {
   const handleClick = async () => {
     try {
       // parmas.empresaid = 8
-      console.log(parmas)
+      parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
 
       const result = await getAllCustomers(parmas)
 
-      //  console.log(result)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -198,7 +247,7 @@ const ClientesListTable = ({ params }: Props) => {
   }
 
   // Hooks
-  const { lang: locale } = useParams()
+  // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -390,23 +439,21 @@ const ClientesListTable = ({ params }: Props) => {
   // const EstadoOptions = []
 
   useEffect(() => {
-    if (pais !== prevPais) {
-      getAllCities(parmas.pais)
-        .then(result => {
-          setCiudadOptions(result)
-        })
-        .catch(error => {
-          console.error('Error fetching cities:', error)
-        })
+    getAllCities(parmas.pais)
+      .then(result => {
+        setCiudadOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching cities:', error)
+      })
 
-      getAllStates(parmas.pais)
-        .then(result => {
-          setEstadoOptions(result)
-        })
-        .catch(error => {
-          console.error('Error fetching states:', error)
-        })
-    }
+    getAllStates(parmas.pais)
+      .then(result => {
+        setEstadoOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
 
     const filteredData = CustomersData?.filter(cliente => {
       if (
@@ -433,214 +480,216 @@ const ClientesListTable = ({ params }: Props) => {
   ]
 
   return (
-    <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-            <Typography
-              variant='h1' // Cambia el tamaño de la letra a un tamaño grande (h4)
-              fontWeight='bold' // Aplica negritas al texto
-              className='font-medium'
-              color='text.primary'
-            >
-              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Clientes}
-            </Typography>
-          </CardContent>
-        </Grid>
-      </Grid>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <Grid container spacing={8}>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
-              select
-              id='select-country'
-              value={pais}
-              onChange={e => setPais(Number(e.target.value))}
-              className='is-[250px]'
-              SelectProps={{ displayEmpty: true }}
-
-              // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
-            >
-              {countryOptions.map(option => (
-                <MenuItem key={option.countryId} value={option.countryId}>
-                  {option.country}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
-              select
-              id='select-country'
-              value={estado}
-              onChange={e => setEstado(e.target.value)}
-              className='is-[250px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>
-                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-              </MenuItem>
-
-              {estadoOptions.map(option => (
-                <MenuItem key={option.regionId} value={option.regionId}>
-                  {option.region}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
-              select
-              id='select-country'
-              value={ciudad}
-              onChange={e => setCiudad(e.target.value)}
-              className='is-[250px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>
-                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ciudad}
-              </MenuItem>
-
-              {/* Itera sobre las opciones del objeto */}
-              {ciudadOptions.map(option => (
-                <MenuItem key={option.cityId} value={option.cityId}>
-                  {option.city}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
-              select
-              id='select-country'
-              value={tipo}
-              onChange={e => setTipo(e.target.value)}
-              className='is-[250px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>
-                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Tipo}
-              </MenuItem>
-
-              {/* Itera sobre las opciones del objeto */}
-              {TipoOptions.map(option => (
-                <MenuItem key={option.id} value={option.name}>
-                  {option.name}
-                </MenuItem>
-              ))}
-            </CustomTextField>
+    <>
+      <DialogNewCliente open={openCreate} onClose={handleClose} onCloseUpdate={handleCloseUpdate} />
+      <Card>
+        <Grid container spacing={6}>
+          <Grid item xs={15} sm={6} md={4} lg={2}>
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+              <Typography
+                variant='h1' // Cambia el tamaño de la letra a un tamaño grande (h4)
+                fontWeight='bold' // Aplica negritas al texto
+                className='font-medium'
+                color='text.primary'
+              >
+                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Clientes}
+              </Typography>
+            </CardContent>
           </Grid>
         </Grid>
-      </CardContent>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <Grid container spacing={8}>
+            <Grid item xs={15} sm={8} md={5} lg={3}>
+              <CustomTextField
+                select
+                id='select-country'
+                value={pais}
+                onChange={e => setPais(Number(e.target.value))}
+                className='is-[250px]'
+                SelectProps={{ displayEmpty: true }}
 
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
-          </div>
-        </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-            className='is-[250px]'
-          />
-          <Button
-            variant='tonal'
-            startIcon={<i className='tabler-search' />}
-            className='is-full sm:is-auto'
-            onClick={handleClick}
-          >
-            {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-          </Button>
-          <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            component={Link}
-            startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
-            className='is-full sm:is-auto'
-          >
-            {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
-          </Button>
-        </div>
-      </CardContent>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
+                // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
+              >
+                {countryOptions.map(option => (
+                  <MenuItem key={option.countryId} value={option.countryId}>
+                    {option.country}
+                  </MenuItem>
                 ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-      />
-    </Card>
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={15} sm={8} md={5} lg={3}>
+              <CustomTextField
+                select
+                id='select-country'
+                value={estado}
+                onChange={e => setEstado(e.target.value)}
+                className='is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+              >
+                <MenuItem value=''>
+                  {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
+                </MenuItem>
+
+                {estadoOptions.map(option => (
+                  <MenuItem key={option.regionId} value={option.regionId}>
+                    {option.region}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={15} sm={8} md={5} lg={3}>
+              <CustomTextField
+                select
+                id='select-country'
+                value={ciudad}
+                onChange={e => setCiudad(e.target.value)}
+                className='is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+              >
+                <MenuItem value=''>
+                  {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ciudad}
+                </MenuItem>
+
+                {/* Itera sobre las opciones del objeto */}
+                {ciudadOptions.map(option => (
+                  <MenuItem key={option.cityId} value={option.cityId}>
+                    {option.city}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={15} sm={8} md={5} lg={3}>
+              <CustomTextField
+                select
+                id='select-country'
+                value={tipo}
+                onChange={e => setTipo(e.target.value)}
+                className='is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+              >
+                <MenuItem value=''>
+                  {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Tipo}
+                </MenuItem>
+
+                {/* Itera sobre las opciones del objeto */}
+                {TipoOptions.map(option => (
+                  <MenuItem key={option.id} value={option.name}>
+                    {option.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+          </Grid>
+        </CardContent>
+
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+            </div>
+          </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
+              className='is-[250px]'
+            />
+            <Button
+              variant='tonal'
+              startIcon={<i className='tabler-search' />}
+              className='is-full sm:is-auto'
+              onClick={handleClick}
+            >
+              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
+            </Button>
+            <Buttonexport data={data} />
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              onClick={() => handleClickOpen(null)}
+              className='is-full sm:is-auto'
+            >
+              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
+            </Button>
+          </div>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </>
   )
 }
 

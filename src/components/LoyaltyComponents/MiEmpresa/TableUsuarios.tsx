@@ -49,6 +49,7 @@ import { GetRolesList, DeleteUsuario, GetUser } from '@/libs/MiEmpresaApi/UserLi
 import CustomTextField from '@core/components/mui/TextField'
 import CreateUser from './CreateNewUser'
 import UsuarioRol from './UsuarioRol'
+import CustomAvatar from '@core/components/mui/Avatar'
 
 // Util Imports
 
@@ -204,6 +205,11 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
 
   // Hooks
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -278,7 +284,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: '' })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.nombre}

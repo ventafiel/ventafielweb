@@ -32,14 +32,22 @@ const donutColors = {
   series5: '#b8edb8'
 }
 
+// type ConsumosDelMes = {
+//   nombre: string
+//   cantidad: number
+// }[]
+
 type Props = {
   params: any
+  consumosDelMes: any
 }
 
-const ApexDonutChart = ({ params }: Props) => {
+const ApexDonutChart = ({ params, consumosDelMes }: Props) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
+
+  const labels = consumosDelMes?.consumosList.map(({ nombre }: any) => nombre)
 
   // Vars
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
@@ -47,7 +55,7 @@ const ApexDonutChart = ({ params }: Props) => {
 
   const options: ApexOptions = {
     stroke: { width: 0 },
-    labels: ['Operational', 'Networking', 'Hiring', 'R&D'],
+    labels: labels ?? ['NA', 'NA', 'NA', 'NA'],
     colors: [donutColors.series1, donutColors.series5, donutColors.series3, donutColors.series2],
     dataLabels: {
       enabled: true,
@@ -81,7 +89,7 @@ const ApexDonutChart = ({ params }: Props) => {
               show: true,
               fontSize: '1.2rem',
               label: TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ganancias,
-              formatter: () => '-1.57%',
+              formatter: () => `${consumosDelMes?.totalConsumo | 0}%`,
               color: rgbaToHex(`rgb(${theme.mainColorChannels[_mode]} / 0.9)`)
             }
           }
@@ -129,6 +137,8 @@ const ApexDonutChart = ({ params }: Props) => {
     ]
   }
 
+  const consumos = consumosDelMes?.consumosList.map(({ cantidad }: any) => cantidad)
+
   return (
     <Card>
       <CardHeader
@@ -136,7 +146,13 @@ const ApexDonutChart = ({ params }: Props) => {
         subheader=''
       />
       <CardContent>
-        <AppReactApexCharts type='donut' width='100%' height={400} options={options} series={[85, 16, 50, 50]} />
+        <AppReactApexCharts
+          type='donut'
+          width='100%'
+          height={400}
+          options={options}
+          series={consumos ?? [0, 0, 0, 0]}
+        />
       </CardContent>
     </Card>
   )

@@ -37,6 +37,7 @@ interface CardsResultsData {
     transacciones: number
     transaccionesPordia: { [key: string]: { count: number } }
   }
+  consumosDelMes: { nombre: string; cantidad: number }[]
   porcentajeConsumidos: number
 }
 
@@ -48,7 +49,7 @@ const data: Data = {
 const Page = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, valor.empresaId)
+  const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, { empresaid: valor.empresaId })
 
   // let transacciones = 0
   // let puntos = 0
@@ -87,6 +88,7 @@ const Page = () => {
   let total = 0
   let datatransaccionesPordia
   let datatransaccionesPormes
+  let consumosDelMes
   let montosFidelizacionAnual: { name: number[]; monto: number[] } = { name: [], monto: [] }
 
   const dayOfWeekMap: { [key: string]: number } = {
@@ -116,6 +118,8 @@ const Page = () => {
 
   if (cardsResults && !Array.isArray(cardsResults.data) && typeof cardsResults.data === 'object') {
     const datacards: CardsResultsData = cardsResults.data
+
+    console.log('cardsREsult quiero ver algo', cardsResults.data)
 
     if (datacards.semanalCard) {
       transacciones = datacards.semanalCard.transacciones
@@ -149,6 +153,10 @@ const Page = () => {
         console.log(datatransaccionesPormes, 'mes')
       }
 
+      if (datacards.consumosDelMes) {
+        consumosDelMes = datacards.consumosDelMes
+      }
+
       if (datacards.montosFidelizacionAnual) {
         datacards.montosFidelizacionAnual.sort((a, b) => a.year - b.year)
 
@@ -160,6 +168,8 @@ const Page = () => {
     }
   }
 
+  console.log('Consumos del mes final: ', consumosDelMes)
+
   const subtitles = [
     montosFidelizacionAnual.name.length > 0 ? String(montosFidelizacionAnual.name[0]) : 'N/A',
     String(montosFidelizacionAnual.name[1])
@@ -170,8 +180,6 @@ const Page = () => {
     String(montosFidelizacionAnual.monto[1])
   ]
 
-  console.log(subtitles, 'subtietulos')
-
   if (!datatransaccionesPordia) {
     datatransaccionesPordia = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
   }
@@ -180,23 +188,29 @@ const Page = () => {
     datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0, 0] }]
   }
 
+  if (datatransaccionesPormes.length == 1) {
+    datatransaccionesPormes = [{ ...datatransaccionesPormes, data: [0, 0, 0] }]
+  }
+
+  console.log('Transacciones por dia')
+
   return (
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <ChartStatus
             titulo={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ConsumoAnual}
-            total={Number(amount[1]) + Number(amount[0])}
+            total={Number(amount[1]) + Number(amount[0]) || 0}
             porcentaje={data.porcentaje}
             subtitulo2={subtitles[1]}
             subtitulo1={subtitles[0]}
-            amount2={String(amount[1])}
-            amount1={String(amount[0])}
+            amount2={String(amount[1] || 0)}
+            amount1={String(amount[0] || 0)}
             series={datatransaccionesPormes}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
-          <ChartMonthlyConsumo params={useParams()} />
+          <ChartMonthlyConsumo consumosDelMes={consumosDelMes} params={useParams()} />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <ChartTransaccion

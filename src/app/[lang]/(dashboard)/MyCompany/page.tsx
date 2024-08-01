@@ -5,6 +5,7 @@ import FormCompany from '@/components/MyCompanyComponets/FormCompany'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import ContactosMyCompany from '@/components/MyCompanyComponets/ContactosMyCompany'
+
 import FormApp from '@/components/MyCompanyComponets/FormApp'
 
 interface TabPanelProps {

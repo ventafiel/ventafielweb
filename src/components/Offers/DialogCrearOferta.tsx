@@ -93,17 +93,12 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
             <Grid container spacing={6} display='flex' justifyContent='center' alignItems='center'>
               <Grid item xs={12} sm={8} md={6} lg={6}>
                 <Typography>Nombre de Categoria</Typography>
-                <CustomTextField
-                  value={nombre}
-                  onChange={e => setNombre(e.target.value)}
-                  placeholder=''
-                  className='is-[150px]'
-                />
+                <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} placeholder='' fullWidth />
               </Grid>
 
               <Grid item xs={12} sm={8} md={6} lg={6}>
                 <Typography>Estado</Typography>
-                <CustomTextField select value={estado} onChange={e => setEstado(e.target.value)} className='is-[150px]'>
+                <CustomTextField select value={estado} onChange={e => setEstado(e.target.value)} fullWidth>
                   <MenuItem value='ACT'>Activo</MenuItem>
                   <MenuItem value='INA'>Inactivo</MenuItem>
                 </CustomTextField>
@@ -117,21 +112,26 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
                   multiline
                   defaultValue='Default Value'
                   id='textarea-outlined-static'
-                  className='is-[500px]'
+                  fullWidth
                 />
               </Grid>
 
-              <Grid item container spacing={1}>
-                <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
-                  <Button onClick={handleGuardar} variant='tonal'>
-                    Guardar
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    Cancelar
-                  </Button>
-                </Grid>
+              <Grid
+                item
+                container
+                display='flex'
+                justifyContent='center'
+                alignItems='center'
+                width={'650px'}
+                marginTop={'20px'}
+                gap={4}
+              >
+                <Button onClick={handleClose} variant='tonal' color='secondary'>
+                  Cancelar
+                </Button>
+                <Button onClick={handleGuardar} variant='tonal'>
+                  Guardar
+                </Button>
               </Grid>
             </Grid>
           </CardContent>

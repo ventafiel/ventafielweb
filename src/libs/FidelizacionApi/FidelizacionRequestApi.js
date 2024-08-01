@@ -43,10 +43,11 @@ export const getcardsdata = async params => {
 
 export const getConsumos = async params => {
   const dataparams = {
-    year: params.year,
-    month: params.month,
     empresaid: params.empresaid
   }
+
+  if (params.year !== '') dataparams.year = params.year
+  if (params.month !== '') dataparams.month = params.month
 
   try {
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetConsumosV2`, {
@@ -68,6 +69,8 @@ export const GetCardsConsumos = async params => {
   const dataparams = {
     empresaid: params.empresaid
   }
+
+  console.log('dataparams', dataparams)
 
   try {
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsConsumos`, {

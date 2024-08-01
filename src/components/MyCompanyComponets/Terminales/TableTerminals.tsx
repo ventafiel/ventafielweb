@@ -4,9 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -44,17 +41,17 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import type { TerminalsType } from '@/types/apps/Terminales'
-import type { Locale } from '@configs/i18n'
 
 import CustomTextField from '@core/components/mui/TextField'
 import type { TipoTerminal } from '@/types/apps/MiEmpresa/TerminalesTypes'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { ActivarTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import Alert from '@mui/material/Alert'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -119,6 +116,8 @@ type Props = {
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableTerminals = ({ TerminalData, params }: Props) => {
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+
   const [data, setValue] = useState([])
 
   useEffect(() => {
@@ -130,6 +129,10 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
   // if (true) {
   //   setData(fakeTerminalsData)
   // }
@@ -140,10 +143,25 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
     } catch (error) {
       console.error('Error fetching customers:', error)
     }
+
+    const selectedRows = table.getSelectedRowModel().rows.map(row => row.original)
+    const selectedTerminalIds = table.getSelectedRowModel().rows.map(row => row.original.terminalid)
+
+    ActivarTerminal(Values.rnc, selectedTerminalIds).then(resp => {
+      setAlert({ message: resp, severity: 'success' })
+    })
+
+    // selectedRows.forEach(element => {
+    // })
+
+    console.log(selectedRows)
   }
 
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
+
   // Hooks
-  const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -355,133 +373,153 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
   })
 
   return (
-    <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-            <Typography
-              variant='h1' // Cambia el tamaño de la letra a un tamaño grande (h4)
-              fontWeight='bold' // Aplica negritas al texto
-              className='font-medium'
-              color='text.primary'
-            >
-              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Terminales}
-            </Typography>
-          </CardContent>
+    <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+      <Card>
+        <Grid container spacing={6}>
+          <Grid item xs={15} sm={6} md={4} lg={2}>
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+              <Typography
+                variant='h1' // Cambia el tamaño de la letra a un tamaño grande (h4)
+                fontWeight='bold' // Aplica negritas al texto
+                className='font-medium'
+                color='text.primary'
+              >
+                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Terminales}
+              </Typography>
+            </CardContent>
+          </Grid>
         </Grid>
-      </Grid>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <Grid container spacing={8}></Grid>
-      </CardContent>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <Grid container spacing={8}></Grid>
+        </CardContent>
 
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+            </div>
           </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
+              className='is-[250px]'
+            />
+            <Button
+              variant='tonal'
+              startIcon={<i className='tabler-search' />}
+              className='is-full sm:is-auto'
+              onClick={handleClick}
+            >
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
+            </Button>
+            <Buttonexport data={data} />
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-power' />}
+              className='is-full sm:is-auto'
+              onClick={handleClick}
+            >
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ActivarTerminal}
+            </Button>
+          </div>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
         </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
-            className='is-[250px]'
-          />
-          <Button
-            variant='tonal'
-            startIcon={<i className='tabler-search' />}
-            className='is-full sm:is-auto'
-            onClick={handleClick}
-          >
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
-          </Button>
-          <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            component={Link}
-            startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
-            className='is-full sm:is-auto'
-          >
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoCliente}
-          </Button>
-        </div>
-      </CardContent>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-      />
-    </Card>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </>
   )
 }
 

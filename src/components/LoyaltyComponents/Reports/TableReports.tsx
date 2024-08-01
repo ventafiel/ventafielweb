@@ -148,14 +148,19 @@ type Props = {
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const TableReports = ({ params }: Props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   // const [pais, setPais] = useState<string>('')
   // const [estado, setEstado] = useState<string>('')
   // const [ciudad, setCiudad] = useState<string>('')
   // const [tipo, setTipo] = useState<string>('')
-  const [año, setAño] = useState<string>('')
-  const [mes, setMes] = useState<string>('')
 
-  const parmas = { empresaid: 430, year: año, month: mes }
+  const currentMonthIndex = new Date().getMonth() + 1
+  const currentYearIndex = new Date().getFullYear()
+  const [año, setAño] = useState<string>(currentYearIndex.toString())
+  const [mes, setMes] = useState<string>(currentMonthIndex.toString())
+
+  const parmas = { empresaid: valor.empresaId, year: año, month: mes }
 
   // const datacustomers = UseFidelizacionRequestApi(getConsumos, parmas)
 
@@ -173,17 +178,27 @@ const TableReports = ({ params }: Props) => {
 
   const cardsResults = UseFidelizacionRequestApi(GetCardsConsumos, parmas)
 
+  useEffect(() => {
+    try {
+      parmas.empresaid = valor.empresaId
+
+      getConsumos(parmas).then(data => {
+        setData(data.consumos)
+      })
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
+  }, [mes, año])
+
   console.log(cardsResults.data)
 
   const handleClick = async () => {
     try {
-      parmas.empresaid = 8
+      parmas.empresaid = valor.empresaId
 
       const result = await getConsumos(parmas)
 
-      console.log(parmas)
       setData(result.consumos)
-      console.log(data)
     } catch (error) {
       console.error('Error fetching customers:', error)
     }
@@ -453,11 +468,9 @@ const TableReports = ({ params }: Props) => {
       { id: 12, name: 'Diciembre' }
     ]
 
-    const currentMonthIndex = new Date().getMonth()
+    // const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
-    const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
-
-    return monthsList
+    return months
   }
 
   function getYearsList() {

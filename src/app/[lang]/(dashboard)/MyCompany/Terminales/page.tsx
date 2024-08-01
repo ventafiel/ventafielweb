@@ -79,13 +79,10 @@ export default function Terminales({ params }: Props) {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText='+24.67%'
+            chipText=''
             chipColor='success'
             chipVariant='tonal'
-            height='250px'
-            width='220px'
           />{' '}
-          7
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <SalesOverview
@@ -109,8 +106,6 @@ export default function Terminales({ params }: Props) {
             Total={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.TerminalesActivas}
             Porcertanje={String(Number(Cards.porcentajeActivas).toFixed())}
             chartColor={[theme.palette.info.main]}
-            width='320px'
-            height='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -120,8 +115,6 @@ export default function Terminales({ params }: Props) {
             Total={TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.TerminalesInactivas}
             Porcertanje={String(Number(Cards.porcentajeInactivas).toFixed())}
             chartColor={[theme.palette.error.main]}
-            width='320px'
-            height='220px'
           />
         </Grid>
         <Grid item xs={12}>
