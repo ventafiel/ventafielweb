@@ -171,6 +171,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           >
             {dictionary['navigation'].Tickets}
           </MenuItem>
+          <MenuItem
+            href={`/${locale}/Support`}
+            icon={<i className='tabler-headset' />}
+            style={{ display: !VerificarMen('/Support') ? 'none' : 'flex' }}
+          >
+            {dictionary['navigation'].Soporte}
+          </MenuItem>
         </MenuSection>
         <MenuSection label={dictionary['navigation'].Administracion}>
           <MenuItem
@@ -179,13 +186,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             style={{ display: !VerificarMen('/MyCompany') ? 'none' : 'flex' }}
           >
             {dictionary['navigation'].MiEmpresa}
-          </MenuItem>
-          <MenuItem
-            href={`/${locale}/Support`}
-            icon={<i className='tabler-headset' />}
-            style={{ display: !VerificarMen('/Support') ? 'none' : 'flex' }}
-          >
-            {dictionary['navigation'].Soporte}
           </MenuItem>
           <MenuItem href={`/${locale}/login`} icon={<i className='tabler-logout' />}>
             {dictionary['navigation'].Salir}
