@@ -69,7 +69,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-import { CardContent, Chip, FormControlLabel, Switch } from '@mui/material'
+import { CardContent, Chip, FormControlLabel, Switch, Tooltip } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 
@@ -242,6 +242,19 @@ const TableProducts = ({ tableData, params }: Props) => {
           />
         )
       },
+      columnHelper.accessor('acciones', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div>
+              <EDDropDown data={row.original} titulo='Modificar' />
+              <Tooltip title='Publicar' arrow>
+                <i className='tabler-upload' />
+              </Tooltip>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('producto', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
@@ -346,16 +359,6 @@ const TableProducts = ({ tableData, params }: Props) => {
                 )}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('acciones', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <div>
-              <EDDropDown data={row.original} titulo='Modificar' />
             </div>
           </div>
         )

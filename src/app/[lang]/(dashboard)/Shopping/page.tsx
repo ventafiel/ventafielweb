@@ -1,7 +1,15 @@
+'use client'
+
+import { Grid } from '@mui/material'
+import Ordenes from './Ordenes/page'
+import { useParams } from 'next/navigation'
+
 export default function Shopping() {
   return (
-    <div>
-      <h1>Page Shopping</h1>
-    </div>
+    <>
+      <Grid>
+        <Ordenes params={useParams()} />
+      </Grid>
+    </>
   )
 }
