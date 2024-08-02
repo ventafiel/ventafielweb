@@ -122,7 +122,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
   useEffect(()=> {
     setData(tableData)
   }, [tableData, setData])
-  // Hooks
+  
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
@@ -163,11 +163,11 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       })
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
 
   const table = useReactTable({
+
     data: data as any,
     columns,
     filterFns: {

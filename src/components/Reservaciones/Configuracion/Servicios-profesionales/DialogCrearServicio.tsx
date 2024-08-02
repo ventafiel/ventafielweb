@@ -17,9 +17,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import { useEffect, useState } from 'react'
-import { duration } from 'moment'
+import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+import { useState } from 'react'
 import { CreateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type RoleDialogProps = {
@@ -32,6 +31,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams()
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!)
+  
   // States
 
   const initialData: ServiciosTypes = {
