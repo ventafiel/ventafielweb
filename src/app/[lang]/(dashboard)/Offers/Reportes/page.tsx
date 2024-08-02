@@ -172,7 +172,7 @@ const UserListTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      RemoveOfferta({ id: row.original.id, empresaId })
+                      await RemoveOfferta({ id: row.original.id, empresaId })
 
                       setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
                     }
@@ -187,6 +187,10 @@ const UserListTable = () => {
       columnHelper.accessor('nombre', {
         header: 'Titulo de Contenido',
         cell: ({ row }) => <Typography>{row.original.nombre}</Typography>
+      }),
+      columnHelper.accessor('renglon', {
+        header: 'Renglon',
+        cell: ({ row }) => <Typography>{row.original.renglon}</Typography>
       }),
       columnHelper.accessor('fecha_inicio', {
         header: 'Fecha de Inicio',
@@ -211,9 +215,9 @@ const UserListTable = () => {
             <Button
               onClick={async () => {
                 if (row.original.estado === 'ACT') {
-                  inactivarOfferta({ id: row.original.id, empresaId })
+                  await inactivarOfferta({ id: row.original.id, empresaId })
                 } else {
-                  activarOfferta({ id: row.original.id, empresaId })
+                  await activarOfferta({ id: row.original.id, empresaId })
                 }
 
                 setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)

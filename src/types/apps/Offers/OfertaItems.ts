@@ -2,6 +2,7 @@ export type OfertaItemsType = {
   id: number
   empresaid: number
   nombre: string
+  renglon: string
   categoriaid: number
   descripcion: string
   fecha_inicio: Date

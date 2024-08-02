@@ -29,24 +29,27 @@ type AddGeneralsData = {
 
 // Define el tipo Props que contiene un arreglo de objetos de ConfiguracionEmpresa
 type Props = {
-  data: AddGeneralsData // Cambiar esto si `datacompany.data` es un solo objeto
+  data: AddGeneralsData
+  responseMessage: () => void // Cambiar esto si `datacompany.data` es un solo objeto
 }
 
-const UpdateEmpresa = async (params: any) => {
+const UpdateEmpresa = async (params: any, responseMessage: any) => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   params.empresaid = empresaId
 
   await UpdateEmpresaConfiguracion(params)
+
+  responseMessage()
 }
 
-const ButtonUpdateEmpresa = ({ data }: Props) => {
+const ButtonUpdateEmpresa = ({ data, responseMessage }: Props) => {
   return (
     <Button
       size='large'
       variant='contained'
-      className={classNames('min-is-[850px]')}
-      onClick={() => UpdateEmpresa(data)}
+      className={classNames('min-is-[250px]')}
+      onClick={() => UpdateEmpresa(data, responseMessage)}
     >
       {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.Funciones.Grabar}
     </Button>
