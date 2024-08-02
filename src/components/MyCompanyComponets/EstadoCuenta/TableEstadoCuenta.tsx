@@ -229,19 +229,18 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('expirationDate', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.FechaVencimiento,
+      columnHelper.accessor('invoiceDescription', {
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {moment(row.original.expirationDate).format('DD-MM-YYYY')}
+                {row.original.invoiceDescription}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('importRemain', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Estado,
         cell: ({ row }) => (
@@ -254,6 +253,19 @@ const TableEstadoCuenta = ({ param }: Props) => {
           </div>
         )
       }),
+
+      columnHelper.accessor('expirationDate', {
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.FechaVencimiento,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {moment(row.original.expirationDate).format('DD-MM-YYYY')}
+              </Typography>
+            </div>
+          </div>
+        )
+      })
 
       // columnHelper.accessor('Monto', {
       //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
@@ -280,19 +292,6 @@ const TableEstadoCuenta = ({ param }: Props) => {
       //     </div>
       //   )
       // }),
-
-      columnHelper.accessor('invoiceDescription', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.invoiceDescription}
-              </Typography>
-            </div>
-          </div>
-        )
-      })
     ],
     []
   )
@@ -400,9 +399,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
           <h2> {'Selecione un metodo de pago'} </h2>{' '}
         </DialogTitle>
         <DialogContent>
-          <div>
-            {/* <PaymentsButtons callback={handleClose} /> */}
-          </div>
+          <div>{/* <PaymentsButtons callback={handleClose} /> */}</div>
 
           {/* <DialogContentText id='alert-dialog-slide-description'>
             Selecione un metodo de pago para completar la transaccion

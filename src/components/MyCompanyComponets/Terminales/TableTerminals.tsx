@@ -9,7 +9,7 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
+import OptionMenu from '@core/components/option-menu'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
@@ -50,7 +50,7 @@ import type { TipoTerminal } from '@/types/apps/MiEmpresa/TerminalesTypes'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { ActivarTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { ChangeStatusTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import Alert from '@mui/material/Alert'
 
 declare module '@tanstack/table-core' {
@@ -137,26 +137,6 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
   //   setData(fakeTerminalsData)
   // }
 
-  const handleClick = async () => {
-    try {
-      console.log('parmas')
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-    }
-
-    const selectedRows = table.getSelectedRowModel().rows.map(row => row.original)
-    const selectedTerminalIds = table.getSelectedRowModel().rows.map(row => row.original.terminalid)
-
-    ActivarTerminal(Values.rnc, selectedTerminalIds).then(resp => {
-      setAlert({ message: resp, severity: 'success' })
-    })
-
-    // selectedRows.forEach(element => {
-    // })
-
-    console.log(selectedRows)
-  }
-
   setTimeout(() => {
     setAlert(null)
   }, 5000)
@@ -165,29 +145,44 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+      columnHelper.accessor('action', {
+        header: 'Action',
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ActivarTerminal,
+                  icon: 'tabler-edit text-[22px]',
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    onClick: () => {
+                      ChangeStatusTerminal(Values.rnc, row.original.terminalid, 'ACT').then(resp => {
+                        setAlert({ message: resp, severity: 'success' })
+                      })
+                    }
+                  }
+                },
+                {
+                  text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Inactivar,
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    onClick: () => {
+                      ChangeStatusTerminal(Values.rnc, row.original.terminalid, 'INA').then(resp => {
+                        setAlert({ message: resp, severity: 'success' })
+                      })
+                    }
+                  }
+                }
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
+      }),
       columnHelper.accessor('terminalid', {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Codigo,
         cell: ({ row }) => (
@@ -434,23 +429,10 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
               placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
-            <Button
-              variant='tonal'
-              startIcon={<i className='tabler-search' />}
-              className='is-full sm:is-auto'
-              onClick={handleClick}
-            >
+            <Button variant='tonal' startIcon={<i className='tabler-search' />} className='is-full sm:is-auto'>
               {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
             </Button>
             <Buttonexport data={data} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-power' />}
-              className='is-full sm:is-auto'
-              onClick={handleClick}
-            >
-              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ActivarTerminal}
-            </Button>
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
