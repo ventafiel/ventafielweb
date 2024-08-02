@@ -7,7 +7,6 @@ import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import CardStatVertical from '@/components/support/Vertical'
 import TableSupport from '@/components/support/TableSupport'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useEffect, useState } from 'react'
 
 const MonthMap: { [key: string]: number } = {
@@ -26,14 +25,6 @@ const MonthMap: { [key: string]: number } = {
 }
 
 const Page = () => {
-  const [datos] = useState({
-    satisfaccion: 0,
-    slaCumplimiento: 0,
-    solicitudesDiariasCerradas: [],
-    solicitudesPendientes: 0,
-    solicitudesPorMes: []
-  })
-
   type CardsType = {
     satisfaccion: number
     slaCumplimiento: number
@@ -42,48 +33,31 @@ const Page = () => {
     solicitudesPorMes: { months: number; total: number }[]
   }
 
-  type AddGeneralsDataProps = {
-    datos?: CardsType
-  }
-
-  const initialgenearlData: AddGeneralsDataProps['datos'] = {
-    satisfaccion: datos.satisfaccion,
-    slaCumplimiento: datos.slaCumplimiento,
-    solicitudesDiariasCerradas: datos.solicitudesDiariasCerradas,
-    solicitudesPendientes: datos.solicitudesPendientes,
-    solicitudesPorMes: datos.solicitudesPorMes
-  }
+  const [Cards, SetCards] = useState<CardsType>()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const RequestDataCards = UseFidelizacionHook(GetRequestCard, valor.clientcode)
 
-  const [Cards, SetCards] = useState<CardsType>(initialgenearlData)
+  const [updateCards, setUpdateCards] = useState(false)
+  const [deleteCards, setDeleteCards] = useState(false)
+
+  const handleUpdateCards = () => {
+    setUpdateCards(updateCards => !updateCards)
+  }
+
+  const handleDeleteCards = () => {
+    setDeleteCards(deleteCards => !deleteCards)
+  }
 
   useEffect(() => {
-    if (RequestDataCards.data && typeof RequestDataCards.data === 'object') {
-      SetCards(prevState => ({ ...prevState, ...RequestDataCards.data }))
-    }
-  }, [RequestDataCards.data])
-
-  let datatransaccionesPormes
-
-  if (Cards.solicitudesPorMes) {
-    Cards.solicitudesPorMes.sort((a, b) => {
-      return MonthMap[a.months] - MonthMap[b.months]
+    GetRequestCard(valor.clientcode).then(response => {
+      SetCards(prevState => ({ ...prevState, ...response }))
     })
-    datatransaccionesPormes = [
-      {
-        data: Cards.solicitudesPorMes.map(item => item.total)
-      }
-    ]
-  }
-
-  if (datatransaccionesPormes?.values()) {
-    datatransaccionesPormes = [{ data: [0, 0, 0, 0, 0, 0] }]
-  }
+  }, [updateCards, deleteCards])
 
   const Theme = useTheme()
 
+  console.log('Cards')
+  console.log(Cards)
   return (
     <div>
       <Grid container spacing={{ xs: 2, md: 3 }} style={{ display: 'flex' }}>
@@ -91,7 +65,7 @@ const Page = () => {
           <CardStatVertical
             title='Solicitudes Pendientes'
             subtitle=''
-            stats={String(Cards.solicitudesPendientes)}
+            stats={String(Cards?.solicitudesPendientes)}
             avatarColor='error'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -103,7 +77,7 @@ const Page = () => {
           <CardStatVertical
             title='Solicitudes Diarias Cerradas'
             subtitle=''
-            stats={`${Cards.solicitudesDiariasCerradas[0] == undefined ? 0 : Cards.solicitudesDiariasCerradas[0]}`}
+            stats={`${Cards?.solicitudesDiariasCerradas[0] == undefined ? 0 : Cards.solicitudesDiariasCerradas[0]}`}
             avatarColor='success'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -114,8 +88,8 @@ const Page = () => {
         <Grid item xs={2.4}>
           <CardStatVertical
             title='Solicitudes Por Mes'
-            subtitle={`${Cards.solicitudesPorMes[0]?.months == undefined ? '' : 'Mes de ' + Cards.solicitudesPorMes[0]?.months}`}
-            stats={` ${Cards.solicitudesPorMes[0]?.total == undefined ? 0 : Cards.solicitudesPorMes[0]?.total}`}
+            subtitle={`${Cards?.solicitudesPorMes[0]?.months == undefined ? '' : 'Mes de ' + Cards.solicitudesPorMes[0]?.months}`}
+            stats={` ${Cards?.solicitudesPorMes[0]?.total == undefined ? 0 : Cards.solicitudesPorMes[0]?.total}`}
             avatarColor='warning'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -127,8 +101,8 @@ const Page = () => {
           <RadialBarChart
             title='Cumplimiento SLA'
             subheader=''
-            Total={String(Cards.slaCumplimiento)}
-            Porcertanje={String(Cards.slaCumplimiento)}
+            Total={String(Cards?.slaCumplimiento)}
+            Porcertanje={String(Cards?.slaCumplimiento)}
             chartColor={[Theme.palette.warning.main]}
           />
         </Grid>
@@ -136,13 +110,13 @@ const Page = () => {
           <RadialBarChart
             title='Indice de Satisfaccion'
             subheader=''
-            Total={String(Cards.satisfaccion)}
-            Porcertanje={String(Cards.satisfaccion)}
+            Total={String(Cards?.satisfaccion)}
+            Porcertanje={String(Cards?.satisfaccion)}
             chartColor={[Theme.palette.error.main]}
           />
         </Grid>
         <Grid item xs={12}>
-          <TableSupport />
+          <TableSupport handleUpdateCards={handleUpdateCards} handleDeleteCards={handleDeleteCards} />
         </Grid>
       </Grid>
     </div>
