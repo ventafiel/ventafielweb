@@ -5,7 +5,7 @@ import Grid from '@mui/material/Grid'
 import { useTheme } from '@mui/material/styles'
 import { GetRequestCard } from '@/libs/ContactosApi/ContactosRequestApi'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
-import CardStatVertical from '@/components/card-statistics/Vertical'
+import CardStatVertical from '@/components/support/Vertical'
 import TableSupport from '@/components/support/TableSupport'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useEffect, useState } from 'react'
@@ -123,7 +123,7 @@ const Page = () => {
             avatarIconSize={28}
           />
         </Grid>
-        <Grid item xs={2} lg={2.35}>
+        <Grid item xs={2} lg={2.4}>
           <RadialBarChart
             title='Cumplimiento SLA'
             subheader=''
@@ -132,7 +132,7 @@ const Page = () => {
             chartColor={[Theme.palette.warning.main]}
           />
         </Grid>
-        <Grid item xs={2.2}>
+        <Grid item xs={2.4}>
           <RadialBarChart
             title='Indice de Satisfaccion'
             subheader=''

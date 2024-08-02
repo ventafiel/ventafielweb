@@ -55,6 +55,8 @@ export const CreateLocalidad = async (params) => {
                     nombre:  params.nombre,
                     price: params.price,
                     imG_url : params.imG_url || null,
+                    isEnable : true,
+                    Enable_Precio : false,
                 })
             }
         )
@@ -79,7 +81,53 @@ export const UpdateLocalidad = async (params) => {
                     empresaId: params.empresaId,
                     nombre:  params.nombre,
                     price: params.price,
-                    imG_url : params.imG_url || null,
+                    imG_url : params.imG_url || null
+                })
+            }
+        )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const Update_isEnable = async (params) => {
+    try {
+
+     await fetch(`${ReservacionesApi}/Localidades/Update_isEnable`, 
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                    id: params.id,
+                    empresaId: params.empresaId,
+                    isEnable : params.isEnable
+                })
+            }
+        )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const Update_Enable_Precio = async (params) => {
+    try {
+
+     await fetch(`${ReservacionesApi}/Localidades/Update_Enable_Precio`, 
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                    id: params.id,
+                    empresaId: params.empresaId,
+                    enable_Precio : params.Enable_Precio,
                 })
             }
         )

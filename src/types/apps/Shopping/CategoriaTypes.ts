@@ -2,8 +2,15 @@
 export type CategoriaTypes = {
   categoria: string
   categoriaDescripcion: string
-  imagenCategoria: string
-  totalProductos: number
+  empresaId: number
+  id: number
+  nombre: string
+  descripcion: string
+  cantidadProducto: number
   totalGanacias: number
+  categoriaPrincipalNombre: string
+  isEnable: any
+  isCategoria_principal?: number
+  categoria_principal?: number
   acciones: string
 }

@@ -1,6 +1,8 @@
 // QA
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
+// export const FidelizacionAPI = 'http://localhost:5268/api'
+
 export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
@@ -18,9 +20,11 @@ export const UploadFile = 'https://localhost:7155/api'
 
 export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
-export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
+//export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
+//export const Ecommerce = 'http://localhost:5259/api'
+export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
-// export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
+export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 export const EcommerceApI = 'http://localhost:5259/api'
 
 // local

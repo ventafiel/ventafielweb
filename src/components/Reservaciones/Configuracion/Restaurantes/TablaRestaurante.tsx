@@ -49,7 +49,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { GetReservaciones_Disponibles, UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetReservaciones_Disponible, UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -135,7 +135,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     
     await UpdateReservacionDisponibleStatus(params)
 
-    const dataRequest = await GetReservaciones_Disponibles(params.empresaid)
+    const dataRequest = await GetReservaciones_Disponible(params.empresaid)
 
     setData(dataRequest)
   }
@@ -153,7 +153,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         cell: ({row}) => <EditDeleteDropdown tipoNegocio={'restaurante'} data={row.original} title='Editar Articulo' />
       }),
       columnHelper.accessor('nombre', {
-        header: 'Articulo', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+        header: 'Nombre', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -183,7 +183,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         ),
       }),
       columnHelper.accessor('cantidad_Persona', {
-        header: 'Cantidad de Personas Disponibles', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
+        header: 'Cantidad de Sillas', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.cantidad_Persona}
@@ -251,7 +251,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             color='text.primary'
           >
            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
-            Lista de Articulos
+            Lista de Mesas
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
@@ -276,7 +276,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
             <Buttonexport data={data} />
             <ButtonCrear
-              buttonTitle={'Crear Articulo'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+              buttonTitle={'Agregar Mesa'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
               tipoNegocio={'restaurante'}
             />
           </div>

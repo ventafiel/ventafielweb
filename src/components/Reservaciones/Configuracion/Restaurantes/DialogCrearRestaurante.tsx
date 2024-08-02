@@ -118,6 +118,21 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     <div>
       <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
               <CustomTextField
+                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
+                variant='outlined'
+                select
+                type='number'
+                placeholder='Terraza'
+                value={formData.Localidad}
+                onChange={e => setFormData({...formData, Localidad: Number(e.target.value)})}
+              >
+              {Localidad.localidad?.map(x=> (              
+                <MenuItem key={x.ID} value={x.ID}>
+                  {x.Nombre}
+                </MenuItem>
+                ))}
+            </CustomTextField>
+              <CustomTextField
                 label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
                 variant='outlined'
                 fullWidth
@@ -133,22 +148,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                   value={formData.Descripcion}
                   onChange={e => setFormData({...formData, Descripcion: e.target.value})}
                 />
-              <CustomTextField
-                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
-                variant='outlined'
-                select
-                type='number'
-                placeholder='Terraza'
-                value={formData.Localidad}
-                onChange={e => setFormData({...formData, Localidad: Number(e.target.value)})}
-              >
-              {Localidad.localidad?.map(x=> (              
-                <MenuItem key={x.ID} value={x.ID}>
-                  {x.Nombre}
-                </MenuItem>
-                ))}
-            </CustomTextField>
-            <CustomTextField
+
+            {/* <CustomTextField
                   label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
                   variant='outlined'
                   type={'file'}
@@ -156,9 +157,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                   placeholder=''
                   value={formData.Img_url}
                   onChange={e => setFormData({...formData, Img_url: e.target.value})}
-                />
+                /> */}
+
               <CustomTextField
-                label={'Cantidad de Articulos'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
+                label={'Cantidad de Sillas'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
                 variant='outlined'
                 fullWidth
                 type='number'

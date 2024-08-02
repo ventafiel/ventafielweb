@@ -46,9 +46,10 @@ import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDel
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent } from '@mui/material'
+import { CardContent, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { GetLocalidades, Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -113,15 +114,49 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const params = useParams()
 
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
+
+
+
+  const RefreshData = async () => {
+
+    const data = await GetLocalidades(InfoUser.empresaId)
+
+    setData(data)
+    
+  }
+
+  const parameters = (value: ZonaType) => {
+    return { 
+      id: value.ID,
+      empresaId: InfoUser.empresaId,
+      isEnable: value.isEnable == true ? false : true,
+      Enable_Precio: value.Enable_Precio == true ? false : true
+    }
+  }
+
+
+  const HandlerIsEanble = async (row: any) => {
+    await Update_isEnable(parameters(row as ZonaType))
+    await RefreshData()
+  }
+
+  const HandlerAplica_Price = async (row: any) => {
+    await Update_Enable_Precio(parameters(row as ZonaType))
+    await RefreshData()
+  }
+
   useEffect(()=> {
     setData(tableData)
   }, [tableData, setData])
+
 
   // Hooks
 
@@ -145,6 +180,18 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           <Typography className='capitalize' color='text.primary'>
             {row.original.Nombre}
           </Typography>
+        )
+      }),
+      columnHelper.accessor('isEnable', {
+        header: 'Disponible',
+        cell: ({ row }) => (
+          <Switch color='primary' onClick={()=> HandlerIsEanble(row.original)} checked={row.original.isEnable}/>
+        )
+      }),
+      columnHelper.accessor('Enable_Precio', {
+        header: 'Aplica Precio',
+        cell: ({ row }) => (
+          <Switch color='primary' onClick={()=> HandlerAplica_Price(row.original)} checked={row.original.Enable_Precio}/>
         )
       }),
       columnHelper.accessor('Precio', {
@@ -200,7 +247,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             color='text.primary'
           >
            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
-            Lista de localizaciones
+            Lista de Zonas
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
