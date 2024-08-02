@@ -183,9 +183,9 @@ const UserListTable = () => {
                       const { id, estado } = row.original
 
                       if (estado == 'INA') {
-                        ActiveCategory({ id, empresaId })
+                        await ActiveCategory({ id, empresaId })
                       } else {
-                        InactivarCategory({ id, empresaId })
+                        await InactivarCategory({ id, empresaId })
                       }
 
                       setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
