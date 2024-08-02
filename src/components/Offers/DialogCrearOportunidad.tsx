@@ -420,7 +420,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                         </Button>
                         <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[150px]')}>
                           Upload Files
-                        </Button> */}
+                        </Button>
                       </div>
                     </>
                   ) : null}
