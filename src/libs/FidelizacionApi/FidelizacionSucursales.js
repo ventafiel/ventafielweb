@@ -154,7 +154,7 @@ export const DeleteUsuarioTerminal = async (params, rnc) => {
 export const ChangeStatusTerminal = async (rnc, params, status) => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Empresas/ChangeStatusTerminal?rnc=${rnc}?terminalid=${params}?status=${status}`,
+      `${EmpresaApI}/Empresas/ChangeStatusTerminal?rnc=${rnc}&terminalid=${params}&status=${status}`,
       {
         method: 'PUT',
         headers: {

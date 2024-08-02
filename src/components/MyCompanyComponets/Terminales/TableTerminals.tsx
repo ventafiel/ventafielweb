@@ -111,11 +111,12 @@ const DebouncedInput = ({
 type Props = {
   TerminalData: any
   params: any
+  Refrescardata: () => void
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableTerminals = ({ TerminalData, params }: Props) => {
+const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setValue] = useState([])
@@ -154,25 +155,27 @@ const TableTerminals = ({ TerminalData, params }: Props) => {
               options={[
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ActivarTerminal,
-                  icon: 'tabler-edit text-[22px]',
+                  icon: 'tabler-power text-[22px]',
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
                   menuItemProps: {
                     onClick: () => {
-                      ChangeStatusTerminal(Values.rnc, row.original.terminalid, 'ACT').then(resp => {
+                      ChangeStatusTerminal(Values.rnc, Number(row.original.terminalid), 'ACT').then(resp => {
                         setAlert({ message: resp, severity: 'success' })
+                        Refrescardata()
                       })
                     }
                   }
                 },
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Inactivar,
-                  icon: 'tabler-trash text-[22px]',
+                  icon: 'tabler-circle-off text-[22px]',
                   menuItemProps: {
                     onClick: () => {
                       ChangeStatusTerminal(Values.rnc, row.original.terminalid, 'INA').then(resp => {
                         setAlert({ message: resp, severity: 'success' })
+                        Refrescardata()
                       })
                     }
                   }

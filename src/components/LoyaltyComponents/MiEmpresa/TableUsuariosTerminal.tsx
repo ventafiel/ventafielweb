@@ -58,7 +58,6 @@ import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { DeleteUsuarioTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
-import { GetUsuariosTerminales } from '@/libs/MiEmpresaApi/UserTerminales'
 import CircularProgress from '@mui/material/CircularProgress'
 
 declare module '@tanstack/table-core' {

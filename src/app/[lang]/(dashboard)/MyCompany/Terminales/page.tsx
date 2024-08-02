@@ -58,6 +58,15 @@ export default function Terminales({ params }: Props) {
     }
   }, [datarequest.data])
 
+  const Refrescardata = () => {
+    GetTerminales(valor.rnc).then(resp => {
+      setData([])
+      setTimeout(() => {
+        setData(resp)
+      }, 300)
+    })
+  }
+
   useEffect(() => {
     if (datarequestCards.data && typeof datarequestCards.data === 'object') {
       SetCards(prevState => ({ ...prevState, ...datarequestCards.data }))
@@ -118,7 +127,11 @@ export default function Terminales({ params }: Props) {
           />
         </Grid>
         <Grid item xs={12}>
-          <TableTerminals TerminalData={data != undefined ? data : []} params={useParams()} />
+          <TableTerminals
+            TerminalData={data != undefined ? data : []}
+            params={useParams()}
+            Refrescardata={Refrescardata}
+          />
         </Grid>
       </Grid>
     </div>
