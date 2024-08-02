@@ -88,8 +88,11 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     } else if (titulo == modificar) {
       await UpdateCategory(params)
     }
+
     setOpen(false)
+
     setFormData(initialData)
+
     updateTable()
   }
 

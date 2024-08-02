@@ -197,7 +197,7 @@ const TablaCategoria = () => {
       }),
       columnHelper.accessor('totalGanacias', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
-        cell: ({ row }) => (
+        cell: (/* { row } */) => (
           <Typography className='capitalize justify-center' color='text.primary'>
             {/* ${row.original.totalGanacias} */}$ 0
           </Typography>

@@ -9,7 +9,7 @@ import CardStatVertical from '@/components/support/Vertical'
 import TableSupport from '@/components/support/TableSupport'
 import { useEffect, useState } from 'react'
 
-const MonthMap: { [key: string]: number } = {
+/* const MonthMap: { [key: string]: number } = {
   January: 0,
   February: 1,
   March: 2,
@@ -22,7 +22,7 @@ const MonthMap: { [key: string]: number } = {
   October: 9,
   November: 10,
   December: 11
-}
+} */
 
 const Page = () => {
   type CardsType = {
@@ -58,6 +58,7 @@ const Page = () => {
 
   console.log('Cards')
   console.log(Cards)
+
   return (
     <div>
       <Grid container spacing={{ xs: 2, md: 3 }} style={{ display: 'flex' }}>
