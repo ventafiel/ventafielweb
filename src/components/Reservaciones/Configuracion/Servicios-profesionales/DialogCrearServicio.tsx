@@ -17,17 +17,40 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+import { useEffect, useState } from 'react'
+import { duration } from 'moment'
+import { CreateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
-  data?: object
+  data?: ServiciosTypes
 }
 
 const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams()
 
+  const infoUSer = JSON.parse(localStorage.getItem('Values')!)
   // States
+
+  const initialData: ServiciosTypes = {
+    editar: '',
+    Id: data?.Id || 0,
+    Empresaid: infoUSer.empresaId,
+    Nombre: data?.Nombre || '',
+    Descripcion: data?.Descripcion || '',
+    Duracion: data?.Duracion || 0,
+    FechaCreacion: data?.FechaCreacion || '',
+    Precio: data?.Precio || 0
+  }
+
+  const [formData, setFormData] = useState<ServiciosTypes>(initialData)
+
+  const handlerSubmite = async (params: any)  => {
+    await CreateServices (params)
+    location.reload()
+  }
 
   const handleClose = () => {
     setOpen(false)
@@ -61,8 +84,8 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                 placeholder={
                   TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombreDelServicioPlaceholder
                 }
-                defaultValue={data}
-                onChange={e => e.target.value}
+                value={formData.Nombre}
+                onChange={e => setFormData({...formData, Nombre: e.target.value})}
               />
             </Grid>
             <Grid item xs={4}>
@@ -71,8 +94,8 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                 variant='outlined'
                 fullWidth
                 placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
-                defaultValue={data}
-                onChange={e => e.target.value}
+                value={data?.Duracion}
+                onChange={(e) => setFormData({...formData, Duracion: Number(e.target.value)})}
               />
             </Grid>
             <Grid item xs={4}>
@@ -81,8 +104,8 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                 variant='outlined'
                 fullWidth
                 placeholder='$500'
-                defaultValue={data}
-                onChange={e => e.target.value}
+                value={formData.Precio}
+                onChange={e => setFormData({...formData, Precio: Number(e.target.value)})}
               />
             </Grid>
           </Grid>
@@ -95,14 +118,14 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                 rows={4}
                 fullWidth
                 placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcionPlaceholder}
-                defaultValue={data}
-                onChange={e => e.target.value}
+                value={formData.Descripcion}
+                onChange={e => setFormData({...formData, Descripcion: e.target.value})}
               />
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' type='submit' onClick={handleClose}>
+          <Button variant='contained' type='submit' onClick={() => handlerSubmite(formData)}>
             {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonGuardar}
           </Button>
           <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>

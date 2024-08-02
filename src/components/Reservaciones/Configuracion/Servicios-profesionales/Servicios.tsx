@@ -1,34 +1,29 @@
 import TablaServicios from '@/components/Reservaciones/Configuracion/Servicios-profesionales/TablaServicios'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { Grid } from '@mui/material'
+import {GetServices} from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { useEffect, useState } from 'react'
 
 const Servicios = () => {
 
-  
-  const users: any[] = [
-    {
-      nombre: 'Secado',
-      tiempo: '1 Hora',
-      precio: '$500',
-      descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.'
-    },
-    {
-      nombre: 'Lavado',
-      tiempo: '1 Hora',
-      precio: '$500',
-      descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.'
-    },
-    {
-      nombre: 'Corte',
-      tiempo: '2 Hora',
-      precio: '$1000',
-      descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.'
-    }
-  ]
+ const InfoUser = JSON.parse(localStorage.getItem('Values')!)
+ const DataRequest: any = UseFidelizacionHook(GetServices, InfoUser.empresaId)
+
+ const [Data, SetData] = useState([DataRequest.data])
+
+ useEffect(()=> {
+  if(DataRequest.data != null && typeof DataRequest.data === 'object'){
+    SetData(...[DataRequest.data.result])
+  }
+ }, [DataRequest.data])
+
+
+
 
   return (
     <>
       <Grid item xs={12}>
-        <TablaServicios tableData={users} />
+        <TablaServicios tableData={Data != null ? Data : []} />
       </Grid>
     </>
   )
