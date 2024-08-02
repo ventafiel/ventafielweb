@@ -45,7 +45,6 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [categorias, setCategorias] = useState<Array<FormDataType>>([])
-  const [updateCategorias, setUpdateCategorias] = useState(false)
 
   const initialData: FormDataType = {
     id: 0,
@@ -71,18 +70,6 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     })
   }
 
-  const handleUpdateCategorias = () => {
-    setUpdateCategorias(updateCategorias => !updateCategorias)
-  }
-
-  useEffect(() => {
-    GetAllPrincipalCategories(valor.empresaId).then(response => {
-      if (Array.isArray(response)) {
-        setCategorias(response)
-      }
-    })
-  }, [updateCategorias])
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
@@ -101,12 +88,18 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     } else if (titulo == modificar) {
       await UpdateCategory(params)
     }
-
     setOpen(false)
     setFormData(initialData)
-    await handleUpdateCategorias()
     updateTable()
   }
+
+  useEffect(() => {
+    GetAllPrincipalCategories(valor.empresaId).then(response => {
+      if (Array.isArray(response)) {
+        setCategorias(response)
+      }
+    })
+  }, [open])
 
   return (
     <Drawer
