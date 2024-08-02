@@ -164,3 +164,15 @@ export const ActivarTerminal = async (rnc, params) => {
     throw new Error(error)
   }
 }
+
+export const UltimaSucursal = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/UltimaSucursal?rncEmpresa=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

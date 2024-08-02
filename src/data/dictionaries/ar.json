@@ -111,6 +111,7 @@
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
         "InformacionGeneral": "معلومات عامة",
+        "Actualizar": "تحديث المستخدم",
         "CardTitulo1": "جهة الاتصال الرئيسية",
         "CardTitulo2": "جهة اتصال الفواتير والمدفوعات",
         "CardTitulo3": "جهة اتصال مسؤول النظام",
@@ -161,6 +162,8 @@
         "Clientes": "العملاء",
         "ClientesID": "معرف العميل",
         "Pais": "البلد",
+        "status": "الحالة",
+        "sucursalid": "معرف الفرع",
         "Codigo": "الرمز",
         "NombreUsuario": "اسم المستخدم",
         "Turno": "الوردية",
@@ -233,9 +236,9 @@
         "tituloCrear": "إنشاء فرع",
         "rnc": "RNC الفرع",
         "nombre": "الاسم",
-        "texto1": "سطر النص 1",
-        "texto2": "سطر النص 2",
-        "texto3": "سطر النص 3",
+        "texto1": "عنوان المكتب",
+        "texto2": "عنوان الفرع",
+        "texto3": "رقم الهاتف",
         "boton1": "حفظ",
         "boton2": "إلغاء"
       }

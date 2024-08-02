@@ -35,6 +35,7 @@ import OptionMenu from '@/@core/components/option-menu'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetSucursales, InactivarSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -173,12 +174,30 @@ const SucursalesListTable = ({ params }: Props) => {
   useEffect(() => {
     if (status != prevStatus) {
       GetSucursales(param).then(res => {
-        setData(res)
+        setData([])
+
+        setTimeout(() => {
+          setData(res)
+        }, 300)
       })
     }
 
     setPrevStatus(status)
-  }, [status, param, prevStatus])
+  }, [status, param, prevStatus, modificar, create])
+
+  const Refrescardata = () => {
+    GetSucursales(param).then(res => {
+      setData([])
+
+      setTimeout(() => {
+        setData(res)
+      }, 300)
+    })
+  }
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -210,6 +229,7 @@ const SucursalesListTable = ({ params }: Props) => {
                       InactivarSucursal(row.original.empresaid)
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
+                          Refrescardata()
                         })
                         .catch(error => {
                           setAlert({ message: error, severity: 'success' })
@@ -236,12 +256,24 @@ const SucursalesListTable = ({ params }: Props) => {
         )
       }),
       columnHelper.accessor('rnc', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.ClientesID,
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.sucursalid,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.rnc}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('status', {
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.status,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.status}
               </Typography>
             </div>
           </div>
@@ -260,13 +292,13 @@ const SucursalesListTable = ({ params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('Estado', {
+      columnHelper.accessor('estado2', {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Estado}
+                {row.original.estado2}
               </Typography>
             </div>
           </div>
@@ -347,8 +379,13 @@ const SucursalesListTable = ({ params }: Props) => {
         </div>
       )}
       <Card>
-        <DialogCreateSucursales open={create} onClose={handleClose} />
-        <ModificarSucursales open={modificar} dataTable={datatable} onClose={handleClose} />
+        <DialogCreateSucursales open={create} onClose={handleClose} Refrescardata={Refrescardata} />
+        <ModificarSucursales
+          open={modificar}
+          dataTable={datatable}
+          onClose={handleClose}
+          Refrescardata={Refrescardata}
+        />
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -383,7 +420,7 @@ const SucursalesListTable = ({ params }: Props) => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={15} sm={8} md={5} lg={3}>
+            <Grid item xs={15} sm={8} md={5} lg={2}>
               <CustomTextField
                 select
                 fullWidth
@@ -468,7 +505,7 @@ const SucursalesListTable = ({ params }: Props) => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    <CircularProgress />
                   </td>
                 </tr>
               </tbody>
