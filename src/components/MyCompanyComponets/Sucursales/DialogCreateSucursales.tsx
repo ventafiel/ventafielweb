@@ -10,7 +10,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import { InsertNewSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { InsertNewSucursal, UltimaSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -19,6 +19,8 @@ import Alert from '@mui/material/Alert'
 
 type Prop = {
   open: boolean
+  Refrescardata: () => void
+
   onClose: () => void
 }
 interface Country {
@@ -41,12 +43,53 @@ type Sucursales = {
   telefono: string
 }
 
-const DialogCreateSucursales = ({ open, onClose }: Prop) => {
+type DatosPais = {
+  pais: string
+  estado: string
+  ciudad: string
+}
+
+type MiObjeto = {
+  id: number[]
+  datospais: DatosPais[]
+}
+
+const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     onClose()
   }
+
+  let ultimoId: MiObjeto | undefined
+
+  // const ultimoId = UseFidelizacionRequestApi(UltimaSucursal, Values.rnc).data as MiObjeto
+  const response = UseFidelizacionRequestApi(UltimaSucursal, Values.rnc)
+
+  const data2 = response.data
+
+  if (data2) {
+    ultimoId = data2 as unknown as MiObjeto
+
+    console.log(ultimoId)
+  } else {
+    console.error('Data is undefined or null')
+  }
+
+  const id = Number(ultimoId?.id) + 1
+
+  const idsucursal = id + Values.rnc
+
+  console.log(ultimoId)
+  useEffect(() => {
+    setData(prevData => ({
+      ...prevData,
+      nuevornc: String(idsucursal),
+      pais: ultimoId && ultimoId.datospais && ultimoId.datospais.length > 0 ? ultimoId.datospais[0].pais : '',
+      estado: ultimoId && ultimoId.datospais && ultimoId.datospais.length > 0 ? ultimoId.datospais[0].estado : '',
+      ciudad: ultimoId && ultimoId.datospais && ultimoId.datospais.length > 0 ? ultimoId.datospais[0].ciudad : ''
+    }))
+  }, [idsucursal, Values.rnc])
 
   const [data, setData] = useState<Sucursales>({
     empresaid: Values.empresaId,
@@ -110,6 +153,8 @@ const DialogCreateSucursales = ({ open, onClose }: Prop) => {
     InsertNewSucursal(data)
       .then(response => {
         setAlert({ message: response, severity: 'success' })
+        Refrescardata()
+
         onClose()
       })
       .catch(error => {
@@ -169,6 +214,7 @@ const DialogCreateSucursales = ({ open, onClose }: Prop) => {
             <Grid container spacing={6}>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField
+                  disabled
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
                   fullWidth
                   value={data.nuevornc}

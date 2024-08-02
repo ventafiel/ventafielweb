@@ -115,6 +115,7 @@
         "CardTitulo2": "Billing and Payments Contact",
         "CardTitulo3": "System Administrator Contact",
         "NombreEmpresa": "Company Name",
+        "Actualizar": "Update User",
         "Direccion": "Address",
         "Pais/Region": "Country/Region",
         "Ciudad": "City",
@@ -160,6 +161,8 @@
       "TablasEmpresa": {
         "Clientes": "Customers",
         "ClientesID": "Customer ID",
+        "status": "status",
+        "sucursalid": "Branch ID",
         "Pais": "Country",
         "Codigo": "Code",
         "NombreUsuario": "Username",
@@ -231,11 +234,11 @@
       "DialogSucursal": {
         "tituloModificar": "Modify Branch",
         "tituloCrear": "Create Branch",
-        "rnc": "Branch RNC",
+        "rnc": "Branch ID",
         "nombre": "Name",
-        "texto1": "Text line 1",
-        "texto2": "Text line 2",
-        "texto3": "Text line 3",
+        "texto1": "Office Address",
+        "texto2": "Branch Address",
+        "texto3": "Phone Number",
         "boton1": "Save",
         "boton2": "Cancel"
       }

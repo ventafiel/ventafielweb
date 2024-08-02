@@ -22,6 +22,7 @@ type Prop = {
   onClose: () => void
   Filtros: any
   params: any
+  Refrescardata: () => void
 }
 
 type Rol = {
@@ -34,7 +35,7 @@ type cliente = {
   clienteid?: number
 }[]
 
-export default function UsuarioRol({ open, onClose, Filtros, params }: Prop) {
+export default function UsuarioRol({ open, onClose, Filtros, params, Refrescardata }: Prop) {
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
@@ -66,12 +67,14 @@ export default function UsuarioRol({ open, onClose, Filtros, params }: Prop) {
     console.log(params)
 
     if (params.rolid > 0) {
-      await AsignarRolUsuario(params)
+      await AsignarRolUsuario(params).then(() => {
+        Refrescardata()
+      })
     }
 
     onClose()
 
-    location.reload()
+    // location.reload()
   }
 
   return (
@@ -117,16 +120,18 @@ export default function UsuarioRol({ open, onClose, Filtros, params }: Prop) {
                   </MenuItem>
                 ))}
               </TextField>
-            </Grid>
-            <Grid item xs={12} sm={8} md={6} lg={2}>
-              <Button size='large' variant='contained' color='primary' onClick={handlerSave}>
-                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
-              </Button>
-            </Grid>
-            <Grid item xs={12} sm={8} md={6} lg={3}>
-              <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
-                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
-              </Button>
+            </Grid>{' '}
+            <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
+              <Grid item>
+                <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
+                </Button>
+              </Grid>
+              <Grid item>
+                <Button size='large' variant='contained' color='primary' onClick={handlerSave}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
+                </Button>
+              </Grid>
             </Grid>
           </Grid>
         </CardContent>

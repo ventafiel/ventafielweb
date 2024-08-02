@@ -38,6 +38,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import Alert from '@mui/material/Alert'
 
 // import type { ThemeColor } from '@core/types'
 import type { Usuario } from '@/types/apps/MiEmpresa/UsuariosTypes'
@@ -50,6 +51,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import CreateUser from './CreateNewUser'
 import UsuarioRol from './UsuarioRol'
 import CustomAvatar from '@core/components/mui/Avatar'
+import CircularProgress from '@mui/material/CircularProgress'
+import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
 // Util Imports
 
@@ -126,12 +129,13 @@ const DebouncedInput = ({
 type Props = {
   UserTerminalesData: any
   params: any
+  Refrescardata: () => void
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
+const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: Props) => {
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
   const Values = JSON.parse(localStorage.getItem('Values')!)
@@ -190,13 +194,22 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
       empresaid: Values.empresaId
     }
 
-    await DeleteUsuario(Params)
-    location.reload()
+    await DeleteUsuario(Params).then(() => {
+      Refrescardata()
+    })
   }
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[UserTerminalesData])
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
 
   useEffect(() => {
     setData(UserTerminalesData)
@@ -267,7 +280,12 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
                     menuItemProps: {
-                      disabled: false
+                      disabled: false,
+                      onClick: () => {
+                        ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
+                          setAlert({ message: resp, severity: 'warning' })
+                        })
+                      }
                     }
                   }
                 ]}
@@ -285,7 +303,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: '' })}
+            {getAvatar({ avatar: row.original.foto })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.nombre}
@@ -390,118 +408,141 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params }: Props) => {
   //     setData(filteredData)
   //   }, [pais, UserTerminalesData, setData])
   return (
-    <Card>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
-              className='is-[250px]'
-            />
+    <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+      <Card>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
+                className='is-[250px]'
+              />
+            </div>
           </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <CustomTextField
+              select
+              value={table.getState().pagination.pageSize}
+              onChange={e => table.setPageSize(Number(e.target.value))}
+              className='is-[70px]'
+            >
+              <MenuItem value='10'>10</MenuItem>
+              <MenuItem value='25'>25</MenuItem>
+              <MenuItem value='50'>50</MenuItem>
+            </CustomTextField>
+            <Buttonexport data={data} />
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              onClick={OpenModalCreateNewUser}
+              className='is-full sm:is-auto'
+            >
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
+            </Button>
+          </div>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <CircularProgress />
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
+          <CreateUser
+            Refrescardata={Refrescardata}
+            open={ViewModal}
+            onClose={OncloseHandler}
+            Filtros={NewUSer != null ? NewUSer : []}
+            params={useParams()}
+          />
+          <UsuarioRol
+            open={ViewAsignar}
+            Refrescardata={Refrescardata}
+            onClose={OncloseHandler}
+            Filtros={Asignar != null ? Asignar : []}
+            params={useParams()}
+          />
         </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <CustomTextField
-            select
-            value={table.getState().pagination.pageSize}
-            onChange={e => table.setPageSize(Number(e.target.value))}
-            className='is-[70px]'
-          >
-            <MenuItem value='10'>10</MenuItem>
-            <MenuItem value='25'>25</MenuItem>
-            <MenuItem value='50'>50</MenuItem>
-          </CustomTextField>
-          <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            startIcon={<i className='tabler-plus' />}
-            onClick={OpenModalCreateNewUser}
-            className='is-full sm:is-auto'
-          >
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
-          </Button>
-        </div>
-      </CardContent>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-        <CreateUser
-          open={ViewModal}
-          onClose={OncloseHandler}
-          Filtros={NewUSer != null ? NewUSer : []}
-          params={useParams()}
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
-        <UsuarioRol
-          open={ViewAsignar}
-          onClose={OncloseHandler}
-          Filtros={Asignar != null ? Asignar : []}
-          params={useParams()}
-        />
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-      />
-    </Card>
+      </Card>
+    </>
   )
 }
 

@@ -112,6 +112,7 @@
       "LabelsEmpresa": {
         "InformacionGeneral": "Informations Générales",
         "CardTitulo1": "Contact Principal",
+        "Actualizar": "Mettre à jour l'utilisateur",
         "CardTitulo2": "Contact pour les Factures et les Paiements",
         "CardTitulo3": "Contact Administrateur du Système",
         "NombreEmpresa": "Nom de l'Entreprise",
@@ -160,6 +161,8 @@
       "TablasEmpresa": {
         "Clientes": "Clients",
         "ClientesID": "ID du Client",
+        "sucursalid": "ID de la succursale",
+        "status": "Statut",
         "Pais": "Pays",
         "Codigo": "Code",
         "NombreUsuario": "Nom de l'Utilisateur",
@@ -231,11 +234,11 @@
       "DialogSucursal": {
         "tituloModificar": "Modifier Sucursal",
         "tituloCrear": "Créer Sucursal",
-        "rnc": "RNC Sucursal",
+        "rnc": "ID Sucursal",
         "nombre": "Nom",
-        "texto1": "Ligne de texte 1",
-        "texto2": "Ligne de texte 2",
-        "texto3": "Ligne de texte 3",
+        "texto1": "Adresse du Bureau",
+        "texto2": "Adresse de la Succursale",
+        "texto3": "Numéro de Téléphone",
         "boton1": "Enregistrer",
         "boton2": "Annuler"
       }
