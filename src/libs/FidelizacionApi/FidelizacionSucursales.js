@@ -84,7 +84,7 @@ export const InactivarSucursal = async params => {
   }
 }
 
-export const InsertUsuarioTerminale = async (params, rnc) => {
+export const InsertUsuarioTerminale = async (params, rnc, foto) => {
   console.log(params)
 
   try {
@@ -101,6 +101,7 @@ export const InsertUsuarioTerminale = async (params, rnc) => {
         administrador: params.administrador,
         clave: params.clave,
         cedula: params.cedula,
+        foto: foto,
         recarga_celular: Number(params.recarga_celular)
       })
     })
@@ -111,7 +112,7 @@ export const InsertUsuarioTerminale = async (params, rnc) => {
   }
 }
 
-export const ModificarUsuarioTerminal = async (params, rnc) => {
+export const ModificarUsuarioTerminal = async (params, rnc, foto) => {
   try {
     const response = await fetch(`${EmpresaApI}/Empresas/ModificarUsuarioTerminal`, {
       method: 'PUT',
@@ -127,6 +128,7 @@ export const ModificarUsuarioTerminal = async (params, rnc) => {
         administrador: params.administrador,
         clave: params.clave,
         cedula: params.cedula,
+        foto: foto,
         recarga_celular: Number(params.recarga_celular)
       })
     })
@@ -149,15 +151,17 @@ export const DeleteUsuarioTerminal = async (params, rnc) => {
   }
 }
 
-export const ActivarTerminal = async (rnc, params) => {
+export const ChangeStatusTerminal = async (rnc, params, status) => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/ActivarTerminal?rnc=${rnc}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(params)
-    })
+    const response = await fetch(
+      `${EmpresaApI}/Empresas/ChangeStatusTerminal?rnc=${rnc}?terminalid=${params}?status=${status}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
 
     return response.json()
   } catch (error) {
