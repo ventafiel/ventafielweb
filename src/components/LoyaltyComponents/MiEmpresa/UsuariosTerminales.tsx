@@ -22,7 +22,7 @@ const UsuariosTerminales = () => {
 
   useEffect(() => {
     if (userTerminalesData.data && typeof userTerminalesData.data === 'object') {
-      setValue(userTerminalesData.data)
+      setValue(prevState => ({ ...prevState, ...userTerminalesData.data }))
     }
   }, [userTerminalesData.data])
 

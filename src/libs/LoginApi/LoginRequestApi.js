@@ -65,7 +65,7 @@ export const ChangePasswordUserPlataforma = async (params, empresaid = null) => 
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'hanserluis7@gmail.com',
+        from: 'pruebaproveerdor@magycorp.com',
         to: params.correo,
         templateid: 'd-f81ca9e8b0f347e491dc4b7c55ae9b9a',
         empresaid: empresaid
