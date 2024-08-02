@@ -1,6 +1,6 @@
 'use client'
 
-import { ProductosApi } from '../ApiConfi'
+import { EcommerceApI } from '../ApiConfi'
 
 export const GetProducts = async params => {
   console.log(params)
@@ -8,7 +8,7 @@ export const GetProducts = async params => {
   try {
     console.log({ params })
 
-    const response = await fetch(`${ProductosApi}/Products/GetProducts?empresaid=${params.empresaid}`, {
+    const response = await fetch(`${EcommerceApI}/Products/GetProducts?empresaid=${params.empresaid}`, {
       method: 'GET'
     })
 
@@ -40,7 +40,7 @@ export const InsertProducts = async params => {
 
     console.log(data)
 
-    await fetch(`${ProductosApi}/Products/PostProductos`, {
+    await fetch(`${EcommerceApI}/Products/PostProductos`, {
       method: 'POST',
 
       headers: {
@@ -73,7 +73,7 @@ export const UpdateProductos = async params => {
   console.log('Estos son los parametros', params)
 
   try {
-    await fetch(`${ProductosApi}/Products/PutProductos`, {
+    await fetch(`${EcommerceApI}/Products/PutProductos`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
