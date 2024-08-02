@@ -186,6 +186,15 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     }
   }
 
+  const cleanData = () => {
+    setNombre('')
+    setCategoriaId('')
+    setDescripcion('')
+    setInitDate(null)
+    setEndDate(null)
+    setImg('')
+  }
+
   const handleCloseUpdate = async () => {
     const request = {
       id: data?.id,
@@ -202,11 +211,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     console.log('request ', request)
 
     if (typeId == 0) {
-      InsertOffert(request)
+      await InsertOffert(request)
     } else {
-      UpdateOffert(request)
+      await UpdateOffert(request)
     }
 
+    cleanData()
     onCloseUpdate()
   }
 
@@ -226,11 +236,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     }
 
     if (typeId == 0) {
-      InsertOffert(request)
+      await InsertOffert(request)
     } else {
-      UpdateOffert(request)
+      await UpdateOffert(request)
     }
 
+    cleanData()
     onCloseUpdate()
   }
 
@@ -273,7 +284,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 </Grid>
 
                 <Grid item xs={12} sm={8} md={6} lg={6}>
-                  <Typography>Categoria</Typography>
+                  <Typography>Reglones</Typography>
                   <CustomTextField
                     select
                     fullWidth
@@ -378,7 +389,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                           Texto
                         </Typography> */}
                           <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                            Imagen, Video o Link de video de Youtube
+                            Insertar Foto, Video o Link de video de Youtube
                             <a
                               href='/'
                               onClick={e => handlerVision(e)}
@@ -401,7 +412,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                   {!files.length || img.length > 0 ? (
                     <>
                       <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                        Link de Youtube
+                        {files.length && img.length > 0 ? 'Link' : 'Link de Youtube'}
                       </Typography>
                       <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
                     </>

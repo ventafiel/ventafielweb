@@ -30,7 +30,7 @@ function Listado() {
   }
 
   const handleCloseUpdate = () => {
-    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+    setUpdateTrigger(!updateTrigger)
     setOpenCreate(false)
   }
 
@@ -55,7 +55,6 @@ function Listado() {
         {data.length > 0 ? (
           data.map(
             categoryData =>
-              categoryData.offertsIdDTOs.length > 0 &&
               categoryData.categoryWithId.estado == 'ACT' && (
                 <CardContent key={categoryData.categoryWithId.id}>
                   <Grid container spacing={6}>
