@@ -117,6 +117,7 @@ const UserListTable = () => {
   const params = useParams()
 
   const tableData: PremiosInstaType[] = []
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -145,7 +146,7 @@ const UserListTable = () => {
     setOpenCreate(false)
   }
 
-  const [empresaId, setEmpresaId] = useState<String>('8')
+  const [empresaId, setEmpresaId] = useState<String>(valor.empresaId)
 
   const [menuItems, setMenuItems] = useState<selectEmpresaItems[]>([])
 

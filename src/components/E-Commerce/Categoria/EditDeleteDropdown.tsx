@@ -21,17 +21,27 @@ import Card from '@mui/material/Card'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import AddCategoryDrawer from './AddCategoryDrawer'
-import ConfirmarDelete from './ConfirmarDelete'
 import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import type { CardProps } from '@mui/material/Card'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
+import { DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 
 /* type CategoriaTypeWithAction = CategoriaTypes & {
   action?: string
   row?: object
 } */
 
-const EditDeleteDropdown = ({ data, titulo }: { data: CategoriaTypes; titulo: string }) => {
+const EditDeleteDropdown = ({
+  data,
+  titulo,
+  deleteTable,
+  updateTable
+}: {
+  data: CategoriaTypes
+  titulo: string
+  updateTable: () => void
+  deleteTable: () => void
+}) => {
   const params = useParams()
 
   // States
@@ -56,13 +66,27 @@ const EditDeleteDropdown = ({ data, titulo }: { data: CategoriaTypes; titulo: st
     return 'tabler-dots-vertical'
   }
 
-  const CardDeletedProps: CardProps = {
+  const handleEliminar = () => {
+    const params = {
+      empresaId: data?.empresaId,
+      id: data?.id
+    }
+
+    DeleteCategory(params)
+
+    setOpen(false)
+
+    deleteTable()
+  }
+
+  /* const CardDeletedProps: CardProps = {
     children: (
       <MenuItem className='gap-3'>
-        <i className='tabler-trash text-[22px]' /> {TraduccionPages(params).Compras.CategoriaDropDown.eliminar}
+        <i className='tabler-trash text-[22px]' onClick={handleEliminar} />{' '}
+        {TraduccionPages(params).Compras.CategoriaDropDown.eliminar}
       </MenuItem>
     )
-  }
+  } */
 
   const CardEditProps: CardProps = {
     children: (
@@ -107,8 +131,15 @@ const EditDeleteDropdown = ({ data, titulo }: { data: CategoriaTypes; titulo: st
                     dialog={AddCategoryDrawer}
                     titulo={titulo}
                     data={data}
+                    updateTable={updateTable}
                   />
-                  <OpenDialogOnElementClick element={Card} elementProps={CardDeletedProps} dialog={ConfirmarDelete} />
+                  {/* <OpenDialogOnElementClick element={Card} elementProps={CardDeletedProps} dialog={ConfirmarDelete} /> */}
+                  <Card onClick={handleEliminar}>
+                    <MenuItem className='gap-3'>
+                      <i className='tabler-trash text-[22px]' />{' '}
+                      {TraduccionPages(params).Compras.CategoriaDropDown.eliminar}
+                    </MenuItem>
+                  </Card>
                 </MenuList>
               </ClickAwayListener>
             </Paper>

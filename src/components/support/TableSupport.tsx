@@ -71,6 +71,7 @@ import tableStyles from '@core/styles/table.module.css'
 import ButtonCrear from './ButtonCrear'
 import EditDeleteDropdown from './EditDeleteDropdown'
 import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
+import { CircularProgress } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -129,7 +130,13 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = () => {
+const TableSupport = ({
+  handleUpdateCards,
+  handleDeleteCards
+}: {
+  handleUpdateCards: () => void
+  handleDeleteCards: () => void
+}) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [mes, setMes] = useState<string>('Ultimo mes')
@@ -144,10 +151,12 @@ const TableSupport = () => {
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
+    handleUpdateCards()
   }
 
   const deleteTable = () => {
     setDeleteTable(deleted => !deleted)
+    handleDeleteCards()
   }
 
   const [data, setData] = useState([])
@@ -536,7 +545,7 @@ const TableSupport = () => {
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
+                  <CircularProgress disableShrink />
                 </td>
               </tr>
             </tbody>

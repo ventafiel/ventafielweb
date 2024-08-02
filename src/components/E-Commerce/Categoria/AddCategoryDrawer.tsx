@@ -1,5 +1,5 @@
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -8,77 +8,101 @@ import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
-import { styled } from '@mui/material/styles'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
-const VisuallyHiddenInput = styled('input')({
-  clip: 'rect(0 0 0 0)',
-  clipPath: 'inset(50%)',
-  height: 1,
-  overflow: 'hidden',
-  position: 'absolute',
-  bottom: 0,
-  left: 0,
-  whiteSpace: 'nowrap',
-  width: 1
-})
+import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
   data?: CategoriaTypes
+  updateTable: () => void
 }
 
 type FormDataType = {
-  title: string
-  slug: string
-  attachment: string
-  parentCategory: string
-  description: string
-  selectCategoryStatus: string
+  id: number
+  nombre: string
+  descripcion: string
+  isEnable: any
+  isCategoria_principal: any
+  categoria_principal: number
 }
 
 // Vars
 
-const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
+const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
   const params = useParams()
 
+  const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
+  const modificar = TraduccionPages(params).Compras.CategoriaDrawer.tituloModificar
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [categorias, setCategorias] = useState<Array<FormDataType>>([])
+
   const initialData: FormDataType = {
-    title: data?.categoria || '',
-    slug: '',
-    attachment: data?.imagenCategoria || '',
-    parentCategory: '',
-    description: data?.categoriaDescripcion || '',
-    selectCategoryStatus: ''
+    id: 0,
+    nombre: data?.nombre || '',
+    descripcion: data?.descripcion || '',
+    isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
+    isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : data?.isCategoria_principal,
+    categoria_principal: data?.categoria_principal || 0
   }
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setOpen(false)
-    setFormData(initialData)
-  }
-
   const handleReset = () => {
     setOpen(false)
     setFormData({
-      title: '',
-      slug: '',
-      attachment: '',
-      parentCategory: '',
-      description: '',
-      selectCategoryStatus: ''
+      id: 0,
+      nombre: '',
+      descripcion: '',
+      isEnable: 1,
+      isCategoria_principal: 0,
+      categoria_principal: 0
     })
   }
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    const params = {
+      id: data?.id,
+      empresaId: valor.empresaId,
+      nombre: formData.nombre,
+      descripcion: formData.descripcion,
+      isEnable: formData.isEnable == 1 ? true : false,
+      isCategoria_principal: formData.isCategoria_principal == 1 ? true : false,
+      categoria_principal: formData.categoria_principal
+    }
+
+    if (titulo == agregar) {
+      await InsertCategory(params)
+    } else if (titulo == modificar) {
+      await UpdateCategory(params)
+    }
+
+    setOpen(false)
+
+    setFormData(initialData)
+
+    updateTable()
+  }
+
+  useEffect(() => {
+    GetAllPrincipalCategories(valor.empresaId).then(response => {
+      if (Array.isArray(response)) {
+        setCategorias(response)
+      }
+    })
+  }, [open])
 
   return (
     <Drawer
@@ -99,20 +123,31 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
       <div>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
+            select
+            fullWidth
+            id='isPrincipal'
+            value={formData.isCategoria_principal}
+            onChange={e => setFormData({ ...formData, isCategoria_principal: parseInt(e.target.value) })}
+            label='Es una categoria principal?'
+          >
+            <MenuItem value={1}>Si</MenuItem>
+            <MenuItem value={0}>No</MenuItem>
+          </CustomTextField>
+          <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.titulo}
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.tituloPlaceholder}
-            value={formData.title}
-            onChange={e => setFormData({ ...formData, title: e.target.value })}
+            value={formData.nombre}
+            onChange={e => setFormData({ ...formData, nombre: e.target.value })}
           />
-          <CustomTextField
+          {/* <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.slug}
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.slugPlaceholder}
             value={formData.slug}
             onChange={e => setFormData({ ...formData, slug: e.target.value })}
-          />
-          <Grid container spacing={8} alignItems='center'>
+          /> */}
+          {/*  <Grid container spacing={8} alignItems='center'>
             <Grid item xs={8}>
               <CustomTextField
                 label={TraduccionPages(params).Compras.CategoriaDrawer.adjunto}
@@ -128,45 +163,45 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 <VisuallyHiddenInput type='file' />
               </Button>
             </Grid>
-          </Grid>
+          </Grid> */}
           <CustomTextField
+            disabled={formData.isCategoria_principal == 1 ? true : false}
             select
             fullWidth
-            id='country'
-            value={formData.parentCategory}
-            onChange={e => setFormData({ ...formData, parentCategory: e.target.value })}
+            id='categoriaNombre'
+            value={formData.categoria_principal}
+            onChange={e => setFormData({ ...formData, categoria_principal: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.categoriaPrincipal}
-            inputProps={{ placeholder: TraduccionPages(params).Compras.CategoriaDrawer.categoriaPrincipalPlaceholder }}
+            SelectProps={{ displayEmpty: true }}
           >
-            <MenuItem value='UK'>UK</MenuItem>
-            <MenuItem value='USA'>USA</MenuItem>
-            <MenuItem value='Australia'>Australia</MenuItem>
-            <MenuItem value='Germany'>Germany</MenuItem>
+            {categorias.map(option => (
+              <MenuItem key={option.id} value={option.id}>
+                {option.nombre}
+              </MenuItem>
+            ))}
           </CustomTextField>
 
           <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.descripcion}
-            rows={4}
+            rows={12}
             multiline
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.descripcionPlaceholder}
-            value={formData.description}
-            onChange={e => setFormData({ ...formData, description: e.target.value })}
+            value={formData.descripcion}
+            onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
           />
 
           <CustomTextField
             select
             fullWidth
-            id='country'
-            value={formData.selectCategoryStatus}
-            onChange={e => setFormData({ ...formData, selectCategoryStatus: e.target.value })}
+            id='estado'
+            value={formData.isEnable}
+            onChange={e => setFormData({ ...formData, isEnable: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.estado}
             inputProps={{ placeholder: TraduccionPages(params).Compras.CategoriaDrawer.estado }}
           >
-            <MenuItem value='UK'>UK</MenuItem>
-            <MenuItem value='USA'>USA</MenuItem>
-            <MenuItem value='Australia'>Australia</MenuItem>
-            <MenuItem value='Germany'>Germany</MenuItem>
+            <MenuItem value={1}>Activo</MenuItem>
+            <MenuItem value={0}>Desactivo</MenuItem>
           </CustomTextField>
 
           <div className='flex items-center gap-4'>

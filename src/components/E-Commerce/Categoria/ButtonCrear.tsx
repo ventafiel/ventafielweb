@@ -7,10 +7,17 @@ import type { CardProps } from '@mui/material/Card'
 
 // Component Imports
 
-
 import OpenDialogOnElementClick from '@/components/E-Commerce/Categoria/OpenDialogOnElementClick'
 
-const ButtonCrearSalon = ({ buttonTitle, Dialog }: { buttonTitle: string, Dialog:any }) => {
+const ButtonCrearSalon = ({
+  buttonTitle,
+  Dialog,
+  updateTable
+}: {
+  buttonTitle: string
+  Dialog: any
+  updateTable?: () => void
+}) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -26,6 +33,7 @@ const ButtonCrearSalon = ({ buttonTitle, Dialog }: { buttonTitle: string, Dialog
         elementProps={CardProps}
         dialog={Dialog}
         titulo={buttonTitle}
+        updateTable={updateTable}
       />
     </>
   )

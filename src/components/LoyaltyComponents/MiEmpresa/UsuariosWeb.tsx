@@ -4,6 +4,8 @@ import { Box, Button } from '@mui/material'
 import { useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { darken } from '@mui/system'
+import { useTheme } from '@mui/material/styles'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -28,12 +30,23 @@ function CustomTabPanel(props: TabPanelProps) {
 }
 
 const UsuariosWeb = () => {
+  const [isActive, setIsActive] = useState(false)
+  const [isActive1, setIsActive1] = useState(false)
   const params = useParams()
+  const theme = useTheme()
 
   const [value, setValue] = useState(0)
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue)
+
+    if (newValue == 0) {
+      setIsActive(false)
+      setIsActive1(true)
+    } else {
+      setIsActive(true)
+      setIsActive1(false)
+    }
   }
 
   return (
@@ -47,7 +60,11 @@ const UsuariosWeb = () => {
               borderRadius: 0,
               borderTopLeftRadius: '4px',
               borderBottomLeftRadius: '4px',
-              borderRightWidth: 0
+              borderRightWidth: 0,
+              bgcolor: isActive1 ? darken(theme.palette.primary.main, 0.2) : theme.palette.primary.main,
+              '&:active': {
+                bgcolor: darken(theme.palette.primary.main, 0.2)
+              }
             }}
             onClick={event => handleChange(event, 0)}
           >
@@ -55,12 +72,16 @@ const UsuariosWeb = () => {
           </Button>
           <Button
             variant='contained'
-            color='primary'
+            color='inherit'
             sx={{
               borderRadius: 0,
               borderTopRightRadius: '4px',
               borderBottomRightRadius: '4px',
-              borderRightWidth: 0
+              borderRightWidth: 0,
+              bgcolor: isActive ? 'rgba(0, 0, 0, 0.2)' : 'inherit',
+              '&:active': {
+                bgcolor: 'rgba(0, 0, 0, 0.2)'
+              }
             }}
             onClick={event => handleChange(event, 1)}
           >
