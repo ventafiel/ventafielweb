@@ -47,7 +47,7 @@ import EditDeleteDropdown from '@/components/E-Commerce/Categoria/EditDeleteDrop
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { Checkbox } from '@mui/material'
+import { Checkbox, CircularProgress } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
@@ -197,9 +197,9 @@ const TablaCategoria = () => {
       }),
       columnHelper.accessor('totalGanacias', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
-        cell: ({ row }) => (
+        cell: (/* { row } */) => (
           <Typography className='capitalize justify-center' color='text.primary'>
-            ${row.original.totalGanacias}
+            {/* ${row.original.totalGanacias} */}$ 0
           </Typography>
         )
       }),
@@ -316,7 +316,7 @@ const TablaCategoria = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    <CircularProgress disableShrink />
                   </td>
                 </tr>
               </tbody>
