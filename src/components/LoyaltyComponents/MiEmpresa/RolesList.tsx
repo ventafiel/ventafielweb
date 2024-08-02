@@ -21,11 +21,33 @@ export default function RolesList() {
 
   console.log(Data)
 
+  const Refrescardata = () => {
+    GetRolesList(Values.empresaId).then(resp => {
+      SetData([])
+      setTimeout(() => {
+        SetData(resp)
+      }, 300)
+    })
+
+    // const DataRequest = UseFidelizacionHook(GetRolesList, Values.empresaId)
+
+    // // const DataRequest = UseFidelizacionHook(GetRolesList, Values.empresaId)
+    // if (DataRequest.data && typeof DataRequest.data === 'object') {
+    //   SetData(...[DataRequest.data])
+    // }
+
+    // })
+  }
+
   return (
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12}>
-          <TableRolessPlataforma UserTerminalesData={Data != null ? Data : []} params={useParams()} />
+          <TableRolessPlataforma
+            UserTerminalesData={Data != null ? Data : []}
+            params={useParams()}
+            Refrescardata={Refrescardata}
+          />
         </Grid>
       </Grid>
     </div>

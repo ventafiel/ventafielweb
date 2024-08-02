@@ -27,10 +27,11 @@ interface Country {
 type Prop = {
   open: boolean
   onClose: () => void
+  Refrescardata: () => void
   dataTable: SucursalesTypes
 }
 
-const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
+const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
   const handleClose = () => {
     onClose()
   }
@@ -87,7 +88,7 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
   }
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    // if (alert) window.location.reload()
     setAlert(null)
   }, 5000)
 
@@ -144,6 +145,7 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
                   fullWidth
+                  disabled
                   placeholder='Enter your email'
                   value={data?.rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
@@ -244,6 +246,7 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
                 <Button
                   onClick={() => {
                     handlesModifeSucursales(data)
+                    Refrescardata()
                   }}
                   variant='tonal'
                 >

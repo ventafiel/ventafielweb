@@ -13,13 +13,14 @@ type Prop = {
   onClose: () => void
   Filtros: any
   params: any
+  Refrescardata: () => void
 }
 
 type Rol = {
   Rol?: { rolid?: number; nombre?: string }[]
 }
 
-export default function CreateRol({ open, onClose, Filtros, params }: Prop) {
+export default function CreateRol({ open, onClose, Filtros, params, Refrescardata }: Prop) {
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
@@ -47,18 +48,26 @@ export default function CreateRol({ open, onClose, Filtros, params }: Prop) {
     if (params.rolid > 0) {
       await UpdateRol(params)
         .then(() => {
+          Refrescardata()
           setAlert({ message: 'Actualizado Correctamente', severity: 'success' })
         })
         .catch(error => {
           setAlert({ message: error, severity: 'error' })
         })
     } else {
-      await NewRol(params)
+      await NewRol(params).then(() => {
+        Refrescardata()
+        setAlert({ message: 'Creado Correctamente', severity: 'success' })
+      })
     }
 
-    location.reload()
+    // location.reload()
     onClose()
   }
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
 
   return (
     <>
@@ -86,7 +95,7 @@ export default function CreateRol({ open, onClose, Filtros, params }: Prop) {
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
         open={open}
-        maxWidth='md'
+        maxWidth='sm'
         fullWidth
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
@@ -99,19 +108,22 @@ export default function CreateRol({ open, onClose, Filtros, params }: Prop) {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-            <Grid container spacing={8} marginTop={3} marginLeft={10}>
-              <Grid item xs={12} sm={8} md={6} lg={4}>
+          <CardContent
+            className='flex justify-between flex-col items-center md:items-center md:flex-row gap-6'
+            sx={{ textAlign: 'center', width: '100%' }}
+          >
+            <Grid container spacing={2} marginTop={3} justifyContent='center'>
+              {/* <Grid item xs={12} sm={8} md={6} lg={4}>
                 <TextField
                   label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Codigo}
                   value={dataFiltro.Rol?.map(x => x.rolid) || 0}
                   disabled={true}
                 ></TextField>
-              </Grid>
-              <Grid item xs={12} sm={8} md={6} lg={8}>
+              </Grid> */}
+              <Grid item xs={12} sm={8} md={6} lg={6} sx={{ display: 'flex', justifyContent: 'center' }}>
                 <TextField
+                  fullWidth
                   label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NombreRol}
-                  className={'is-[460px]'}
                   value={dataFiltro.Rol?.map(x => x.nombre) || ''}
                   onChange={x => {
                     setDataFiltro({
@@ -121,14 +133,17 @@ export default function CreateRol({ open, onClose, Filtros, params }: Prop) {
                   }}
                 ></TextField>
               </Grid>
-              <Grid item xs={12} sm={8} md={6} lg={2}>
-                <Button size='large' variant='contained' color='primary' onClick={handlerCreate}>
-                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
-                </Button>
-              </Grid>
-              <Grid item xs={12} sm={8} md={6} lg={3}>
+              <br />
+              <br />
+              <br />
+              <br />
+              <br />
+              <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                 <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
                   {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
+                </Button>
+                <Button size='large' variant='contained' color='primary' onClick={handlerCreate}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
                 </Button>
               </Grid>
             </Grid>

@@ -165,7 +165,7 @@ export const CreateUsuario = async params => {
     await fetch(
       `${EmpresaApI}/Users/CreateUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}
         &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
-        &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}`,
+        &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
       {
         method: 'POST'
       }
@@ -188,7 +188,7 @@ export const DeleteUsuario = async params => {
 export const UpdateUsuario = async params => {
   try {
     await fetch(
-      `${EmpresaApI}/Users/UpdateUser?nombre=${params.nombre}&correo=${params.correo}&usuarioid=${params.usuarioid}`,
+      `${EmpresaApI}/Users/UpdateUser?nombre=${params.nombre}&correo=${params.correo}&usuarioid=${params.usuarioid}&admin=${params.admin}&foto=${params.foto}`,
       {
         method: 'PUT'
       }

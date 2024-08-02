@@ -58,6 +58,8 @@ import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { DeleteUsuarioTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetUsuariosTerminales } from '@/libs/MiEmpresaApi/UserTerminales'
+import CircularProgress from '@mui/material/CircularProgress'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -134,13 +136,15 @@ const DebouncedInput = ({
 type Props = {
   params: any
   UserTerminalesData: Usuarios[]
+  Refrescardata: () => void
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
+const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Props) => {
   console.log(UserTerminalesData)
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
@@ -163,7 +167,6 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
 
   // Hooks
   const [NewUSer, SetNewUSer] = useState([])
-  const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -198,6 +201,7 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
                       disabled: false,
                       onClick: () => {
                         DeleteUsuarioTerminal(row.original.usuarioId, Values.rnc)
+                        Refrescardata()
                       }
                     }
                   }
@@ -224,7 +228,7 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
         header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: '' })}
+            {getAvatar({ avatar: row.original.foto })}
 
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -384,7 +388,13 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
 
   return (
     <Card>
-      <DialogCreaNewUserTerminal open={ViewModal} onClose={Close} params={useParams()} datos={NewUSer} />
+      <DialogCreaNewUserTerminal
+        open={ViewModal}
+        onClose={Close}
+        params={useParams()}
+        datos={NewUSer}
+        Refrescardata={Refrescardata}
+      />
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
@@ -454,7 +464,7 @@ const SucursalesListTable = ({ UserTerminalesData, params }: Props) => {
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
+                  <CircularProgress />
                 </td>
               </tr>
             </tbody>

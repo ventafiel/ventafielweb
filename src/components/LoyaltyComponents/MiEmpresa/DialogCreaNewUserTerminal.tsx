@@ -10,7 +10,8 @@ import {
   Grid,
   Typography,
   IconButton,
-  Avatar
+  Avatar,
+  MenuItem
 } from '@mui/material'
 import classnames from 'classnames'
 import { useEffect, useState } from 'react'
@@ -19,14 +20,17 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import CustomTextField from '@core/components/mui/TextField'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import InputAdornment from '@mui/material/InputAdornment'
 import { useForm, Controller } from 'react-hook-form'
 import { InsertUsuarioTerminale, ModificarUsuarioTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import Alert from '@mui/material/Alert'
+import { useDropzone } from 'react-dropzone'
+import { makeStyles } from '@mui/styles'
 
 type Prop = {
   open: boolean
   onClose: () => void
+  Refrescardata: () => void
+
   params: any
   datos: any
 }
@@ -49,10 +53,9 @@ type AddGeneralsDatainfoEmpresa = {
   data?: User
 }
 
-export default function DialogCreaNewUserTerminal({ open, onClose, params, datos }: Prop) {
+export default function DialogCreaNewUserTerminal({ open, onClose, params, datos, Refrescardata }: Prop) {
   let pass = false
 
-  console.log(datos)
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   if (datos.usuarioId > 0) {
@@ -61,7 +64,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
     pass = true
   }
 
-  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [isPasswordShown] = useState(false)
 
   const [data] = useState({
     Photo: '',
@@ -97,6 +100,20 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
 
   const [Data, setData] = useState<User>(initialgenearlData)
 
+  const useStyles = makeStyles({
+    avatar: {
+      width: 150,
+      height: 150
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+      borderRadius: '50%'
+    }
+  })
+
+  const classes = useStyles()
+
   const handleClose = () => {
     onClose()
     reset()
@@ -104,23 +121,106 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
     reset(datos)
   }
 
+  const dataStatus = [
+    {
+      name: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.MorningShift,
+      id: 1
+    },
+    {
+      name: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.AfternoonShift,
+      id: 2
+    },
+    {
+      name: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NightShift,
+      id: 3
+    }
+  ]
+
   const [image, setImage] = useState<string | null>(null)
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+  // const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = event.target.files?.[0]
 
-    if (file) {
+  //   if (file) {
+  //     const reader = new FileReader()
+
+  //     reader.onload = e => {
+  //       setImage(e.target?.result as string)
+  //     }
+
+  //     reader.readAsDataURL(file)
+  //   }
+  // }
+
+  // const [image, setImage] = useState<string | null>(null)
+  const [foto, setFoto] = useState('')
+
+  const UploadFile = async () => {
+    if (files.length > 0 && files.length === 1) {
+      const file = files[0]
+
+      console.log('Selected file:', file)
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      try {
+        const resp = await fetch('/api/Empresa', {
+          body: formulario,
+          method: 'POST'
+        })
+
+        if (!resp.ok) {
+          throw new Error(`HTTP error! Status: ${resp.status}`)
+        }
+
+        const res = await resp.json()
+        const { url } = res
+
+        if (url) {
+          setFoto(url)
+
+          setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
+        } else {
+          console.error('URL not found in the response')
+
+          return null
+        }
+      } catch (error) {
+        console.error('Error uploading file:', error)
+
+        return null
+      }
+    } else {
+      console.log('No file selected or multiple files selected')
+
+      return null
+    }
+  }
+
+  // = dataFiltro.User?.map(x => x.foto)
+  const [files, setFiles] = useState<File[]>([])
+
+  const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
+    onDrop: (acceptedFiles: File[]) => {
+      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+
+      const file = acceptedFiles[0]
       const reader = new FileReader()
 
-      reader.onload = e => {
-        setImage(e.target?.result as string)
+      reader.onload = () => {
+        setImage(reader.result as string)
       }
 
       reader.readAsDataURL(file)
     }
-  }
-
-  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
+  })
 
   const {
     control,
@@ -136,18 +236,22 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
     }
   })
 
-  const onSubmit = () => {
-    if (pass) {
-      InsertUsuarioTerminale(getValues(), Values.rnc).then(resp => {
-        setAlert({ message: resp, severity: 'success' })
-        handleClose()
-      })
-    } else {
-      ModificarUsuarioTerminal(getValues(), Values.rnc).then(resp => {
-        setAlert({ message: resp, severity: 'success' })
-        handleClose()
-      })
-    }
+  const onSubmit = async () => {
+    setTimeout(() => {
+      if (pass) {
+        InsertUsuarioTerminale(getValues(), Values.rnc, foto).then(resp => {
+          setAlert({ message: resp, severity: 'success' })
+          handleClose()
+          Refrescardata()
+        })
+      } else {
+        ModificarUsuarioTerminal(getValues(), Values.rnc, foto).then(resp => {
+          setAlert({ message: resp, severity: 'success' })
+          handleClose()
+          Refrescardata()
+        })
+      }
+    }, 1000)
   }
 
   useEffect(() => {
@@ -157,6 +261,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
     } else {
       reset(datos)
       setData(datos)
+      setFoto(datos.foto)
     }
   }, [datos])
 
@@ -219,37 +324,26 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                 md={2}
                 sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 30 }}
               >
-                <label htmlFor='upload-photo'>
-                  <input
-                    style={{ display: 'none' }}
-                    id='upload-photo'
-                    name='upload-photo'
-                    type='file'
-                    accept='image/*'
-                    onChange={handleFileChange}
-                  />
+                <div {...getRootProps()} style={{ display: 'inline-block' }}>
+                  <input {...getInputProps()} />
                   <IconButton component='span' sx={{ marginRight: 10 }}>
-                    <Avatar variant='circular' sx={{ width: 150, height: 150 }}>
+                    <Avatar variant='circular' className={classes.avatar}>
                       {image ? (
-                        <img
-                          src={image}
-                          alt='Uploaded'
-                          style={{ width: '100%', height: '100%', borderRadius: '50%' }}
-                        />
+                        <img src={image} alt='Uploaded' className={classes.image} />
+                      ) : foto ? (
+                        <img src={String(foto)} alt='Uploaded' className={classes.image} />
                       ) : (
-                        <i className={classnames('tabler-camera-plus', `text-[50px]`)} />
+                        <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
                       )}
                     </Avatar>
                   </IconButton>
-                </label>
+                </div>
               </Grid>
               <Grid item xs={12} md={10}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <Grid container spacing={2}>
                     <Grid item xs={12} sm={4}>
-                      <CustomTextField label='Código' fullWidth value={Data.usuarioId} disabled />
-                    </Grid>
-                    <Grid item xs={12} sm={4}>
+                      {/* <CustomTextField label='Código' fullWidth value={Data.usuarioId} disabled /> */}
                       <Controller
                         name='usuario'
                         control={control}
@@ -279,6 +373,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                         )}
                       />
                     </Grid>
+                    <Grid item xs={12} sm={4}></Grid>
                     <Grid item xs={12} sm={4} sx={{ marginTop: 5 }}>
                       {pass && (
                         <Controller
@@ -294,19 +389,6 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                               {...field}
                               label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.clave}
                               {...(errors.clave && { error: true, helperText: 'This field is required.' })}
-                              InputProps={{
-                                endAdornment: (
-                                  <InputAdornment position='end'>
-                                    <IconButton
-                                      edge='end'
-                                      onClick={handleClickShowPassword}
-                                      onMouseDown={e => e.preventDefault()}
-                                    >
-                                      <i className={isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
-                                    </IconButton>
-                                  </InputAdornment>
-                                )
-                              }}
                             />
                           )}
                         />
@@ -323,7 +405,17 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                             fullWidth
                             label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.turno}
                             {...(errors.turno && { error: true, helperText: 'This field is required.' })}
-                          />
+                            select
+                            required
+                            id='select-company'
+                            SelectProps={{ displayEmpty: true }}
+                          >
+                            {dataStatus.map((option: any) => (
+                              <MenuItem key={option.id} value={option.id}>
+                                {option.name}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
                         )}
                       />
                     </Grid>
@@ -361,7 +453,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                       />
                     </Grid>
                     <Grid item xs={12} sm={5} sx={{ marginTop: 5 }}>
-                      <Controller
+                      {/* <Controller
                         name='recarga_celular'
                         control={control}
                         render={({ field }) => (
@@ -376,13 +468,13 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                             label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Recarga}
                           />
                         )}
-                      />
+                      /> */}
                     </Grid>
                   </Grid>
                   <br />
                   <br />
                   <br />
-                  <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3, marginRight: 50 }}>
+                  <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3, marginRight: 40 }}>
                     <Button
                       variant='tonal'
                       color='secondary'
@@ -396,6 +488,9 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
                     </Button>
                     <Button variant='tonal' type='submit'>
                       {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
+                    </Button>
+                    <Button variant='tonal' onClick={UploadFile}>
+                      {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.publicar}
                     </Button>
                   </Grid>
                 </form>
