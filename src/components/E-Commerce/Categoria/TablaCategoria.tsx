@@ -52,6 +52,9 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
 
+// api
+import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -112,16 +115,40 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<CategoriaTypeWithAction>()
 
-const TablaCategoria = ({ tableData }: { tableData: any }) => {
+const TablaCategoria = () => {
   const params = useParams()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // Hooks
+  const [data, setData] = useState([])
+  const [updated, setUpdateTable] = useState(false)
+  const [deleted, setDeleteTable] = useState(false)
+
+  const updateTable = () => {
+    setUpdateTable(updated => !updated)
+  }
+
+  const deleteTable = () => {
+    setDeleteTable(deleted => !deleted)
+  }
+
+  useEffect(() => {
+    GetAllCategories(valor.empresaId).then(response => {
+      if (Array.isArray(response)) {
+        const data: any = response.map(item => ({
+          ...item,
+          isEnable: item.isEnable ? 1 : 0,
+          isCategoria_principal: item.isCategoria_principal ? 1 : 0
+        }))
+
+        setData(data)
+      }
+    })
+  }, [updated, deleted])
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
@@ -147,34 +174,31 @@ const TablaCategoria = ({ tableData }: { tableData: any }) => {
           />
         )
       },
-      columnHelper.accessor('categoria', {
+      columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <img src={row.original.imagenCategoria} alt={row.original.categoria} width={46} />
-            <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.categoria}
-                </Typography>
-                <Typography variant='body2'>{`Item: #FXZ-${row.original.categoriaDescripcion}`}</Typography>
-              </div>
+          <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombre}
+              </Typography>
+              <Typography variant='body2'>{row.original.descripcion}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('totalProductos', {
+      columnHelper.accessor('cantidadProducto', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalProductos,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.totalProductos}
+            {row.original.cantidadProducto}
           </Typography>
         )
       }),
       columnHelper.accessor('totalGanacias', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
         cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
+          <Typography className='capitalize justify-center' color='text.primary'>
             ${row.original.totalGanacias}
           </Typography>
         )
@@ -187,6 +211,8 @@ const TablaCategoria = ({ tableData }: { tableData: any }) => {
               <EditDeleteDropdown
                 data={row.original}
                 titulo={TraduccionPages(params)?.Compras.CategoriaDrawer.tituloModificar}
+                deleteTable={deleteTable}
+                updateTable={updateTable}
               />
             </div>
           </div>
@@ -250,7 +276,11 @@ const TablaCategoria = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrear buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar} Dialog={AddCategoryDrawer} />
+            <ButtonCrear
+              buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
+              Dialog={AddCategoryDrawer}
+              updateTable={updateTable}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>

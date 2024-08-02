@@ -149,6 +149,8 @@ type Props = {
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const ClientesListTable = ({ params }: Props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const [pais, setPais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
 
@@ -156,7 +158,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
 
-  const parmas = { pais: pais, empresaid: 8, ciudad: ciudad, estado: estado, tipo: tipo }
+  let parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
@@ -171,8 +173,25 @@ const ClientesListTable = ({ params }: Props) => {
 
   const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
 
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const params = { pais, empresaid: 8, ciudad, estado, tipo }
+  //       const result = await getAllCustomers(params)
+
+  //       setData(result)
+  //     } catch (error) {
+  //       console.error('Error fetching customers:', error)
+  //     }
+  //   }
+
+  //   fetchData()
+  // }, [])
+
   useEffect(() => {
     try {
+      const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
+
       // parmas.empresaid = 8
 
       getAllCustomers(parmas).then(result => {
@@ -181,7 +200,7 @@ const ClientesListTable = ({ params }: Props) => {
     } catch (error) {
       console.error('Error fetching customers:', error)
     }
-  }, [updateTrigger])
+  }, [updateTrigger, estado, pais, ciudad, tipo, valor.empresaId])
 
   const handleClickOpen = (rowdata: any) => {
     console.log(dataOfertas)
@@ -217,11 +236,10 @@ const ClientesListTable = ({ params }: Props) => {
   const handleClick = async () => {
     try {
       // parmas.empresaid = 8
-      console.log(parmas)
+      parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
 
       const result = await getAllCustomers(parmas)
 
-      //  console.log(result)
       setData(result)
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -421,23 +439,21 @@ const ClientesListTable = ({ params }: Props) => {
   // const EstadoOptions = []
 
   useEffect(() => {
-    if (pais !== prevPais) {
-      getAllCities(parmas.pais)
-        .then(result => {
-          setCiudadOptions(result)
-        })
-        .catch(error => {
-          console.error('Error fetching cities:', error)
-        })
+    getAllCities(parmas.pais)
+      .then(result => {
+        setCiudadOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching cities:', error)
+      })
 
-      getAllStates(parmas.pais)
-        .then(result => {
-          setEstadoOptions(result)
-        })
-        .catch(error => {
-          console.error('Error fetching states:', error)
-        })
-    }
+    getAllStates(parmas.pais)
+      .then(result => {
+        setEstadoOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
 
     const filteredData = CustomersData?.filter(cliente => {
       if (

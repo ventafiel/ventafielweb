@@ -1,46 +1,30 @@
 'use client'
 
 // React Imports
-import type { ReactElement } from 'react'
 
-// Next Imports
-import dynamic from 'next/dynamic'
-import OpcionesConfiguracion from '@/components/Reservaciones/Configuracion/OpcionesConfiguracion'
 import TablaOperadores from '@/components/Reservaciones/Configuracion/Operadores/TablaOperadores'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import {GetOperadores} from '@/libs/ReservacionesApi/OperadoresRequest'
+import { useEffect, useState } from 'react'
 
-const TiposDeNegocios = dynamic(
-  () => import('@/components/Reservaciones/Configuracion/Tipo-de-negocio/TiposDeNegocios')
-)
-
-const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicios-profesionales/Servicios'))
-
-const tabContentList = (): { [key: string]: ReactElement } => ({
-  'tipo-negocios': <TiposDeNegocios />,
-  servicios: <Servicios />
-})
-
-const operador: any[] = [
-  {
-    Operador: 'Arturo Balaguer',
-    WhatsApp: '829-324-5654',
-    Cedula: '402-342534-8',
-    Puesto: 'Secado',
-    Disponibilidad: 'Activo'
-  },
-  {
-    Operador: 'Arturo Balaguer',
-    WhatsApp: '829-324-5654',
-    Cedula: '402-342534-8',
-    Puesto: 'Secado',
-    Disponibilidad: 'Activo'
-  }
-]
 
 function Operadores() {
+
+  const values = JSON.parse(localStorage.getItem('Values')!)
+  const DataRequest = UseFidelizacionHook(GetOperadores,values.empresaId)
+  const [Data, SetData] = useState([DataRequest.data])
+
+  useEffect(()=> {
+    if(DataRequest.data != null && typeof DataRequest.data === 'object'){
+      SetData(...[DataRequest.data])
+    }
+  }, [DataRequest.data])
+
+  console.log(Data)
+
   return (
     <>
-      <OpcionesConfiguracion tabContentList={tabContentList()} />
-      <TablaOperadores tableData={operador} />
+      <TablaOperadores tableData={Data != null ? Data : []} />
     </>
   )
 }

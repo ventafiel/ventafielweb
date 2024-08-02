@@ -1,7 +1,5 @@
+import Listado from './Listado/page'
+
 export default function Offers() {
-  return (
-    <div>
-      <h1>Page Ofertas</h1>
-    </div>
-  )
+  return <Listado></Listado>
 }

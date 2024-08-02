@@ -148,10 +148,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setFiles([])
   }
 
-  const handlerVision = (event: any) => () => {
+  const handlerVision = (event: any) => async () => {
     event.preventDefault()
     SetUpFile('none')
     console.log(UpFile, 'asdasd')
+
+    await UploadFile()
   }
 
   const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -160,7 +162,31 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setChecked(event.target.checked)
   }
 
-  const handleCloseUpdate = () => {
+  const UploadFile = async () => {
+    if (files.length > 0 && files.length == 1) {
+      const file = files[0]
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+      const { url } = res
+
+      console.log('url', url)
+
+      setImg(url)
+
+      //TODO: guardar la imagen url en la base de datos
+    }
+  }
+
+  const handleCloseUpdate = async () => {
     const request = {
       id: data?.id,
       empresaid: empresaId,
@@ -173,6 +199,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       estado: 'INA'
     }
 
+    console.log('request ', request)
+
     if (typeId == 0) {
       InsertOffert(request)
     } else {
@@ -182,7 +210,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     onCloseUpdate()
   }
 
-  const handlePostCloseUpdate = () => {
+  const handlePostCloseUpdate = async () => {
+    await UploadFile()
+
     const request = {
       id: data?.id,
       empresaid: empresaId,
@@ -368,7 +398,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                       </div>
                     </>
                   ) : null}
-                  {!files.length ? (
+                  {!files.length || img.length > 0 ? (
                     <>
                       <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                         Link de Youtube
@@ -388,7 +418,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                         >
                           Remove All
                         </Button>
-                        <Button variant='contained' className={classNames('min-is-[150px]')}>
+                        <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[150px]')}>
                           Upload Files
                         </Button>
                       </div>
@@ -417,22 +447,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 alignItems='center'
                 width={'650px'}
                 marginTop={'20px'}
+                gap={4}
               >
-                <Grid item xs={12} sm={8} md={6} lg={3}>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    Descartar
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={3}>
-                  <Button onClick={handleCloseUpdate} variant='tonal'>
-                    Guardar Oferta
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={3}>
-                  <Button onClick={handlePostCloseUpdate} variant='tonal'>
-                    Publicar Oferta
-                  </Button>
-                </Grid>
+                <Button onClick={handleClose} variant='tonal' color='secondary'>
+                  Descartar
+                </Button>
+                <Button onClick={handleCloseUpdate} variant='tonal'>
+                  Guardar Oferta
+                </Button>
+                <Button onClick={handlePostCloseUpdate} variant='tonal'>
+                  Publicar Oferta
+                </Button>
               </Grid>
             </Grid>
           </CardContent>
