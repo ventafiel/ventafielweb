@@ -17,7 +17,9 @@ export type SucursalesTypes = {
   direccion3: string
   paisid: string
   ciudadid: string
+  estado2: string
   estadoid: string
+  status: string
   empresaid: number
 }
 

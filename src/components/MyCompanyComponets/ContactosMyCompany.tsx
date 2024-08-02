@@ -379,7 +379,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
             />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
-                <Grid item xs={6}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.nombre}
@@ -388,23 +388,10 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].nombre}
                     placeholder='Nombre'
                     onChange={e => handleInputChange('nombre', String(e.target.value))}
-                    className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6}>
-                  <CustomTextField
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
-                    name='Address'
-                    variant='outlined'
-                    value={infoEmpresa.contactoprincipal[0].direccion}
-                    onChange={e => handleInputChange('direccion', e.target.value)}
-                    placeholder='Address'
-                  ></CustomTextField>
-                </Grid>
-
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -415,6 +402,19 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].id}
                     onChange={e => handleInputChange('id', e.target.value)}
                   ></CustomTextField>
+                </Grid>
+
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.telefono}
+                    name='phone'
+                    value={infoEmpresa.contactoprincipal[0].telefono}
+                    variant='outlined'
+                    placeholder='Telefono'
+                    onChange={e => handleInputChange('telefono', String(e.target.value))}
+                  ></CustomTextField>
+
                   {/* <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
@@ -427,19 +427,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField> */}
                 </Grid>
 
-                <Grid item xs={4}>
-                  <CustomTextField
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.telefono}
-                    name='phone'
-                    value={infoEmpresa.contactoprincipal[0].telefono}
-                    variant='outlined'
-                    placeholder='Telefono'
-                    onChange={e => handleInputChange('telefono', String(e.target.value))}
-                  ></CustomTextField>
-                </Grid>
-
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.correo}
@@ -450,7 +438,11 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChange('correo', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-                <Grid item xs={4}>
+
+                {/* <Grid item xs={6} sm={6} md={4} lg={3}>
+
+                </Grid> */}
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     select
@@ -469,7 +461,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   </CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     select
                     fullWidth
@@ -488,7 +480,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   </CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     select
                     fullWidth
@@ -498,7 +490,6 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     placeholder='State'
                     value={infoEmpresa.contactoprincipal[0].estado}
                     onChange={e => handleInputChange('estado', String(e.target.value))}
-                    className={classNames('min-is-[300px]')}
                   >
                     <MenuItem value=''>
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
@@ -510,6 +501,17 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       </MenuItem>
                     ))}
                   </CustomTextField>
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
+                    name='Address'
+                    variant='outlined'
+                    value={infoEmpresa.contactoprincipal[0].direccion}
+                    onChange={e => handleInputChange('direccion', e.target.value)}
+                    placeholder='Address'
+                  ></CustomTextField>
                 </Grid>
               </Grid>
             </CardContent>
@@ -524,7 +526,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
-                <Grid item xs={6}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.nombre}
@@ -533,25 +535,10 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     placeholder='Nombre'
                     value={infoEmpresa.contactopagos[0].nombre}
                     onChange={e => handleInputChangeContactoPago('nombre', String(e.target.value))}
-                    className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6}>
-                  <CustomTextField
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
-                    name='Address'
-                    variant='outlined'
-                    placeholder='Address'
-                    value={infoEmpresa.contactopagos[0].direccion}
-                    onChange={e => handleInputChangeContactoPago('direccion', String(e.target.value))}
-                  ></CustomTextField>
-                </Grid>
-
-                <Grid item xs={12}></Grid>
-
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -564,7 +551,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.telefono}
@@ -575,7 +562,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChangeContactoPago('telefono', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.correo}
@@ -584,10 +571,9 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     placeholder='Email'
                     value={infoEmpresa.contactopagos[0].correo}
                     onChange={e => handleInputChangeContactoPago('correo', String(e.target.value))}
-                    className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     select
@@ -606,7 +592,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   </CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     select
                     fullWidth
@@ -625,7 +611,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   </CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     select
                     fullWidth
@@ -635,7 +621,6 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     placeholder='State'
                     value={infoEmpresa.contactopagos[0].estado}
                     onChange={e => handleInputChangeContactoPago('estado', String(e.target.value))}
-                    className={classNames('min-is-[300px]')}
                   >
                     <MenuItem value=''>
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
@@ -647,6 +632,17 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       </MenuItem>
                     ))}
                   </CustomTextField>
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
+                    name='Address'
+                    variant='outlined'
+                    placeholder='Address'
+                    value={infoEmpresa.contactopagos[0].direccion}
+                    onChange={e => handleInputChangeContactoPago('direccion', String(e.target.value))}
+                  ></CustomTextField>
                 </Grid>
               </Grid>
             </CardContent>
@@ -660,7 +656,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
             />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
-                <Grid item xs={6}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.nombre}
@@ -669,23 +665,10 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     placeholder='Nombre'
                     value={infoEmpresa.contactoSistema[0].nombre}
                     onChange={e => handleInputChangeContactoSistema('nombre', String(e.target.value))}
-                    className={classNames('min-is-[500px]')}
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6}>
-                  <CustomTextField
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
-                    name='Address'
-                    variant='outlined'
-                    placeholder='Address'
-                    value={infoEmpresa.contactoSistema[0].direccion}
-                    onChange={e => handleInputChangeContactoSistema('direccion', String(e.target.value))}
-                  ></CustomTextField>
-                </Grid>
-
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -697,7 +680,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChangeContactoSistema('id', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.telefono}
@@ -709,7 +692,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.correo}
@@ -720,7 +703,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChangeContactoSistema('correo', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     select
@@ -739,7 +722,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   </CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     select
                     fullWidth
@@ -758,7 +741,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   </CustomTextField>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     select
                     fullWidth
@@ -768,7 +751,6 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     placeholder='State'
                     value={infoEmpresa.contactoSistema[0].estado}
                     onChange={e => handleInputChangeContactoSistema('estado', String(e.target.value))}
-                    className={classNames('min-is-[300px]')}
                   >
                     <MenuItem value=''>
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
@@ -780,6 +762,17 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       </MenuItem>
                     ))}
                   </CustomTextField>
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Direccion}
+                    name='Address'
+                    variant='outlined'
+                    placeholder='Address'
+                    value={infoEmpresa.contactoSistema[0].direccion}
+                    onChange={e => handleInputChangeContactoSistema('direccion', String(e.target.value))}
+                  ></CustomTextField>
                 </Grid>
               </Grid>
             </CardContent>

@@ -8,19 +8,20 @@ import classnames from 'classnames'
 
 import CustomAvatar from '@core/components/mui/Avatar'
 
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type Props = {
-  Fetch: any
-  ParamsValue: string
+  Data: any
   TableParams: any
   params: any
+
+  Refrescardata: () => void
 }
 
-export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: Props) {
-  const userTerminalesData = UseFidelizacionRequestApi(Fetch, ParamsValue)
+export default function MyCompany({ Data, TableParams, params, Refrescardata }: Props) {
+  // const userTerminalesData = UseFidelizacionRequestApi(Fetch, ParamsValue)
 
   const initialValue = {
     totalUsers: 0,
@@ -32,10 +33,8 @@ export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: P
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
-    if (userTerminalesData.data && typeof userTerminalesData.data === 'object') {
-      setValue(prevState => ({ ...prevState, ...userTerminalesData.data }))
-    }
-  }, [userTerminalesData.data])
+    setValue(Data)
+  }, [Data])
 
   return (
     <div>
@@ -117,7 +116,11 @@ export default function MyCompany({ Fetch, ParamsValue, TableParams, params }: P
 
       <div>
         <Card>
-          <TableParams UserTerminalesData={value.usuariosList != null ? value.usuariosList : []} params={useParams()} />
+          <TableParams
+            UserTerminalesData={value.usuariosList != null ? value.usuariosList : []}
+            params={useParams()}
+            Refrescardata={Refrescardata}
+          />
         </Card>
       </div>
     </div>

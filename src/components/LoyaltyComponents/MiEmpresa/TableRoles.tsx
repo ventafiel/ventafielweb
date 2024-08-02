@@ -44,6 +44,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 
@@ -125,13 +126,15 @@ const DebouncedInput = ({
 
 type Props = {
   UserTerminalesData: any
+  Refrescardata: () => void
+
   params: any
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
+const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Props) => {
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
   const Values = JSON.parse(localStorage.getItem('Values')!)
@@ -172,7 +175,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
   const HandlerDelete = async (row: any) => {
     const Params = { rolid: row.rolid, empresaId: Values.empresaId }
 
-    await DeleteRol(Params).then(() => location.reload())
+    await DeleteRol(Params).then(() => Refrescardata())
   }
 
   const HandlerRol = async (row: any) => {
@@ -193,6 +196,23 @@ const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
   }, [UserTerminalesData])
 
   const [globalFilter, setGlobalFilter] = useState('')
+
+  // const Refrescardata = () => {
+  //   const DataRequest = UseFidelizacionHook(GetRolesList, Values.empresaId)
+
+  //   // // setData([])
+
+  //   // if (DataRequest.data && typeof DataRequest.data === 'object') {
+  //   //   setTimeout(() => {
+  //   //     // setData([DataRequest.data])
+  //   //   }, 300)
+  //   // }
+
+  //   // GetSucursales(param).then(res => {
+  //   //   setData([])
+
+  //   // })
+  // }
 
   // Hooks
 
@@ -327,6 +347,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
 
   //     setData(filteredData)
   //   }, [pais, UserTerminalesData, setData])
+
   return (
     <Card>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -395,7 +416,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
+                  <CircularProgress />
                 </td>
               </tr>
             </tbody>
@@ -418,6 +439,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params }: Props) => {
         </table>
         <CreateRol
           open={ViewModal}
+          Refrescardata={Refrescardata}
           onClose={OncloseHandler}
           Filtros={Roles != null ? Roles : []}
           params={useParams()}

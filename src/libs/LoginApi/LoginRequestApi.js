@@ -32,3 +32,53 @@ export const AuthInfo = async token => {
     return response.json()
   } catch (error) {}
 }
+
+export const ChangePassword = async (token, clave) => {
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/ChangePassword`, {
+      method: 'PUT', // Removed the extra space
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        token: token,
+        clave: clave
+      }) // Convert the body to JSON string
+    })
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok')
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error changing password:', error)
+    throw error
+  }
+}
+
+export const ChangePasswordUserPlataforma = async (params, empresaid = null) => {
+  try {
+    const response = await fetch(`${AuthApI}/Fidelizacion/user/ChangePasswordUserPlataforma`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: 'pruebaproveerdor@magycorp.com',
+        to: params.correo,
+        templateid: 'd-f81ca9e8b0f347e491dc4b7c55ae9b9a',
+        empresaid: empresaid
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok')
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error changing password:', error)
+    throw error
+  }
+}
