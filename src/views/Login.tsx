@@ -40,6 +40,7 @@ import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
 import Image from 'next/image'
 import { useSettings } from '@/@core/hooks/useSettings'
+import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
 // Config Imports
 // import themeConfig from '@configs/themeConfig'
@@ -113,6 +114,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const { updateSettings } = useSettings()
+  const [alert2, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const handlerClick = async () => {
     setLoading(true)
@@ -181,95 +185,128 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   //     throw error
   //   }
   // }
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
   const router = useRouter()
   return (
-    <div className='flex bs-full justify-center'>
-      <div className={classnames('flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative m-0 ')}>
-        <div className='flex items-center justify-center flex-1  p-0 m-0 md:is-[100px]'>
-          <div
-            style={{
-              width: '100vw',
-              minWidth: '100vw',
-              height: '100vh',
-              maxHeight: '100vh',
-              margin: 'auto'
-            }}
-          >
-            <img
-              style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }}
-              src='/images/illustrations/auth/LoginPage.png'
-              alt='Login Page Illustration'
-            />
-          </div>
+    <>
+      {alert2 && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert2.severity}>
+            {alert2.message}
+          </Alert>
         </div>
-      </div>
-
-      <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[700px]'>
-        <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
-          <div className='flex flex-col gap-1'>
-            <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
-            <Typography>Please sign-in to your account and start the adventure</Typography>
-          </div>
-
-          <form noValidate autoComplete='off' className='flex flex-col gap-5'>
-            {alert()}
-
-            <CustomTextField
-              autoFocus
-              fullWidth
-              label='Email or Username'
-              placeholder='Enter your email or username'
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-            />
-            <CustomTextField
-              fullWidth
-              label='Password'
-              placeholder='············'
-              id='outlined-adornment-password'
-              type={isPasswordShown ? 'text' : 'password'}
-              value={pass}
-              onChange={e => setPass(e.target.value)}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position='end'>
-                    <IconButton edge='end' onClick={handleClickShowPassword} onMouseDown={e => e.preventDefault()}>
-                      <i className={isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
-                    </IconButton>
-                  </InputAdornment>
-                )
-              }}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  handlerClick()
-                }
-              }}
-            />
-            <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
-              <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
-              <Typography className='text-end' color='seagreen'>
-                Forgot password?
-              </Typography>
-            </div>
-            <LoadingButton
-              fullWidth
-              variant='contained'
-              loading={loading}
-              loadingPosition='end'
-              endIcon={<SvgIcon />}
-              type='button'
-              style={{ backgroundColor: '#436CFF' }}
-              onClick={async () => {
-                await handlerClick()
+      )}
+      <div className='flex bs-full justify-center'>
+        <div className={classnames('flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative m-0 ')}>
+          <div className='flex items-center justify-center flex-1  p-0 m-0 md:is-[100px]'>
+            <div
+              style={{
+                width: '100vw',
+                minWidth: '100vw',
+                height: '100vh',
+                maxHeight: '100vh',
+                margin: 'auto'
               }}
             >
-              Login
-            </LoadingButton>
-            <div className='flex justify-center items-center flex-wrap gap-2'></div>
-          </form>
+              <img
+                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }}
+                src='/images/illustrations/auth/LoginPage.png'
+                alt='Login Page Illustration'
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[700px]'>
+          <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
+            <div className='flex flex-col gap-1'>
+              <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
+              <Typography>Please sign-in to your account and start the adventure</Typography>
+            </div>
+
+            <form noValidate autoComplete='off' className='flex flex-col gap-5'>
+              <CustomTextField
+                autoFocus
+                fullWidth
+                label='Email or Username'
+                placeholder='Enter your email or username'
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+              />
+              <CustomTextField
+                fullWidth
+                label='Password'
+                placeholder='············'
+                id='outlined-adornment-password'
+                type={isPasswordShown ? 'text' : 'password'}
+                value={pass}
+                onChange={e => setPass(e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton edge='end' onClick={handleClickShowPassword} onMouseDown={e => e.preventDefault()}>
+                        <i className={isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    handlerClick()
+                  }
+                }}
+              />
+              <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
+                <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
+                <Typography
+                  className='text-end'
+                  color='seagreen'
+                  onClick={() => {
+                    const params = {
+                      correo: email
+                    }
+                    ChangePasswordUserPlataforma(params).then(resp => {
+                      setAlert({ message: resp, severity: 'warning' })
+                    })
+                  }}
+                >
+                  Forgot password?
+                </Typography>
+              </div>
+              <LoadingButton
+                fullWidth
+                variant='contained'
+                loading={loading}
+                loadingPosition='end'
+                endIcon={<SvgIcon />}
+                type='button'
+                style={{ backgroundColor: '#436CFF' }}
+                onClick={async () => {
+                  await handlerClick()
+                }}
+              >
+                Login
+              </LoadingButton>
+              <div className='flex justify-center items-center flex-wrap gap-2'></div>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

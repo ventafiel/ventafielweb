@@ -21,11 +21,25 @@ export default function UsersList() {
 
   console.log(Data)
 
+  const Refrescardata = () => {
+    GetUserList(Values.empresaId).then(res => {
+      SetData([])
+
+      setTimeout(() => {
+        SetData(res)
+      }, 300)
+    })
+  }
+
   return (
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12}>
-          <TableUsuarios UserTerminalesData={Data != null ? Data : []} params={useParams()} />
+          <TableUsuarios
+            UserTerminalesData={Data != null ? Data : []}
+            params={useParams()}
+            Refrescardata={Refrescardata}
+          />
         </Grid>
       </Grid>
     </div>

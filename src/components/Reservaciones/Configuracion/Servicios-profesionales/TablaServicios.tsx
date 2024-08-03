@@ -119,52 +119,55 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // Hooks
+  useEffect(()=> {
+    setData(tableData)
+  }, [tableData, setData])
+  
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: () => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={data} title='Editar Servicios'/>
+        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={row.original} title='Editar Servicios'/>
       }),
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.nombre}
+            {row.original.Nombre}
           </Typography>
         )
       }),
-      columnHelper.accessor('tiempo', {
+      columnHelper.accessor('Duracion', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempo,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.tiempo}
+            {row.original.Duracion}
           </Typography>
         )
       }),
-      columnHelper.accessor('precio', {
+      columnHelper.accessor('Precio', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.precio}
+            ${row.original.Precio || 0}
           </Typography>
         )
       }),
-      columnHelper.accessor('descripcion', {
+      columnHelper.accessor('Descripcion', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.descripcion}
+            {row.original.Descripcion}
           </Typography>
         )
       })
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
 
   const table = useReactTable({
+
     data: data as any,
     columns,
     filterFns: {

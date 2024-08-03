@@ -2,12 +2,13 @@
 import ButtonUpdateSorteo from '@/components/Comprobantes/ButtonUpdateSorteo'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { Card, CardContent, Grid, MenuItem, Typography } from '@mui/material'
+import { Card, CardContent, FormControlLabel, Grid, MenuItem, Switch, TextField, Typography } from '@mui/material'
 import { GetParametrosInfo } from '@/libs/Sorteo/ParametrosRequest'
 import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import CustomTextField from '@/@core/components/mui/TextField'
+
+// import TextField from '@/@core/components/mui/TextField'
 
 type ParametrosType = {
   empresaid?: number
@@ -87,318 +88,327 @@ export default function Parametros() {
     }
   }, [DataRequest.data])
 
+  // const formatDate = (date: string) => {
+  //   if (!date) return ''
+
+  //   const dateTime = new Date(date)
+
+  //   const year = dateTime.getFullYear()
+  //   const month = String(dateTime.getMonth() + 1).padStart(2, '0')
+  //   const day = String(dateTime.getDate()).padStart(2, '0')
+  //   const formattedDate = `${year}-${month}-${day}`
+
+  //   return formattedDate
+  // }
+
+  // const formatDateToYYYYMMDD = (dateString: any) => {
+  //   if (!dateString) return ''
+
+  //   const dateTime = new Date(dateString)
+
+  //   const year = dateTime.getFullYear()
+  //   const month = String(dateTime.getMonth() + 1).padStart(2, '0')
+  //   const day = String(dateTime.getDate()).padStart(2, '0')
+  //   const formattedDate = `${month}/${Number(day) + 1}/${year}`
+
+  //   return formattedDate
+  // }
+
   return (
-    <Card>
-      <CardContent className='sm:!p-12'>
-        <Typography variant='h4' component='h3' className='text-center font-medium'>
-          {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}
-        </Typography>
-        <br />
-        <Grid container spacing={6}>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputCompania}
-            </Typography>
-            <CustomTextField fullWidth select value={valor.empresaName || ''} disabled>
-              <MenuItem value={valor.empresaName} key={valor.empresaName}>
-                {valor.empresaName}
-              </MenuItem>
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputSecPermisos}
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Number'
-              value={value.secuencia_premio_instantaneo}
-              name='monto_calcular_puntos'
-              onChange={e => setValue({ ...value, secuencia_premio_instantaneo: Number(e.target.value) })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputSecuenciaInstantanea}
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Number'
-              value={value.secuencia_premio_actual}
-              name='monto_calcular_puntos'
-              onChange={e => setValue({ ...value, secuencia_premio_actual: Number(e.target.value) })}
-            />
-          </Grid>
+    <>
+      <Grid container spacing={2}>
+        <Grid item xs={12} sm={12} md={12}>
+          <Card>
+            <CardContent className='sm:!p-12'>
+              <Typography variant='h4' component='h3' className='font-medium'>
+                {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloPrincipal}
+              </Typography>
+              <br />
+              <Grid container spacing={6}>
+                <Grid item xs={12} sm={8} md={4}>
+                  <TextField
+                    label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputCompania}
+                    fullWidth
+                    select
+                    value={valor.empresaName || ''}
+                    disabled
+                  >
+                    <MenuItem value={valor.empresaName} key={valor.empresaName}>
+                      {valor.empresaName}
+                    </MenuItem>
+                  </TextField>
+                </Grid>
+                <Grid item xs={12} sm={8} md={4}>
+                  <TextField
+                    label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputSecPermisos}
+                    fullWidth
+                    type='Number'
+                    value={value.secuencia_premio_instantaneo}
+                    name='monto_calcular_puntos'
+                    onChange={e => setValue({ ...value, secuencia_premio_instantaneo: Number(e.target.value) })}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={8} md={4}>
+                  <TextField
+                    label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputSecuenciaInstantanea}
+                    fullWidth
+                    type='Number'
+                    value={value.secuencia_premio_actual}
+                    name='monto_calcular_puntos'
+                    onChange={e => setValue({ ...value, secuencia_premio_actual: Number(e.target.value) })}
+                  />
+                </Grid>
+              </Grid>
+              <Grid container spacing={6} className='pt-2'>
+                <Grid item xs={12} sm={8} md={4}>
+                  <AppReactDatepicker
+                    selected={value.fecha_limite_sorteo_instantaneo}
+                    showYearDropdown
+                    showMonthDropdown
+                    onChange={(date: Date) => setValue({ ...value, fecha_limite_sorteo_instantaneo: date })}
+                    placeholderText='YYYY-MM-DD'
+                    dateFormat={'yyyy-MM-dd'}
+                    customInput={
+                      <TextField
+                        value={value.fecha_limite_sorteo_instantaneo}
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputLimiteSorteo}
+                        fullWidth
+                      />
+                    }
+                  />
+                </Grid>
+                <Grid item xs={12} sm={8} md={4}>
+                  <AppReactDatepicker
+                    selected={value.fecha_limite_sorteo_boletos}
+                    showYearDropdown
+                    showMonthDropdown
+                    onChange={(date: Date) => setValue({ ...value, fecha_limite_sorteo_boletos: date })}
+                    placeholderText='YYYY-MM-DD'
+                    dateFormat={'yyyy-MM-dd'}
+                    customInput={
+                      <TextField
+                        value={value.fecha_limite_sorteo_boletos}
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputFechaLimite}
+                        fullWidth
+                      />
+                    }
+                  />
+                </Grid>
+                <Grid item xs={12} sm={8} md={4}>
+                  <TextField
+                    fullWidth
+                    label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputMontoMinimo}
+                    type='Number'
+                    value={value.monto_minimo_instantaneo}
+                    name='monto_calcular_puntos'
+                    onChange={e => setValue({ ...value, monto_minimo_instantaneo: Number(e.target.value) })}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
         </Grid>
-        <Grid container spacing={6} className='pt-2'>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputLimiteSorteo}
-            </Typography>
-            <AppReactDatepicker
-              selected={value.fecha_limite_sorteo_instantaneo}
-              showYearDropdown
-              showMonthDropdown
-              onChange={(date: Date) => setValue({ ...value, fecha_limite_sorteo_instantaneo: date })}
-              placeholderText='YYYY-MM-DD'
-              dateFormat={'yyyy-MM-dd'}
-              customInput={<CustomTextField value={value.fecha_limite_sorteo_instantaneo} fullWidth />}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputFechaLimite}
-            </Typography>
-            <AppReactDatepicker
-              selected={value.fecha_limite_sorteo_boletos}
-              showYearDropdown
-              showMonthDropdown
-              onChange={(date: Date) => setValue({ ...value, fecha_limite_sorteo_boletos: date })}
-              placeholderText='YYYY-MM-DD'
-              dateFormat={'yyyy-MM-dd'}
-              customInput={<CustomTextField value={value.fecha_limite_sorteo_boletos} fullWidth />}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputMontoMinimo}
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Number'
-              value={value.monto_minimo_instantaneo}
-              name='monto_calcular_puntos'
-              onChange={e => setValue({ ...value, monto_minimo_instantaneo: Number(e.target.value) })}
-            />
-          </Grid>
-        </Grid>
-      </CardContent>
-      <CardContent className='sm:!px-12 sm:!pb-12'>
-        <Typography variant='h4' component='h3' className='text-center font-medium'>
-          {TraduccionPages(useParams())?.Sorteo.ParametroTable.TituloSecundario}
-        </Typography>
-        <br />
-        <Grid container spacing={6}>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 1:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={'' || ''}
-              name='monto_calcular_puntos'
 
-              //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 1:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={value.sorteo_mensaje_ganador1 || ''}
-              name='sorteo_mensaje_ganador1'
-              onChange={e => setValue({ ...value, sorteo_mensaje_ganador1: e.target.value })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 1:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={value.sorteo_mensaje_perdedor1 || ''}
-              name='sorteo_mensaje_perdedor1'
-              onChange={e => setValue({ ...value, sorteo_mensaje_perdedor1: e.target.value })}
-            />
-          </Grid>
+        <Grid item xs={12} sm={12} md={12} className='sm:!p-10'>
+          <Typography variant='h2' color='text.primary'>
+            Líneas de Impresión
+          </Typography>
+          <Typography variant='subtitle1' className='font-medium' color='text.primary'>
+            Línea para mensaje, mensaje de ganador y mensaje de perdedor
+          </Typography>
         </Grid>
-        <Grid container spacing={6} className='pt-2'>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 2:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={'' || ''}
-              name='monto_calcular_puntos'
 
-              //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 2:
-            </Typography>
-            <CustomTextField
-              type='Text'
-              fullWidth
-              value={value.sorteo_mensaje_ganador2 || ''}
-              name='sorteo_mensaje_ganador2'
-              onChange={e => setValue({ ...value, sorteo_mensaje_ganador2: e.target.value })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 2:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={value.sorteo_mensaje_perdedor2 || ''}
-              name='sorteo_mensaje_perdedor2'
-              onChange={e => setValue({ ...value, sorteo_mensaje_perdedor2: e.target.value })}
-            />
-          </Grid>
-        </Grid>
-        <Grid container spacing={6} className='pt-2'>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 3:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={'' || ''}
-              name='monto_calcular_puntos'
+        <Grid item xs={12} sm={12} md={12}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={4} md={4}>
+              <Card>
+                <CardContent className='sm:!p-12'>
+                  <Grid container spacing={6}>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        fullWidth
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 1'}
+                        type='Text'
+                        value={'' || ''}
+                        name='monto_calcular_puntos'
 
-              //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 3:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={value.sorteo_mensaje_ganador3 || ''}
-              name='sorteo_mensaje_ganador3'
-              onChange={e => setValue({ ...value, sorteo_mensaje_ganador3: e.target.value })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 3:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              value={value.sorteo_mensaje_perdedor3 || ''}
-              name='sorteo_mensaje_perdedor3'
-              onChange={e => setValue({ ...value, sorteo_mensaje_perdedor3: e.target.value })}
-            />
-          </Grid>
-        </Grid>
-        <Grid container spacing={6} className='pt-2'>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 4:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              type='Text'
-              value={'' || ''}
-              name='monto_calcular_puntos'
+                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 2'}
+                        fullWidth
+                        type='Text'
+                        value={'' || ''}
+                        name='monto_calcular_puntos'
 
-              //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 4:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              value={value.sorteo_mensaje_ganador4 || ''}
-              name='sorteo_mensaje_ganador4'
-              onChange={e => setValue({ ...value, sorteo_mensaje_ganador4: e.target.value })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 4:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              value={value.sorteo_mensaje_perdedor4 || ''}
-              name='sorteo_mensaje_perdedor4'
-              onChange={e => setValue({ ...value, sorteo_mensaje_perdedor4: e.target.value })}
-            />
-          </Grid>
-        </Grid>
-        <Grid container spacing={6} className='pt-2'>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje} 5:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              value={'' || ''}
-              name='monto_calcular_puntos'
+                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 3'}
+                        fullWidth
+                        type='Text'
+                        value={'' || ''}
+                        name='monto_calcular_puntos'
 
-              //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador} 5:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              value={value.sorteo_mensaje_ganador5 || ''}
-              name='sorteo_mensaje_ganador4'
-              onChange={e => setValue({ ...value, sorteo_mensaje_ganador5: e.target.value })}
-            />
-          </Grid>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor} 5:
-            </Typography>
-            <CustomTextField
-              fullWidth
-              value={value.sorteo_mensaje_perdedor5 || ''}
-              name='sorteo_mensaje_perdedor5'
-              onChange={e => setValue({ ...value, sorteo_mensaje_perdedor5: e.target.value })}
-            />
+                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 4'}
+                        fullWidth
+                        type='Text'
+                        value={'' || ''}
+                        name='monto_calcular_puntos'
+
+                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 5'}
+                        fullWidth
+                        value={'' || ''}
+                        name='monto_calcular_puntos'
+
+                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                      />
+                    </Grid>
+                  </Grid>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={4} md={4}>
+              <Card>
+                <CardContent className='sm:!p-12'>
+                  <Grid container spacing={6}>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador + ' 1'}
+                        fullWidth
+                        type='Text'
+                        value={value.sorteo_mensaje_ganador1 || ''}
+                        name='sorteo_mensaje_ganador1'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_ganador1: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador + ' 2'}
+                        type='Text'
+                        fullWidth
+                        value={value.sorteo_mensaje_ganador2 || ''}
+                        name='sorteo_mensaje_ganador2'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_ganador2: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador + ' 3'}
+                        fullWidth
+                        type='Text'
+                        value={value.sorteo_mensaje_ganador3 || ''}
+                        name='sorteo_mensaje_ganador3'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_ganador3: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador + ' 4'}
+                        fullWidth
+                        value={value.sorteo_mensaje_ganador4 || ''}
+                        name='sorteo_mensaje_ganador4'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_ganador4: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador + ' 5'}
+                        fullWidth
+                        value={value.sorteo_mensaje_ganador5 || ''}
+                        name='sorteo_mensaje_ganador4'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_ganador5: e.target.value })}
+                      />
+                    </Grid>
+                  </Grid>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={4} md={4}>
+              <Card>
+                <CardContent className='sm:!p-12'>
+                  <Grid container spacing={6}>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor + ' 1'}
+                        fullWidth
+                        type='Text'
+                        value={value.sorteo_mensaje_perdedor1 || ''}
+                        name='sorteo_mensaje_perdedor1'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_perdedor1: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor + ' 2'}
+                        fullWidth
+                        type='Text'
+                        value={value.sorteo_mensaje_perdedor2 || ''}
+                        name='sorteo_mensaje_perdedor2'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_perdedor2: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor + ' 3'}
+                        fullWidth
+                        value={value.sorteo_mensaje_perdedor3 || ''}
+                        name='sorteo_mensaje_perdedor3'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_perdedor3: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor + ' 4'}
+                        fullWidth
+                        value={value.sorteo_mensaje_perdedor4 || ''}
+                        name='sorteo_mensaje_perdedor4'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_perdedor4: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <TextField
+                        label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor + ' 5'}
+                        fullWidth
+                        value={value.sorteo_mensaje_perdedor5 || ''}
+                        name='sorteo_mensaje_perdedor5'
+                        onChange={e => setValue({ ...value, sorteo_mensaje_perdedor5: e.target.value })}
+                      />
+                    </Grid>
+                  </Grid>
+                </CardContent>
+              </Card>
+            </Grid>
           </Grid>
         </Grid>
-        <Grid container spacing={6} className='pt-2 justify-center'>
-          <Grid item xs={12} sm={8} md={4}>
-            <Typography className='font-medium' color='text.primary'>
-              {TraduccionPages(useParams())?.Sorteo.ParametroTable.inputImprimir}
-            </Typography>
-            <CustomTextField
-              fullWidth
-              select
-              value={value.sorteo_imprime_boletos == true ? 'Si' : 'No' || ''}
-              onChange={e => setValue({ ...value, sorteo_imprime_boletos: e.target.value == 'Si' ? true : false })}
-            >
-              <MenuItem
-                value={value.sorteo_imprime_boletos == true ? 'Si' : 'Si'}
-                key={String(value.sorteo_imprime_boletos)}
-              >
-                {value.sorteo_imprime_boletos == true ? 'Si' : 'Si'}
-              </MenuItem>
-              <MenuItem
-                value={value.sorteo_imprime_boletos == true ? 'No' : 'No'}
-                key={String(value.sorteo_imprime_boletos)}
-              >
-                {value.sorteo_imprime_boletos == true ? 'No' : 'No'}
-              </MenuItem>
-            </CustomTextField>
-          </Grid>
+        <Grid container className='pt-5 px-9.5 justify-between'>
+          <FormControlLabel
+            control={
+              <Switch
+                defaultChecked
+                checked={value?.sorteo_imprime_boletos}
+                onChange={e => setValue({ ...value, sorteo_imprime_boletos: e.target.checked })}
+              />
+            }
+            label='Imprimir Boletos'
+          />
+          <ButtonUpdateSorteo data={value != null ? value : []} />
         </Grid>
-        <Grid container className='pt-10 justify-center'>
-          <Grid>
-            <ButtonUpdateSorteo data={value != null ? value : []} />
-          </Grid>
-        </Grid>
-      </CardContent>
-    </Card>
+      </Grid>
+    </>
   )
 }

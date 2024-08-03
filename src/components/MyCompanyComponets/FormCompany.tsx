@@ -65,6 +65,8 @@ type DebouncedColorPickerProps = {
 }
 
 const FormCompany = ({ params }: CustomizerProps) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const countryOptions = UseFidelizacionHook(getAllCountries).data as Country[]
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -75,6 +77,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   // const [logo, SetLogo] = useState(null)
   const [UpFile, SetUpFile] = useState('')
+  const [Image, setImage] = useState(false)
 
   const { settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -100,7 +103,14 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
-      return <img className='w-400 h-60 inline-block mr-5' alt={file.name} src={URL.createObjectURL(file as any)} />
+      return (
+        <img
+          className='w-400 h-60 inline-block mr-5'
+          alt={file.name}
+          src={URL.createObjectURL(file as any)}
+          style={{ width: '200px', height: '50px' }}
+        />
+      )
     } else {
       return <i className='tabler-file-description' />
     }
@@ -112,6 +122,17 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
     setFiles([...filtered])
     SetUpFile('')
+  }
+
+  useEffect(() => {
+    if (valor.imageURL != '') {
+      setImage(true)
+      console.log('hola')
+    }
+  }, [valor.imageURL])
+
+  const handleRemoveImag = () => {
+    setImage(false)
   }
 
   const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
@@ -224,8 +245,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
   }
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
 
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-
   const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
     infoEmpresa: [
       {
@@ -272,6 +291,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const handleRemoveAllFiles = () => {
     SetUpFile('')
     setFiles([])
+    setImage(true)
   }
 
   const handleChange = (field: keyof Settings | 'direction', value: Settings[keyof Settings] | Direction) => {
@@ -355,9 +375,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
       const res = await resp.json()
       const { url } = res
 
-      handleInputChange('ImagUrl', url)
+      if (url) {
+        setAlert({ message: 'Subida Correctamente', severity: 'success' })
+      } else {
+        setAlert({ message: 'ERROR', severity: 'error' })
+      }
 
-      console.log(infoEmpresa.infoEmpresa[0])
+      handleInputChange('ImagUrl', url)
 
       //TODO: guardar la imagen url en la base de datos
     }
@@ -394,7 +418,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
           <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.InformacionGeneral} />
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={{ xs: 2, md: 3 }}>
-              <Grid item xs={6}>
+              <Grid item xs={6} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
                   label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NombreEmpresa}
@@ -409,21 +433,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                 ></CustomTextField>
               </Grid>
 
-              <Grid item xs={6}>
-                <CustomTextField
-                  fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
-                  name='Address'
-                  variant='outlined'
-                  placeholder='Address'
-                  value={infoEmpresa.infoEmpresa[0].direccion1}
-                  onChange={e => handleInputChange('direccion1', e.target.value)}
-                ></CustomTextField>
-
-                {/* */}
-              </Grid>
-              <Grid item xs={12}></Grid>
-              <Grid item xs={4}>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
                   label='RNC / ID / NICK / CEDULA'
@@ -434,24 +444,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   value={infoEmpresa.infoEmpresa[0].rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 ></CustomTextField>
-                {/* <CustomTextField
-                  fullWidth
-                  select
-                  label='Pais/Región'
-                  name='Country'
-                  variant='outlined'
-                  value={infoEmpresa.infoEmpresa[0].pais}
-                  placeholder='Countrys'
-                  onChange={e => handleInputChange('pais', String(e.target.value))}
-                >
-                  {countryOptions.map(option => (
-                    <MenuItem key={option.countryId} value={option.countryId}>
-                      {option.country}
-                    </MenuItem>
-                  ))}
-                </CustomTextField> */}
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
                   label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Telefono}
@@ -461,44 +455,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   value={infoEmpresa.infoEmpresa[0].direccion3}
                   onChange={e => handleInputChange('direccion3', e.target.value)}
                 ></CustomTextField>
-
-                {/* <CustomTextField
-                  select
-                  id='select-country'
-                  value={infoEmpresa.infoEmpresa[0].ciudad}
-                  onChange={e => handleInputChange('ciudad', e.target.value)}
-                  className='is-[250px]'
-                  SelectProps={{ displayEmpty: true }}
-                >
-                  <MenuItem value=''>
-                    {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Ciudad}
-                  </MenuItem>
-
-                  {ciudadOptions.map(option => (
-                    <MenuItem key={option.cityId} value={option.cityId}>
-                      {option.city}
-                    </MenuItem>
-                  ))}
-                </CustomTextField> */}
-
-                {/* <CustomTextField
-                  select
-                  fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
-                  name='City'
-                  variant='outlined'
-                  placeholder='City'
-                  value={infoEmpresa.infoEmpresa[0].ciudad}
-                  onChange={e => handleInputChange('ciudad', String(e.target.value))}
-                >
-                  {ciudadOptions.map(option => (
-                    <MenuItem key={option.cityId} value={option.cityId}>
-                      {option.city}
-                    </MenuItem>
-                  ))}
-                </CustomTextField> */}
               </Grid>
-              <Grid item xs={4}>
+
+              <Grid item xs={6} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
                   label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
@@ -509,27 +468,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   onChange={e => handleInputChange('email', e.target.value)}
                 ></CustomTextField>
               </Grid>
-              {/* <Grid intem xs={4}>
-                <CustomTextField
-                  select
-                  id='select-country'
-                  onChange={e => handleInputChange('estado', e.target.value)}
-                  className='is-[250px]'
-                  SelectProps={{ displayEmpty: true }}
-                >
-                  <MenuItem value=''>
-                    {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-                  </MenuItem>
 
-                  {estadoOptions.map(option => (
-                    <MenuItem key={option.regionId} value={option.regionId}>
-                      {option.region}
-                    </MenuItem>
-                  ))}
-                  </CustomTextField>
-                  </Grid> */}
-
-              <Grid item xs={4}>
+              <Grid item xs={12}></Grid>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
                   select
@@ -547,7 +488,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   ))}
                 </CustomTextField>
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
                   select
                   fullWidth
@@ -565,7 +506,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   ))}
                 </CustomTextField>
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
                   select
                   fullWidth
@@ -575,7 +516,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='State'
                   value={infoEmpresa.infoEmpresa[0].estado}
                   onChange={e => handleInputChange('estado', String(e.target.value))}
-                  className={classNames('min-is-[300px]')}
                 >
                   <MenuItem value=''>
                     {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
@@ -587,6 +527,17 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     </MenuItem>
                   ))}
                 </CustomTextField>
+              </Grid>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion}
+                  name='Address'
+                  variant='outlined'
+                  placeholder='Address'
+                  value={infoEmpresa.infoEmpresa[0].direccion1}
+                  onChange={e => handleInputChange('direccion1', e.target.value)}
+                ></CustomTextField>
               </Grid>
             </Grid>
           </CardContent>
@@ -598,27 +549,43 @@ const FormCompany = ({ params }: CustomizerProps) => {
             <Grid container spacing={{ xs: 2, md: 8 }}>
               <Grid
                 item
-                xs={4}
                 display='flex'
                 justifyContent='center'
                 marginLeft={50}
                 alignItems='center'
-                style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F' }}
+                style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F', width: '293px', height: '274px' }}
               >
-                {UpFile.length == 0 ? (
+                {Image ? (
+                  <>
+                    <img src={valor.imageURL} width={200} height={50} alt='Logo' />
+                    <IconButton onClick={() => handleRemoveImag()}>
+                      <i className='tabler-x text-xl' />
+                    </IconButton>
+                  </>
+                ) : null}
+
+                {UpFile.length == 0 && !Image ? (
                   <div {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
                     <div
                       className='flex items-center flex-col'
                       style={{ alignItems: 'center', alignContent: 'center', display: UpFile }}
                     >
-                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                      <Avatar
+                        variant='rounded'
+                        className='bs-12 is-12 mbe-9'
+                        style={{ alignItems: 'center', alignContent: 'center' }}
+                      >
                         <i className='tabler-upload' />
                       </Avatar>
-                      <Typography variant='h4' className='mbe-2.5'>
+                      <Typography
+                        variant='h5'
+                        className='mbe-2.5'
+                        style={{ alignItems: 'center', alignContent: 'center' }}
+                      >
                         {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.STituloCardLogo}
                       </Typography>
-                      <Typography>
+                      <Typography style={{ alignItems: 'center', alignContent: 'center' }}>
                         {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.SubTituloCardLogo}
                         <a href='/' onClick={e => handlerVision(e)} className='text-textPrimary no-underline'></a>{' '}
                       </Typography>
@@ -633,23 +600,15 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
                 {files.length ? (
                   <>
-                    <List>{fileList}</List>
-                    <div className='buttons'>
-                      <Button
-                        color='error'
-                        className={classNames('min-is-[150px]')}
-                        variant='outlined'
-                        onClick={handleRemoveAllFiles}
-                      >
-                        Remove All
-                      </Button>
-                      <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[150px]')}>
-                        Upload Files
-                      </Button>
-                    </div>
+                    <Grid container spacing={2}>
+                      <Grid item xs={6} md={8}>
+                        <List>{fileList}</List>
+                      </Grid>
+                    </Grid>
                   </>
                 ) : null}
               </Grid>
+
               <Grid
                 item
                 xs={4}
@@ -660,7 +619,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
               >
                 <Typography variant='h5'>
                   {' '}
-                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloColores}
+                  {/* {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloColores} */}
                 </Typography>
                 <br />
                 <div className='flex items-center justify-between'>
@@ -721,34 +680,66 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     )}
                   </Popper>
                 </div>
+                <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3, marginTop: 10 }}>
+                  <Button
+                    size='large'
+                    variant='contained'
+                    className={classNames('min-is-[200px]')}
+                    onClick={() => {
+                      UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
+                        .then(response => {
+                          setAlert({ message: response, severity: 'success' })
+                        })
+                        .catch(error => {
+                          setAlert({ message: error, severity: 'error' })
+                        })
+                    }}
+                    disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
+                  >
+                    {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.BotonAceptar}
+                  </Button>
+                </Grid>
               </Grid>
             </Grid>
-            <br />
-            <br />
-            <br />
-            <br />
+
+            {files.length ? (
+              <>
+                <Grid
+                  container
+                  spacing={2}
+                  justifyContent='flex-start'
+                  alignItems='center'
+                  style={{ marginLeft: '190px' }}
+                >
+                  <Grid item xs={6} md={4}>
+                    <div
+                      className='buttons'
+                      style={{
+                        marginTop: '-20px',
+                        display: 'flex',
+                        justifyContent: 'flex-start',
+                        paddingRight: '20px'
+                      }}
+                    >
+                      <Button
+                        color='error'
+                        variant='outlined'
+                        onClick={handleRemoveAllFiles}
+                        className={classNames('min-is-[100px]')}
+                      >
+                        Remove All
+                      </Button>
+                      <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[100px]')}>
+                        Upload Files
+                      </Button>
+                    </div>
+                  </Grid>
+                </Grid>
+              </>
+            ) : null}
           </CardContent>
         </Card>
         <br />
-        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'right', gap: 3 }}>
-          <Button
-            size='large'
-            variant='contained'
-            className={classNames('min-is-[200px]')}
-            onClick={() => {
-              UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
-                .then(response => {
-                  setAlert({ message: response, severity: 'success' })
-                })
-                .catch(error => {
-                  setAlert({ message: error, severity: 'error' })
-                })
-            }}
-            disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
-          >
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.BotonAceptar}
-          </Button>
-        </Grid>
       </Grid>
     </div>
   )

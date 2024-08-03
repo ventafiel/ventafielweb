@@ -112,7 +112,13 @@
       "LabelsEmpresa": {
         "InformacionGeneral": "Informacion General",
         "CardTitulo1": "Contacto Principal",
+        "Actualizar": "Actualizar Usuario",
         "CardTitulo2": "Contacto Facturas y Pagos",
+        "SelectTurno": "Selecciona un turno",
+        "MorningShift": "Turno Mañana",
+        "AfternoonShift": "Turno Tarde",
+        "NightShift": "Turno Noche",
+        "Inactivar": "Inactivar",
         "CardTitulo3": "Contacto Administrador del Sistema",
         "NombreEmpresa": "Nombre Empresa",
         "Direccion": "Direccion",
@@ -134,7 +140,7 @@
         "turno": "Turno",
         "admin": "Administrador",
         "Recarga": "Recarga Celular",
-        "clave": "Clave",
+        "clave": "Pin terminal",
         "Codigo": "Codigo",
         "Rol": "Rol",
         "AdministraSitio": "Administra el Sitio",
@@ -160,6 +166,8 @@
       "TablasEmpresa": {
         "Clientes": "Clientes",
         "ClientesID": "Clientes ID",
+        "status": "Estatus",
+        "sucursalid": "Sucursale Id",
         "Pais": "Pais",
         "Codigo": "Codigo",
         "NombreUsuario": "Nombre del Usuario",
@@ -192,6 +200,7 @@
       "Funciones": {
         "Confirmar": "Confirmar",
         "Buscar": "Buscar",
+        "publicar": "Publicar foto",
         "NuevaSucursal": "Nueva Sucursal",
         "Exportar": "Exportar",
         "NuevoUsuario": "Nuevo Usuario",
@@ -231,11 +240,11 @@
       "DialogSucursal": {
         "tituloModificar": "Modificar Sucursal",
         "tituloCrear": "Crear Sucursal",
-        "rnc": "RNC Sucursal",
+        "rnc": "ID Sucursal",
         "nombre": "Nombre",
-        "texto1": "Linea de texto 1",
-        "texto2": "Linea de texto 2",
-        "texto3": "Linea de texto 3",
+        "texto1": "Direccion Oficina",
+        "texto2": "Direccion Sucursal",
+        "texto3": "Telefono",
         "boton1": "Guardar",
         "boton2": "Cancelar"
       }

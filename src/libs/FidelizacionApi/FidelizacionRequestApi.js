@@ -1,6 +1,6 @@
 'use client'
 
-import { FidelizacionAPI } from '../ApiConfi'
+import { FidelizacionAPI, AuthApI } from '../ApiConfi'
 
 export const getAllCustomers = async params => {
   try {
@@ -58,6 +58,34 @@ export const getConsumos = async params => {
       },
       body: JSON.stringify(dataparams)
     })
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const newTarjetaFidelizacion = async params => {
+  const request = {
+    empresaId: params.empresaid,
+    name: params.nombre,
+    email: params.correoElectronico,
+    cedula: params.cedula,
+    password: params.contrasena,
+    confirmPassword: params.contrasena
+  }
+
+  try {
+    const response = await fetch(`${AuthApI}/Fidelizacion/customer/newCustomer`, {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(request)
+    })
+
+    console.log('response', response)
 
     return await response.json()
   } catch (error) {
