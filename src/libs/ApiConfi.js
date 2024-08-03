@@ -5,6 +5,7 @@ export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
 export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
+
 //export const AuthApI = 'https://localhost:7018/api'
 
 export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'

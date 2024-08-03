@@ -77,7 +77,8 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
     console.log(params)
 
-    const Respons = await PostFactura(params)
+    await PostFactura(params)
+
     handleClose()
   }
 

@@ -20,7 +20,6 @@ type extraProps = CardStatsVerticalProps & {
 const CardStatsVertical = (props: extraProps) => {
   // Props
   const {
-    marginTop,
     stats,
     title,
     subtitle,

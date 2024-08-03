@@ -1,7 +1,7 @@
 'use client'
 
-import { useTheme, styled } from '@mui/material/styles'
-import { Box, Grid } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import { Grid } from '@mui/material'
 import ChartsStatus from '@/components/Comprobantes/CustomCards/ChartsStatusForComprobantes'
 import type { ThemeColor } from '@core/types'
 import DistributedBarChartOrder from '@/components/Comprobantes/CustomCards/DistributedBarchartOrderForComprobantes'
