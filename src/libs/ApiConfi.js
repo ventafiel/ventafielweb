@@ -8,7 +8,7 @@ export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
-// export const ComprobantesApI = 'https://localhost:32770/api'
+//export const ComprobantesApI = 'https://localhost:7143/api'
 export const ComprobantesApI = 'https://empresa.api.tennosbusiness.com/api'
 
 export const ReferimientosApi = 'https://localhost:7210/api'
