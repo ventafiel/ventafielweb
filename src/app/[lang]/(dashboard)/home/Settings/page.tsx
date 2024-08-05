@@ -1,15 +1,18 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 
-import { CardContent, Card, Grid, Typography, MenuItem } from '@mui/material'
+import type { SnackbarCloseReason } from '@mui/material'
+import { CardContent, Card, Grid, Tabs, Tab, Box, FormControlLabel, Switch, Alert, Snackbar } from '@mui/material'
 
-import classNames from 'classnames'
-import useMediaQuery from '@mui/material/useMediaQuery'
+// import classNames from 'classnames'
+// import useMediaQuery from '@mui/material/useMediaQuery'
 
-// Use `import type` for imports that are only used as types
-import type { Theme } from '@mui/material/styles'
+// // Use `import type` for imports that are only used as types
+// import type { Theme } from '@mui/material/styles'
 
-import TextField from '@/@core/components/mui/TextField'
+// import TextField from '@/@core/components/mui/TextField'
+
+import TextField from '@mui/material/TextField'
 
 // Local imports
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
@@ -17,6 +20,35 @@ import { GetConfiguracionEmpresa } from '@/libs/FidelizacionApi/FidelizacionConf
 import ButtonUpdateEmpresa from '@/components/utils/buttonUpdateEmpresa'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+
+interface TabPanelProps {
+  children?: React.ReactNode
+  index: number
+  value: number
+}
+
+function CustomTabPanel(props: TabPanelProps) {
+  const { children, value, index, ...other } = props
+
+  return (
+    <div
+      role='tabpanel'
+      hidden={value !== index}
+      id={`simple-tabpanel-${index}`}
+      aria-labelledby={`simple-tab-${index}`}
+      {...other}
+    >
+      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+    </div>
+  )
+}
+
+function a11yProps(index: number) {
+  return {
+    id: `simple-tab-${index}`,
+    'aria-controls': `simple-tabpanel-${index}`
+  }
+}
 
 const Page = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -37,6 +69,18 @@ const Page = () => {
     generar_boletos_puntos: 0,
     imprime_boletos: false
   })
+
+  const [valueTap, setValueTap] = useState(0)
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  const [open, setOpen] = useState(false)
+
+  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    setValueTap(newValue)
+  }
 
   useEffect(() => {
     if (datacompany.data && typeof datacompany.data === 'object') {
@@ -90,13 +134,13 @@ const Page = () => {
     }
   }, [datacompany.data])
 
-  const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
+  // const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
-  const handleSelectChange = (e: any) => {
-    const newValue = e.target.value === 'Si' ? true : false
+  // const handleSelectChange = (e: any) => {
+  //   const newValue = e.target.value === 'Si' ? true : false
 
-    setValue({ ...value, imprime_boletos: newValue })
-  }
+  //   setValue({ ...value, imprime_boletos: newValue })
+  // }
 
   const formatDate = (date: string) => {
     if (!date) return ''
@@ -124,227 +168,288 @@ const Page = () => {
     return formattedDate
   }
 
+  const reponseMessage = () => {
+    setAlert({ message: 'Los cambios de han guardado exitosamente', severity: 'success' })
+    setOpen(true)
+  }
+
+  const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+    if (reason === 'clickaway') {
+      return
+    }
+
+    setOpen(false)
+  }
+
   return (
-    <Card>
-      <CardContent className='sm:!p-12'>
-        <Grid>
-          <h2>
-            {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ConfiguracionFidelizacion}
-          </h2>
+    <>
+      <Snackbar
+        open={open}
+        autoHideDuration={4000}
+        onClose={handleClose}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert onClose={handleClose} severity={alert?.severity} variant='filled' sx={{ width: '100%' }}>
+          {alert?.message}
+        </Alert>
+      </Snackbar>
+
+      <Tabs value={valueTap} onChange={handleChange} aria-label='basic tabs example'>
+        <Tab label='Puntos' {...a11yProps(0)} />
+        <Tab label='Rifas / Sorteo' {...a11yProps(1)} />
+      </Tabs>
+      <CustomTabPanel value={valueTap} index={0}>
+        <Grid container spacing={5}>
+          <Grid item xs={15} sm={6} md={6} lg={6}>
+            <Card>
+              <CardContent className='sm:!p-12' style={{ height: '398.5px' }}>
+                <Grid>
+                  <h2>
+                    {/* {
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .ConfiguracionFidelizacion
+                    } */}
+                    Emisión de Puntos
+                  </h2>
+                </Grid>
+                <br />
+                <div className='flex flex-col gap-4 flex-wrap sm:flex-row'>
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .Montoparacalcularpuntos
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.monto_calcular_puntos || 0}
+                    name='monto_calcular_puntos'
+                    onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .Cantidaddepuntosregalar
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value.cantidad_punto_regalar}
+                    onChange={e => setValue({ ...value, cantidad_punto_regalar: Number(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .PuntosporReferimiento
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.puntos_referimiento || 0}
+                    onChange={e => setValue({ ...value, puntos_referimiento: Number(e.target.value) })}
+                  ></TextField>
+
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        defaultChecked
+                        checked={value?.imprimir_Total_puntos}
+                        onChange={e => setValue({ ...value, imprimir_Total_puntos: e.target.checked })}
+                      />
+                    }
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .ImprimirTotaldePuntos
+                    }
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={15} sm={6} md={6} lg={6}>
+            <Card>
+              <CardContent className='sm:!p-12' style={{ height: '398.5px' }}>
+                <Grid>
+                  <h2>
+                    {/* {
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .ConfiguracionFidelizacion
+                    } */}
+                    Canje de Puntos
+                  </h2>
+                </Grid>
+                <br />
+                <div className='flex flex-col gap-4 flex-wrap sm:flex-row'>
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ValordeCadaPunto
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.puntos_valor || 0}
+                    onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .FechaParaLimpiarPuntos
+                    }
+                    type='date'
+                    fullWidth
+                    value={formatDate(value?.fecha_limpiar_puntos ?? '')}
+                    onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.dias_vencer_puntos || 0}
+                    onChange={e => setValue({ ...value, dias_vencer_puntos: Number(e.target.value) })}
+                  ></TextField>
+                </div>
+              </CardContent>
+            </Card>
+          </Grid>
         </Grid>
+      </CustomTabPanel>
+      <CustomTabPanel value={valueTap} index={1}>
+        <Grid container spacing={5}>
+          <Grid item xs={15} sm={6} md={6} lg={6}>
+            <Card>
+              <CardContent className='sm:!p-12'>
+                <Grid>
+                  <h2>
+                    {/* {
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .ConfiguracionFidelizacion
+                    } */}
+                    Emisión de Boletos
+                  </h2>
+                </Grid>
+                <br />
+                <div className='flex flex-col gap-4 flex-wrap sm:flex-row'>
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .MontoparaEmitirBoletos
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value.boletos_monto}
+                    onChange={e => setValue({ ...value, boletos_monto: Number(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .CantidadDeBoletosEmitir
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value.boletos_cantidad}
+                    onChange={e => setValue({ ...value, boletos_cantidad: Number(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .PuntosParaGenerarBoletos
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.generar_boletos_puntos || 0}
+                    onChange={e => setValue({ ...value, generar_boletos_puntos: Number(e.target.value) })}
+                  ></TextField>
+
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        defaultChecked
+                        checked={value.imprime_boletos}
+                        onChange={e => setValue({ ...value, imprime_boletos: e.target.checked })}
+                      />
+                    }
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ImprimirBoletos
+                    }
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={15} sm={6} md={6} lg={6}>
+            <Card>
+              <CardContent className='sm:!p-12'>
+                <Grid>
+                  <h2>
+                    {/* {
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .ConfiguracionFidelizacion
+                    } */}
+                    Canje de Boletos
+                  </h2>
+                </Grid>
+                <br />
+                <div className='flex flex-col gap-4 flex-wrap sm:flex-row'>
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ValordeCadaPunto
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.puntos_valor || 0}
+                    onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .FechaParaLimpiarPuntos
+                    }
+                    type='date'
+                    fullWidth
+                    value={formatDate(value?.fecha_limpiar_puntos ?? '')}
+                    onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
+                  ></TextField>
+
+                  <TextField
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer
+                    }
+                    type='Number'
+                    fullWidth
+                    value={value?.dias_vencer_puntos || 0}
+                    onChange={e => setValue({ ...value, dias_vencer_puntos: Number(e.target.value) })}
+                  ></TextField>
+
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        defaultChecked
+                        checked={value?.redimir_boletos}
+                        onChange={e => setValue({ ...value, redimir_boletos: e.target.checked })}
+                      />
+                    }
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.RedimirBoletos
+                    }
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+      </CustomTabPanel>
+      <div className='flex flex-row gap-2 justify-between'>
         <br />
-        <Grid item xs={12}>
-          <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Sucursal}
-              </Typography>
-              <TextField
-                select
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.nombre || ''}
-                disabled
-              >
-                <MenuItem value={value.nombre} key={value.nombre}>
-                  {value.nombre}
-                </MenuItem>
-              </TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {
-                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                    .Montoparacalcularpuntos
-                }{' '}
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.monto_calcular_puntos || 0}
-                name='monto_calcular_puntos'
-                onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {
-                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                    .Cantidaddepuntosregalar
-                }
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value.cantidad_punto_regalar}
-                onChange={e => setValue({ ...value, cantidad_punto_regalar: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.PuntosporReferimiento}
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.puntos_referimiento || 0}
-                onChange={e => setValue({ ...value, puntos_referimiento: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ValordeCadaPunto}
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.puntos_valor || 0}
-                onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {
-                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                    .MontoparaEmitirBoletos
-                }
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value.boletos_monto}
-                onChange={e => setValue({ ...value, boletos_monto: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ImprimirTotaldePuntos}
-              </Typography>
-              <TextField
-                select
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.imprimir_Total_puntos == true ? 'Si' : 'No' || ''}
-                onChange={e => setValue({ ...value, imprimir_Total_puntos: e.target.value == 'Si' ? true : false })}
-              >
-                <MenuItem
-                  value={value.imprimir_Total_puntos == true ? 'Si' : 'Si'}
-                  key={String(value.imprimir_Total_puntos)}
-                >
-                  {value.imprimir_Total_puntos == true ? 'Si' : 'Si'}
-                </MenuItem>
-                <MenuItem
-                  value={value.imprimir_Total_puntos == true ? 'No' : 'No'}
-                  key={String(value.imprimir_Total_puntos)}
-                >
-                  {value.imprimir_Total_puntos == true ? 'No' : 'No'}
-                </MenuItem>
-              </TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {
-                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                    .CantidadDeBoletosEmitir
-                }
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value.boletos_cantidad}
-                onChange={e => setValue({ ...value, boletos_cantidad: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {
-                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                    .FechaParaLimpiarPuntos
-                }
-              </Typography>
-              <TextField
-                type='date'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={formatDate(value?.fecha_limpiar_puntos ?? '')}
-                onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.RedimirBoletos}
-              </Typography>
-              <TextField
-                select
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.redimir_boletos == true ? 'Si' : 'No' || ''}
-                onChange={e => setValue({ ...value, redimir_boletos: e.target.value == 'Si' ? true : false })}
-              >
-                <MenuItem value={value.redimir_boletos == true ? 'Si' : 'Si'} key={String(value.redimir_boletos)}>
-                  {value.redimir_boletos == true ? 'Si' : 'Si'}
-                </MenuItem>
-                <MenuItem value={value.redimir_boletos == true ? 'No' : 'No'} key={String(value.redimir_boletos)}>
-                  {value.redimir_boletos == true ? 'No' : 'No'}
-                </MenuItem>
-              </TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer}
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.dias_vencer_puntos || 0}
-                onChange={e => setValue({ ...value, dias_vencer_puntos: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {
-                  TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                    .PuntosParaGenerarBoletos
-                }
-              </Typography>
-              <TextField
-                type='Number'
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value?.generar_boletos_puntos || 0}
-                onChange={e => setValue({ ...value, generar_boletos_puntos: Number(e.target.value) })}
-              ></TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <Typography className='font-medium' color='text.primary'>
-                {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.ImprimirBoletos}
-              </Typography>
-              <TextField
-                select
-                className={classNames('min-is-[400px]', { 'is-1/2': isBelowSmScreen })}
-                value={value.imprime_boletos ? 'Si' : 'No'}
-                onChange={handleSelectChange}
-              >
-                <MenuItem value='Si'>Si</MenuItem>
-                <MenuItem value='No'>No</MenuItem>
-              </TextField>
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <br />
-              <ButtonUpdateEmpresa data={value} />
-            </div>
-          </div>
-        </Grid>
-      </CardContent>
-    </Card>
+        <div>
+          <ButtonUpdateEmpresa responseMessage={reponseMessage} data={value} />
+        </div>
+      </div>
+    </>
   )
 }
 

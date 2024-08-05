@@ -56,9 +56,9 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
     }
 
     if (type === 0) {
-      InsertCategory(request)
+      await InsertCategory(request)
     } else {
-      UpdateCategory(request)
+      await UpdateCategory(request)
     }
 
     onCloseUpdate()
