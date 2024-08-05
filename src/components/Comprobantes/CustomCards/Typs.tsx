@@ -37,7 +37,7 @@ type Props = {
 
 const Typs = ({ data }: Props) => {
   return (
-    <Card>
+    <Card className='w-[500px]'>
       <CardHeader
         title='Sales by Countries'
         subheader='Monthly Sales Overview'
@@ -58,9 +58,7 @@ const Typs = ({ data }: Props) => {
                 </Typography>
               </div>
               <div className='flex items-center gap-1'>
-                <Typography
-                  variant='h6'
-                >{`${item.trendNumber}`}</Typography>
+                <Typography variant='h6'>{`${item.trendNumber}`}</Typography>
               </div>
             </div>
           </div>
