@@ -16,7 +16,6 @@ import { useEffect, useState } from 'react'
 import DialogCloseButton from '../utils/DialogCloseButton'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FindCredenciales, PostFactura } from '@/libs/ComprobantesApi/ComprobantesRequest'
-import { parse } from 'path'
 
 type Prop = {
   open: boolean
