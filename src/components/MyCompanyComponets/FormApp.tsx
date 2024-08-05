@@ -43,7 +43,7 @@ function FormApp() {
     politicaPrivacidad: '',
     descripcionBreve: '',
     descripcionCompleta: '',
-    empresaid: 8
+    empresaid: valor.empresaId
   })
 
   // useEffect(() => {
@@ -87,13 +87,23 @@ function FormApp() {
 
   // const [value] = useState<FormType>(initialgeneraldata)
 
-  const handleInputChange = (field: keyof any, value: any) => {
+  // const handleInputChange = (field: keyof any, value: any) => {
+  //   setDataForm(prevState => ({
+  //     ...prevState,
+  //     formUser: prevState.formUser.map(item => ({
+  //       ...item,
+  //       [field]: value
+  //     })) as [any]
+  //   }))
+  // }
+  const handleInputChange = (field: keyof FormType['formUser'][0], value: any) => {
     setDataForm(prevState => ({
-      ...prevState,
-      formUser: prevState.formUser.map(item => ({
-        ...item,
-        [field]: value
-      })) as [any]
+      formUser: [
+        {
+          ...prevState.formUser[0],
+          [field]: value
+        }
+      ]
     }))
   }
 
@@ -108,18 +118,23 @@ function FormApp() {
 
   const GuardarFormulario = async () => {
     try {
-      const formData = dataForm.formUser[0]
+      let formData = dataForm.formUser[0]
 
-      if (formData.nombre.length > 0) {
+      if (formData.nombre.length > 0 && formData.empresaid > 0) {
         await UpdateForm(formData)
         console.log('Datos actualizados:', formData)
       } else {
+        formData = { ...formData, empresaid: valor.empresaId }
+
+        console.log('Este es el valor de formDAta', formData)
         await InsertForm(formData)
         console.log('Datos insertados:', formData)
       }
     } catch (error) {
       console.error('Error al guardar el formulario:', error)
     }
+
+    location.reload()
   }
 
   return (
@@ -135,7 +150,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Nombre de la aplicación</Typography>}
                   name='NameApp'
                   variant='outlined'
-                  value={dataForm.formUser.map(x => x.nombre)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].nombre : ''}
                   onChange={e => handleInputChange('nombre', String(e.target.value))}
 
                   //className={'is-[650px]'}
@@ -148,7 +163,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Correo Electrónico de Contacto</Typography>}
                   name='Email'
                   variant='outlined'
-                  value={dataForm.formUser.map(x => x.correoElectronicoContacto)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].correoElectronicoContacto : ''}
                   onChange={e => handleInputChange('correoElectronicoContacto', String(e.target.value))}
                 ></CustomTextField>
               </Grid>
@@ -160,7 +175,7 @@ function FormApp() {
                   name='Address'
                   variant='outlined'
                   SelectProps={{ displayEmpty: true }}
-                  value={dataForm.formUser.map(x => x.categoria)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].categoria : ''}
                   onChange={e => handleInputChange('categoria', String(e.target.value))}
                 >
                   <MenuItem key='Negocio' value='Negocio'>
@@ -180,7 +195,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Página Web (opcional)</Typography>}
                   name='pageweb'
                   variant='outlined'
-                  value={dataForm.formUser.map(x => x.paginaWeb)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].paginaWeb : ''}
                   onChange={e => handleInputChange('paginaWeb', String(e.target.value))}
                 ></CustomTextField>
               </Grid>
@@ -190,7 +205,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Enlace Política de privacidad</Typography>}
                   name='privacypolitic'
                   variant='outlined'
-                  value={dataForm.formUser.map(x => x.politicaPrivacidad)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].politicaPrivacidad : ''}
                   onChange={e => handleInputChange('politicaPrivacidad', String(e.target.value))}
                 ></CustomTextField>
               </Grid>
@@ -201,7 +216,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Descripción Breve</Typography>}
                   name='descriptbreve'
                   variant='outlined'
-                  value={dataForm.formUser.map(x => x.descripcionBreve)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].descripcionBreve : ''}
                   onChange={e => handleInputChange('descripcionBreve', String(e.target.value))}
                 ></CustomTextField>
                 <p>(80 caracteres)</p>
@@ -214,7 +229,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Descripción Completa</Typography>}
                   name='descriptcompl'
                   variant='outlined'
-                  value={dataForm.formUser.map(x => x.descripcionCompleta)}
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].descripcionCompleta : ''}
                   onChange={e => handleInputChange('descripcionCompleta', String(e.target.value))}
                 ></CustomTextField>
                 <p> (Hasta 4000 caracteres) </p>
