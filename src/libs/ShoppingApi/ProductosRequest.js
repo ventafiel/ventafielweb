@@ -97,3 +97,31 @@ export const UpdateProductos = async params => {
     throw new Error(error)
   }
 }
+
+export const EditIsEnable = async params => {
+  try {
+    await fetch(`${EcommerceApI}/Products/EditIsEnable`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        id: params.id,
+        categoryId: params.categoria,
+        code: params.code,
+        empresaid: params.empresaid,
+        nombre: params.producto,
+        descripcion: params.productoSub,
+        precio: params.precio,
+        quantity: params.qty,
+        sku: params.sku,
+        imageUrl: params.avatar,
+        dateCreated: new Date(),
+        estadoId: params.status,
+        IsEnable: params.IsEnable
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
