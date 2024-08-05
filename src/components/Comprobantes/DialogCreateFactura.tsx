@@ -38,6 +38,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
       {
         terminal: '',
         nombre: ''
+        
       }
     ],
     getClientes: { nombre: '', rnc: '' },
