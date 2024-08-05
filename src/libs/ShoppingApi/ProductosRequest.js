@@ -1,6 +1,6 @@
 'use client'
 
-import { EcommerceApI } from '../ApiConfi'
+import { Ecommerce } from '../ApiConfi'
 
 export const GetProducts = async params => {
   console.log(params)
@@ -8,7 +8,7 @@ export const GetProducts = async params => {
   try {
     console.log({ params })
 
-    const response = await fetch(`${EcommerceApI}/Products/GetProducts?empresaid=${params.empresaid}`, {
+    const response = await fetch(`${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}`, {
       method: 'GET'
     })
 
@@ -40,7 +40,7 @@ export const InsertProducts = async params => {
 
     console.log(data)
 
-    await fetch(`${EcommerceApI}/Products/PostProductos`, {
+    await fetch(`${Ecommerce}/Products/PostProductos`, {
       method: 'POST',
 
       headers: {
@@ -73,7 +73,7 @@ export const UpdateProductos = async params => {
   console.log('Estos son los parametros', params)
 
   try {
-    await fetch(`${EcommerceApI}/Products/PutProductos`, {
+    await fetch(`${Ecommerce}/Products/PutProductos`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -91,6 +91,34 @@ export const UpdateProductos = async params => {
         imageUrl: params.avatar,
         dateCreated: new Date(),
         estadoId: params.status
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const EditIsEnable = async params => {
+  try {
+    await fetch(`${Ecommerce}/Products/EditIsEnable`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        id: params.id,
+        categoryId: params.categoria,
+        code: params.code,
+        empresaid: params.empresaid,
+        nombre: params.producto,
+        descripcion: params.productoSub,
+        precio: params.precio,
+        quantity: params.qty,
+        sku: params.sku,
+        imageUrl: params.avatar,
+        dateCreated: new Date(),
+        estadoId: params.status,
+        IsEnable: params.IsEnable
       })
     })
   } catch (error) {

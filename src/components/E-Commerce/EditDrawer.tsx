@@ -172,9 +172,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             onChange={e => setValue({ ...value, categoria: e.target.value })}
             label='Categoria'
           >
-            <MenuItem value='22'>Electronic</MenuItem>
-            <MenuItem value='23'>Home Decor</MenuItem>
-            <MenuItem value='21'>Shoes</MenuItem>
+            <MenuItem value='59'>lapiz</MenuItem>
+            <MenuItem value='57'>Utiles Escolares</MenuItem>
+            <MenuItem value='65'>Celulares</MenuItem>
             <MenuItem value='1'>Accesories</MenuItem>
           </CustomTextField>
 

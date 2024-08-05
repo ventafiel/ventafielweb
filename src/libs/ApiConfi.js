@@ -24,11 +24,11 @@ export const UploadFile = 'https://localhost:7155/api'
 export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
 //export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
-//export const Ecommerce = 'http://localhost:5259/api'
+// export const Ecommerce = 'http://localhost:5259/api'
+
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
 export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
-export const EcommerceApI = 'http://localhost:5259/api'
 
 // local
 // export const SorteoApI = 'https://localhost:7015/api'
