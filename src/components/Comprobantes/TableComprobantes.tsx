@@ -177,6 +177,7 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
 
   const params = {
     rnc: Values.rnc,
+    clienteId: Values.clienteId,
     month: mes,
     year: año
   }

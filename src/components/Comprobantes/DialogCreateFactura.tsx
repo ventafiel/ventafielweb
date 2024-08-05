@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import DialogCloseButton from '../utils/DialogCloseButton'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FindCredenciales, PostFactura } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import { parse } from 'path'
 
 type Prop = {
   open: boolean
@@ -31,8 +32,8 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
   const [dateDesde, setdateDesde] = useState<Date>(new Date())
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
-  const ValuesFiltros: FacturaType = {
-    productos: [{ nombre: '', itbis: 0 }],
+  /* const ValuesFiltros: FacturaType = {
+    productos: [{ nombre: '', itbis: 0, codigo: '' }],
     getOperarios: [{ usuario: '' }],
     getTerminales: [
       {
@@ -41,13 +42,35 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
       }
     ],
     getClientes: { nombre: '', rnc: '' },
-    tiposFacturas: { tipos: [{ nombre: '' }] },
+    tiposFacturas: { tipos: [{ nombre: '', tipo: 0 }] },
     RncEmpresa: { rnc: '', nombre: '' },
     Monto: 0,
     Forma_de_Pago: [{ nombre: '', value: 0 }],
     Fecha: new Date(),
     Detalle: ''
+  } */
+
+  const ValuesFiltros: FacturaType = {
+    nombreProductos: '',
+    codigoProductos: '',
+    itbis: 0,
+    operarios: '',
+    idTerminales: '',
+    nombreTerminales: '',
+    nombreClientes: '',
+    rncCliente: '',
+    idTiposFacturas: 0,
+    nombreTiposFacturas: '',
+    rncEmpresa: '',
+    nombreRncEmpresa: '',
+    monto: 0,
+    id_Forma_de_Pago: 0,
+    nombre_Forma_de_Pago: '',
+    fecha: new Date(),
+    detalle: ''
   }
+
+  const [postData, setPostData] = useState<FacturaType>(ValuesFiltros)
 
   const [data, Setdata] = useState<FindCredencialesType>({ credenciales: [{ nombre: '' }] })
 
@@ -64,15 +87,15 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
   const handlerSave = async () => {
     const params = {
       rnc: Values.rnc,
-      tipoFactura: Number(ValuesFiltros.tiposFacturas.tipos.map(x => x.tipo)),
-      monto: Number(ValuesFiltros.Monto),
+      tipoFactura: Number(postData.idTiposFacturas),
+      monto: Number(postData.monto),
       itbis: 0,
-      rnc_cliente: String(ValuesFiltros.getClientes.rnc),
-      codigoProducto: Number(ValuesFiltros.productos[0].codigo),
-      terminal: String(ValuesFiltros.getTerminales[0].terminal),
-      operario: String(ValuesFiltros.getOperarios[0].usuario),
-      concepto: String(ValuesFiltros.Detalle),
-      formapago: String(ValuesFiltros.Forma_de_Pago[0].value)
+      rnc_cliente: String(postData.rncCliente),
+      codigoProducto: String(postData.codigoProductos),
+      terminal: String(postData.idTerminales),
+      operario: String(postData.operarios),
+      concepto: String(postData.detalle),
+      formapago: String(postData.id_Forma_de_Pago)
     }
 
     console.log(params)
@@ -83,7 +106,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
   }
 
   const handlerFindRnc = async () => {
-    const response = await FindCredenciales(ValuesFiltros.getClientes.rnc)
+    const response = await FindCredenciales(postData.rncCliente)
 
     Setdata(...[response as FindCredencialesType])
   }
@@ -114,9 +137,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                   select
                   label={'Tipo de NCF'}
                   className={'is-[500px]'}
-                  onChange={e => {
-                    ValuesFiltros.tiposFacturas.tipos[0].tipo = Number(e.target.value)
-                  }}
+                  onChange={e => setPostData({ ...postData, idTiposFacturas: Number(e.target.value) })}
                 >
                   {dataFiltro.tiposFacturas?.tipos.map(x => (
                     <MenuItem value={x.tipo} key={x.tipo}>
@@ -130,7 +151,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                   select
                   label={'Producto'}
                   className={'is-[315px]'}
-                  onChange={e => (ValuesFiltros.productos[0].codigo = e.target.value)}
+                  onChange={e => setPostData({ ...postData, codigoProductos: e.target.value })}
                 >
                   {dataFiltro.productos?.map(x => (
                     <MenuItem value={x.codigo} key={x.codigo}>
@@ -144,10 +165,12 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                   select
                   label={'Usuario'}
                   className={'is-[315px]'}
-                  onChange={e => {
-                    ValuesFiltros.getOperarios[0].usuario = ''
-                    ValuesFiltros.getOperarios[0].usuario = e.target.value
-                  }}
+                  onChange={e =>
+                    setPostData({
+                      ...postData,
+                      operarios: e.target.value
+                    })
+                  }
                 >
                   {dataFiltro.getOperarios?.map(x => (
                     <MenuItem value={x.usuario} key={x.usuario}>
@@ -161,10 +184,12 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                   select
                   label={'Terminal'}
                   className={'is-[320px]'}
-                  onChange={e => {
-                    ValuesFiltros.getTerminales[0].terminal = ''
-                    ValuesFiltros.getTerminales[0].terminal = e.target.value
-                  }}
+                  onChange={e =>
+                    setPostData({
+                      ...postData,
+                      idTerminales: e.target.value
+                    })
+                  }
                 >
                   {dataFiltro.getTerminales?.map(x => (
                     <MenuItem value={x.terminal} key={x.terminal}>
@@ -178,10 +203,12 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                 <TextField
                   label={'RNC\\Cédula:'}
                   className={'is-[310px]'}
-                  onChange={e => {
-                    ValuesFiltros.getClientes.rnc = ''
-                    ValuesFiltros.getClientes.rnc = e.target.value
-                  }}
+                  onChange={e =>
+                    setPostData({
+                      ...postData,
+                      rncCliente: e.target.value
+                    })
+                  }
                 ></TextField>
               </Grid>
 
@@ -213,7 +240,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                   type='Number'
                   label={'Monto:'}
                   className={'is-[315px]'}
-                  onChange={e => (ValuesFiltros.Monto = Number(e.target.value))}
+                  onChange={e => setPostData({ ...postData, monto: Number(e.target.value) })}
                 ></TextField>
               </Grid>
 
@@ -222,7 +249,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                   select
                   label={'Forma de Pago:'}
                   className={'is-[315px]'}
-                  onChange={e => (ValuesFiltros.Forma_de_Pago[0].value = Number(e.target.value))}
+                  onChange={e => setPostData({ ...postData, id_Forma_de_Pago: Number(e.target.value) })}
                 >
                   <MenuItem value={1} key={1}>
                     {'Efectivo'}
@@ -265,7 +292,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                 <TextField
                   label={'Detalle:'}
                   style={{ height: 10, width: 1025 }}
-                  onChange={e => (ValuesFiltros.Detalle = e.target.value)}
+                  onChange={e => setPostData({ ...postData, detalle: e.target.value })}
                 ></TextField>
               </Grid>
 
