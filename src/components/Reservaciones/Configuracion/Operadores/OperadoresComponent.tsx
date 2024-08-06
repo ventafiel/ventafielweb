@@ -1,11 +1,10 @@
 'use client'
-import { useEffect, useState } from 'react'
+import {  useState } from 'react'
 
 // MUI Imports
 import MenuItem from '@mui/material/MenuItem'
 
 import List from '@mui/material/List'
-import Avatar from '@mui/material/Avatar'
 import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
@@ -22,9 +21,9 @@ import { Button, Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/mate
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { getLocalizedUrl } from '@/utils/i18n'
-import { Locale } from '@/configs/i18n'
-import { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
-import moment from 'moment'
+import type { Locale } from '@/configs/i18n'
+import type { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
+import  moment from 'moment'
 import { CreateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 
 type FileProp = {
