@@ -69,7 +69,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
 
   if (path.length == 4) {
     if (!verificacionAcciones(pathname.substring(3))) {
-      redirect('/home')
+      //redirect('/home')
     }
   }
 
