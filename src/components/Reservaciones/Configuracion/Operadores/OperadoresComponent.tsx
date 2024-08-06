@@ -18,9 +18,11 @@ import { useDropzone } from 'react-dropzone'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/material'
+import { Button, Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { getLocalizedUrl } from '@/utils/i18n'
+import { Locale } from '@/configs/i18n'
 
 type FileProp = {
   name: string
@@ -30,6 +32,7 @@ type FileProp = {
 
 const OperadoresComponent = () => {
   const params = useParams()
+  const { lang: locale } = useParams()
 
   const [files, setFiles] = useState<File[]>([])
 
@@ -91,33 +94,9 @@ const OperadoresComponent = () => {
     <Card>
       <CardHeader title={'Informacion General'}/>
       <CardContent>
-      <Grid container spacing={3}>
-            <Grid item xs={12} md={6} display='flex' justifyContent='center' alignItems='center'>
-              <div {...getRootProps({ className: 'dropzone' })} className='flex items-center'>
-                <input {...getInputProps()} />
-                <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mr-4'>
-                  <i className='tabler-camera-plus' />
-                </Avatar>
-                <div>
-                  <Typography variant='h4' className='mbe-2.5'>
-                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.subirFoto}
-                  </Typography>
-                  <Typography>
-                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.descripcionFoto1}
-                  </Typography>
-                  <Typography>
-                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.descripcionFoto2}
-                  </Typography>
-                </div>
-              </div>
-              {files.length ? (
-                <>
-                  <List>{fileList}</List>
-                </>
-              ) : null}
-            </Grid>
+      <Grid container justifyContent={'center'} spacing={{xs:3, sm:8}}>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={6} md={6} lg={7}>
               <div className='grid grid-cols-2 gap-4'>
                 <div>
                   <CustomTextField
@@ -185,14 +164,59 @@ const OperadoresComponent = () => {
               </div>
             </Grid>
 
-            <Grid item xs={12} md={12}>
-              <Grid container spacing={3} justifyContent='center'>
-                <Grid item xs={12} sm={4} md={1.5}>
+            <Grid item xs={3}  
+           style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F', width: '293px', height: '274px' }} 
+            display='flex'
+            justifyContent='center'
+            textAlign={'center'} 
+            alignItems={'center'} 
+            marginLeft={20}>
+              <div {...getRootProps({ className: 'dropzone' })} >
+                <div                       
+                  className='flex items-center flex-col'
+                  style={{ alignItems: 'center', alignContent: 'center' }}>
+                <input {...getInputProps()} />
+
+                {/* <Avatar variant='rounded'  className='bs-12 is-12 mbe-9 mr-4'>
+                  <i className='tabler-camera-plus' />
+                </Avatar> */}
+
+                </div>
+                <div>
+                  <Typography variant='h4' className='mbe-2.5'>
+                    {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.subirFoto}
+                  </Typography>
+                  <Button
+                  color='primary'
+                  variant='tonal'>
+                    Buscar Imagen
+                  </Button>
+                </div>
+              </div>
+              {files.length ? (
+                <>
+                  <List>{fileList}</List>
+                </>
+              ) : null}
+            </Grid>
+
+            <Grid 
+            container 
+            item xs={10.5} 
+            borderBottom={'1px'} 
+            style={{borderBottomStyle: 'inset', borderBlockColor : 'opacity:0.22 #2F2B3D1F'}} >
+            <Typography  variant={'h3'}>Disponibilidad</Typography>
+            </Grid>
+            
+            <Grid item xs={12}  container justifyContent={'center'} marginLeft={7} >
+                <Grid xs={1.6}>
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.lunes}</label>
+                  <br/>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
+                    placeholderText='Desde'
                     selected={time}
                     timeIntervals={15}
                     showTimeSelectOnly
@@ -206,6 +230,7 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -223,7 +248,7 @@ const OperadoresComponent = () => {
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={1.5}>
+                <Grid  xs={1.6} >
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.martes}</label>
                   <AppReactDatepicker
@@ -242,6 +267,7 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -259,7 +285,7 @@ const OperadoresComponent = () => {
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={1.5}>
+                <Grid  xs={1.6} >
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.miercoles}</label>
                   <AppReactDatepicker
@@ -278,6 +304,7 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -295,7 +322,7 @@ const OperadoresComponent = () => {
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={1.5}>
+                <Grid  xs={1.6}>
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.jueves}</label>
                   <AppReactDatepicker
@@ -314,6 +341,7 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
                   <AppReactDatepicker
                     showTimeSelect
                     className='is-[100px]'
@@ -331,7 +359,7 @@ const OperadoresComponent = () => {
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={1.5}>
+                <Grid  xs={1.6} >
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.viernes}</label>
                   <AppReactDatepicker
@@ -350,6 +378,7 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -367,7 +396,7 @@ const OperadoresComponent = () => {
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={1.5}>
+                <Grid xs={1.6}>
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sabado}</label>
                   <AppReactDatepicker
@@ -386,6 +415,8 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
+                  
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -403,7 +434,7 @@ const OperadoresComponent = () => {
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={1.5}>
+                <Grid xs={1.6} >
                   <Checkbox />
                   <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.domingo}</label>
                   <AppReactDatepicker
@@ -422,6 +453,7 @@ const OperadoresComponent = () => {
                       />
                     }
                   />
+                  <br/>
                   <AppReactDatepicker
                     className='is-[100px]'
                     showTimeSelect
@@ -440,6 +472,17 @@ const OperadoresComponent = () => {
                   />
                 </Grid>
               </Grid>
+
+
+            <Grid item xs={12} marginLeft={125}>
+              <div className='flex items-center gap-4'>
+                <Button variant='tonal' color='secondary' type='reset' href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}>
+                Cancelar
+              </Button>
+              <Button variant='contained' color='primary' type='submit'>
+                Guardar
+              </Button>
+              </div>
             </Grid>
           </Grid>
       </CardContent>

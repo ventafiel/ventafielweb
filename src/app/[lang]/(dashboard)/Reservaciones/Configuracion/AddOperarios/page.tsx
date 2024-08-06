@@ -5,7 +5,6 @@ import OperadoresComponent from "@/components/Reservaciones/Configuracion/Operad
 const AddOperario = () => {
     return (
         <div>
-        {' '}
         <OperadoresComponent/>
         </div>
     )

@@ -303,7 +303,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             startIcon={<i className='tabler-plus' />}
             variant='contained'
             className='is-full sm:is-auto'
-            href='Configuracion/AddOperario'
+            href='Configuracion/AddOperarios'
             >
             Crear Operario
             </Button>
