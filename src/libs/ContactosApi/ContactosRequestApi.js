@@ -3,12 +3,44 @@
 
 import { SoporteApI } from '../ApiConfi'
 
+async function getToken() {
+  const userRequest = {
+    username: 'fquezada',
+    password: '@Tennos2022',
+    remember_me: false
+  }
+  let token = ''
+
+  try {
+    const response = await fetch('https://apicloud.magycorp.com:48028/api/Auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(userRequest)
+    })
+
+    const data = await response.json()
+    token = data.token
+  } catch (error) {
+    console.error('Error:', error)
+  }
+
+  return token
+}
+
 export const GetContacts = async params => {
+  console.log('TOKEN')
+  const token = await getToken()
+  console.log(token)
   try {
     const response = await fetch(
-      `${SoporteApI}/Soporte/getsupportcontacts?clientcode=${params.ClienteCode}&companycode=${params.companycode}`,
+      `https://apicloud.magycorp.com:48028/api/contacts/GetContactByCustomerCode?customerCode=${params.ClienteCode}&companyCode=${params.companycode}&currentUserId=${params.clienteId}&CompanySelected=${params.companycode}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       }
     )
 
