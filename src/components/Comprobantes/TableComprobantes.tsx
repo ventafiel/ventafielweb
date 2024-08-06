@@ -61,6 +61,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button } from '@mui/material'
 import DialogCreateFactura from './DialogCreateFactura'
 import { GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
+import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -157,16 +158,45 @@ const monthsList = getMonthsList()
 const yearsList = getYearsList()
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
+type ComprobantesListTableProps = {
+  handleAñoState: (state: string) => void
+  handleMesState: (state: string) => void
+}
+
+const ComprobantesListTable = ({ handleAñoState, handleMesState }: ComprobantesListTableProps) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[FacturasData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
-  const Values = JSON.parse(localStorage.getItem("Values")!);
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const [FiltroData, SetFiltroData] = useState([])
+
+  const [data, setData] = useState<Array<FacturaType>>([])
+
+  const params = {
+    rnc: Values.rnc,
+    clienteId: Values.clienteId,
+    month: mes,
+    year: año
+  }
+
+  useEffect(() => {
+    handleAñoState(año)
+  }, [año])
+
+  useEffect(() => {
+    handleMesState(mes)
+  }, [mes])
+
+  useEffect(() => {
+    GetAllComprobantes(params).then(response => {
+      if (Array.isArray(response)) {
+        setData(response)
+      }
+    })
+  }, [año, mes])
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -390,23 +420,15 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
   const OnclickHandler = async () => {
-  const result = await GetAllFiltrosConsumos(Values.rnc)
-  
+    const result = await GetAllFiltrosConsumos(Values.rnc)
+
     SetFiltroData(...[result])
-    setOpenCreate(true);
+    setOpenCreate(true)
   }
 
   const OncloseHandler = () => {
-    setOpenCreate(false);
-  }  
-
-  useEffect(() => {
-    const filteredData = FacturasData
-
-    setData(filteredData)
-  }, [FacturasData, setData])
-
-
+    setOpenCreate(false)
+  }
 
   return (
     <Card>
@@ -482,7 +504,12 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Buttonexport data={data} />
-          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={OnclickHandler}>
+          <Button
+            variant='contained'
+            startIcon={<i className='tabler-plus' />}
+            className='is-full sm:is-auto'
+            onClick={OnclickHandler}
+          >
             Crear Factura
           </Button>
         </div>
@@ -553,11 +580,11 @@ const ComprobantesListTable = ({ FacturasData }: { FacturasData: any }) => {
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
       <Grid>
-       <DialogCreateFactura
+        <DialogCreateFactura
           open={openCreate}
           onClose={OncloseHandler}
           Filtros={FiltroData != null ? FiltroData : []}
-          />
+        />
       </Grid>
     </Card>
   )

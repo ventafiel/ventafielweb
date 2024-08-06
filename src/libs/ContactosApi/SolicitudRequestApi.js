@@ -26,6 +26,8 @@ export const getToken = async () => {
 }
 
 export const InsertSolicitud = async params => {
+  console.log('TIPOS')
+  console.log(params)
   const token = await getToken()
 
   let formData = new FormData()
