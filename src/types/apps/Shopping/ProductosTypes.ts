@@ -19,13 +19,15 @@ export type ProductosTypes2 = {
   producto: string
   productoSub: string
   avatar: string
-  categoria: string
+  categoryId: number
+  categorias: { id: number; nombre: string }[]
   iconCategoria: string
   stock: string
   sku: string
   precio: number
   qty: number
-  status: string
+  statusId: number
+  status: { id: number; nombre: string }[]
   code: string
   empresaid: number
 }

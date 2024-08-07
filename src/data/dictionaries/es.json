@@ -572,6 +572,7 @@
   },
   "Compras": {
     "Crear": "Crear",
+    "Clientes": "Clientes",
     "Categoria": "Categoria",
     "CategoriaTabla": {
       "buscarCategoria": "Buscar Categoria",
