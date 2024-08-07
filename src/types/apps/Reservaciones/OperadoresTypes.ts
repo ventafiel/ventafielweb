@@ -1,11 +1,41 @@
 export type OperadoresType = {
-    id: number,
-    nombre: string,
-    cedula: string,
-    correo: string,
-    telefono: string,
-    titulo: string,
+    Id: number,
+    Nombre: string,
+    Cedula: string,
+    Correo: string,
+    Telefono: string,
+    Titulo: string,
     empresaId: number,
-    fechaCreacion: string,
-    isEnable: boolean
+    FechaCreacion: string,
+    isEnable: boolean,
+    Image_Url: string
 }
+
+export type Disponibilidad = {
+    Lunes: boolean;
+    Martes: boolean;
+    Miercoles: boolean;
+    Jueves: boolean;
+    Viernes: boolean;
+    Sabado: boolean;
+    Domingo: boolean;
+  }
+  
+  export type Horarios = {
+    HoraInicio_Lunes: string,
+    HoraFin_Lunes: string,
+    HoraInicio_Martes: string,
+    HoraFin_Martes: string,
+    HoraInicio_Miercoles: string,
+    HoraFin_Miercoles: string,
+    HoraInicio_Jueves: string,
+    HoraFin_Jueves: string,
+    HoraInicio_Viernes: string,
+    HoraFin_Viernes: string,
+    HoraInicio_Sabado: string,
+    HoraFin_Sabado: string,
+    HoraInicio_Domingo: string,
+    HoraFin_Domingo: string,
+  }
+  
+  

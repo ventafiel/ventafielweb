@@ -1,13 +1,50 @@
 'use client'
 
 import OperadoresComponent from "@/components/Reservaciones/Configuracion/Operadores/OperadoresComponent"
+import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi"
+import { GetOperador } from "@/libs/ReservacionesApi/OperadoresRequest"
+import { Disponibilidad, Horarios, OperadoresType } from "@/types/apps/Reservaciones/OperadoresTypes"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
+
+
+type Resultados = {
+    operador: OperadoresType [],
+    horario: Horarios [],
+    disponibilidad: Disponibilidad []
+}
 
 const AddOperario = () => {
 
+
+const parameters = useSearchParams()
+
+const OrdenID = parameters.get("id")
+
+const UserInfo = JSON.parse(localStorage.getItem("Values")!)
+
+const Params = {
+    empresaId : UserInfo.empresaId,
+    id: OrdenID
+}
+
+const DataRequest: any = UseFidelizacionHook(GetOperador, Params)
+
+const [Data, SetData] = useState(DataRequest as Resultados)
+
+useEffect(()=> {
+    SetData(DataRequest.data as Resultados)
+}, [DataRequest.data])
+
+
     return (
         <div>
-        <OperadoresComponent data={[] as any} Horarios={[] as any} disponibilidad={[] as any}/>
-        </div>
+                <OperadoresComponent 
+                data={Data.operador != null ? Data.operador[0] :[] as any} 
+                Horarios={Data.horario != null ? Data.horario[0] : [] as any} 
+                disponibilidad={Data.disponibilidad != null ? Data.disponibilidad[0] :[] as any}/>
+                </div>
+
     )
 }
 
