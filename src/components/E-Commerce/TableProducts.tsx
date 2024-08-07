@@ -78,6 +78,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 // import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 import EDDropDown from './EDDropDown'
 import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -255,7 +256,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   // Hooks
   // const { lang: locale } = useParams()
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, ProductosTypes>[]>(
     () => [
       {
         id: 'select',
