@@ -572,6 +572,7 @@
   },
   "Compras": {
     "Crear": "إنشاء",
+    "Clientes": "العملاء",
     "Categoria": "فئة",
     "CategoriaTabla": {
       "buscarCategoria": "البحث عن الفئة",
