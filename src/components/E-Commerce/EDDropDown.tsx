@@ -49,7 +49,7 @@ const EDDropDown = ({ data, titulo }: { data: ProductosTypes; titulo: string }) 
   // Hooks
 
   const handleClose = () => {
-    setOpen(false)
+    setOpen(false) //true no cierra el toolTip
     setTooltipOpen(false)
   }
 
