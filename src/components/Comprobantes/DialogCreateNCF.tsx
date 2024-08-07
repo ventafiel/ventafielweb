@@ -19,6 +19,7 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 type Prop = {
   open: boolean
   onClose: () => void
+  updateTable: () => void
 }
 
 type Tipos = {
@@ -29,7 +30,7 @@ type Tipos = {
 //   tipo: number
 
 // }
-const DialogCreateNCF = ({ open, onClose }: Prop) => {
+const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
   const [tipo, setTipo] = useState<number>()
   const [fin, setFin] = useState<Boolean>()
   const [secuenciaText, setSecuenciaText] = useState<number>()
@@ -98,6 +99,7 @@ const DialogCreateNCF = ({ open, onClose }: Prop) => {
     }, 5000)
 
     // console.log(response)
+    updateTable()
   }
 
   return (

@@ -268,13 +268,13 @@ const TableSupport = ({
         )
       }),
 
-      columnHelper.accessor('id', {
+      columnHelper.accessor('serviceRequestId', {
         header: 'N.Solicitud',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.id}
+                {row.original.serviceRequestId}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>

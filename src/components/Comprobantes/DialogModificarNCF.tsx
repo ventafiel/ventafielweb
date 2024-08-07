@@ -22,9 +22,10 @@ type Prop = {
   open: boolean
   onClose: () => void
   data?: Secuencia
+  updateTable: () => void
 }
 
-const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
+const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
   const [fin, setFin] = useState<boolean | Number>(true)
   const [secuenciaText, setSecuenciaText] = useState<string>('')
   const [secuenciaFijaText, setSecuenciaFijaText] = useState<string>('')
@@ -93,6 +94,8 @@ const DialogModificarNCF = ({ open, onClose, data }: Prop) => {
     setTimeout(() => {
       setAlert(null)
     }, 5000)
+
+    updateTable()
 
     // console.log(response)
   }

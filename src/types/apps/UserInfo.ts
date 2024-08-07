@@ -9,6 +9,7 @@ export type Values = {
   colorWeb?: string
   imageURL?: string
   modulos?: modulos
+  ContactCode?: string
 }
 
 export type Token = {
