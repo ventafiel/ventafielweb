@@ -26,8 +26,6 @@ export const getToken = async () => {
 }
 
 export const InsertSolicitud = async params => {
-  console.log('TIPOS')
-  console.log(params)
   const token = await getToken()
 
   let formData = new FormData()
@@ -41,13 +39,15 @@ export const InsertSolicitud = async params => {
   formData.append('Status', params.status)
   formData.append('validate', params.validate)
   formData.append('reference', params.comentary)
+  formData.append('contactCode', params.contactCode)
 
   /* if (params.file) {
     formData.append('file', params.file[0])
   } */
 
   try {
-    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/NewSolicitud`, {
+    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/Ventafiel/NewSolicitud`, {
+      //const response = await fetch(`http://localhost:44308/api/Solicitudes/NewSolicitud`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`
