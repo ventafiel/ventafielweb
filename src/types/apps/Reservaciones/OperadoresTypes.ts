@@ -1,7 +1,8 @@
 export type OperadoresType = {
     id: number,
     nombre: string,
-    apellido: string,
+    cedula: string,
+    correo: string,
     telefono: string,
     titulo: string,
     empresaId: number,

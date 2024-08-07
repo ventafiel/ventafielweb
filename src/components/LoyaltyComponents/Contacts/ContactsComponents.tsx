@@ -6,14 +6,16 @@ import CustomAvatar from '@core/components/mui/Avatar'
 
 const ContactsComponent = ({
   Nombre,
-  departamento,
+  JobTitle,
   Contacto,
+  Email,
   imageUrl
 }: {
   Nombre: string
-  departamento: string
+  JobTitle: string
   Contacto: string
   imageUrl: string
+  Email: string
 }) => {
   return (
     <div className=''>
@@ -39,21 +41,32 @@ const ContactsComponent = ({
           <Typography variant='h5' className='font-medium' sx={{ fontFamily: 'Public Sans', color: '#2F2B3D' }}>
             {Nombre}
           </Typography>
-          <p style={{ marginBottom: 20, marginTop: 10, fontFamily: 'Public Sans', fontSize: 13 }}>{departamento}</p>
+          <p style={{ marginBottom: 20, marginTop: 10, fontFamily: 'Public Sans', fontSize: 13 }}>{JobTitle}</p>
           <Grid container spacing={0.2}>
             <Grid item xs={2}>
               <CustomAvatar variant='rounded' skin='light' size={40} color='success'>
                 <i className='tabler-brand-whatsapp text-[28px]' />{' '}
               </CustomAvatar>
             </Grid>
-            <Grid item xs={10} className='mt-2'>
-              <a
-                href='#'
-                className='text-[15px]'
-                style={{ fontFamily: 'Public Sans', fontWeight: 500, color: '#2F2B3D' }}
-              >
-                {Contacto}
-              </a>
+            <Grid item xs={10}>
+              <Grid item xs={10}>
+                <a
+                  href='#'
+                  className='text-[15px]'
+                  style={{ fontFamily: 'Public Sans', fontWeight: 500, color: '#2F2B3D' }}
+                >
+                  {Contacto}
+                </a>
+              </Grid>
+              <Grid item xs={10}>
+                <a
+                  href='#'
+                  className='text-[15px]'
+                  style={{ marginBottom: 20, marginTop: 10, fontFamily: 'Public Sans', fontSize: 14 }}
+                >
+                  {Email}
+                </a>
+              </Grid>
             </Grid>
           </Grid>
         </CardContent>

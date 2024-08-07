@@ -66,7 +66,7 @@ const Page = () => {
           <CardStatVertical
             title='Solicitudes Pendientes'
             subtitle=''
-            stats={String(Cards?.solicitudesPendientes)}
+            stats={String(Cards?.solicitudesPendientes == undefined ? 0 : Cards?.solicitudesPendientes)}
             avatarColor='error'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -78,7 +78,7 @@ const Page = () => {
           <CardStatVertical
             title='Solicitudes Diarias Cerradas'
             subtitle=''
-            stats={`${Cards?.solicitudesDiariasCerradas[0] == undefined ? 0 : Cards.solicitudesDiariasCerradas[0]}`}
+            stats={`${Cards?.solicitudesDiariasCerradas == undefined || Cards?.solicitudesDiariasCerradas[0] == undefined ? 0 : Cards.solicitudesDiariasCerradas[0]}`}
             avatarColor='success'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -89,8 +89,8 @@ const Page = () => {
         <Grid item xs={2.4}>
           <CardStatVertical
             title='Solicitudes Por Mes'
-            subtitle={`${Cards?.solicitudesPorMes[0]?.months == undefined ? '' : 'Mes de ' + Cards.solicitudesPorMes[0]?.months}`}
-            stats={` ${Cards?.solicitudesPorMes[0]?.total == undefined ? 0 : Cards.solicitudesPorMes[0]?.total}`}
+            subtitle={`${Cards?.solicitudesPorMes == undefined || Cards?.solicitudesPorMes[0] == undefined ? '' : 'Mes de ' + Cards.solicitudesPorMes[0]?.months}`}
+            stats={` ${Cards?.solicitudesPorMes == undefined || Cards?.solicitudesPorMes[0] == undefined ? 0 : Cards.solicitudesPorMes[0]?.total}`}
             avatarColor='warning'
             avatarIcon='tabler-clipboard-text'
             avatarSkin='light'
@@ -102,8 +102,8 @@ const Page = () => {
           <RadialBarChart
             title='Cumplimiento SLA'
             subheader=''
-            Total={String(Cards?.slaCumplimiento)}
-            Porcertanje={String(Cards?.slaCumplimiento)}
+            Total={String(Cards?.slaCumplimiento == undefined ? 0 : Cards?.slaCumplimiento)}
+            Porcertanje={String(Cards?.slaCumplimiento == undefined ? 0 : Cards?.slaCumplimiento)}
             chartColor={[Theme.palette.warning.main]}
           />
         </Grid>
@@ -111,8 +111,8 @@ const Page = () => {
           <RadialBarChart
             title='Indice de Satisfaccion'
             subheader=''
-            Total={String(Cards?.satisfaccion)}
-            Porcertanje={String(Cards?.satisfaccion)}
+            Total={String(Cards?.satisfaccion == undefined ? 0 : Cards?.satisfaccion)}
+            Porcertanje={String(Cards?.satisfaccion == undefined ? 0 : Cards?.satisfaccion)}
             chartColor={[Theme.palette.error.main]}
           />
         </Grid>

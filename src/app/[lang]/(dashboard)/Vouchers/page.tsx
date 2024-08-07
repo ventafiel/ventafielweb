@@ -1,83 +1,18 @@
 'use client'
 
-import { useTheme, styled } from '@mui/material/styles'
-import { Box } from '@mui/material'
-import ChartsStatus from '@/components/Tickets/ChartsStatus'
+import { useTheme } from '@mui/material/styles'
+import { Grid } from '@mui/material'
+import ChartsStatus from '@/components/Comprobantes/CustomCards/ChartsStatusForComprobantes'
 import type { ThemeColor } from '@core/types'
-import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
-import CardStatVertical from '@/components/card-statistics/Vertical'
-import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
-import Typs from '@/components/Comprobantes/Typs'
+import DistributedBarChartOrder from '@/components/Comprobantes/CustomCards/DistributedBarchartOrderForComprobantes'
+import CardStatVertical from '@/components/Comprobantes/CustomCards/VerticalForComprobantes'
+import LineAreaYearlySalesChart from '@/components/Comprobantes/CustomCards/LineAreaYearlySalesChartForComprobantes'
+import Typs from '@/components/Comprobantes/CustomCards/Typs'
 import type { DataTypes2 } from '@/types/apps/Comprobantes/Datatypes'
 import ComprobantesListTable from '@/components/Comprobantes/TableComprobantes'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetAllComprobantes, GetAllComprobantesCards } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import { GetAllComprobantesCards } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import type { FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 import { useEffect, useState } from 'react'
-
-const Wrapper = styled(Box)(({}) => ({
-  maxWidth: '1200px',
-  margin: '0 auto',
-  display: 'grid',
-  gridTemplateColumns: 'repeat(3, 1fr)',
-  gap: '6px',
-  gridAutoRows: 'minmax(120px, auto)',
-  marginLeft: '1px'
-}))
-
-const One = styled(Box)({
-  gridColumn: '1',
-  gap: '8px',
-  gridRow: '1 / span 100',
-  width: '200px'
-})
-
-const Two = styled(Box)({
-  gridColumn: '2',
-  gridRow: '1/6',
-  width: '200px'
-})
-
-const Three = styled(Box)({
-  gridColumn: '3/5',
-  gridRow: '1/6',
-  width: '450px'
-})
-
-const Four = styled(Box)({
-  gridColumn: '5',
-  gridRow: '1/5',
-  width: '450px'
-})
-
-const Five = styled(Box)({
-  gridColumn: '1',
-  gridRow: '3/5',
-  width: '219px'
-})
-
-const Six = styled(Box)({
-  gridColumn: '2',
-  gridRow: '3/5',
-  width: '219px'
-})
-
-const Seven = styled(Box)({
-  gridColumn: '3',
-  gridRow: '3/5',
-  width: '219px'
-})
-
-const Eight = styled(Box)({
-  gridColumn: '4',
-  gridRow: '3/5',
-  width: '219px'
-})
-
-const Nine = styled(Box)({
-  gridColumn: '1/6',
-  gridRow: '5'
-})
 
 const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -95,6 +30,17 @@ const MonthMap: { [key: string]: number } = {
 }
 
 export default function Vouchers() {
+  const [año, setAño] = useState<string>('2023')
+  const [mes, setMes] = useState<string>('8')
+
+  const handleAñoState = (state: string) => {
+    setAño(state)
+  }
+
+  const handleMesState = (state: string) => {
+    setMes(state)
+  }
+
   const [datos] = useState({
     canceladasPorMes: 0,
     canceladasPorYear: 0,
@@ -111,16 +57,12 @@ export default function Vouchers() {
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const Fecha = new Date()
-
   const params = {
     rnc: valor.rnc,
-    month: Fecha.getMonth() + 1,
-    year: 2023
+    clienteId: valor.clienteId,
+    month: mes,
+    year: año
   }
-
-  const DataRequest = UseFidelizacionHook(GetAllComprobantes, params)
-  const DataRequestCards = UseFidelizacionHook(GetAllComprobantesCards, params)
 
   type AddGeneralsDataProps = {
     datos?: FacturaCardsType
@@ -140,20 +82,14 @@ export default function Vouchers() {
     porcentajeCanceladasPorYear: datos.porcentajeCanceladasPorYear
   }
 
-  const [Data, SetData] = useState([DataRequest])
   const [DataCards, SetDataCards] = useState<FacturaCardsType>(initialgenearlData)
 
   useEffect(() => {
-    if (DataRequest.data && typeof DataRequest.data === 'object') {
-      SetData(...[DataRequest.data])
-    }
-  }, [DataRequest.data])
-
-  useEffect(() => {
-    if (DataRequestCards.data && typeof DataRequestCards.data === 'object') {
-      SetDataCards(prevState => ({ ...prevState, ...DataRequestCards.data }))
-    }
-  }, [DataRequestCards.data])
+    GetAllComprobantesCards(params).then(response => {
+      console.log(response)
+      SetDataCards(prevent => ({ ...prevent, ...response }))
+    })
+  }, [año, mes])
 
   const theme = useTheme()
 
@@ -243,19 +179,19 @@ export default function Vouchers() {
 
   const data: DataType[] = [
     {
-      progress: Number(DataCards.canceladasPorYear),
-      chipText: '+92k',
+      progress: parseFloat(Number(DataCards.porcentajeCanceladasPorYear).toFixed(1)),
+      chipText: String(DataCards.canceladasPorYear),
       chipColor: 'success',
       title: 'Año',
-      subtitle: '1.2k new subscriber'
+      subtitle: String(DataCards.canceladasPorYear)
     },
     {
-      progress: Number(DataCards.canceladasPorMes),
-      chipText: '+38k',
+      progress: parseFloat(Number(DataCards.porcentajeCanceladasPorMes).toFixed(1)),
+      chipText: String(DataCards.canceladasPorMes),
       chipColor: 'success',
       progressColor: 'info',
       title: 'Mes',
-      subtitle: '2.4k new orders'
+      subtitle: String(DataCards.canceladasPorMes)
     }
   ]
 
@@ -335,101 +271,108 @@ export default function Vouchers() {
 
   return (
     <div>
-      <Wrapper>
-        <One>
-          <DistributedBarChartOrder
-            title='Total'
-            subheader='Año Actual'
-            Total={String(DataCards.totalPorYear) + 'K'}
-            Porcertanje='19.05%'
-            series={series}
-            actionSelectedColor={theme.palette.action.selected}
-            width='320px'
-            height='220px'
-          />
-        </One>
-        <Two>
-          <LineAreaYearlySalesChart
-            title='Total'
-            subheader='Mes Actual'
-            Total={DataCards.totalPorMes!}
-            Porcertanje={10}
-            series={SeriesDay}
-            height='250px'
-            width='220px'
-          />
-        </Two>
-        <Three>
-          <ChartsStatus data={data} title='Total Cancelado' />
-        </Three>
-        <Four>
+      <div className='flex'>
+        <div className='w-[65%]'>
+          <Grid container spacing={2}>
+            <Grid item xs={4.4}>
+              <DistributedBarChartOrder
+                title='Total'
+                subheader='Año Actual'
+                Total={String(DataCards.totalPorYear)}
+                Porcertanje='19.05%'
+                series={series}
+                actionSelectedColor={theme.palette.action.selected}
+                width='320px'
+                height='270px'
+              />
+            </Grid>
+            <Grid item xs={3.2}>
+              <LineAreaYearlySalesChart
+                title='Total'
+                subheader='Mes Actual'
+                Total={DataCards.totalPorMes!}
+                Porcertanje={10}
+                series={SeriesDay}
+                height='270px'
+                width='230px'
+              />
+            </Grid>
+            <Grid item>
+              <ChartsStatus data={data} title='Total Cancelado' />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className='mt-[8px]'>
+            <Grid item xs={3}>
+              <CardStatVertical
+                title='Producto'
+                subtitle='Last Week'
+                stats={String(10)}
+                avatarColor='error'
+                avatarIcon='tabler-credit-card'
+                avatarSkin='light'
+                avatarSize={44}
+                avatarIconSize={28}
+                chipText={String(10)}
+                chipColor='error'
+                chipVariant='tonal'
+              />
+            </Grid>
+            <Grid item xs={3}>
+              <CardStatVertical
+                title='10% de Ley'
+                subtitle='Last Week'
+                stats={String(10)}
+                avatarColor='error'
+                avatarIcon='tabler-users-group'
+                avatarSkin='light'
+                avatarSize={44}
+                avatarIconSize={28}
+                chipText={String(10)}
+                chipColor='error'
+                chipVariant='tonal'
+              />
+            </Grid>
+            <Grid item xs={3}>
+              <CardStatVertical
+                title='SubTotal'
+                subtitle='Last Week'
+                stats={String(DataCards.sumaConsumosSemanaPasada != null ? DataCards.sumaConsumosSemanaPasada : 0 || 0)}
+                avatarColor='success'
+                avatarIcon='tabler-currency-dollar'
+                avatarSkin='light'
+                avatarSize={44}
+                avatarIconSize={28}
+                chipText={String(10)}
+                chipColor='success'
+                chipVariant='tonal'
+              />
+            </Grid>
+            <Grid item>
+              <CardStatVertical
+                title='Total de Impuestos'
+                subtitle='Last Week'
+                stats={String(
+                  DataCards.sumaImpuestosSemanaPasada != null ? DataCards.sumaImpuestosSemanaPasada : 0 || 0
+                )}
+                avatarColor='success'
+                avatarIcon='tabler-currency-dollar'
+                avatarSkin='light'
+                avatarSize={44}
+                avatarIconSize={28}
+                chipText={String(10)}
+                chipColor='success'
+                chipVariant='tonal'
+              />
+            </Grid>
+          </Grid>
+        </div>
+        <div>
           <Typs data={data2} />
-        </Four>
-        <Five>
-          <CardStatVertical
-            title='Producto'
-            subtitle='Last Week'
-            stats={String(10)}
-            avatarColor='error'
-            avatarIcon='tabler-credit-card'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={String(10)}
-            chipColor='error'
-            chipVariant='tonal'
-          />
-        </Five>
-        <Six>
-          <CardStatVertical
-            title='10% de Ley'
-            subtitle='Last Week'
-            stats={String(10)}
-            avatarColor='error'
-            avatarIcon='tabler-users-group'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={String(10)}
-            chipColor='error'
-            chipVariant='tonal'
-          />
-        </Six>
-        <Seven>
-          <CardStatVertical
-            title='SubTotal'
-            subtitle='Last Week'
-            stats={String(DataCards.sumaConsumosSemanaPasada != null ? DataCards.sumaConsumosSemanaPasada : 0 || 0)}
-            avatarColor='success'
-            avatarIcon='tabler-currency-dollar'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={String(10)}
-            chipColor='success'
-            chipVariant='tonal'
-          />
-        </Seven>
-        <Eight>
-          <CardStatVertical
-            title='Total de Impuestos'
-            subtitle='Last Week'
-            stats={String(DataCards.sumaImpuestosSemanaPasada != null ? DataCards.sumaImpuestosSemanaPasada : 0 || 0)}
-            avatarColor='success'
-            avatarIcon='tabler-currency-dollar'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={String(10)}
-            chipColor='success'
-            chipVariant='tonal'
-          />
-        </Eight>
-        <Nine>
-          <br />
-          <ComprobantesListTable FacturasData={Data != null ? Data : []} />
-        </Nine>
-      </Wrapper>
+        </div>
+      </div>
+      <div className='pt-5'>
+        <ComprobantesListTable handleAñoState={handleAñoState} handleMesState={handleMesState} />
+      </div>
     </div>
   )
 }

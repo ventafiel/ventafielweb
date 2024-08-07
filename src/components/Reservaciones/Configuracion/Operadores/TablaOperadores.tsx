@@ -160,7 +160,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.nombre} {row.original.apellido}
+                {row.original.nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -303,7 +303,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             startIcon={<i className='tabler-plus' />}
             variant='contained'
             className='is-full sm:is-auto'
-            href='Configuracion/AddOperario'
+            href='Configuracion/AddOperarios'
             >
             Crear Operario
             </Button>
