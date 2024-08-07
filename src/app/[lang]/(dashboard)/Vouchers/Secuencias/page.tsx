@@ -1,7 +1,6 @@
 'use client'
 
 import TableSecuencia from '@/components/Comprobantes/TableSecuencia'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetSecuencias } from '@/libs/ComprobantesApi/SecuenciasRequest'
 import { useEffect, useState } from 'react'
 
@@ -27,18 +26,29 @@ import { useEffect, useState } from 'react'
 export default function Vouchers() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const DataRequest = UseFidelizacionHook(GetSecuencias, valor.rnc)
-  const [Data, SetData] = useState([DataRequest])
+  //const DataRequest = UseFidelizacionHook(GetSecuencias, valor.rnc)
+  const [Data, SetData] = useState<Array<any>>([])
+
+  const [updatedTable, setUpdateTable] = useState(false)
+
+  const handleUpdateTable = () => {
+    setUpdateTable(updatedTable => !updatedTable)
+  }
 
   useEffect(() => {
-    if (DataRequest.data && typeof DataRequest.data === 'object') {
+    /* if (DataRequest.data && typeof DataRequest.data === 'object') {
       SetData(...[DataRequest.data])
-    }
-  }, [DataRequest.data])
+    } */
+    GetSecuencias(valor.rnc).then(response => {
+      if (Array.isArray(response)) {
+        SetData(response)
+      }
+    })
+  }, [updatedTable])
 
   return (
     <div>
-      <TableSecuencia SecuenciasData={Data} />
+      <TableSecuencia SecuenciasData={Data} updateTable={handleUpdateTable} />
     </div>
   )
 }
