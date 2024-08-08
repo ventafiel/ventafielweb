@@ -74,7 +74,13 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setImg(...[String(data ? data.img1 : '')])
 
     setChecked(data?.fecha_fin && data?.fecha_inicio ? true : false)
-  }, [data])
+
+    GetOffertas(empresaId).then(response => {
+      const data = response
+
+      setItemsSelected(data)
+    })
+  }, [data, empresaId])
 
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
@@ -93,7 +99,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
-    maxSize: 2000000,
+    maxSize: 50000000,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
@@ -102,7 +108,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       SetUpFile('none')
     },
     onDropRejected: () => {
-      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+      toast.error('You can only upload 2 files & maximum size of 50 MB.', {
         autoClose: 3000
       })
     }
@@ -221,6 +227,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   }
 
   const handlePostCloseUpdate = async () => {
+    // if (img.length > 0 && files.length <= 0) {
+    //   const url = new URL(img)
+    //   const videoId = url.searchParams.get('v')
+    //   const newEmbed = `https://www.youtube.com/embed/${videoId}`
+
+    //   setImg(newEmbed)
+    // }
+
     await UploadFile()
 
     const request = {

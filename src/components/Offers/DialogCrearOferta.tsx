@@ -35,6 +35,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
   const [descripcion, setDescripcion] = useState<string>('')
 
   useEffect(() => {
+    console.log('data', data)
     setNombre(...[String(data ? data.nombre : '')])
     setEstado(...[String(data ? data?.estado : 'ACT')])
     setDescripcion(...[String(data ? data?.descripcion : '')])

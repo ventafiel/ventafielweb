@@ -147,7 +147,7 @@ const LineChartProfit = ({ title, subheader, Total, Porcertanje, seriesData }: P
   }
 
   return (
-    <Card style={{ height: '250px' }}>
+    <Card style={{ height: '100%' }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <CardContent className='flex flex-col gap-3 pbs-3'>
         <AppReactApexCharts type='line' height={68} width='100%' options={options} series={seriesData} />

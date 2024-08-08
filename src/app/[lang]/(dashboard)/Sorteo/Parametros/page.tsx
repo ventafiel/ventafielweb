@@ -18,6 +18,11 @@ type ParametrosType = {
   secuencia_premio_actual?: number
   secuencia_premio_instantaneo?: number
   sorteo_imprime_boletos?: boolean
+  sorteo_mensaje1?: string
+  sorteo_mensaje2?: string
+  sorteo_mensaje3?: string
+  sorteo_mensaje4?: string
+  sorteo_mensaje5?: string
   sorteo_mensaje_ganador1?: string
   sorteo_mensaje_ganador2?: string
   sorteo_mensaje_ganador3?: string
@@ -42,6 +47,11 @@ export default function Parametros() {
     secuencia_premio_actual: 0,
     secuencia_premio_instantaneo: 0,
     sorteo_imprime_boletos: true,
+    sorteo_mensaje1: '',
+    sorteo_mensaje2: '',
+    sorteo_mensaje3: '',
+    sorteo_mensaje4: '',
+    sorteo_mensaje5: '',
     sorteo_mensaje_ganador1: '',
     sorteo_mensaje_ganador2: '',
     sorteo_mensaje_ganador3: '',
@@ -66,6 +76,11 @@ export default function Parametros() {
     secuencia_premio_actual: data.secuencia_premio_actual,
     secuencia_premio_instantaneo: data.secuencia_premio_instantaneo,
     sorteo_imprime_boletos: data.sorteo_imprime_boletos,
+    sorteo_mensaje1: data.sorteo_mensaje1,
+    sorteo_mensaje2: data.sorteo_mensaje2,
+    sorteo_mensaje3: data.sorteo_mensaje3,
+    sorteo_mensaje4: data.sorteo_mensaje4,
+    sorteo_mensaje5: data.sorteo_mensaje5,
     sorteo_mensaje_ganador1: data.sorteo_mensaje_ganador1,
     sorteo_mensaje_ganador2: data.sorteo_mensaje_ganador2,
     sorteo_mensaje_ganador3: data.sorteo_mensaje_ganador3,
@@ -225,14 +240,18 @@ export default function Parametros() {
                 <CardContent className='sm:!p-12'>
                   <Grid container spacing={6}>
                     <Grid item xs={12} sm={12} md={12}>
+                      <Typography variant='h4' color='text.primary'>
+                        Mensaje
+                      </Typography>
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={12}>
                       <TextField
                         fullWidth
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 1'}
                         type='Text'
-                        value={'' || ''}
                         name='monto_calcular_puntos'
-
-                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                        value={value.sorteo_mensaje1 || ''}
+                        onChange={e => setValue({ ...value, sorteo_mensaje1: e.target.value })}
                       />
                     </Grid>
                     <Grid item xs={12} sm={12} md={12}>
@@ -240,10 +259,9 @@ export default function Parametros() {
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 2'}
                         fullWidth
                         type='Text'
-                        value={'' || ''}
                         name='monto_calcular_puntos'
-
-                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                        value={value.sorteo_mensaje2 || ''}
+                        onChange={e => setValue({ ...value, sorteo_mensaje2: e.target.value })}
                       />
                     </Grid>
                     <Grid item xs={12} sm={12} md={12}>
@@ -251,10 +269,9 @@ export default function Parametros() {
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 3'}
                         fullWidth
                         type='Text'
-                        value={'' || ''}
                         name='monto_calcular_puntos'
-
-                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                        value={value.sorteo_mensaje3 || ''}
+                        onChange={e => setValue({ ...value, sorteo_mensaje3: e.target.value })}
                       />
                     </Grid>
                     <Grid item xs={12} sm={12} md={12}>
@@ -262,20 +279,18 @@ export default function Parametros() {
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 4'}
                         fullWidth
                         type='Text'
-                        value={'' || ''}
                         name='monto_calcular_puntos'
-
-                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                        value={value.sorteo_mensaje4 || ''}
+                        onChange={e => setValue({ ...value, sorteo_mensaje4: e.target.value })}
                       />
                     </Grid>
                     <Grid item xs={12} sm={12} md={12}>
                       <TextField
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaDeMensaje + ' 5'}
                         fullWidth
-                        value={'' || ''}
                         name='monto_calcular_puntos'
-
-                        //onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                        value={value.sorteo_mensaje5 || ''}
+                        onChange={e => setValue({ ...value, sorteo_mensaje5: e.target.value })}
                       />
                     </Grid>
                   </Grid>
@@ -286,6 +301,11 @@ export default function Parametros() {
               <Card>
                 <CardContent className='sm:!p-12'>
                   <Grid container spacing={6}>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <Typography variant='h4' color='text.primary'>
+                        Ganador
+                      </Typography>
+                    </Grid>
                     <Grid item xs={12} sm={12} md={12}>
                       <TextField
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaGanador + ' 1'}
@@ -342,6 +362,11 @@ export default function Parametros() {
               <Card>
                 <CardContent className='sm:!p-12'>
                   <Grid container spacing={6}>
+                    <Grid item xs={12} sm={12} md={12}>
+                      <Typography variant='h4' color='text.primary'>
+                        Perdedor
+                      </Typography>
+                    </Grid>
                     <Grid item xs={12} sm={12} md={12}>
                       <TextField
                         label={TraduccionPages(useParams())?.Sorteo.ParametroTable.inputsLineaPerdedor + ' 1'}
