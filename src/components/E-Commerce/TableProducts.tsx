@@ -77,7 +77,8 @@ import Buttonexport from '@/components/utils/Buttonexport'
 // import { getInitials } from '@/utils/getInitials'
 // import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 import EDDropDown from './EDDropDown'
-import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -187,6 +188,8 @@ type Props = {
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
+  // const valor = JSON.parse(localStorage.getItem('Values')!)
+
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -215,10 +218,45 @@ const TableProducts = ({ tableData, params }: Props) => {
       })
   }, [status, statusCategoria])
 
+  //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
+  // const EditHabilitar = async (params: any) => {
+  //   await EditIsEnable(params)
+  //   console.log('Publicando...', params)
+
+  // location.reload()
+  // }
+
+  const EditHabilitar = async (row: UsersTypeWithAction) => {
+    try {
+      const nuevoEstado = !row.isEnable // Cambia el estado actual
+
+      await EditIsEnable({
+        id: row.id,
+        categoria: row.categoria,
+        code: row.sku,
+        empresaid: row.empresaid,
+        producto: row.producto,
+        productoSub: row.descripcion,
+        precio: row.precio,
+        qty: row.qty,
+        sku: row.sku,
+        avatar: row.avatar,
+        status: row.status,
+        IsEnable: nuevoEstado
+      })
+
+      location.reload()
+
+      // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
+    } catch (error) {
+      console.error('Error al actualizar el estado habilitado:', error)
+    }
+  }
+
   // Hooks
   // const { lang: locale } = useParams()
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, ProductosTypes>[]>(
     () => [
       {
         id: 'select',
@@ -248,8 +286,8 @@ const TableProducts = ({ tableData, params }: Props) => {
           <div className='flex items-center gap-4'>
             <div>
               <EDDropDown data={row.original} titulo='Modificar' />
-              <Tooltip title='Publicar' arrow>
-                <i className='tabler-upload' />
+              <Tooltip title='Habilitar/Deshabilitar' arrow>
+                <i className='tabler-upload' onClick={() => EditHabilitar(row.original)} />
               </Tooltip>
             </div>
           </div>
@@ -356,6 +394,26 @@ const TableProducts = ({ tableData, params }: Props) => {
                   <Chip label={row.original.nombreEstados} color='warning' size='small' variant='tonal' />
                 ) : (
                   <Chip label={row.original.nombreEstados} color='error' size='small' variant='tonal' />
+                )}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('isEnable', {
+        header: 'Habilitado',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.isEnable === true ? (
+                  <Chip label='Si' color='success' size='small' variant='tonal' />
+                ) : row.original.isEnable === false ? (
+                  <Chip label='No' color='secondary' size='small' variant='tonal' />
+                ) : (
+                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
                 )}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}

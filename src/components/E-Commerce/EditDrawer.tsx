@@ -1,5 +1,5 @@
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -18,6 +18,9 @@ import { useParams } from 'next/navigation'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 
 import { UpdateProductos } from '@/libs/ShoppingApi/ProductosRequest'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { GetStatus } from '@/libs/ShoppingApi/StatusRequest'
 
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -38,11 +41,12 @@ type Props = {
   data?: any
 }
 
-// Vars
-
 const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
+
+  const StatusRequest: any = UseFidelizacionHook(GetStatus)
 
   // console.log('ESto es la data: ', data)
 
@@ -51,13 +55,15 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     producto: '',
     productoSub: '',
     avatar: '',
-    categoria: '',
+    categoryId: 0,
+    categorias: [{ id: 0, nombre: '' }],
     iconCategoria: '',
     stock: '',
     sku: '',
     precio: 0,
     qty: 0,
-    status: '',
+    statusId: 0,
+    status: [{ id: 0, nombre: '' }],
     code: ''
   })
 
@@ -68,14 +74,16 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     empresaid: 0,
     producto: data?.nombre || '',
     productoSub: data?.descripcion || '',
-    categoria: data?.categoryId || '',
+    categoryId: data?.categoryId,
+    categorias: [{ id: 1, nombre: 'Utils' }],
     avatar: data?.imageUrl || '',
     iconCategoria: data?.iconCategoria || '',
     stock: data?.stock || '',
     sku: data?.sku || '',
     precio: data?.precio || 0,
     qty: data?.quantity || 0,
-    status: data?.estadoId || '',
+    statusId: data?.estadoId || 0,
+    status: [{ id: 1, nombre: 'Published' }],
     code: data?.code || ''
   }
 
@@ -85,8 +93,12 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setOpen(false)
-    setData(initialData)
+    setData(value)
   }
+
+  // const handleClose = () => {
+  //   setOpen(true)
+  // }
 
   const handleReset = () => {
     setOpen(false)
@@ -95,14 +107,16 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       id: 0,
       producto: '',
       productoSub: '',
-      categoria: '',
+      categoryId: 0,
+      categorias: [{ id: 0, nombre: '' }],
       avatar: '',
       iconCategoria: '',
       stock: '',
       sku: '',
       precio: 0,
       qty: 0,
-      status: '',
+      statusId: 0,
+      status: [{ id: 0, nombre: '' }],
       code: ''
     })
   }
@@ -114,6 +128,27 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
     location.reload()
   }
+
+  console.log(value.categoryId, 'asdasdasdasd')
+
+  // useEffect(() => {
+  //   console.log('DataRequest.data:', DataRequest.data)
+  //   SetCategoria(DataRequest.data as Categorias)
+  // }, [DataRequest.data, SetCategoria])
+
+  useEffect(() => {
+    if (DataRequest.data) {
+      console.log('DataRequest.data:', DataRequest.data)
+      setValue({ ...value, categorias: DataRequest.data })
+    }
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    if (StatusRequest.data) {
+      console.log('StatusRequest.data:', StatusRequest.data)
+      setValue({ ...value, categorias: StatusRequest.data })
+    }
+  }, [StatusRequest.data])
 
   return (
     <Drawer
@@ -168,14 +203,15 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             select
             fullWidth
             id='country'
-            value={value?.categoria}
-            onChange={e => setValue({ ...value, categoria: e.target.value })}
+            value={value?.categoryId}
+            onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
             label='Categoria'
           >
-            <MenuItem value='22'>Electronic</MenuItem>
-            <MenuItem value='23'>Home Decor</MenuItem>
-            <MenuItem value='21'>Shoes</MenuItem>
-            <MenuItem value='1'>Accesories</MenuItem>
+            {value.categorias.map(x => (
+              <MenuItem key={x.id} value={x.id}>
+                {x.nombre}
+              </MenuItem>
+            ))}
           </CustomTextField>
 
           <FormControlLabel control={<Switch defaultChecked disabled />} label='Existencia' />
@@ -206,15 +242,17 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             select
             fullWidth
             id='country'
-            value={value?.status}
-            onChange={e => setValue({ ...value, status: e.target.value })}
+            value={value?.statusId}
+            onChange={e => setValue({ ...value, statusId: Number(e.target.value) })}
             label='Status'
             inputProps={{ placeholder: 'Status' }}
             onClick={e => e.stopPropagation()}
           >
-            <MenuItem value='2'>Published</MenuItem>
-            <MenuItem value='3'>Scheduled</MenuItem>
-            <MenuItem value='0'>Inactive</MenuItem>
+            {value.status.map(x => (
+              <MenuItem key={x.id} value={x.id}>
+                {x.nombre}
+              </MenuItem>
+            ))}
           </CustomTextField>
 
           <div className='flex items-center gap-4'>

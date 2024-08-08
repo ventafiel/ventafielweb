@@ -105,15 +105,16 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     e.preventDefault()
 
     const params = {
-      ClientCode: valor.clientcode,
-      productCode: formData.productCode,
-      cantidad: formData.cantidad,
-      serviceTypeId: formData.serviceTypeId,
-      companyCode: valor.companycode,
-      comentary: formData.comentary,
-      status: true,
-      validate: false,
-      reference: formData.reference,
+      ClientCode: String(valor.clientcode),
+      productCode: Number(formData.productCode),
+      cantidad: Number(formData.cantidad),
+      serviceTypeId: Number(formData.serviceTypeId),
+      companyCode: String(valor.companycode),
+      comentary: String(formData.comentary),
+      status: Boolean(true),
+      validate: Boolean(false),
+      reference: String(formData.reference),
+      contactCode: String(valor.contactCode),
       file: formData.file
     }
 

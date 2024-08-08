@@ -4,9 +4,7 @@ import OperadoresComponent from "./OperadoresComponent"
 
 const newOperadores = () => {
   return (
-  <OperadoresComponent>
-    
-  </OperadoresComponent>
+    <OperadoresComponent data={[] as any} Horarios={[] as any} disponibilidad={[] as any}/>
   )
 }
 
