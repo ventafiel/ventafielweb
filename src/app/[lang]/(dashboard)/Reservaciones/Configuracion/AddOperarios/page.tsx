@@ -3,7 +3,7 @@
 import OperadoresComponent from "@/components/Reservaciones/Configuracion/Operadores/OperadoresComponent"
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi"
 import { GetOperador } from "@/libs/ReservacionesApi/OperadoresRequest"
-import { Disponibilidad, Horarios, OperadoresType } from "@/types/apps/Reservaciones/OperadoresTypes"
+import type { Disponibilidad, Horarios, OperadoresType } from "@/types/apps/Reservaciones/OperadoresTypes"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
