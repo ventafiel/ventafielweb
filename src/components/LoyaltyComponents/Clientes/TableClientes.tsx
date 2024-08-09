@@ -207,11 +207,11 @@ const ClientesListTable = ({ params }: Props) => {
   const handleClickOpen = (rowdata: any, type: number) => {
     setDialogType(type)
 
-    console.log('Este es el rowdata', rowdata)
-    getCustomer(rowdata.tarjetaid).then(result => {
-      console.log('Este es el result', result)
-      setDataCustomer(result)
-    })
+    if (type === 0) {
+      getCustomer(rowdata.tarjetaid).then(result => {
+        setDataCustomer(result)
+      })
+    }
 
     setOpenCreate(true)
   }

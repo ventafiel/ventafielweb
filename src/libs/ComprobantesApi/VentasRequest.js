@@ -5,7 +5,7 @@ import { ComprobantesApI } from '../ApiConfi'
 export const GetAllConsumos = async params => {
   try {
     console.log(params)
-    let url = `${ComprobantesApI}/comprobante/GetConsumos?rnc_empresa=${params.rnc}&fecha_desde=${params.fechaDesde}&fecha_hasta=${params.fechaHasta}`
+    let url = `${ComprobantesApI}/comprobante/GetConsumos?rnc_empresa=${params.rnc}&mes=${params.mes}&anio=${params.anio}`
 
     if (params.operario) url += `&operario=${params.operario}`
     if (params.terminal) url += `&terminal=${params.terminal}`

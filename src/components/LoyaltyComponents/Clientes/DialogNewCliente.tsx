@@ -29,6 +29,7 @@ import {
   getAllCities,
   getAllCountries,
   getAllStates,
+  getTipoCliente,
   newTarjetaFidelizacion
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 
@@ -45,6 +46,11 @@ type StateType = {
 type CityType = {
   cityId: number
   city: string
+}
+
+type ClienteType = {
+  clienteId: number
+  nombre: string
 }
 
 type PropCreate = {
@@ -142,6 +148,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   const [contryItems, setContryItems] = useState<CountryType[]>([])
   const [statesItems, setStatesItems] = useState<StateType[]>([])
   const [citiesItems, setCitiesItems] = useState<CityType[]>([])
+  const [clienteTypeItems, setClienteTypeItems] = useState<ClienteType[]>([])
   const [clienteData, setClienteData] = useState<CustomerType>(initialClienteData)
   const [valueTap, setValueTap] = useState(0)
 
@@ -163,9 +170,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
         conyugue_telefono: data.conyugue_telefono || '',
         sexo: data.sexo || '',
         estado_civil: data.estado_civil || '',
-        fecha_nac: data.fecha_nac || '',
+        fecha_nac: data.fecha_nac || null,
         conyugue_nombre: data.conyugue_nombre || '',
-        fecha_boda: data.fecha_boda || '',
+        fecha_boda: data.fecha_boda || null,
         tarjeta_referido: data.tarjeta_referido || '',
         CountryID: data.CountryID || 0,
         RegionID: data.RegionID || 0,
@@ -186,7 +193,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
         vehiculo_gomas: data.vehiculo_gomas || '',
         vehiculo_seguro: data.vehiculo_seguro || '',
         vehiculo_poliza: data.vehiculo_poliza || '',
-        vehiculo_vence: data.vehiculo_vence || '',
+        vehiculo_vence: data.vehiculo_vence || null,
         equipo_serie: data.equipo_serie || '',
         equipo_label: data.equipo_label || '',
         equipo_marca: data.equipo_marca || '',
@@ -199,6 +206,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
     }
   }, [data])
   const dataContries = UseFidelizacionRequestApi(getAllCountries)
+  const tipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
+
+  // const subTipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
+
+  // useEffect(() => {
+  //   if (subTipoCliente) {
+  //     setClienteTypeItems(tipoCliente.data)
+  //   }
+  // }, [subTipoCliente])
+
+  useEffect(() => {
+    if (tipoCliente) {
+      setClienteTypeItems(tipoCliente.data)
+    }
+  }, [tipoCliente])
 
   useEffect(() => {
     if (dataContries) {
@@ -539,7 +561,11 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         onChange={handleClientChange}
                         SelectProps={{ displayEmpty: true }}
                       >
-                        <MenuItem>Valor 1</MenuItem>
+                        {clienteTypeItems.map(item => (
+                          <MenuItem key={item.clienteId} value={item.clienteId}>
+                            {item.nombre}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                     </Grid>
 
@@ -765,11 +791,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                       <Typography>Vencimiento seguro</Typography>
                       <CustomTextField
                         name='vehiculo_vence'
-                        type='date'
                         value={clienteData.vehiculo_vence}
                         fullWidth
                         onChange={handleClientChange}
                       />
+                      {/* <CustomTextField
+                        name='vehiculo_vence'
+                        type='date'
+                        value={clienteData.vehiculo_vence}
+                        fullWidth
+                        onChange={handleClientChange}
+                      /> */}
                     </Grid>
                   </Grid>
                 </CustomTabPanel>
@@ -805,8 +837,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Modelo</Typography>
                       <CustomTextField
-                        name='equipo_memoria'
-                        value={clienteData.equipo_memoria}
+                        name='equipo_modelo'
+                        value={clienteData.equipo_modelo}
                         fullWidth
                         onChange={handleClientChange}
                       />
@@ -814,8 +846,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Serie Disco</Typography>
                       <CustomTextField
-                        name='equipo_serie'
-                        value={clienteData.equipo_serie}
+                        name='equipo_disco'
+                        value={clienteData.equipo_disco}
                         fullWidth
                         onChange={handleClientChange}
                       />

@@ -14,9 +14,9 @@ export type CustomerType = {
   conyugue_telefono: string
   sexo: string
   estado_civil: string
-  fecha_nac: string
+  fecha_nac: string | null
   conyugue_nombre: string
-  fecha_boda: string
+  fecha_boda: string | null
   tarjeta_referido: string
   CountryID: number
   RegionID: number
@@ -37,7 +37,7 @@ export type CustomerType = {
   vehiculo_gomas: string
   vehiculo_seguro: string
   vehiculo_poliza: string
-  vehiculo_vence: string
+  vehiculo_vence: string | null
   equipo_serie: string
   equipo_label: string
   equipo_marca: string

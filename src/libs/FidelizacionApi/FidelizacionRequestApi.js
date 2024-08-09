@@ -164,6 +164,18 @@ export const getAllCountries = async () => {
   }
 }
 
+export const getTipoCliente = async params => {
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/ClientType?empresaId=${params.empresaId}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
 // export const getAllCities = async CountryID => {
 //   try {
 //     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?CountryId=${CountryID}`, {
