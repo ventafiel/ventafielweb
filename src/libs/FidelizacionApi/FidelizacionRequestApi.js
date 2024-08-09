@@ -17,6 +17,18 @@ export const getAllCustomers = async params => {
   }
 }
 
+export const getCustomer = async params => {
+  try {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetClient?tarjetaId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
 export const getAllCities = async empresaid => {
   try {
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?CountryId=${empresaid}`, {
@@ -69,7 +81,7 @@ export const newTarjetaFidelizacion = async params => {
   const request = {
     empresaId: params.empresaid,
     name: params.nombre,
-    email: params.correoElectronico,
+    email: params.correo,
     cedula: params.cedula,
     password: params.contrasena,
     confirmPassword: params.contrasena
@@ -83,6 +95,28 @@ export const newTarjetaFidelizacion = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(request)
+    })
+
+    console.log('response', response)
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const editTarjetaFidelizacion = async params => {
+  // params.tarjetaid = '1003445051198613'
+
+  console.log('request', params)
+
+  try {
+    const response = await fetch(`http://localhost:5268/api/Fidelizacion/EditTarjetaHabiente`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
     })
 
     console.log('response', response)

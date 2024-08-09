@@ -41,7 +41,8 @@ import {
   getAllCustomers,
   getAllCountries,
   getAllStates,
-  getAllCities
+  getAllCities,
+  getCustomer
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
@@ -68,8 +69,8 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import OptionMenu from '@/@core/components/option-menu'
+import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -172,7 +173,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [openCreate, setOpenCreate] = useState<boolean>(false)
   const [updateTrigger, setUpdateTrigger] = useState(false)
 
-  const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
+  const [dataCustomer, setDataCustomer] = useState<CustomerType>()
 
   // useEffect(() => {
   //   const fetchData = async () => {
@@ -205,8 +206,13 @@ const ClientesListTable = ({ params }: Props) => {
 
   const handleClickOpen = (rowdata: any, type: number) => {
     setDialogType(type)
-    console.log(dataOfertas)
-    setDataOfertas(rowdata)
+
+    console.log('Este es el rowdata', rowdata)
+    getCustomer(rowdata.tarjetaid).then(result => {
+      console.log('Este es el result', result)
+      setDataCustomer(result)
+    })
+
     setOpenCreate(true)
   }
 
@@ -290,7 +296,7 @@ const ClientesListTable = ({ params }: Props) => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       console.log('Row', row.original)
-                      handleClickOpen(null, 0)
+                      handleClickOpen(row.original, 0)
                     }
                   }
                 }
@@ -507,7 +513,13 @@ const ClientesListTable = ({ params }: Props) => {
 
   return (
     <>
-      <DialogNewCliente open={openCreate} onClose={handleClose} onCloseUpdate={handleCloseUpdate} type={dialogType} />
+      <DialogNewCliente
+        open={openCreate}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataCustomer}
+      />
       <Card>
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
