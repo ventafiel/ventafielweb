@@ -111,7 +111,7 @@ export const editTarjetaFidelizacion = async params => {
   console.log('request', params)
 
   try {
-    const response = await fetch(`http://localhost:5268/api/Fidelizacion/EditTarjetaHabiente`, {
+    const response = await fetch(`${FidelizacionAPI}/api/Fidelizacion/EditTarjetaHabiente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
