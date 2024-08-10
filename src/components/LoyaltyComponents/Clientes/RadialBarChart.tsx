@@ -25,9 +25,10 @@ type Props = {
   Total: string
   Porcertanje: string
   chartColor: string[]
+  height?: number
 }
 
-const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Props) => {
+const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor, height }: Props) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
@@ -136,8 +137,16 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
     ]
   }
 
+  const getHeight = () => {
+    if (height == undefined || null) {
+      return 260
+    } else {
+      return height
+    }
+  }
+
   return (
-    <Card style={{ height: 260 }}>
+    <Card style={{ height: getHeight() }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <CardContent className='flex flex-col gap-3 items-center'>
         <AppReactApexCharts type='radialBar' height={148} options={options} series={[Number(Porcertanje)]} />
