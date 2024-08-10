@@ -155,8 +155,8 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
     })
 
     const res = await response.json()
+    
     const { url } = res
-    console.log(url)
 
     SetDataForm({...DataForm, Image_Url: url})
 

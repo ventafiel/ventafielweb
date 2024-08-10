@@ -119,6 +119,8 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
       status: (row.enable == true ? false : true),
       Reservacion: row.id
     }
+
+    console.log(params)
     
 
     // await UpdateReservacionDisponibleStatus(params)
@@ -408,7 +410,8 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
 }
 
 export default TablaOperadores
-function getAvatar(arg0: { avatar: string; fullName: any }): import("react").ReactNode {
-  throw new Error('Function not implemented.')
-}
+
+// function getAvatar(arg0: { avatar: string; fullName: any }): import("react").ReactNode {
+//   throw new Error('Function not implemented.')
+// }
 

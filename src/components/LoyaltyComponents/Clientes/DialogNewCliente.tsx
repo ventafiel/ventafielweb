@@ -76,9 +76,10 @@ type PropCreate = {
   open: boolean
   onClose: () => void
   onCloseUpdate: () => void
+  type: number
 }
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate }: PropCreate) => {
+const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCreate) => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const initialClienteData: ClienteDataType = {
@@ -109,7 +110,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate }: PropCreate) =>
     fechaRenovacion: ''
   }
 
-  const tipo = 1
   const [contryItems, setContryItems] = useState<CountryType[]>([])
   const [statesItems, setStatesItems] = useState<StateType[]>([])
   const [citiesItems, setCitiesItems] = useState<CityType[]>([])
@@ -147,7 +147,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate }: PropCreate) =>
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
 
-  const Title = 'Crear Cliente'
+  const Title = type === 1 ? 'Crear Cliente' : 'Editar Cliente'
 
   const handleCloseUpdate = async () => {
     const request = { ...clienteData, empresaid: empresaId }
@@ -212,26 +212,27 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate }: PropCreate) =>
                 />
               </Grid>
 
-              <Grid item xs={12} sm={8} md={4} lg={tipo === Number(2) ? 4 : 6}>
-                <Typography>Contraseña</Typography>
-                <CustomTextField
-                  name='contrasena'
-                  value={clienteData.contrasena}
-                  fullWidth
-                  onChange={handleClientChange}
-                />
-              </Grid>
-
-              {tipo === Number(1) ? (
-                <Grid item xs={12} sm={8} md={4} lg={6}>
-                  <Typography>Cedula / ID / NIC</Typography>
-                  <CustomTextField name='cedula' value={clienteData.cedula} fullWidth onChange={handleClientChange} />
-                </Grid>
+              {type === Number(1) ? (
+                <>
+                  <Grid item xs={12} sm={8} md={4} lg={6}>
+                    <Typography>Contraseña</Typography>
+                    <CustomTextField
+                      name='contrasena'
+                      value={clienteData.contrasena}
+                      fullWidth
+                      onChange={handleClientChange}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={8} md={4} lg={6}>
+                    <Typography>Cedula / ID / NIC</Typography>
+                    <CustomTextField name='cedula' value={clienteData.cedula} fullWidth onChange={handleClientChange} />
+                  </Grid>
+                </>
               ) : null}
 
-              {tipo === Number(2) ? (
+              {type === Number(0) ? (
                 <>
-                  <Grid item xs={12} sm={8} md={4} lg={tipo === Number(2) ? 4 : 6}>
+                  <Grid item xs={12} sm={8} md={4} lg={4}>
                     <Typography>Celular</Typography>
                     <CustomTextField
                       name='celular'
@@ -526,7 +527,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate }: PropCreate) =>
                 <Button variant='contained' onClick={handleCloseUpdate} className='is-full sm:is-auto'>
                   Guardar
                 </Button>
-                {tipo === Number(2) ? (
+                {type === Number(2) ? (
                   <Button
                     variant='contained'
                     startIcon={<i className='tabler-map-pin' />}
