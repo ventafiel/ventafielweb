@@ -6,7 +6,6 @@ import CardHeader from '@mui/material/CardHeader'
 import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import Avatar from '@mui/material/Avatar'
-import { useColorScheme } from '@mui/material/styles'
 
 // Third-party Imports
 import classnames from 'classnames'

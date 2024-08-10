@@ -28,7 +28,7 @@ type Props = {
   height?: number
 }
 
-const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor, height }: Props) => {
+const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Props) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
