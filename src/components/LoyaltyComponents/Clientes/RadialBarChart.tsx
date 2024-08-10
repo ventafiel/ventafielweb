@@ -137,13 +137,13 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor, heig
     ]
   }
 
-  const getHeight = () => {
+  /* const getHeight = () => {
     if (height == undefined || null) {
       return 260
     } else {
       return height
     }
-  }
+  } */
 
   return (
     <Card style={{ height: '100%' }}>
