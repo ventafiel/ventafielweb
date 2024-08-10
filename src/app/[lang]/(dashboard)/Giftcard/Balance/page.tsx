@@ -241,6 +241,7 @@ export default function Giftcard({ params }: Props) {
             avatarColor={Theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
+            height={260}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -251,6 +252,7 @@ export default function Giftcard({ params }: Props) {
             avatarColor={Theme.palette.warning.main}
             Porcertanje={80}
             coloricon='warning'
+            height={260}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -260,6 +262,7 @@ export default function Giftcard({ params }: Props) {
             Total={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.BalanceDisponible}
             Porcertanje={String(Number(dataCards.balancePorcentage?.porcentage).toFixed())}
             chartColor={[Theme.palette.warning.main]}
+            height={260}
           ></RadialBarChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -271,7 +274,7 @@ export default function Giftcard({ params }: Props) {
             series={datatransaccionesPormes!}
             Total=''
             width='320px'
-            height='220px'
+            height='260px'
           ></DistributedBarChartOrder>
         </Grid>
         <Grid item xs={12}>

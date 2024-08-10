@@ -377,7 +377,19 @@ const TableSupport = ({
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.statuss}
+                {row.original.statuss == 0
+                  ? 'activo'
+                  : row.original.statuss == 3
+                    ? 'En progreso'
+                    : row.original.statuss == 4
+                      ? 'Cerrada'
+                      : row.original.statuss == 5
+                        ? 'Validada'
+                        : row.original.statuss == 9
+                          ? 'Cancelada'
+                          : row.original.statuss == 14
+                            ? 'Completada'
+                            : ''}
               </Typography>
             </div>
           </div>
