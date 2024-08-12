@@ -19,7 +19,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useDropzone } from 'react-dropzone'
-import { InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
+import { EditarCliente, InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
@@ -73,43 +73,54 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
+  const initialgeneralData: ClientesTypes2 = {
+    id: data?.id || 0,
+    EmpresaId: valor.empresaId,
+    nombre: data?.nombre || '',
+    correo: data?.correo || '',
+    password: data?.password || '',
+    tarjetaid: data?.tarjetaid || 0,
+    isEnable: data?.isEnable || false,
+    confirmPassword: data?.password || '',
+    acciones: ''
+  }
+
   // console.log('La data es:', data)
 
-  const [value, setValue] = useState<ClientesTypes2>([] as any)
+  const [value, setValue] = useState<ClientesTypes2>(initialgeneralData)
 
   useEffect(() => {
-    const initialgeneralData: ClientesTypes2 = {
-      Id: data?.Id || 0,
-      EmpresaId: valor.empresaId,
-      Nombre: data?.Nombre || '',
-      Correo: data?.Correo || '',
-      Password: data?.Password || '',
-      Tarjetaid: data?.Tarjetaid || 0,
-      IsEnable: data?.IsEnable || false,
-      confirmPassword: data?.Password || ''
-    }
-
-    console.log('Data:', data)
-
     setValue(initialgeneralData)
-  }, [data, valor.empresaId])
+    console.log('Data:', data?.correo)
+  }, [data])
 
   const GuardarCliente = async (params: ClientesTypes2) => {
-    if (params.Password !== params.confirmPassword) {
+    if (params.password !== params.confirmPassword) {
       alert('Las contraseñas no coinciden')
 
       return
     }
 
     params.EmpresaId = valor.empresaId
-    params.Nombre = value.Nombre
-    params.Correo = value.Correo
-    params.Password = value.Password
-    params.Tarjetaid = value.Tarjetaid
-    params.IsEnable = value.IsEnable
-    await InsertarCliente(params)
+    params.nombre = value.nombre
+    params.correo = value.correo
+    params.password = value.password
+    params.tarjetaid = value.tarjetaid
+    params.isEnable = value.isEnable
 
-    // console.log(response)
+    try {
+      if (params.id > 0) {
+        console.log('Datos editados', params)
+
+        await EditarCliente(params)
+      } else {
+        await InsertarCliente(params)
+      }
+
+      handleClose()
+    } catch (error) {
+      console.error('Error al guardar el cliente:', error)
+    }
   }
 
   const [validacion, setValidacion] = useState(false)
@@ -192,8 +203,8 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                   <Grid item xs={12} md={6}>
                     <Typography>Nombre</Typography>
                     <CustomTextField
-                      value={value?.Nombre}
-                      onChange={e => setValue({ ...value, Nombre: e.target.value })}
+                      value={value?.nombre || ''}
+                      onChange={e => setValue({ ...value, nombre: e.target.value })}
                       placeholder=''
                       className='is-[150px]'
                     />
@@ -202,8 +213,8 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                   <Grid item xs={12} md={6}>
                     <Typography>Correo Electronico</Typography>
                     <CustomTextField
-                      value={value?.Correo}
-                      onChange={e => setValue({ ...value, Correo: e.target.value })}
+                      value={value?.correo}
+                      onChange={e => setValue({ ...value, correo: e.target.value })}
                       placeholder=''
                       className='is-[150px]'
                     />
@@ -212,8 +223,8 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                   <Grid item xs={12} md={6}>
                     <Typography>Contraseña</Typography>
                     <CustomTextField
-                      value={value?.Password}
-                      onChange={e => setValue({ ...value, Password: e.target.value })}
+                      value={value?.password}
+                      onChange={e => setValue({ ...value, password: e.target.value })}
                       placeholder=''
                       className='is-[150px]'
                     />
@@ -231,8 +242,8 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                 <FormControlLabel
                   control={
                     <Switch
-                      checked={value?.IsEnable}
-                      onChange={e => setValue({ ...value, IsEnable: e.target.checked })}
+                      checked={value?.isEnable}
+                      onChange={e => setValue({ ...value, isEnable: e.target.checked })}
                     />
                   }
                   label='Habilitar'
