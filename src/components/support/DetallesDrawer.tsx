@@ -40,7 +40,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
     product: data?.product || '',
     serviceType: data?.serviceType || '',
     comentary: data?.comentary || '',
-    file: data?.file || []
+    file: data?.file || [],
+    reference: data?.reference || ''
   }
 
   // States
@@ -52,7 +53,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
       product: '',
       serviceType: '',
       comentary: '',
-      file: []
+      file: [],
+      reference: ''
     })
   }
 
@@ -73,34 +75,50 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
       </div>
       <Divider />
       <div className='flex flex-col gap-6 p-6'>
-        <CustomTextField
-          disabled
-          fullWidth
-          id='Solicitud'
-          value={formData.serviceType}
-          onChange={e => setFormData({ ...formData, serviceType: e.target.value })}
-          label={formData.serviceType}
-        ></CustomTextField>
-        <CustomTextField
-          select
-          disabled
-          fullWidth
-          id='Producto'
-          value={formData.product}
-          onChange={e => setFormData({ ...formData, product: e.target.value })}
-          label='Producto'
-          inputProps={{ placeholder: 'seleccionar' }}
-        >
-          <MenuItem value='Fidelizacion'>Fidelizacion</MenuItem>
-          <MenuItem value='Giftcard'>Giftcard</MenuItem>
-          <MenuItem value='Sorteo'>Sorteo</MenuItem>
-          <MenuItem value='Ofertas'>Ofertas</MenuItem>
-          <MenuItem value='Ecommerce'>Ecommerce</MenuItem>
-          <MenuItem value='Reservaciones'>Reservaciones</MenuItem>
-          <MenuItem value='Tickets'>Tickets</MenuItem>
-          <MenuItem value='Referimientos'>Referimientos</MenuItem>
-          <MenuItem value='Linea de Credito'>Linea de Credito</MenuItem>
-        </CustomTextField>
+        <Grid container spacing={2}>
+          <Grid item xs={4}>
+            <CustomTextField
+              disabled
+              label='Título'
+              fullWidth
+              placeholder=''
+              value={formData.reference}
+              onChange={e => setFormData({ ...formData, reference: e.target.value })}
+            />
+          </Grid>
+          <Grid item xs={4}>
+            <CustomTextField
+              disabled
+              fullWidth
+              id='Solicitud'
+              value={formData.serviceType}
+              onChange={e => setFormData({ ...formData, serviceType: e.target.value })}
+              label={formData.serviceType}
+            ></CustomTextField>
+          </Grid>
+          <Grid item xs={4}>
+            <CustomTextField
+              select
+              disabled
+              fullWidth
+              id='Producto'
+              value={formData.product}
+              onChange={e => setFormData({ ...formData, product: e.target.value })}
+              label='Producto'
+              inputProps={{ placeholder: 'seleccionar' }}
+            >
+              <MenuItem value='Fidelizacion'>Fidelizacion</MenuItem>
+              <MenuItem value='Giftcard'>Giftcard</MenuItem>
+              <MenuItem value='Sorteo'>Sorteo</MenuItem>
+              <MenuItem value='Ofertas'>Ofertas</MenuItem>
+              <MenuItem value='Ecommerce'>Ecommerce</MenuItem>
+              <MenuItem value='Reservaciones'>Reservaciones</MenuItem>
+              <MenuItem value='Tickets'>Tickets</MenuItem>
+              <MenuItem value='Referimientos'>Referimientos</MenuItem>
+              <MenuItem value='Linea de Credito'>Linea de Credito</MenuItem>
+            </CustomTextField>
+          </Grid>
+        </Grid>
         <CustomTextField
           disabled
           rows={10}

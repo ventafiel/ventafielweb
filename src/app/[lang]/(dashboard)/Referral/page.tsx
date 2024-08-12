@@ -9,7 +9,7 @@ import { AppReactApexReferrissCharts } from '@/components/LoyaltyComponents/Clie
 import TableReferimientos from '@/components/Referral/TableReferred'
 import { useEffect, useState } from 'react'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetReferimientos, GetReferimientosCards } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -17,14 +17,21 @@ export default function Referral() {
   const Valores = JSON.parse(localStorage.getItem('Values')!)
 
   const DataRequest = UseFidelizacionHook(GetReferimientos, Valores.empresaId)
+  const DataRequestCards = UseFidelizacionHook(GetReferimientosCards, Valores.empresaId)
 
   const [Data, SetData] = useState([])
+
+  //const [cards, SetCards] = useState([])
 
   useEffect(() => {
     if (DataRequest.data && typeof DataRequest.data === 'object') {
       SetData(...[DataRequest.data])
     }
-  }, [DataRequest.data])
+
+    if (DataRequestCards.data && typeof DataRequestCards.data === 'object') {
+      //SetCards(...[DataRequestCards.data])
+    }
+  }, [DataRequest.data, DataRequestCards.data])
 
   function GetValuSeriesMonth() {
     const value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]

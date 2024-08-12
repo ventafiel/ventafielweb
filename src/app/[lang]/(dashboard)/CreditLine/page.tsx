@@ -1,7 +1,11 @@
+'use client'
+
+import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
+
 export default function CreditLine() {
   return (
     <div>
-      <h1>Page Linea de credito</h1>
+      <Navigation />
     </div>
   )
 }

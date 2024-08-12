@@ -19,6 +19,7 @@ import CustomTextField from '@core/components/mui/TextField'
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
 import type { RequestType } from '@/types/apps/Request'
 import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
+import { Grid } from '@mui/material'
 
 type Props = {
   open: boolean
@@ -150,6 +151,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       serviceTypeId: 0,
       cantidad: 0,
       comentary: '',
+      reference: '',
       file: []
     })
   }
@@ -176,36 +178,51 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       <Divider />
       <div>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
-          <CustomTextField
-            select
-            fullWidth
-            id='Solicitud'
-            value={formData.serviceTypeId}
-            onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
-            label='Tipo de Solicitud'
-            inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
-          >
-            {tipoDeSolicitudOptions.map(option => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.value}
-              </MenuItem>
-            ))}
-          </CustomTextField>
-          <CustomTextField
-            select
-            fullWidth
-            id='Producto'
-            value={formData.productCode}
-            onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
-            label='Producto'
-            inputProps={{ placeholder: 'seleccionar' }}
-          >
-            {productoOptions.map(option => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.value}
-              </MenuItem>
-            ))}
-          </CustomTextField>
+          <Grid container spacing={2}>
+            <Grid item xs={4}>
+              <CustomTextField
+                label='Título'
+                fullWidth
+                placeholder=''
+                value={formData.reference}
+                onChange={e => setFormData({ ...formData, reference: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                select
+                fullWidth
+                id='Solicitud'
+                value={formData.serviceTypeId}
+                onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
+                label='Tipo de Solicitud'
+                inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
+              >
+                {tipoDeSolicitudOptions.map(option => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.value}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                select
+                fullWidth
+                id='Producto'
+                value={formData.productCode}
+                onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
+                label='Producto'
+                inputProps={{ placeholder: 'seleccionar' }}
+              >
+                {productoOptions.map(option => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.value}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+          </Grid>
           <CustomTextField
             label='Descripcion'
             rows={10}
