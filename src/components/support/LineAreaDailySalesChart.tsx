@@ -29,9 +29,10 @@ type Props = {
   avatarColor: any
   avatarIcon: string
   coloricon: string
+  height?: number
 }
 
-const LineAreaDailySalesChart = ({ title, Porcertanje, series, avatarColor, avatarIcon, coloricon }: Props) => {
+const LineAreaDailySalesChart = ({ title, Porcertanje, series, avatarColor, avatarIcon, coloricon, height }: Props) => {
   // Hook
   const theme = useTheme()
 
@@ -101,8 +102,16 @@ const LineAreaDailySalesChart = ({ title, Porcertanje, series, avatarColor, avat
   // const avatarColors = 'error'
   coloricon ?? 'info'
 
+  const getHeight = () => {
+    if (height == undefined || null) {
+      return
+    } else {
+      return height
+    }
+  }
+
   return (
-    <Card className='pbe'>
+    <Card className='pbe' style={{ height: getHeight() }}>
       <CardHeader title='' className='pbe' />
 
       <CardContent className='flex flex-col gap items-start '>
