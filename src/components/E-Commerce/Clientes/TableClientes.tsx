@@ -187,34 +187,34 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
     console.log('DATOS A EDITAR', rowdata)
   }
 
-  // useEffect(() => {
-  //   const params = {
-  //     empresaid: valor.empresaId
-  //   }
-
-  //   GetClientes(params)
-  //     .then(result => {
-  //       setData(result)
-  //     })
-  //     .catch(error => {
-  //       console.error('Error fetching states:', error)
-  //     })
-  // }, [DataRequest])
-
   useEffect(() => {
-    const fetchClientes = async () => {
-      try {
-        const params = { empresaid: valor.empresaId }
-        const result = await GetClientes(params)
-
-        setData(result)
-      } catch (error) {
-        console.error('Error fetching states:', error)
-      }
+    const params = {
+      empresaid: valor.empresaId
     }
 
-    fetchClientes()
-  }, [valor.empresaId])
+    GetClientes(params)
+      .then(result => {
+        setData(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [data, valor.empresaId])
+
+  // useEffect(() => {
+  //   const fetchClientes = async () => {
+  //     try {
+  //       const params = { empresaid: valor.empresaId }
+  //       const result = await GetClientes(params)
+
+  //       setData(result)
+  //     } catch (error) {
+  //       console.error('Error fetching states:', error)
+  //     }
+  //   }
+
+  //   fetchClientes()
+  // }, [valor.empresaId])
 
   const EditHabilitar = async (row: UsersTypeWithAction) => {
     try {
@@ -307,7 +307,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('TarjetaId', {
-        header: 'Terjeta ID',
+        header: 'Tarjeta ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
