@@ -1,5 +1,5 @@
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
@@ -19,6 +19,10 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useDropzone } from 'react-dropzone'
+import { InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
+
+// import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
 
 // import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
@@ -49,29 +53,73 @@ const StyledBox = styled(Box)(() => ({
   }
 }))
 
+// const formatDate = (date: Date) => {
+//   const year = date.getFullYear();
+//   const month = String(date.getMonth() + 1).padStart(2, '0');
+//   const day = String(date.getDate()).padStart(2, '0');
+//   return `${year}-${month}-${day}`;
+// }
+
 type PropCreate = {
   open: boolean
   onClose: () => void
 
   // onCloseUpdate: () => void
-  // data?: PremiosInstaType
+  data?: ClientesTypes2
   type: number
 }
 
-const DialogCrearCliente = ({ open, onClose, type }: PropCreate) => {
+const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
   const params = useParams()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  // const valor = JSON.parse(localStorage.getItem('Values')!)
+  // console.log('La data es:', data)
+
+  const [value, setValue] = useState<ClientesTypes2>([] as any)
+
+  useEffect(() => {
+    const initialgeneralData: ClientesTypes2 = {
+      Id: data?.Id || 0,
+      EmpresaId: valor.empresaId,
+      Nombre: data?.Nombre || '',
+      Correo: data?.Correo || '',
+      Password: data?.Password || '',
+      Tarjetaid: data?.Tarjetaid || 0,
+      IsEnable: data?.IsEnable || false,
+      confirmPassword: data?.Password || ''
+    }
+
+    console.log('Data:', data)
+
+    setValue(initialgeneralData)
+  }, [data, valor.empresaId])
+
+  const GuardarCliente = async (params: ClientesTypes2) => {
+    if (params.Password !== params.confirmPassword) {
+      alert('Las contraseñas no coinciden')
+
+      return
+    }
+
+    params.EmpresaId = valor.empresaId
+    params.Nombre = value.Nombre
+    params.Correo = value.Correo
+    params.Password = value.Password
+    params.Tarjetaid = value.Tarjetaid
+    params.IsEnable = value.IsEnable
+    await InsertarCliente(params)
+
+    // console.log(response)
+  }
 
   const [validacion, setValidacion] = useState(false)
-
-  console.log(validacion)
 
   const Title = type === 1 ? 'Editar Cliente' : 'Crear Cliente'
 
   const handleClose = () => {
     setValidacion(false)
     onClose()
+    console.log(validacion)
   }
 
   const [files, setFiles] = useState<File[]>([])
@@ -143,24 +191,53 @@ const DialogCrearCliente = ({ open, onClose, type }: PropCreate) => {
                 <Grid container spacing={2}>
                   <Grid item xs={12} md={6}>
                     <Typography>Nombre</Typography>
-                    <CustomTextField value={''} placeholder='' className='is-[150px]' />
+                    <CustomTextField
+                      value={value?.Nombre}
+                      onChange={e => setValue({ ...value, Nombre: e.target.value })}
+                      placeholder=''
+                      className='is-[150px]'
+                    />
                   </Grid>
 
                   <Grid item xs={12} md={6}>
                     <Typography>Correo Electronico</Typography>
-                    <CustomTextField value={''} placeholder='' className='is-[150px]' />
+                    <CustomTextField
+                      value={value?.Correo}
+                      onChange={e => setValue({ ...value, Correo: e.target.value })}
+                      placeholder=''
+                      className='is-[150px]'
+                    />
                   </Grid>
 
                   <Grid item xs={12} md={6}>
                     <Typography>Contraseña</Typography>
-                    <CustomTextField value={''} placeholder='' className='is-[150px]' />
+                    <CustomTextField
+                      value={value?.Password}
+                      onChange={e => setValue({ ...value, Password: e.target.value })}
+                      placeholder=''
+                      className='is-[150px]'
+                    />
                   </Grid>
                   <Grid item xs={12} md={6}>
                     <Typography>Repetir Contraseña</Typography>
-                    <CustomTextField value={''} placeholder='' className='is-[150px]' />
+                    <CustomTextField
+                      value={value.confirmPassword}
+                      onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
+                      placeholder=''
+                      className='is-[150px]'
+                    />
                   </Grid>
                 </Grid>
-                <FormControlLabel control={<Switch />} label='Habilitar' style={{ marginTop: '10px' }} />
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={value?.IsEnable}
+                      onChange={e => setValue({ ...value, IsEnable: e.target.checked })}
+                    />
+                  }
+                  label='Habilitar'
+                  style={{ marginTop: '10px' }}
+                />
               </Grid>
               <Grid
                 item
@@ -176,7 +253,9 @@ const DialogCrearCliente = ({ open, onClose, type }: PropCreate) => {
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                  <Button variant='contained'>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}</Button>
+                  <Button variant='contained' onClick={() => GuardarCliente(value)}>
+                    {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
+                  </Button>
                 </Grid>
               </Grid>
             </Grid>

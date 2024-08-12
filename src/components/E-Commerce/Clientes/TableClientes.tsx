@@ -72,6 +72,11 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button, CardHeader, Chip } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 import DialogCrearCliente from './DialogCrearCliente'
+import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
+
+// import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
+import OptionMenu from '@/@core/components/option-menu'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
@@ -155,7 +160,11 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableClientes = ({ tableData }: { tableData?: any[] }) => {
-  // // States
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
+
+  // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -169,28 +178,105 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   }
 
   const [type, setType] = useState<number>(0)
+  const [dataCliente, setDataCliente] = useState<ClientesTypes2>()
 
-  const handleClickOpen = (type: number) => {
+  const handleClickOpen = (rowdata: any, type: number) => {
     setType(type)
     setOpen(true)
+    setDataCliente(rowdata)
+    console.log('DATOS A EDITAR', rowdata)
+  }
+
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    GetClientes(params)
+      .then(result => {
+        setData(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [data, valor.empresaId])
+
+  // useEffect(() => {
+  //   const fetchClientes = async () => {
+  //     try {
+  //       const params = { empresaid: valor.empresaId }
+  //       const result = await GetClientes(params)
+
+  //       setData(result)
+  //     } catch (error) {
+  //       console.error('Error fetching states:', error)
+  //     }
+  //   }
+
+  //   fetchClientes()
+  // }, [valor.empresaId])
+
+  const EditHabilitar = async (row: UsersTypeWithAction) => {
+    try {
+      const nuevoEstado = !row.isEnable // Cambia el estado actual
+
+      await EditIsEnable({
+        Id: row.Id,
+        EmpresaId: row.EmpresaId,
+        Nombre: row.Nombre,
+        Correo: row.Correo,
+        Password: row.Password,
+        Tarjetaid: row.Tarjetaid,
+        isEnable: nuevoEstado
+      })
+
+      location.reload()
+
+      // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
+    } catch (error) {
+      console.error('Error al actualizar el estado habilitado:', error)
+    }
   }
 
   // Hooks
   // const { lang: locale } = useParams()
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, ClientesTypes2>[]>(
     () => [
       columnHelper.accessor('acciones', {
-        header: '',
+        header: () => (
+          <div className='flex items-center'>
+            <i className='tabler-dots-vertical text-[22px]' />
+          </div>
+        ),
+
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.acciones}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Modificar',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 1)
+                    }
+                  }
+                },
+                {
+                  text: 'Habilitar',
+                  icon: 'tabler-upload text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      EditHabilitar(row.original)
+                    }
+                  }
+                }
+              ]}
+            />
           </div>
         )
       }),
@@ -200,7 +286,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.product}
+                {row.original.id}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -213,7 +299,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.reviewer}
+                {row.original.nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -221,17 +307,13 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('TarjetaId', {
-        header: 'Terjeta ID',
+        header: 'Tarjeta ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
-                {row.original.review}
-                <br />
-                <strong>{row.original.reviewTitle}</strong>
-                <br />
-                {row.original.reviewContent}
+                {row.original.tarjetaid}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -245,8 +327,13 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.fecha}
-                <Chip label='' color='success' size='small' variant='tonal' />
+                {row.original.isEnable === true ? (
+                  <Chip label='Si' color='success' size='small' variant='tonal' />
+                ) : row.original.isEnable === false ? (
+                  <Chip label='No' color='secondary' size='small' variant='tonal' />
+                ) : (
+                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
+                )}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -259,7 +346,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   )
 
   const table = useReactTable({
-    data: data as any[],
+    data: data as ClientesTypes2[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -290,7 +377,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <DialogCrearCliente open={open} onClose={handleClose} type={type} />
+        <DialogCrearCliente open={open} onClose={handleClose} data={dataCliente} type={type} />
         <CardHeader title='Listado de Clientes' />
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -316,7 +403,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
               className='is-full sm:is-auto'
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              onClick={() => handleClickOpen(0)}
+              onClick={() => handleClickOpen(null, 0)}
             >
               Crear
             </Button>
