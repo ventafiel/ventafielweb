@@ -111,7 +111,7 @@ export const editTarjetaFidelizacion = async params => {
   console.log('request', params)
 
   try {
-    const response = await fetch(`${FidelizacionAPI}/api/Fidelizacion/EditTarjetaHabiente`, {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/EditTarjetaHabiente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -169,6 +169,21 @@ export const getTipoCliente = async params => {
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/ClientType?empresaId=${params.empresaId}`, {
       method: 'GET'
     })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const getSubTipoCliente = async params => {
+  try {
+    const response = await fetch(
+      `${FidelizacionAPI}/Fidelizacion/ClientSubType?empresaId=${params.empresaId}&tipoId=${params.tipoId}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {

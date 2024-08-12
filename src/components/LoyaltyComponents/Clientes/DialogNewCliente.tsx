@@ -29,6 +29,7 @@ import {
   getAllCities,
   getAllCountries,
   getAllStates,
+  getSubTipoCliente,
   getTipoCliente,
   newTarjetaFidelizacion
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
@@ -49,7 +50,12 @@ type CityType = {
 }
 
 type ClienteType = {
-  clienteId: number
+  tipoId: number
+  nombre: string
+}
+
+type SubClienteType = {
+  subtipoId: number
   nombre: string
 }
 
@@ -149,6 +155,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   const [statesItems, setStatesItems] = useState<StateType[]>([])
   const [citiesItems, setCitiesItems] = useState<CityType[]>([])
   const [clienteTypeItems, setClienteTypeItems] = useState<ClienteType[]>([])
+  const [subClienteTypeItems, setSubClienteTypeItems] = useState<SubClienteType[]>([])
   const [clienteData, setClienteData] = useState<CustomerType>(initialClienteData)
   const [valueTap, setValueTap] = useState(0)
 
@@ -208,19 +215,19 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   const dataContries = UseFidelizacionRequestApi(getAllCountries)
   const tipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
 
-  // const subTipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
-
-  // useEffect(() => {
-  //   if (subTipoCliente) {
-  //     setClienteTypeItems(tipoCliente.data)
-  //   }
-  // }, [subTipoCliente])
-
   useEffect(() => {
     if (tipoCliente) {
       setClienteTypeItems(tipoCliente.data)
     }
   }, [tipoCliente])
+
+  useEffect(() => {
+    if (clienteData.tipoid !== 0) {
+      getSubTipoCliente({ tipoId: clienteData.tipoid, empresaId }).then(resp => {
+        setSubClienteTypeItems(resp)
+      })
+    }
+  }, [clienteData.tipoid, empresaId])
 
   useEffect(() => {
     if (dataContries) {
@@ -562,7 +569,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         SelectProps={{ displayEmpty: true }}
                       >
                         {clienteTypeItems.map(item => (
-                          <MenuItem key={item.clienteId} value={item.clienteId}>
+                          <MenuItem key={item.tipoId} value={item.tipoId}>
                             {item.nombre}
                           </MenuItem>
                         ))}
@@ -581,7 +588,11 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         onChange={handleClientChange}
                         SelectProps={{ displayEmpty: true }}
                       >
-                        <MenuItem>Valor 1</MenuItem>
+                        {subClienteTypeItems.map(item => (
+                          <MenuItem key={item.subtipoId} value={item.subtipoId}>
+                            {item.nombre}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                     </Grid>
 
@@ -791,17 +802,11 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                       <Typography>Vencimiento seguro</Typography>
                       <CustomTextField
                         name='vehiculo_vence'
-                        value={clienteData.vehiculo_vence}
-                        fullWidth
-                        onChange={handleClientChange}
-                      />
-                      {/* <CustomTextField
-                        name='vehiculo_vence'
                         type='date'
                         value={clienteData.vehiculo_vence}
                         fullWidth
                         onChange={handleClientChange}
-                      /> */}
+                      />
                     </Grid>
                   </Grid>
                 </CustomTabPanel>
