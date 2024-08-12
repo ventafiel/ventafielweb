@@ -73,6 +73,10 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
+  // console.log('La data es:', data)
+
+  const [value, setValue] = useState<ClientesTypes2>([] as any)
+
   useEffect(() => {
     const initialgeneralData: ClientesTypes2 = {
       Id: data?.Id || 0,
@@ -85,14 +89,10 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
       confirmPassword: data?.Password || ''
     }
 
-    console.log('initial', data)
+    console.log('Data:', data)
 
     setValue(initialgeneralData)
-  }, [data])
-
-  // console.log('La data es:', data)
-
-  const [value, setValue] = useState<ClientesTypes2>({} as any)
+  }, [data, valor.empresaId])
 
   const GuardarCliente = async (params: ClientesTypes2) => {
     if (params.Password !== params.confirmPassword) {
