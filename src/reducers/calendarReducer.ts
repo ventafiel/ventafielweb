@@ -48,7 +48,7 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
     case 'selected_calendars': {
       const selected_calendars = calendars.selectedCalendars
 
-      const index = calendars.selectedCalendars.indexOf(action.calendar as CalendarFiltersType)
+      const index = calendars.selectedCalendars.indexOf(action.calendar as string)
 
       if (index !== -1) {
         selected_calendars.splice(index, 1)
@@ -65,7 +65,11 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
     }
 
     case 'selected_all_calendars': {
-      let selected_calendars: CalendarFiltersType[] = ['Personal', 'Business', 'Family', 'Holiday', 'ETC']
+      const AllCategori = JSON.parse(localStorage.getItem("Localidades")!)
+
+      console.log(AllCategori)
+
+      let selected_calendars: CalendarFiltersType[] = AllCategori
       let calendar_events = events
 
       if (!action.view_all) {
@@ -73,6 +77,7 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         calendar_events = []
       }
 
+      console.log(calendar_events, calendars)
       return { ...calendars, events: calendar_events, selectedCalendars: selected_calendars }
     }
 

@@ -25,8 +25,8 @@ import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 
 // CalendarColors Object
-const calendarsColor: CalendarColors = {
-  Personal: 'error',
+const calendarsColor: any = {
+  Privado: 'error',
   Business: 'primary',
   Family: 'warning',
   Holiday: 'success',
@@ -43,7 +43,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   const initialState: CalendarType = {
     events: events,
     selectedEvent: null,
-    selectedCalendars: ['Personal', 'Business', 'Family', 'Holiday', 'ETC']
+    selectedCalendars: ['Privado', 'Business', 'Family', 'Holiday', 'ETC']
   }
 
   // Hooks
@@ -108,7 +108,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   }
 
   // Dispatch Select Calendar Action
-  const handleCalendarsUpdate = (calendar: CalendarFiltersType) => {
+  const handleCalendarsUpdate = (calendar: String) => {
     dispatch({ type: 'selected_calendars', calendar })
   }
 

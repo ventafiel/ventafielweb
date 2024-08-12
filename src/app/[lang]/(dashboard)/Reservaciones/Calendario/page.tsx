@@ -45,8 +45,8 @@ function Calendario() {
       id: x.id,
       url: '',
       title: x.title,
-      start: x.startDate,
-      end: x.endDate,
+      start: new Date(x.startDate),
+      end: new Date(x.endDate),
       allDay: x.allDay,
       extendedProps: {
         calendar: x.eventType
@@ -54,10 +54,7 @@ function Calendario() {
     })
   })
 
-  console.log(Datos, Data)
-
-
-  localStorage.setItem("Calendario", JSON.stringify(Data))
+  localStorage.setItem("Calendario", JSON.stringify(Datos))
 
   return (
     <Card className='overflow-visible'>
