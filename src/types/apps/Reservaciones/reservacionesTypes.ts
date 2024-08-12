@@ -1,13 +1,15 @@
 // Type Imports
 export type ReservacionesType = {
   id: number
-  startDate: string
+  startDate: Date
+  endDate: Date
   tipoNegocio: number
   duracion: string
   description: string
   isEnable: boolean
   eventType: string
   executed: boolean
+  allDay: boolean
   title: string
 }
 
