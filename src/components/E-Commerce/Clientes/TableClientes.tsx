@@ -221,12 +221,12 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
       const nuevoEstado = !row.isEnable // Cambia el estado actual
 
       await EditIsEnable({
-        Id: row.Id,
-        EmpresaId: row.EmpresaId,
-        Nombre: row.Nombre,
-        Correo: row.Correo,
-        Password: row.Password,
-        Tarjetaid: row.Tarjetaid,
+        id: row.id,
+        empresaId: row.empresaId,
+        nombre: row.nombre,
+        correo: row.correo,
+        password: row.password,
+        tarjetaid: row.tarjetaid,
         isEnable: nuevoEstado
       })
 
@@ -280,7 +280,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
           </div>
         )
       }),
-      columnHelper.accessor('Id', {
+      columnHelper.accessor('id', {
         header: 'ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
@@ -306,7 +306,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
           </div>
         )
       }),
-      columnHelper.accessor('TarjetaId', {
+      columnHelper.accessor('tarjetaId', {
         header: 'Tarjeta ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
