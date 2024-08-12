@@ -137,7 +137,7 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
   }
 
   return (
-    <Card style={{ height: 260 }}>
+    <Card style={{ height: '100%' }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <CardContent className='flex flex-col gap-3 items-center'>
         <AppReactApexCharts type='radialBar' height={148} options={options} series={[Number(Porcertanje)]} />

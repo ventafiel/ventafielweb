@@ -38,6 +38,10 @@ import { CardContent, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
+import type { Locale } from '@/configs/i18n'
+import OptionMenu from '@/@core/components/option-menu'
+import { getLocalizedUrl } from '@/utils/i18n'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -96,6 +100,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
+  const { lang: locale } = useParams()
   const params = useParams()
 
   // // States
@@ -114,8 +119,9 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
       status: (row.enable == true ? false : true),
       Reservacion: row.id
     }
-    
+
     console.log(params)
+    
 
     // await UpdateReservacionDisponibleStatus(params)
 
@@ -139,70 +145,90 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
       //   cell: () => 
       // }),
       
-      columnHelper.accessor('id', {
+      columnHelper.accessor('Id', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
+          <div>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.id}
-              </Typography>
+            <div  style={{ display: 'inline-block', marginRight: '10px' }}>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: 'Editar',
+                    icon: 'tabler-edit text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      onClick: () => {
+                        location.href = getLocalizedUrl(`/Reservaciones/Configuracion/AddOperarios?id=${row.original.Id}`, locale as Locale)
+                      }
+                    }
+                  }
+                ]}>
+
+              </OptionMenu>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+            <div  style={{ display: 'inline-block', marginRight: '10px' }}>
+            <Typography color='text.primary' className='font-medium'>
+                {row.original.Id}
+              </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('Nombre', {
         header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+               {getAvatar({ avatar: row.original.Image_Url })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.nombre}
+                {row.original.Nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('titulo', {
+      columnHelper.accessor('Titulo', {
         header: 'titulo',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.titulo}
+                {row.original.Titulo}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('telefono', {
+      columnHelper.accessor('Telefono', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.telefono}
+                {row.original.Telefono}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('fechaCreacion', {
+      columnHelper.accessor('FechaCreacion', {
         header: 'Fecha Creacion',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography  className='capitalize' color='text.primary'>
-                {row.original.fechaCreacion}
+                {row.original.FechaCreacion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -253,15 +279,11 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<UsersType, 'avatar' | 'fullName'>) => {
-  //   const { avatar, fullName } = params
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
 
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} size={34} />
-  //   } else {
-  //     return <CustomAvatar size={34}>{getInitials(fullName as string)}</CustomAvatar>
-  //   }
-  // }
+    return <CustomAvatar src={avatar} size={34} />
+  }
 
   return (
     <>
@@ -388,3 +410,8 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
 }
 
 export default TablaOperadores
+
+// function getAvatar(arg0: { avatar: string; fullName: any }): import("react").ReactNode {
+//   throw new Error('Function not implemented.')
+// }
+

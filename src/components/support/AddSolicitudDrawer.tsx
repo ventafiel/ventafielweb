@@ -114,6 +114,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       status: Boolean(true),
       validate: Boolean(false),
       reference: String(formData.reference),
+      contactCode: String(valor.contactCode),
       file: formData.file
     }
 

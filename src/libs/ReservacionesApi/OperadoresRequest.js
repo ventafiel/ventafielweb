@@ -17,6 +17,23 @@ export const GetOperadores = async (params) => {
     }
 }
 
+export const GetOperador = async (params) => {
+    try {
+        const response = await fetch(`${ReservacionesApi}/Reservas/GetOperador?empresaid=${params.empresaId}&id=${params.id}`, 
+            {
+                method: 'GET'
+            }
+        )
+
+        return response.json()
+        
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
 export const CreateOperador = async (params, horario, disponibilidad) => {
     try {
 
@@ -27,40 +44,100 @@ export const CreateOperador = async (params, horario, disponibilidad) => {
                     'Content-Type': 'application/json'
                   },
                 body: JSON.stringify({
-                     nombre :  params.nombre ,
-                     cedula :  params.cedula ,
-                     correo :  params.correo ,
-                     telefono :params.telefono ,
-                     titulo :  params.titulo ,
+                     nombre :  params.Nombre ,
+                     cedula :  params.Cedula ,
+                     correo :  params.Correo ,
+                     telefono :params.Telefono ,
+                     titulo :  params.Titulo ,
                      empresaId : params.empresaId,
                      isEnable : params.isEnable,
                      fechaCreacion :  new Date() ,
+                     image_Url: params.Image_Url,
                      horario : {
                        empresaID : params.empresaId,
-                       horaInicio_Lunes :  horario.horaInicio_Lunes ,
-                       horaFin_Lunes :  horario.horaFin_Lunes ,
-                       horaInicio_Martes :  horario.horaInicio_Martes ,
-                       horaFin_Martes:   horario.horaFin_Martes,
-                       horaInicio_Miercoles:   horario.horaInicio_Miercoles,
-                       horaFin_Miercoles:   horario.horaFin_Miercoles,
-                       horaInicio_Jueves:   horario.horaInicio_Jueves,
-                       horaFin_Jueves:   horario.horaFin_Jueves,
-                       horaInicio_Viernes:   horario.horaInicio_Viernes,
-                       horaFin_Viernes:   horario.horaFin_Viernes,
-                       horaInicio_Sabado:   horario.horaInicio_Sabado,
-                       horaFin_Sabado:   horario.horaFin_Sabado,
-                       horaInicio_Domingo:   horario.horaInicio_Domingo,
-                       horaFin_Domingo:   horario.horaFin_Domingo
+                       horaInicio_Lunes :  horario.HoraInicio_Lunes ,
+                       horaFin_Lunes :  horario.HoraFin_Lunes ,
+                       horaInicio_Martes :  horario.HoraInicio_Martes ,
+                       horaFin_Martes:   horario.HoraFin_Martes,
+                       horaInicio_Miercoles:   horario.HoraInicio_Miercoles,
+                       horaFin_Miercoles:   horario.HoraFin_Miercoles,
+                       horaInicio_Jueves:   horario.HoraInicio_Jueves,
+                       horaFin_Jueves:   horario.HoraFin_Jueves,
+                       horaInicio_Viernes:   horario.HoraInicio_Viernes,
+                       horaFin_Viernes:   horario.HoraFin_Viernes,
+                       horaInicio_Sabado:   horario.HoraInicio_Sabado,
+                       horaFin_Sabado:   horario.HoraFin_Sabado,
+                       horaInicio_Domingo:   horario.HoraInicio_Domingo,
+                       horaFin_Domingo:   horario.HoraFin_Domingo
                     },
                      disponibilidad : {
                         empresaID:  params.empresaId,
-                        lunes:    disponibilidad.lunes,
-                        martes:    disponibilidad.martes,
-                        miercoles:    disponibilidad.miercoles,
-                        jueves:    disponibilidad.jueves,
-                        viernes:    disponibilidad.viernes,
-                        sabado:    disponibilidad.sabado,
-                        domingo:    disponibilidad.domingo
+                        lunes:    disponibilidad.Lunes,
+                        martes:    disponibilidad.Martes,
+                        miercoles:    disponibilidad.Miercoles,
+                        jueves:    disponibilidad.Jueves,
+                        viernes:    disponibilidad.Viernes,
+                        sabado:    disponibilidad.Sabado,
+                        domingo:    disponibilidad.Domingo
+                    }
+                })
+            }
+        )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const UpdateOperador = async (params, horario, disponibilidad) => {
+    try {
+
+     await fetch(`${ReservacionesApi}/Reservas/UpdateOperador`, 
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                     id :  params.Id,
+                     nombre :  params.Nombre ,
+                     cedula :  params.Cedula ,
+                     correo :  params.Correo ,
+                     telefono :params.Telefono ,
+                     titulo :  params.Titulo ,
+                     empresaId : params.empresaId,
+                     isEnable : params.isEnable,
+                     fechaCreacion :  new Date() ,
+                     image_Url: params.Image_Url,
+                     horario : {
+                       operadorID : params.Id,
+                       empresaID : params.empresaId,
+                       horaInicio_Lunes :  horario.HoraInicio_Lunes ,
+                       horaFin_Lunes :  horario.HoraFin_Lunes ,
+                       horaInicio_Martes :  horario.HoraInicio_Martes ,
+                       horaFin_Martes:   horario.HoraFin_Martes,
+                       horaInicio_Miercoles:   horario.HoraInicio_Miercoles,
+                       horaFin_Miercoles:   horario.HoraFin_Miercoles,
+                       horaInicio_Jueves:   horario.HoraInicio_Jueves,
+                       horaFin_Jueves:   horario.HoraFin_Jueves,
+                       horaInicio_Viernes:   horario.HoraInicio_Viernes,
+                       horaFin_Viernes:   horario.HoraFin_Viernes,
+                       horaInicio_Sabado:   horario.HoraInicio_Sabado,
+                       horaFin_Sabado:   horario.HoraFin_Sabado,
+                       horaInicio_Domingo:   horario.HoraInicio_Domingo,
+                       horaFin_Domingo:   horario.HoraFin_Domingo
+                    },
+                     disponibilidad : {
+                        operadorID: params.Id,
+                        empresaID:  params.empresaId,
+                        lunes:    disponibilidad.Lunes,
+                        martes:    disponibilidad.Martes,
+                        miercoles:    disponibilidad.Miercoles,
+                        jueves:    disponibilidad.Jueves,
+                        viernes:    disponibilidad.Viernes,
+                        sabado:    disponibilidad.Sabado,
+                        domingo:    disponibilidad.Domingo
                     }
                 })
             }

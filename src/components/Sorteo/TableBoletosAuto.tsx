@@ -214,7 +214,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
       identif: globalFilter,
       status: estado,
       usuario: operario,
-      terminal: String(terminales)
+      terminal: String(terminales ?? '')
     }
 
     // const parametros = {
@@ -228,11 +228,17 @@ const TableBoletosAuto = ({ Params }: Props) => {
     // }
 
     GetBoletosAutomaticos(parametros).then(response => {
+      console.log('Este es el response', response)
+
       if (Array.isArray(response)) {
         if (response.length > 0) {
+          console.log('Llegue aqui')
           setData(response)
+        } else {
+          setData([])
         }
       } else {
+        console.log('Llegue aqui osea al else')
         setAlert({ message: response, severity: 'warning' })
       }
     })
@@ -543,7 +549,6 @@ const TableBoletosAuto = ({ Params }: Props) => {
 
                 {terminalesrequest.map(option => (
                   <MenuItem key={option.terminalid} value={option.nombre}>
-                    {' '}
                     {option.nombre}
                   </MenuItem>
                 ))}
