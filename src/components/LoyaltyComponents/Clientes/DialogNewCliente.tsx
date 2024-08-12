@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 import type { Breakpoint } from '@mui/material'
-import { Grid, MenuItem } from '@mui/material'
+import { Box, Grid, MenuItem, Tab, Tabs } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -12,6 +12,8 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
+
+import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 
 // import MenuItem from '@mi/material/MenuItem'
 
@@ -23,9 +25,12 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import {
+  editTarjetaFidelizacion,
   getAllCities,
   getAllCountries,
   getAllStates,
+  getSubTipoCliente,
+  getTipoCliente,
   newTarjetaFidelizacion
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 
@@ -44,32 +49,14 @@ type CityType = {
   city: string
 }
 
-type ClienteDataType = {
+type ClienteType = {
+  tipoId: number
   nombre: string
-  correoElectronico: string
-  contrasena: string
-  celular: string
-  cedula: string
-  telefonoResidencia: string
-  telefonoOficina: string
-  pais: string
-  sexo: string
-  estadoCivil: string
-  estadoProvincia: string
-  ciudadMunicipio: string
-  codigoPostal: string
-  direccion1: string
-  direccion2: string
-  referencia: string
-  numero: string
-  identificacion: string
-  tarjetaReferido: string
-  tipoCliente: string
-  subtipoCliente: string
-  enviarSMS: string
-  latitud: string
-  longitud: string
-  fechaRenovacion: string
+}
+
+type SubClienteType = {
+  subtipoId: number
+  nombre: string
 }
 
 type PropCreate = {
@@ -77,45 +64,170 @@ type PropCreate = {
   onClose: () => void
   onCloseUpdate: () => void
   type: number
+  data?: CustomerType
 }
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCreate) => {
+interface TabPanelProps {
+  children?: React.ReactNode
+  index: number
+  value: number
+}
+
+function CustomTabPanel(props: TabPanelProps) {
+  const { children, value, index, ...other } = props
+
+  return (
+    <div
+      role='tabpanel'
+      hidden={value !== index}
+      id={`simple-tabpanel-${index}`}
+      aria-labelledby={`simple-tab-${index}`}
+      {...other}
+    >
+      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+    </div>
+  )
+}
+
+function a11yProps(index: number) {
+  return {
+    id: `simple-tab-${index}`,
+    'aria-controls': `simple-tabpanel-${index}`
+  }
+}
+
+const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-  const initialClienteData: ClienteDataType = {
-    nombre: '',
-    correoElectronico: '',
-    celular: '',
-    cedula: '',
+  console.log('Data que viene', data)
+
+  const initialClienteData: CustomerType = {
+    tarjetaid: data?.tarjetaid || '',
     contrasena: '',
-    telefonoResidencia: '',
-    telefonoOficina: '',
-    pais: '',
-    sexo: '',
-    estadoCivil: '',
-    estadoProvincia: '',
-    ciudadMunicipio: '',
-    codigoPostal: '',
-    direccion1: '',
-    direccion2: '',
-    referencia: '',
-    numero: '',
-    identificacion: '',
-    tarjetaReferido: '',
-    tipoCliente: '',
-    subtipoCliente: '',
-    enviarSMS: '',
-    latitud: '',
-    longitud: '',
-    fechaRenovacion: ''
+    cedula: data?.cedula || '',
+    nombre: data?.nombre || '',
+    direccion1: data?.direccion1 || '',
+    direccion2: data?.direccion2 || '',
+    telefono: data?.telefono || '',
+    celular: data?.celular || '',
+    oficina: data?.oficina || '',
+    correo: data?.correo || '',
+    tipoid: data?.tipoid || 0,
+    referencia: data?.referencia || '',
+    conyugue_telefono: data?.conyugue_telefono || '',
+    sexo: data?.sexo || '',
+    estado_civil: data?.estado_civil || '',
+    fecha_nac: data?.fecha_nac || '',
+    conyugue_nombre: data?.conyugue_nombre || '',
+    fecha_boda: data?.fecha_boda || '',
+    tarjeta_referido: data?.tarjeta_referido || '',
+    CountryID: data?.CountryID || 0,
+    RegionID: data?.RegionID || 0,
+    CityId: data?.CityId || 0,
+    latitud: data?.latitud || '',
+    longitud: data?.longitud || '',
+    zipcode: data?.zipcode || '',
+    envia_sms: data?.envia_sms || 0,
+    pasatiempo: data?.pasatiempo || '',
+    subtipoid: data?.subtipoid || 0,
+    vehiculo_marca: data?.vehiculo_marca || '',
+    vehiculo_modelo: data?.vehiculo_modelo || '',
+    vehiculo_ano: data?.vehiculo_ano || 0,
+    vehiculo_color: data?.vehiculo_color || '',
+    vehiculo_placa: data?.vehiculo_placa || '',
+    vehiculo_chasis: data?.vehiculo_chasis || '',
+    vehiculo_km: data?.vehiculo_km || 0,
+    vehiculo_gomas: data?.vehiculo_gomas || '',
+    vehiculo_seguro: data?.vehiculo_seguro || '',
+    vehiculo_poliza: data?.vehiculo_poliza || '',
+    vehiculo_vence: data?.vehiculo_vence || '',
+    equipo_serie: data?.equipo_serie || '',
+    equipo_label: data?.equipo_label || '',
+    equipo_marca: data?.equipo_marca || '',
+    equipo_modelo: data?.equipo_modelo || '',
+    equipo_disco: data?.equipo_disco || '',
+    equipo_bateria: data?.equipo_bateria || '',
+    equipo_memoria: data?.equipo_memoria || '',
+    vencimiento: data?.vencimiento || null
   }
 
   const [contryItems, setContryItems] = useState<CountryType[]>([])
   const [statesItems, setStatesItems] = useState<StateType[]>([])
   const [citiesItems, setCitiesItems] = useState<CityType[]>([])
-  const [clienteData, setClienteData] = useState<ClienteDataType>(initialClienteData)
+  const [clienteTypeItems, setClienteTypeItems] = useState<ClienteType[]>([])
+  const [subClienteTypeItems, setSubClienteTypeItems] = useState<SubClienteType[]>([])
+  const [clienteData, setClienteData] = useState<CustomerType>(initialClienteData)
+  const [valueTap, setValueTap] = useState(0)
 
+  useEffect(() => {
+    if (data) {
+      setClienteData({
+        tarjetaid: data.tarjetaid || '',
+        contrasena: '',
+        cedula: data.cedula || '',
+        nombre: data.nombre || '',
+        direccion1: data.direccion1 || '',
+        direccion2: data.direccion2 || '',
+        telefono: data.telefono || '',
+        celular: data.celular || '',
+        oficina: data.oficina || '',
+        correo: data.correo || '',
+        tipoid: data.tipoid || 0,
+        referencia: data.referencia || '',
+        conyugue_telefono: data.conyugue_telefono || '',
+        sexo: data.sexo || '',
+        estado_civil: data.estado_civil || '',
+        fecha_nac: data.fecha_nac || null,
+        conyugue_nombre: data.conyugue_nombre || '',
+        fecha_boda: data.fecha_boda || null,
+        tarjeta_referido: data.tarjeta_referido || '',
+        CountryID: data.CountryID || 0,
+        RegionID: data.RegionID || 0,
+        CityId: data.CityId || 0,
+        latitud: data.latitud || '',
+        longitud: data.longitud || '',
+        zipcode: data.zipcode || '',
+        envia_sms: data.envia_sms || 0,
+        pasatiempo: data.pasatiempo || '',
+        subtipoid: data.subtipoid || 0,
+        vehiculo_marca: data.vehiculo_marca || '',
+        vehiculo_modelo: data.vehiculo_modelo || '',
+        vehiculo_ano: data.vehiculo_ano || 0,
+        vehiculo_color: data.vehiculo_color || '',
+        vehiculo_placa: data.vehiculo_placa || '',
+        vehiculo_chasis: data.vehiculo_chasis || '',
+        vehiculo_km: data.vehiculo_km || 0,
+        vehiculo_gomas: data.vehiculo_gomas || '',
+        vehiculo_seguro: data.vehiculo_seguro || '',
+        vehiculo_poliza: data.vehiculo_poliza || '',
+        vehiculo_vence: data.vehiculo_vence || null,
+        equipo_serie: data.equipo_serie || '',
+        equipo_label: data.equipo_label || '',
+        equipo_marca: data.equipo_marca || '',
+        equipo_modelo: data.equipo_modelo || '',
+        equipo_disco: data.equipo_disco || '',
+        equipo_bateria: data.equipo_bateria || '',
+        equipo_memoria: data.equipo_memoria || '',
+        vencimiento: data.vencimiento || null
+      })
+    }
+  }, [data])
   const dataContries = UseFidelizacionRequestApi(getAllCountries)
+  const tipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
+
+  useEffect(() => {
+    if (tipoCliente) {
+      setClienteTypeItems(tipoCliente.data)
+    }
+  }, [tipoCliente])
+
+  useEffect(() => {
+    if (clienteData.tipoid !== 0) {
+      getSubTipoCliente({ tipoId: clienteData.tipoid, empresaId }).then(resp => {
+        setSubClienteTypeItems(resp)
+      })
+    }
+  }, [clienteData.tipoid, empresaId])
 
   useEffect(() => {
     if (dataContries) {
@@ -124,20 +236,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCrea
   }, [dataContries])
 
   useEffect(() => {
-    if (clienteData.pais !== '') {
-      getAllStates(clienteData.pais).then(resp => {
+    if (clienteData.CountryID !== 0) {
+      getAllStates(clienteData.CountryID).then(resp => {
         setStatesItems(resp)
       })
 
-      getAllCities(clienteData.pais).then(resp => {
+      getAllCities(clienteData.CountryID).then(resp => {
         setCitiesItems(resp)
       })
     }
-  }, [clienteData.pais])
+  }, [clienteData.CountryID])
 
   const handleClientChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
 
+    console.log('Valores', name, value)
     setClienteData(prevState => ({
       ...prevState,
       [name]: value
@@ -152,7 +265,11 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCrea
   const handleCloseUpdate = async () => {
     const request = { ...clienteData, empresaid: empresaId }
 
-    await newTarjetaFidelizacion(request)
+    if (type === 1) {
+      await newTarjetaFidelizacion(request)
+    } else {
+      await editTarjetaFidelizacion(request)
+    }
 
     onCloseUpdate()
   }
@@ -169,6 +286,10 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCrea
     onClose()
   }
 
+  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    setValueTap(newValue)
+  }
+
   return (
     <>
       <Dialog
@@ -182,7 +303,18 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCrea
           id='customized-dialog-title'
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
-          <Typography variant='h3' component='span'>
+          {type === 0 ? (
+            <>
+              <Tabs value={valueTap} onChange={handleChange} aria-label='basic tabs example'>
+                <Tab label='Datos Generales' {...a11yProps(0)} />
+                <Tab label='Otros Datos' {...a11yProps(1)} />
+                <Tab label='Vehiculo' {...a11yProps(2)} />
+                <Tab label='Equipo' {...a11yProps(3)} />
+              </Tabs>
+            </>
+          ) : null}
+
+          <Typography variant='h3' component='span' marginTop={5}>
             {Title}
           </Typography>
           <DialogCloseButton
@@ -196,24 +328,575 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCrea
 
         <DialogContent>
           <CardContent>
+            {type === Number(0) ? (
+              <>
+                <CustomTabPanel value={valueTap} index={0}>
+                  <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Nombre</Typography>
+                      <CustomTextField
+                        name='nombre'
+                        value={clienteData.nombre}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={6}>
+                      <Typography>Correo Electronico</Typography>
+                      <CustomTextField
+                        name='correo'
+                        value={clienteData.correo}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Celular</Typography>
+                      <CustomTextField
+                        name='celular'
+                        value={clienteData.celular}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Telefono de residencia</Typography>
+                      <CustomTextField
+                        name='telefono'
+                        value={clienteData.telefono}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Telefono de oficina</Typography>
+                      <CustomTextField
+                        name='oficina'
+                        value={clienteData.oficina}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Pais</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-pais'
+                        name='CountryID'
+                        value={clienteData.CountryID}
+                        placeholder='Selecciona un pais'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        {contryItems.map(item => (
+                          <MenuItem key={item.countryId} value={item.countryId}>
+                            {item.country}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Sexo</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-sexo'
+                        name='sexo'
+                        value={clienteData.sexo}
+                        placeholder='Selecionar Sexo'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        <MenuItem value='H'>Nombre</MenuItem>
+                        <MenuItem value='M'>Mujer</MenuItem>
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Estado Civil</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-estado-civil'
+                        name='estado_civil'
+                        value={clienteData.estado_civil}
+                        placeholder='Seleccionar Estado Civil'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        <MenuItem value='S'>Soltero(a)</MenuItem>
+                        <MenuItem value='C'>Casado(a)</MenuItem>
+                        <MenuItem value='D'>Divorciado(a)</MenuItem>
+                        <MenuItem value='V'>Viudo(a)</MenuItem>
+                        <MenuItem value='U'>Unión libre</MenuItem>
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Estado / Provincia</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-estado-provincia'
+                        name='RegionID'
+                        value={clienteData.RegionID}
+                        placeholder='Seleccionar Estado / Provincia'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        {statesItems.map(item => (
+                          <MenuItem key={item.regionId} value={item.regionId}>
+                            {item.region}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Ciudad / Municipio</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-ciudad-municipio'
+                        name='CityId'
+                        value={clienteData.CityId}
+                        placeholder='Seleccionar Ciudad / Municipio'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        {citiesItems.map(item => (
+                          <MenuItem key={item.cityId} value={item.cityId}>
+                            {item.city}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Codigo Postal</Typography>
+                      <CustomTextField
+                        name='zipcode'
+                        value={clienteData.zipcode}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Direccion 1</Typography>
+                      <CustomTextField
+                        name='direccion1'
+                        value={clienteData.direccion1}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Direccion 2</Typography>
+                      <CustomTextField
+                        name='direccion2'
+                        value={clienteData.direccion2}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Referencia</Typography>
+                      <CustomTextField
+                        name='referencia'
+                        value={clienteData.referencia}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Numero</Typography>
+                      <CustomTextField
+                        name='tarjetaid'
+                        disabled={true}
+                        value={clienteData.tarjetaid}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Identificación</Typography>
+                      <CustomTextField
+                        name='cedula'
+                        value={clienteData.cedula}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Tarjeta referido</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-plan'
+                        name='tarjeta_referido'
+                        value={clienteData.tarjeta_referido}
+                        placeholder='Selecciona una categoria'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        <MenuItem>Valor 1</MenuItem>
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Tipo de cliente</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-plan'
+                        name='tipoid'
+                        value={clienteData.tipoid}
+                        placeholder='Selecciona una categoria'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        {clienteTypeItems.map(item => (
+                          <MenuItem key={item.tipoId} value={item.tipoId}>
+                            {item.nombre}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Subtipo de cliente</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-plan'
+                        name='subtipoid'
+                        value={clienteData.subtipoid}
+                        placeholder='Selecciona una categoria'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        {subClienteTypeItems.map(item => (
+                          <MenuItem key={item.subtipoId} value={item.subtipoId}>
+                            {item.nombre}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Enviar SMS</Typography>
+                      <CustomTextField
+                        select
+                        fullWidth
+                        id='select-plan'
+                        name='envia_sms'
+                        value={clienteData.envia_sms}
+                        placeholder='Selecciona una categoria'
+                        onChange={handleClientChange}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        <MenuItem value='1'>Si</MenuItem>
+                        <MenuItem value='0'>No</MenuItem>
+                      </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Latitud</Typography>
+                      <CustomTextField
+                        name='latitud'
+                        value={clienteData.latitud}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Logitud</Typography>
+                      <CustomTextField
+                        name='longitud'
+                        value={clienteData.longitud}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Fecha de renovacion</Typography>
+                      <CustomTextField
+                        name='vencimiento'
+                        type='date'
+                        value={clienteData.vencimiento}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                  </Grid>
+                </CustomTabPanel>
+                <CustomTabPanel value={valueTap} index={1}>
+                  <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+                    <Grid item xs={12} sm={8} md={4} lg={6}>
+                      <Typography>Fecha nacimiento</Typography>
+                      <CustomTextField
+                        name='fecha_nac'
+                        type='date'
+                        value={clienteData.fecha_nac}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={6}>
+                      <Typography>Nombre del conyugue</Typography>
+                      <CustomTextField
+                        name='conyugue_nombre'
+                        value={clienteData.conyugue_nombre}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography> Teléfono del conyugue</Typography>
+                      <CustomTextField
+                        name='conyugue_telefono'
+                        value={clienteData.conyugue_telefono}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Fecha aniversario</Typography>
+                      <CustomTextField
+                        name='fecha_boda'
+                        type='date'
+                        value={clienteData.fecha_boda}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Pasatiempo</Typography>
+                      <CustomTextField
+                        name='pasatiempo'
+                        value={clienteData.pasatiempo}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                  </Grid>
+                </CustomTabPanel>
+                <CustomTabPanel value={valueTap} index={2}>
+                  <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Marca</Typography>
+                      <CustomTextField
+                        name='vehiculo_marca'
+                        value={clienteData.vehiculo_marca}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Modelo</Typography>
+                      <CustomTextField
+                        name='vehiculo_modelo'
+                        value={clienteData.vehiculo_modelo}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Año</Typography>
+                      <CustomTextField
+                        name='vehiculo_ano'
+                        value={clienteData.vehiculo_ano}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Color</Typography>
+                      <CustomTextField
+                        name='vehiculo_color'
+                        value={clienteData.vehiculo_color}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Placa</Typography>
+                      <CustomTextField
+                        name='vehiculo_placa'
+                        value={clienteData.vehiculo_placa}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Chasis</Typography>
+                      <CustomTextField
+                        name='vehiculo_chasis'
+                        value={clienteData.vehiculo_chasis}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Kilometraje</Typography>
+                      <CustomTextField
+                        name='vehiculo_km'
+                        value={clienteData.vehiculo_km}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Numero de Gomas</Typography>
+                      <CustomTextField
+                        name='vehiculo_gomas'
+                        value={clienteData.vehiculo_gomas}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Compania de seguro</Typography>
+                      <CustomTextField
+                        name='vehiculo_seguro'
+                        value={clienteData.vehiculo_seguro}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Poliza de seguro</Typography>
+                      <CustomTextField
+                        name='vehiculo_poliza'
+                        value={clienteData.vehiculo_poliza}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Vencimiento seguro</Typography>
+                      <CustomTextField
+                        name='vehiculo_vence'
+                        type='date'
+                        value={clienteData.vehiculo_vence}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                  </Grid>
+                </CustomTabPanel>
+                <CustomTabPanel value={valueTap} index={3}>
+                  <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Serie</Typography>
+                      <CustomTextField
+                        name='equipo_serie'
+                        value={clienteData.equipo_serie}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Label</Typography>
+                      <CustomTextField
+                        name='equipo_label'
+                        value={clienteData.equipo_label}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Marca</Typography>
+                      <CustomTextField
+                        name='equipo_marca'
+                        value={clienteData.equipo_marca}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Modelo</Typography>
+                      <CustomTextField
+                        name='equipo_modelo'
+                        value={clienteData.equipo_modelo}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Serie Disco</Typography>
+                      <CustomTextField
+                        name='equipo_disco'
+                        value={clienteData.equipo_disco}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Serie Batería</Typography>
+                      <CustomTextField
+                        name='equipo_bateria'
+                        value={clienteData.equipo_bateria}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Serie Memoria</Typography>
+                      <CustomTextField
+                        name='equipo_memoria'
+                        value={clienteData.equipo_memoria}
+                        fullWidth
+                        onChange={handleClientChange}
+                      />
+                    </Grid>
+                  </Grid>
+                </CustomTabPanel>
+              </>
+            ) : null}
+
             <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
-              <Grid item xs={12} sm={8} md={6} lg={6}>
-                <Typography>Nombre</Typography>
-                <CustomTextField name='nombre' value={clienteData.nombre} fullWidth onChange={handleClientChange} />
-              </Grid>
-
-              <Grid item xs={12} sm={8} md={4} lg={6}>
-                <Typography>Correo Electronico</Typography>
-                <CustomTextField
-                  name='correoElectronico'
-                  value={clienteData.correoElectronico}
-                  fullWidth
-                  onChange={handleClientChange}
-                />
-              </Grid>
-
               {type === Number(1) ? (
                 <>
+                  <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Typography>Nombre</Typography>
+                    <CustomTextField name='nombre' value={clienteData.nombre} fullWidth onChange={handleClientChange} />
+                  </Grid>
+
+                  <Grid item xs={12} sm={8} md={4} lg={6}>
+                    <Typography>Correo Electronico</Typography>
+                    <CustomTextField
+                      name='correoElectronico'
+                      value={clienteData.correo}
+                      fullWidth
+                      onChange={handleClientChange}
+                    />
+                  </Grid>
                   <Grid item xs={12} sm={8} md={4} lg={6}>
                     <Typography>Contraseña</Typography>
                     <CustomTextField
@@ -226,287 +909,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type }: PropCrea
                   <Grid item xs={12} sm={8} md={4} lg={6}>
                     <Typography>Cedula / ID / NIC</Typography>
                     <CustomTextField name='cedula' value={clienteData.cedula} fullWidth onChange={handleClientChange} />
-                  </Grid>
-                </>
-              ) : null}
-
-              {type === Number(0) ? (
-                <>
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Celular</Typography>
-                    <CustomTextField
-                      name='celular'
-                      value={clienteData.celular}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Telefono de residencia</Typography>
-                    <CustomTextField
-                      name='telefonoResidencia'
-                      value={clienteData.telefonoResidencia}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Telefono de oficina</Typography>
-                    <CustomTextField
-                      name='telefonoOficina'
-                      value={clienteData.telefonoOficina}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Pais</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-pais'
-                      name='pais'
-                      value={clienteData.pais}
-                      placeholder='Selecciona un pais'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      {contryItems.map(item => (
-                        <MenuItem key={item.countryId} value={item.countryId}>
-                          {item.country}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Sexo</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-sexo'
-                      name='sexo'
-                      value={clienteData.sexo}
-                      placeholder='Selecionar Sexo'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      <MenuItem value='H'>Nombre</MenuItem>
-                      <MenuItem value='M'>Mujer</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Estado Civil</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-estado-civil'
-                      name='estadoCivil'
-                      value={clienteData.estadoCivil}
-                      placeholder='Seleccionar Estado Civil'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      <MenuItem value='S'>Soltero(a)</MenuItem>
-                      <MenuItem value='C'>Casado(a)</MenuItem>
-                      <MenuItem value='D'>Divorciado(a)</MenuItem>
-                      <MenuItem value='V'>Viudo(a)</MenuItem>
-                      <MenuItem value='U'>Unión libre</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Estado / Provincia</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-estado-provincia'
-                      name='estadoProvincia'
-                      value={clienteData.estadoProvincia}
-                      placeholder='Seleccionar Estado / Provincia'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      {statesItems.map(item => (
-                        <MenuItem key={item.regionId} value={item.regionId}>
-                          {item.region}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Ciudad / Municipio</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-ciudad-municipio'
-                      name='ciudadMunicipio'
-                      value={clienteData.ciudadMunicipio}
-                      placeholder='Seleccionar Ciudad / Municipio'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      {citiesItems.map(item => (
-                        <MenuItem key={item.cityId} value={item.cityId}>
-                          {item.city}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Codigo Postal</Typography>
-                    <CustomTextField
-                      name='codigoPostal'
-                      value={clienteData.codigoPostal}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Direccion 1</Typography>
-                    <CustomTextField
-                      name='direccion1'
-                      value={clienteData.direccion1}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Direccion 2</Typography>
-                    <CustomTextField
-                      name='direccion2'
-                      value={clienteData.direccion2}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Referencia</Typography>
-                    <CustomTextField
-                      name='referencia'
-                      value={clienteData.referencia}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Numero</Typography>
-                    <CustomTextField name='numero' value={clienteData.numero} fullWidth onChange={handleClientChange} />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Identificacion</Typography>
-                    <CustomTextField
-                      name='identificacion'
-                      value={clienteData.identificacion}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Tarjeta referido</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-plan'
-                      name='tarjetaReferido'
-                      value={clienteData.tarjetaReferido}
-                      placeholder='Selecciona una categoria'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      <MenuItem>Valor 1</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Tipo de cliente</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-plan'
-                      name='tipoCliente'
-                      value={clienteData.tipoCliente}
-                      placeholder='Selecciona una categoria'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      <MenuItem>Valor 1</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Subtipo de cliente</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-plan'
-                      name='subtipoCliente'
-                      value={clienteData.subtipoCliente}
-                      placeholder='Selecciona una categoria'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      <MenuItem>Valor 1</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Enviar SMS</Typography>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      id='select-plan'
-                      name='enviarSMS'
-                      value={clienteData.enviarSMS}
-                      placeholder='Selecciona una categoria'
-                      onChange={handleClientChange}
-                      SelectProps={{ displayEmpty: true }}
-                    >
-                      <MenuItem value='1'>Si</MenuItem>
-                      <MenuItem value='0'>No</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Latitud</Typography>
-                    <CustomTextField
-                      name='latitud'
-                      value={clienteData.latitud}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Logitud</Typography>
-                    <CustomTextField
-                      name='longitud'
-                      value={clienteData.longitud}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Fecha de renovacion</Typography>
-                    <CustomTextField
-                      name='fechaRenovacion'
-                      value={clienteData.fechaRenovacion}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
                   </Grid>
                 </>
               ) : null}
