@@ -66,6 +66,29 @@ export const EditarCliente = async params => {
         Password: params.Password,
         Tarjetaid: params.Tarjetaid,
         CreateAt: new Date(),
+        IsEnable: params.IsEnable
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const EditIsEnable = async params => {
+  try {
+    await fetch(`${Ecommerce}/Ecommerce/Clientes/EditIsEnable`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        Id: params.Id,
+        EmpresaId: params.EmpresaId,
+        Nombre: params.Nombre,
+        Correo: params.Correo,
+        Password: params.Password,
+        Tarjetaid: params.Tarjetaid,
+        CreateAt: new Date(),
         IsEnable: params.isEnable
       })
     })

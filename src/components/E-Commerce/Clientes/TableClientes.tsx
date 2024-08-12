@@ -72,8 +72,9 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button, CardHeader, Chip } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 import DialogCrearCliente from './DialogCrearCliente'
-import { GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
+
+// import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
 import OptionMenu from '@/@core/components/option-menu'
 
@@ -160,7 +161,8 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
+
+  // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
 
   // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -185,19 +187,56 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
     console.log('DATOS A EDITAR', rowdata)
   }
 
+  // useEffect(() => {
+  //   const params = {
+  //     empresaid: valor.empresaId
+  //   }
+
+  //   GetClientes(params)
+  //     .then(result => {
+  //       setData(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching states:', error)
+  //     })
+  // }, [DataRequest])
+
   useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
+    const fetchClientes = async () => {
+      try {
+        const params = { empresaid: valor.empresaId }
+        const result = await GetClientes(params)
+
+        setData(result)
+      } catch (error) {
+        console.error('Error fetching states:', error)
+      }
     }
 
-    GetClientes(params)
-      .then(result => {
-        setData(result)
+    fetchClientes()
+  }, [valor.empresaId])
+
+  const EditHabilitar = async (row: UsersTypeWithAction) => {
+    try {
+      const nuevoEstado = !row.isEnable // Cambia el estado actual
+
+      await EditIsEnable({
+        Id: row.Id,
+        EmpresaId: row.EmpresaId,
+        Nombre: row.Nombre,
+        Correo: row.Correo,
+        Password: row.Password,
+        Tarjetaid: row.Tarjetaid,
+        isEnable: nuevoEstado
       })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
-  }, [DataRequest])
+
+      location.reload()
+
+      // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
+    } catch (error) {
+      console.error('Error al actualizar el estado habilitado:', error)
+    }
+  }
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -230,7 +269,10 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
                   text: 'Habilitar',
                   icon: 'tabler-upload text-[22px]',
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary'
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      EditHabilitar(row.original)
+                    }
                   }
                 }
               ]}
