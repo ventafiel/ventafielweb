@@ -112,6 +112,15 @@ export default function Loyalti() {
           />
         </Grid> */}
         <Grid item xs={12} sm={6} md={4} lg={2.5}>
+          <LineChartProfit
+            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
+            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
+            Total={data.puntos_Pendientes}
+            Porcertanje={data.porcentaje_Pendientes}
+            seriesData={seriesDataPendientes}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4} lg={3}>
           <CardStatVertical
             title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartCantidadClientes.titulo}
             subtitle={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartCantidadClientes.Subtitulo}
@@ -126,7 +135,14 @@ export default function Loyalti() {
             chipVariant='tonal'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        <Grid item xs={12} sm={6} md={4} lg={1.5}>
+          {/* <RadialBarChart
+            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
+            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
+            Total={data.puntos_Consumidos.toString()}
+            Porcertanje={porcentajeEmitidos.toString()}
+            chartColor={[theme.palette.warning.main]}
+          /> */}
           <LineChartProfit
             title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
             subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
@@ -135,21 +151,12 @@ export default function Loyalti() {
             seriesData={seriesDataPendientes}
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={1.5}>
-          <RadialBarChart
-            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
-            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
-            Total={data.puntos_Consumidos.toString()}
-            Porcertanje={porcentajeEmitidos.toString()}
-            chartColor={[theme.palette.warning.main]}
-          />
-        </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <RadialBarChart
-            title={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.titulo}
-            subheader={TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.chartPuntosPendientes.Subtitulo}
+            title='Consumos'
+            subheader='Consumo del mes'
             Total={data.puntos_Consumidos.toString()}
-            Porcertanje={porcentajeEmitidos.toString()}
+            Porcertanje={data.porcentaje_Consumidos.toString()}
             chartColor={[theme.palette.warning.main]}
           />
         </Grid>
