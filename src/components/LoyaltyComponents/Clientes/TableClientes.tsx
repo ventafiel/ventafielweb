@@ -211,6 +211,8 @@ const ClientesListTable = ({ params }: Props) => {
       getCustomer(rowdata.tarjetaid).then(result => {
         setDataCustomer(result)
       })
+    } else {
+      setDataCustomer(rowdata)
     }
 
     setOpenCreate(true)
@@ -230,8 +232,6 @@ const ClientesListTable = ({ params }: Props) => {
       setCountryOptions(datacontries.data)
     }
   }, [datacontries])
-
-  //  console.log(UserData)
 
   const CustomersData = datacustomers.data
 
@@ -290,12 +290,11 @@ const ClientesListTable = ({ params }: Props) => {
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Editar Contenido',
+                  text: 'Editar Cliente',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      console.log('Row', row.original)
                       handleClickOpen(row.original, 0)
                     }
                   }

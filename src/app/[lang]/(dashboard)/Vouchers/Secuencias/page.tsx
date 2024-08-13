@@ -46,9 +46,17 @@ export default function Vouchers() {
     })
   }, [updatedTable])
 
+  const refrescar = () => {
+    GetSecuencias(valor.rnc).then(response => {
+      if (Array.isArray(response)) {
+        SetData(response)
+      }
+    })
+  }
+
   return (
     <div>
-      <TableSecuencia SecuenciasData={Data} updateTable={handleUpdateTable} />
+      <TableSecuencia SecuenciasData={Data} updateTable={handleUpdateTable} refrescar={refrescar} />
     </div>
   )
 }

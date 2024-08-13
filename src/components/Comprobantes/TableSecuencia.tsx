@@ -122,7 +122,15 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<SecuenciasTypesWithAction>()
 
-const TableSecuencia = ({ SecuenciasData, updateTable }: { SecuenciasData: any; updateTable: () => void }) => {
+const TableSecuencia = ({
+  SecuenciasData,
+  updateTable,
+  refrescar
+}: {
+  SecuenciasData: any
+  updateTable: () => void
+  refrescar: () => void
+}) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[SecuenciasData])
@@ -420,8 +428,8 @@ const TableSecuencia = ({ SecuenciasData, updateTable }: { SecuenciasData: any; 
             />
 
             <Buttonexport data={data} />
-            <Button variant='contained' className='is-full sm:is-auto'>
-              Aceptar
+            <Button variant='contained' onClick={refrescar} className='is-full sm:is-auto'>
+              Refrescar
             </Button>
           </div>
         </CardContent>
