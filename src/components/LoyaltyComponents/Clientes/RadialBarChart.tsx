@@ -25,6 +25,7 @@ type Props = {
   Total: string
   Porcertanje: string
   chartColor: string[]
+  height?: number
 }
 
 const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Props) => {
@@ -135,6 +136,14 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
       }
     ]
   }
+
+  /* const getHeight = () => {
+    if (height == undefined || null) {
+      return 260
+    } else {
+      return height
+    }
+  } */
 
   return (
     <Card style={{ height: '100%' }}>
