@@ -128,7 +128,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             id='isPrincipal'
             value={formData.isCategoria_principal}
             onChange={e => setFormData({ ...formData, isCategoria_principal: parseInt(e.target.value) })}
-            label='Es una categoria principal?'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Clientes.Esunacategoriaprincipal}
           >
             <MenuItem value={1}>Si</MenuItem>
             <MenuItem value={0}>No</MenuItem>

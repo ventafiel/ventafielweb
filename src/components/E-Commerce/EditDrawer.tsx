@@ -129,8 +129,6 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     location.reload()
   }
 
-  console.log(value.categoryId, 'asdasdasdasd')
-
   // useEffect(() => {
   //   console.log('DataRequest.data:', DataRequest.data)
   //   SetCategoria(DataRequest.data as Categorias)
@@ -169,16 +167,16 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       <div>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
-            label='Producto'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto}
             fullWidth
             placeholder='Producto'
             value={value.producto}
             onChange={e => setValue({ ...value, producto: e.target.value })}
           />
           <CustomTextField
-            label='Subtitulo del Producto'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SubtitulodelProducto}
             fullWidth
-            placeholder='Subtitulo del Producto'
+            placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SubtitulodelProducto}
             value={value?.productoSub}
             onChange={e => setValue({ ...value, productoSub: e.target.value })}
           />
@@ -194,7 +192,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             </Grid>
             <Grid item xs={4} className='pt-12'>
               <Button color='primary' variant='tonal' component='label' role={undefined} tabIndex={-1} className='h-9'>
-                Elegir
+                {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Elegir}
                 <VisuallyHiddenInput type='file' />
               </Button>
             </Grid>
@@ -202,10 +200,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            id='country'
             value={value?.categoryId}
             onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
-            label='Categoria'
+            label={TraduccionPages(params).Compras.Categoria}
           >
             {value.categorias.map(x => (
               <MenuItem key={x.id} value={x.id}>
@@ -216,24 +213,24 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
           <FormControlLabel control={<Switch defaultChecked disabled />} label='Existencia' />
           <CustomTextField
-            label='Precio'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Precio}
             fullWidth
-            placeholder='Precio'
+            placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Precio}
             value={value.precio || 0}
             onChange={e => setValue({ ...value, precio: Number(e.target.value) })}
           />
           <CustomTextField
-            label='Qty'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Qty}
             fullWidth
-            placeholder='Qty'
+            placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Qty}
             value={value.qty || 0}
             onChange={e => setValue({ ...value, qty: Number(e.target.value) })}
           />
 
           <CustomTextField
-            label='SKU'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
             fullWidth
-            placeholder='SKU'
+            placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
             value={value.sku}
             onChange={e => setValue({ ...value, sku: e.target.value })}
           />
@@ -241,10 +238,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            id='country'
             value={value?.statusId}
             onChange={e => setValue({ ...value, statusId: Number(e.target.value) })}
-            label='Status'
+            label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Status}
             inputProps={{ placeholder: 'Status' }}
             onClick={e => e.stopPropagation()}
           >
