@@ -17,6 +17,8 @@ import OptionMenu from '@core/components/option-menu'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type DataType = {
   fecha: string
@@ -77,6 +79,8 @@ type LastTransactionProps = {
 }
 
 const LastTransaction = ({ data }: LastTransactionProps) => {
+  const params = useParams()
+
   // Hooks
 
   // Vars
@@ -84,17 +88,25 @@ const LastTransaction = ({ data }: LastTransactionProps) => {
   return (
     <Card className='h-[486px]'>
       <CardHeader
-        title='Ultimas Transacciones'
+        title={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.UltimasTransacciones}
         action={<OptionMenu options={['Show all entries', 'Refresh', 'Download']} />}
       />
       <div className='overflow-x-auto'>
         <table className={tableStyles.table}>
           <thead className='uppercase'>
             <tr className='border-be'>
-              <th className='leading-6 plb-4 pis-6 pli-2'>Tarjeta</th>
-              <th className='leading-6 plb-4 pli-2'>Fecha</th>
-              <th className='leading-6 plb-4 pli-2'>Estado</th>
-              <th className='leading-6 plb-4 pie-6 pli-2 text-right'>Monto</th>
+              <th className='leading-6 plb-4 pis-6 pli-2'>
+                {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Tarjeta}
+              </th>
+              <th className='leading-6 plb-4 pli-2'>
+                {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Fecha}
+              </th>
+              <th className='leading-6 plb-4 pli-2'>
+                {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Estado}
+              </th>
+              <th className='leading-6 plb-4 pie-6 pli-2 text-right'>
+                {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Monto}
+              </th>
             </tr>
           </thead>
           <tbody>

@@ -285,8 +285,11 @@ const TableProducts = ({ tableData, params }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EDDropDown data={row.original} titulo='Modificar' />
-              <Tooltip title='Habilitar/Deshabilitar' arrow>
+              <EDDropDown
+                data={row.original}
+                titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
+              />
+              <Tooltip title={TraduccionPages(params).Compras.ComprasSubMenu.Labels['Habilitar/Deshabilitar']} arrow>
                 <i className='tabler-upload' onClick={() => EditHabilitar(row.original)} />
               </Tooltip>
             </div>

@@ -125,7 +125,10 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
 
   const [validacion, setValidacion] = useState(false)
 
-  const Title = type === 1 ? 'Editar Cliente' : 'Crear Cliente'
+  const Title =
+    type === 1
+      ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.EditarCliente
+      : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.CrearCliente
 
   const handleClose = () => {
     setValidacion(false)
@@ -201,7 +204,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
               <Grid item xs={12} md={8}>
                 <Grid container spacing={2}>
                   <Grid item xs={12} md={6}>
-                    <Typography>Nombre</Typography>
+                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre}</Typography>
                     <CustomTextField
                       value={value?.nombre || ''}
                       onChange={e => setValue({ ...value, nombre: e.target.value })}
@@ -211,7 +214,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                   </Grid>
 
                   <Grid item xs={12} md={6}>
-                    <Typography>Correo Electronico</Typography>
+                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Correo}</Typography>
                     <CustomTextField
                       value={value?.correo}
                       onChange={e => setValue({ ...value, correo: e.target.value })}
@@ -221,7 +224,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                   </Grid>
 
                   <Grid item xs={12} md={6}>
-                    <Typography>Contraseña</Typography>
+                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
                     <CustomTextField
                       value={value?.password}
                       onChange={e => setValue({ ...value, password: e.target.value })}
@@ -230,7 +233,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                     />
                   </Grid>
                   <Grid item xs={12} md={6}>
-                    <Typography>Repetir Contraseña</Typography>
+                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Repetir}</Typography>
                     <CustomTextField
                       value={value.confirmPassword}
                       onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
@@ -246,7 +249,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                       onChange={e => setValue({ ...value, isEnable: e.target.checked })}
                     />
                   }
-                  label='Habilitar'
+                  label={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitado}
                   style={{ marginTop: '10px' }}
                 />
               </Grid>

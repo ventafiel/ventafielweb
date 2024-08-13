@@ -77,6 +77,8 @@ import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
 import OptionMenu from '@/@core/components/option-menu'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
@@ -160,6 +162,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableClientes = ({ tableData }: { tableData?: any[] }) => {
+  const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
@@ -256,7 +259,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Modificar',
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -266,7 +269,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
                   }
                 },
                 {
-                  text: 'Habilitar',
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
                   icon: 'tabler-upload text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -281,7 +284,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('id', {
-        header: 'ID',
+        header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.ID,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -294,7 +297,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -307,7 +310,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('tarjetaId', {
-        header: 'Tarjeta ID',
+        header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.TarjetaId,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -321,7 +324,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('isEnable', {
-        header: 'Habilitado',
+        header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -378,7 +381,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
     <>
       <Card>
         <DialogCrearCliente open={open} onClose={handleClose} data={dataCliente} type={type} />
-        <CardHeader title='Listado de Clientes' />
+        <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.ListadoClientes} />
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
@@ -405,7 +408,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
               startIcon={<i className='tabler-plus' />}
               onClick={() => handleClickOpen(null, 0)}
             >
-              Crear
+              {TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Crear}
             </Button>
           </div>
         </div>
