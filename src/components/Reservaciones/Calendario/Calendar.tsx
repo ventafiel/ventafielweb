@@ -41,7 +41,9 @@ const blankEvent: AddEventType = {
     calendar: '',
     guests: [],
     description: ''
-  }
+  },
+  articulo: 0,
+  eventId: 0
 }
 
 const Calendar = (props: CalenderProps) => {
@@ -156,7 +158,7 @@ const Calendar = (props: CalenderProps) => {
 
       ev.start = info.date
       ev.end = info.date
-      ev.allDay = true
+      ev.allDay = false
 
       handleSelectEvent(ev)
       handleAddEventSidebarToggle()
