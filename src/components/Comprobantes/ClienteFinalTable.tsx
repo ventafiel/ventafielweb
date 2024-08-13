@@ -117,7 +117,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableComprobanteClienteFinal = ({ ProductosData }: {ProductosData :any}) => {
+const TableComprobanteClienteFinal = ({ ProductosData }: { ProductosData: any }) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[ProductosData])
@@ -233,7 +233,7 @@ const TableComprobanteClienteFinal = ({ ProductosData }: {ProductosData :any}) =
             </div>
           </div>
         )
-      }),
+      })
     ],
     []
   )
@@ -278,7 +278,7 @@ const TableComprobanteClienteFinal = ({ ProductosData }: {ProductosData :any}) =
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={6}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-            <h1>Cliente Final</h1>
+            <h1>Clientes Finales</h1>
           </CardContent>
         </Grid>
       </Grid>

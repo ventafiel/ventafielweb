@@ -14,13 +14,13 @@ export type CustomerType = {
   conyugue_telefono: string
   sexo: string
   estado_civil: string
-  fecha_nac: string | null
+  fecha_nac: Date | null
   conyugue_nombre: string
-  fecha_boda: string | null
+  fecha_boda: Date | null
   tarjeta_referido: string
-  CountryID: number
-  RegionID: number
-  CityId: number
+  countryID: number
+  regionID: number
+  cityId: number
   latitud: string
   longitud: string
   zipcode: string
@@ -37,7 +37,7 @@ export type CustomerType = {
   vehiculo_gomas: string
   vehiculo_seguro: string
   vehiculo_poliza: string
-  vehiculo_vence: string | null
+  vehiculo_vence: Date | null
   equipo_serie: string
   equipo_label: string
   equipo_marca: string
@@ -45,5 +45,5 @@ export type CustomerType = {
   equipo_disco: string
   equipo_bateria: string
   equipo_memoria: string
-  vencimiento: string | null
+  vencimiento: Date | null
 }

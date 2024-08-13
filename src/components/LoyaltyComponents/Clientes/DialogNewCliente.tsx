@@ -29,10 +29,12 @@ import {
   getAllCities,
   getAllCountries,
   getAllStates,
+  getReferidos,
   getSubTipoCliente,
   getTipoCliente,
   newTarjetaFidelizacion
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 type CountryType = {
   countryId: number
@@ -56,6 +58,11 @@ type ClienteType = {
 
 type SubClienteType = {
   subtipoId: number
+  nombre: string
+}
+
+type ReferidosType = {
+  tarjetaId: number
   nombre: string
 }
 
@@ -99,8 +106,6 @@ function a11yProps(index: number) {
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-  console.log('Data que viene', data)
-
   const initialClienteData: CustomerType = {
     tarjetaid: data?.tarjetaid || '',
     contrasena: '',
@@ -117,13 +122,13 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
     conyugue_telefono: data?.conyugue_telefono || '',
     sexo: data?.sexo || '',
     estado_civil: data?.estado_civil || '',
-    fecha_nac: data?.fecha_nac || '',
+    fecha_nac: data?.fecha_nac || null,
     conyugue_nombre: data?.conyugue_nombre || '',
-    fecha_boda: data?.fecha_boda || '',
+    fecha_boda: data?.fecha_boda || null,
     tarjeta_referido: data?.tarjeta_referido || '',
-    CountryID: data?.CountryID || 0,
-    RegionID: data?.RegionID || 0,
-    CityId: data?.CityId || 0,
+    countryID: data?.countryID || 0,
+    regionID: data?.regionID || 0,
+    cityId: data?.cityId || 0,
     latitud: data?.latitud || '',
     longitud: data?.longitud || '',
     zipcode: data?.zipcode || '',
@@ -140,7 +145,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
     vehiculo_gomas: data?.vehiculo_gomas || '',
     vehiculo_seguro: data?.vehiculo_seguro || '',
     vehiculo_poliza: data?.vehiculo_poliza || '',
-    vehiculo_vence: data?.vehiculo_vence || '',
+    vehiculo_vence: data?.vehiculo_vence || null,
     equipo_serie: data?.equipo_serie || '',
     equipo_label: data?.equipo_label || '',
     equipo_marca: data?.equipo_marca || '',
@@ -156,64 +161,72 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   const [citiesItems, setCitiesItems] = useState<CityType[]>([])
   const [clienteTypeItems, setClienteTypeItems] = useState<ClienteType[]>([])
   const [subClienteTypeItems, setSubClienteTypeItems] = useState<SubClienteType[]>([])
+  const [referidosItems, setReferidosItems] = useState<ReferidosType[]>([])
   const [clienteData, setClienteData] = useState<CustomerType>(initialClienteData)
   const [valueTap, setValueTap] = useState(0)
 
   useEffect(() => {
-    if (data) {
+    if (data || type === 1) {
       setClienteData({
-        tarjetaid: data.tarjetaid || '',
+        tarjetaid: data?.tarjetaid || '',
         contrasena: '',
-        cedula: data.cedula || '',
-        nombre: data.nombre || '',
-        direccion1: data.direccion1 || '',
-        direccion2: data.direccion2 || '',
-        telefono: data.telefono || '',
-        celular: data.celular || '',
-        oficina: data.oficina || '',
-        correo: data.correo || '',
-        tipoid: data.tipoid || 0,
-        referencia: data.referencia || '',
-        conyugue_telefono: data.conyugue_telefono || '',
-        sexo: data.sexo || '',
-        estado_civil: data.estado_civil || '',
-        fecha_nac: data.fecha_nac || null,
-        conyugue_nombre: data.conyugue_nombre || '',
-        fecha_boda: data.fecha_boda || null,
-        tarjeta_referido: data.tarjeta_referido || '',
-        CountryID: data.CountryID || 0,
-        RegionID: data.RegionID || 0,
-        CityId: data.CityId || 0,
-        latitud: data.latitud || '',
-        longitud: data.longitud || '',
-        zipcode: data.zipcode || '',
-        envia_sms: data.envia_sms || 0,
-        pasatiempo: data.pasatiempo || '',
-        subtipoid: data.subtipoid || 0,
-        vehiculo_marca: data.vehiculo_marca || '',
-        vehiculo_modelo: data.vehiculo_modelo || '',
-        vehiculo_ano: data.vehiculo_ano || 0,
-        vehiculo_color: data.vehiculo_color || '',
-        vehiculo_placa: data.vehiculo_placa || '',
-        vehiculo_chasis: data.vehiculo_chasis || '',
-        vehiculo_km: data.vehiculo_km || 0,
-        vehiculo_gomas: data.vehiculo_gomas || '',
-        vehiculo_seguro: data.vehiculo_seguro || '',
-        vehiculo_poliza: data.vehiculo_poliza || '',
-        vehiculo_vence: data.vehiculo_vence || null,
-        equipo_serie: data.equipo_serie || '',
-        equipo_label: data.equipo_label || '',
-        equipo_marca: data.equipo_marca || '',
-        equipo_modelo: data.equipo_modelo || '',
-        equipo_disco: data.equipo_disco || '',
-        equipo_bateria: data.equipo_bateria || '',
-        equipo_memoria: data.equipo_memoria || '',
-        vencimiento: data.vencimiento || null
+        cedula: data?.cedula || '',
+        nombre: data?.nombre || '',
+        direccion1: data?.direccion1 || '',
+        direccion2: data?.direccion2 || '',
+        telefono: data?.telefono || '',
+        celular: data?.celular || '',
+        oficina: data?.oficina || '',
+        correo: data?.correo || '',
+        tipoid: data?.tipoid || 0,
+        referencia: data?.referencia || '',
+        conyugue_telefono: data?.conyugue_telefono || '',
+        sexo: data?.sexo || '',
+        estado_civil: data?.estado_civil || '',
+        fecha_nac: data?.fecha_nac || null,
+        conyugue_nombre: data?.conyugue_nombre || '',
+        fecha_boda: data?.fecha_boda || null,
+        tarjeta_referido: data?.tarjeta_referido || '',
+        countryID: data?.countryID || 0,
+        regionID: data?.regionID || 0,
+        cityId: data?.cityId || 0,
+        latitud: data?.latitud || '',
+        longitud: data?.longitud || '',
+        zipcode: data?.zipcode || '',
+        envia_sms: data?.envia_sms || 0,
+        pasatiempo: data?.pasatiempo || '',
+        subtipoid: data?.subtipoid || 0,
+        vehiculo_marca: data?.vehiculo_marca || '',
+        vehiculo_modelo: data?.vehiculo_modelo || '',
+        vehiculo_ano: data?.vehiculo_ano || 0,
+        vehiculo_color: data?.vehiculo_color || '',
+        vehiculo_placa: data?.vehiculo_placa || '',
+        vehiculo_chasis: data?.vehiculo_chasis || '',
+        vehiculo_km: data?.vehiculo_km || 0,
+        vehiculo_gomas: data?.vehiculo_gomas || '',
+        vehiculo_seguro: data?.vehiculo_seguro || '',
+        vehiculo_poliza: data?.vehiculo_poliza || '',
+        vehiculo_vence: data?.vehiculo_vence || null,
+        equipo_serie: data?.equipo_serie || '',
+        equipo_label: data?.equipo_label || '',
+        equipo_marca: data?.equipo_marca || '',
+        equipo_modelo: data?.equipo_modelo || '',
+        equipo_disco: data?.equipo_disco || '',
+        equipo_bateria: data?.equipo_bateria || '',
+        equipo_memoria: data?.equipo_memoria || '',
+        vencimiento: data?.vencimiento || null
       })
     }
   }, [data])
   const dataContries = UseFidelizacionRequestApi(getAllCountries)
   const tipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
+  const referidos = UseFidelizacionRequestApi(getReferidos, { empresaId: 8 })
+
+  useEffect(() => {
+    if (referidos) {
+      setReferidosItems(referidos.data)
+    }
+  }, [referidos])
 
   useEffect(() => {
     if (tipoCliente) {
@@ -236,21 +249,20 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   }, [dataContries])
 
   useEffect(() => {
-    if (clienteData.CountryID !== 0) {
-      getAllStates(clienteData.CountryID).then(resp => {
+    if (clienteData.countryID !== 0) {
+      getAllStates(clienteData.countryID).then(resp => {
         setStatesItems(resp)
       })
 
-      getAllCities(clienteData.CountryID).then(resp => {
+      getAllCities(clienteData.countryID).then(resp => {
         setCitiesItems(resp)
       })
     }
-  }, [clienteData.CountryID])
+  }, [clienteData.countryID])
 
   const handleClientChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
 
-    console.log('Valores', name, value)
     setClienteData(prevState => ({
       ...prevState,
       [name]: value
@@ -389,7 +401,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         fullWidth
                         id='select-pais'
                         name='CountryID'
-                        value={clienteData.CountryID}
+                        value={clienteData.countryID}
                         placeholder='Selecciona un pais'
                         onChange={handleClientChange}
                         SelectProps={{ displayEmpty: true }}
@@ -446,7 +458,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         fullWidth
                         id='select-estado-provincia'
                         name='RegionID'
-                        value={clienteData.RegionID}
+                        value={clienteData.regionID}
                         placeholder='Seleccionar Estado / Provincia'
                         onChange={handleClientChange}
                         SelectProps={{ displayEmpty: true }}
@@ -466,7 +478,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         fullWidth
                         id='select-ciudad-municipio'
                         name='CityId'
-                        value={clienteData.CityId}
+                        value={clienteData.cityId}
                         placeholder='Seleccionar Ciudad / Municipio'
                         onChange={handleClientChange}
                         SelectProps={{ displayEmpty: true }}
@@ -552,7 +564,11 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         onChange={handleClientChange}
                         SelectProps={{ displayEmpty: true }}
                       >
-                        <MenuItem>Valor 1</MenuItem>
+                        {referidosItems.map(item => (
+                          <MenuItem key={item.tarjetaId} value={item.tarjetaId}>
+                            {item.nombre}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                     </Grid>
 
@@ -634,12 +650,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de renovacion</Typography>
-                      <CustomTextField
-                        name='vencimiento'
-                        type='date'
-                        value={clienteData.vencimiento}
-                        fullWidth
-                        onChange={handleClientChange}
+                      <AppReactDatepicker
+                        selected={clienteData.vencimiento}
+                        showYearDropdown
+                        showMonthDropdown
+                        onChange={(date: Date) => setClienteData({ ...clienteData, vencimiento: date })}
+                        placeholderText='YYYY-MM-DD'
+                        dateFormat={'yyyy-MM-dd'}
+                        customInput={<CustomTextField value={clienteData.vencimiento} fullWidth />}
                       />
                     </Grid>
                   </Grid>
@@ -648,12 +666,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                   <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
                     <Grid item xs={12} sm={8} md={4} lg={6}>
                       <Typography>Fecha nacimiento</Typography>
-                      <CustomTextField
+                      {/* <CustomTextField
                         name='fecha_nac'
                         type='date'
                         value={clienteData.fecha_nac}
                         fullWidth
                         onChange={handleClientChange}
+                      /> */}
+                      <AppReactDatepicker
+                        selected={clienteData.fecha_nac}
+                        showYearDropdown
+                        showMonthDropdown
+                        onChange={(date: Date) => setClienteData({ ...clienteData, fecha_nac: date })}
+                        placeholderText='YYYY-MM-DD'
+                        dateFormat={'yyyy-MM-dd'}
+                        customInput={<CustomTextField value={clienteData.fecha_nac} fullWidth />}
                       />
                     </Grid>
 
@@ -678,12 +705,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha aniversario</Typography>
-                      <CustomTextField
+                      {/* <CustomTextField
                         name='fecha_boda'
                         type='date'
                         value={clienteData.fecha_boda}
                         fullWidth
                         onChange={handleClientChange}
+                      /> */}
+                      <AppReactDatepicker
+                        selected={clienteData.fecha_boda}
+                        showYearDropdown
+                        showMonthDropdown
+                        onChange={(date: Date) => setClienteData({ ...clienteData, fecha_boda: date })}
+                        placeholderText='YYYY-MM-DD'
+                        dateFormat={'yyyy-MM-dd'}
+                        customInput={<CustomTextField value={clienteData.fecha_boda} fullWidth />}
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
@@ -800,12 +836,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Vencimiento seguro</Typography>
-                      <CustomTextField
+                      {/* <CustomTextField
                         name='vehiculo_vence'
                         type='date'
                         value={clienteData.vehiculo_vence}
                         fullWidth
                         onChange={handleClientChange}
+                      /> */}
+                      <AppReactDatepicker
+                        selected={clienteData.vehiculo_vence}
+                        showYearDropdown
+                        showMonthDropdown
+                        onChange={(date: Date) => setClienteData({ ...clienteData, vehiculo_vence: date })}
+                        placeholderText='YYYY-MM-DD'
+                        dateFormat={'yyyy-MM-dd'}
+                        customInput={<CustomTextField value={clienteData.vehiculo_vence} fullWidth />}
                       />
                     </Grid>
                   </Grid>
