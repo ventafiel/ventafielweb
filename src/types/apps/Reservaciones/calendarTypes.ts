@@ -26,11 +26,13 @@ export type EventType = {
   allDay: boolean
   end: Date | string
   start: Date | string
+  articulo: number,
+  eventId: number,
   extendedProps: {
     calendar?: string
     description?: string
     guests?: string[] | string | undefined
-  }
+  },
 }
 
 export type AddEventType = Omit<EventType, 'id'>

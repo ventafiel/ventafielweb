@@ -71,7 +71,6 @@ type Articulos = {
 type FormDataType = {
   title: string
   StartDate: Date,
-  Articulo: number,
   EndDate: Date,
   description: string,
   EventType: number,
@@ -79,7 +78,8 @@ type FormDataType = {
   allDay: boolean,
   QTY: number,
   price: number,
-  Total: number
+  Total: number,
+  articulo: number
 }
 
 
@@ -111,10 +111,11 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleAddEventSidebarToggle
   } = props
 
+console.log(calendars.selectedEvent?.start)
+
   const initialData: FormDataType = {
-    title: String(calendars.events.map(x=> x.title)) || '',
-    Articulo: 0,
-    StartDate: new Date(),
+    title:  '',
+    StartDate:  new Date(),
     EndDate: new Date(),
     description: '',
     EventType: 1,
@@ -122,7 +123,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     allDay: false,
     QTY: 1,
     price: 0,
-    Total: 0
+    Total: 0,
+    articulo: 0,
   }
 
   // States
@@ -183,58 +185,33 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     if (calendars.selectedEvent !== null) {
       const event = calendars.selectedEvent
 
-      setValue('title', event.title || '')
-      setValues({
-        url: event.url || '',
-        title: event.title || '',
-        allDay: event.allDay,
-        guests: event.extendedProps.guests || [],
-        description: event.extendedProps.description || '',
-        calendar: event.extendedProps.calendar || 'Business',
-        endDate: event.end !== null ? event.end : event.start,
-        startDate: event.start !== null ? event.start : new Date()
+      setValue('title', event?.title || '')
+
+      setFormData({
+        title: event?.title || '',
+        StartDate: event?.start != null ? new Date(event?.start): new Date(),
+        EndDate: event?.start != null ? new Date(event?.end) : new Date(),
+        description: '',
+        articulo: event?.articulo ?? 0,
+        EventType: event?.eventId || 0,
+        EventTypes: [{id: 1, nombre:'Terraza'}],
+        allDay: false,
+        QTY: 1,
+        price: 0,
+        Total: 0
       })
     }
-  }, [setValue, calendars.selectedEvent])
+  }, [setFormData, calendars.selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
-    setValue('title', '')
-    setValues(defaultState)
-  }, [setValue])
+    setFormData(initialData)
+  }, [setFormData])
 
   const handleSidebarClose = async () => {
-    setValues(defaultState)
+    setFormData(initialData)
     clearErrors()
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
-  }
-
-  const onSubmit = (data: { title: string }) => {
-    const modifiedEvent = {
-      url: values.url,
-      display: 'block',
-      title: data.title,
-      end: values.endDate,
-      allDay: values.allDay,
-      start: values.startDate,
-      extendedProps: {
-        calendar: capitalize(values.calendar),
-        guests: values.guests && values.guests.length ? values.guests : undefined,
-        description: values.description.length ? values.description : undefined
-      }
-    }
-
-    if (
-      calendars.selectedEvent === null ||
-      (calendars.selectedEvent !== null && !calendars.selectedEvent.title.length)
-    ) {
-      handleAddEvent(modifiedEvent)
-    } else {
-      handleUpdateEvent({ id: parseInt(calendars.selectedEvent.id), ...modifiedEvent })
-    }
-
-    calendarApi.refetchEvents()
-    handleSidebarClose()
   }
 
   const handleDeleteButtonClick = () => {
@@ -257,7 +234,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         empresaid: InfoUser.empresaId,
         tipoNegocio: TipoNegocios,
         title: formData.title,
-        Articulo: formData.Articulo,
+        Articulo: formData.articulo,
         startDate:FormateDate(formData.StartDate),
         endDate: FormateDate(formData.EndDate),
         description: formData.description,
@@ -285,7 +262,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             Reset
           </Button>
 
-          <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false} onClick={handleCreate}>
+          <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
             Add
           </Button>
         </div>
@@ -344,7 +321,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   
   const handlerChangeArticulo = (event: any) => {
-    setFormData({ ...formData, Articulo: event, QTY: 0 })
+    setFormData({ ...formData, articulo: event, QTY: 0 })
     const Articulovalues = Articulo.articulos?.find(x=> x.id == Number(event))
 
     SetMaxValue(Number(Articulovalues?.cantidad))
@@ -377,7 +354,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     const params = {
       empresaid: InfoUser.empresaId,
-      Articulo: formData.Articulo,
+      Articulo: formData.articulo,
       startDate:FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate)
   }
@@ -431,7 +408,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
           : { options: { wheelPropagation: false, suppressScrollX: true } })}
       >
         <Box className='sidebar-body plb-5 pli-6'>
-          <form onSubmit={handleSubmit(onSubmit)} autoComplete='off' className='flex flex-col gap-6'>
+          <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
           <CustomTextField
             select
             fullWidth
@@ -455,7 +432,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             disabled={formData.EventType == 0}
             placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
 
-           // value={formData.title}
+            value={formData.articulo}
 
             onChange={e => {handlerChangeArticulo(e.target.value), SetDisableBotton(false)}}
           >
@@ -473,7 +450,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               selected={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
-              dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
+              dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
               customInput={<PickersComponent label='Start Date' registername='startDate' />}
               onChange={(date: Date) => setFormData({ ...formData, StartDate: new Date(date) })}
               onSelect={handleStartDate}

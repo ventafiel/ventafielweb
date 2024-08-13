@@ -13,7 +13,7 @@ const prevMonth =
 
   const values: EventType [] = JSON.parse(localStorage.getItem("Calendario")!)
 
-  console.log(values)
+
   
   const Datos:any = []
 
@@ -27,10 +27,11 @@ const prevMonth =
       allDay: x.allDay,
       extendedProps: {
         calendar: x.extendedProps.calendar
-      }
+      },
+      articulo: x.articulo,
+      eventId:x.eventId,
     })
   })
-
 
 export const events: EventType[] = Datos
 

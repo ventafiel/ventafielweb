@@ -50,7 +50,9 @@ function Calendario() {
       allDay: x.allDay,
       extendedProps: {
         calendar: x.eventType
-      }
+      },
+      articulo: x.articulo,
+      eventId:x.eventId
     })
   })
 

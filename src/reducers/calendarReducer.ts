@@ -61,13 +61,13 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         selected_calendars.includes(event.extendedProps.calendar as CalendarFiltersType)
       )
 
+
+
       return { ...calendars, events: selected_events, selectedCalendars: selected_calendars }
     }
 
     case 'selected_all_calendars': {
       const AllCategori = JSON.parse(localStorage.getItem("Localidades")!)
-
-      console.log(AllCategori)
 
       let selected_calendars: CalendarFiltersType[] = AllCategori
       let calendar_events = events
@@ -77,7 +77,6 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         calendar_events = []
       }
 
-      console.log(calendar_events, calendars)
       return { ...calendars, events: calendar_events, selectedCalendars: selected_calendars }
     }
 

@@ -1,6 +1,8 @@
 // Type Imports
 export type ReservacionesType = {
   id: number
+  articulo: number
+  eventId:number
   startDate: Date
   endDate: Date
   tipoNegocio: number

@@ -10,8 +10,6 @@ import type { Theme } from '@mui/material/styles'
 // Type Imports
 import type {
   AddEventType,
-  CalendarColors,
-  CalendarFiltersType,
   CalendarType,
   EventType
 } from '@/types/apps/Reservaciones/calendarTypes'
@@ -104,6 +102,9 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
 
   // Dispatch Select Event Action
   const handleSelectEvent = (event: EventType | null) => {
+    const Events:Array<any> = JSON.parse(localStorage.getItem("Calendario")!)
+    const Id:number  = event?.id || 0
+    event = Events.find((x)=> Number(x.id) == Number(Id))
     dispatch({ type: 'selected_event', event: event as EventType })
   }
 
