@@ -27,8 +27,7 @@ export function Reservaciones(locale: string): RouteItem[] {
   }
 
   return [
-    { name: translations.Reseervaciones.Listado, route: '/Reservaciones' },
-    { name: translations.Reseervaciones.Calendario, route: '/Reservaciones/Calendario' },
+    { name: translations.Reseervaciones.Calendario, route: '/Reservaciones' },
     { name: translations.Reseervaciones.Configuracion, route: '/Reservaciones/Configuracion' }
   ]
 }

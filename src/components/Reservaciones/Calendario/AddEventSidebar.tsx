@@ -17,7 +17,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import { styled, type Theme } from '@mui/material/styles'
 
 // Third-party Imports
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
 // Type Imports
@@ -84,9 +84,7 @@ type FormDataType = {
 
 
 // Vars
-const capitalize = (string: string) => string && string[0].toUpperCase() + string.slice(1)
 
-// Vars
 const defaultState: DefaultStateType = {
   url: '',
   title: '',
@@ -103,8 +101,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const {
     calendars,
     calendarApi,
-    handleAddEvent,
-    handleUpdateEvent,
     handleDeleteEvent,
     handleSelectEvent,
     addEventSidebarOpen,
@@ -174,11 +170,9 @@ console.log(calendars.selectedEvent?.start)
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
   const {
-    control,
     setValue,
     clearErrors,
-    handleSubmit,
-    formState: { errors }
+    handleSubmit
   } = useForm({ defaultValues: { title: '' } })
 
   const resetToStoredValues = useCallback(() => {
@@ -201,6 +195,7 @@ console.log(calendars.selectedEvent?.start)
         Total: 0
       })
     }
+
   }, [setFormData, calendars.selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
@@ -358,9 +353,8 @@ console.log(calendars.selectedEvent?.start)
       startDate:FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate)
   }
-  const resp:any = await ValidReservacion(params)
 
-  console.log(resp.disponible)
+  const resp:any = await ValidReservacion(params)
 
   SetMaxValue(MaxValue - Number(resp.disponible))
   

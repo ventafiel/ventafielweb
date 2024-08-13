@@ -10,8 +10,8 @@ import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { useEffect, useState } from 'react'
-import { EventType } from '@/types/apps/Reservaciones/calendarTypes'
-import { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
+import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
+import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
 // async function fetchEvents() {
 //   //   // Vars

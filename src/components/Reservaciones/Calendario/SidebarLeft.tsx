@@ -13,7 +13,6 @@ import classnames from 'classnames'
 
 // Types Imports
 import type { SidebarLeftProps, CalendarFiltersType } from '@/types/apps/Reservaciones/calendarTypes'
-import type { ThemeColor } from '@core/types'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -22,7 +21,7 @@ import { useParams } from 'next/navigation'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useEffect, useState } from 'react'
-import { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
+import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 
 const SidebarLeft = (props: SidebarLeftProps) => {
 
@@ -33,7 +32,6 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     mdAbove,
     leftSidebarOpen,
     calendars,
-    calendarsColor,
     calendarApi,
     handleSelectEvent,
     handleAllCalendars,
