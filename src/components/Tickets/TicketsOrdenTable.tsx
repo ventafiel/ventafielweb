@@ -11,6 +11,7 @@ import type { TextFieldProps } from '@mui/material/TextField'
 import OptionMenu from '@/@core/components/option-menu'
 import CircularProgress from '@mui/material/CircularProgress'
 import Buttonexport from '@/components/utils/Buttonexport'
+import Button from '@mui/material/Button'
 
 // import Grid from '@mui/material/Grid'
 
@@ -135,16 +136,17 @@ const TicketsOrdenTable = () => {
   const param = useParams()
 
   // // States
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
 
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const Values = JSON.parse(localStorage.getItem('Values')!)
   const [startdate, SetStartdate] = useState<Date | null | undefined>(new Date())
   const [enddate, SetEnddate] = useState<Date | null | undefined>(new Date())
   const [open, setOpen] = useState<boolean>(false)
   const [dataDialog, setDataDialog] = useState<any>([])
-  const [empresa, SetEmprea] = useState<number>()
+  const [empresa, SetEmprea] = useState<number>(optionsEmpresas[0]?.empresaid)
   const [estatus, SetEstates] = useState<string>()
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -160,11 +162,11 @@ const TicketsOrdenTable = () => {
   }
 
   const optionsClientes = UseFidelizacionHook(GetClienteByEmpresaid, Values.empresaId).data as optionsClientes
-  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
 
   const tabletdataTicketOrdenes = UseFidelizacionHook(GetTicketOrden, params).data
 
   const states: State[] = [
+    { id: 'All', description: 'Todas' },
     { id: 'ACT', description: 'Active' },
     { id: 'ANU', description: 'Annual' },
     { id: 'INA', description: 'Inactive' }
@@ -179,18 +181,21 @@ const TicketsOrdenTable = () => {
     return `${year}-${month}-${day}`
   }
 
-  useEffect(() => {
+  // useEffect(() => {
+  const DatosFiltros = () => {
     setData([])
     params.clienteid = cliente
-    params.empresaid = empresa
+    params.empresaid = Values.empresaId
     params.fechadesde = formatDateString(String(startdate))
     params.fechahasta = formatDateString(String(enddate))
-    params.status = estatus
-    params.buscar = globalFilter
+    params.status = estatus && estatus.trim() != 'All' ? estatus : null
+    params.buscar = globalFilter && globalFilter.trim() !== '' ? globalFilter : null
     GetTicketOrden(params).then(result => {
       setData(...[result])
     })
-  }, [cliente, empresa, enddate, startdate, estatus, globalFilter])
+  }
+
+  // }, [cliente, empresa, enddate, startdate, estatus, globalFilter])
 
   useEffect(() => {
     if (tabletdataTicketOrdenes && typeof tabletdataTicketOrdenes === 'object') {
@@ -604,6 +609,17 @@ const TicketsOrdenTable = () => {
               className='is-full sm:is-auto'
             />
             <Buttonexport data={data} />
+            <Button
+              color='primary'
+              variant='tonal'
+              startIcon={<i className='tabler-search' />}
+              className='is-full sm:is-auto'
+              onClick={() => {
+                DatosFiltros()
+              }}
+            >
+              Buscar
+            </Button>{' '}
           </div>
         </div>
 

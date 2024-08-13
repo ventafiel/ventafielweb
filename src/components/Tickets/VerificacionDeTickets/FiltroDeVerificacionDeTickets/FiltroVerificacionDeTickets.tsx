@@ -8,6 +8,9 @@ import MenuItem from '@mui/material/MenuItem'
 
 // Type Imports
 import type { FiltroVertificacionDeTicketsType } from '@/components/Tickets/VerificacionDeTickets/FiltroDeVerificacionDeTickets/FiltroVertificacionDeTicketsType'
+import { CardContent, Button } from '@mui/material'
+
+import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -30,7 +33,7 @@ type SucursalSchema = {
   city?: string
 }
 
-const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
+const FiltroVerificacionDeTickets = ({ TicketsAValidar }: { TicketsAValidar: any }) => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -49,6 +52,7 @@ const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
 
   // calling filters options datas
   const SucursalesRequest = UseFidelizacionHook(GetSucursales, ActualCompany)
+  const [modalOpen, setModalOpen] = useState(false)
 
   // const OperatorsRequest = UseFidelizacionHook(GetOperators, ActualCompany)
 
@@ -63,65 +67,85 @@ const FiltroVerificacionDeTickets = ({}: { FilterData: any }) => {
   // }, [OperatorsRequest])
 
   return (
-    <Grid container spacing={6}>
-      <Grid item xs={12} sm={6} md={3} lg={5.4}>
-        <CustomTextField
-          select
-          fullWidth
-          label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.empresa}
-          required
-          id='select-company'
-          value={empresa}
-          onChange={e => setEmpresa(e.target.value)}
-          SelectProps={{ displayEmpty: true }}
-        >
-          <MenuItem value=' '>GULFSTREAM PETROLEUM DOMINICANA SRL</MenuItem>
-          {sucursales.map(sucursal => {
-            return (
-              <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
-                {sucursal.nombre}
-              </MenuItem>
-            )
-          })}
-        </CustomTextField>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} lg={1.2}>
-        <CustomTextField
-          select
-          fullWidth
-          label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.cliente}
-          required
-          id='select-company'
-          value={cliente}
-          onChange={e => setClientes(e.target.value)}
-          SelectProps={{ displayEmpty: true }}
-        >
-          <MenuItem value=''>Selecciona Terminal</MenuItem>
-          {sucursales.map(sucursal => {
-            return (
-              <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
-                {sucursal.nombre}
-              </MenuItem>
-            )
-          })}
-        </CustomTextField>
-      </Grid>
-      <Grid item xs={12} sm={6} md={5.4}>
-        <CustomTextField
-          value={busqueda}
-          onChange={e => setBusqueda(e.target.value)}
-          fullWidth
-          required
-          id='ticketNumber'
-          label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
-          placeholder={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busquedaPlaceholder}
-          defaultValue=''
-          InputProps={{
-            startAdornment: <i className='tabler-info-circle' />
+    <>
+      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-2'>
+        <Grid container spacing={6}>
+          <Grid item xs={12} sm={6} md={3} lg={3.4}>
+            <CustomTextField
+              select
+              fullWidth
+              label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.empresa}
+              required
+              id='select-company'
+              value={empresa}
+              onChange={e => setEmpresa(e.target.value)}
+              SelectProps={{ displayEmpty: true }}
+            >
+              <MenuItem value=' '>GULFSTREAM PETROLEUM DOMINICANA SRL</MenuItem>
+              {sucursales.map(sucursal => {
+                return (
+                  <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
+                    {sucursal.nombre}
+                  </MenuItem>
+                )
+              })}
+            </CustomTextField>
+          </Grid>
+          <Grid item xs={12} sm={6} md={3} lg={3.4}>
+            <CustomTextField
+              select
+              fullWidth
+              label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.cliente}
+              required
+              id='select-company'
+              value={cliente}
+              onChange={e => setClientes(e.target.value)}
+              SelectProps={{ displayEmpty: true }}
+            >
+              <MenuItem value=''>Selecciona Terminal</MenuItem>
+              {sucursales.map(sucursal => {
+                return (
+                  <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
+                    {sucursal.nombre}
+                  </MenuItem>
+                )
+              })}
+            </CustomTextField>
+          </Grid>
+          <Grid item xs={12} sm={6} md={4.4}>
+            <CustomTextField
+              value={busqueda}
+              onChange={e => setBusqueda(e.target.value)}
+              fullWidth
+              required
+              id='ticketNumber'
+              label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
+              placeholder={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busquedaPlaceholder}
+              defaultValue=''
+              InputProps={{
+                startAdornment: <i className='tabler-info-circle' />
+              }}
+            />
+          </Grid>
+        </Grid>
+      </CardContent>
+      <CardContent className='flex justify-between'>
+        <Button variant='contained' size='medium' onClick={() => TicketsAValidar(busqueda)}>
+          {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
+        </Button>
+
+        <Button
+          variant='contained'
+          size='medium'
+          onClick={() => {
+            setModalOpen(true)
           }}
-        />
-      </Grid>
-    </Grid>
+        >
+          {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
+        </Button>
+      </CardContent>
+      <DialogValidarTicket open={modalOpen} setOpen={setModalOpen} />
+    </>
   )
 }
 

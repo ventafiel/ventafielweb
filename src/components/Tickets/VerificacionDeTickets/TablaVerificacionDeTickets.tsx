@@ -9,7 +9,8 @@ import { useMemo, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 // import Chip from '@mui/material/Chip'
@@ -98,7 +99,14 @@ type Tickets = {
 
 const columnHelper = createColumnHelper<Tickets>()
 
-const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
+const TablaVerificacionDeTickets = ({
+  FiltersCall,
+  TicketsAValidar
+}: {
+  tableData: any[]
+  FiltersCall?: any
+  TicketsAValidar?: any
+}) => {
   const params = useParams()
 
   // // States
@@ -224,11 +232,11 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
             {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.titulo}
           </Typography>
         </CardContent>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <FiltroVerificacionDeTickets FilterData={FiltersTickectsMain} />
-        </CardContent>
-        <CardContent className='flex justify-between'>
-          <Button variant='contained' size='medium'>
+        {/* <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'> */}
+        {/* <FiltroVerificacionDeTickets FilterData={FiltersTickectsMain} TicketsAValidar={TicketsAValidar} /> */}
+        {/* </CardContent> */}
+        {/* <CardContent className='flex justify-between'>
+          <Button variant='contained' size='medium' onClick={() => TicketsAValidar()}>
             {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
           </Button>
 
@@ -241,7 +249,7 @@ const TablaVerificacionDeTickets = ({ FiltersCall }: { tableData: any[]; Filters
           >
             {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
           </Button>
-        </CardContent>
+        </CardContent> */}
       </Card>
       <DialogValidarTicket open={modalOpen} setOpen={setModalOpen} />
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}

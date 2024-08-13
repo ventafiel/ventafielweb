@@ -36,7 +36,7 @@ const CardStatsVertical = (props: CardStatsVerticalProps) => {
   }
 
   return (
-    <Card style={{ height: 260 }}>
+    <Card style={{ height: '300px' }}>
       <CardContent className='flex flex-col gap-y-3 items-start '>
         <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColor}>
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />

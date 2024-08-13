@@ -21,12 +21,17 @@ export const GetTickets = async params => {
 export const GetTicketsCards = async params => {
   try {
     const response = await fetch(`${TicketsApi}/tickets/GetTicketsCard?empresaid=${params}`, {
-      method: 'POST'
+      method: 'GET'
     })
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
 
     return response.json()
   } catch (err) {
-    throw new Error(err)
+    console.error('Fetch error:', err)
+    throw new Error(err.message)
   }
 }
 
@@ -170,6 +175,77 @@ export const InactivarOrden = async params => {
 export const GetTicketOrdenCards = async params => {
   try {
     const response = await fetch(`${TicketsApi}/tickets/GetTicketOrdenCards?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetClientes = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetClientes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetTicketsVerificacion = async params => {
+  try {
+    const response = await fetch(
+      `${TicketsApi}/tickets/GetTicketsVerificacion
+      `,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(params)
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+// export const GetTicketOrden = async params => {
+//   try {
+//     const response = await fetch(`${TicketsApi}/tickets/GetTicketOrden`, {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json'
+//       },
+//       body: JSON.stringify({
+//         empresaid: params.empresaId,
+//         clienteid: params.clienteid,
+//         fechadesde: params.fechadesde,
+//         fechahasta: params.fechahasta,
+//         buscar: params.buscar,
+//         status: params.status
+//       })
+//     })
+
+//     return response.json()
+//   } catch (err) {
+//     throw new Error(err)
+//   }
+// }
+
+export const GetProductos = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetProductos?rnc=${params}`, {
       method: 'GET'
     })
 
