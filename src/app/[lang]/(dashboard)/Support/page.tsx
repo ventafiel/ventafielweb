@@ -56,9 +56,6 @@ const Page = () => {
 
   const Theme = useTheme()
 
-  console.log('Cards')
-  console.log(Cards)
-
   return (
     <div>
       <Grid container spacing={{ xs: 2, md: 3 }} style={{ display: 'flex' }}>

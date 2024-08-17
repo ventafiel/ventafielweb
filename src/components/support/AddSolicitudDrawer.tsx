@@ -19,7 +19,9 @@ import CustomTextField from '@core/components/mui/TextField'
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
 import type { RequestType } from '@/types/apps/Request'
 import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
-import { Grid } from '@mui/material'
+import { Grid, InputLabel } from '@mui/material'
+import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
+import { EditorState, convertFromRaw, convertToRaw } from 'draft-js'
 
 type Props = {
   open: boolean
@@ -51,6 +53,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   // States
   const [formData, setFormData] = useState<RequestType>(initialData)
+  const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
+  let descripcion = ''
 
   const [tipoDeSolicitudOptions] = useState<any[]>([
     { id: 375, value: 'Soporte Web' },
@@ -105,13 +109,18 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
+    const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
+    descripcionBlock.blocks.map(item => {
+      descripcion += `${item.text} \n`
+    })
+
     const params = {
       ClientCode: String(valor.clientcode),
       productCode: Number(formData.productCode),
       cantidad: Number(formData.cantidad),
       serviceTypeId: Number(formData.serviceTypeId),
       companyCode: String(valor.companycode),
-      comentary: String(formData.comentary),
+      comentary: String(descripcion),
       status: Boolean(true),
       validate: Boolean(false),
       reference: String(formData.reference),
@@ -122,6 +131,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     setOpen(false)
     await InsertSolicitud(params)
     setFormData(initialData)
+    setDescriptionValue(EditorState.createEmpty())
     updateTable()
   }
 
@@ -223,7 +233,14 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
               </CustomTextField>
             </Grid>
           </Grid>
-          <CustomTextField
+          <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+            Descripcion
+          </InputLabel>
+          <AppReactDraftWysiwyg
+            editorState={descriptionValue}
+            onEditorStateChange={data => setDescriptionValue(data)}
+          />
+          {/* <CustomTextField
             label='Descripcion'
             rows={10}
             multiline
@@ -231,7 +248,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             placeholder=''
             value={formData.comentary}
             onChange={e => setFormData({ ...formData, comentary: e.target.value })}
-          />
+          /> */}
           {/* <Grid
             item
             xs={12}

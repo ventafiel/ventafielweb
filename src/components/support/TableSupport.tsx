@@ -187,15 +187,11 @@ const TableSupport = ({
 
         const responseFiltradoEstado = response.filter(item => item.statuss === estado)
 
-        console.log(responseFiltradoEstado)
-
         const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
           const itemDate = new Date(item.fecha)
 
           return startDate ? itemDate >= startDate : true
         })
-
-        console.log(responseFiltradoFecha)
 
         setData(responseFiltradoFecha)
       }

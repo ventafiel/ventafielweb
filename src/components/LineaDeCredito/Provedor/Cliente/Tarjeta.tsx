@@ -63,7 +63,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaHambienteType } from '@/types/apps/LineaDeCredito/TarjetaHambienteType'
+import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
 
 // Style Imports
 
@@ -79,7 +79,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = TarjetaHambienteType & {
+type TerminalsTypeWithAction = TarjetaType & {
   action?: string
 }
 
@@ -188,60 +188,132 @@ const TableSupport = () => {
         )
       },
 
-      columnHelper.accessor('codigo', {
-        header: 'N.Solicitud',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.codigo}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('nombre', {
-        header: 'Fecha Registro',
+        header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.nombre}
               </Typography>
+              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-
-      columnHelper.accessor('identificacion', {
-        header: 'Creado por',
+      columnHelper.accessor('numero', {
+        header: 'Numero',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.identificacion}
+                {row.original.numero}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('correo', {
-        header: 'Tipo',
+      columnHelper.accessor('tarjetahabiente', {
+        header: 'Tarjeta habiente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.correo}
+                {row.original.tarjetahabiente}
               </Typography>
             </div>
           </div>
         )
       }),
 
+      columnHelper.accessor('balance', {
+        header: 'Balance',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.balance}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('controlada', {
+        header: 'Controlada',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.controlada}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('tipoConsumo', {
+        header: 'Tipo Consumo',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.tipoConsumo}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('celular', {
+        header: 'Celular',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.celular}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('vehiculo', {
+        header: 'Vehiculo',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.vehiculo}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('placa', {
+        header: 'Placa',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.placa}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('kilometraje', {
+        header: 'Kilometraje',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.kilometraje}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('status', {
-        header: 'Producto',
+        header: 'Estado',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -251,13 +323,48 @@ const TableSupport = () => {
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('vence', {
+        header: 'Vence',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.vence}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('pin', {
+        header: 'Pin',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.pin}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('action', {
+        header: 'Accion',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex'>
+              <Button color='primary'>Cambiar PIN</Button>
+              <Button color='error'>Cancelar</Button>
+            </div>
+          </div>
+        )
       })
     ],
     []
   )
 
   const table = useReactTable({
-    data: data as TarjetaHambienteType[],
+    data: data as TarjetaType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter

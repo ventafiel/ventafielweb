@@ -29,9 +29,10 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { Switch } from '@mui/material'
 
 type FormValues = {
-  firstName: string
+  cliente: string
   lastName: string
   email: string
   password: string
@@ -54,7 +55,7 @@ const FormValidationBasic = () => {
     formState: { errors }
   } = useForm<FormValues>({
     defaultValues: {
-      firstName: '',
+      cliente: '',
       lastName: '',
       email: '',
       password: '',
@@ -72,59 +73,128 @@ const FormValidationBasic = () => {
 
   return (
     <Card>
-      <CardHeader title='Basic' />
+      <div className='flex justify-between'>
+        <CardHeader title='Información General' />
+        <Switch defaultChecked className='mt-6' />
+        <div className='m-4'>
+          <Button variant='contained' size='large' className='mr-2 px-1'>
+            <i className='tabler-crown text-[26px]'></i>
+          </Button>
+          <Button variant='contained' size='large' className='mr-2 px-1'>
+            <i className='tabler-info-circle text-[26px]'></i>
+          </Button>
+          <Button variant='tonal' size='large' className='px-1'>
+            <i className='tabler-arrow-bar-to-up text-[26px]'></i>
+          </Button>
+        </div>
+      </div>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={6}>
-            <Grid item xs={12} sm={6}>
-              <Controller
-                name='firstName'
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    label='First Name'
-                    placeholder='John'
-                    {...(errors.firstName && { error: true, helperText: 'This field is required.' })}
-                  />
-                )}
+          <Grid container spacing={4}>
+            <Grid item xs={6}>
+              <CustomTextField
+                fullWidth
+                label='Cliente'
+                placeholder='Business name'
+                {...(errors.cliente && { error: true, helperText: 'This field is required.' })}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <Controller
-                name='lastName'
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    label='Last Name'
-                    placeholder='Doe'
-                    {...(errors.lastName && { error: true, helperText: 'This field is required.' })}
-                  />
-                )}
+            <Grid item xs={3}>
+              <CustomTextField
+                fullWidth
+                label='RNC (ID)'
+                placeholder='PIN Code'
+                {...(errors.lastName && { error: true, helperText: 'This field is required.' })}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <Controller
-                name='email'
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    type='email'
-                    label='Email'
-                    placeholder='johndoe@gmail.com'
-                    {...(errors.email && { error: true, helperText: 'This field is required.' })}
-                  />
-                )}
+            <Grid item xs={3}>
+              <CustomTextField
+                fullWidth
+                label='Codigo de Cliente'
+                placeholder='PIN Code'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
               />
             </Grid>
+            <Grid item xs={6}>
+              <CustomTextField
+                fullWidth
+                type='email'
+                label='Correo Electronico'
+                placeholder='Address'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <CustomTextField
+                fullWidth
+                label='Telefono'
+                placeholder='Phone Number'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                fullWidth
+                select
+                label='Terminos'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                fullWidth
+                label='Grupo de Cliente'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                fullWidth
+                label='Tipo de Cliente'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <CustomTextField
+                fullWidth
+                label='Limite de Credito'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <CustomTextField
+                fullWidth
+                label='Fecha Limite de Credito'
+                {...(errors.email && { error: true, helperText: 'This field is required.' })}
+              />
+            </Grid>
+            <Grid item xs={12} className='flex justify-between'>
+              <RadioGroup
+                row
+                aria-labelledby='demo-form-control-label-placement'
+                name='position'
+                defaultValue='Generar NCF al Consumir'
+              >
+                <FormControlLabel
+                  control={<Radio />}
+                  value='Generar NCF al Consumir'
+                  name='radio-buttons'
+                  label='Generar NCF al Consumir'
+                />
+                <FormControlLabel
+                  control={<Radio />}
+                  value='Activar Limite de Credito'
+                  name='radio-buttons'
+                  label='Activar Limite de Credito'
+                />
+              </RadioGroup>
+              <Button variant='contained' size='large'>
+                Guardar
+              </Button>
+            </Grid>
+          </Grid>
+          {/* <Grid container spacing={2}></Grid>
+            
             <Grid item xs={12} sm={6}>
               <Controller
                 name='password'
@@ -255,7 +325,7 @@ const FormValidationBasic = () => {
                 Reset
               </Button>
             </Grid>
-          </Grid>
+          </Grid> */}
         </form>
       </CardContent>
     </Card>
