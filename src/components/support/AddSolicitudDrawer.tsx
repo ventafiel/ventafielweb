@@ -21,7 +21,7 @@ import type { RequestType } from '@/types/apps/Request'
 import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
 import { Grid, InputLabel } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import { EditorState, convertFromRaw, convertToRaw } from 'draft-js'
+import { EditorState, convertToRaw } from 'draft-js'
 
 type Props = {
   open: boolean
@@ -110,6 +110,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     e.preventDefault()
 
     const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
+
     descripcionBlock.blocks.map(item => {
       descripcion += `${item.text} \n`
     })

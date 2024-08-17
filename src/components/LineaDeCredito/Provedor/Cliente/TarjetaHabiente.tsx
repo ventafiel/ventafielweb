@@ -114,7 +114,8 @@ const TableSupport = () => {
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
-  const [data, setData] = useState([])
+  //const [data, setData] = useState([])
+  const data: any = []
   const [estado, setEstado] = useState(0)
 
   useEffect(() => {}, [])

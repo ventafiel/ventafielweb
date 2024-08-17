@@ -16,7 +16,6 @@ import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
-import Button from '@mui/material/Button'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -53,7 +52,6 @@ import type { ReferimientoDTO } from '@/types/apps/Referimientos/Reffered'
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
-import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import DialogNuevoReferido from './DialogNuevoReferido'
 import ButtonCrear from './ButtonCrear'
 
@@ -62,8 +60,6 @@ import ButtonCrear from './ButtonCrear'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -123,8 +119,6 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
-  const params = useParams()
-
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[ProductosData])

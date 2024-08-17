@@ -127,7 +127,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = () => {
+const TableSupport = (data: any) => {
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [estado, setEstado] = useState(0)
@@ -136,7 +136,8 @@ const TableSupport = () => {
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
-  const [data, setData] = useState([])
+  //const [data, setData] = useState([])
+  // esto se debe cambiar luego
 
   useEffect(() => {})
 
@@ -350,7 +351,7 @@ const TableSupport = () => {
       }),
       columnHelper.accessor('action', {
         header: 'Accion',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex'>
               <Button color='primary'>Cambiar PIN</Button>

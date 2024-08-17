@@ -1,7 +1,6 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -12,23 +11,15 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
-import FormLabel from '@mui/material/FormLabel'
-import FormHelperText from '@mui/material/FormHelperText'
-import MenuItem from '@mui/material/MenuItem'
-import FormControl from '@mui/material/FormControl'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { Switch } from '@mui/material'
 
 type FormValues = {
@@ -45,15 +36,9 @@ type FormValues = {
 
 const FormValidationBasic = () => {
   // States
-  const [isPasswordShown, setIsPasswordShown] = useState(false)
 
   // Hooks
-  const {
-    control,
-    reset,
-    handleSubmit,
-    formState: { errors }
-  } = useForm<FormValues>({
+  const { handleSubmit } = useForm<FormValues>({
     defaultValues: {
       cliente: '',
       lastName: '',
@@ -66,8 +51,6 @@ const FormValidationBasic = () => {
       checkbox: false
     }
   })
-
-  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   const onSubmit = () => toast.success('Form Submitted')
 
@@ -92,81 +75,34 @@ const FormValidationBasic = () => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={4}>
             <Grid item xs={6}>
-              <CustomTextField
-                fullWidth
-                label='Cliente'
-                placeholder='Business name'
-                {...(errors.cliente && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Cliente' placeholder='Business name' />
             </Grid>
             <Grid item xs={3}>
-              <CustomTextField
-                fullWidth
-                label='RNC (ID)'
-                placeholder='PIN Code'
-                {...(errors.lastName && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='RNC (ID)' placeholder='PIN Code' />
             </Grid>
             <Grid item xs={3}>
-              <CustomTextField
-                fullWidth
-                label='Codigo de Cliente'
-                placeholder='PIN Code'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Codigo de Cliente' placeholder='PIN Code' />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField
-                fullWidth
-                type='email'
-                label='Correo Electronico'
-                placeholder='Address'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth type='email' label='Correo Electronico' placeholder='Address' />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField
-                fullWidth
-                label='Telefono'
-                placeholder='Phone Number'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Telefono' placeholder='Phone Number' />
             </Grid>
             <Grid item xs={4}>
-              <CustomTextField
-                fullWidth
-                select
-                label='Terminos'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth select label='Terminos' />
             </Grid>
             <Grid item xs={4}>
-              <CustomTextField
-                fullWidth
-                label='Grupo de Cliente'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Grupo de Cliente' />
             </Grid>
             <Grid item xs={4}>
-              <CustomTextField
-                fullWidth
-                label='Tipo de Cliente'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Tipo de Cliente' />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField
-                fullWidth
-                label='Limite de Credito'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Limite de Credito' />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField
-                fullWidth
-                label='Fecha Limite de Credito'
-                {...(errors.email && { error: true, helperText: 'This field is required.' })}
-              />
+              <CustomTextField fullWidth label='Fecha Limite de Credito' />
             </Grid>
             <Grid item xs={12} className='flex justify-between'>
               <RadioGroup

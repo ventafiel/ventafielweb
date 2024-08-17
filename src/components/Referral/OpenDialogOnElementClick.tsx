@@ -14,7 +14,7 @@ type OpenDialogOnElementClickProps = {
 
 const OpenDialogOnElementClick = (props: OpenDialogOnElementClickProps) => {
   // Props
-  const { element: Element, dialog: Dialog, elementProps, titulo, data } = props
+  const { element: Element, dialog: Dialog, elementProps, titulo } = props
 
   // States
   const [open, setOpen] = useState(false)

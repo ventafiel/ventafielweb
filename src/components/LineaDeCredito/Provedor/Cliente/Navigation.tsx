@@ -22,7 +22,7 @@ const ConnectionsTab = dynamic(() => import('@mui/material/Grid'))
 // Vars
 const tabContentList = (data: PricingPlanType[]): { [key: string]: ReactElement } => ({
   tarjetaHabiente: <TarjetaHabiente />,
-  tarjeta: <Tarjeta />,
+  tarjeta: <Tarjeta data={data} />,
   security: <SecurityTab />,
   recargas: <Recargas />,
   notifications: <NotificationsTab />,
