@@ -13,6 +13,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Grid } from '@mui/material'
 
 import type { RequestType } from '@/types/apps/Request'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 /* const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -36,8 +38,22 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
+  const params = useParams()
+
+  const [productoOptions] = useState<any[]>([
+    { id: 32, value: TraduccionPages(params).navigation.Fidelizacion },
+    { id: 33, value: TraduccionPages(params).navigation.GiftCard },
+    { id: 34, value: TraduccionPages(params).navigation.Sorteo },
+    { id: 35, value: TraduccionPages(params).navigation.Ofertas },
+    { id: 36, value: TraduccionPages(params).navigation.Compras },
+    { id: 37, value: TraduccionPages(params).navigation.Reservaciones },
+    { id: 38, value: TraduccionPages(params).navigation.Tickets },
+    { id: 39, value: TraduccionPages(params).navigation.Referimientos },
+    { id: 40, value: TraduccionPages(params).navigation.Linesacredito }
+  ])
+
   const initialData: RequestType = {
-    product: data?.product || '',
+    productCode: data?.productCode || 0,
     serviceType: data?.serviceType || '',
     comentary: data?.comentary || '',
     file: data?.file || [],
@@ -50,13 +66,14 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const handleReset = () => {
     setOpen(false)
     setFormData({
-      product: '',
+      productCode: 0,
       serviceType: '',
       comentary: '',
       file: [],
       reference: ''
     })
   }
+  console.log(data?.productCode)
 
   return (
     <Drawer
@@ -79,7 +96,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <Grid item xs={4}>
             <CustomTextField
               disabled
-              label='Título'
+              label={TraduccionPages(params).Support.titulo}
               fullWidth
               placeholder=''
               value={formData.reference}
@@ -88,13 +105,19 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
           </Grid>
           <Grid item xs={4}>
             <CustomTextField
+              select
               disabled
               fullWidth
               id='Solicitud'
               value={formData.serviceType}
               onChange={e => setFormData({ ...formData, serviceType: e.target.value })}
-              label={formData.serviceType}
-            ></CustomTextField>
+              label={TraduccionPages(params).Support.tipoDeSolicitud}
+            >
+              <MenuItem value='Soporte Web'>{TraduccionPages(params).Support.soporteWeb}</MenuItem>
+              <MenuItem value='APP'>{TraduccionPages(params).Support.APP}</MenuItem>
+              <MenuItem value='Terminales'>{TraduccionPages(params).Support.terminales}</MenuItem>
+              <MenuItem value='Nuevo Desarrollo'>{TraduccionPages(params).Support.nuevoDesarrollo}</MenuItem>
+            </CustomTextField>
           </Grid>
           <Grid item xs={4}>
             <CustomTextField
@@ -102,20 +125,16 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
               disabled
               fullWidth
               id='Producto'
-              value={formData.product}
-              onChange={e => setFormData({ ...formData, product: e.target.value })}
-              label='Producto'
+              value={formData.productCode}
+              onChange={e => setFormData({ ...formData, productCode: Number(e.target.value) })}
+              label={TraduccionPages(params).Support.producto}
               inputProps={{ placeholder: 'seleccionar' }}
             >
-              <MenuItem value='Fidelizacion'>Fidelizacion</MenuItem>
-              <MenuItem value='Giftcard'>Giftcard</MenuItem>
-              <MenuItem value='Sorteo'>Sorteo</MenuItem>
-              <MenuItem value='Ofertas'>Ofertas</MenuItem>
-              <MenuItem value='Ecommerce'>Ecommerce</MenuItem>
-              <MenuItem value='Reservaciones'>Reservaciones</MenuItem>
-              <MenuItem value='Tickets'>Tickets</MenuItem>
-              <MenuItem value='Referimientos'>Referimientos</MenuItem>
-              <MenuItem value='Linea de Credito'>Linea de Credito</MenuItem>
+              {productoOptions.map(option => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.value}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
         </Grid>
@@ -124,7 +143,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
           rows={10}
           multiline
           fullWidth
-          label='Descripción'
+          label={TraduccionPages(params).Support.descripcion}
           className='text-slate-900'
           placeholder=''
           value={formData.comentary}

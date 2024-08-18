@@ -22,6 +22,8 @@ import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
 import { Grid, InputLabel } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw } from 'draft-js'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type Props = {
   open: boolean
@@ -40,6 +42,7 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+  const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const initialData: RequestType = {
@@ -57,22 +60,22 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   let descripcion = ''
 
   const [tipoDeSolicitudOptions] = useState<any[]>([
-    { id: 375, value: 'Soporte Web' },
-    { id: 376, value: 'APP' },
-    { id: 377, value: 'Terminales' },
-    { id: 378, value: 'Nuevo desarrollo' }
+    { id: 375, value: TraduccionPages(params).Support.soporteWeb },
+    { id: 376, value: TraduccionPages(params).Support.APP },
+    { id: 377, value: TraduccionPages(params).Support.terminales },
+    { id: 378, value: TraduccionPages(params).Support.nuevoDesarrollo }
   ])
 
   const [productoOptions] = useState<any[]>([
-    { id: 32, value: 'Fidelizacion' },
-    { id: 33, value: 'Giftcard' },
-    { id: 34, value: 'Sorteo' },
-    { id: 35, value: 'Ofertas' },
-    { id: 36, value: 'Ecommerce' },
-    { id: 37, value: 'Reservaciones' },
-    { id: 38, value: 'Tickets' },
-    { id: 39, value: 'Referimientos' },
-    { id: 40, value: 'Linea de Credito' }
+    { id: 32, value: TraduccionPages(params).navigation.Fidelizacion },
+    { id: 33, value: TraduccionPages(params).navigation.GiftCard },
+    { id: 34, value: TraduccionPages(params).navigation.Sorteo },
+    { id: 35, value: TraduccionPages(params).navigation.Ofertas },
+    { id: 36, value: TraduccionPages(params).navigation.Compras },
+    { id: 37, value: TraduccionPages(params).navigation.Reservaciones },
+    { id: 38, value: TraduccionPages(params).navigation.Tickets },
+    { id: 39, value: TraduccionPages(params).navigation.Referimientos },
+    { id: 40, value: TraduccionPages(params).navigation.Linesacredito }
   ])
 
   /* const { getRootProps, getInputProps } = useDropzone({
@@ -192,7 +195,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
           <Grid container spacing={2}>
             <Grid item xs={4}>
               <CustomTextField
-                label='Título'
+                label={TraduccionPages(params).Support.titulo}
                 fullWidth
                 placeholder=''
                 value={formData.reference}
@@ -206,7 +209,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
                 id='Solicitud'
                 value={formData.serviceTypeId}
                 onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
-                label='Tipo de Solicitud'
+                label={TraduccionPages(params).Support.tipoDeSolicitud}
                 inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
               >
                 {tipoDeSolicitudOptions.map(option => (
@@ -223,7 +226,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
                 id='Producto'
                 value={formData.productCode}
                 onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
-                label='Producto'
+                label={TraduccionPages(params).Support.producto}
                 inputProps={{ placeholder: 'seleccionar' }}
               >
                 {productoOptions.map(option => (
@@ -235,7 +238,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             </Grid>
           </Grid>
           <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-            Descripcion
+            {TraduccionPages(params).Support.descripcion}
           </InputLabel>
           <AppReactDraftWysiwyg
             editorState={descriptionValue}
@@ -303,10 +306,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
           </Grid> */}
           <div className='flex justify-end gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
-              Cancelar
+              {TraduccionPages(params).Support.cancelar}
             </Button>
             <Button variant='contained' type='submit'>
-              Enviar
+              {TraduccionPages(params).Support.enviar}
             </Button>
           </div>
         </form>
