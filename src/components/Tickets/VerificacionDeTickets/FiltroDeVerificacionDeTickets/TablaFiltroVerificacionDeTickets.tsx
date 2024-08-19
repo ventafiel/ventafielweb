@@ -1,13 +1,10 @@
 'use client'
 
 // React Imports
-import { useState, useMemo } from 'react'
-
-// Next Imports
-// import Link from 'next/link'
+import { useState, useMemo, useEffect } from 'react'
 
 // MUI Imports
-import Card from '@mui/material/Card'
+import { Card, CardContent, Button } from '@mui/material'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import TablePagination from '@mui/material/TablePagination'
@@ -30,11 +27,12 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
+// import { Button } from '@mui/material'
+
 // Type Imports
 import type { VerificacionDeTicketsType } from '@/types/apps/Tickets/VerificacionDeTicketsType'
 
 // Component Imports
-//import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Util Imports
@@ -44,6 +42,9 @@ import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
+import { ValidarTickets } from '@/libs/Tickets/TicketsMain.js'
+import Alert from '@mui/material/Alert'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -78,15 +79,74 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => {
   const params = useParams()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [ticketsParams, setticketsParams] = useState<any>({
+    empresaid: valor.empresaId,
+    tickets: [],
+    usuarioid: 0,
+    ncf: ''
+  })
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   // States
-  /* const [addUserOpen, setAddUserOpen] = useState(false) */
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+
   const [globalFilter, setGlobalFilter] = useState('')
+  const [modalOpen, setModalOpen] = useState(false)
 
   // Hooks
+  const TicketsAValidar = () => {
+    // Obtén las filas seleccionadas usando el estado `rowSelection`
+    const selectedRows = table.getSelectedRowModel().rows
+
+    const ticketNumbers = selectedRows.map(row => row.original.numero).filter(numero => numero !== undefined)
+
+    // Actualiza el estado con los números de boletos válidos
+    for (let i = 0; i < ticketNumbers.length; i++) {
+      console.log(ticketNumbers[i])
+      setticketsParams((prevState: any) => ({
+        ...prevState,
+        tickets: [...prevState.tickets, ticketNumbers[i]]
+      }))
+    }
+
+    // Muestra los parámetros actualizados en la consola
+    setModalOpen(true)
+  }
+
+  const ValidacionTickets = (ncf: string) => {
+    setticketsParams((prevState: any) => ({
+      ...prevState,
+      ncf: ncf
+    }))
+  }
+
+  // Use useEffect to react to changes in ticketsParams.ncf
+  useEffect(() => {
+    if (ticketsParams.ncf.length > 0) {
+      ValidarTickets(ticketsParams)
+        .then(respo => {
+          setAlert({ message: respo, severity: 'success' })
+          setTimeout(() => {
+            setAlert(null)
+            window.location.reload()
+          }, 3000)
+
+          setModalOpen(false)
+        })
+        .catch(error => {
+          console.error(error)
+        })
+    }
+  }, [ticketsParams.ncf])
+
+  useEffect(() => {
+    console.log(ticketsParams)
+  }, [ticketsParams])
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
@@ -101,16 +161,18 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
             }}
           />
         ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
+        cell: ({ row }) => {
+          return (
+            <Checkbox
+              {...{
+                checked: row.getIsSelected(),
+                disabled: !row.getCanSelect(),
+                indeterminate: row.getIsSomeSelected(),
+                onChange: row.getToggleSelectedHandler()
+              }}
+            />
+          )
+        }
       },
       columnHelper.accessor('numero', {
         header: TraduccionPages(params).Tickets.Verificacion_de_Tickets_Tabla.numero,
@@ -230,7 +292,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
   )
 
   const table = useReactTable({
-    data: data as any,
+    data: tableData as any,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -260,11 +322,46 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
+      <DialogValidarTicket open={modalOpen} setOpen={setModalOpen} NcfData={ValidacionTickets} />
+
       <Card>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Buttonexport data={data} />
+            <Buttonexport data={tableData} />
           </div>
+          <CardContent className='flex justify-between flex-row-reverse'>
+            <Button
+              variant='contained'
+              size='medium'
+              onClick={() => {
+                TicketsAValidar()
+
+                // setModalOpen(true)
+              }}
+            >
+              {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
+            </Button>
+          </CardContent>
         </div>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>

@@ -254,3 +254,23 @@ export const GetProductos = async params => {
     throw new Error(err)
   }
 }
+
+export const ValidarTickets = async params => {
+  try {
+    const response = await fetch(
+      `${TicketsApi}/tickets/ValidarTickets
+      `,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(params)
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
