@@ -61,7 +61,8 @@ import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+
+// import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import TextField from '@mui/material/TextField'
 
 declare module '@tanstack/table-core' {
@@ -144,14 +145,57 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
   const [data, setData] = useState(...[ProductosData])
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [dateDesde, setdateDesde] = useState<Date>(new Date())
-  const [dateHasta, setdateHasta] = useState<Date>(new Date())
+
+  // const [dateDesde, setdateDesde] = useState<Date>(new Date())
+  // const [dateHasta, setdateHasta] = useState<Date>(new Date())
+
+  const [mes, setMes] = useState('8')
+  const [anio, setAnio] = useState('2024')
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  function getMonthsList() {
+    const months = [
+      { id: 1, name: 'Enero' },
+      { id: 2, name: 'Febrero' },
+      { id: 3, name: 'Marzo' },
+      { id: 4, name: 'Abril' },
+      { id: 5, name: 'Mayo' },
+      { id: 6, name: 'Junio' },
+      { id: 7, name: 'Julio' },
+      { id: 8, name: 'Agosto' },
+      { id: 9, name: 'Septiembre' },
+      { id: 10, name: 'Octubre' },
+      { id: 11, name: 'Noviembre' },
+      { id: 12, name: 'Diciembre' }
+    ]
+
+    const currentMonthIndex = new Date().getMonth()
+
+    const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
+
+    return monthsList
+  }
+
+  function getYearsList() {
+    const currentYear = new Date().getFullYear()
+
+    const yearsList = []
+
+    for (let i = 0; i < 5; i++) {
+      yearsList.push(currentYear - i)
+    }
+
+    return yearsList
+  }
+
+  const monthsList = getMonthsList()
+
+  const yearsList = getYearsList()
 
   const handleClick = async () => {
     try {
-      const FechaDesde = dateDesde?.getFullYear() + '-' + (dateDesde?.getMonth() + 1) + '-' + dateDesde?.getDate()
-      const FechaHasta = dateHasta?.getFullYear() + '-' + (dateHasta?.getMonth() + 1) + '-' + dateHasta?.getDate()
+      // const FechaDesde = dateDesde?.getFullYear() + '-' + (dateDesde?.getMonth() + 1) + '-' + dateDesde?.getDate()
+      // const FechaHasta = dateHasta?.getFullYear() + '-' + (dateHasta?.getMonth() + 1) + '-' + dateHasta?.getDate()
       const operario = String(ValoresFiltro.getOperarios.map(x => x.usuario)) || ''
       const terminal = String(ValoresFiltro.getTerminales.map(x => x.terminal)) || ''
       const producto = String(ValoresFiltro.productos.map(x => x.nombre)) || ''
@@ -160,8 +204,8 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
 
       const params = {
         rnc: String(ValoresFiltro.sucursales.map(x => x.rnc)) || valor.rnc,
-        fechaDesde: FechaDesde,
-        fechaHasta: FechaHasta,
+        mes: mes,
+        anio: anio,
         operario,
         terminal,
         producto,
@@ -328,25 +372,58 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <div className='flex items-center justify-between gap-4'>
               <div className='flex items-center gap-3'>
-                <AppReactDatepicker
+                {/* <AppReactDatepicker
                   boxProps={{ className: 'is-full' }}
                   selected={dateDesde}
                   className='min-is-[300px]'
                   dateFormat={'yyyy-MM-dd'}
                   onChange={(date: Date) => setdateDesde(date)}
                   customInput={<TextField label='Fecha Desde' />}
-                />
+                /> */}
+                <CustomTextField
+                  select
+                  id='select-anio'
+                  value={anio}
+                  onChange={e => setAnio(e.target.value)}
+                  className='min-is-[300px]'
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  <MenuItem value=''>Año</MenuItem>
+                  {/* Itera sobre los años para generar opciones */}
+                  {yearsList.map((year, index) => (
+                    <MenuItem key={index} value={year}>
+                      {year}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </div>
               <div className='flex items-center gap-2'>
-                <AppReactDatepicker
+                {/* <AppReactDatepicker
                   boxProps={{ className: 'is-full' }}
                   selected={dateHasta}
                   className='min-is-[300px]'
                   dateFormat={'yyyy-MM-dd'}
                   onChange={(date: Date) => setdateHasta(date)}
                   customInput={<TextField label='Fecha Hasta' />}
-                />
+                /> */}
+                <CustomTextField
+                  select
+                  id='select-month'
+                  value={mes}
+                  onChange={e => setMes(e.target.value)}
+                  className='min-is-[300px]'
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  <MenuItem value=''>Mes</MenuItem>
+                  {/* Itera sobre los meses para generar opciones */}
+                  {monthsList.map((month, index) => (
+                    <MenuItem key={index} value={month.id}>
+                      {month.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </div>
+
               <div className='flex items-center gap-2'>
                 <TextField
                   select
@@ -444,18 +521,20 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
               </div>
               <div className='flex items-center gap-2'>
                 <TextField
-                select
-                label="Tipos de Facturas" 
-                variant='outlined'
-                className='min-is-[300px]'
-                onChange={e => { ValoresFiltro.tiposFacturas.tipos[0].tipo = 0; ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)}}
+                  select
+                  label='Tipos de Facturas'
+                  variant='outlined'
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    ValoresFiltro.tiposFacturas.tipos[0].tipo = 0
+                    ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
+                  }}
                 >
-                {dataFiltro?.tiposFacturas.tipos.map(x => (
-                  <MenuItem key={x.tipo} value={x.tipo}>
-                  {x.nombre}
-                </MenuItem>
-                ))
-                 }
+                  {dataFiltro?.tiposFacturas.tipos.map(x => (
+                    <MenuItem key={x.tipo} value={x.tipo}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
                 </TextField>
               </div>
             </div>

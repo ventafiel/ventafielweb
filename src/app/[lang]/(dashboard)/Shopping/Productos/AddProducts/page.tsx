@@ -24,6 +24,8 @@ import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import ProductosRequest from '@/hooks/UseFidelizacionRequestApi'
 import { InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type FileProp = {
   name: string
@@ -42,6 +44,7 @@ type FileProp = {
 // }
 
 function AddProductos() {
+  const params = useParams()
   const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -59,7 +62,8 @@ function AddProductos() {
     qty: 0,
     status: '',
     code: '',
-    empresaid: 8
+    empresaid: 0,
+    isEnable: false
   })
 
   useEffect(() => {
@@ -80,7 +84,8 @@ function AddProductos() {
     qty: data.qty,
     status: data.status,
     code: data.code,
-    empresaid: data.empresaid
+    empresaid: data.empresaid,
+    isEnable: data.isEnable
   }
 
   const [value, setValue] = useState<ProductosTypes>(initialgeneralData)
@@ -152,18 +157,18 @@ function AddProductos() {
     <div>
       {' '}
       <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-2'>
-        <h1>Añadir Nuevo Producto</h1>
+        <h1>{TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.AñadirNuevoProducto}</h1>
 
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
           <Button color='secondary' variant='tonal' className='capitalize'>
-            Descartar
+            {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descartar}
           </Button>
           <Button variant='tonal' className='capitalize' onClick={() => GuardarProducto(data)}>
-            Guardar Producto
+            {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.GuardarProducto}
           </Button>
         </div>
       </div>
-      <p>Orders placed across your stores</p>
+      <p>{TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Pedidosrealizados}</p>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={9}>
           <Card>
@@ -172,7 +177,7 @@ function AddProductos() {
               <Grid container spacing={6}>
                 <Grid item xs={12}>
                   <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                    Nombre
+                    {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Nombre}
                   </InputLabel>
                   <CustomTextField
                     fullWidth
@@ -187,7 +192,7 @@ function AddProductos() {
                   <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                     <div className='flex flex-col gap-4'>
                       <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                        SKU
+                        {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.SKU}
                       </InputLabel>
                       <CustomTextField
                         className='is-[480px]'
@@ -202,7 +207,7 @@ function AddProductos() {
                   <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                     <div className='flex flex-col gap-4'>
                       <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                        Codigo de Barra
+                        {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Code}
                       </InputLabel>
                       <CustomTextField
                         className='is-[480px]'
@@ -217,7 +222,7 @@ function AddProductos() {
                   <div className='flex items-center justify-between'>
                     <div className='flex flex-col gap-4'>
                       <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                        Descripcion (Opcional)
+                        {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descripcion}
                       </InputLabel>
                       <AppReactDraftWysiwyg />
                     </div>
@@ -235,13 +240,13 @@ function AddProductos() {
         </Grid>
         <Grid item xs={12} sm={4} md={2} lg={3}>
           <Card>
-            <CardHeader title='Pricing'></CardHeader>
+            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Precios}></CardHeader>
             <CardContent>
               <Grid item xs={12} sm={8} md={8} lg={6}>
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      Precio Base
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioBase}
                     </InputLabel>
                     <CustomTextField
                       className='is-[260px]'
@@ -256,7 +261,7 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      Precio Con Descuento
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioDescuento}
                     </InputLabel>
                     <CustomTextField className='is-[260px]' placeholder='Discaunted Price' />
                   </div>
@@ -273,9 +278,13 @@ function AddProductos() {
               <Grid item xs={12}>
                 <div className='flex items-center justify-between'>
                   <InputLabel htmlFor='invoice-edit-client-notes' className='cursor-pointer'>
-                    On Stock
+                    {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Enstock}
                   </InputLabel>
-                  <Switch id='invoice-edit-client-notes' />
+                  <Switch
+                    checked={value?.isEnable}
+                    onChange={e => setValue({ ...value, isEnable: e.target.checked })}
+                    id='invoice-edit-client-notes'
+                  />
                 </div>
               </Grid>
             </CardContent>
@@ -284,7 +293,9 @@ function AddProductos() {
 
         <Grid item xs={12} sm={6} md={4} lg={9}>
           <Card className='' style={{ height: '100%' }}>
-            <CardHeader title='Imagen del Producto'></CardHeader>
+            <CardHeader
+              title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
+            ></CardHeader>
             <CardContent>
               <br />
               <br />
@@ -298,14 +309,13 @@ function AddProductos() {
                     <i className='tabler-upload' />
                   </Avatar>
                   <Typography variant='h4' className='mbe-2.5'>
-                    Drop files here or click to upload.
+                    {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropFiles}
                   </Typography>
                   <Typography>
-                    Drop files here or click{' '}
+                    {' '}
                     <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
-                      browse
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropSub}
                     </a>{' '}
-                    thorough your machine
                   </Typography>
                 </div>
               </div>
@@ -325,7 +335,7 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      Vendor
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Proveedor}
                     </InputLabel>
                     <CustomTextField
                       className='is-[270px]'
@@ -347,7 +357,7 @@ function AddProductos() {
               <Grid item xs={12}>
                 <br />
                 <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                  Category
+                  {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
                 </InputLabel>
               </Grid>
               <Grid item xs={12}>
@@ -376,7 +386,7 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      Collection
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Recopilación}
                     </InputLabel>
                     <CustomTextField
                       className='is-[270px]'
@@ -393,7 +403,7 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      Status
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Status}
                     </InputLabel>
                     <CustomTextField
                       className='is-[270px]'
@@ -424,13 +434,13 @@ function AddProductos() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={9}>
           <Card>
-            <CardHeader title='Variantes'></CardHeader>
+            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Variantes}></CardHeader>
             <CardContent>
               <Grid item xs={12} sm={6} md={4} lg={9}>
                 <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                   <CustomTextField
                     className='is-[200px]'
-                    placeholder='SKU'
+                    placeholder={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.SKU}
                     SelectProps={{ displayEmpty: true }}
                     select
                   ></CustomTextField>
@@ -444,7 +454,7 @@ function AddProductos() {
                 className='is-full sm:is-auto'
                 href='Productos/AddProducts'
               >
-                Add Another Option
+                {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.AddAnotherOption}
               </Button>
             </CardContent>
           </Card>
