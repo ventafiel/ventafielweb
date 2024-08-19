@@ -6,7 +6,7 @@ import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
   const Datos:any = []
 
-  values.forEach((x)=> {
+  values?.forEach((x)=> {
     Datos.push({
       id: x.id,
       url: '',

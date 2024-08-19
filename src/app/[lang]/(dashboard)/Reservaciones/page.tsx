@@ -3,16 +3,16 @@
 import Card from '@mui/material/Card'
 
 // Component Imports
-//import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrapper'
+import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrapper'
 
 // Styled Component Imports
-//import AppFullCalendar from '@/libs/styles/AppFullCalendar'
+import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { useEffect, useState } from 'react'
 
-//import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
+import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
@@ -28,6 +28,8 @@ function Calendario() {
   useEffect(()=> {
     SetData(...[DataRequest.data])
   }, [DataRequest.data])
+
+  console.log(Data)
 
   const Datos:any = []
 
@@ -49,15 +51,14 @@ function Calendario() {
   })
 
   localStorage.setItem("Calendario", JSON.stringify(Datos))
+  localStorage.setItem("TipoNegocio", JSON.stringify(Number(DataRequest.data[0]?.tipoNegocio)))
+
 
   return (
     <Card className='overflow-visible'>
-      {/* <AppFullCalendar className='app-calendar'>
+      <AppFullCalendar className='app-calendar'>
         <CalendarWrapper events={Datos != null ? Datos as EventType : [] as any} />
-      </AppFullCalendar> */}
-      <h1>
-        MMG
-      </h1>
+      </AppFullCalendar>
     </Card>
   )
 }

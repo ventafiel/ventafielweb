@@ -22,6 +22,9 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useEffect, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
+import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+import { request } from 'http'
 
 const SidebarLeft = (props: SidebarLeftProps) => {
 
@@ -41,23 +44,53 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   } = props
 
 
-  const DataRequest: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
+  const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
+
+  const DataRequest:any = UseFidelizacionHook((Number(TipoNegocio) == 0 ? GetLocalidades :GetServices) , UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ZonaType [])
+  const [DataServicios, SetDataServicios] = useState([] as ServiciosTypes [])
+
 
   useEffect(()=> {
-    SetData(...[DataRequest.data])
+
+    switch(Number(TipoNegocio)){
+      case 0:
+        SetData(...[DataRequest.data])
+        break
+      case 1:
+        SetDataServicios(...[DataRequest.data])
+        break
+    }
+
   }, [DataRequest.data])
 
   const params = useParams()
 
+  console.log(DataRequest.data)
   localStorage.setItem("Localidades", JSON.stringify(DataRequest.data))
 
-  const renderFilters = Data?.map((x) => {
+  const renderFilters =  TipoNegocio == 0 ? Data?.map((x) => {
         return (
           <FormControlLabel
             className='mbe-1'
             key={x.ID}
+            label={x.Nombre}
+            control={
+              <Checkbox
+                color={'primary'}
+                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                onChange={() => handleCalendarsUpdate(x.Nombre)}
+              />
+            }
+          />
+        )
+      })
+      : DataServicios?.map((x) => {
+        return (
+          <FormControlLabel
+            className='mbe-1'
+            key={x.Id}
             label={x.Nombre}
             control={
               <Checkbox

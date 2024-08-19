@@ -13,18 +13,6 @@ import { useEffect, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
-// async function fetchEvents() {
-//   //   // Vars
-//   const res = await fetch(`${process.env.API_URL}/apps/calendar-events`)
-
-//   if (!res.ok) {
-//     throw new Error('Failed to fetch data')
-//   }
-
-//   return res.json()
-//   return res.json()
-//   return res.json()
-// }
 
 function Calendario() {
 
