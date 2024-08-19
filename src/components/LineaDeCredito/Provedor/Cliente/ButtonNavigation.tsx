@@ -11,7 +11,7 @@ import TabPanel from '@mui/lab/TabPanel'
 import Grid from '@mui/material/Grid'
 
 // Component Imports
-import CustomTabList from '@core/components/mui/TabList'
+import CustomTabList from '@/components/LineaDeCredito/Provedor/Cliente/TabList'
 
 export default function ButtonNavigation({ tabContentList }: { tabContentList: { [key: string]: ReactElement } }) {
   const [activeTab, setActiveTab] = useState('tarjetaHabiente')
@@ -26,12 +26,12 @@ export default function ButtonNavigation({ tabContentList }: { tabContentList: {
         <Grid container spacing={6}>
           <Grid item xs={12}>
             <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
-              <Tab value='tarjetaHabiente' label='Tarjeta Habiente' />
-              <Tab value='tarjeta' label='Tarjeta' />
-              <Tab value='recargas' label='Recargas' />
-              <Tab value='Consumos' label='Consumos' />
-              <Tab value='Tickets' label='Tickets' />
-              <Tab value='Estado de Cuenta' label='Estado de Cuenta' />
+              <Tab value='tarjetaHabiente' label='Tarjeta Habiente' className='mr-2' />
+              <Tab value='tarjeta' label='Tarjeta' className='mr-2' />
+              <Tab value='recargas' label='Recargas' className='mr-2' />
+              <Tab value='Consumos' label='Consumos' className='mr-2' />
+              <Tab value='Tickets' label='Tickets' className='mr-2' />
+              <Tab value='Estado de Cuenta' label='Estado de Cuenta' className='mr-2' />
               <Tab value='Auditoria' label='Auditoria' />
             </CustomTabList>
           </Grid>
