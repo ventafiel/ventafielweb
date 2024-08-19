@@ -107,8 +107,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleAddEventSidebarToggle
   } = props
 
-console.log(calendars.selectedEvent?.start)
-
   const initialData: FormDataType = {
     title:  '',
     StartDate:  new Date(),
@@ -151,6 +149,8 @@ console.log(calendars.selectedEvent?.start)
     SetLocalidades(DataRequest.data as Localidades)
     SetArticulo(ArticulosRequest.data as Articulos)
   }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+
+
 
   // Refs
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
@@ -200,13 +200,17 @@ console.log(calendars.selectedEvent?.start)
 
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)
+    SetDisableBotton(false)
   }, [setFormData])
 
   const handleSidebarClose = async () => {
     setFormData(initialData)
+    SetDisableBotton(true)
     clearErrors()
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
+    SetVisibleFalseAlert(false)
+    SetVisibleTrueAlert(false)
   }
 
   const handleDeleteButtonClick = () => {
@@ -249,31 +253,18 @@ console.log(calendars.selectedEvent?.start)
   }
 
   const RenderSidebarFooter = () => {
-    if (calendars.selectedEvent === null || (calendars.selectedEvent && !calendars.selectedEvent.title.length)) {
-      return (
-        <div className='flex gap-4'>
+    return (
+      <div className='flex gap-4'>
 
-          <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
-            Reset
-          </Button>
+        <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
+          Reset
+        </Button>
 
-          <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
-            Add
-          </Button>
-        </div>
-      )
-    } else {
-      return (
-        <div className='flex gap-4'>
-          <Button type='submit' variant='contained'>
-            Update
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={resetToStoredValues}>
-            Reset
-          </Button>
-        </div>
-      )
-    }
+        <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
+          Save
+        </Button>
+      </div>
+    )
   }
 
   const CustomNumberInput = forwardRef(function CustomNumberInput(
@@ -356,14 +347,12 @@ console.log(calendars.selectedEvent?.start)
 
   const resp:any = await ValidReservacion(params)
 
-  SetMaxValue(MaxValue - Number(resp.disponible))
-  
-    if (MaxValue == 0) {
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
-    } else {
+    if (Number(resp.disponible[0]) == 0) {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
+    } else {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
     }
     
   }
