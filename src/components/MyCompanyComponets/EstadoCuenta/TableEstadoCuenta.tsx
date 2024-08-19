@@ -21,10 +21,11 @@ import TablePagination from '@mui/material/TablePagination'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
+// import Image from 'next/image'
+
 // import carnetpng from '@public/images/carnetpng.png'
 // import carnet from '../public/images/Logo/CarnetImg.png'
 // Third-party Imports
-
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -61,8 +62,7 @@ import type { TransitionProps } from '@mui/material/transitions'
 import { Dialog, DialogActions, DialogContent, DialogTitle, Slide } from '@mui/material'
 import React from 'react'
 
-//import PaymentsButtons from '@components/PaymentsButtons/page'
-
+import PaymentsButtons from '@components/PaymentsButtons/page'
 import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -229,18 +229,19 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('invoiceDescription', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
+      columnHelper.accessor('expirationDate', {
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.FechaVencimiento,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.invoiceDescription}
+                {moment(row.original.expirationDate).format('DD-MM-YYYY')}
               </Typography>
             </div>
           </div>
         )
       }),
+
       columnHelper.accessor('importRemain', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Estado,
         cell: ({ row }) => (
@@ -254,44 +255,44 @@ const TableEstadoCuenta = ({ param }: Props) => {
         )
       }),
 
-      columnHelper.accessor('expirationDate', {
-        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.FechaVencimiento,
+      columnHelper.accessor('Monto', {
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {moment(row.original.expirationDate).format('DD-MM-YYYY')}
+                {row.original.importRemain}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('BalancePendiente', {
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.importRemain}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('invoiceDescription', {
+        header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Descripcion,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.invoiceDescription}
               </Typography>
             </div>
           </div>
         )
       })
-
-      // columnHelper.accessor('Monto', {
-      //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.Monto,
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-3'>
-      //       <div className='flex flex-col'>
-      //         <Typography className='font-medium' color='text.primary'>
-      //           {row.original.importRemain}
-      //         </Typography>
-      //       </div>
-      //     </div>
-      //   )
-      // }),
-
-      // columnHelper.accessor('BalancePendiente', {
-      //   header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa.BalancePendiente,
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-3'>
-      //       <div className='flex flex-col'>
-      //         <Typography className='font-medium' color='text.primary'>
-      //           {row.original.importRemain}
-      //         </Typography>
-      //       </div>
-      //     </div>
-      //   )
-      // }),
     ],
     []
   )
@@ -399,7 +400,9 @@ const TableEstadoCuenta = ({ param }: Props) => {
           <h2> {'Selecione un metodo de pago'} </h2>{' '}
         </DialogTitle>
         <DialogContent>
-          <div>{/* <PaymentsButtons callback={handleClose} /> */}</div>
+          <div>
+            <PaymentsButtons callback={handleClose} />
+          </div>
 
           {/* <DialogContentText id='alert-dialog-slide-description'>
             Selecione un metodo de pago para completar la transaccion
