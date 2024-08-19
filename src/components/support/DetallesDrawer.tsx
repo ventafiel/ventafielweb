@@ -73,7 +73,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data }: Props) => {
       reference: ''
     })
   }
-  console.log(data?.productCode)
+
+  //console.log(data?.productCode)
 
   return (
     <Drawer

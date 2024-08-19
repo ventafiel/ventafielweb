@@ -35,6 +35,8 @@ type LastTransactionProps = {
 }
 
 const LastTransaction = ({ data }: LastTransactionProps) => {
+  const params = useParams()
+
   function getCardImage(cardNumber: string): string {
     const firstDigits = cardNumber.substring(0, 6)
     let cardImage = ''

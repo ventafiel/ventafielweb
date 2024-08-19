@@ -33,6 +33,7 @@ import { useParams } from 'next/navigation'
 
 const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteTable: () => void }) => {
   const params = useParams()
+
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)

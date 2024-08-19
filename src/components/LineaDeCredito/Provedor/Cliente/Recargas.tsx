@@ -15,8 +15,6 @@ import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
 
-import type { TextFieldProps } from '@mui/material/TextField'
-
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -98,7 +96,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const DebouncedInput = ({
+/* const DebouncedInput = ({
   value: initialValue,
   onChange,
   debounce = 500,
@@ -125,7 +123,7 @@ const DebouncedInput = ({
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
+} */
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
@@ -186,13 +184,13 @@ const TableSupport = () => {
   //   setData(fakeTerminalsData)
   // }
 
-  const handleClick = async () => {
+  /* const handleClick = async () => {
     try {
       console.log('parmas')
     } catch (error) {
       console.error('Error fetching customers:', error)
     }
-  }
+  } */
 
   // Función para obtener la lista de 5 años con el año actual primero
   /* function getYearsList() {

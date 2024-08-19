@@ -28,6 +28,7 @@ import { useParams } from 'next/navigation'
 
 const Page = () => {
   const params = useParams()
+
   type CardsType = {
     satisfaccion: number
     slaCumplimiento: number

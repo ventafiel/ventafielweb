@@ -30,7 +30,7 @@ type Props = {
   height: string
 }
 
-const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series, height, width }: Props) => {
+const LineAreaYearlySalesChart = ({ title, subheader, Total, series, height, width }: Props) => {
   // const data = {
   //   title: 'Puntos Emitidos',
   //   subheader: 'Ultimo mes',
