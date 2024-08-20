@@ -20,7 +20,7 @@ import { useState } from 'react'
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
-  NcfData: (data: string) => void
+  NcfData?: (data: string) => void
 }
 
 const DialogValidarTicket = ({ open, setOpen, NcfData }: RoleDialogProps) => {
@@ -67,7 +67,9 @@ const DialogValidarTicket = ({ open, setOpen, NcfData }: RoleDialogProps) => {
             variant='contained'
             type='submit'
             onClick={() => {
-              NcfData(ncf)
+              if (NcfData) {
+                NcfData(ncf)
+              }
             }}
           >
             Aceptar
