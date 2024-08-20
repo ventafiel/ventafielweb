@@ -32,13 +32,9 @@ import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { CreateReservaciones_Espacio, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type {NumberInputProps} from '@mui/base/Unstable_NumberInput';
 import { useParams } from 'next/navigation'
 
-import {
-  Unstable_NumberInput as BaseNumberInput,
-  numberInputClasses,
-} from '@mui/base/Unstable_NumberInput';
+
 import { Alert } from '@mui/material'
 import { locale } from 'moment'
 
@@ -142,9 +138,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const params = useParams()
 
-
-  const [MaxValue, SetMaxValue] = useState(0)
-
   useEffect(()=> {
     SetLocalidades(DataRequest.data as Localidades)
     SetArticulo(ArticulosRequest.data as Articulos)
@@ -176,15 +169,16 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   } = useForm({ defaultValues: { title: '' } })
 
   const resetToStoredValues = useCallback(() => {
-    if (calendars.selectedEvent !== null) {
+    if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
       const event = calendars.selectedEvent
 
       setValue('title', event?.title || '')
 
+
       setFormData({
         title: event?.title || '',
-        StartDate: event?.start != null ? new Date(event?.start): new Date(),
-        EndDate: event?.start != null ? new Date(event?.end) : new Date(),
+        StartDate: event?.start ?? new Date(),
+        EndDate: event?.end ?? new Date(),
         description: '',
         articulo: event?.articulo ?? 0,
         EventType: event?.eventId || 0,
@@ -243,7 +237,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         price: parseFloat(formData.price.toString()+'.00'),                     
         executed : false,
         isEnable : true,
-        total: parseFloat((formData.QTY * formData.price).toString()+'.00')
+        total: parseFloat(formData.price.toString()+'.00')
     }
     
      await CreateReservaciones_Espacio(params)
@@ -266,22 +260,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       </div>
     )
   }
-
-  const CustomNumberInput = forwardRef(function CustomNumberInput(
-    props: NumberInputProps,
-    ref: React.ForwardedRef<HTMLDivElement>,
-  ) {
-    return (
-      <BaseNumberInput
-        slots={{
-           root: StyledInputRoot,
-           input: StyledInputElement,
-        }}
-        {...props}
-        ref={ref}
-      />
-    );
-  });
 
 
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
@@ -307,10 +285,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   
   const handlerChangeArticulo = (event: any) => {
-    setFormData({ ...formData, articulo: event, QTY: 0 })
     const Articulovalues = Articulo.articulos?.find(x=> x.id == Number(event))
+    
+    setFormData({ ...formData, articulo: event, QTY: 0, price: Number(Articulovalues?.precio) })
 
-    SetMaxValue(Number(Articulovalues?.cantidad))
   }
 
   const alert = () => {
@@ -347,7 +325,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const resp:any = await ValidReservacion(params)
 
-    if (Number(resp.disponible[0]) == 0) {
+    if (resp.disponible) {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
     } else {
@@ -414,9 +392,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             select
             disabled={formData.EventType == 0}
             placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
-
             value={formData.articulo}
-
             onChange={e => {handlerChangeArticulo(e.target.value), SetDisableBotton(false)}}
           >
             {Articulo.articulos?.map(x=> (
@@ -463,7 +439,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               />
             </FormControl>
 
-            <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+            {/* <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
               <Typography> Cantidad de Articulos Disponibles: {MaxValue}</Typography>
                   <CustomNumberInput           
@@ -486,7 +462,16 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
                   >
                   </CustomNumberInput>
                 </div>
-            </div>
+            </div> */}
+
+          <CustomTextField
+            type='number'
+            label='Precio'
+            disabled={true}
+            value={formData.price}
+            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
+          />
+          
 
           <CustomTextField
             label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
@@ -506,71 +491,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     </Drawer>
   )
 }
-
-const blue = {
-  100: '#DAECFF',
-  200: '#80BFFF',
-  400: '#3399FF',
-  500: '#007FFF',
-  600: '#0072E5',
-  700: '#0059B2',
-};
-
-const grey = {
-  50: '#F3F6F9',
-  100: '#E5EAF2',
-  200: '#DAE2ED',
-  300: '#C7D0DD',
-  400: '#B0B8C4',
-  500: '#9DA8B7',
-  600: '#6B7A90',
-  700: '#434D5B',
-  800: '#303740',
-  900: '#1C2025',
-};
-
-const StyledInputRoot = styled('div')(
-  ({ theme }) => `
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  border-radius: 8px;
-  color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
-  background: ${theme.palette.mode === 'dark' ? grey[900] : '#fff'};
-  border: 1px solid ${theme.palette.mode === 'dark' ? grey[700] : grey[200]};
- 
-
-  padding: 4px;
-
-  &.${numberInputClasses.focused} {
-    border-color: ${blue[400]};
-    box-shadow: 0 0 0 3px ${theme.palette.mode === 'dark' ? blue[700] : blue[200]};
-  }
-
-  &:hover {
-    border-color: ${blue[400]};
-  }
-
-  // firefox
-  &:focus-visible {
-    outline: 0;
-  }
-`,
-);
-
-const StyledInputElement = styled('input')(
-  ({ theme }) => `
-  font-size: 0.875rem;
-  font-family: inherit;
-  font-weight: 400;
-  width: 200px;
-
-  color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
-  background: inherit;
-  border: none;
-  border-radius: inherit;
-
-`,
-);
 
 
 export default AddEventSidebar

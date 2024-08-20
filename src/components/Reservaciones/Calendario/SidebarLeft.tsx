@@ -23,8 +23,7 @@ import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useEffect, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
-import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import { request } from 'http'
+import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
 const SidebarLeft = (props: SidebarLeftProps) => {
 

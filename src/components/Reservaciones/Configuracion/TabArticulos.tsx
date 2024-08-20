@@ -10,7 +10,7 @@ import Localidad from "./Localidades/Localidades";
 import Servicios from "./Servicios-profesionales/Servicios";
 import Operadores from "@/app/[lang]/(dashboard)/Reservaciones/Configuracion/Operadores/page";
 import DisponibilidadComponent from "./Restaurantes/Disponibilidad";
-import { Disponibilidad, Horarios } from "@/types/apps/Reservaciones/OperadoresTypes";
+import type { Disponibilidad, Horarios } from "@/types/apps/Reservaciones/OperadoresTypes";
 import { GetDisponibilidad } from "@/libs/ReservacionesApi/Empresa_Servicio";
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi";
 
@@ -51,8 +51,6 @@ const Articulos = () => {
                     >
                         <Tab value="one" label="Mesas" />
                         <Tab value="two" label="Zonas" />
-                        <Tab value="three" label="Servicios Profecionales" />
-                        <Tab value="four" label="Operadores" />
                         <Tab value="five" label="Disponibilidad"/>
                     </Tabs>
                 <TabPanel value="one">
@@ -60,12 +58,6 @@ const Articulos = () => {
                 </TabPanel>
                 <TabPanel value="two">
                     <Localidad/>
-                </TabPanel>
-                <TabPanel value="three">
-                    <Servicios/>
-                </TabPanel>
-                <TabPanel value="four">
-                    <Operadores/>
                 </TabPanel>
                 <TabPanel value="five">
                     <DisponibilidadComponent 
