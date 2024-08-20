@@ -274,3 +274,15 @@ export const ValidarTickets = async params => {
     throw new Error(err)
   }
 }
+
+export const GetClientesCards = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetClientesCards?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}

@@ -321,11 +321,13 @@
       "ticketsInactivos": "التذاكر غير النشطة",
       "ticketsNewOrd": "2.4 ألف طلب جديد",
       "emitidosTitulo": "صدر خلال العام",
+      "ClienteTitulo": "العملاء",
       "emitidosConsumidos": "تم استهلاكه",
       "emitidosPendientes": "معلقة",
       "ventasTitulo": "مبيعات العام",
       "totalTitulo": "إجمالي العملاء",
-      "totalSemana": "الأسبوع الماضي"
+      "totalSemana": "الأسبوع الماضي",
+      "totalCobrarTitulo": "حساب مستحق"
     },
     "TicketsFiltro": {
       "titulo": "تذاكر",
@@ -480,7 +482,15 @@
       "sucursal": "الفرع",
       "cliente": "العميل"
     },
-    "Auditoria": "تدقيق"
+    "Auditoria": "تدقيق",
+    "TablaTicketsClientes": {
+      "Nombre": "الاسم",
+      "Fecha": "تاريخ الإنشاء",
+      "Status": "الحالة",
+      "clienteRnc": "الرقم الوطني",
+      "balance": "الرصيد",
+      "disponible_distribuir": "الرصيد المتاح للتوزيع"
+    }
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
