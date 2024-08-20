@@ -29,7 +29,6 @@ function Calendario() {
     SetData(...[DataRequest.data])
   }, [DataRequest.data])
 
-  console.log(Data)
 
   const Datos:any = []
 
