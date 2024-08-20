@@ -12,6 +12,7 @@ export type ProductosTypes = {
   status: string
   code: string
   empresaid: number
+  isEnable: boolean
 }
 
 export type ProductosTypes2 = {

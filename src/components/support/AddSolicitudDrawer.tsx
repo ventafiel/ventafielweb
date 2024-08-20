@@ -19,6 +19,11 @@ import CustomTextField from '@core/components/mui/TextField'
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
 import type { RequestType } from '@/types/apps/Request'
 import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
+import { Grid, InputLabel } from '@mui/material'
+import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
+import { EditorState, convertToRaw } from 'draft-js'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type Props = {
   open: boolean
@@ -37,6 +42,7 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+  const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const initialData: RequestType = {
@@ -50,24 +56,26 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   // States
   const [formData, setFormData] = useState<RequestType>(initialData)
+  const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
+  let descripcion = ''
 
   const [tipoDeSolicitudOptions] = useState<any[]>([
-    { id: 375, value: 'Soporte Web' },
-    { id: 376, value: 'APP' },
-    { id: 377, value: 'Terminales' },
-    { id: 378, value: 'Nuevo desarrollo' }
+    { id: 375, value: TraduccionPages(params).Support.soporteWeb },
+    { id: 376, value: TraduccionPages(params).Support.APP },
+    { id: 377, value: TraduccionPages(params).Support.terminales },
+    { id: 378, value: TraduccionPages(params).Support.nuevoDesarrollo }
   ])
 
   const [productoOptions] = useState<any[]>([
-    { id: 32, value: 'Fidelizacion' },
-    { id: 33, value: 'Giftcard' },
-    { id: 34, value: 'Sorteo' },
-    { id: 35, value: 'Ofertas' },
-    { id: 36, value: 'Ecommerce' },
-    { id: 37, value: 'Reservaciones' },
-    { id: 38, value: 'Tickets' },
-    { id: 39, value: 'Referimientos' },
-    { id: 40, value: 'Linea de Credito' }
+    { id: 32, value: TraduccionPages(params).navigation.Fidelizacion },
+    { id: 33, value: TraduccionPages(params).navigation.GiftCard },
+    { id: 34, value: TraduccionPages(params).navigation.Sorteo },
+    { id: 35, value: TraduccionPages(params).navigation.Ofertas },
+    { id: 36, value: TraduccionPages(params).navigation.Compras },
+    { id: 37, value: TraduccionPages(params).navigation.Reservaciones },
+    { id: 38, value: TraduccionPages(params).navigation.Tickets },
+    { id: 39, value: TraduccionPages(params).navigation.Referimientos },
+    { id: 40, value: TraduccionPages(params).navigation.Linesacredito }
   ])
 
   /* const { getRootProps, getInputProps } = useDropzone({
@@ -104,22 +112,30 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
+    const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
+
+    descripcionBlock.blocks.map(item => {
+      descripcion += `${item.text} \n`
+    })
+
     const params = {
       ClientCode: String(valor.clientcode),
       productCode: Number(formData.productCode),
       cantidad: Number(formData.cantidad),
       serviceTypeId: Number(formData.serviceTypeId),
       companyCode: String(valor.companycode),
-      comentary: String(formData.comentary),
+      comentary: String(descripcion),
       status: Boolean(true),
       validate: Boolean(false),
       reference: String(formData.reference),
+      contactCode: String(valor.contactCode),
       file: formData.file
     }
 
     setOpen(false)
     await InsertSolicitud(params)
     setFormData(initialData)
+    setDescriptionValue(EditorState.createEmpty())
     updateTable()
   }
 
@@ -149,6 +165,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       serviceTypeId: 0,
       cantidad: 0,
       comentary: '',
+      reference: '',
       file: []
     })
   }
@@ -175,37 +192,59 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       <Divider />
       <div>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
-          <CustomTextField
-            select
-            fullWidth
-            id='Solicitud'
-            value={formData.serviceTypeId}
-            onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
-            label='Tipo de Solicitud'
-            inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
-          >
-            {tipoDeSolicitudOptions.map(option => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.value}
-              </MenuItem>
-            ))}
-          </CustomTextField>
-          <CustomTextField
-            select
-            fullWidth
-            id='Producto'
-            value={formData.productCode}
-            onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
-            label='Producto'
-            inputProps={{ placeholder: 'seleccionar' }}
-          >
-            {productoOptions.map(option => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.value}
-              </MenuItem>
-            ))}
-          </CustomTextField>
-          <CustomTextField
+          <Grid container spacing={2}>
+            <Grid item xs={4}>
+              <CustomTextField
+                label={TraduccionPages(params).Support.titulo}
+                fullWidth
+                placeholder=''
+                value={formData.reference}
+                onChange={e => setFormData({ ...formData, reference: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                select
+                fullWidth
+                id='Solicitud'
+                value={formData.serviceTypeId}
+                onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
+                label={TraduccionPages(params).Support.tipoDeSolicitud}
+                inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
+              >
+                {tipoDeSolicitudOptions.map(option => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.value}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={4}>
+              <CustomTextField
+                select
+                fullWidth
+                id='Producto'
+                value={formData.productCode}
+                onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
+                label={TraduccionPages(params).Support.producto}
+                inputProps={{ placeholder: 'seleccionar' }}
+              >
+                {productoOptions.map(option => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.value}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+          </Grid>
+          <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+            {TraduccionPages(params).Support.descripcion}
+          </InputLabel>
+          <AppReactDraftWysiwyg
+            editorState={descriptionValue}
+            onEditorStateChange={data => setDescriptionValue(data)}
+          />
+          {/* <CustomTextField
             label='Descripcion'
             rows={10}
             multiline
@@ -213,7 +252,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             placeholder=''
             value={formData.comentary}
             onChange={e => setFormData({ ...formData, comentary: e.target.value })}
-          />
+          /> */}
           {/* <Grid
             item
             xs={12}
@@ -267,10 +306,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
           </Grid> */}
           <div className='flex justify-end gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
-              Cancelar
+              {TraduccionPages(params).Support.cancelar}
             </Button>
             <Button variant='contained' type='submit'>
-              Enviar
+              {TraduccionPages(params).Support.enviar}
             </Button>
           </div>
         </form>

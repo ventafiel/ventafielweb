@@ -169,7 +169,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         )
       }),
       columnHelper.accessor('cantidad', {
-        header: 'Cantidad',  //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa, 
+        header: 'Capacidad de Personas',  //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa, 
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.cantidad}

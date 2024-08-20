@@ -5,8 +5,8 @@ export type OfertaItemsType = {
   renglon: string
   categoriaid: number
   descripcion: string
-  fecha_inicio: Date
-  fecha_fin: Date
+  fecha_inicio?: Date
+  fecha_fin?: Date
   img1: string
   estado: string
 }

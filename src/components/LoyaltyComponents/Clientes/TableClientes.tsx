@@ -10,7 +10,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
@@ -42,7 +41,8 @@ import {
   getAllCustomers,
   getAllCountries,
   getAllStates,
-  getAllCities
+  getAllCities,
+  getCustomer
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
@@ -69,7 +69,8 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
+import OptionMenu from '@/@core/components/option-menu'
+import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -151,12 +152,13 @@ const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 const ClientesListTable = ({ params }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [pais, setPais] = useState<number>(68)
+  const [pais, setPais] = useState<number>(0)
   const [prevPais, setPrevPais] = useState(pais)
 
   const [estado, setEstado] = useState<string>('')
   const [ciudad, setCiudad] = useState<string>('')
   const [tipo, setTipo] = useState<string>('')
+  const [dialogType, setDialogType] = useState<number>(0)
 
   let parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
@@ -171,7 +173,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [openCreate, setOpenCreate] = useState<boolean>(false)
   const [updateTrigger, setUpdateTrigger] = useState(false)
 
-  const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
+  const [dataCustomer, setDataCustomer] = useState<CustomerType>()
 
   // useEffect(() => {
   //   const fetchData = async () => {
@@ -202,9 +204,17 @@ const ClientesListTable = ({ params }: Props) => {
     }
   }, [updateTrigger, estado, pais, ciudad, tipo, valor.empresaId])
 
-  const handleClickOpen = (rowdata: any) => {
-    console.log(dataOfertas)
-    setDataOfertas(rowdata)
+  const handleClickOpen = (rowdata: any, type: number) => {
+    setDialogType(type)
+
+    if (type === 0) {
+      getCustomer(rowdata.tarjetaid).then(result => {
+        setDataCustomer(result)
+      })
+    } else {
+      setDataCustomer(rowdata)
+    }
+
     setOpenCreate(true)
   }
 
@@ -222,8 +232,6 @@ const ClientesListTable = ({ params }: Props) => {
       setCountryOptions(datacontries.data)
     }
   }, [datacontries])
-
-  //  console.log(UserData)
 
   const CustomersData = datacustomers.data
 
@@ -251,29 +259,52 @@ const ClientesListTable = ({ params }: Props) => {
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: table.getIsAllRowsSelected(),
+      //         indeterminate: table.getIsSomeRowsSelected(),
+      //         onChange: table.getToggleAllRowsSelectedHandler()
+      //       }}
+      //     />
+      //   ),
+      //   cell: ({ row }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: row.getIsSelected(),
+      //         disabled: !row.getCanSelect(),
+      //         indeterminate: row.getIsSomeSelected(),
+      //         onChange: row.getToggleSelectedHandler()
+      //       }}
+      //     />
+      //   )
+      // },
 
+      columnHelper.accessor('action', {
+        header: 'Action',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Editar Cliente',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 0)
+                    }
+                  }
+                }
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
+      }),
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Nombre,
         cell: ({ row }) => (
@@ -481,7 +512,13 @@ const ClientesListTable = ({ params }: Props) => {
 
   return (
     <>
-      <DialogNewCliente open={openCreate} onClose={handleClose} onCloseUpdate={handleCloseUpdate} />
+      <DialogNewCliente
+        open={openCreate}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataCustomer}
+      />
       <Card>
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
@@ -510,6 +547,9 @@ const ClientesListTable = ({ params }: Props) => {
 
                 // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
               >
+                <MenuItem key={0} value={0}>
+                  Paises
+                </MenuItem>
                 {countryOptions.map(option => (
                   <MenuItem key={option.countryId} value={option.countryId}>
                     {option.country}
@@ -616,7 +656,7 @@ const ClientesListTable = ({ params }: Props) => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              onClick={() => handleClickOpen(null)}
+              onClick={() => handleClickOpen(null, 1)}
               className='is-full sm:is-auto'
             >
               {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}

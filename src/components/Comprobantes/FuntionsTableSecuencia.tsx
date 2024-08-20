@@ -94,7 +94,7 @@ const SplitButton: React.FC<SplitButtonProps> = ({ onOptionClick }) => {
   )
 }
 
-const FunctionSecuencias = () => {
+const FunctionSecuencias = ({ updateTable }: { updateTable: () => void }) => {
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
   const [Activar, setActivar] = useState<boolean>(false)
@@ -133,7 +133,7 @@ const FunctionSecuencias = () => {
 
   return (
     <>
-      <DialogCreateNCF open={openCreate} onClose={handleClose} />
+      <DialogCreateNCF open={openCreate} onClose={handleClose} updateTable={updateTable} />
       <DialogActivarNcf open={Activar} onClose={handleClose} />
       <DialogNuevaGeneracion open={NuevaGeneracion} onClose={handleClose} />
       <DialogDigitalCertificate open={certificate} onClose={handleClose} />

@@ -122,7 +122,15 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<SecuenciasTypesWithAction>()
 
-const TableSecuencia = ({ SecuenciasData }: any) => {
+const TableSecuencia = ({
+  SecuenciasData,
+  updateTable,
+  refrescar
+}: {
+  SecuenciasData: any
+  updateTable: () => void
+  refrescar: () => void
+}) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[SecuenciasData])
@@ -393,7 +401,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
           </Grid>
         </Grid>
-        <DialogModificarNCF open={openCreate} onClose={handleClose} data={dataNCFRow} />
+        <DialogModificarNCF open={openCreate} onClose={handleClose} data={dataNCFRow} updateTable={updateTable} />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
@@ -408,7 +416,7 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
                 <MenuItem value='25'>25</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
-              <FunctionSecuencias />
+              <FunctionSecuencias updateTable={updateTable} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -420,8 +428,8 @@ const TableSecuencia = ({ SecuenciasData }: any) => {
             />
 
             <Buttonexport data={data} />
-            <Button variant='contained' className='is-full sm:is-auto'>
-              Aceptar
+            <Button variant='contained' onClick={refrescar} className='is-full sm:is-auto'>
+              Refrescar
             </Button>
           </div>
         </CardContent>
