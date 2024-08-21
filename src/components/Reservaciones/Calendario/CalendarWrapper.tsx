@@ -64,7 +64,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         // Dispatch Add Event Action
         dispatch({ type: 'added', event: data.event })
       })
-  }
+    }
 
   // Update event handler
   const handleUpdateEvent = async (event: EventType) => {
@@ -102,10 +102,10 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
 
   const handleSelectEvent = (event: EventType | null) => {
     
-    const Events:Array<any> = JSON.parse(localStorage.getItem("Calendario")!)
+    const Events:Array<any> = typeof window !== "undefined" ?  JSON.parse(localStorage.getItem("Calendario")!) : []
     const Id:number  = event?.id || 0
-
-    event = Events.find((x)=> Number(x.id) == Number(Id))
+    
+    event = event?.articulo == 0 ? event : Events.find((x)=> Number(x.id) == Number(Id))
 
     dispatch({ type: 'selected_event', event: event as EventType })
   }

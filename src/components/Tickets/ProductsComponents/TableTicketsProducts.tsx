@@ -175,6 +175,10 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
   // Hooks
   // const { lang: locale } = useParams()
 
+  useEffect(() => {
+    setData(tableData)
+  }, [tableData])
+
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       {
@@ -199,112 +203,112 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
           />
         )
       },
-      columnHelper.accessor('code', {
+      columnHelper.accessor('codigo', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.codigo,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.code}
+                {row.original.codigo}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('barCode', {
+      columnHelper.accessor('barra', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.codigoBarra,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.barCode}
+                {row.original.barra}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('productName', {
+      columnHelper.accessor('nombre', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.nombreProducto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.productName}
+                {row.original.nombre}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('salePrice', {
+      columnHelper.accessor('precio', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.precioVenta,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.salePrice}
+                {row.original.precio}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('measuringUnit', {
+      columnHelper.accessor('unidad', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.unidadMedida,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.measuringUnit}
+                {row.original.unidad}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('hasTax', {
+      columnHelper.accessor('itbis', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.tiene,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.hasTax}
+                {row.original.itbis}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('taxPercentage', {
+      columnHelper.accessor('monto_itbis', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.porcentaje,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.taxPercentage}
+                {row.original.monto_itbis}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('divideQuantity', {
+      columnHelper.accessor('cambio_precio', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.dividir,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.divideQuantity}
+                {row.original.cambio_precio}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -325,14 +329,14 @@ const TableTicketsProducts = ({ tableData }: { tableData?: any[] }) => {
           </div>
         )
       }),
-      columnHelper.accessor('legalTip', {
+      columnHelper.accessor('propina', {
         header: TraduccionPages(params)?.Tickets.ProductosTabla.propina,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.legalTip}
+                {row.original.propina}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>

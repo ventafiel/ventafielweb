@@ -56,8 +56,6 @@ const CustomerPage = () => {
             Total='$150'
             Porcertanje='19.05%'
             series={seriesData}
-            height='250px'
-            width='220px'
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>

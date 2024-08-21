@@ -1,34 +1,19 @@
 'use client'
 
 import Articulos from '@/components/Reservaciones/Configuracion/TabArticulos'
+import TabServicios from '@/components/Reservaciones/Configuracion/TabServicosEmpresarial'
 
-// Next Imports
-// import dynamic from 'next/dynamic'
-
-// const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))
-
-// const Servicios = dynamic(() => import('@/components/Reservaciones/Configuracion/Servicios-profesionales/Servicios'))
-
-// const EmpresaServicios = dynamic(
-//   () => import('@/components/Reservaciones/Configuracion/Empresas-de-servicios/EmpresaServicios')
-// )
-
-// const Operadores = dynamic(() => import('@components/Reservaciones/Configuracion/Operadores/TablaOperadores'))
-
-
-// Vars
-// const tabContentList = () => ({
-//   restaurante: <Restaurante />,
-//   servicios: <Servicios />,
-//   empresaServicios: <EmpresaServicios />,
-//   operadores: <Operadores tableData={operador} />
-// })
 
 const ConfiguracionReservaciones = () => {
 
+  const UserInfo = JSON.parse(localStorage.getItem("TipoNegocio")!)
+
   return (
-    
+    (Number(UserInfo) == 0 ? 
     <Articulos></Articulos>
+    :
+    <TabServicios></TabServicios>
+    )
   )
 }
 

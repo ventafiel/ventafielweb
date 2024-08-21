@@ -7,10 +7,13 @@ import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrappe
 
 // Styled Component Imports
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'
+
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { useEffect, useState } from 'react'
+
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
+
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
 
@@ -25,6 +28,7 @@ function Calendario() {
   useEffect(()=> {
     SetData(...[DataRequest.data])
   }, [DataRequest.data])
+
 
   const Datos:any = []
 
@@ -41,10 +45,13 @@ function Calendario() {
       },
       articulo: x.articulo,
       eventId:x.eventId
+      
     })
   })
 
   localStorage.setItem("Calendario", JSON.stringify(Datos))
+  localStorage.setItem("TipoNegocio", JSON.stringify(Number(DataRequest.data[0]?.tipoNegocio)))
+
 
   return (
     <Card className='overflow-visible'>
