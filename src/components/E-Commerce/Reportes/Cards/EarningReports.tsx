@@ -31,6 +31,8 @@ import CustomAvatar from '@core/components/mui/Avatar'
 
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
@@ -100,6 +102,8 @@ const renderTabPanels = (
 }
 
 export const EarningReportsWithTabs = ({ SeriesOrdenes, SeriesTransacciones }: any) => {
+  const params = useParams()
+
   const tabData: TabType[] = [
     {
       type: 'orders',
@@ -237,8 +241,8 @@ export const EarningReportsWithTabs = ({ SeriesOrdenes, SeriesTransacciones }: a
   return (
     <Card className='h-[510px]'>
       <CardHeader
-        title='Earning Reports'
-        subheader='Yearly Earnings Overview'
+        title={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.EarningReports}
+        subheader={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Resumengananciasanuales}
         action={<OptionMenu options={['Last Week', 'Last Month', 'Last Year']} />}
       />
       <CardContent>

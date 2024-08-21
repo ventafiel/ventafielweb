@@ -252,7 +252,48 @@
   },
   "Support": {
     "Soporte": "Support",
-    "Contactos": "Contacts"
+    "Contactos": "Contacts",
+    "carts": {
+      "solicitudesPendientes": "Demandes en attente",
+      "solicitudesDiarias": "Demandes quotidiennes clôturées",
+      "solicitudesPorMes": "Demandes par mois",
+      "cumplimientoSLA": "Conformité SLA",
+      "indice": "Indice de satisfaction"
+    },
+    "filtros": {
+      "ultimoMes": "Le mois dernier",
+      "ultimoDosMeses": "Les deux derniers mois",
+      "ultimoTresMeses": "Les trois derniers mois",
+      "todos": "Tous",
+      "nuevos": "Nouveaux",
+      "enProgreso": "En cours",
+      "cerrada": "Clôturée",
+      "validada": "Validée",
+      "cancelada": "Annulée",
+      "completada": "Terminée"
+    },
+    "buscar": "Rechercher",
+    "nuevaSolicitud": "Nouvelle demande",
+    "acciones": "Actions",
+    "nSolicitud": "Numéro de demande",
+    "fecha": "Date d'enregistrement",
+    "creadoPor": "Créé par",
+    "tipo": "Type",
+    "producto": "Produit",
+    "estado": "État",
+    "descripcion": "Description",
+    "detalle": "Détail",
+    "cancelarSolicitud": "Annuler la demande",
+    "titulo": "Titre",
+    "tipoDeSolicitud": "Type de demande",
+    "soporteWeb": "Support Web",
+    "APP": "APP",
+    "terminales": "Terminaux",
+    "nuevoDesarrollo": "Nouveau développement",
+    "cancelar": "Annuler",
+    "enviar": "Envoyer",
+    "detalleCancelar": "Détail | Annuler la Demande",
+    "detalleSolicitud": "Détail de la Demande"
   },
   "Giftcard": {
     "Clientes": "Clients",
@@ -321,10 +362,12 @@
       "ticketsInactivos": "Tickets Inactifs",
       "ticketsNewOrd": "2,4k nouvelles commandes",
       "emitidosTitulo": "Émis cette année",
+      "ClienteTitulo": "Clients",
       "emitidosConsumidos": "Consommés",
       "emitidosPendientes": "En attente",
       "ventasTitulo": "Ventes cette année",
       "totalTitulo": "Total de clients",
+      "totalCobrarTitulo": "Compte à Recevoir",
       "totalSemana": "La semaine dernière"
     },
     "TicketsFiltro": {
@@ -480,6 +523,14 @@
       "asunto": "Sujet",
       "sucursal": "Succursale",
       "cliente": "Client"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Nom",
+      "Fecha": "Date de Création",
+      "Status": "Statut",
+      "clienteRnc": "RNC",
+      "balance": "Solde",
+      "disponible_distribuir": "Solde à Distribuer"
     }
   },
   "Comprobante": {
@@ -627,13 +678,15 @@
         "PagosPendientes": "Paiements en attente",
         "Completados": "Complétés",
         "Reembolsados": "Remboursés",
-        "Fallido": "Échoué"
+        "Fallido": "Échoué",
+        "Habilitar/Deshabilitar": "Activer/Désactiver"
       },
       "Funciones": {
         "Buscar": "Rechercher",
         "AñadirProducto": "Ajouter un produit",
         "Modificar": "Modifier",
-        "Eliminar": "Supprimer"
+        "Eliminar": "Supprimer",
+        "Elegir": "Choisir"
       },
       "Tablas": {
         "Producto": "Produit",
@@ -650,50 +703,168 @@
         "Pago": "Paiement",
         "Metodo": "Méthode",
         "Accion": "Action"
+      },
+      "Drawer": {
+        "SubtitulodelProducto": "Sous-titre du produit",
+        "Avatar": "Avatar",
+        "Existencia": "Stock",
+        "Precio": "Prix",
+        "Qty": "Qté",
+        "SKU": "SKU",
+        "Status": "Statut"
+      },
+      "AñadirProducto": {
+        "AñadirNuevoProducto": "Ajouter Nouveau Produit",
+        "Descartar": "Annuler",
+        "GuardarProducto": "Enregistrer le Produit",
+        "Pedidosrealizados": "Commandes passées dans vos magasins",
+        "Nombre": "Nom",
+        "SKU": "SKU",
+        "Code": "Code-barres",
+        "Descripcion": "Description (Optionnel)",
+        "Precios": "Prix",
+        "PrecioBase": "Prix de Base",
+        "PrecioDescuento": "Prix avec Réduction",
+        "Cobrarimpuestos": "Facturer des taxes sur ce produit",
+        "Enstock": "En stock",
+        "ImagenProducto": "Image du Produit",
+        "DropFiles": "Déposez les fichiers ici ou cliquez pour les télécharger.",
+        "DropSub": "Déposez les fichiers ici ou cliquez sur Parcourir sur votre machine",
+        "Organizar": "Organiser",
+        "Proveedor": "Fournisseur",
+        "Categoria": "Catégorie",
+        "Recopilación": "Collection",
+        "Status": "Statut",
+        "Variantes": "Variantes",
+        "AddAnotherOption": "Ajouter une autre option"
+      },
+      "OrderDetails": {
+        "OrderDetails": "Détails de la Commande",
+        "Producto": "Produit",
+        "Precio": "Prix",
+        "QTY": "Qté",
+        "Total": "Total",
+        "Subtotal": "Sous-total",
+        "TarifaEnvio": "Frais de Livraison",
+        "Impuesto": "Taxe",
+        "Actividadenvio": "Activité de Livraison",
+        "Detallespersonalizados": "Détails Personnalisés",
+        "ContactInfo": "Informations de Contact",
+        "Email": "Email",
+        "Movil": "Mobile",
+        "Edit": "Éditer",
+        "DireccionEnvio": "Adresse de Livraison",
+        "DireccionFacturacion": "Adresse de Facturation",
+        "Noseencontroningunregistro": "Aucun enregistrement trouvé"
+      },
+      "Clientes": {
+        "ID": "ID",
+        "Nombre": "Nom",
+        "TarjetaId": "ID de Carte",
+        "Habilitado": "Activé",
+        "Crear": "Créer",
+        "CrearCliente": "Créer un Client",
+        "EditarCliente": "Modifier le Client",
+        "Correo": "Email",
+        "Contraseña": "Mot de Passe",
+        "Repetir": "Répéter le Mot de Passe",
+        "Habilitar": "Activer",
+        "ListadoClientes": "Liste des Clients",
+        "Esunacategoriaprincipal": "Est-ce une catégorie principale ?"
+      },
+      "Reportes": {
+        "Ordenes": "Commandes",
+        "SemanaPasada": "Semaine Dernière",
+        "Transacciones": "Transactions",
+        "AñoPasado": "Année Dernière",
+        "Beneficiototal": "Profit Total",
+        "TotalTransacciones": "Total Transactions",
+        "Crecimientodeingresos": "Croissance des Revenus",
+        "InformeSemanal": "Rapport Hebdomadaire",
+        "EarningReports": "Rapports de Gains",
+        "Ventas": "Ventes",
+        "Beneficios": "Bénéfices",
+        "Ingreso": "Revenu",
+        "UltimasTransacciones": "Dernières Transactions",
+        "Tarjeta": "Carte",
+        "Fecha": "Date",
+        "Estado": "État",
+        "Monto": "Montant",
+        "VentasporPaises": "Ventes par Pays",
+        "Resumenventasmensuales": "Résumé des Ventes Mensuelles",
+        "Resumengananciasanuales": "Résumé des Profits Annuels"
       }
     }
   },
   "Referimiento": {
-    "Referidos": "Référé",
+    "Referidos": "Parrainages",
     "ReferidosCards": {
       "UsuariosReferidos": {
-        "titulo": "Utilisateurs Référencés",
+        "titulo": "Utilisateurs Parrainés",
         "subtitulo": "Le Mois Dernier"
       },
       "Indice": {
-        "titulo": "Taux de Conversion Référencé",
-        "subtitulo": "10k dépensés de plus que le mois dernier"
+        "titulo": "Taux de Conversion des Parrainages",
+        "subtitulo": "10k de dépenses de plus que le mois dernier"
       },
       "Conversiones": {
         "titulo": "Conversions en Attente",
-        "subtitulo": "Ce Mois-ci"
+        "subtitulo": "Ce Mois"
       },
       "Promedio": {
-        "titulo": "Moyenne des Références Quotidiennes",
+        "titulo": "Moyenne Quotidienne des Parrainages",
         "subtitulo": "La Semaine Dernière"
       },
       "Clientes": {
-        "titulo": "Leads Générés",
+        "titulo": "Clients Potentiels Générés",
         "subtitulo": "Rapports Mensuels"
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nouveau Produit",
-      "clientes": "Clients",
-      "clienteId": "ID Client",
+      "buscar": "Rechercher",
+      "nuevoReferido": "Nouveau Parrainage",
+      "cliente": "Client/Parrain",
+      "beneficio": "Avantage",
+      "creditoDisponible": "Crédit Disponible",
+      "consumido": "Consommé",
       "pais": "Pays",
-      "pedidos": "Commandes",
-      "unidad": "Unité de Mesure"
+      "estado": "État",
+      "ciudad": "Ville",
+      "porcentajeReferidor": "% du Parrain",
+      "detalles": "Détails"
     },
-    "Configuracion": "Configuration",
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Liste des Parrainages",
+      "referido": "Parrainé",
+      "telefono": "Téléphone",
+      "codigo": "Code",
+      "estado": "État",
+      "completado": "Terminé",
+      "pendiente": "En Attente",
+      "buscar": "Rechercher"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nouveau Parrainage",
+      "agregarNuevoReferido": "Ajouter un Nouveau Parrainage",
+      "nombre": "Nom",
+      "telefono": "Téléphone",
+      "correo": "E-mail",
+      "correoPlaceholder": "nom@email.com",
+      "cancelar": "Annuler",
+      "agregar": "Ajouter"
+    },
+    "Configuracion": "Paramètres",
     "ConfiguracionFormulario": {
-      "titulo": "Paramètres de Référencement",
-      "porcentaje": "Pourcentage pour le Référent",
-      "porcentajePlaceholder": "pourcentage",
-      "tipo": "Type d'Application pour le Référent",
-      "tipoPlaceholderUno": "Premier achat",
-      "tipoPlaceholderDos": "Tous les achats",
-      "boton": "Enregistrer"
+      "titulo": "Paramètres de Parrainage",
+      "porcentajeReferidor": "Pourcentage du Parrain",
+      "porcentajeReferido": "Pourcentage du Parrainé",
+      "tipoReferidor": "Type d'Application pour le Parrain",
+      "tipoReferido": "Type d'Application pour le Parrainé",
+      "tipoPlaceholderUno": "Premier Achat",
+      "tipoPlaceholderDos": "Tous les Achats",
+      "guardar": "Enregistrer",
+      "cancelar": "Annuler",
+      "mensaje": "Une configuration pour cette entreprise existe déjà"
     }
   },
   "Reseervaciones": {

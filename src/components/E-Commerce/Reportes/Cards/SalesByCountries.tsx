@@ -9,6 +9,8 @@ import classnames from 'classnames'
 
 // Components Imports
 import OptionMenu from '@core/components/option-menu'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 type DataType = {
   title: string
@@ -61,11 +63,13 @@ const data: DataType[] = [
 ]
 
 const SalesByCountries = () => {
+  const params = useParams()
+
   return (
     <Card className=' w-[448px] h-[510px]'>
       <CardHeader
-        title='Sales by Countries'
-        subheader='Monthly Sales Overview'
+        title={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.VentasporPaises}
+        subheader={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Resumenventasmensuales}
         action={<OptionMenu options={['Last Week', 'Last Month', 'Last Year']} />}
       />
       <CardContent className='flex flex-col gap-[1.0875rem]'>

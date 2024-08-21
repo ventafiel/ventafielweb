@@ -1,7 +1,7 @@
 // Type Imports
 import type { ThemeColor } from '@core/types'
 
-export type CalendarFiltersType = 'Personal' | 'Business' | 'Family' | 'Holiday' | 'ETC'
+export type CalendarFiltersType = any
 
 export type EventDateType = Date | null | undefined
 
@@ -9,14 +9,14 @@ export type CalendarColors = {
   ETC: ThemeColor
   Family: ThemeColor
   Holiday: ThemeColor
-  Personal: ThemeColor
+  Privado: ThemeColor
   Business: ThemeColor
 }
 
 export type CalendarType = {
   events: EventType[]
   selectedEvent: null | any
-  selectedCalendars: CalendarFiltersType[]
+  selectedCalendars: string[]
 }
 
 export type EventType = {
@@ -26,11 +26,14 @@ export type EventType = {
   allDay: boolean
   end: Date | string
   start: Date | string
+  articulo: number,
+  eventId: number,
+  
   extendedProps: {
     calendar?: string
     description?: string
     guests?: string[] | string | undefined
-  }
+  },
 }
 
 export type AddEventType = Omit<EventType, 'id'>
@@ -45,7 +48,7 @@ export type SidebarLeftProps = {
   handleAddEventSidebarToggle: () => void
   handleAllCalendars: (val: boolean) => void
   handleSelectEvent: (event: EventType | null) => void
-  handleCalendarsUpdate: (val: CalendarFiltersType) => void
+  handleCalendarsUpdate: (val: String) => void
 }
 
 export type AddEventSidebarType = {

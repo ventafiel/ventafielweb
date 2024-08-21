@@ -10,8 +10,6 @@ import type { Theme } from '@mui/material/styles'
 // Type Imports
 import type {
   AddEventType,
-  CalendarColors,
-  CalendarFiltersType,
   CalendarType,
   EventType
 } from '@/types/apps/Reservaciones/calendarTypes'
@@ -25,8 +23,8 @@ import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 
 // CalendarColors Object
-const calendarsColor: CalendarColors = {
-  Personal: 'error',
+const calendarsColor: any = {
+  Privado: 'error',
   Business: 'primary',
   Family: 'warning',
   Holiday: 'success',
@@ -43,7 +41,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   const initialState: CalendarType = {
     events: events,
     selectedEvent: null,
-    selectedCalendars: ['Personal', 'Business', 'Family', 'Holiday', 'ETC']
+    selectedCalendars: ['Privado', 'Business', 'Family', 'Holiday', 'ETC']
   }
 
   // Hooks
@@ -66,7 +64,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         // Dispatch Add Event Action
         dispatch({ type: 'added', event: data.event })
       })
-  }
+    }
 
   // Update event handler
   const handleUpdateEvent = async (event: EventType) => {
@@ -102,13 +100,18 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
       })
   }
 
-  // Dispatch Select Event Action
   const handleSelectEvent = (event: EventType | null) => {
+    
+    const Events:Array<any> = typeof window !== "undefined" ?  JSON.parse(localStorage.getItem("Calendario")!) : []
+    const Id:number  = event?.id || 0
+    
+    event = event?.articulo == 0 ? event : Events.find((x)=> Number(x.id) == Number(Id))
+
     dispatch({ type: 'selected_event', event: event as EventType })
   }
 
-  // Dispatch Select Calendar Action
-  const handleCalendarsUpdate = (calendar: CalendarFiltersType) => {
+
+  const handleCalendarsUpdate = (calendar: String) => {
     dispatch({ type: 'selected_calendars', calendar })
   }
 

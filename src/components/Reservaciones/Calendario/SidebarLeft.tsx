@@ -13,20 +13,27 @@ import classnames from 'classnames'
 
 // Types Imports
 import type { SidebarLeftProps, CalendarFiltersType } from '@/types/apps/Reservaciones/calendarTypes'
-import type { ThemeColor } from '@core/types'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { useEffect, useState } from 'react'
+import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
+import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
 const SidebarLeft = (props: SidebarLeftProps) => {
+
+  const UserInfo = JSON.parse(localStorage.getItem('Values')!)
+
   // Props
   const {
     mdAbove,
     leftSidebarOpen,
     calendars,
-    calendarsColor,
     calendarApi,
     handleSelectEvent,
     handleAllCalendars,
@@ -35,46 +42,65 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleAddEventSidebarToggle
   } = props
 
-  // Vars
-  const colorsArr = calendarsColor ? Object.entries(calendarsColor) : []
+
+  const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
+
+  const DataRequest:any = UseFidelizacionHook((Number(TipoNegocio) == 0 ? GetLocalidades :GetServices) , UserInfo.empresaId)
+
+  const [Data, SetData] = useState([] as ZonaType [])
+  const [DataServicios, SetDataServicios] = useState([] as ServiciosTypes [])
+
+
+  useEffect(()=> {
+
+    switch(Number(TipoNegocio)){
+      case 0:
+        SetData(...[DataRequest.data])
+        break
+      case 1:
+        SetDataServicios(...[DataRequest.data])
+        break
+    }
+
+  }, [DataRequest.data])
 
   const params = useParams()
 
-  const getIdioma = (key: string): string | undefined => {
-    switch (key) {
-      case 'Personal':
-        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.personal
-      case 'Business':
-        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.negocio
-      case 'Family':
-        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.familia
-      case 'Holiday':
-        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.feriado
-      case 'ETC':
-        return TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.etc
-      default:
-        return undefined
-    }
-  }
+  console.log(DataRequest.data)
+  localStorage.setItem("Localidades", JSON.stringify(DataRequest.data))
 
-  const renderFilters = colorsArr.length
-    ? colorsArr.map(([key, value]: string[]) => {
+  const renderFilters =  TipoNegocio == 0 ? Data?.map((x) => {
         return (
           <FormControlLabel
             className='mbe-1'
-            key={key}
-            label={getIdioma(key)}
+            key={x.ID}
+            label={x.Nombre}
             control={
               <Checkbox
-                color={value as ThemeColor}
-                checked={calendars.selectedCalendars.indexOf(key as CalendarFiltersType) > -1}
-                onChange={() => handleCalendarsUpdate(key as CalendarFiltersType)}
+                color={'primary'}
+                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                onChange={() => handleCalendarsUpdate(x.Nombre)}
               />
             }
           />
         )
       })
-    : null
+      : DataServicios?.map((x) => {
+        return (
+          <FormControlLabel
+            className='mbe-1'
+            key={x.Id}
+            label={x.Nombre}
+            control={
+              <Checkbox
+                color={'primary'}
+                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                onChange={() => handleCalendarsUpdate(x.Nombre)}
+              />
+            }
+          />
+        )
+      })
 
   const handleSidebarToggleSidebar = () => {
     handleSelectEvent(null)
@@ -136,7 +162,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
         <div className='flex flex-col p-6 is-full'>
           <Typography variant='h5' className='mbe-4'>
-            {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.tituloFiltro}
+            Filtro de Zonas
           </Typography>
           <FormControlLabel
             className='mbe-1'
@@ -144,7 +170,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             control={
               <Checkbox
                 color='secondary'
-                checked={calendars.selectedCalendars.length === colorsArr.length}
+                checked={calendars.selectedCalendars.length === Data.length}
                 onChange={e => handleAllCalendars(e.target.checked)}
               />
             }

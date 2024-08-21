@@ -18,8 +18,11 @@ import {
   GetTransaccionesPorMes,
   GetUltimasTransacciones
 } from '@/libs/Ecommerce/ReportesRequestApi'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 export default function Reportes() {
+  const parametros = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const params = {
@@ -190,7 +193,7 @@ export default function Reportes() {
     monto: transaccion.monto == null ? 0 : transaccion.monto,
     status: transaccion.status,
     fecha: transaccion.fecha,
-    tarjetaid: transaccion.tarjetaid == null ? 'N/A' : transaccion.tarjetaid.slice(-4),
+    tarjetaid: transaccion.tarjetaid == null ? 'N/A' : transaccion.tarjetaid,
     nombre_tarjeta: transaccion.nombre_tarjeta == null ? 'sin nombre' : transaccion.nombre_tarjeta
   }))
 
@@ -200,8 +203,8 @@ export default function Reportes() {
         <Grid container spacing={4}>
           <Grid item xs={2}>
             <DistributedBarChartOrder
-              title='Ordenes'
-              subheader='Semana Pasada'
+              title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Ordenes}
+              subheader={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
               Total={String(ordenesSPasada[0].cantidadOrdenesTotalUltimaSemana)}
               Porcertanje='19.05%'
               series={series}
@@ -212,8 +215,8 @@ export default function Reportes() {
           </Grid>
           <Grid item xs={2}>
             <LineAreaYearlySalesChart
-              title='Transacciones'
-              subheader='Año pasado'
+              title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Transacciones}
+              subheader={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.AñoPasado}
               Total={totalTransaccionesAñoPasado[0].totalTransaccionesAñoPasado}
               Porcertanje={10}
               series={seriesTotalTransaccionesAño}
@@ -223,8 +226,8 @@ export default function Reportes() {
           </Grid>
           <Grid item xs={2}>
             <CardStatVertical
-              title='Total Profit'
-              subtitle='Last Week'
+              title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Beneficiototal}
+              subtitle={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
               stats={String(10)}
               avatarColor='error'
               avatarIcon='tabler-users-group'
@@ -238,8 +241,8 @@ export default function Reportes() {
           </Grid>
           <Grid item xs={2}>
             <CardStatVertical
-              title='Total Transacciones'
-              subtitle='Semana pasada'
+              title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.TotalTransacciones}
+              subtitle={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
               stats={String(transaccionesSemanaPasada[0].totalTransaccionesSemanaPasada)}
               avatarColor='error'
               avatarIcon='tabler-users-group'

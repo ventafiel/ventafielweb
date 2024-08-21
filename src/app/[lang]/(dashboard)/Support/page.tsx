@@ -8,6 +8,8 @@ import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarCha
 import CardStatVertical from '@/components/support/Vertical'
 import TableSupport from '@/components/support/TableSupport'
 import { useEffect, useState } from 'react'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 /* const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -25,6 +27,8 @@ import { useEffect, useState } from 'react'
 } */
 
 const Page = () => {
+  const params = useParams()
+
   type CardsType = {
     satisfaccion: number
     slaCumplimiento: number
@@ -56,15 +60,12 @@ const Page = () => {
 
   const Theme = useTheme()
 
-  console.log('Cards')
-  console.log(Cards)
-
   return (
     <div>
       <Grid container spacing={{ xs: 2, md: 3 }} style={{ display: 'flex' }}>
         <Grid item xs={2.4}>
           <CardStatVertical
-            title='Solicitudes Pendientes'
+            title={TraduccionPages(params).Support.carts.solicitudesPendientes}
             subtitle=''
             stats={String(Cards?.solicitudesPendientes == undefined ? 0 : Cards?.solicitudesPendientes)}
             avatarColor='error'
@@ -76,7 +77,7 @@ const Page = () => {
         </Grid>
         <Grid item xs={2.4}>
           <CardStatVertical
-            title='Solicitudes Diarias Cerradas'
+            title={TraduccionPages(params).Support.carts.solicitudesDiarias}
             subtitle=''
             stats={`${Cards?.solicitudesDiariasCerradas == undefined || Cards?.solicitudesDiariasCerradas[0] == undefined ? 0 : Cards.solicitudesDiariasCerradas[0]}`}
             avatarColor='success'
@@ -88,7 +89,7 @@ const Page = () => {
         </Grid>
         <Grid item xs={2.4}>
           <CardStatVertical
-            title='Solicitudes Por Mes'
+            title={TraduccionPages(params).Support.carts.solicitudesPorMes}
             subtitle={`${Cards?.solicitudesPorMes == undefined || Cards?.solicitudesPorMes[0] == undefined ? '' : 'Mes de ' + Cards.solicitudesPorMes[0]?.months}`}
             stats={` ${Cards?.solicitudesPorMes == undefined || Cards?.solicitudesPorMes[0] == undefined ? 0 : Cards.solicitudesPorMes[0]?.total}`}
             avatarColor='warning'
@@ -100,7 +101,7 @@ const Page = () => {
         </Grid>
         <Grid item xs={2} lg={2.4}>
           <RadialBarChart
-            title='Cumplimiento SLA'
+            title={TraduccionPages(params).Support.carts.cumplimientoSLA}
             subheader=''
             Total={String(Cards?.slaCumplimiento == undefined ? 0 : Cards?.slaCumplimiento)}
             Porcertanje={String(Cards?.slaCumplimiento == undefined ? 0 : Cards?.slaCumplimiento)}
@@ -109,7 +110,7 @@ const Page = () => {
         </Grid>
         <Grid item xs={2.4}>
           <RadialBarChart
-            title='Indice de Satisfaccion'
+            title={TraduccionPages(params).Support.carts.indice}
             subheader=''
             Total={String(Cards?.satisfaccion == undefined ? 0 : Cards?.satisfaccion)}
             Porcertanje={String(Cards?.satisfaccion == undefined ? 0 : Cards?.satisfaccion)}

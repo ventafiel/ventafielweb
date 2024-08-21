@@ -14,11 +14,10 @@ import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import type { SelectChangeEvent } from '@mui/material/Select'
 import type { Theme } from '@mui/material/styles'
 
 // Third-party Imports
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
 // Type Imports
@@ -29,6 +28,16 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { CreateReservaciones_Espacio, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+
+
+import { Alert } from '@mui/material'
+import { locale } from 'moment'
+
 
 interface PickerProps {
   label?: string
@@ -47,10 +56,31 @@ interface DefaultStateType {
   guests: string[] | undefined
 }
 
-// Vars
-const capitalize = (string: string) => string && string[0].toUpperCase() + string.slice(1)
+type Localidades = {
+  localidad?: {ID: number, Nombre: string} []
+}
+type Articulos = {
+  articulos?: {id: number, nombre: string, localizacion: number,  cantidad: number, precio: number} []
+}
+
+
+type FormDataType = {
+  title: string
+  StartDate: Date,
+  EndDate: Date,
+  description: string,
+  EventType: number,
+  EventTypes: {id: number, nombre:string} []
+  allDay: boolean,
+  QTY: number,
+  price: number,
+  Total: number,
+  articulo: number
+}
+
 
 // Vars
+
 const defaultState: DefaultStateType = {
   url: '',
   title: '',
@@ -58,7 +88,7 @@ const defaultState: DefaultStateType = {
   allDay: true,
   description: '',
   endDate: new Date(),
-  calendar: 'Business',
+  calendar: '',
   startDate: new Date()
 }
 
@@ -67,16 +97,53 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const {
     calendars,
     calendarApi,
-    handleAddEvent,
-    handleUpdateEvent,
     handleDeleteEvent,
     handleSelectEvent,
     addEventSidebarOpen,
     handleAddEventSidebarToggle
   } = props
 
+  const initialData: FormDataType = {
+    title:  '',
+    StartDate:  new Date(),
+    EndDate: new Date(),
+    description: '',
+    EventType: 1,
+    EventTypes: [{id: 1, nombre:'Terraza'}],
+    allDay: false,
+    QTY: 1,
+    price: 0,
+    Total: 0,
+    articulo: 0,
+  }
+
   // States
   const [values, setValues] = useState<DefaultStateType>(defaultState)
+
+  const [formData, setFormData] = useState<FormDataType>(initialData)
+
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+
+
+  const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
+  const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
+  const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
+
+
+  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
+  const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+  const [DisableBotton, SetDisableBotton] = useState(true)
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+
+  const params = useParams()
+
+  useEffect(()=> {
+    SetLocalidades(DataRequest.data as Localidades)
+    SetArticulo(ArticulosRequest.data as Articulos)
+  }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+
+
 
   // Refs
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
@@ -96,71 +163,48 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
   const {
-    control,
     setValue,
     clearErrors,
-    handleSubmit,
-    formState: { errors }
+    handleSubmit
   } = useForm({ defaultValues: { title: '' } })
 
   const resetToStoredValues = useCallback(() => {
-    if (calendars.selectedEvent !== null) {
+    if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
       const event = calendars.selectedEvent
 
-      setValue('title', event.title || '')
-      setValues({
-        url: event.url || '',
-        title: event.title || '',
-        allDay: event.allDay,
-        guests: event.extendedProps.guests || [],
-        description: event.extendedProps.description || '',
-        calendar: event.extendedProps.calendar || 'Business',
-        endDate: event.end !== null ? event.end : event.start,
-        startDate: event.start !== null ? event.start : new Date()
+      setValue('title', event?.title || '')
+
+
+      setFormData({
+        title: event?.title || '',
+        StartDate: event?.start ?? new Date(),
+        EndDate: event?.end ?? new Date(),
+        description: '',
+        articulo: event?.articulo ?? 0,
+        EventType: event?.eventId || 0,
+        EventTypes: [{id: 1, nombre:'Terraza'}],
+        allDay: false,
+        QTY: 1,
+        price: 0,
+        Total: 0
       })
     }
-  }, [setValue, calendars.selectedEvent])
+
+  }, [setFormData, calendars.selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
-    setValue('title', '')
-    setValues(defaultState)
-  }, [setValue])
+    setFormData(initialData)
+    SetDisableBotton(false)
+  }, [setFormData])
 
   const handleSidebarClose = async () => {
-    setValues(defaultState)
+    setFormData(initialData)
+    SetDisableBotton(true)
     clearErrors()
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
-  }
-
-  const onSubmit = (data: { title: string }) => {
-    const modifiedEvent = {
-      url: values.url,
-      display: 'block',
-      title: data.title,
-      end: values.endDate,
-      allDay: values.allDay,
-      start: values.startDate,
-      extendedProps: {
-        calendar: capitalize(values.calendar),
-        guests: values.guests && values.guests.length ? values.guests : undefined,
-        description: values.description.length ? values.description : undefined
-      }
-    }
-
-    console.log('Datos del evento:', modifiedEvent)
-
-    if (
-      calendars.selectedEvent === null ||
-      (calendars.selectedEvent !== null && !calendars.selectedEvent.title.length)
-    ) {
-      handleAddEvent(modifiedEvent)
-    } else {
-      handleUpdateEvent({ id: parseInt(calendars.selectedEvent.id), ...modifiedEvent })
-    }
-
-    calendarApi.refetchEvents()
-    handleSidebarClose()
+    SetVisibleFalseAlert(false)
+    SetVisibleTrueAlert(false)
   }
 
   const handleDeleteButtonClick = () => {
@@ -178,31 +222,45 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
   }
 
-  const RenderSidebarFooter = () => {
-    if (calendars.selectedEvent === null || (calendars.selectedEvent && !calendars.selectedEvent.title.length)) {
-      return (
-        <div className='flex gap-4'>
-          <Button type='submit' variant='contained'>
-            Add
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
-            Reset
-          </Button>
-        </div>
-      )
-    } else {
-      return (
-        <div className='flex gap-4'>
-          <Button type='submit' variant='contained'>
-            Update
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={resetToStoredValues}>
-            Reset
-          </Button>
-        </div>
-      )
+  const handleCreate = async () => {
+    const params = {
+        empresaid: InfoUser.empresaId,
+        tipoNegocio: TipoNegocios,
+        title: formData.title,
+        Articulo: formData.articulo,
+        startDate:FormateDate(formData.StartDate),
+        endDate: FormateDate(formData.EndDate),
+        description: formData.description,
+        EventType: formData.EventType,
+        allDay: formData.allDay,
+        QTY: formData.QTY,
+        price: parseFloat(formData.price.toString()+'.00'),                     
+        executed : false,
+        isEnable : true,
+        total: parseFloat(formData.price.toString()+'.00')
     }
+    
+     await CreateReservaciones_Espacio(params)
+
+     calendarApi.refetchEvents()
+     handleSidebarClose()
   }
+
+  const RenderSidebarFooter = () => {
+    return (
+      <div className='flex gap-4'>
+
+        <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
+          Reset
+        </Button>
+
+        <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
+          Save
+        </Button>
+      </div>
+    )
+  }
+
 
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
 
@@ -213,6 +271,70 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       resetToEmptyValues()
     }
   }, [addEventSidebarOpen, resetToStoredValues, resetToEmptyValues, calendars.selectedEvent])
+
+
+  
+  const handleChangeLocalidad = (event: number) => {
+    setFormData({ ...formData, EventType: Number(event), QTY: 0 })
+    const Data = ArticulosRequest.data as Articulos
+    const Values = {articulos: Data.articulos?.filter(x => x.localizacion == Number(event))}
+
+     if(Values != null)
+     SetArticulo(Values as Articulos)
+  }
+
+  
+  const handlerChangeArticulo = (event: any) => {
+    const Articulovalues = Articulo.articulos?.find(x=> x.id == Number(event))
+    
+    setFormData({ ...formData, articulo: event, QTY: 0, price: Number(Articulovalues?.precio) })
+
+  }
+
+  const alert = () => {
+    if (VisibleFalseAlert) {
+      return <Alert severity='error'>Reservacion no Disponible</Alert>
+    } 
+    else if(VisibleTrueAlert){
+      return <Alert severity='success'>Reservacion Disponible</Alert>
+    }
+  }
+
+  const FormateDate = (fecha: Date) => {
+    const dateObj = new Date(fecha);
+
+    const year = dateObj.getUTCFullYear();
+    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2); // Months are zero-based
+    const day = ('0' + dateObj.getUTCDate()).slice(-2);
+    const hour = dateObj.getHours()
+    const Minutes = (dateObj.getMinutes())
+
+
+    return `${year}-${month}-${day} ${hour}:${Minutes}`;
+  }
+
+
+  const handlerValidacion = async () => {
+
+    const params = {
+      empresaid: InfoUser.empresaId,
+      Articulo: formData.articulo,
+      startDate:FormateDate(formData.StartDate),
+      endDate: FormateDate(formData.EndDate)
+  }
+
+  const resp:any = await ValidReservacion(params)
+
+    if (resp.disponible) {
+      SetVisibleTrueAlert(true)
+      SetVisibleFalseAlert(false)
+    } else {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+    }
+    
+  }
+  
 
   return (
     <Drawer
@@ -247,108 +369,119 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
           : { options: { wheelPropagation: false, suppressScrollX: true } })}
       >
         <Box className='sidebar-body plb-5 pli-6'>
-          <form onSubmit={handleSubmit(onSubmit)} autoComplete='off' className='flex flex-col gap-6'>
-            <Controller
-              name='title'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <CustomTextField
-                  fullWidth
-                  label='Title'
-                  value={value}
-                  onChange={onChange}
-                  {...(errors.title && { error: true, helperText: 'This field is required' })}
-                />
-              )}
-            />
-            <CustomTextField
-              select
-              fullWidth
-              label='Calendar'
-              value={values.calendar}
-              onChange={e => setValues({ ...values, calendar: e.target.value })}
+          <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
+          <CustomTextField
+            select
+            fullWidth
+            id='country'
+            value={formData.EventType}
+            onChange={e => handleChangeLocalidad(Number(e.target.value))}
+            label={'Localidad'}
+            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              <MenuItem value='Personal'>Personal</MenuItem>
-              <MenuItem value='Business'>Business</MenuItem>
-              <MenuItem value='Family'>Family</MenuItem>
-              <MenuItem value='Holiday'>Holiday</MenuItem>
-              <MenuItem value='ETC'>ETC</MenuItem>
-            </CustomTextField>
-
+              {Localidad.localidad?.map(x=> (              
+                <MenuItem key={x.ID} value={x.ID}>
+                  {x.Nombre}
+                </MenuItem>
+                ))}
+          </CustomTextField>
+          <CustomTextField
+            label={'Articulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            fullWidth
+            required={true}
+            select
+            disabled={formData.EventType == 0}
+            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            value={formData.articulo}
+            onChange={e => {handlerChangeArticulo(e.target.value), SetDisableBotton(false)}}
+          >
+            {Articulo.articulos?.map(x=> (
+              <MenuItem key={x.id} value={x.id}>
+                {x.nombre}
+              </MenuItem>
+            ))}
+          </CustomTextField>
             <AppReactDatepicker
               selectsStart
               id='event-start-date'
-              endDate={values.endDate as EventDateType}
-              selected={values.startDate as EventDateType}
-              startDate={values.startDate as EventDateType}
-              showTimeSelect={!values.allDay}
-              dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
+              locale={locale.name}
+              endDate={formData.EndDate as EventDateType}
+              selected={formData.StartDate as EventDateType}
+              startDate={formData.StartDate as EventDateType}
+              showTimeSelect={!formData.allDay}
+              dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
               customInput={<PickersComponent label='Start Date' registername='startDate' />}
-              onChange={(date: Date) => setValues({ ...values, startDate: new Date(date) })}
+              onChange={(date: Date) => setFormData({ ...formData, StartDate: new Date(date) })}
               onSelect={handleStartDate}
             />
             <AppReactDatepicker
               selectsEnd
               id='event-end-date'
-              endDate={values.endDate as EventDateType}
-              selected={values.endDate as EventDateType}
-              minDate={values.startDate as EventDateType}
-              startDate={values.startDate as EventDateType}
-              showTimeSelect={!values.allDay}
-              dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
+              endDate={formData.EndDate as EventDateType}
+              selected={formData.EndDate as EventDateType}
+              minDate={formData.StartDate as EventDateType}
+              startDate={formData.StartDate as EventDateType}
+              showTimeSelect={!formData.allDay}
+              dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='End Date' registername='endDate' />}
-              onChange={(date: Date) => setValues({ ...values, endDate: new Date(date) })}
+              onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
+            {alert()}
+              <Button id='button' variant='contained' disabled={DisableBotton} onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
+                Validar Reservacion
+              </Button>
             <FormControl>
               <FormControlLabel
                 label='All Day'
                 control={
-                  <Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />
+                  <Switch checked={formData.allDay} onChange={e => setFormData({ ...formData, allDay: e.target.checked })} />
                 }
               />
             </FormControl>
-            <CustomTextField
-              fullWidth
-              type='url'
-              id='event-url'
-              label='Event URL'
-              value={values.url}
-              onChange={e => setValues({ ...values, url: e.target.value })}
-            />
-            <CustomTextField
-              fullWidth
-              select
-              label='Guests'
-              value={values.guests}
-              id='event-guests-select'
-              // eslint-disable-next-line lines-around-comment
-              // @ts-ignore
-              onChange={(e: SelectChangeEvent<(typeof values)['guests']>) => {
-                setValues({
-                  ...values,
-                  guests: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value
-                })
-              }}
-              SelectProps={{
-                multiple: true
-              }}
-            >
-              <MenuItem value='bruce'>Bruce</MenuItem>
-              <MenuItem value='clark'>Clark</MenuItem>
-              <MenuItem value='diana'>Diana</MenuItem>
-              <MenuItem value='john'>John</MenuItem>
-              <MenuItem value='barry'>Barry</MenuItem>
-            </CustomTextField>
-            <CustomTextField
-              rows={4}
-              multiline
-              fullWidth
-              label='Description'
-              id='event-description'
-              value={values.description}
-              onChange={e => setValues({ ...values, description: e.target.value })}
-            />
+
+            {/* <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+              <div className='flex flex-col gap-2'>
+              <Typography> Cantidad de Articulos Disponibles: {MaxValue}</Typography>
+                  <CustomNumberInput           
+                  id='country'
+                  required={true}
+                  max={MaxValue}
+                  value={formData.QTY}
+                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
+                  </CustomNumberInput>
+                </div>
+                <div className='flex flex-col gap-2'>
+                  <Typography>TOTAL</Typography>
+                  <CustomNumberInput
+                    id='country'
+                    disabled={true}
+                    value={formData.price}
+                    placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
+                    onChange={(event, value) => setFormData({ ...formData, price: Number(value) })}
+                  >
+                  </CustomNumberInput>
+                </div>
+            </div> */}
+
+          <CustomTextField
+            type='number'
+            label='Precio'
+            disabled={true}
+            value={formData.price}
+            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
+          />
+          
+
+          <CustomTextField
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
+            rows={4}
+            multiline
+            fullWidth
+            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
+            value={formData.description}
+            onChange={e => setFormData({ ...formData, description: e.target.value })}
+          />
             <div className='flex items-center'>
               <RenderSidebarFooter />
             </div>
@@ -358,5 +491,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     </Drawer>
   )
 }
+
 
 export default AddEventSidebar

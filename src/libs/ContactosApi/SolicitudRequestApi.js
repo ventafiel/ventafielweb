@@ -38,7 +38,7 @@ export const InsertSolicitud = async params => {
   formData.append('comentary', params.comentary)
   formData.append('Status', params.status)
   formData.append('validate', params.validate)
-  formData.append('reference', params.comentary)
+  formData.append('reference', params.reference)
   formData.append('contactCode', params.contactCode)
 
   /* if (params.file) {
@@ -47,7 +47,6 @@ export const InsertSolicitud = async params => {
 
   try {
     const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/Ventafiel/NewSolicitud`, {
-      //const response = await fetch(`http://localhost:44308/api/Solicitudes/NewSolicitud`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`

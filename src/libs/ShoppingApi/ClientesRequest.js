@@ -36,12 +36,12 @@ export const InsertarCliente = async params => {
       },
       body: JSON.stringify({
         EmpresaId: params.EmpresaId,
-        Nombre: params.Nombre,
-        Correo: params.Correo,
-        Password: params.Password,
-        Tarjetaid: params.Tarjetaid,
+        nombre: params.nombre,
+        correo: params.correo,
+        password: params.password,
+        tarjetaid: params.tarjetaid,
         CreateAt: new Date(),
-        IsEnable: params.isEnable
+        isEnable: params.isEnable
       })
     })
   } catch (error) {
@@ -59,14 +59,14 @@ export const EditarCliente = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        Id: params.Id,
+        id: params.id,
         EmpresaId: params.EmpresaId,
-        Nombre: params.Nombre,
-        Correo: params.Correo,
-        Password: params.Password,
-        Tarjetaid: params.Tarjetaid,
+        nombre: params.nombre,
+        correo: params.correo,
+        password: params.password,
+        tarjetaid: params.tarjetaid,
         CreateAt: new Date(),
-        IsEnable: params.IsEnable
+        isEnable: params.isEnable
       })
     })
   } catch (error) {
@@ -82,14 +82,14 @@ export const EditIsEnable = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        Id: params.Id,
-        EmpresaId: params.EmpresaId,
-        Nombre: params.Nombre,
-        Correo: params.Correo,
-        Password: params.Password,
-        Tarjetaid: params.Tarjetaid,
+        id: params.id,
+        empresaId: params.empresaId,
+        nombre: params.nombre,
+        correo: params.correo,
+        password: params.password,
+        tarjetaid: params.tarjetaid,
         CreateAt: new Date(),
-        IsEnable: params.isEnable
+        isEnable: params.isEnable
       })
     })
   } catch (error) {

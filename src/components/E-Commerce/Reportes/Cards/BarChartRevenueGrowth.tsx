@@ -15,6 +15,8 @@ import type { ApexOptions } from 'apexcharts'
 
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
@@ -22,6 +24,8 @@ const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart
 const series = [{ data: [32, 52, 72, 94, 116, 94, 72] }]
 
 const BarChartRevenueGrowth = () => {
+  const params = useParams()
+
   // Hook
   const theme = useTheme()
 
@@ -123,8 +127,10 @@ const BarChartRevenueGrowth = () => {
       <CardContent className='flex justify-between gap-4'>
         <div className='flex flex-col justify-between'>
           <div className='flex flex-col gap-y-2'>
-            <Typography variant='h5'>Revenue Growth</Typography>
-            <Typography>Weekly Report</Typography>
+            <Typography variant='h5'>
+              {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Crecimientodeingresos}
+            </Typography>
+            <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.InformeSemanal}</Typography>
           </div>
           <div className='flex flex-col gap-y-2 items-start'>
             <Typography variant='h3'>$4,673</Typography>

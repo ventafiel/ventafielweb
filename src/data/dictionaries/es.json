@@ -252,7 +252,48 @@
   },
   "Support": {
     "Soporte": "Soporte",
-    "Contactos": "Contactos"
+    "Contactos": "Contactos",
+    "carts": {
+      "solicitudesPendientes": "Solicitudes Pendientes",
+      "solicitudesDiarias": "Solicitudes Diarias Cerradas",
+      "solicitudesPorMes": "Solicitudes Por Mes",
+      "cumplimientoSLA": "Cumplimiento SLA",
+      "indice": "Indice de Satisfaccion"
+    },
+    "filtros": {
+      "ultimoMes": "Ultimo mes",
+      "ultimoDosMeses": "Ultimo dos meses",
+      "ultimoTresMeses": "Ultimo tres meses",
+      "todos": "Todos",
+      "nuevos": "Nuevos",
+      "enProgreso": "En progreso",
+      "cerrada": "Cerrada",
+      "validada": "Validada",
+      "cancelada": "Cancelada",
+      "completada": "Completada"
+    },
+    "buscar": "Buscar",
+    "nuevaSolicitud": "Nueva Solicitud",
+    "acciones": "Acciones",
+    "nSolicitud": "N.Solicitud",
+    "fecha": "Fecha Registro",
+    "creadoPor": "Creado Por",
+    "tipo": "Tipo",
+    "producto": "Producto",
+    "estado": "Estado",
+    "descripcion": "Descripcion",
+    "detalle": "Detalle",
+    "cancelarSolicitud": "Cancelar solicitud",
+    "titulo": "Título",
+    "tipoDeSolicitud": "Tipo de Solicitud",
+    "soporteWeb": "Soporte Web",
+    "APP": "APP",
+    "terminales": "Terminales",
+    "nuevoDesarrollo": "Nuevo desarrollo",
+    "cancelar": "Cancelar",
+    "enviar": "Enviar",
+    "detalleCancelar": "Detalle | Cancelar Solicitud",
+    "detalleSolicitud": "Detalle de la Solicitud"
   },
   "Giftcard": {
     "Clientes": "Clientes",
@@ -321,10 +362,12 @@
       "ticketsInactivos": "Tickets Inactivos",
       "ticketsNewOrd": "2.4k nuevos pedidos",
       "emitidosTitulo": "Emitidos en el año",
+      "ClienteTitulo": "Clientes",
       "emitidosConsumidos": "Consumidos",
       "emitidosPendientes": "Pendientes",
       "ventasTitulo": "Ventas del año",
       "totalTitulo": "Total de Clientes",
+      "totalCobrarTitulo": "Cuenta por Cobrar",
       "totalSemana": "La semana pasada"
     },
     "TicketsFiltro": {
@@ -480,6 +523,14 @@
       "asunto": "Asunto",
       "sucursal": "Sucursal",
       "cliente": "Cliente"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Nombre",
+      "Fecha": "Fecha de Creaccion",
+      "Status": "Estatus",
+      "clienteRnc": "RNC",
+      "balance": "Balance",
+      "disponible_distribuir": "Balance a Distribuir"
     }
   },
   "Comprobante": {
@@ -627,13 +678,15 @@
         "PagosPendientes": "Pagos pendientes",
         "Completados": "Completados",
         "Reembolsados": "Reembolsados",
-        "Fallido": "Fallido"
+        "Fallido": "Fallido",
+        "Habilitar/Deshabilitar": "Habilitar/Deshabilitar"
       },
       "Funciones": {
         "Buscar": "Buscar",
         "AñadirProducto": "Añadir Producto",
         "Modificar": "Modificar",
-        "Eliminar": "Eliminar"
+        "Eliminar": "Eliminar",
+        "Elegir": "Elegir"
       },
       "Tablas": {
         "Producto": "Producto",
@@ -650,6 +703,96 @@
         "Pago": "Pago",
         "Metodo": "Metodo",
         "Accion": "Accion"
+      },
+      "Drawer": {
+        "SubtitulodelProducto": "Subtitulo del Producto",
+        "Avatar": "Avatar",
+        "Existencia": "Existencia",
+        "Precio": "Precio",
+        "Qty": "Qty",
+        "SKU": "SKU",
+        "Status": "Status"
+      },
+      "AñadirProducto": {
+        "AñadirNuevoProducto": "Añadir Nuevo Producto",
+        "Descartar": "Descartar",
+        "GuardarProducto": "Guardar Producto",
+        "Pedidosrealizados": "Pedidos realizados en tus tiendas",
+        "Nombre": "Nombre",
+        "SKU": "SKU",
+        "Code": "Codigo de Barra",
+        "Descripcion": "Descripcion(Opcional)",
+        "Precios": "Precios",
+        "PrecioBase": "Precio Base",
+        "PrecioDescuento": "Precio con descuento",
+        "Cobrarimpuestos": "Cobrar impuestos sobre este producto",
+        "Enstock": "En stock",
+        "ImagenProducto": "Imagen del Producto",
+        "DropFiles": "Suelte los archivos aquí o haga clic para cargarlos.",
+        "DropSub": "Suelte los archivos aquí o haga clic en Examinar en su máquina",
+        "Organizar": "Organizar",
+        "Proveedor": "Proveedor",
+        "Categoria": "Categoria",
+        "Recopilación": "Recopilación",
+        "Status": "Status",
+        "Variantes": "Variantes",
+        "AddAnotherOption": "Agregar otra opción"
+      },
+      "OrderDetails": {
+        "OrderDetails": "Detalles de Orden",
+        "Producto": "Producto",
+        "Precio": "Precio",
+        "QTY": "QTY",
+        "Total": "Total",
+        "Subtotal": "Subtotal",
+        "TarifaEnvio": "Tarifa de envio",
+        "Impuesto": "Impuesto",
+        "Actividadenvio": "Actividad de envio",
+        "Detallespersonalizados": "Detalles personalizados",
+        "ContactInfo": "Informacion de Contacto",
+        "Email": "Email",
+        "Movil": "Movil",
+        "Edit": "Editar",
+        "DireccionEnvio": "Direccion de envio",
+        "DireccionFacturacion": "Direccion de facturacion",
+        "Noseencontroningunregistro": "No se encontro ningun registro"
+      },
+      "Clientes": {
+        "ID": "ID",
+        "Nombre": "Nombre",
+        "TarjetaId": "Tarjeta ID",
+        "Habilitado": "Habilitado",
+        "Crear": "Crear",
+        "CrearCliente": "Crear Cliente",
+        "EditarCliente": "Editar Cliente",
+        "Correo": "Correo Electronico",
+        "Contraseña": "Contraseña",
+        "Repetir": "Repetir Contraseña",
+        "Habilitar": "Habilitar",
+        "ListadoClientes": "Listado de Clientes",
+        "Esunacategoriaprincipal": "Es una categoria principal?"
+      },
+      "Reportes": {
+        "Ordenes": "Ordenes",
+        "SemanaPasada": "Semana Pasada",
+        "Transacciones": "Transacciones",
+        "AñoPasado": "Año Pasado",
+        "Beneficiototal": "Beneficio total",
+        "TotalTransacciones": "Total Transacciones",
+        "Crecimientodeingresos": "Crecimiento de ingresos",
+        "InformeSemanal": "Informe Semanal",
+        "EarningReports": "Earning Reports",
+        "Ventas": "Ventas",
+        "Beneficios": "Beneficios",
+        "Ingreso": "Ingreso",
+        "UltimasTransacciones": "Ultimas Transacciones",
+        "Tarjeta": "Tarjeta",
+        "Fecha": "Fecha",
+        "Estado": "Estado",
+        "Monto": "Monto",
+        "VentasporPaises": "Ventas por paises",
+        "Resumenventasmensuales": "Resumen de ventas mensuales",
+        "Resumengananciasanuales": "Resumen de ganancias anuales"
       }
     }
   },
@@ -678,22 +821,50 @@
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nuevo Producto",
-      "clientes": "Clientes",
-      "clienteId": "Cliente Id",
-      "pais": "País",
-      "pedidos": "Pedidos",
-      "unidad": "Unidad de Medida"
+      "buscar": "Buscar",
+      "nuevoReferido": "Nuevo Referido",
+      "cliente": "Cliente/Referidor",
+      "beneficio": "Beneficio",
+      "creditoDisponible": "Credito Disponible",
+      "consumido": "Consumido",
+      "pais": "pais",
+      "estado": "Estado",
+      "ciudad": "Ciudad",
+      "porcentajeReferidor": "% Del Referidor",
+      "detalles": "Detalles"
+    },
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Lista de Referidos",
+      "referido": "referido",
+      "telefono": "Telefono",
+      "codigo": "Codigo",
+      "estado": "Estado",
+      "completado": "Completado",
+      "pendiente": "Pendiente",
+      "buscar": "Buscar"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nuevo Referido",
+      "agregarNuevoReferido": "Agregar nuevo referido",
+      "nombre": "Nombre",
+      "telefono": "Telefono",
+      "correo": "Correo",
+      "correoPlaceholder": "nombre@correo.com",
+      "cancelar": "Cancelar",
+      "agregar": "Agregar"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {
       "titulo": "Configuracion Referimientos",
-      "porcentaje": "Porcentaje para Referidor",
-      "porcentajePlaceholder": "porcentaje",
-      "tipo": "Tipo de Aplicacion para Referidor",
+      "porcentajeReferidor": "Porcentaje para Referidor",
+      "porcentajeReferido": "Porcentaje para Referido",
+      "tipoReferidor": "Tipo de Aplicacion para Referidor",
+      "tipoReferido": "Tipo de Aplicacion para Referido",
       "tipoPlaceholderUno": "Primera compra",
       "tipoPlaceholderDos": "Todas las compras",
-      "boton": "Guardar"
+      "guardar": "Guardar",
+      "cancelar": "Cancelar",
+      "mensaje": "Ya existe una configuracion para esta empresa"
     }
   },
   "Reseervaciones": {

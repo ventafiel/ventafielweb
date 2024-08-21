@@ -252,7 +252,48 @@
   },
   "Support": {
     "Soporte": "الدعم",
-    "Contactos": "جهات الاتصال"
+    "Contactos": "جهات الاتصال",
+    "carts": {
+      "solicitudesPendientes": "الطلبات المعلقة",
+      "solicitudesDiarias": "الطلبات اليومية المغلقة",
+      "solicitudesPorMes": "الطلبات حسب الشهر",
+      "cumplimientoSLA": "الامتثال لـ SLA",
+      "indice": "مؤشر الرضا"
+    },
+    "filtros": {
+      "ultimoMes": "الشهر الماضي",
+      "ultimoDosMeses": "الشهرين الماضيين",
+      "ultimoTresMeses": "الأشهر الثلاثة الماضية",
+      "todos": "الكل",
+      "nuevos": "جديد",
+      "enProgreso": "قيد التنفيذ",
+      "cerrada": "مغلق",
+      "validada": "تم التحقق",
+      "cancelada": "تم إلغاء",
+      "completada": "مكتمل"
+    },
+    "buscar": "بحث",
+    "nuevaSolicitud": "طلب جديد",
+    "acciones": "الإجراءات",
+    "nSolicitud": "رقم الطلب",
+    "fecha": "تاريخ التسجيل",
+    "creadoPor": "تم إنشاؤها بواسطة",
+    "tipo": "النوع",
+    "producto": "المنتج",
+    "estado": "الحالة",
+    "descripcion": "الوصف",
+    "detalle": "التفاصيل",
+    "cancelarSolicitud": "إلغاء الطلب",
+    "titulo": "العنوان",
+    "tipoDeSolicitud": "نوع الطلب",
+    "soporteWeb": "دعم الويب",
+    "APP": "التطبيق",
+    "terminales": "الأجهزة الطرفية",
+    "nuevoDesarrollo": "تطوير جديد",
+    "cancelar": "إلغاء",
+    "enviar": "إرسال",
+    "detalleCancelar": "تفاصيل | إلغاء الطلب",
+    "detalleSolicitud": "تفاصيل الطلب"
   },
   "Giftcard": {
     "Clientes": "العملاء",
@@ -321,11 +362,13 @@
       "ticketsInactivos": "التذاكر غير النشطة",
       "ticketsNewOrd": "2.4 ألف طلب جديد",
       "emitidosTitulo": "صدر خلال العام",
+      "ClienteTitulo": "العملاء",
       "emitidosConsumidos": "تم استهلاكه",
       "emitidosPendientes": "معلقة",
       "ventasTitulo": "مبيعات العام",
       "totalTitulo": "إجمالي العملاء",
-      "totalSemana": "الأسبوع الماضي"
+      "totalSemana": "الأسبوع الماضي",
+      "totalCobrarTitulo": "حساب مستحق"
     },
     "TicketsFiltro": {
       "titulo": "تذاكر",
@@ -480,7 +523,15 @@
       "sucursal": "الفرع",
       "cliente": "العميل"
     },
-    "Auditoria": "تدقيق"
+    "Auditoria": "تدقيق",
+    "TablaTicketsClientes": {
+      "Nombre": "الاسم",
+      "Fecha": "تاريخ الإنشاء",
+      "Status": "الحالة",
+      "clienteRnc": "الرقم الوطني",
+      "balance": "الرصيد",
+      "disponible_distribuir": "الرصيد المتاح للتوزيع"
+    }
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
@@ -627,13 +678,15 @@
         "PagosPendientes": "المدفوعات المعلقة",
         "Completados": "تم الانتهاء",
         "Reembolsados": "مسترد",
-        "Fallido": "فشل"
+        "Fallido": "فشل",
+        "Habilitar/Deshabilitar": "تفعيل/تعطيل"
       },
       "Funciones": {
         "Buscar": "بحث",
         "AñadirProducto": "إضافة منتج",
         "Modificar": "تعديل",
-        "Eliminar": "حذف"
+        "Eliminar": "حذف",
+        "Elegir": "اختر"
       },
       "Tablas": {
         "Producto": "المنتج",
@@ -650,50 +703,168 @@
         "Pago": "الدفع",
         "Metodo": "الطريقة",
         "Accion": "الإجراء"
+      },
+      "Drawer": {
+        "SubtitulodelProducto": "العنوان الفرعي للمنتج",
+        "Avatar": "الصورة الرمزية",
+        "Existencia": "المخزون",
+        "Precio": "السعر",
+        "Qty": "الكمية",
+        "SKU": "SKU",
+        "Status": "الحالة"
+      },
+      "AñadirProducto": {
+        "AñadirNuevoProducto": "إضافة منتج جديد",
+        "Descartar": "إلغاء",
+        "GuardarProducto": "حفظ المنتج",
+        "Pedidosrealizados": "الطلبات المنفذة في متاجرك",
+        "Nombre": "الاسم",
+        "SKU": "SKU",
+        "Code": "رمز الشريط",
+        "Descripcion": "الوصف (اختياري)",
+        "Precios": "الأسعار",
+        "PrecioBase": "السعر الأساسي",
+        "PrecioDescuento": "السعر مع الخصم",
+        "Cobrarimpuestos": "تحصيل الضرائب على هذا المنتج",
+        "Enstock": "متوفر في المخزون",
+        "ImagenProducto": "صورة المنتج",
+        "DropFiles": "قم بسحب الملفات هنا أو انقر للتحميل.",
+        "DropSub": "قم بسحب الملفات هنا أو انقر على تصفح في جهازك",
+        "Organizar": "تنظيم",
+        "Proveedor": "المورد",
+        "Categoria": "الفئة",
+        "Recopilación": "مجموعة",
+        "Status": "الحالة",
+        "Variantes": "الأنواع",
+        "AddAnotherOption": "إضافة خيار آخر"
+      },
+      "OrderDetails": {
+        "OrderDetails": "تفاصيل الطلب",
+        "Producto": "المنتج",
+        "Precio": "السعر",
+        "QTY": "الكمية",
+        "Total": "الإجمالي",
+        "Subtotal": "المجموع الفرعي",
+        "TarifaEnvio": "رسوم الشحن",
+        "Impuesto": "الضريبة",
+        "Actividadenvio": "نشاط الشحن",
+        "Detallespersonalizados": "تفاصيل مخصصة",
+        "ContactInfo": "معلومات الاتصال",
+        "Email": "البريد الإلكتروني",
+        "Movil": "الهاتف المحمول",
+        "Edit": "تعديل",
+        "DireccionEnvio": "عنوان الشحن",
+        "DireccionFacturacion": "عنوان الفوترة",
+        "Noseencontroningunregistro": "لم يتم العثور على أي سجلات"
+      },
+      "Clientes": {
+        "ID": "ID",
+        "Nombre": "الاسم",
+        "TarjetaId": "معرف البطاقة",
+        "Habilitado": "مفعل",
+        "Crear": "إنشاء",
+        "CrearCliente": "إنشاء عميل",
+        "EditarCliente": "تعديل العميل",
+        "Correo": "البريد الإلكتروني",
+        "Contraseña": "كلمة المرور",
+        "Repetir": "تكرار كلمة المرور",
+        "Habilitar": "تفعيل",
+        "ListadoClientes": "قائمة العملاء",
+        "Esunacategoriaprincipal": "هل هي فئة رئيسية؟"
+      },
+      "Reportes": {
+        "Ordenes": "الطلبات",
+        "SemanaPasada": "الأسبوع الماضي",
+        "Transacciones": "المعاملات",
+        "AñoPasado": "العام الماضي",
+        "Beneficiototal": "إجمالي الأرباح",
+        "TotalTransacciones": "إجمالي المعاملات",
+        "Crecimientodeingresos": "نمو الإيرادات",
+        "InformeSemanal": "التقرير الأسبوعي",
+        "EarningReports": "تقارير الأرباح",
+        "Ventas": "المبيعات",
+        "Beneficios": "الأرباح",
+        "Ingreso": "الإيرادات",
+        "UltimasTransacciones": "أحدث المعاملات",
+        "Tarjeta": "بطاقة",
+        "Fecha": "التاريخ",
+        "Estado": "الحالة",
+        "Monto": "المبلغ",
+        "VentasporPaises": "المبيعات حسب الدول",
+        "Resumenventasmensuales": "ملخص المبيعات الشهرية",
+        "Resumengananciasanuales": "ملخص الأرباح السنوية"
       }
     }
   },
   "Referimiento": {
-    "Referidos": "المشار اليها",
+    "Referidos": "الإحالات",
     "ReferidosCards": {
       "UsuariosReferidos": {
-        "titulo": "المستخدمون المُحالون",
+        "titulo": "المستخدمون المحالون",
         "subtitulo": "الشهر الماضي"
       },
       "Indice": {
-        "titulo": "معدل تحويل المُحال",
-        "subtitulo": "10k أكثر ما تم إنفاقه من الشهر الماضي"
+        "titulo": "معدل تحويل الإحالات",
+        "subtitulo": "10 آلاف أكثر من الشهر الماضي"
       },
       "Conversiones": {
         "titulo": "التحويلات المعلقة",
         "subtitulo": "هذا الشهر"
       },
       "Promedio": {
-        "titulo": "متوسط المُحالين اليومي",
+        "titulo": "متوسط الإحالات اليومية",
         "subtitulo": "الأسبوع الماضي"
       },
       "Clientes": {
-        "titulo": "العملاء المحتملين المولدون",
-        "subtitulo": "تقارير شهرية"
+        "titulo": "العملاء المحتملون المولدون",
+        "subtitulo": "التقارير الشهرية"
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "منتج جديد",
-      "clientes": "العملاء",
-      "clienteId": "معرف العميل",
-      "pais": "الدولة",
-      "pedidos": "الطلبات",
-      "unidad": "وحدة القياس"
+      "buscar": "بحث",
+      "nuevoReferido": "إحالة جديدة",
+      "cliente": "العميل/المُحيل",
+      "beneficio": "المنفعة",
+      "creditoDisponible": "الرصيد المتاح",
+      "consumido": "المستهلك",
+      "pais": "البلد",
+      "estado": "الولاية",
+      "ciudad": "المدينة",
+      "porcentajeReferidor": "% المُحيل",
+      "detalles": "التفاصيل"
+    },
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "قائمة الإحالات",
+      "referido": "المُحال",
+      "telefono": "الهاتف",
+      "codigo": "الرمز",
+      "estado": "الولاية",
+      "completado": "مكتمل",
+      "pendiente": "معلق",
+      "buscar": "بحث"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "إحالة جديدة",
+      "agregarNuevoReferido": "إضافة إحالة جديدة",
+      "nombre": "الاسم",
+      "telefono": "الهاتف",
+      "correo": "البريد الإلكتروني",
+      "correoPlaceholder": "name@email.com",
+      "cancelar": "إلغاء",
+      "agregar": "إضافة"
     },
     "Configuracion": "الإعدادات",
     "ConfiguracionFormulario": {
-      "titulo": "إعدادات الإحالة",
-      "porcentaje": "نسبة المحال",
-      "porcentajePlaceholder": "النسبة المئوية",
-      "tipo": "نوع التطبيق للمحال",
+      "titulo": "إعدادات الإحالات",
+      "porcentajeReferidor": "نسبة المُحيل",
+      "porcentajeReferido": "نسبة المُحال",
+      "tipoReferidor": "نوع التطبيق للمُحيل",
+      "tipoReferido": "نوع التطبيق للمحال",
       "tipoPlaceholderUno": "الشراء الأول",
-      "tipoPlaceholderDos": "جميع الشراء",
-      "boton": "حفظ"
+      "tipoPlaceholderDos": "جميع المشتريات",
+      "guardar": "حفظ",
+      "cancelar": "إلغاء",
+      "mensaje": "توجد بالفعل إعدادات لهذه الشركة"
     }
   },
   "Reseervaciones": {

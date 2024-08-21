@@ -3,12 +3,13 @@
 import StatisticsCards from '@/components/Tickets/StatisticsCards'
 import TicketsOrdenTable from '@/components/Tickets/TicketsOrdenTable'
 import { GetTicketOrdenCards } from '@/libs/Tickets/TicketsMain'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { ThemeColor } from '@core/types'
 import { Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { usDollarFormatter } from '@/utils/Formatter'
 
 type DataType = {
   icon: string
@@ -18,6 +19,8 @@ type DataType = {
 }
 
 export default function Ordenes() {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const [DatosCards, setDatosCards] = useState<any>({
     ordenesConteo: 0,
     ordenesTotal: 0,
@@ -27,13 +30,14 @@ export default function Ordenes() {
   })
 
   const params = {
-    empresaid: 8,
-    clienteid: 293
+    empresaid: valor.empresaId
   }
 
-  GetTicketOrdenCards(params).then(respon => {
-    setDatosCards(respon)
-  })
+  useEffect(() => {
+    GetTicketOrdenCards(params).then(respon => {
+      setDatosCards(respon)
+    })
+  }, [])
 
   const data: DataType[] = [
     {
@@ -44,13 +48,13 @@ export default function Ordenes() {
     },
     {
       color: 'warning',
-      stats: DatosCards.ticketsPendientes,
+      stats: usDollarFormatter.format(DatosCards.ticketsPendientes),
       title: TraduccionPages(useParams()).Tickets.OrdenesCard.porConsumir,
       icon: 'tabler-rotate-clockwise-2'
     },
     {
       color: 'primary',
-      stats: DatosCards.ordenesTotal,
+      stats: usDollarFormatter.format(DatosCards.ordenesTotal),
       title: TraduccionPages(useParams()).Tickets.OrdenesCard.total,
       icon: 'tabler-ticket'
     },
@@ -61,7 +65,7 @@ export default function Ordenes() {
       icon: 'tabler-circle-check'
     },
     {
-      stats: DatosCards.ticketsInactivos,
+      stats: usDollarFormatter.format(DatosCards.ticketsInactivos),
       color: 'secondary',
       title: TraduccionPages(useParams()).Tickets.OrdenesCard.inactivos,
       icon: 'tabler-circle-x'

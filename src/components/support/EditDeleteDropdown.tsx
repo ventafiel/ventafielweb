@@ -23,6 +23,8 @@ import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import type { CardProps } from '@mui/material/Card'
 import { CancelSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
 import type { RequestType } from '@/types/apps/Request'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 /* type CategoriaTypeWithAction = CategoriaTypes & {
   action?: string
@@ -30,6 +32,8 @@ import type { RequestType } from '@/types/apps/Request'
 } */
 
 const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteTable: () => void }) => {
+  const params = useParams()
+
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -61,7 +65,7 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
   const CardDetalleProps: CardProps = {
     children: (
       <MenuItem className='gap-3'>
-        <i className='tabler-list-details text-textPrimary' /> Detalle
+        <i className='tabler-list-details text-textPrimary' /> {TraduccionPages(params).Support.detalle}
       </MenuItem>
     )
   }
@@ -69,7 +73,7 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
   return (
     <>
       <Tooltip
-        title='Detalle | Cancelar Solicitud'
+        title={TraduccionPages(params).Support.detalleCancelar}
         onOpen={() => setTooltipOpen(true)}
         onClose={() => setTooltipOpen(false)}
         open={open ? false : tooltipOpen ? true : false}
@@ -99,14 +103,14 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
                     element={Card}
                     elementProps={CardDetalleProps}
                     dialog={DetallesDrawer}
-                    titulo='Detalle de la Solicitud'
+                    titulo={TraduccionPages(params).Support.detalleSolicitud}
                     data={data}
                     deleteTable={deleteTable}
                   />
 
                   <Card>
                     <MenuItem className='gap-3' onClick={handleCancelarSolicitud}>
-                      <i className='tabler-trash text-[22px]' /> Cancelar solicitud
+                      <i className='tabler-trash text-[22px]' /> {TraduccionPages(params).Support.cancelarSolicitud}
                     </MenuItem>
                   </Card>
                 </MenuList>
