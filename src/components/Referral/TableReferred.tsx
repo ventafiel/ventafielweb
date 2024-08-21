@@ -15,7 +15,6 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -60,6 +59,12 @@ import ButtonCrear from './ButtonCrear'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import OpenDialogOnElementClick from './OpenDialogOnElementClick'
+import DetallesDrawer from './DetallesDrawer'
+import { Button } from '@mui/material'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,11 +123,31 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
+const TableReferimientos = () => {
+  const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[ProductosData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [data, setData] = useState<Array<ReferimientoDTO>>([])
+  const [updated, setUpdateTable] = useState(false)
+
+  const updateTable = () => {
+    setUpdateTable(updated => !updated)
+  }
+
+  useEffect(() => {
+    GetReferimientos(valor.empresaId).then(response => {
+      if (Array.isArray(response)) {
+        setData(response)
+      }
+    })
+  }, [updated])
+
+  const CardDetalleProps = {
+    children: <i className='tabler-list-details text-textPrimary' />
+  }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -150,7 +175,7 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
       },
 
       columnHelper.accessor('nombre', {
-        header: 'Cliente / Referidor',
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -162,7 +187,7 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
         )
       }),
       columnHelper.accessor('beneficio', {
-        header: 'Beneficio',
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.beneficio,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -173,20 +198,20 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
           </div>
         )
       }),
-      columnHelper.accessor('creditoDisponible', {
-        header: 'Crédito Disponible',
+      columnHelper.accessor('credito_disponible', {
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.creditoDisponible,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.creditoDisponible}
+                {row.original.credito_disponible}
               </Typography>
             </div>
           </div>
         )
       }),
       columnHelper.accessor('consumido', {
-        header: 'Consumido',
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.consumido,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -198,7 +223,7 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
         )
       }),
       columnHelper.accessor('pais', {
-        header: 'Pais',
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.pais,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -210,7 +235,7 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
         )
       }),
       columnHelper.accessor('estado', {
-        header: 'Estado',
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -222,7 +247,7 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
         )
       }),
       columnHelper.accessor('ciudad', {
-        header: 'Ciudad',
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.ciudad,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -233,14 +258,31 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
           </div>
         )
       }),
-      columnHelper.accessor('porcentajeReferidor', {
-        header: '% del referidor',
+      columnHelper.accessor('porcentaje_referidor', {
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.porcentajeReferidor,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.porcentajeReferidor}
+                {row.original.porcentaje_referidor}
               </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('detalles', {
+        header: TraduccionPages(params).Referimiento.ReferidosTabla.detalles,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={CardDetalleProps}
+                dialog={DetallesDrawer}
+                titulo={`Lista de Referidos de ${row.original.nombre}`}
+                userId={String(row.original.userId)}
+              />
+              {/* <i className='tabler-align-left' /> */}
             </div>
           </div>
         )
@@ -278,27 +320,15 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  useEffect(() => {
-    const filteredData = ProductosData
-
-    setData(filteredData)
-  }, [ProductosData, setData])
-
   return (
     <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
-        </Grid>
-      </Grid>
-
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
               className='is-[250px]'
             />
           </div>
@@ -315,7 +345,11 @@ const TableReferimientos = ({ ProductosData }: { ProductosData: any }) => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Buttonexport data={data} />
-          <ButtonCrear buttonTitle='Nuevo Referido' Dialog={DialogNuevoReferido} />
+          <ButtonCrear
+            buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
+            Dialog={DialogNuevoReferido}
+            updateTable={updateTable}
+          />
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

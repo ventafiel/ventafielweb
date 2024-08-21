@@ -15,14 +15,18 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import { Grid } from '@mui/material'
+import { useState } from 'react'
 
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
+  NcfData?: (data: string) => void
 }
 
-const DialogValidarTicket = ({ open, setOpen }: RoleDialogProps) => {
+const DialogValidarTicket = ({ open, setOpen, NcfData }: RoleDialogProps) => {
   // States
+
+  const [ncf, setncf] = useState('')
 
   const handleClose = () => {
     setOpen(false)
@@ -50,15 +54,24 @@ const DialogValidarTicket = ({ open, setOpen }: RoleDialogProps) => {
                 label='NCF'
                 variant='outlined'
                 fullWidth
+                value={ncf}
                 placeholder='Ingrese NCF'
                 defaultValue={''}
-                onChange={e => e.target.value}
+                onChange={e => setncf(e.target.value)}
               />
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' type='submit' onClick={handleClose}>
+          <Button
+            variant='contained'
+            type='submit'
+            onClick={() => {
+              if (NcfData) {
+                NcfData(ncf)
+              }
+            }}
+          >
             Aceptar
           </Button>
           <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>

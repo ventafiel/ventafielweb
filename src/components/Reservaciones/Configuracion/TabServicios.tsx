@@ -3,7 +3,6 @@
 import TabContext from "@mui/lab/TabContext";
 import TabPanel from "@mui/lab/TabPanel";
 import { Box, Tab, Tabs } from "@mui/material"
-import dynamic from "next/dynamic";
 import { useEffect, useState  } from "react";
 import type {SyntheticEvent} from "react"
 import Servicios from "./Servicios-profesionales/Servicios";
@@ -12,7 +11,6 @@ import type { Disponibilidad, Horarios } from "@/types/apps/Reservaciones/Operad
 import { GetDisponibilidad } from "@/libs/ReservacionesApi/Empresa_Servicio";
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi";
 
-const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))
 
 type Resultados = {
     horario: Horarios [],
