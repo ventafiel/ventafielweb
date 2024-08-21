@@ -12,6 +12,27 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetReferimientos, GetReferimientosCards } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import {
+  GetUsuariosReferidos,
+  GetIndiceConversionReferido,
+  GetConversionesPendientes,
+  GetPromedioReferidosDiarios,
+  GetClientesPotenciales
+} from '@/libs/ReferimientosAPi/ReferimientosRequest'
+
+type cards = {
+  result: {
+    totalSemanaActual: number
+    usuariosReferidos: number
+    totalSemana1: number
+    totalSemana2: number
+    totalSemana3: number
+  }
+  promedioReferidosDiarios: number
+  clientesPotencialesMesActual: number
+  conversionesPendientes: number
+  indiceConversionReferidos: number
+}
 
 export default function Referral() {
   const Valores = JSON.parse(localStorage.getItem('Values')!)
@@ -19,19 +40,45 @@ export default function Referral() {
   const DataRequest = UseFidelizacionHook(GetReferimientos, Valores.empresaId)
   const DataRequestCards = UseFidelizacionHook(GetReferimientosCards, Valores.empresaId)
 
-  const [Data, SetData] = useState([])
+  const initialData: cards = {
+    result: { totalSemanaActual: 0, usuariosReferidos: 0, totalSemana1: 0, totalSemana2: 0, totalSemana3: 0 },
+    promedioReferidosDiarios: 0,
+    clientesPotencialesMesActual: 0,
+    conversionesPendientes: 0,
+    indiceConversionReferidos: 0
+  }
+
+  const [data, setData] = useState<cards>(initialData)
 
   //const [cards, SetCards] = useState([])
 
   useEffect(() => {
-    if (DataRequest.data && typeof DataRequest.data === 'object') {
-      SetData(...[DataRequest.data])
-    }
-
-    if (DataRequestCards.data && typeof DataRequestCards.data === 'object') {
-      //SetCards(...[DataRequestCards.data])
-    }
-  }, [DataRequest.data, DataRequestCards.data])
+    GetUsuariosReferidos(Valores.usuarioId).then(response => {
+      setData(prevState => ({
+        ...prevState,
+        result: {
+          totalSemanaActual: response.result.totalSemanaActual,
+          usuariosReferidos: response.result.usuariosReferidos,
+          totalSemana1: response.result.totalSemana1,
+          totalSemana2: response.result.totalSemana2,
+          totalSemana3: response.result.totalSemana3
+        }
+      }))
+      console.log(response)
+    })
+    GetIndiceConversionReferido(Valores.usuarioId).then(response => {
+      setData(prevState => ({ ...prevState, indiceConversionReferidos: response[0]?.indiceConversionReferidos }))
+    })
+    GetConversionesPendientes(Valores.usuarioId).then(response => {
+      setData(prevState => ({ ...prevState, conversionesPendientes: response[0]?.conversionesPendientes }))
+    })
+    GetPromedioReferidosDiarios(Valores.usuarioId).then(response => {
+      setData(prevState => ({ ...prevState, promedioReferidosDiarios: response[0]?.promedioReferidosDiarios }))
+    })
+    GetClientesPotenciales(Valores.usuarioId).then(response => {
+      setData(prevState => ({ ...prevState, clientesPotencialesMesActual: response[0]?.clientesPotencialesMesActual }))
+    })
+  }, [])
 
   function GetValuSeriesMonth() {
     const value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
@@ -61,9 +108,17 @@ export default function Referral() {
           <LineAreaYearlySalesChart
             title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.titulo}
             subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.subtitulo}
-            Total={20}
-            Porcertanje={10}
-            series={FacturasPerMonths}
+            Total={data.result.usuariosReferidos}
+            series={[
+              {
+                data: [
+                  data.result.totalSemana1,
+                  data.result.totalSemana2,
+                  data.result.totalSemana3,
+                  data.result.totalSemanaActual
+                ]
+              }
+            ]}
             height='300px'
             width='220px'
           />
@@ -73,7 +128,7 @@ export default function Referral() {
             title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.titulo}
             subheader=''
             Total={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.subtitulo}
-            Porcertanje={String(10)}
+            Porcertanje={String(data.indiceConversionReferidos.toFixed(2))}
             chartColor={[Theme.palette.warning.main]}
           />
         </Grid>
@@ -81,8 +136,8 @@ export default function Referral() {
           <DistributedBarChartOrder
             title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.titulo}
             subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.subtitulo}
-            Total={10 + 'K'}
-            Porcertanje='19.05%'
+            Total={String(data.conversionesPendientes)}
+            Porcertanje=''
             series={FacturasPerMonths}
             actionSelectedColor={Theme.palette.action.selected}
             width='220px'
@@ -93,13 +148,13 @@ export default function Referral() {
           <CardStatsVertical
             title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.titulo}
             subtitle={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.subtitulo}
-            stats={String(10) + 'k'}
+            stats={String(data.promedioReferidosDiarios)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={String(10) + 'k'}
+            chipText={String(data.promedioReferidosDiarios)}
             chipColor='success'
             chipVariant='tonal'
           />
@@ -109,7 +164,7 @@ export default function Referral() {
           <AppReactApexReferrissCharts
             title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.titulo}
             subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.subtitulo}
-            monto={20}
+            monto={data.clientesPotencialesMesActual}
             percent={'10%'}
             serverMode='dark'
             series={value}
@@ -119,7 +174,7 @@ export default function Referral() {
         </Grid>
 
         <Grid item xs={12}>
-          <TableReferimientos ProductosData={Data != null ? Data : []} />
+          <TableReferimientos />
         </Grid>
       </Grid>
     </div>

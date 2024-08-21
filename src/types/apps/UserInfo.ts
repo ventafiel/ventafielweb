@@ -1,6 +1,7 @@
 export type Values = {
   clientcode?: string
   clienteId?: number
+  usuarioId?: number
   companycode?: string
   empresaId?: number
   empresaName?: string

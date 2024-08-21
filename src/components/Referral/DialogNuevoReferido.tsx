@@ -19,6 +19,10 @@ import type { ThemeColor } from '@core/types'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { InsertReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type BillingCardData = {
   nombre?: string
@@ -33,6 +37,7 @@ type BillingCardProps = {
   setOpen: (open: boolean) => void
   data?: BillingCardData
   titulo?: string
+  updateTable: () => void
 }
 
 const initialCardData: BillingCardProps['data'] = {
@@ -64,19 +69,45 @@ const DialogCloseButton = styled(Button)<ButtonProps>({
   }
 })
 
-const BillingCard = ({ open, setOpen, data, titulo }: BillingCardProps) => {
+const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardProps) => {
+  const params = useParams()
   // States
-  const [cardData, setCardData] = useState(initialCardData)
+
+  const initialCardData: ReferidoType = {
+    nombre: '',
+    telefono: '',
+    correo: '',
+    codigo: '',
+    usuarioId: '',
+    empresaid: ''
+  }
+
+  const [cardData, setCardData] = useState<ReferidoType>(initialCardData)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     setOpen(false)
-    setCardData(initialCardData)
   }
 
-  useEffect(() => {
-    setCardData(data ?? initialCardData)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    const params = {
+      nombre: cardData.nombre,
+      telefono: cardData.telefono,
+      correo: cardData.correo,
+      codigo: cardData.codigo,
+      completado: 0,
+      usuarioId: valor.usuarioId,
+      empresaid: valor.empresaId
+    }
+
+    await InsertReferidos(params)
+
+    setOpen(false)
+    setCardData(initialCardData)
+    updateTable()
+  }
 
   return (
     <Dialog open={open} onClose={handleClose} sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
@@ -86,19 +117,20 @@ const BillingCard = ({ open, setOpen, data, titulo }: BillingCardProps) => {
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center p-6 sm:pbs-16 sm:pbe-6 sm:pli-16'>
         {data ? 'Edit Card' : `${titulo}`}
         <Typography component='span' className='flex flex-col text-center'>
-          {data ? 'Edit your saved card details' : 'Agregar nuevo referido'}
+          {data
+            ? 'Edit your saved card details'
+            : TraduccionPages(params).Referimiento.dialogNuevoReferido.agregarNuevoReferido}
         </Typography>
       </DialogTitle>
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit}>
         <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>
           <Grid container spacing={6}>
             <Grid item xs={12}>
               <CustomTextField
                 fullWidth
                 name='nombre'
-                autoComplete='off'
-                label='Nombre'
-                placeholder='Nombre'
+                label={TraduccionPages(params).Referimiento.dialogNuevoReferido.nombre}
+                placeholder={TraduccionPages(params).Referimiento.dialogNuevoReferido.nombre}
                 value={cardData.nombre}
                 onChange={e => setCardData({ ...cardData, nombre: e.target.value })}
               />
@@ -107,8 +139,7 @@ const BillingCard = ({ open, setOpen, data, titulo }: BillingCardProps) => {
               <CustomTextField
                 fullWidth
                 name='telefono'
-                label='Telefono'
-                autoComplete='off'
+                label={TraduccionPages(params).Referimiento.dialogNuevoReferido.telefono}
                 placeholder='000-000-0000'
                 value={cardData.telefono}
                 onChange={e => setCardData({ ...cardData, telefono: e.target.value })}
@@ -118,8 +149,7 @@ const BillingCard = ({ open, setOpen, data, titulo }: BillingCardProps) => {
               <CustomTextField
                 fullWidth
                 name='correo'
-                autoComplete='off'
-                label='Correo'
+                label={TraduccionPages(params).Referimiento.dialogNuevoReferido.correo}
                 placeholder='nombre@correo.com'
                 value={cardData.correo}
                 onChange={e => setCardData({ ...cardData, correo: e.target.value })}
@@ -129,10 +159,10 @@ const BillingCard = ({ open, setOpen, data, titulo }: BillingCardProps) => {
         </DialogContent>
         <DialogActions className='justify-center pbs-0 p-6 sm:pbe-16 sm:pli-16'>
           <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>
-            Cancelar
+            {TraduccionPages(params).Referimiento.dialogNuevoReferido.cancelar}
           </Button>
           <Button variant='contained' type='submit' onClick={handleClose}>
-            {data ? 'Editar' : 'Agregar'}
+            {data ? 'Editar' : TraduccionPages(params).Referimiento.dialogNuevoReferido.agregar}
           </Button>
         </DialogActions>
       </form>
