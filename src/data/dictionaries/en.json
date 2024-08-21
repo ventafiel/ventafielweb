@@ -362,11 +362,13 @@
       "ticketsInactivos": "Inactive Tickets",
       "ticketsNewOrd": "2.4k new orders",
       "emitidosTitulo": "Issued This Year",
+      "ClienteTitulo": "Clients",
       "emitidosConsumidos": "Consumed",
       "emitidosPendientes": "Pending",
       "ventasTitulo": "Sales This Year",
       "totalTitulo": "Total Customers",
-      "totalSemana": "Last Week"
+      "totalSemana": "Last Week",
+      "totalCobrarTitulo": "Account Receivable"
     },
     "TicketsFiltro": {
       "titulo": "Tickets",
@@ -521,6 +523,14 @@
       "asunto": "Subject",
       "sucursal": "Branch",
       "cliente": "Client"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Name",
+      "Fecha": "Creation Date",
+      "Status": "Status",
+      "clienteRnc": "RNC",
+      "balance": "Balance",
+      "disponible_distribuir": "Balance to Distribute"
     }
   },
   "Comprobante": {

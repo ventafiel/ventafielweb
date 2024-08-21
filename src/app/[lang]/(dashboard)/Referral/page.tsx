@@ -85,8 +85,6 @@ export default function Referral() {
             Porcertanje='19.05%'
             series={FacturasPerMonths}
             actionSelectedColor={Theme.palette.action.selected}
-            width='220px'
-            height='300px'
           ></DistributedBarChartOrder>
         </Grid>
         <Grid item xs={8} sm={6} md={4} lg={2.2}>

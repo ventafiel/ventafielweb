@@ -191,7 +191,15 @@ type Tickets = {
 
 const columnHelper = createColumnHelper<Tickets>()
 
-const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; FiltersCall?: any }) => {
+const TicketsMainTable = ({
+  tableData,
+  FiltersCall,
+  DatosFiltros
+}: {
+  tableData: any[]
+  FiltersCall?: any
+  DatosFiltros: () => void
+}) => {
   const params = useParams()
 
   // // States
@@ -633,13 +641,17 @@ const TicketsMainTable = ({ tableData, FiltersCall }: { tableData: any[]; Filter
               className='is-full sm:is-auto'
             />
             <Button
-              color='secondary'
+              color='primary'
               variant='tonal'
-              startIcon={<i className='tabler-upload' />}
+              startIcon={<i className='tabler-search' />}
               className='is-full sm:is-auto'
+              onClick={() => {
+                DatosFiltros()
+              }}
             >
-              {TraduccionPages(useParams()).botonExportar}
+              Buscar
             </Button>
+
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}

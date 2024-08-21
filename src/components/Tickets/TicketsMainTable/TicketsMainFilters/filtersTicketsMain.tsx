@@ -14,7 +14,9 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CustomTextField from '@core/components/mui/TextField'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetSucursales, /*GetOperators,*/ GetTerminals } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
+import { /*GetOperators,*/ GetTerminals } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetClientes } from '@/libs/Tickets/TicketsMain'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -34,6 +36,12 @@ type SucursalSchema = {
   country?: string
   estado?: string
   city?: string
+}
+
+interface Client {
+  clienteRnc: string
+  clienteid: number
+  nombreCliente: string
 }
 
 // type UsuarioListSchema = {
@@ -69,9 +77,12 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
+  console.log(valor)
+
   const ActualCompany = {
+    rnc: valor.rnc,
     realRNC: valor.rnc,
-    companyName: valor.empresaName
+    status: 'ACT'
   }
 
   // States valor actual de filtros
@@ -97,10 +108,17 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
   // const [operators, setOperators] = useState<OperatorsSchema>({})
   const [terminals, setTerminals] = useState<TerminalsSchema[]>([])
 
-  // const [clientsCall, setClientsCall] = useState([])
+  const [clientsCall, setClientsCall] = useState<Client[]>([])
 
   // calling filters options datas
   const SucursalesRequest = UseFidelizacionHook(GetSucursales, ActualCompany)
+
+  const parametros = {
+    empresaid: valor.empresaId,
+    estado: 'ACT'
+  }
+
+  const ClientesRequest: any = UseFidelizacionHook(GetClientes, parametros)
 
   // const OperatorsRequest = UseFidelizacionHook(GetOperators, ActualCompany)
   const TerminalsRequest = UseFidelizacionHook(GetTerminals, ActualCompany)
@@ -110,6 +128,15 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
       setSucursal(SucursalesRequest.data)
     }
   }, [SucursalesRequest])
+  useEffect(() => {
+    if (Array.isArray(ClientesRequest.data.clientes)) {
+      setClientsCall(ClientesRequest.data.clientes)
+
+      // setClientsCall(data);
+    } else {
+      console.error('Data is not an array', ClientesRequest.data)
+    }
+  }, [ClientesRequest])
 
   // useEffect(() => {
   //   setOperators(OperatorsRequest.data as OperatorsSchema)
@@ -144,6 +171,8 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
       filterCounter
     )
   }
+
+  useEffect(() => {}, [])
 
   // function onCompanyChange(value: string) {
   //   setcompany(value)
@@ -201,7 +230,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
       <Grid item xs={12} sm={6} md={3}>
         <CustomTextField
           value={endSequence}
-          onChange={e => setendSequence(Number(e.target.value))}
+          onChange={e => setendSequence(e.target.value)}
           fullWidth
           required
           id='endSequence'
@@ -245,7 +274,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           <MenuItem value=''>{TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaTerminal}</MenuItem>
           {terminals.map(trminal => {
             return (
-              <MenuItem key={trminal.terminalid} value={trminal.terminal}>
+              <MenuItem key={trminal.terminalid} value={trminal.terminalid}>
                 {trminal.nombre}
               </MenuItem>
             )
@@ -266,7 +295,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           <MenuItem value=''>{TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaTerminal}</MenuItem>
           {sucursales.map(sucursal => {
             return (
-              <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
+              <MenuItem key={sucursal.empresaid} value={sucursal.rnc}>
                 {sucursal.nombre}
               </MenuItem>
             )
@@ -357,12 +386,12 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           onChange={e => setstate(e.target.value)}
           SelectProps={{ displayEmpty: true }}
         >
-          <MenuItem value={0}>{TraduccionPages(params)?.Tickets.TicketsFiltro.todos}</MenuItem>
-          <MenuItem value={1}>{TraduccionPages(params)?.Tickets.TicketsFiltro.disponible}</MenuItem>
-          <MenuItem value={2}>{TraduccionPages(params)?.Tickets.TicketsFiltro.activo}</MenuItem>
-          <MenuItem value={3}>{TraduccionPages(params)?.Tickets.TicketsFiltro.inactivo}</MenuItem>
-          <MenuItem value={4}>{TraduccionPages(params)?.Tickets.TicketsFiltro.consumido}</MenuItem>
-          <MenuItem value={5}>{TraduccionPages(params)?.Tickets.TicketsFiltro.cancelado}</MenuItem>
+          <MenuItem value={undefined}>{TraduccionPages(params)?.Tickets.TicketsFiltro.todos}</MenuItem>
+          <MenuItem value={''}>{TraduccionPages(params)?.Tickets.TicketsFiltro.disponible}</MenuItem>
+          <MenuItem value={'ACT'}>{TraduccionPages(params)?.Tickets.TicketsFiltro.activo}</MenuItem>
+          <MenuItem value={'INA'}>{TraduccionPages(params)?.Tickets.TicketsFiltro.inactivo}</MenuItem>
+          <MenuItem value={'CON'}>{TraduccionPages(params)?.Tickets.TicketsFiltro.consumido}</MenuItem>
+          <MenuItem value={'ANU'}>{TraduccionPages(params)?.Tickets.TicketsFiltro.cancelado}</MenuItem>
           {/* {terminals.map(terminal => {
             return (
               <MenuItem key={terminal.terminalid} value={terminal.terminal}>
@@ -384,13 +413,13 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           SelectProps={{ displayEmpty: true }}
         >
           <MenuItem value=''>{TraduccionPages(params)?.Tickets.TicketsFiltro.seleccionaTerminal}</MenuItem>
-          {/* {clientsCall.map(client => {
+          {clientsCall.map(client => {
             return (
-              <MenuItem key={client.terminalid} value={client.terminal}>
-                {client.nombre}
+              <MenuItem key={client.clienteRnc} value={client.clienteid}>
+                {client.nombreCliente}
               </MenuItem>
             )
-          })} */}
+          })}
         </CustomTextField>
       </Grid>
     </Grid>

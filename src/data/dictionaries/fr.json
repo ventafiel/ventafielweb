@@ -362,10 +362,12 @@
       "ticketsInactivos": "Tickets Inactifs",
       "ticketsNewOrd": "2,4k nouvelles commandes",
       "emitidosTitulo": "Émis cette année",
+      "ClienteTitulo": "Clients",
       "emitidosConsumidos": "Consommés",
       "emitidosPendientes": "En attente",
       "ventasTitulo": "Ventes cette année",
       "totalTitulo": "Total de clients",
+      "totalCobrarTitulo": "Compte à Recevoir",
       "totalSemana": "La semaine dernière"
     },
     "TicketsFiltro": {
@@ -521,6 +523,14 @@
       "asunto": "Sujet",
       "sucursal": "Succursale",
       "cliente": "Client"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Nom",
+      "Fecha": "Date de Création",
+      "Status": "Statut",
+      "clienteRnc": "RNC",
+      "balance": "Solde",
+      "disponible_distribuir": "Solde à Distribuer"
     }
   },
   "Comprobante": {
