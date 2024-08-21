@@ -8,6 +8,8 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
+import { ActivarNuevaGeneracion } from '@/libs/ComprobantesApi/NcfIdsRequest'
+
 // import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
@@ -18,7 +20,14 @@ type Prop = {
 }
 
 const DialogNuevaGeneracion = ({ open, onClose }: Prop) => {
+  const { rnc } = JSON.parse(localStorage.getItem('Values')!)
+
   const handleClose = () => {
+    onClose()
+  }
+
+  const handleActivar = async () => {
+    await ActivarNuevaGeneracion(rnc)
     onClose()
   }
 
@@ -52,7 +61,7 @@ const DialogNuevaGeneracion = ({ open, onClose }: Prop) => {
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8}>
               <Grid item xs={12} sm={8} md={6} lg={8}>
-                <Button onClick={handleClose} variant='tonal'>
+                <Button onClick={handleActivar} variant='tonal'>
                   Activar Nueva Generación
                 </Button>
               </Grid>
