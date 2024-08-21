@@ -9,7 +9,15 @@ import type { CardProps } from '@mui/material/Card'
 
 import OpenDialogOnElementClick from '@/components/Referral/OpenDialogOnElementClick'
 
-const ButtonCrearSalon = ({ buttonTitle, Dialog }: { buttonTitle: string; Dialog: any }) => {
+const ButtonCrearReferidor = ({
+  buttonTitle,
+  Dialog,
+  updateTable
+}: {
+  buttonTitle: string
+  Dialog: any
+  updateTable: () => void
+}) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -20,9 +28,15 @@ const ButtonCrearSalon = ({ buttonTitle, Dialog }: { buttonTitle: string; Dialog
 
   return (
     <>
-      <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={Dialog} titulo={buttonTitle} />
+      <OpenDialogOnElementClick
+        element={Card}
+        elementProps={CardProps}
+        dialog={Dialog}
+        titulo={buttonTitle}
+        updateTable={updateTable}
+      />
     </>
   )
 }
 
-export default ButtonCrearSalon
+export default ButtonCrearReferidor

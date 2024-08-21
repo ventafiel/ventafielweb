@@ -821,22 +821,50 @@
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nuevo Producto",
-      "clientes": "Clientes",
-      "clienteId": "Cliente Id",
-      "pais": "País",
-      "pedidos": "Pedidos",
-      "unidad": "Unidad de Medida"
+      "buscar": "Buscar",
+      "nuevoReferido": "Nuevo Referido",
+      "cliente": "Cliente/Referidor",
+      "beneficio": "Beneficio",
+      "creditoDisponible": "Credito Disponible",
+      "consumido": "Consumido",
+      "pais": "pais",
+      "estado": "Estado",
+      "ciudad": "Ciudad",
+      "porcentajeReferidor": "% Del Referidor",
+      "detalles": "Detalles"
+    },
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Lista de Referidos",
+      "referido": "referido",
+      "telefono": "Telefono",
+      "codigo": "Codigo",
+      "estado": "Estado",
+      "completado": "Completado",
+      "pendiente": "Pendiente",
+      "buscar": "Buscar"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nuevo Referido",
+      "agregarNuevoReferido": "Agregar nuevo referido",
+      "nombre": "Nombre",
+      "telefono": "Telefono",
+      "correo": "Correo",
+      "correoPlaceholder": "nombre@correo.com",
+      "cancelar": "Cancelar",
+      "agregar": "Agregar"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {
       "titulo": "Configuracion Referimientos",
-      "porcentaje": "Porcentaje para Referidor",
-      "porcentajePlaceholder": "porcentaje",
-      "tipo": "Tipo de Aplicacion para Referidor",
+      "porcentajeReferidor": "Porcentaje para Referidor",
+      "porcentajeReferido": "Porcentaje para Referido",
+      "tipoReferidor": "Tipo de Aplicacion para Referidor",
+      "tipoReferido": "Tipo de Aplicacion para Referido",
       "tipoPlaceholderUno": "Primera compra",
       "tipoPlaceholderDos": "Todas las compras",
-      "boton": "Guardar"
+      "guardar": "Guardar",
+      "cancelar": "Cancelar",
+      "mensaje": "Ya existe una configuracion para esta empresa"
     }
   },
   "Reseervaciones": {

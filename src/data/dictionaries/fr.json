@@ -797,46 +797,74 @@
     }
   },
   "Referimiento": {
-    "Referidos": "Référé",
+    "Referidos": "Parrainages",
     "ReferidosCards": {
       "UsuariosReferidos": {
-        "titulo": "Utilisateurs Référencés",
+        "titulo": "Utilisateurs Parrainés",
         "subtitulo": "Le Mois Dernier"
       },
       "Indice": {
-        "titulo": "Taux de Conversion Référencé",
-        "subtitulo": "10k dépensés de plus que le mois dernier"
+        "titulo": "Taux de Conversion des Parrainages",
+        "subtitulo": "10k de dépenses de plus que le mois dernier"
       },
       "Conversiones": {
         "titulo": "Conversions en Attente",
-        "subtitulo": "Ce Mois-ci"
+        "subtitulo": "Ce Mois"
       },
       "Promedio": {
-        "titulo": "Moyenne des Références Quotidiennes",
+        "titulo": "Moyenne Quotidienne des Parrainages",
         "subtitulo": "La Semaine Dernière"
       },
       "Clientes": {
-        "titulo": "Leads Générés",
+        "titulo": "Clients Potentiels Générés",
         "subtitulo": "Rapports Mensuels"
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nouveau Produit",
-      "clientes": "Clients",
-      "clienteId": "ID Client",
+      "buscar": "Rechercher",
+      "nuevoReferido": "Nouveau Parrainage",
+      "cliente": "Client/Parrain",
+      "beneficio": "Avantage",
+      "creditoDisponible": "Crédit Disponible",
+      "consumido": "Consommé",
       "pais": "Pays",
-      "pedidos": "Commandes",
-      "unidad": "Unité de Mesure"
+      "estado": "État",
+      "ciudad": "Ville",
+      "porcentajeReferidor": "% du Parrain",
+      "detalles": "Détails"
     },
-    "Configuracion": "Configuration",
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Liste des Parrainages",
+      "referido": "Parrainé",
+      "telefono": "Téléphone",
+      "codigo": "Code",
+      "estado": "État",
+      "completado": "Terminé",
+      "pendiente": "En Attente",
+      "buscar": "Rechercher"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nouveau Parrainage",
+      "agregarNuevoReferido": "Ajouter un Nouveau Parrainage",
+      "nombre": "Nom",
+      "telefono": "Téléphone",
+      "correo": "E-mail",
+      "correoPlaceholder": "nom@email.com",
+      "cancelar": "Annuler",
+      "agregar": "Ajouter"
+    },
+    "Configuracion": "Paramètres",
     "ConfiguracionFormulario": {
-      "titulo": "Paramètres de Référencement",
-      "porcentaje": "Pourcentage pour le Référent",
-      "porcentajePlaceholder": "pourcentage",
-      "tipo": "Type d'Application pour le Référent",
-      "tipoPlaceholderUno": "Premier achat",
-      "tipoPlaceholderDos": "Tous les achats",
-      "boton": "Enregistrer"
+      "titulo": "Paramètres de Parrainage",
+      "porcentajeReferidor": "Pourcentage du Parrain",
+      "porcentajeReferido": "Pourcentage du Parrainé",
+      "tipoReferidor": "Type d'Application pour le Parrain",
+      "tipoReferido": "Type d'Application pour le Parrainé",
+      "tipoPlaceholderUno": "Premier Achat",
+      "tipoPlaceholderDos": "Tous les Achats",
+      "guardar": "Enregistrer",
+      "cancelar": "Annuler",
+      "mensaje": "Une configuration pour cette entreprise existe déjà"
     }
   },
   "Reseervaciones": {
