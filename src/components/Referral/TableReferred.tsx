@@ -8,14 +8,13 @@ import { useState, useEffect, useMemo } from 'react'
 // import { useParams } from 'next/navigation'
 
 // MUI Imports
-import Card, { CardProps } from '@mui/material/Card'
+import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -61,10 +60,9 @@ import ButtonCrear from './ButtonCrear'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
-import AddCategoryDrawer from './DetallesDrawer'
 import OpenDialogOnElementClick from './OpenDialogOnElementClick'
 import DetallesDrawer from './DetallesDrawer'
-import { Button, ButtonProps } from '@mui/material'
+import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 

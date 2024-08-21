@@ -44,6 +44,7 @@ export const GetReferidos = async params => {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferidos?usuarioId=${params}`, {
       method: 'GET'
     })
+
     return response.json()
   } catch (error) {
     throw new error(error)
@@ -80,6 +81,7 @@ export const InsertConfiguracion = async params => {
       },
       body: JSON.stringify(data)
     })
+
     return response.json()
   } catch (error) {
     throw new Error(error)
@@ -111,6 +113,7 @@ export const GetUsuariosReferidos = async params => {
     throw new error(error)
   }
 }
+
 export const GetIndiceConversionReferido = async params => {
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetIndiceConversionReferido?usuarioId=${params}`, {
@@ -122,6 +125,7 @@ export const GetIndiceConversionReferido = async params => {
     throw new error(error)
   }
 }
+
 export const GetConversionesPendientes = async params => {
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetConversionesPendientes?usuarioId=${params}`, {
@@ -133,6 +137,7 @@ export const GetConversionesPendientes = async params => {
     throw new error(error)
   }
 }
+
 export const GetPromedioReferidosDiarios = async params => {
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetPromedioReferidosDiarios?usuarioId=${params}`, {
@@ -144,6 +149,7 @@ export const GetPromedioReferidosDiarios = async params => {
     throw new error(error)
   }
 }
+
 export const GetClientesPotenciales = async params => {
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetClientesPotenciales?usuarioId=${params}`, {

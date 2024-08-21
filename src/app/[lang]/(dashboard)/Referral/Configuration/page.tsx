@@ -12,11 +12,11 @@ import Alert from '@mui/material/Alert'
 export default function Configuration() {
   const param = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
-  const [respuesta, setRespuesta] = useState('')
   const initialData: ConfiguracionType = {
     porcentaje_referidor: 0,
     porcentaje_referido: 0,
@@ -30,6 +30,7 @@ export default function Configuration() {
     GetConfiguracion(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
         const data: any = response
+
         setFormData(data[0])
       }
     })
@@ -47,6 +48,7 @@ export default function Configuration() {
     }
 
     const response = await InsertConfiguracion(params)
+
     if (response == 'Ya existe una configuracion para esta empresa') {
       setAlert({
         message: `${TraduccionPages(param).Referimiento.ConfiguracionFormulario.mensaje}`,

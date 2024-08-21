@@ -129,7 +129,6 @@ const TableReferidos = ({ open, setOpen, titulo, userId }: Props) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<ReferidoType>>([])
 

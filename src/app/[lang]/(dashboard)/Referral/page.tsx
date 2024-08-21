@@ -8,8 +8,6 @@ import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/Di
 import { AppReactApexReferrissCharts } from '@/components/LoyaltyComponents/Clientes/AppReactApexReferrisCharts'
 import TableReferimientos from '@/components/Referral/TableReferred'
 import { useEffect, useState } from 'react'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetReferimientos, GetReferimientosCards } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import {
@@ -36,9 +34,6 @@ type cards = {
 
 export default function Referral() {
   const Valores = JSON.parse(localStorage.getItem('Values')!)
-
-  const DataRequest = UseFidelizacionHook(GetReferimientos, Valores.empresaId)
-  const DataRequestCards = UseFidelizacionHook(GetReferimientosCards, Valores.empresaId)
 
   const initialData: cards = {
     result: { totalSemanaActual: 0, usuariosReferidos: 0, totalSemana1: 0, totalSemana2: 0, totalSemana3: 0 },

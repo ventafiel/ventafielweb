@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
@@ -40,13 +40,6 @@ type BillingCardProps = {
   updateTable: () => void
 }
 
-const initialCardData: BillingCardProps['data'] = {
-  nombre: '',
-  telefono: '',
-  correo: '',
-  badgeColor: 'primary'
-}
-
 const DialogCloseButton = styled(Button)<ButtonProps>({
   top: 0,
   right: 0,
@@ -71,7 +64,6 @@ const DialogCloseButton = styled(Button)<ButtonProps>({
 
 const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardProps) => {
   const params = useParams()
-  // States
 
   const initialCardData: ReferidoType = {
     nombre: '',
