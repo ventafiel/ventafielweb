@@ -7,8 +7,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useState  } from "react";
 import type {SyntheticEvent} from "react"
 import Localidad from "./Localidades/Localidades";
-import Servicios from "./Servicios-profesionales/Servicios";
-import Operadores from "@/app/[lang]/(dashboard)/Reservaciones/Configuracion/Operadores/page";
 import DisponibilidadComponent from "./Restaurantes/Disponibilidad";
 import type { Disponibilidad, Horarios } from "@/types/apps/Reservaciones/OperadoresTypes";
 import { GetDisponibilidad } from "@/libs/ReservacionesApi/Empresa_Servicio";

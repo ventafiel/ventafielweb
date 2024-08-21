@@ -3,7 +3,6 @@
 import TabContext from "@mui/lab/TabContext";
 import TabPanel from "@mui/lab/TabPanel";
 import { Box, Tab, Tabs } from "@mui/material"
-import dynamic from "next/dynamic";
 import { useEffect, useState  } from "react";
 import type {SyntheticEvent} from "react"
 import Servicios from "./Servicios-profesionales/Servicios";
