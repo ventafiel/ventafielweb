@@ -273,8 +273,6 @@ export default function Giftcard({ params }: Props) {
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
             Total=''
-            width='320px'
-            height='260px'
           ></DistributedBarChartOrder>
         </Grid>
         <Grid item xs={12}>
