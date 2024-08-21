@@ -18,15 +18,14 @@ export const InsertarCliente = async params => {
   try {
     const data = JSON.stringify({
       EmpresaId: params.EmpresaId,
-      Nombre: params.Nombre,
-      Correo: params.Correo,
-      Password: params.Password,
-      Tarjetaid: params.Tarjetaid,
+      nombre: params.nombre,
+      correo: params.correo,
+      password: params.password,
+      tarjetaid: params.tarjetaid,
       CreateAt: new Date(),
-      IsEnable: params.isEnable
+      isEnable: params.isEnable,
+      ImageUrl: params.imageUrl
     })
-
-    console.log('data', data)
 
     await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
       method: 'POST',
@@ -34,15 +33,7 @@ export const InsertarCliente = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        EmpresaId: params.EmpresaId,
-        nombre: params.nombre,
-        correo: params.correo,
-        password: params.password,
-        tarjetaid: params.tarjetaid,
-        CreateAt: new Date(),
-        isEnable: params.isEnable
-      })
+      body: data
     })
   } catch (error) {
     throw new Error(error)
@@ -61,12 +52,13 @@ export const EditarCliente = async params => {
       body: JSON.stringify({
         id: params.id,
         EmpresaId: params.EmpresaId,
-        nombre: params.nombre,
-        correo: params.correo,
-        password: params.password,
-        tarjetaid: params.tarjetaid,
+        Nombre: params.nombre,
+        Correo: params.correo,
+        Password: params.password,
+        Tarjetaid: params.tarjetaid,
         CreateAt: new Date(),
-        isEnable: params.isEnable
+        IsEnable: params.isEnable,
+        ImageUrl: params.imageUrl
       })
     })
   } catch (error) {
