@@ -15,7 +15,6 @@ import { useEffect, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
-import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
 
 type TipoNegocioType = {

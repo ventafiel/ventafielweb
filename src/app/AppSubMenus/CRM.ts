@@ -4,7 +4,7 @@ import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 
-export function CreditLine(locale: string): RouteItem[] {
+export function CRM(locale: string): RouteItem[] {
   let translations
 
   switch (locale) {

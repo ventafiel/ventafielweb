@@ -23,7 +23,7 @@ import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useEffect, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
-import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+
 
 
 type ServicesFilresTypes = {
