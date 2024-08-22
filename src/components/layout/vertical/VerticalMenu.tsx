@@ -170,14 +170,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             style={{ display: !VerificarMen('/Tickets') ? 'none' : 'flex' }}
           >
 
-        {dictionary['navigation'].CRM}
+        {dictionary['navigation'].Tickets}
           </MenuItem>
           <MenuItem
             href={`/${locale}/CRM`}
-            icon={<i className='tabler-sales' />}
+            icon={<i className='tabler-ticket' />}
             style={{ display: !VerificarMen('/CRM') ? 'none' : 'flex' }}
           >
-            {dictionary['navigation'].Tickets}
+            {dictionary['navigation'].CRM}
           </MenuItem>
           <MenuItem
             href={`/${locale}/Support`}

@@ -33,6 +33,7 @@ import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+import { CRM } from '@/app/AppSubMenus/CRM'
 
 
 // Componente `NavbarLink` para representar cada enlace
@@ -127,6 +128,9 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/CreditLine'):
           data = await CreditLine(String(locale))
           break
+        case pathname.includes('/CRM'):
+            data = await CRM(String(locale))
+            break
         default:
           data = await getHome(String(locale))
 
