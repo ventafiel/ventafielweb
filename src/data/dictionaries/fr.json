@@ -841,7 +841,8 @@
       "estado": "État",
       "completado": "Terminé",
       "pendiente": "En Attente",
-      "buscar": "Rechercher"
+      "buscar": "Rechercher",
+      "porcentaje_referido": "% du référé"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "Nouveau Parrainage",
@@ -851,7 +852,8 @@
       "correo": "E-mail",
       "correoPlaceholder": "nom@email.com",
       "cancelar": "Annuler",
-      "agregar": "Ajouter"
+      "agregar": "Ajouter",
+      "mensaje": "Vous devez créer une configuration de parrainage pour pouvoir créer un parrainage"
     },
     "Configuracion": "Paramètres",
     "ConfiguracionFormulario": {

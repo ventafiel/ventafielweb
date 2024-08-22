@@ -40,7 +40,7 @@ export default function Configuration() {
     e.preventDefault()
 
     const params = {
-      empresaid: formData.empresaid,
+      empresaid: valor.empresaId,
       porcentaje_referidor: formData.porcentaje_referidor,
       porcentaje_referido: formData.porcentaje_referido,
       aplicacion_para_referidor: formData.aplicacion_para_referidor,

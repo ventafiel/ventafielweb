@@ -841,7 +841,8 @@
       "estado": "Estado",
       "completado": "Completado",
       "pendiente": "Pendiente",
-      "buscar": "Buscar"
+      "buscar": "Buscar",
+      "porcentaje_referido": "% del referido"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "Nuevo Referido",
@@ -851,7 +852,8 @@
       "correo": "Correo",
       "correoPlaceholder": "nombre@correo.com",
       "cancelar": "Cancelar",
-      "agregar": "Agregar"
+      "agregar": "Agregar",
+      "mensaje": "Debes crear una configuracion de referimiento para poder crear un referido"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {

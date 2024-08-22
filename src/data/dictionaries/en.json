@@ -841,7 +841,8 @@
       "estado": "State",
       "completado": "Completed",
       "pendiente": "Pending",
-      "buscar": "Search"
+      "buscar": "Search",
+      "porcentaje_referido": "referred %"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "New Referral",
@@ -851,7 +852,8 @@
       "correo": "Email",
       "correoPlaceholder": "name@email.com",
       "cancelar": "Cancel",
-      "agregar": "Add"
+      "agregar": "Add",
+      "mensaje": "You must create a referral configuration to be able to create a referral"
     },
     "Configuracion": "Settings",
     "ConfiguracionFormulario": {
