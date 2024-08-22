@@ -8,6 +8,8 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
+import { ActivarComprobanteElectronico } from '@/libs/ComprobantesApi/ComprobantesRequest'
+
 // import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
@@ -18,7 +20,14 @@ type Prop = {
 }
 
 const DialogActivarNcf = ({ open, onClose }: Prop) => {
+  const { rnc } = JSON.parse(localStorage.getItem('Values')!)
+
   const handleClose = () => {
+    onClose()
+  }
+
+  const handleActivar = async () => {
+    await ActivarComprobanteElectronico(rnc)
     onClose()
   }
 
@@ -52,8 +61,8 @@ const DialogActivarNcf = ({ open, onClose }: Prop) => {
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8}>
               <Grid item xs={12} sm={8} md={6} lg={8}>
-                <Button onClick={handleClose} variant='tonal'>
-                  Activar NFC Electronico{' '}
+                <Button onClick={handleActivar} variant='tonal'>
+                  Activar NFC Electronico
                 </Button>
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={3.7}>

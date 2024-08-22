@@ -363,11 +363,13 @@
       "ticketsInactivos": "التذاكر غير النشطة",
       "ticketsNewOrd": "2.4 ألف طلب جديد",
       "emitidosTitulo": "صدر خلال العام",
+      "ClienteTitulo": "العملاء",
       "emitidosConsumidos": "تم استهلاكه",
       "emitidosPendientes": "معلقة",
       "ventasTitulo": "مبيعات العام",
       "totalTitulo": "إجمالي العملاء",
-      "totalSemana": "الأسبوع الماضي"
+      "totalSemana": "الأسبوع الماضي",
+      "totalCobrarTitulo": "حساب مستحق"
     },
     "TicketsFiltro": {
       "titulo": "تذاكر",
@@ -522,7 +524,15 @@
       "sucursal": "الفرع",
       "cliente": "العميل"
     },
-    "Auditoria": "تدقيق"
+    "Auditoria": "تدقيق",
+    "TablaTicketsClientes": {
+      "Nombre": "الاسم",
+      "Fecha": "تاريخ الإنشاء",
+      "Status": "الحالة",
+      "clienteRnc": "الرقم الوطني",
+      "balance": "الرصيد",
+      "disponible_distribuir": "الرصيد المتاح للتوزيع"
+    }
   },
   "Comprobante": {
     "Comprobantes": "إيصالات",
@@ -788,46 +798,74 @@
     }
   },
   "Referimiento": {
-    "Referidos": "المشار اليها",
+    "Referidos": "الإحالات",
     "ReferidosCards": {
       "UsuariosReferidos": {
-        "titulo": "المستخدمون المُحالون",
+        "titulo": "المستخدمون المحالون",
         "subtitulo": "الشهر الماضي"
       },
       "Indice": {
-        "titulo": "معدل تحويل المُحال",
-        "subtitulo": "10k أكثر ما تم إنفاقه من الشهر الماضي"
+        "titulo": "معدل تحويل الإحالات",
+        "subtitulo": "10 آلاف أكثر من الشهر الماضي"
       },
       "Conversiones": {
         "titulo": "التحويلات المعلقة",
         "subtitulo": "هذا الشهر"
       },
       "Promedio": {
-        "titulo": "متوسط المُحالين اليومي",
+        "titulo": "متوسط الإحالات اليومية",
         "subtitulo": "الأسبوع الماضي"
       },
       "Clientes": {
-        "titulo": "العملاء المحتملين المولدون",
-        "subtitulo": "تقارير شهرية"
+        "titulo": "العملاء المحتملون المولدون",
+        "subtitulo": "التقارير الشهرية"
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "منتج جديد",
-      "clientes": "العملاء",
-      "clienteId": "معرف العميل",
-      "pais": "الدولة",
-      "pedidos": "الطلبات",
-      "unidad": "وحدة القياس"
+      "buscar": "بحث",
+      "nuevoReferido": "إحالة جديدة",
+      "cliente": "العميل/المُحيل",
+      "beneficio": "المنفعة",
+      "creditoDisponible": "الرصيد المتاح",
+      "consumido": "المستهلك",
+      "pais": "البلد",
+      "estado": "الولاية",
+      "ciudad": "المدينة",
+      "porcentajeReferidor": "% المُحيل",
+      "detalles": "التفاصيل"
+    },
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "قائمة الإحالات",
+      "referido": "المُحال",
+      "telefono": "الهاتف",
+      "codigo": "الرمز",
+      "estado": "الولاية",
+      "completado": "مكتمل",
+      "pendiente": "معلق",
+      "buscar": "بحث"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "إحالة جديدة",
+      "agregarNuevoReferido": "إضافة إحالة جديدة",
+      "nombre": "الاسم",
+      "telefono": "الهاتف",
+      "correo": "البريد الإلكتروني",
+      "correoPlaceholder": "name@email.com",
+      "cancelar": "إلغاء",
+      "agregar": "إضافة"
     },
     "Configuracion": "الإعدادات",
     "ConfiguracionFormulario": {
-      "titulo": "إعدادات الإحالة",
-      "porcentaje": "نسبة المحال",
-      "porcentajePlaceholder": "النسبة المئوية",
-      "tipo": "نوع التطبيق للمحال",
+      "titulo": "إعدادات الإحالات",
+      "porcentajeReferidor": "نسبة المُحيل",
+      "porcentajeReferido": "نسبة المُحال",
+      "tipoReferidor": "نوع التطبيق للمُحيل",
+      "tipoReferido": "نوع التطبيق للمحال",
       "tipoPlaceholderUno": "الشراء الأول",
-      "tipoPlaceholderDos": "جميع الشراء",
-      "boton": "حفظ"
+      "tipoPlaceholderDos": "جميع المشتريات",
+      "guardar": "حفظ",
+      "cancelar": "إلغاء",
+      "mensaje": "توجد بالفعل إعدادات لهذه الشركة"
     }
   },
   "Reseervaciones": {

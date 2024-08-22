@@ -6,7 +6,8 @@ export type ClientesTypes2 = {
   nombre: string
   correo?: string
   password: string
-  tarjetaid: number
+  tarjetaid: string
   isEnable: boolean
   confirmPassword: string
+  imageUrl: string
 }

@@ -363,11 +363,13 @@
       "ticketsInactivos": "Inactive Tickets",
       "ticketsNewOrd": "2.4k new orders",
       "emitidosTitulo": "Issued This Year",
+      "ClienteTitulo": "Clients",
       "emitidosConsumidos": "Consumed",
       "emitidosPendientes": "Pending",
       "ventasTitulo": "Sales This Year",
       "totalTitulo": "Total Customers",
-      "totalSemana": "Last Week"
+      "totalSemana": "Last Week",
+      "totalCobrarTitulo": "Account Receivable"
     },
     "TicketsFiltro": {
       "titulo": "Tickets",
@@ -522,6 +524,14 @@
       "asunto": "Subject",
       "sucursal": "Branch",
       "cliente": "Client"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Name",
+      "Fecha": "Creation Date",
+      "Status": "Status",
+      "clienteRnc": "RNC",
+      "balance": "Balance",
+      "disponible_distribuir": "Balance to Distribute"
     }
   },
   "Comprobante": {
@@ -788,7 +798,7 @@
     }
   },
   "Referimiento": {
-    "Referidos": "Referred",
+    "Referidos": "Referrals",
     "ReferidosCards": {
       "UsuariosReferidos": {
         "titulo": "Referred Users",
@@ -796,38 +806,66 @@
       },
       "Indice": {
         "titulo": "Referral Conversion Rate",
-        "subtitulo": "10k more spent than last month"
+        "subtitulo": "10k more spending than last month"
       },
       "Conversiones": {
         "titulo": "Pending Conversions",
         "subtitulo": "This Month"
       },
       "Promedio": {
-        "titulo": "Average Daily Referrals",
+        "titulo": "Daily Referral Average",
         "subtitulo": "Last Week"
       },
       "Clientes": {
-        "titulo": "Generated Leads",
+        "titulo": "Potential Clients Generated",
         "subtitulo": "Monthly Reports"
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "New Product",
-      "clientes": "Customer",
-      "clienteId": "Customer Id",
+      "buscar": "Search",
+      "nuevoReferido": "New Referral",
+      "cliente": "Client/Referrer",
+      "beneficio": "Benefit",
+      "creditoDisponible": "Available Credit",
+      "consumido": "Consumed",
       "pais": "Country",
-      "pedidos": "Orders",
-      "unidad": "Unit of Measure"
+      "estado": "State",
+      "ciudad": "City",
+      "porcentajeReferidor": "Referrer %",
+      "detalles": "Details"
     },
-    "Configuracion": "Configuration",
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Referral List",
+      "referido": "Referred",
+      "telefono": "Phone",
+      "codigo": "Code",
+      "estado": "State",
+      "completado": "Completed",
+      "pendiente": "Pending",
+      "buscar": "Search"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "New Referral",
+      "agregarNuevoReferido": "Add New Referral",
+      "nombre": "Name",
+      "telefono": "Phone",
+      "correo": "Email",
+      "correoPlaceholder": "name@email.com",
+      "cancelar": "Cancel",
+      "agregar": "Add"
+    },
+    "Configuracion": "Settings",
     "ConfiguracionFormulario": {
       "titulo": "Referral Settings",
-      "porcentaje": "Referrer Percentage",
-      "porcentajePlaceholder": "percentage",
-      "tipo": "Referrer Application Type",
+      "porcentajeReferidor": "Referrer Percentage",
+      "porcentajeReferido": "Referred Percentage",
+      "tipoReferidor": "Application Type for Referrer",
+      "tipoReferido": "Application Type for Referred",
       "tipoPlaceholderUno": "First Purchase",
       "tipoPlaceholderDos": "All Purchases",
-      "boton": "Save"
+      "guardar": "Save",
+      "cancelar": "Cancel",
+      "mensaje": "A configuration for this company already exists"
     }
   },
   "Reseervaciones": {
