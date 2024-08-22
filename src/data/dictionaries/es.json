@@ -15,7 +15,8 @@
     "Soporte": "Soporte",
     "Salir": "Salir",
     "Reservaciones": "Reservaciones",
-    "Calendario": "Calendario"
+    "Calendario": "Calendario",
+    "CRM": "Prospectos"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clientes",
@@ -252,7 +253,48 @@
   },
   "Support": {
     "Soporte": "Soporte",
-    "Contactos": "Contactos"
+    "Contactos": "Contactos",
+    "carts": {
+      "solicitudesPendientes": "Solicitudes Pendientes",
+      "solicitudesDiarias": "Solicitudes Diarias Cerradas",
+      "solicitudesPorMes": "Solicitudes Por Mes",
+      "cumplimientoSLA": "Cumplimiento SLA",
+      "indice": "Indice de Satisfaccion"
+    },
+    "filtros": {
+      "ultimoMes": "Ultimo mes",
+      "ultimoDosMeses": "Ultimo dos meses",
+      "ultimoTresMeses": "Ultimo tres meses",
+      "todos": "Todos",
+      "nuevos": "Nuevos",
+      "enProgreso": "En progreso",
+      "cerrada": "Cerrada",
+      "validada": "Validada",
+      "cancelada": "Cancelada",
+      "completada": "Completada"
+    },
+    "buscar": "Buscar",
+    "nuevaSolicitud": "Nueva Solicitud",
+    "acciones": "Acciones",
+    "nSolicitud": "N.Solicitud",
+    "fecha": "Fecha Registro",
+    "creadoPor": "Creado Por",
+    "tipo": "Tipo",
+    "producto": "Producto",
+    "estado": "Estado",
+    "descripcion": "Descripcion",
+    "detalle": "Detalle",
+    "cancelarSolicitud": "Cancelar solicitud",
+    "titulo": "Título",
+    "tipoDeSolicitud": "Tipo de Solicitud",
+    "soporteWeb": "Soporte Web",
+    "APP": "APP",
+    "terminales": "Terminales",
+    "nuevoDesarrollo": "Nuevo desarrollo",
+    "cancelar": "Cancelar",
+    "enviar": "Enviar",
+    "detalleCancelar": "Detalle | Cancelar Solicitud",
+    "detalleSolicitud": "Detalle de la Solicitud"
   },
   "Giftcard": {
     "Clientes": "Clientes",
@@ -321,10 +363,12 @@
       "ticketsInactivos": "Tickets Inactivos",
       "ticketsNewOrd": "2.4k nuevos pedidos",
       "emitidosTitulo": "Emitidos en el año",
+      "ClienteTitulo": "Clientes",
       "emitidosConsumidos": "Consumidos",
       "emitidosPendientes": "Pendientes",
       "ventasTitulo": "Ventas del año",
       "totalTitulo": "Total de Clientes",
+      "totalCobrarTitulo": "Cuenta por Cobrar",
       "totalSemana": "La semana pasada"
     },
     "TicketsFiltro": {
@@ -480,6 +524,14 @@
       "asunto": "Asunto",
       "sucursal": "Sucursal",
       "cliente": "Cliente"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Nombre",
+      "Fecha": "Fecha de Creaccion",
+      "Status": "Estatus",
+      "clienteRnc": "RNC",
+      "balance": "Balance",
+      "disponible_distribuir": "Balance a Distribuir"
     }
   },
   "Comprobante": {
@@ -770,22 +822,50 @@
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nuevo Producto",
-      "clientes": "Clientes",
-      "clienteId": "Cliente Id",
-      "pais": "País",
-      "pedidos": "Pedidos",
-      "unidad": "Unidad de Medida"
+      "buscar": "Buscar",
+      "nuevoReferido": "Nuevo Referido",
+      "cliente": "Cliente/Referidor",
+      "beneficio": "Beneficio",
+      "creditoDisponible": "Credito Disponible",
+      "consumido": "Consumido",
+      "pais": "pais",
+      "estado": "Estado",
+      "ciudad": "Ciudad",
+      "porcentajeReferidor": "% Del Referidor",
+      "detalles": "Detalles"
+    },
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Lista de Referidos",
+      "referido": "referido",
+      "telefono": "Telefono",
+      "codigo": "Codigo",
+      "estado": "Estado",
+      "completado": "Completado",
+      "pendiente": "Pendiente",
+      "buscar": "Buscar"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nuevo Referido",
+      "agregarNuevoReferido": "Agregar nuevo referido",
+      "nombre": "Nombre",
+      "telefono": "Telefono",
+      "correo": "Correo",
+      "correoPlaceholder": "nombre@correo.com",
+      "cancelar": "Cancelar",
+      "agregar": "Agregar"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {
       "titulo": "Configuracion Referimientos",
-      "porcentaje": "Porcentaje para Referidor",
-      "porcentajePlaceholder": "porcentaje",
-      "tipo": "Tipo de Aplicacion para Referidor",
+      "porcentajeReferidor": "Porcentaje para Referidor",
+      "porcentajeReferido": "Porcentaje para Referido",
+      "tipoReferidor": "Tipo de Aplicacion para Referidor",
+      "tipoReferido": "Tipo de Aplicacion para Referido",
       "tipoPlaceholderUno": "Primera compra",
       "tipoPlaceholderDos": "Todas las compras",
-      "boton": "Guardar"
+      "guardar": "Guardar",
+      "cancelar": "Cancelar",
+      "mensaje": "Ya existe una configuracion para esta empresa"
     }
   },
   "Reseervaciones": {
@@ -925,6 +1005,9 @@
   },
   "CreditLine": {
     "Panel": "Panel"
+  },
+  "CRM": {
+    "prospecto": "prospecto"
   },
   "botonExportar": "Exportar"
 }

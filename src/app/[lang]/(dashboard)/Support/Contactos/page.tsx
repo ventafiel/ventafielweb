@@ -22,7 +22,6 @@ const Contacts = () => {
   useEffect(() => {
     GetContacts(params).then(response => {
       if (Array.isArray(response)) {
-        console.log(response)
         setData(response)
       }
     })

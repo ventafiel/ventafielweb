@@ -193,7 +193,7 @@ export default function Reportes() {
     monto: transaccion.monto == null ? 0 : transaccion.monto,
     status: transaccion.status,
     fecha: transaccion.fecha,
-    tarjetaid: transaccion.tarjetaid == null ? 'N/A' : transaccion.tarjetaid.slice(-4),
+    tarjetaid: transaccion.tarjetaid == null ? 'N/A' : transaccion.tarjetaid,
     nombre_tarjeta: transaccion.nombre_tarjeta == null ? 'sin nombre' : transaccion.nombre_tarjeta
   }))
 

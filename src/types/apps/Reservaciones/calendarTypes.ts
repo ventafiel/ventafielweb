@@ -28,6 +28,7 @@ export type EventType = {
   start: Date | string
   articulo: number,
   eventId: number,
+  
   extendedProps: {
     calendar?: string
     description?: string
