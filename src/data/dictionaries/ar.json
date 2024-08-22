@@ -15,7 +15,8 @@
     "Soporte": "الدعم",
     "Salir": "الخروج",
     "Reservaciones": "الحجوزات",
-    "Calendario": "التقويم"
+    "Calendario": "التقويم",
+    "CRM": "Prospectos"
   },
   "FidelizacionSubmenu": {
     "Clientes": "الزبائن",
@@ -1006,6 +1007,9 @@
   },
   "CreditLine": {
     "Panel": "خشب"
+  },
+  "CRM": {
+    "prospecto": "prospecto"
   },
   "botonExportar": "تصدير"
 }

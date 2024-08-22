@@ -19,6 +19,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useDropzone } from 'react-dropzone'
+
 import { EditarCliente, InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -63,13 +64,12 @@ const StyledBox = styled(Box)(() => ({
 type PropCreate = {
   open: boolean
   onClose: () => void
-
-  // onCloseUpdate: () => void
+  onCloseUpdate: () => void
   data?: ClientesTypes2
   type: number
 }
 
-const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
+const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -79,13 +79,12 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
     nombre: data?.nombre || '',
     correo: data?.correo || '',
     password: data?.password || '',
-    tarjetaid: data?.tarjetaid || 0,
+    tarjetaid: data?.tarjetaid || '',
     isEnable: data?.isEnable || false,
     confirmPassword: data?.password || '',
+    imageUrl: data?.imageUrl || '',
     acciones: ''
   }
-
-  // console.log('La data es:', data)
 
   const [value, setValue] = useState<ClientesTypes2>(initialgeneralData)
 
@@ -107,6 +106,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
     params.password = value.password
     params.tarjetaid = value.tarjetaid
     params.isEnable = value.isEnable
+    params.imageUrl = await UploadFile()
 
     try {
       if (params.id > 0) {
@@ -117,7 +117,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
         await InsertarCliente(params)
       }
 
-      handleClose()
+      onCloseUpdate()
     } catch (error) {
       console.error('Error al guardar el cliente:', error)
     }
@@ -137,6 +137,28 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
   }
 
   const [files, setFiles] = useState<File[]>([])
+
+  const UploadFile = async () => {
+    if (files.length > 0 && files.length == 1) {
+      const file = files[0]
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+      const { url } = res
+
+      console.log('url', url)
+
+      return url
+    }
+  }
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
@@ -189,7 +211,9 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
               <Grid item xs={12} md={4}>
                 <StyledBox {...getRootProps({ className: 'dropzone' })}>
                   <input {...getInputProps()} />
-                  {files.length ? (
+                  {value.imageUrl ? (
+                    <img src={String(value.imageUrl)} alt='Uploaded' />
+                  ) : files.length ? (
                     img
                   ) : (
                     <div className='flex items-center flex-col'>
@@ -209,7 +233,6 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                       value={value?.nombre || ''}
                       onChange={e => setValue({ ...value, nombre: e.target.value })}
                       placeholder=''
-                      className='is-[150px]'
                     />
                   </Grid>
 
@@ -219,7 +242,6 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                       value={value?.correo}
                       onChange={e => setValue({ ...value, correo: e.target.value })}
                       placeholder=''
-                      className='is-[150px]'
                     />
                   </Grid>
 
@@ -229,7 +251,6 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                       value={value?.password}
                       onChange={e => setValue({ ...value, password: e.target.value })}
                       placeholder=''
-                      className='is-[150px]'
                     />
                   </Grid>
                   <Grid item xs={12} md={6}>
@@ -238,7 +259,14 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                       value={value.confirmPassword}
                       onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
                       placeholder=''
-                      className='is-[150px]'
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={6}>
+                    <Typography>Tarjeta</Typography>
+                    <CustomTextField
+                      value={value.tarjetaid}
+                      onChange={e => setValue({ ...value, tarjetaid: e.target.value })}
+                      placeholder=''
                     />
                   </Grid>
                 </Grid>
@@ -249,7 +277,7 @@ const DialogCrearCliente = ({ open, onClose, type, data }: PropCreate) => {
                       onChange={e => setValue({ ...value, isEnable: e.target.checked })}
                     />
                   }
-                  label={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitado}
+                  label='Habilitar'
                   style={{ marginTop: '10px' }}
                 />
               </Grid>

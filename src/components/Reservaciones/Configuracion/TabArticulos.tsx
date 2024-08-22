@@ -34,7 +34,6 @@ const Articulos = () => {
         SetData(DataRequest.data as Resultados)
     }, [DataRequest.data])
 
-    console.log(DataRequest)
 
     return (
         <div>

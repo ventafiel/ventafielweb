@@ -346,7 +346,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     >
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
         <Typography variant='h5'>
-          {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Update Event' : 'Add Event'}
+          {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Update Reservacion' : 'Add Reservacion'}
         </Typography>
         {calendars.selectedEvent && calendars.selectedEvent.title.length ? (
           <Box className='flex items-center' sx={{ gap: calendars.selectedEvent !== null ? 1 : 0 }}>

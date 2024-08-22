@@ -15,7 +15,8 @@
     "Soporte": "Soutien",
     "Salir": "Quitter",
     "Reservaciones": "Réservations",
-    "Calendario": "Calendrier"
+    "Calendario": "Calendrier",
+    "CRM": "Prospectos"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clients",
@@ -1006,6 +1007,9 @@
   },
   "CreditLine": {
     "Panel": "Panneau"
+  },
+  "CRM": {
+    "prospecto": "prospecto"
   },
   "botonExportar": "Exporter"
 }

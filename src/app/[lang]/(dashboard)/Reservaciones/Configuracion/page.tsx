@@ -1,7 +1,7 @@
 'use client'
 
 import Articulos from '@/components/Reservaciones/Configuracion/TabArticulos'
-import TabServicios from '@/components/Reservaciones/Configuracion/TabServicosEmpresarial'
+import TabServicios from '@/components/Reservaciones/Configuracion/TabServicios'
 
 
 const ConfiguracionReservaciones = () => {
@@ -9,7 +9,7 @@ const ConfiguracionReservaciones = () => {
   const UserInfo = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
   return (
-    (Number(UserInfo) == 0 ? 
+    (UserInfo == 0 ? 
     <Articulos></Articulos>
     :
     <TabServicios></TabServicios>
