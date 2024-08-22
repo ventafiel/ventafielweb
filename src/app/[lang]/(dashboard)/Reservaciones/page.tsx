@@ -9,13 +9,24 @@ import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrappe
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetReservaciones, GetTipoNegocio } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { useEffect, useState } from 'react'
 
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
+import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
+
+type TipoNegocioType = {
+  reservas?: 
+    {
+      Id: number,
+      EmpresaId: number,
+      NegocioId: number
+    } []
+  
+}
 
 function Calendario() {
 
@@ -23,10 +34,16 @@ function Calendario() {
 
   const DataRequest:any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
 
+  const TipoNegocio:any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
+
   const [Data, SetData] = useState([] as ReservacionesType [])
+
+  const [TipoNegocioData, SetTipoNegocioData] = useState([] as TipoNegocioType)
+
 
   useEffect(()=> {
     SetData(...[DataRequest.data])
+    SetTipoNegocioData(...[TipoNegocio.data])
   }, [DataRequest.data])
 
 
@@ -50,8 +67,7 @@ function Calendario() {
   })
 
   localStorage.setItem("Calendario", JSON.stringify(Datos))
-  localStorage.setItem("TipoNegocio", JSON.stringify(Number(DataRequest.data[0]?.tipoNegocio)))
-
+  localStorage.setItem("TipoNegocio", JSON.stringify(Number(TipoNegocioData.reservas?.map(x=> x.NegocioId))))
 
   return (
     <Card className='overflow-visible'>

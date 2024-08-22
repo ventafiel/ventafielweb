@@ -969,6 +969,9 @@
     "Reportes": "Reports",
     "Configuracion": "Configuration"
   },
+  "CRM": {
+    "prospecto": "prospecto"
+  },
   "CreditLine": {
     "Panel": "Panel"
   },

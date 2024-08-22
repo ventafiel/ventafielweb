@@ -21,6 +21,7 @@ import calendarReducer from '@reducers/calendarReducer'
 import Calendar from '@/components/Reservaciones/Calendario/Calendar'
 import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
+import AddEventSidebarServicios from './AddEventSidebarServicios'
 
 // CalendarColors Object
 const calendarsColor: any = {
@@ -49,6 +50,8 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   const mdAbove = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
 
   const handleLeftSidebarToggle = () => setLeftSidebarOpen(!leftSidebarOpen)
+
+  const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
   const handleAddEventSidebarToggle = () => setAddEventSidebarOpen(!addEventSidebarOpen)
 
@@ -150,7 +153,22 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         />
       </div>
-      <AddEventSidebar
+
+{TipoNegocio == 0 ?    
+
+<AddEventSidebar
+        calendars={calendars}
+        calendarApi={calendarApi}
+        handleAddEvent={handleAddEvent}
+        handleUpdateEvent={handleUpdateEvent}
+        handleDeleteEvent={handleDeleteEvent}
+        addEventSidebarOpen={addEventSidebarOpen}
+        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+        handleSelectEvent={handleSelectEvent}
+      /> 
+      :
+
+      <AddEventSidebarServicios
         calendars={calendars}
         calendarApi={calendarApi}
         handleAddEvent={handleAddEvent}
@@ -160,6 +178,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         handleSelectEvent={handleSelectEvent}
       />
+    }
     </>
   )
 }
