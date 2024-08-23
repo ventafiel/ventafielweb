@@ -29,7 +29,7 @@ type PropCreate = {
   data?: CustomerType
 }
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
+const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate /* data */ }: PropCreate) => {
   const handleCloseUpdate = async () => {
     onCloseUpdate()
   }

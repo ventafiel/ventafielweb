@@ -131,11 +131,14 @@ const TableClientes = () => {
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [data, setData] = useState<Array<ClientesTableTypes>>([])
+  const [data /* setData */] = useState<Array<ClientesTableTypes>>([])
 
   //const [updated, setUpdateTable] = useState(false)
 
   const [openGenerar, setOpenGenerar] = useState<boolean>(false)
+
+  console.log(openGenerar)
+
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
 
   const [dataCustomer /* setDataCustomer */] = useState<CustomerType>()
