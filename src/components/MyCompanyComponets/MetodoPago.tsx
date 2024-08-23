@@ -5,8 +5,8 @@ import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 import InfoPagoDialog from './InfoPagoDialog'
 import { GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
-import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal'
-import type { CustomInputHorizontalData } from '@/@core/components/custom-inputs/types'
+import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal2'
+import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import DialogActivarTarjeta from './DialogActivarTarjeta'
 import DialogEditarPayment from './DialogEditarPayment'
 
@@ -15,7 +15,7 @@ import DialogEditarPayment from './DialogEditarPayment'
 //   Expiration: string
 //   Enabled: boolean
 // }
-const defaultPaymentProfile: CustomInputHorizontalData = {
+const defaultPaymentProfile: CustomInputHorizontalDataW = {
   img: '',
   alt: '',
   title: '',
@@ -34,8 +34,8 @@ function MetodoPago() {
   const [openActivar, setOpenActivar] = useState<boolean>(false)
   const [openEditar, setOpenEditar] = useState<boolean>(false)
 
-  const [data, setData] = useState<CustomInputHorizontalData[]>([] as any)
-  const [dataRadio] = useState<CustomInputHorizontalData[]>([])
+  const [data, setData] = useState<CustomInputHorizontalDataW[]>([] as any)
+  const [dataRadio] = useState<CustomInputHorizontalDataW[]>([])
 
   // const [dataEdit, setDataEdit] = useState<PaymentProfile>()
 
@@ -88,7 +88,7 @@ function MetodoPago() {
           setCustomerId(result.response.customerId)
 
           // Transformar el resultado al formato esperado
-          const updatedData: CustomInputHorizontalData[] = result.response.paymentProfiles.map((profile: any) => ({
+          const updatedData: CustomInputHorizontalDataW[] = result.response.paymentProfiles.map((profile: any) => ({
             img: 'https://logowik.com/content/uploads/images/visa-new-20215093.jpg',
             alt: 'Visa Logo',
             title: `XXXX-XXXX-XXXX-${profile.last4 || 'No ID'}`,

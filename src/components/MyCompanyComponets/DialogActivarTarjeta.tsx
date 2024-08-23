@@ -5,7 +5,7 @@ import DialogCloseButton from '../utils/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 
 import { useState } from 'react'
-import type { CustomInputHorizontalData } from '@/@core/components/custom-inputs/types'
+import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import { ActivarTarjeta } from '@/libs/MiEmpresaApi/MetodosdePago'
 
 // type ActivationType = {
@@ -18,7 +18,7 @@ type PropCreate = {
   open: boolean
   onClose: () => void
   onActivate: (activationData: { customerId: number; token: string; activationCode: string }) => void
-  paymentProfile?: CustomInputHorizontalData
+  paymentProfile?: CustomInputHorizontalDataW
   customerId: number
 }
 

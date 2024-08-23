@@ -3,7 +3,7 @@
 import { Button, Dialog, DialogContent, DialogTitle, FormControlLabel, Grid, Switch, Typography } from '@mui/material'
 import DialogCloseButton from '../utils/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import type { CustomInputHorizontalData } from '@/@core/components/custom-inputs/types'
+import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import { useEffect, useRef, useState } from 'react'
 
 // import { useState } from 'react'
@@ -14,7 +14,7 @@ const dateRegex = /^(0[1-9]|1[0-2])\/\d{4}$/
 type PropCreate = {
   open: boolean
   onClose: () => void
-  paymentProfile?: CustomInputHorizontalData
+  paymentProfile?: CustomInputHorizontalDataW
 }
 
 function DialogEditarPayment({ open, onClose, paymentProfile }: PropCreate) {

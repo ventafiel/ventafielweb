@@ -6,7 +6,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { useState } from 'react'
 import IFrameCardNet from './IFrameCardNet'
 import { CreateCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
-import type { CustomInputHorizontalData } from '@/@core/components/custom-inputs/types'
+import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 
 type CustomerType = {
   firstName: string
@@ -22,7 +22,7 @@ type PropCreate = {
   open: boolean
   onClose: () => void
   data?: CustomerType
-  paymentProfile: CustomInputHorizontalData
+  paymentProfile: CustomInputHorizontalDataW
 }
 
 function InfoPagoDialog({ open, onClose, data, paymentProfile }: PropCreate) {
