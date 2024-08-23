@@ -842,7 +842,8 @@
       "estado": "الولاية",
       "completado": "مكتمل",
       "pendiente": "معلق",
-      "buscar": "بحث"
+      "buscar": "بحث",
+      "porcentaje_referido": "% من الإحالة"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "إحالة جديدة",
@@ -852,7 +853,8 @@
       "correo": "البريد الإلكتروني",
       "correoPlaceholder": "name@email.com",
       "cancelar": "إلغاء",
-      "agregar": "إضافة"
+      "agregar": "إضافة",
+      "mensaje": "يجب عليك إنشاء إعداد الإحالة لتتمكن من إنشاء إحالة"
     },
     "Configuracion": "الإعدادات",
     "ConfiguracionFormulario": {
@@ -1007,7 +1009,12 @@
     "Panel": "خشب"
   },
   "CRM": {
-    "prospecto": "prospecto"
+    "prospecto": "متوقع",
+    "submenu": {
+      "prospecto": "متوقع",
+      "cliente": "عميل",
+      "ventas": "مبيعات"
+    }
   },
   "botonExportar": "تصدير"
 }

@@ -123,7 +123,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableReferimientos = () => {
+const TableReferimientos = ({updateCards}: {updateCards: () => void}) => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -135,6 +135,7 @@ const TableReferimientos = () => {
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
+    updateCards()
   }
 
   useEffect(() => {

@@ -26,6 +26,8 @@ export function CRM(locale: string): RouteItem[] {
   }
 
   return [
-    { name: translations.CreditLine.Panel, route: '/CRM' }
+    { name: translations.CRM.submenu.prospecto, route: '/CRM' },
+    { name: translations.CRM.submenu.cliente, route: '/CRM/Cliente' },
+    { name: translations.CRM.submenu.ventas, route: '/CRM/ventas' }
   ]
 }
