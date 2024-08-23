@@ -118,7 +118,7 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const TableComponent = ({ columns }: { columns: any }) => {
+const TableComponent = ({ Data, columns }: { Data?: any; columns: any }) => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
   const [anio, setAño] = useState<string>('0')
   const [mes, setMes] = useState<string>('0')
@@ -130,12 +130,18 @@ const TableComponent = ({ columns }: { columns: any }) => {
   // use
 
   useEffect(() => {
-    GetAllCardsBalance({ empresaId, mes, anio }).then(result => {
-      if (result && typeof result === 'object') {
-        setValue(result)
+    if (Data) {
+      if (Data && typeof Data === 'object') {
+        setValue(...[Data])
       }
-    })
-  }, [anio, empresaId, mes])
+    } else {
+      GetAllCardsBalance({ empresaId, mes, anio }).then(result => {
+        if (result && typeof result === 'object') {
+          setValue(result)
+        }
+      })
+    }
+  }, [Data, anio, empresaId, mes])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
