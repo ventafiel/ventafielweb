@@ -53,6 +53,7 @@ import { Link } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
+import { GetOrders } from '@/libs/ShoppingApi/OrdenesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,6 +119,7 @@ const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
 
 const Ordenes = ({ params }: Props) => {
   const { lang: locale } = useParams()
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const tableData: OrdenType[] = [
     {
@@ -130,6 +132,14 @@ const Ordenes = ({ params }: Props) => {
       metodo: 'Recoger'
     }
   ]
+
+  useEffect(() => {
+    console.log('Esta es la empresaId', empresaId)
+    GetOrders({ empresaid: empresaId }).then(result => {
+      console.log('Esta es la data del usuario', result)
+      setData(result)
+    })
+  }, [])
 
   const dataCard = [
     {

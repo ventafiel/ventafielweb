@@ -17,7 +17,7 @@ type Resultados = {
     disponibilidad: Disponibilidad []
 }
 
-const Articulos = () => {
+const TabServicios = () => {
 
     const UserInfo = JSON.parse(localStorage.getItem('Values')!)
     const DataRequest:any = UseFidelizacionHook(GetDisponibilidad,UserInfo.empresaId )
@@ -45,13 +45,13 @@ const Articulos = () => {
                     indicatorColor="primary"
                     aria-label="primary tabs example"
                     >
-                        <Tab value="three" label="Servicios Profecionales" />
-                        <Tab value="five" label="Disponibilidad"/>
+                        <Tab value="one" label="Servicios Profecionales" />
+                        <Tab value="two" label="Disponibilidad"/>
                     </Tabs>
-                <TabPanel value="three">
+                <TabPanel value="one">
                     <Servicios/>
                 </TabPanel>
-                <TabPanel value="five">
+                <TabPanel value="two">
                     <DisponibilidadComponent 
                     disponibilidad={Data.disponibilidad != null ? Data.disponibilidad[0]  :{} as Disponibilidad} 
                     Horarios={Data.horario != null ? Data.horario[0] :{} as Horarios}
@@ -64,4 +64,4 @@ const Articulos = () => {
     )
 }
 
-export default Articulos
+export default TabServicios

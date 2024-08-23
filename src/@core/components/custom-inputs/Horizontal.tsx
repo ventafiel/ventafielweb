@@ -86,17 +86,19 @@ const CustomInputHorizontal = (props: CustomInputHorizontalProps) => {
   const { type, data, name, selected, gridProps, handleChange, color = 'primary' } = props
 
   // Vars
-  const { meta, title, value, content } = data
+  const { meta, title, value, content, img, alt } = data
 
   const renderData = () => {
-    if (meta && title && content) {
+    if (img) {
+      // If there's an image, render image along with title and content
       return (
-        <div className='flex flex-col bs-full is-full gap-1.5'>
-          <div className='flex items-start justify-between is-full mbs-1.5'>
-            {typeof title === 'string' ? <Title>{title}</Title> : title}
-            {typeof meta === 'string' ? <Meta>{meta}</Meta> : meta}
+        <div className='flex items-start gap-1'>
+          <img src={img as string} alt={alt as string} style={{ width: '40px', height: 'auto', marginRight: '8px' }} />
+          <div className='flex flex-col'>
+            {title && (typeof title === 'string' ? <Title>{title}</Title> : title)}
+            {meta && (typeof meta === 'string' ? <Meta>{meta}</Meta> : meta)}
+            {content && (typeof content === 'string' ? <Content>{content}</Content> : content)}
           </div>
-          {typeof content === 'string' ? <Content>{content}</Content> : content}
         </div>
       )
     } else if (meta && title && !content) {
@@ -127,7 +129,7 @@ const CustomInputHorizontal = (props: CustomInputHorizontalProps) => {
       <Root
         onClick={() => handleChange(value)}
         className={classnames({
-          active: type === 'radio' ? selected === value : selected.includes(value)
+          active: selected
         })}
       >
         {type === 'radio' ? (
