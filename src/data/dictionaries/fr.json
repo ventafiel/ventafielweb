@@ -1009,7 +1009,12 @@
     "Panel": "Panneau"
   },
   "CRM": {
-    "prospecto": "prospecto"
+    "prospecto": "prospect",
+    "submenu": {
+      "prospecto": "Prospect",
+      "cliente": "Client",
+      "ventas": "Ventes"
+    }
   },
   "botonExportar": "Exporter"
 }

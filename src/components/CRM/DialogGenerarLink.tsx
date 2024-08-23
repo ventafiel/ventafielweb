@@ -38,8 +38,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
     onClose()
   }
 
-  console.log(data)
-
   return (
     <>
       <Dialog
