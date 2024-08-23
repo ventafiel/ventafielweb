@@ -41,13 +41,11 @@ function InfoPagoDialog({ open, onClose, data, paymentProfile }: PropCreate) {
     const captureUrl = 'https://lab.cardnet.com.do/servicios/tokens/v1/Capture'
     const UniqueId = paymentProfile.uniqueID
 
-    console.log('ceeeeeeeeeeeeeeeeeeeeeee', paymentProfile.uniqueID)
-
     if (typeof window !== 'undefined' && window.PWCheckout) {
-      console.log(
-        'Opening iframe with URL:',
-        `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${UniqueId}`
-      )
+      // console.log(
+      //   'Opening iframe with URL:',
+      //   `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${UniqueId}`
+      // )
       window.PWCheckout.OpenIframeCustom(
         `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${UniqueId}`,
         UniqueId
@@ -60,7 +58,7 @@ function InfoPagoDialog({ open, onClose, data, paymentProfile }: PropCreate) {
     handleCheckoutClick()
   }
 
-  const initialgeneraldata: CustomerType = {
+  const [value, setValue] = useState<CustomerType>({
     firstName: data?.firstName || '',
     lastName: data?.lastName || '',
     email: data?.email || '',
@@ -68,9 +66,7 @@ function InfoPagoDialog({ open, onClose, data, paymentProfile }: PropCreate) {
     enabled: data?.enabled || true,
     CommerceCustomerId: valor.empresaId,
     usuarioid: valor.usuarioId
-  }
-
-  const [value, setValue] = useState<CustomerType>(initialgeneraldata)
+  })
 
   const GuardarCliente = async (params: CustomerType) => {
     params.CommerceCustomerId = valor.empresaId
@@ -80,7 +76,7 @@ function InfoPagoDialog({ open, onClose, data, paymentProfile }: PropCreate) {
     params.phoneNumber = value.phoneNumber
     params.enabled = value.enabled
 
-    console.log('Datos a insertar', params)
+    // console.log('Datos a insertar', params)
 
     handleClickOpenIFrame()
 

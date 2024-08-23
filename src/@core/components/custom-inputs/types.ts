@@ -20,6 +20,8 @@ export type CustomInputHorizontalData = {
   alt?: string
   enabled?: boolean
   uniqueID?: string
+  token: string
+  customerId: number
 } & (
   | {
       meta: ReactNode

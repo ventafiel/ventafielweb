@@ -15,6 +15,18 @@ import DialogEditarPayment from './DialogEditarPayment'
 //   Expiration: string
 //   Enabled: boolean
 // }
+const defaultPaymentProfile: CustomInputHorizontalData = {
+  img: '',
+  alt: '',
+  title: '',
+  content: '',
+  isSelected: false,
+  value: '',
+  enabled: true,
+  uniqueID: '',
+  token: '',
+  customerId: 0
+}
 
 function MetodoPago() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -31,6 +43,7 @@ function MetodoPago() {
 
   // States
   const [selected, setSelected] = useState<string>(initialSelected)
+  const [customerId, setCustomerId] = useState<number>(0)
 
   const handleChange = (prop: string | ChangeEvent<HTMLInputElement>) => {
     if (typeof prop === 'string') {
@@ -67,8 +80,12 @@ function MetodoPago() {
     GetCustomer(params)
       .then(result => {
         if (Array.isArray(result.response.paymentProfiles)) {
-          console.log('API result:', result.response.paymentProfiles)
-          console.log('API result2:', result.response)
+          // console.log('API result:', result.response.paymentProfiles)
+          // console.log('API result2:', result.response)
+          // console.log('API result3:', result.response.uniqueID)
+          // console.log('API result3:', result.response.customerId)
+
+          setCustomerId(result.response.customerId)
 
           // Transformar el resultado al formato esperado
           const updatedData: CustomInputHorizontalData[] = result.response.paymentProfiles.map((profile: any) => ({
@@ -79,7 +96,9 @@ function MetodoPago() {
             isSelected: false,
             value: String(profile.paymentProfileId),
             enabled: profile.enabled,
-            uniqueID: profile.uniqueID
+            uniqueID: profile.uniqueID || 'NO ID',
+            token: profile.token || '',
+            customerId: Number(profile.customerId)
           }))
 
           setData(updatedData)
@@ -89,8 +108,6 @@ function MetodoPago() {
             updatedData[0].isSelected = true
             setSelected(updatedData[0].value)
           }
-        } else {
-          console.error('Expected array but received:', result.response.paymentProfiles)
         }
       })
       .catch(error => {
@@ -98,7 +115,7 @@ function MetodoPago() {
       })
   }, [valor.usuarioId, valor.empresaId])
 
-  console.log('DATAAAAAAAAAAA', data)
+  // console.log('DATAAAAAAAAAAA', data)
 
   //       const updatedData: CustomInputHorizontalData[] = []
 
@@ -132,38 +149,20 @@ function MetodoPago() {
 
   const selectedProfile = data.find(profile => profile.value === selected)
 
+  const handleActivate = (activationData: { customerId: number; token: string; activationCode: string }) => {
+    console.log('Datos de activación recibidos:', activationData)
+  }
+
   return (
     <Card>
-      <InfoPagoDialog
-        open={open}
+      <InfoPagoDialog open={open} onClose={handleClose} paymentProfile={selectedProfile || defaultPaymentProfile} />
+      <DialogActivarTarjeta
+        open={openActivar}
         onClose={handleClose}
-        data={
-          selectedProfile
-            ? {
-                firstName: '', // Asegúrate de definir estos campos o pasarlos adecuadamente
-                lastName: '',
-                email: '',
-                phoneNumber: '',
-                enabled: true,
-                CommerceCustomerId: valor.empresaId,
-                usuarioid: valor.usuarioId
-              }
-            : undefined
-        }
-        paymentProfile={
-          selectedProfile || {
-            img: '',
-            alt: '',
-            title: '',
-            content: '',
-            isSelected: false,
-            value: '',
-            enabled: false,
-            uniqueID: ''
-          }
-        } // Proporciona un valor predeterminado si es necesario
+        onActivate={handleActivate}
+        paymentProfile={selectedProfile}
+        customerId={customerId}
       />
-      <DialogActivarTarjeta open={openActivar} onClose={handleClose} />
       <DialogEditarPayment open={openEditar} onClose={handleClose} paymentProfile={selectedProfile} />
       <CardHeader title='Tus Métodos de Pago' style={{ marginTop: '10px' }} />
       <CardContent style={{ marginTop: '40px', width: '100%', height: '554px' }}>
