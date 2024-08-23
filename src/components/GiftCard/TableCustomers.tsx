@@ -4,15 +4,17 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
+// import Link from 'next/link'
+// import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
+
+// import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
@@ -45,18 +47,22 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { CustomersType } from '@/types/apps/GiftCard/Customers'
-import type { Locale } from '@configs/i18n'
+
+// import type { Locale } from '@configs/i18n'
 
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+// import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import OptionMenu from '@/@core/components/option-menu'
+import { ActivateCard, AnularCard, InactivateCard } from '@/libs/GiftCardApi/ClientesRequest'
+import EditCardDrawer from './EditCardDrawer'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -116,44 +122,87 @@ const DebouncedInput = ({
 type Props = {
   params: any
   CustomersData: any
+  updateData: () => void
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableCustomers = ({ CustomersData, params }: Props) => {
+const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
+  const { rnc } = JSON.parse(localStorage.getItem('Values')!)
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[CustomersData])
+  const [customerData, setCustomerData] = useState<CustomersType>()
   const [globalFilter, setGlobalFilter] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const handleClickOpen = (rowdata: any) => {
+    setCustomerData(rowdata)
+    setOpen(true)
+  }
 
   // Hooks
-  const { lang: locale } = useParams()
+  // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+      columnHelper.accessor('action', {
+        header: 'Action',
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: row.original.status == 'INA' ? 'Activar' : 'Desactivar',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      const { tarjetaid, status } = row.original
+
+                      if (status == 'INA') {
+                        await ActivateCard({ tarjetaid, rnc })
+                      } else {
+                        await InactivateCard({ tarjetaid, rnc })
+                      }
+
+                      updateData()
+                    }
+                  }
+                },
+                {
+                  text: 'Cancelar tarjeta',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      const { tarjetaid } = row.original
+
+                      await AnularCard({ tarjetaid, rnc })
+
+                      updateData()
+                    }
+                  }
+                },
+                {
+                  text: 'Modificar información',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original)
+                    }
+                  }
+                }
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
+      }),
 
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cliente,
@@ -256,6 +305,7 @@ const TableCustomers = ({ CustomersData, params }: Props) => {
 
   return (
     <Card>
+      <EditCardDrawer open={open} setOpen={setOpen} data={customerData} updateTable={updateData} />
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={2}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
@@ -284,15 +334,6 @@ const TableCustomers = ({ CustomersData, params }: Props) => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            component={Link}
-            startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale as Locale)}
-            className='is-full sm:is-auto'
-          >
-            {TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.AñadirCliente}
-          </Button>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>
