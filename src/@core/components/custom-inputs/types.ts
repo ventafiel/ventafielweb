@@ -8,12 +8,18 @@ import type { GridProps } from '@mui/material/Grid'
 
 // Type Imports
 import type { ThemeColor } from '@core/types'
+import type { CardnetType } from '@/types/apps/MiEmpresa/CarnetType'
 
 // Types of Horizontal Custom Inputs
 export type CustomInputHorizontalData = {
+  CardnetType?: CardnetType
   value: string
   content?: ReactNode
   isSelected?: boolean
+  img?: string
+  alt?: string
+  enabled?: boolean
+  uniqueID?: string
 } & (
   | {
       meta: ReactNode
@@ -32,6 +38,7 @@ export type CustomInputHorizontalProps = {
   name: string
   color?: ThemeColor
   gridProps?: GridProps
+
   data: CustomInputHorizontalData
 } & (
   | {
