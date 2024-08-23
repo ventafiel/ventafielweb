@@ -1,9 +1,10 @@
-const Page = () => {
+'use client'
+import TableCRM from '@/components/CRM/TableCRM'
+
+export default function CRM() {
   return (
     <div>
-      <h1>Home crm!</h1>
+      <TableCRM />
     </div>
   )
 }
-
-export default Page

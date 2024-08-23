@@ -41,10 +41,10 @@ export default function Configuration() {
 
     const params = {
       empresaid: valor.empresaId,
-      porcentaje_referidor: formData.porcentaje_referidor,
-      porcentaje_referido: formData.porcentaje_referido,
-      aplicacion_para_referidor: formData.aplicacion_para_referidor,
-      aplicacion_para_referido: formData.aplicacion_para_referido
+      porcentaje_referidor: formData?.porcentaje_referidor || 0,
+      porcentaje_referido: formData?.porcentaje_referido || 0,
+      aplicacion_para_referidor: formData?.aplicacion_para_referidor || 'N/A',
+      aplicacion_para_referido: formData?.aplicacion_para_referido || 'N/A'
     }
 
     const response = await InsertConfiguracion(params)

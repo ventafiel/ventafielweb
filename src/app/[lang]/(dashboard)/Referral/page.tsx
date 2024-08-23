@@ -35,6 +35,12 @@ type cards = {
 export default function Referral() {
   const Valores = JSON.parse(localStorage.getItem('Values')!)
 
+  const [updated, setUpdate] = useState(false)
+
+  const updateCards = () => {
+    setUpdate(updated => !updated)
+  }
+
   const initialData: cards = {
     result: { totalSemanaActual: 0, usuariosReferidos: 0, totalSemana1: 0, totalSemana2: 0, totalSemana3: 0 },
     promedioReferidosDiarios: 0,
@@ -73,7 +79,7 @@ export default function Referral() {
     GetClientesPotenciales(Valores.usuarioId).then(response => {
       setData(prevState => ({ ...prevState, clientesPotencialesMesActual: response[0]?.clientesPotencialesMesActual }))
     })
-  }, [])
+  }, [updated])
 
   function GetValuSeriesMonth() {
     const value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
@@ -167,7 +173,7 @@ export default function Referral() {
         </Grid>
 
         <Grid item xs={12}>
-          <TableReferimientos />
+          <TableReferimientos updateCards={updateCards} />
         </Grid>
       </Grid>
     </div>
