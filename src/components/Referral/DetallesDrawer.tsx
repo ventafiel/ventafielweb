@@ -213,6 +213,18 @@ const TableReferidos = ({ open, setOpen, titulo, userId }: Props) => {
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('porcentaje_referido', {
+        header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.porcentaje_referido,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.porcentaje_referido == undefined || null ? 0 : row.original.porcentaje_referido}
+              </Typography>
+            </div>
+          </div>
+        )
       })
     ],
     []

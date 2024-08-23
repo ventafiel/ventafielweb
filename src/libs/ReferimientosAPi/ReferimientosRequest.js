@@ -19,6 +19,7 @@ export const InsertReferidos = async params => {
     nombre: params.nombre,
     telefono: params.telefono,
     correo: params.correo,
+    template: 'd-4792407683f54c33a0ea4d64d0335147',
     codigo: 12356 /* params.codigo */,
     completado: params.completado,
     usuarioId: params.usuarioId,
@@ -26,7 +27,7 @@ export const InsertReferidos = async params => {
   }
 
   try {
-    await fetch(`${ReferimientosApi}/Referimientos/InsertReferidos`, {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferidos`, {
       method: 'POST',
 
       headers: {
@@ -34,6 +35,14 @@ export const InsertReferidos = async params => {
       },
       body: JSON.stringify(data)
     })
+
+    const text = await response.text()
+
+    try {
+      return JSON.parse(text)
+    } catch {
+      return
+    }
   } catch (error) {
     throw new Error(error)
   }
@@ -82,7 +91,13 @@ export const InsertConfiguracion = async params => {
       body: JSON.stringify(data)
     })
 
-    return response.json()
+    const text = await response.text()
+
+    try {
+      return JSON.parse(text)
+    } catch {
+      return
+    }
   } catch (error) {
     throw new Error(error)
   }
