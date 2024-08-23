@@ -13,7 +13,6 @@ import CardContent from '@mui/material/CardContent'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -57,12 +56,14 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+
+//import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+
 import { Button, Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
-import { CustomerType } from '@/types/apps/Fidelizacion/Customer'
+import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto'
 
@@ -126,34 +127,32 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 const TableCRM = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [globalFilter, setGlobalFilter] = useState('')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [data, setData] = useState<Array<ProspectosTableTypes>>([])
-  const [updated, setUpdateTable] = useState(false)
+  const [globalFilter, setGlobalFilter] = useState('')
+
+  //const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [data /* setData */] = useState<Array<ProspectosTableTypes>>([])
+
+  //const [updated, setUpdateTable] = useState(false)
+
   const [openGenerar, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
-  const [updateTrigger, setUpdateTrigger] = useState(false)
 
-  const [dataCustomer, setDataCustomer] = useState<CustomerType>()
-  const [dialogType, setDialogType] = useState<number>(0)
+  const [dataCustomer /* setDataCustomer */] = useState<CustomerType>()
+  const [dialogType /* setDialogType */] = useState<number>(0)
 
-  const updateTable = () => {
+  /* const updateTable = () => {
     setUpdateTable(updated => !updated)
-  }
+  } */
 
-  useEffect(() => {
+  /*  useEffect(() => {
     GetReferimientos(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
-  }, [updated])
-
-  const CardDetalleProps = {
-    children: <i className='tabler-list-details text-textPrimary' />
-  }
+  }, [updated]) */
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
@@ -174,7 +173,6 @@ const TableCRM = () => {
   }
 
   const handleCloseUpdate = () => {
-    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenGenerar(false)
     setOpenNuevo(false)
   }

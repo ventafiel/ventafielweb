@@ -1,10 +1,8 @@
 'use client'
 import Typography from '@mui/material/Typography'
-import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import type { Breakpoint } from '@mui/material'
-import { Box, Grid, IconButton, MenuItem, Tab, Tabs } from '@mui/material'
+import { Grid, IconButton } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -22,10 +20,6 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
 // import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
-import { UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 type PropCreate = {
   open: boolean
@@ -35,14 +29,7 @@ type PropCreate = {
   data?: CustomerType
 }
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
-  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
-
-  const [fullWidth] = useState<boolean>(true)
-  const [maxWidth] = useState<Breakpoint>('lg')
-
-  const Title = type === 1 ? 'Crear Cliente' : 'Editar Cliente'
-
+const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
   const handleCloseUpdate = async () => {
     onCloseUpdate()
   }
@@ -50,6 +37,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   const handleClose = () => {
     onClose()
   }
+
+  console.log(data)
 
   return (
     <>

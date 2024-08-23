@@ -35,7 +35,9 @@ export const InsertReferidos = async params => {
       },
       body: JSON.stringify(data)
     })
+
     const text = await response.text()
+
     try {
       return JSON.parse(text)
     } catch {
@@ -90,6 +92,7 @@ export const InsertConfiguracion = async params => {
     })
 
     const text = await response.text()
+
     try {
       return JSON.parse(text)
     } catch {
