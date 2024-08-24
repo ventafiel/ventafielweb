@@ -17,3 +17,15 @@ export const GetOrders = async params => {
     throw new Error(error)
   }
 }
+
+export const GetSatisfaccion = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetSatisfaccion?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

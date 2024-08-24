@@ -188,7 +188,7 @@ type Props = {
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
-  // const valor = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -204,7 +204,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   useEffect(() => {
     const params = {
-      empresaid: 8,
+      empresaid: valor.empresaId,
       status: String(status),
       statusCategoria: String(statusCategoria)
     }
