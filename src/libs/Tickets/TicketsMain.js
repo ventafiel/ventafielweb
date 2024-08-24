@@ -286,3 +286,35 @@ export const GetClientesCards = async params => {
     throw new Error(err)
   }
 }
+
+export const DatosPdfGeneracionTickets = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/DatosPdfGeneracionTickets?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GenerarTicketsAPi = async params => {
+  try {
+    const response = await fetch(
+      `${TicketsApi}/tickets/GenerarTickets
+      `,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(params)
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}

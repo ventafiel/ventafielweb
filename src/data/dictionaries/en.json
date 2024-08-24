@@ -532,6 +532,31 @@
       "clienteRnc": "RNC",
       "balance": "Balance",
       "disponible_distribuir": "Balance to Distribute"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Tickets",
+      "Titulo2": "Consumed",
+      "Titulo3": "Pending",
+      "Titulo4": "Inactive"
+    },
+    "BotonGenerar": "Generate Tickets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Generate",
+      "Columan1": "Add",
+      "Columan2": "Denomination",
+      "Columan3": "Total Amount",
+      "Boton": "Clear"
+    },
+    "CardAuditoria": {
+      "Orden": "Captured Order",
+      "Factura": "Invoice",
+      "Referencia": "Reference",
+      "Empresa": "Company",
+      "Cliente": "Client",
+      "statusTickets": "Ticket Status",
+      "Titulo1": "Ticket Audit",
+      "Titulo2": "Filter",
+      "Titulo3": "General Information"
     }
   },
   "Comprobante": {
