@@ -4,9 +4,9 @@ import { Box, Button, Card, CardContent, CardHeader, Grid, Typography } from '@m
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 import InfoPagoDialog from './InfoPagoDialog'
-import { GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
-import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal'
-import type { CustomInputHorizontalData } from '@/@core/components/custom-inputs/types'
+import { EliminarTarjeta, GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
+import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal2'
+import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import DialogActivarTarjeta from './DialogActivarTarjeta'
 import DialogEditarPayment from './DialogEditarPayment'
 
@@ -15,6 +15,18 @@ import DialogEditarPayment from './DialogEditarPayment'
 //   Expiration: string
 //   Enabled: boolean
 // }
+const defaultPaymentProfile: CustomInputHorizontalDataW = {
+  img: '',
+  alt: '',
+  title: '',
+  content: '',
+  isSelected: false,
+  value: '',
+  enabled: true,
+  uniqueID: '',
+  token: '',
+  customerId: 0
+}
 
 function MetodoPago() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -22,8 +34,8 @@ function MetodoPago() {
   const [openActivar, setOpenActivar] = useState<boolean>(false)
   const [openEditar, setOpenEditar] = useState<boolean>(false)
 
-  const [data, setData] = useState<CustomInputHorizontalData[]>([] as any)
-  const [dataRadio] = useState<CustomInputHorizontalData[]>([])
+  const [data, setData] = useState<CustomInputHorizontalDataW[]>([] as any)
+  const [dataRadio] = useState<CustomInputHorizontalDataW[]>([])
 
   // const [dataEdit, setDataEdit] = useState<PaymentProfile>()
 
@@ -31,6 +43,7 @@ function MetodoPago() {
 
   // States
   const [selected, setSelected] = useState<string>(initialSelected)
+  const [customerId, setCustomerId] = useState<number>(0)
 
   const handleChange = (prop: string | ChangeEvent<HTMLInputElement>) => {
     if (typeof prop === 'string') {
@@ -67,11 +80,15 @@ function MetodoPago() {
     GetCustomer(params)
       .then(result => {
         if (Array.isArray(result.response.paymentProfiles)) {
-          console.log('API result:', result.response.paymentProfiles)
-          console.log('API result2:', result.response)
+          // console.log('API result:', result.response.paymentProfiles)
+          // console.log('API result2:', result.response)
+          // console.log('API result3:', result.response.uniqueID)
+          // console.log('API result3:', result.response.customerId)
+
+          setCustomerId(result.response.customerId)
 
           // Transformar el resultado al formato esperado
-          const updatedData: CustomInputHorizontalData[] = result.response.paymentProfiles.map((profile: any) => ({
+          const updatedData: CustomInputHorizontalDataW[] = result.response.paymentProfiles.map((profile: any) => ({
             img: 'https://logowik.com/content/uploads/images/visa-new-20215093.jpg',
             alt: 'Visa Logo',
             title: `XXXX-XXXX-XXXX-${profile.last4 || 'No ID'}`,
@@ -79,7 +96,9 @@ function MetodoPago() {
             isSelected: false,
             value: String(profile.paymentProfileId),
             enabled: profile.enabled,
-            uniqueID: profile.uniqueID
+            uniqueID: profile.uniqueID || 'NO ID',
+            token: profile.token || '',
+            customerId: Number(profile.customerId)
           }))
 
           setData(updatedData)
@@ -89,8 +108,6 @@ function MetodoPago() {
             updatedData[0].isSelected = true
             setSelected(updatedData[0].value)
           }
-        } else {
-          console.error('Expected array but received:', result.response.paymentProfiles)
         }
       })
       .catch(error => {
@@ -98,72 +115,54 @@ function MetodoPago() {
       })
   }, [valor.usuarioId, valor.empresaId])
 
-  console.log('DATAAAAAAAAAAA', data)
-
-  //       const updatedData: CustomInputHorizontalData[] = []
-
-  //       data.map(x => {
-  //         updatedData.push({
-  //           img: 'https://logowik.com/content/uploads/images/visa-new-20215093.jpg',
-  //           alt: 'Visa Logo',
-  //           title: 'XXXX-XXXX-XXX' + String(x.CardnetType?.paymentProfiles.map(x => x.last4)) || 'No ID',
-  //           value: String(x.CardnetType?.paymentProfiles.map(x => x.expiration)) || 'No ID',
-  //           isSelected: true
-  //         })
-  //       })
-
-  //       setData(updatedData)
-
-  //       if (updatedData.length > 0) {
-  //         updatedData[0].isSelected = true
-  //         setSelected(updatedData[0].value)
-  //       }
-  //     })
-  //     .catch(error => {
-  //       console.error('Error fetching client info:', error)
-  //     })
-  // }, [valor.usuarioid, valor.empresaId])
-
-  // const initialgeneralData: PaymentProfile = {
-  //   paymentProfileId: dataEdit?.paymentProfileId || 0,
-  //   Expiration: dataEdit?.Expiration || '',
-  //   Enabled: dataEdit?.Enabled || true
-  // }
+  // console.log('DATAAAAAAAAAAA', data)
 
   const selectedProfile = data.find(profile => profile.value === selected)
 
+  const handleActivate = (activationData: { customerId: number; token: string; activationCode: string }) => {
+    console.log('Datos de activación recibidos:', activationData)
+  }
+
+  const handleDelete = async () => {
+    if (!selectedProfile || customerId === 0) return
+
+    // Imprimir el ID de perfil de pago y customerId en la consola
+    console.log('Eliminando tarjeta con ID:', selectedProfile.value)
+    console.log('Customer ID:', customerId)
+
+    try {
+      // Llamada a la API para eliminar la tarjeta
+      const response = await EliminarTarjeta({
+        customerId: customerId,
+        paymentProfileId: selectedProfile.value
+      })
+
+      console.log('EliminarTarjeta response:', response)
+
+      if (response.success) {
+        // Actualizar el estado para eliminar la tarjeta del listado
+        setData(prevData => prevData.filter(profile => profile.value !== selectedProfile.value))
+
+        // Resetea la selección si es necesario
+        setSelected('basic')
+      } else {
+        console.error('Error eliminando la tarjeta:', response.message)
+      }
+    } catch (error) {
+      console.error('Error en la eliminación de tarjeta:', error)
+    }
+  }
+
   return (
     <Card>
-      <InfoPagoDialog
-        open={open}
+      <InfoPagoDialog open={open} onClose={handleClose} paymentProfile={selectedProfile || defaultPaymentProfile} />
+      <DialogActivarTarjeta
+        open={openActivar}
         onClose={handleClose}
-        data={
-          selectedProfile
-            ? {
-                firstName: '', // Asegúrate de definir estos campos o pasarlos adecuadamente
-                lastName: '',
-                email: '',
-                phoneNumber: '',
-                enabled: true,
-                CommerceCustomerId: valor.empresaId,
-                usuarioid: valor.usuarioId
-              }
-            : undefined
-        }
-        paymentProfile={
-          selectedProfile || {
-            img: '',
-            alt: '',
-            title: '',
-            content: '',
-            isSelected: false,
-            value: '',
-            enabled: false,
-            uniqueID: ''
-          }
-        } // Proporciona un valor predeterminado si es necesario
+        onActivate={handleActivate}
+        paymentProfile={selectedProfile}
+        customerId={customerId}
       />
-      <DialogActivarTarjeta open={openActivar} onClose={handleClose} />
       <DialogEditarPayment open={openEditar} onClose={handleClose} paymentProfile={selectedProfile} />
       <CardHeader title='Tus Métodos de Pago' style={{ marginTop: '10px' }} />
       <CardContent style={{ marginTop: '40px', width: '100%', height: '554px' }}>
@@ -203,7 +202,7 @@ function MetodoPago() {
                   </Button>
                 </div>
                 <div className='flex gap-4 border-l'>
-                  <Button variant='text' color='secondary' style={{ marginLeft: '10px' }}>
+                  <Button variant='text' color='secondary' style={{ marginLeft: '10px' }} onClick={handleDelete}>
                     Eliminar
                   </Button>
                 </div>

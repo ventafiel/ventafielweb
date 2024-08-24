@@ -63,6 +63,7 @@
     "react-hook-form": "^7.52.0",
     "react-perfect-scrollbar": "1.5.8",
     "react-router-dom": "^6.24.1",
+    "react-to-print": "^2.15.1",
     "react-toastify": "10.0.4",
     "react-use": "17.5.0",
     "server-only": "0.0.1",

@@ -532,6 +532,31 @@
       "clienteRnc": "الرقم الوطني",
       "balance": "الرصيد",
       "disponible_distribuir": "الرصيد المتاح للتوزيع"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "التذاكر",
+      "Titulo2": "مستهلكة",
+      "Titulo3": "معلق",
+      "Titulo4": "غير نشط"
+    },
+    "BotonGenerar": "توليد التذاكر",
+    "TablaGeneracionTickets": {
+      "Titulo": "توليد",
+      "Columan1": "إضافة",
+      "Columan2": "الفئة",
+      "Columan3": "المبلغ الإجمالي",
+      "Boton": "زر"
+    },
+    "CardAuditoria": {
+      "Orden": "الطلب المقبوض",
+      "Factura": "الفاتورة",
+      "Referencia": "المرجع",
+      "Empresa": "الشركة",
+      "Cliente": "العميل",
+      "statusTickets": "حالة التذاكر",
+      "Titulo1": "تدقيق التذاكر",
+      "Titulo2": "تصفية",
+      "Titulo3": "معلومات عامة"
     }
   },
   "Comprobante": {

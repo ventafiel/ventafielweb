@@ -15,6 +15,7 @@ export type CardnetType = {
     customerId: number
     commerceCustomerId: string
     owner: string
+    uniqueID: string
   }[]
   data: any
   name: any

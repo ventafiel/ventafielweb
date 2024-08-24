@@ -83,7 +83,9 @@ export const UpdateTarjeta = async params => {
 
 export const EliminarTarjeta = async params => {
   try {
-    const response = await fetch(`${CardNetApi}/cardnet/PaymentProfileDelete?customerid=${params.customerid}`, {
+    const url = `${CardNetApi}/cardnet/PaymentProfileDelete/${params.customerId}`
+
+    const response = await fetch(url, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -101,17 +103,41 @@ export const EliminarTarjeta = async params => {
 
 export const ActivarTarjeta = async params => {
   try {
-    await fetch(`${CardNetApi}/cardnet/PaymentProfileDelete`, {
+    const url = `${CardNetApi}/cardnet/ActivePayment/${params.customerId}`
+
+    const response = await fetch(url, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        customerId: params.customerId,
         token: params.token,
         activationCode: params.activationCode
       })
     })
+
+    const responseData = await response.json()
+
+    if (response.ok) {
+      if (responseData.errors && responseData.errors.length > 0) {
+        const errorMessage = responseData.errors[0].message || 'Error desconocido'
+
+        // console.error(`Error en la activación: ${errorMessage}`)
+
+        return { success: false, message: `Error al activar la tarjeta: ${errorMessage}` }
+      } else {
+        return { success: true, message: 'Tarjeta activada exitosamente' }
+      }
+    } else {
+      const errorMessage =
+        responseData.errors && responseData.errors.length > 0
+          ? responseData.errors[0].message || 'Error desconocido'
+          : 'Error desconocido'
+
+      // console.error(`Error ${response.status}: ${errorMessage}`)
+
+      return { success: false, message: `Error al activar la tarjeta: ${errorMessage}` }
+    }
   } catch (error) {
     throw new Error(error)
   }
