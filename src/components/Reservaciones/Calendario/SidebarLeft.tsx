@@ -23,7 +23,15 @@ import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useEffect, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
-import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+
+
+
+type ServicesFilresTypes = {
+  result?: {
+    Id: number,
+    Nombre: string
+  } []
+}
 
 const SidebarLeft = (props: SidebarLeftProps) => {
 
@@ -45,29 +53,25 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
-  const DataRequest:any = UseFidelizacionHook((Number(TipoNegocio) == 0 ? GetLocalidades :GetServices) , UserInfo.empresaId)
+  const DataRequest:any = UseFidelizacionHook((TipoNegocio == 0 ? GetLocalidades :GetServices) , UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ZonaType [])
-  const [DataServicios, SetDataServicios] = useState([] as ServiciosTypes [])
+  const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
 
 
   useEffect(()=> {
 
-    switch(Number(TipoNegocio)){
-      case 0:
-        SetData(...[DataRequest.data])
-        break
-      case 1:
-        SetDataServicios(...[DataRequest.data])
-        break
-    }
+    TipoNegocio == 0 ?  
+    SetData(...[DataRequest.data]) 
+    :SetDataServicios(...[DataRequest.data])
 
   }, [DataRequest.data])
 
   const params = useParams()
 
-  console.log(DataRequest.data)
   localStorage.setItem("Localidades", JSON.stringify(DataRequest.data))
+  localStorage.setItem("Servicios", JSON.stringify(DataServicios.result))
+
 
   const renderFilters =  TipoNegocio == 0 ? Data?.map((x) => {
         return (
@@ -85,7 +89,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           />
         )
       })
-      : DataServicios?.map((x) => {
+      : DataServicios.result?.map((x) => {
         return (
           <FormControlLabel
             className='mbe-1'
@@ -162,7 +166,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
         <div className='flex flex-col p-6 is-full'>
           <Typography variant='h5' className='mbe-4'>
-            Filtro de Zonas
+            {TipoNegocio == 0 ? 'Filtro de Zonas' : 'Filtro de Servicios'}
           </Typography>
           <FormControlLabel
             className='mbe-1'
@@ -170,7 +174,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             control={
               <Checkbox
                 color='secondary'
-                checked={calendars.selectedCalendars.length === Data.length}
+                checked={calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)}
                 onChange={e => handleAllCalendars(e.target.checked)}
               />
             }

@@ -12,7 +12,10 @@ export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 export const ComprobantesApI = 'https://localhost:7143/api'
-export const ReferimientosApi = 'https://localhost:7210/api'
+
+//export const ReferimientosApi = 'https://localhost:7210/api'
+
+export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/api'
 export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/api'
 
 //export const ReservacionesApi = 'http://localhost:5082/api'
@@ -37,3 +40,5 @@ export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 // export const SorteoApI = 'https://localhost:7015/api'
 
 // export const EmpresaApI = 'https://localhost:7060/api'
+
+export const CardNetApi = 'https://localhost:7169/api'

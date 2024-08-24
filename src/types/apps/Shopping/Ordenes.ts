@@ -9,8 +9,8 @@ export type OrdenType = {
 }
 
 export type productosType = {
-  producto: string,
-  price: number,
-  qty: number,
+  producto: string
+  price: number
+  qty: number
   total: number
 }

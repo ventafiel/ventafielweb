@@ -89,37 +89,34 @@ const CustomInputHorizontal = (props: CustomInputHorizontalProps) => {
   const { meta, title, value, content } = data
 
   const renderData = () => {
-    if (meta && title && content) {
-      return (
-        <div className='flex flex-col bs-full is-full gap-1.5'>
-          <div className='flex items-start justify-between is-full mbs-1.5'>
-            {typeof title === 'string' ? <Title>{title}</Title> : title}
-            {typeof meta === 'string' ? <Meta>{meta}</Meta> : meta}
-          </div>
-          {typeof content === 'string' ? <Content>{content}</Content> : content}
+    // If there's an image, render image along with title and content
+    return (
+      <div className='flex items-start gap-1'>
+        <div className='flex flex-col'>
+          {title && (typeof title === 'string' ? <Title>{title}</Title> : title)}
+          {meta && (typeof meta === 'string' ? <Meta>{meta}</Meta> : meta)}
+          {content && (typeof content === 'string' ? <Content>{content}</Content> : content)}
         </div>
-      )
-    } else if (meta && title && !content) {
-      return (
-        <div className='flex items-start justify-between is-full mbs-1.5'>
-          {typeof title === 'string' ? <Title>{title}</Title> : title}
-          {typeof meta === 'string' ? <Meta>{meta}</Meta> : meta}
-        </div>
-      )
-    } else if (!meta && title && content) {
-      return (
-        <div className='flex flex-col bs-full gap-1 mbs-1.5'>
-          {typeof title === 'string' ? <Title>{title}</Title> : title}
-          {typeof content === 'string' ? <Content>{content}</Content> : content}
-        </div>
-      )
-    } else if (!meta && !title && content) {
-      return typeof content === 'string' ? <Content className='mbs-1.5'>{content}</Content> : content
-    } else if (!meta && title && !content) {
-      return typeof title === 'string' ? <Title className='mbs-1.5'>{title}</Title> : title
-    } else {
-      return null
-    }
+      </div>
+    )
+
+    return (
+      <div className='flex items-start justify-between is-full mbs-1.5'>
+        {typeof title === 'string' ? <Title>{title}</Title> : title}
+        {typeof meta === 'string' ? <Meta>{meta}</Meta> : meta}
+      </div>
+    )
+
+    return (
+      <div className='flex flex-col bs-full gap-1 mbs-1.5'>
+        {typeof title === 'string' ? <Title>{title}</Title> : title}
+        {typeof content === 'string' ? <Content>{content}</Content> : content}
+      </div>
+    )
+
+    return typeof content === 'string' ? <Content className='mbs-1.5'>{content}</Content> : content
+
+    return typeof title === 'string' ? <Title className='mbs-1.5'>{title}</Title> : title
   }
 
   return data ? (
@@ -127,7 +124,7 @@ const CustomInputHorizontal = (props: CustomInputHorizontalProps) => {
       <Root
         onClick={() => handleChange(value)}
         className={classnames({
-          active: type === 'radio' ? selected === value : selected.includes(value)
+          active: selected
         })}
       >
         {type === 'radio' ? (

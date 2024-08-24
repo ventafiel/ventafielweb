@@ -14,9 +14,160 @@ export const GetReferimientos = async params => {
   }
 }
 
+export const InsertReferidos = async params => {
+  let data = {
+    nombre: params.nombre,
+    telefono: params.telefono,
+    correo: params.correo,
+    template: 'd-4792407683f54c33a0ea4d64d0335147',
+    codigo: 12356 /* params.codigo */,
+    completado: params.completado,
+    usuarioId: params.usuarioId,
+    empresaid: params.empresaid
+  }
+
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferidos`, {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+
+    const text = await response.text()
+
+    try {
+      return JSON.parse(text)
+    } catch {
+      return
+    }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetReferidos = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferidos?usuarioId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
 export const GetReferimientosCards = async params => {
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferimientosCards?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const InsertConfiguracion = async params => {
+  let data = {
+    empresaid: params.empresaid /* params.empresaid */,
+    porcentaje_referidor: params.porcentaje_referidor,
+    porcentaje_referido: params.porcentaje_referido,
+    aplicacion_para_referidor: params.aplicacion_para_referidor,
+    aplicacion_para_referido: params.aplicacion_para_referido
+  }
+
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/InsertConfiguracion`, {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+
+    const text = await response.text()
+
+    try {
+      return JSON.parse(text)
+    } catch {
+      return
+    }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetConfiguracion = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetConfiguracion?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+// //////////// Cards ///////////// //
+
+export const GetUsuariosReferidos = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetUsuariosReferidos?usuarioId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const GetIndiceConversionReferido = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetIndiceConversionReferido?usuarioId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const GetConversionesPendientes = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetConversionesPendientes?usuarioId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const GetPromedioReferidosDiarios = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetPromedioReferidosDiarios?usuarioId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const GetClientesPotenciales = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetClientesPotenciales?usuarioId=${params}`, {
       method: 'GET'
     })
 

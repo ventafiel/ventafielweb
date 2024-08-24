@@ -2,12 +2,39 @@
 
 import { GiftCardApi } from '../ApiConfi'
 
-export const GetAllClients = async (params) => {
+export const GetAllClients = async params => {
+  try {
+    const response = await fetch(`${GiftCardApi}/giftcard/getclients?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const GetAllCardsClients = async params => {
+  try {
+    const response = await fetch(`${GiftCardApi}/giftcard/getclientscards?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const ActivateCard = async params => {
   try {
     const response = await fetch(
-      `${GiftCardApi}/giftcard/getclients?empresaid=${params}`,
+      `${GiftCardApi}/giftcard/ActivarCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}`,
       {
-        method: 'GET'
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
       }
     )
 
@@ -17,17 +44,53 @@ export const GetAllClients = async (params) => {
   }
 }
 
-export const GetAllCardsClients = async (params) => {
-    try {
-      const response = await fetch(
-        `${GiftCardApi}/giftcard/getclientscards?empresaid=${params}`,
-        {
-          method: 'GET'
+export const InactivateCard = async params => {
+  try {
+    const response = await fetch(
+      `${GiftCardApi}/giftcard/DesactivarCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
         }
-      )
-  
-      return response.json()
-    } catch (error) {
-      throw new error(error)
-    }
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
   }
+}
+
+export const AnularCard = async params => {
+  try {
+    const response = await fetch(`${GiftCardApi}/giftcard/AnularCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const EditarCard = async params => {
+  try {
+    const response = await fetch(
+      `${GiftCardApi}/giftcard/EditarCard?tarjetaId=${params.tarjetaId}&nombre=${params.nombre}&cedula=${params.cedula}&correo=${params.correo}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
