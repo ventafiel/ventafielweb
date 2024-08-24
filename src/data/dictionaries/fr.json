@@ -531,6 +531,31 @@
       "clienteRnc": "RNC",
       "balance": "Solde",
       "disponible_distribuir": "Solde à Distribuer"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Billets",
+      "Titulo2": "Consommés",
+      "Titulo3": "En attente",
+      "Titulo4": "Inactifs"
+    },
+    "BotonGenerar": "Générer des Billets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Générer",
+      "Columan1": "Ajouter",
+      "Columan2": "Dénomination",
+      "Columan3": "Montant Total",
+      "Boton": "Effacer"
+    },
+    "CardAuditoria": {
+      "Orden": "Commande Capturée",
+      "Factura": "Facture",
+      "Referencia": "Référence",
+      "Empresa": "Entreprise",
+      "Cliente": "Client",
+      "statusTickets": "Statut des Tickets",
+      "Titulo1": "Audit des Tickets",
+      "Titulo2": "Filtre",
+      "Titulo3": "Informations Générales"
     }
   },
   "Comprobante": {

@@ -6,59 +6,17 @@ import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
 
 // Type Imports
-import type { ThemeColor } from '@core/types'
 
 // Component Imports
 import CustomAvatar from '@core/components/mui/Avatar'
 
-type DataType = {
-  icon: string
-  stats: string
-  title: string
-  color: ThemeColor
-}
-
-const data: DataType[] = [
-  {
-    stats: '230k',
-    title: 'Sales',
-    color: 'primary',
-    icon: 'tabler-chart-pie-2'
-  },
-  {
-    color: 'info',
-    stats: '8.549k',
-    title: 'Customers',
-    icon: 'tabler-users'
-  },
-  {
-    color: 'error',
-    stats: '1.423k',
-    title: 'Products',
-    icon: 'tabler-shopping-cart'
-  },
-  {
-    stats: '$9745',
-    color: 'success',
-    title: 'Revenue',
-    icon: 'tabler-currency-dollar'
-  }
-]
-
-const CardPrincipalGeneracion = () => {
+const CardPrincipalGeneracion = ({ data }: any) => {
   return (
-    <Card style={{ width: 700 }}>
-      <CardHeader
-        title='Statistics'
-        action={
-          <Typography variant='subtitle2' color='text.disabled'>
-            Updated 1 month ago
-          </Typography>
-        }
-      />
+    <Card>
+      <CardHeader title='Statistics' action={<Typography variant='subtitle2' color='text.disabled'></Typography>} />
       <CardContent className='flex justify-between flex-wrap gap-4'>
         <Grid container spacing={4}>
-          {data.map((item, index) => (
+          {data.map((item: any, index: any) => (
             <Grid item xs={6} md={3} key={index} className='flex gap-4 items-center'>
               <CustomAvatar color={item.color} variant='rounded' size={40} skin='light'>
                 <i className={item.icon}></i>

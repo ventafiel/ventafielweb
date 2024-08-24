@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Card from '@mui/material/Card'
-import { Typography, Button } from '@mui/material'
-import Grid from '@mui/material/Grid'
+import { Button, Typography } from '@mui/material'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
@@ -14,18 +13,15 @@ import {
   getFacetedRowModel,
   getFacetedUniqueValues,
   getFacetedMinMaxValues,
-  getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import TablePaginationComponent from '@components/TablePaginationComponent'
 import type { TerminalsType } from '@/types/apps/Terminales'
 import type { Denominaciones } from '@/types/apps/Tickets/Denominaciones'
 import tableStyles from '@core/styles/table.module.css'
 import { GetDenominaciones } from '@/libs/Tickets/TicketsMain'
 import UseClientsRequestHook from '@/hooks/UseFidelizacionRequestApi'
-import DialogCreateDeno from './DialogCreateDeno'
 import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -45,6 +41,36 @@ type DenominacionesWithAction = Denominaciones & {
   Action?: string
 }
 
+type TicketACrear = {
+  monto: number
+  cantidad: number
+  total: number
+}
+
+type TicketState = {
+  ticketsACrear: TicketACrear[]
+  empresaid: number
+  clienteid: number
+  fechaVence: string
+  activo: number
+  ordenCapturada: string
+  factura: string
+  referencia: string
+  usuarioid: number
+}
+
+const initialState: TicketState = {
+  ticketsACrear: [{ monto: 0, cantidad: 0, total: 0 }],
+  empresaid: 0,
+  clienteid: 0,
+  fechaVence: '',
+  activo: 0,
+  ordenCapturada: '',
+  factura: '',
+  referencia: '',
+  usuarioid: 0
+}
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -55,7 +81,8 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
 const columnHelper = createColumnHelper<DenominacionesWithAction>()
 
-const TableTicketsGenerar = () => {
+const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
+  const [parametrosPost, setparametrosPost] = useState<TicketState>(initialState)
   const params = useParams()
   const Values = JSON.parse(localStorage.getItem('Values')!)
   const response: any[] = UseClientsRequestHook(GetDenominaciones, Values.empresaId).data
@@ -63,7 +90,6 @@ const TableTicketsGenerar = () => {
   const [alert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
-  const [openDialogo, setOpenDialogo] = useState<boolean>(false)
   const [inputValues, setInputValues] = useState<{ [key: number]: number }>({})
 
   useEffect(() => {
@@ -72,37 +98,76 @@ const TableTicketsGenerar = () => {
     }
   }, [response])
 
-  const handleValueChange = (index: number, newValue: number) => {
+  const handleValueChange = (index: number, newValue: number, valor: number) => {
     setInputValues(prevValues => ({
       ...prevValues,
       [index]: newValue
     }))
+
+    handleValueChangeCantidad(index, newValue, valor)
+    setparametrosPost((prevState: TicketState) => {
+      const updatedTickets = [...prevState.ticketsACrear]
+      const updatedTicket = { ...updatedTickets[index] }
+
+      updatedTicket.total = valor * newValue
+      updatedTicket.cantidad = newValue
+      updatedTicket.monto = valor
+
+      updatedTickets[index] = updatedTicket
+
+      console.log(parametrosPost)
+
+      return {
+        ...prevState,
+        ticketsACrear: updatedTickets
+      }
+    })
   }
 
-  useEffect(() => {
-    console.log(inputValues, 'dta valuje')
-  }, [inputValues])
+  const clearFields = () => {
+    setInputValues({})
+    setparametrosPost((prevState: TicketState) => ({
+      ...prevState,
+      ticketsACrear: prevState.ticketsACrear.map(ticket => ({
+        ...ticket,
+        cantidad: 0,
+        total: 0
+      }))
+    }))
+  }
 
   const columns = useMemo<ColumnDef<DenominacionesWithAction, any>[]>(
     () => [
       columnHelper.accessor('Action', {
-        header: TraduccionPages(params).Tickets.ConfiguracionCard.accion,
+        header: TraduccionPages(params).Tickets.TablaGeneracionTickets.Columan1,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <CustomTextField
               value={inputValues[row.index] || ''}
-              onChange={e => handleValueChange(row.index, Number(e.target.value))}
+              onChange={e => handleValueChange(row.index, Number(e.target.value), Number(row.original.valor))}
               className='is-[70px]'
             />
           </div>
         )
       }),
       columnHelper.accessor('valor', {
-        header: TraduccionPages(params).Tickets.ConfiguracionCard.valorDelTicket,
+        header: TraduccionPages(params).Tickets.TablaGeneracionTickets.Columan2,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Typography className='font-medium' color='text.primary'>
               {row.original.valor}
+            </Typography>
+          </div>
+        )
+      }),
+      columnHelper.accessor('valor', {
+        header: TraduccionPages(params).Tickets.TablaGeneracionTickets.Columan3,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Typography className='font-medium' color='text.primary'>
+              {Number(row.original.valor) * Number(inputValues[row.index])
+                ? Number(row.original.valor) * Number(inputValues[row.index])
+                : 0}
             </Typography>
           </div>
         )
@@ -116,7 +181,6 @@ const TableTicketsGenerar = () => {
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: { rowSelection, globalFilter },
-    initialState: { pagination: { pageSize: 10 } },
     enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
@@ -124,19 +188,10 @@ const TableTicketsGenerar = () => {
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
-
-  const OpenDIalogo = () => {
-    setOpenDialogo(true)
-  }
-
-  const CloseDialog = () => {
-    setOpenDialogo(false)
-  }
 
   return (
     <>
@@ -161,21 +216,9 @@ const TableTicketsGenerar = () => {
       )}
 
       <Card>
-        <DialogCreateDeno onClose={CloseDialog} open={openDialogo} />
-        <Grid container spacing={6}>
-          <Grid item xs={15} sm={6} md={4} lg={2}></Grid>
-        </Grid>
-
-        <div className='flex justify-end flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <CustomTextField
-              value={inputValues[0] || ''}
-              onChange={e => handleValueChange(0, Number(e.target.value))}
-              className='is-[70px]'
-            />
-            <Button onClick={OpenDIalogo}>{TraduccionPages(params).Tickets.ConfiguracionCard.agregarValor}</Button>
-          </div>
-        </div>
+        <Typography variant='h4' align='center' sx={{ marginBottom: '20px' }}>
+          {TraduccionPages(params).Tickets.TablaGeneracionTickets.Titulo}
+        </Typography>
 
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
@@ -209,9 +252,7 @@ const TableTicketsGenerar = () => {
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    {/* <CircularProgress /> */}
-                  </td>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'></td>
                 </tr>
               </tbody>
             ) : (
@@ -227,8 +268,20 @@ const TableTicketsGenerar = () => {
             )}
           </table>
         </div>
-
-        <TablePaginationComponent table={table} />
+        <br />
+        <div style={{ marginTop: '20px', marginBottom: '20px' }}>
+          <Button
+            sx={{
+              width: '30%',
+              marginLeft: '20px'
+            }}
+            variant='contained'
+            color='primary'
+            onClick={clearFields}
+          >
+            {TraduccionPages(params).Tickets.TablaGeneracionTickets.Boton}
+          </Button>
+        </div>
       </Card>
     </>
   )
