@@ -4,7 +4,7 @@ import { Box, Button, Card, CardContent, CardHeader, Grid, Typography } from '@m
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 import InfoPagoDialog from './InfoPagoDialog'
-import { GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
+import { EliminarTarjeta, GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
 import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal2'
 import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import DialogActivarTarjeta from './DialogActivarTarjeta'
@@ -117,40 +117,40 @@ function MetodoPago() {
 
   // console.log('DATAAAAAAAAAAA', data)
 
-  //       const updatedData: CustomInputHorizontalData[] = []
-
-  //       data.map(x => {
-  //         updatedData.push({
-  //           img: 'https://logowik.com/content/uploads/images/visa-new-20215093.jpg',
-  //           alt: 'Visa Logo',
-  //           title: 'XXXX-XXXX-XXX' + String(x.CardnetType?.paymentProfiles.map(x => x.last4)) || 'No ID',
-  //           value: String(x.CardnetType?.paymentProfiles.map(x => x.expiration)) || 'No ID',
-  //           isSelected: true
-  //         })
-  //       })
-
-  //       setData(updatedData)
-
-  //       if (updatedData.length > 0) {
-  //         updatedData[0].isSelected = true
-  //         setSelected(updatedData[0].value)
-  //       }
-  //     })
-  //     .catch(error => {
-  //       console.error('Error fetching client info:', error)
-  //     })
-  // }, [valor.usuarioid, valor.empresaId])
-
-  // const initialgeneralData: PaymentProfile = {
-  //   paymentProfileId: dataEdit?.paymentProfileId || 0,
-  //   Expiration: dataEdit?.Expiration || '',
-  //   Enabled: dataEdit?.Enabled || true
-  // }
-
   const selectedProfile = data.find(profile => profile.value === selected)
 
   const handleActivate = (activationData: { customerId: number; token: string; activationCode: string }) => {
     console.log('Datos de activación recibidos:', activationData)
+  }
+
+  const handleDelete = async () => {
+    if (!selectedProfile || customerId === 0) return
+
+    // Imprimir el ID de perfil de pago y customerId en la consola
+    console.log('Eliminando tarjeta con ID:', selectedProfile.value)
+    console.log('Customer ID:', customerId)
+
+    try {
+      // Llamada a la API para eliminar la tarjeta
+      const response = await EliminarTarjeta({
+        customerId: customerId,
+        paymentProfileId: selectedProfile.value
+      })
+
+      console.log('EliminarTarjeta response:', response)
+
+      if (response.success) {
+        // Actualizar el estado para eliminar la tarjeta del listado
+        setData(prevData => prevData.filter(profile => profile.value !== selectedProfile.value))
+
+        // Resetea la selección si es necesario
+        setSelected('basic')
+      } else {
+        console.error('Error eliminando la tarjeta:', response.message)
+      }
+    } catch (error) {
+      console.error('Error en la eliminación de tarjeta:', error)
+    }
   }
 
   return (
@@ -202,7 +202,7 @@ function MetodoPago() {
                   </Button>
                 </div>
                 <div className='flex gap-4 border-l'>
-                  <Button variant='text' color='secondary' style={{ marginLeft: '10px' }}>
+                  <Button variant='text' color='secondary' style={{ marginLeft: '10px' }} onClick={handleDelete}>
                     Eliminar
                   </Button>
                 </div>
