@@ -83,7 +83,9 @@ export const UpdateTarjeta = async params => {
 
 export const EliminarTarjeta = async params => {
   try {
-    const response = await fetch(`${CardNetApi}/cardnet/PaymentProfileDelete?customerid=${params.customerid}`, {
+    const url = `${CardNetApi}/cardnet/PaymentProfileDelete/${params.customerId}`
+
+    const response = await fetch(url, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
