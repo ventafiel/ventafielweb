@@ -372,6 +372,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         <Box className='sidebar-body plb-5 pli-6'>
           <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
           <CustomTextField
+            fullWidth
+            id='country'
+            value={formData.title}
+            onChange={e => setFormData({...formData, title: e.target.value})}
+            label={'Title'}
+            inputProps={{ placeholder: 'Reserva..'}}
+            />
+          <CustomTextField
             select
             fullWidth
             id='country'
