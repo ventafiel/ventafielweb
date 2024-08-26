@@ -123,7 +123,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableReferimientos = ({updateCards}: {updateCards: () => void}) => {
+const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -281,7 +281,7 @@ const TableReferimientos = ({updateCards}: {updateCards: () => void}) => {
                 elementProps={CardDetalleProps}
                 dialog={DetallesDrawer}
                 titulo={`Lista de Referidos de ${row.original.nombre}`}
-                userId={String(row.original.userId)}
+                userId={String(row.original.userid)}
               />
               {/* <i className='tabler-align-left' /> */}
             </div>

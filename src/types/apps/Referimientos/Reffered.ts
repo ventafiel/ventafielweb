@@ -10,6 +10,6 @@ export type ReferimientoDTO = {
   estado: string
   ciudad: string
   porcentaje_referidor: number
-  userId: number
+  userid: number
   detalles: string
 }

@@ -127,7 +127,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
   const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
-  const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
+  const TipoNegocios = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
 
   const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
@@ -244,6 +244,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
      calendarApi.refetchEvents()
      handleSidebarClose()
+     location.reload()
   }
 
   const RenderSidebarFooter = () => {
@@ -370,6 +371,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       >
         <Box className='sidebar-body plb-5 pli-6'>
           <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
+          <CustomTextField
+            fullWidth
+            id='country'
+            value={formData.title}
+            onChange={e => setFormData({...formData, title: e.target.value})}
+            label={'Title'}
+            inputProps={{ placeholder: 'Reserva..'}}
+            />
           <CustomTextField
             select
             fullWidth
