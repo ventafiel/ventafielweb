@@ -532,6 +532,31 @@
       "clienteRnc": "RNC",
       "balance": "Balance",
       "disponible_distribuir": "Balance to Distribute"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Tickets",
+      "Titulo2": "Consumed",
+      "Titulo3": "Pending",
+      "Titulo4": "Inactive"
+    },
+    "BotonGenerar": "Generate Tickets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Generate",
+      "Columan1": "Add",
+      "Columan2": "Denomination",
+      "Columan3": "Total Amount",
+      "Boton": "Clear"
+    },
+    "CardAuditoria": {
+      "Orden": "Captured Order",
+      "Factura": "Invoice",
+      "Referencia": "Reference",
+      "Empresa": "Company",
+      "Cliente": "Client",
+      "statusTickets": "Ticket Status",
+      "Titulo1": "Ticket Audit",
+      "Titulo2": "Filter",
+      "Titulo3": "General Information"
     }
   },
   "Comprobante": {
@@ -842,7 +867,8 @@
       "estado": "State",
       "completado": "Completed",
       "pendiente": "Pending",
-      "buscar": "Search"
+      "buscar": "Search",
+      "porcentaje_referido": "referred %"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "New Referral",
@@ -852,7 +878,8 @@
       "correo": "Email",
       "correoPlaceholder": "name@email.com",
       "cancelar": "Cancel",
-      "agregar": "Add"
+      "agregar": "Add",
+      "mensaje": "You must create a referral configuration to be able to create a referral"
     },
     "Configuracion": "Settings",
     "ConfiguracionFormulario": {
@@ -1009,7 +1036,12 @@
     "Configuracion": "Configuration"
   },
   "CRM": {
-    "prospecto": "prospecto"
+    "prospecto": "prospect",
+    "submenu": {
+      "prospecto": "Prospect",
+      "cliente": "Client",
+      "ventas": "Sales"
+    }
   },
   "CreditLine": {
     "Panel": "Panel"

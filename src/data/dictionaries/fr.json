@@ -532,6 +532,31 @@
       "clienteRnc": "RNC",
       "balance": "Solde",
       "disponible_distribuir": "Solde à Distribuer"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Billets",
+      "Titulo2": "Consommés",
+      "Titulo3": "En attente",
+      "Titulo4": "Inactifs"
+    },
+    "BotonGenerar": "Générer des Billets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Générer",
+      "Columan1": "Ajouter",
+      "Columan2": "Dénomination",
+      "Columan3": "Montant Total",
+      "Boton": "Effacer"
+    },
+    "CardAuditoria": {
+      "Orden": "Commande Capturée",
+      "Factura": "Facture",
+      "Referencia": "Référence",
+      "Empresa": "Entreprise",
+      "Cliente": "Client",
+      "statusTickets": "Statut des Tickets",
+      "Titulo1": "Audit des Tickets",
+      "Titulo2": "Filtre",
+      "Titulo3": "Informations Générales"
     }
   },
   "Comprobante": {
@@ -842,7 +867,8 @@
       "estado": "État",
       "completado": "Terminé",
       "pendiente": "En Attente",
-      "buscar": "Rechercher"
+      "buscar": "Rechercher",
+      "porcentaje_referido": "% du référé"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "Nouveau Parrainage",
@@ -852,7 +878,8 @@
       "correo": "E-mail",
       "correoPlaceholder": "nom@email.com",
       "cancelar": "Annuler",
-      "agregar": "Ajouter"
+      "agregar": "Ajouter",
+      "mensaje": "Vous devez créer une configuration de parrainage pour pouvoir créer un parrainage"
     },
     "Configuracion": "Paramètres",
     "ConfiguracionFormulario": {
@@ -1007,7 +1034,12 @@
     "Panel": "Panneau"
   },
   "CRM": {
-    "prospecto": "prospecto"
+    "prospecto": "prospect",
+    "submenu": {
+      "prospecto": "Prospect",
+      "cliente": "Client",
+      "ventas": "Ventes"
+    }
   },
   "botonExportar": "Exporter"
 }

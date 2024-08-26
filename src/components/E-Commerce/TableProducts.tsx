@@ -188,7 +188,7 @@ type Props = {
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
-  // const valor = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -197,14 +197,14 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [status, setStatus] = useState<DropStatus['estado']>('')
-  const [statusCategoria, setCategoria] = useState<DropCategoria['categoria']>('')
+  const [status, setStatus] = useState<DropStatus['estado']>('0')
+  const [statusCategoria, setCategoria] = useState<DropCategoria['categoria']>('0')
 
   const [Stock, setStock] = useState<DropStock['stock']>('')
 
   useEffect(() => {
     const params = {
-      empresaid: 8,
+      empresaid: valor.empresaId,
       status: String(status),
       statusCategoria: String(statusCategoria)
     }
@@ -488,10 +488,9 @@ const TableProducts = ({ tableData, params }: Props) => {
                 value={status}
                 onChange={e => setStatus(e.target.value)}
               >
-                <MenuItem value=''>Select Status</MenuItem>
-                <MenuItem value='2'>Published</MenuItem>
-                <MenuItem value='3'>Scheduled</MenuItem>
-                <MenuItem value='0'>Inactive</MenuItem>
+                <MenuItem value='0'>Select Status</MenuItem>
+                <MenuItem value='2'>Comprado</MenuItem>
+                <MenuItem value='3'>Abierta</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
@@ -503,11 +502,11 @@ const TableProducts = ({ tableData, params }: Props) => {
                 value={statusCategoria}
                 onChange={e => setCategoria(e.target.value)}
               >
-                <MenuItem value=''>Select Categoria</MenuItem>
-                <MenuItem value='22'>Electronic</MenuItem>
-                <MenuItem value='23'>Home Decor</MenuItem>
-                <MenuItem value='21'>Shoes</MenuItem>
-                <MenuItem value='1'>Accesories</MenuItem>
+                <MenuItem value='0'>Select Categoria</MenuItem>
+                <MenuItem value='29'>Test 2</MenuItem>
+                <MenuItem value='58'>Cuadernos</MenuItem>
+                <MenuItem value='59'>lapiz</MenuItem>
+                <MenuItem value='65'>Celulares</MenuItem>
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>

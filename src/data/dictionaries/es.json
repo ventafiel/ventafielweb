@@ -532,6 +532,31 @@
       "clienteRnc": "RNC",
       "balance": "Balance",
       "disponible_distribuir": "Balance a Distribuir"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Tickets",
+      "Titulo2": "Consumidos",
+      "Titulo3": "Pendiente",
+      "Titulo4": "Inactivos"
+    },
+    "BotonGenerar": "Generar Tickets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Generar",
+      "Columan1": "Agregar",
+      "Columan2": "Denominacion",
+      "Columan3": "Monto Total",
+      "Boton": "Limpiar"
+    },
+    "CardAuditoria": {
+      "Orden": "Orden Capturada",
+      "Factura": "Factura",
+      "Referencia": "Referencia",
+      "Empresa": "Empresa",
+      "Cliente": "Cliente",
+      "statusTickets": "Estatus Tickets",
+      "Titulo1": "Auditoria de Tickets",
+      "Titulo2": "Filtro",
+      "Titulo3": "Datos Generales"
     }
   },
   "Comprobante": {
@@ -842,7 +867,8 @@
       "estado": "Estado",
       "completado": "Completado",
       "pendiente": "Pendiente",
-      "buscar": "Buscar"
+      "buscar": "Buscar",
+      "porcentaje_referido": "% del referido"
     },
     "dialogNuevoReferido": {
       "nuevoReferido": "Nuevo Referido",
@@ -852,7 +878,8 @@
       "correo": "Correo",
       "correoPlaceholder": "nombre@correo.com",
       "cancelar": "Cancelar",
-      "agregar": "Agregar"
+      "agregar": "Agregar",
+      "mensaje": "Debes crear una configuracion de referimiento para poder crear un referido"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {
@@ -1007,7 +1034,12 @@
     "Panel": "Panel"
   },
   "CRM": {
-    "prospecto": "prospecto"
+    "prospecto": "prospecto",
+    "submenu": {
+      "prospecto": "Prospecto",
+      "cliente": "Cliente",
+      "ventas": "Ventas"
+    }
   },
   "botonExportar": "Exportar"
 }
