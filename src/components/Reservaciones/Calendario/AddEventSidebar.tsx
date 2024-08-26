@@ -127,7 +127,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
   const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
-  const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
+  const TipoNegocios = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
 
   const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
