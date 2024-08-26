@@ -330,20 +330,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         cell: ({ row }) => {
           return <Chip label={row.original.NombreEstado} color='success' size='small' variant='tonal' />
         }
-      }),
-      columnHelper.accessor('acciones', {
-        header: 'Acciones',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.acciones}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

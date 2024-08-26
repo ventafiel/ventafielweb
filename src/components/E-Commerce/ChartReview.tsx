@@ -7,30 +7,47 @@ import dynamic from 'next/dynamic'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
+
 import { useColorScheme, useTheme } from '@mui/material/styles'
 
 // Third-party Imports
 import type { ApexOptions } from 'apexcharts'
 
 // Types Imports
-import type { SystemMode } from '@core/types'
+// import type { SystemMode } from '@core/types'
 
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
+import { useEffect, useState } from 'react'
+import { CountReviewsByWeek, CountReviewsByDay, CountReviewsByStars } from '@/libs/ShoppingApi/OrdenesRequest'
+
+// const serverMode = getServerMode()
 
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
 
-const series = [{ data: [32, 52, 72, 94, 116, 94, 72] }]
+// const series = [{ data: [32, 52, 72, 94, 116, 94, 72] }]
+interface ReviewByDay {
+  DayOfWeek: number
+  ReviewCount: number
+}
+interface StarCount {
+  review: number
+  review_count: number
+}
 
-const ChartReview = ({ serverMode }: { serverMode: SystemMode }) => {
+const ChartReview = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [totalOpinionesSemanal, setTotalOpinionesSemanal] = useState<number>(0)
+  const [seriesData, setSeriesData] = useState<number[]>([0, 0, 0, 0, 0, 0, 0])
+  const [positiveReviewPercentage, setPositiveReviewPercentage] = useState<number>(0)
+
   // Hook
   const theme = useTheme()
   const { mode } = useColorScheme()
 
   // Vars
-  const _mode = (mode === 'system' ? serverMode : mode) || serverMode
+  const _mode = (mode === 'system' ? 'light' : mode) || 'light'
 
   // Vars
   const successColorWithOpacity = rgbaToHex(`rgb(${theme.palette.success.mainChannel} / 0.16)`)
@@ -124,29 +141,81 @@ const ChartReview = ({ serverMode }: { serverMode: SystemMode }) => {
     ]
   }
 
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    CountReviewsByWeek(params)
+      .then(result => {
+        setTotalOpinionesSemanal(result[0])
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+    CountReviewsByDay(params)
+      .then((result: ReviewByDay[]) => {
+        const dailyReviews = [0, 0, 0, 0, 0, 0, 0]
+
+        result.forEach(({ DayOfWeek, ReviewCount }) => {
+          if (DayOfWeek >= 0 && DayOfWeek < 7) {
+            dailyReviews[DayOfWeek] = ReviewCount
+          }
+        })
+
+        setSeriesData(dailyReviews)
+      })
+      .catch(error => {
+        console.error('Error fetching daily reviews:', error)
+      })
+    CountReviewsByStars(params)
+      .then((result: StarCount[]) => {
+        const starCounts = result.reduce(
+          (acc: { [key: number]: number }, item: StarCount) => {
+            acc[item.review] = item.review_count
+
+            return acc
+          },
+          { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+        )
+
+        const totalReviews = Object.values(starCounts).reduce((a, b) => a + b, 0)
+
+        const positiveReviews = Object.keys(starCounts).reduce(
+          (sum, star) => (parseInt(star) >= 3 ? sum + starCounts[parseInt(star)] : sum),
+          0
+        )
+
+        // Calcula el porcentaje de revisiones positivas
+        const percentage = totalReviews ? ((positiveReviews / totalReviews) * 100).toFixed(1) : '0'
+
+        setPositiveReviewPercentage(parseFloat(percentage))
+      })
+      .catch(error => {
+        console.error('Error fetching reviews by stars:', error)
+      })
+  }, [valor.empresaId])
+
   return (
     <Card>
       <CardContent className='flex justify-between gap-2'>
         <div className='flex flex-col justify-between'>
           <div className='flex flex-col gap-y-2'>
             <Typography variant='h5'>Revision Estadísticas</Typography>
-            <Typography>
-              12 Nuevas Revisiones
-              <Chip variant='tonal' size='small' color='success' label='+8.4%' />
-            </Typography>
+            <Typography>{totalOpinionesSemanal} Nuevas Revisiones</Typography>
           </div>
           <div className='flex flex-col gap-y-2 items-start'>
             {/* <Typography variant='h3'>$4,673</Typography> */}
             <div style={{ display: 'flex' }}>
               <Typography style={{ color: 'green' }} color='success'>
-                87%
+                {positiveReviewPercentage.toFixed(2)}%
               </Typography>
               <Typography>&nbsp;&nbsp;Revisiones Positivas</Typography>
             </div>
             <Typography>Revision Semanal</Typography>
           </div>
         </div>
-        <AppReactApexCharts type='bar' width={170} height={220} series={series} options={options} />
+        <AppReactApexCharts type='bar' width={170} height={220} series={[{ data: seriesData }]} options={options} />
       </CardContent>
     </Card>
   )
