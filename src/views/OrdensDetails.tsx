@@ -1,5 +1,5 @@
 'use client'
-import { Box, Card, CardContent, CardHeader, Grid, Link, Typography } from '@mui/material'
+import { Box, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material'
 
 //import { useSearchParams } from 'next/navigation'
 
@@ -15,32 +15,69 @@ import TimelineConnector from '@mui/lab/TimelineConnector'
 import TimelineContent from '@mui/lab/TimelineContent'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useSearchParams } from 'next/navigation'
-import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrdenesDetalles, GetOrders, CountOrdersByClient } from '@/libs/ShoppingApi/OrdenesRequest'
 import { useEffect, useState } from 'react'
-import type { productosType } from '@/types/apps/Shopping/Ordenes'
+import type { OrdenType, productosType } from '@/types/apps/Shopping/Ordenes'
 
 export default function OrdenesDetail() {
   const params = useParams()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const search = useSearchParams()
 
   const orden = search.get('orden')
   const [data, setData] = useState<productosType>()
+  const [dataClient, setDataClient] = useState<OrdenType>()
+  const [dataCountOrders, setDataCountOrders] = useState<number>(0)
+
+  const subtotal = data?.Monto || 0
+  const impuesto = data?.ITBS || 0
+  const tarifaenvio = data?.TarifaEnvio || 0
+  const total = data?.Total || 0
+  const cliente = dataClient?.Cliente || ''
+  const clienteid = dataClient?.ClienteID || 0
+  const dirEnvio = dataClient?.DireccionEntrega || 'No tiene direccion de envio'
+  const ttlOrdersclient = dataCountOrders || 0
+  const tarjeta = dataClient?.Tarjeta
+  const correo = dataClient?.Correo
 
   useEffect(() => {
     GetOrdenesDetalles(orden)
       .then(result => {
         setData(result[0])
-        console.log('dattaaaaaaaa', result)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
       })
   }, [orden])
-  const subtotal = data?.Monto || 0
-  const impuesto = data?.ITBS || 0
-  const tarifaenvio = data?.TarifaEnvio || 0
-  const total = data?.Total || 0
+
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    GetOrders(params)
+      .then(result => {
+        setDataClient(result[0])
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [valor.empresaId])
+
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    CountOrdersByClient(params)
+      .then(result => {
+        setDataCountOrders(result[0].Total_Ordenes_Cliente)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [valor.empresaId])
 
   return (
     <div style={{ display: 'flex' }}>
@@ -222,8 +259,8 @@ export default function OrdenesDetail() {
                 <div className='flex items-center gap-2.5'>
                   <CustomAvatar src='/images/avatars/1.png' size={32} />
                   <div className='flex flex-col flex-wrap'>
-                    <Typography variant='h5'>Shammus Tuttle</Typography>
-                    <Typography>Custumer ID: #1224</Typography>
+                    <Typography variant='h5'>{`${cliente}`}</Typography>
+                    <Typography>Custumer ID: {`#${clienteid}`}</Typography>
                   </div>
                 </div>
                 <br />
@@ -234,7 +271,7 @@ export default function OrdenesDetail() {
                   </CustomAvatar>
                   <div className='flex flex-col flex-wrap'>
                     <Typography className='font-medium' color='text.primary'>
-                      12 Orders
+                      {`${ttlOrdersclient} Orders`}
                     </Typography>
                   </div>
                 </div>
@@ -244,11 +281,12 @@ export default function OrdenesDetail() {
                     <Typography className='font-medium' color='text.primary'>
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.ContactInfo}
                     </Typography>
-                    <Typography variant='caption' color='blue'>
-                      <Link href={'#'}>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit}</Link>
-                    </Typography>
                   </div>
-                  <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Email} </Typography>
+                  <Typography>
+                    {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Email}
+                    {':  '}
+                    {`${correo}`}{' '}
+                  </Typography>
                   <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Movil}</Typography>
                 </div>
               </CardContent>
@@ -260,27 +298,11 @@ export default function OrdenesDetail() {
                   <Typography variant='h5' color='text.primary'>
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.DireccionEnvio}
                   </Typography>
-                  <Typography variant='caption' color='blue'>
-                    <Link href={'#'}>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit}</Link>
-                  </Typography>
                 </div>
                 <br />
                 <div style={{ marginTop: '20px' }}>
                   <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    45 Roker Terracer
-                  </Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    Latheronwheel
-                  </Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    KW5 8NW, London
-                  </Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    UK
+                    {`${dirEnvio}`}
                   </Typography>
                 </div>
               </CardContent>
@@ -292,26 +314,10 @@ export default function OrdenesDetail() {
                   <Typography variant='h5' color='text.primary'>
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.DireccionFacturacion}
                   </Typography>
-                  <Typography variant='caption' color='blue'>
-                    <Link href={'#'}>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit}</Link>
-                  </Typography>
                 </div>
                 <div style={{ marginTop: '30px' }}>
                   <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    45 Roker Terracer
-                  </Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    Latheronwheel
-                  </Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    KW5 8NW, London
-                  </Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    {' '}
-                    UK
+                    {`${dirEnvio}`}
                   </Typography>
                 </div>
 
@@ -321,7 +327,7 @@ export default function OrdenesDetail() {
                     MasterCard
                   </Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    Card Number: *******4219
+                    {`XXXX-XXXX-XXXX-${tarjeta?.toString().slice(-4)}`}
                   </Typography>
                 </div>
               </CardContent>
