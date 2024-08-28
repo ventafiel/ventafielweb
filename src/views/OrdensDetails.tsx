@@ -6,7 +6,7 @@ import { Box, Card, CardContent, CardHeader, Grid, Link, Typography } from '@mui
 import OrdenesDetailTable from '@/components/E-Commerce/OrdensDetail'
 import CustomAvatar from '@core/components/mui/Avatar'
 import classnames from 'classnames'
-import type { productosType } from '@/types/apps/Shopping/Ordenes'
+
 import Timeline from '@mui/lab/Timeline'
 import TimelineItem from '@mui/lab/TimelineItem'
 import TimelineSeparator from '@mui/lab/TimelineSeparator'
@@ -14,18 +14,33 @@ import TimelineDot from '@mui/lab/TimelineDot'
 import TimelineConnector from '@mui/lab/TimelineConnector'
 import TimelineContent from '@mui/lab/TimelineContent'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
+import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
+import { useEffect, useState } from 'react'
+import type { productosType } from '@/types/apps/Shopping/Ordenes'
 
 export default function OrdenesDetail() {
   const params = useParams()
 
-  // const orden = params.get('orden')
+  const search = useSearchParams()
 
-  const tableData: productosType[] = [
-    { producto: 'Mango', price: 3.5, qty: 7, total: 24.5 },
-    { producto: 'Uva', price: 7.8, qty: 4, total: 31.2 },
-    { producto: 'Fresa', price: 5.4, qty: 9, total: 48.6 }
-  ]
+  const orden = search.get('orden')
+  const [data, setData] = useState<productosType>()
+
+  useEffect(() => {
+    GetOrdenesDetalles(orden)
+      .then(result => {
+        setData(result[0])
+        console.log('dattaaaaaaaa', result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [orden])
+  const subtotal = data?.Monto || 0
+  const impuesto = data?.ITBS || 0
+  const tarifaenvio = data?.TarifaEnvio || 0
+  const total = data?.Total || 0
 
   return (
     <div style={{ display: 'flex' }}>
@@ -38,7 +53,7 @@ export default function OrdenesDetail() {
                   {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.OrderDetails}
                 </Typography>
                 <br />
-                <OrdenesDetailTable dataTable={tableData} />
+                <OrdenesDetailTable dataTable={[{}]} />
                 <br />
 
                 <div style={{ float: 'right' }}>
@@ -46,15 +61,15 @@ export default function OrdenesDetail() {
                     <Typography variant='h5' style={{ paddingRight: '70px' }}>
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Subtotal}
                     </Typography>{' '}
-                    <Typography variant='h5'>$23123</Typography>
+                    <Typography variant='h5' style={{ marginLeft: '75px' }}>{`$${subtotal}`}</Typography>
                   </div>
 
                   <div style={{ display: 'flex' }}>
                     <Typography variant='h5' style={{ paddingRight: '20px' }}>
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.TarifaEnvio}
                     </Typography>{' '}
-                    <Typography variant='h5' style={{ marginLeft: '15px' }}>
-                      $2
+                    <Typography variant='h5' style={{ marginLeft: '75px' }}>
+                      {`$${tarifaenvio}`}
                     </Typography>
                   </div>
 
@@ -62,8 +77,8 @@ export default function OrdenesDetail() {
                     <Typography variant='h5'>
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Impuesto}
                     </Typography>{' '}
-                    <Typography style={{ marginLeft: '112px' }} variant='h5'>
-                      $28
+                    <Typography style={{ marginLeft: '140px' }} variant='h5'>
+                      {`$${impuesto}`}
                     </Typography>
                   </div>
 
@@ -71,8 +86,8 @@ export default function OrdenesDetail() {
                     <Typography variant='h5'>
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total}
                     </Typography>{' '}
-                    <Typography style={{ marginLeft: '100px' }} variant='h5'>
-                      $2113
+                    <Typography style={{ marginLeft: '176px' }} variant='h5'>
+                      {`$${total}`}
                     </Typography>
                   </div>
                 </div>

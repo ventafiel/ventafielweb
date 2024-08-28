@@ -24,10 +24,12 @@ import tableStyles from '@core/styles/table.module.css'
 
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { productosType } from '@/types/apps/Shopping/Ordenes'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
+import Typography from '@mui/material/Typography'
 
-type PremioInstaTypeWithAction = productosType & {
+type UsersTypeWithAction = any & {
   action?: string
 }
 
@@ -45,44 +47,90 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 }
 
 export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
+  const search = useSearchParams()
+  const orden = search.get('orden')
   const params = useParams()
 
-  const [data, setData] = useState(dataTable)
+  //const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [data, setData] = useState(...[dataTable])
+
+  // useEffect(() => {
+  //   setData(...[dataTable])
+  // }, [dataTable])
 
   useEffect(() => {
-    setData(...[dataTable])
-  }, [dataTable])
+    GetOrdenesDetalles(orden)
+      .then(result => {
+        setData(result)
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [orden])
 
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
+  const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-  const columns = useMemo<ColumnDef<PremioInstaTypeWithAction, any>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
       columnHelper.accessor('producto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
-        cell: ({ row }) => {
-          row.original.producto
-        }
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.NombreProducto}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
       }),
-      columnHelper.accessor('price', {
+      columnHelper.accessor('Monto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Precio,
-        cell: ({ row }) => {
-          row.original.price
-        }
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.Monto}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
       }),
       columnHelper.accessor('qty', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.QTY,
-        cell: ({ row }) => {
-          row.original.qty
-        }
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.QTY}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
       }),
       columnHelper.accessor('total', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total,
-        cell: ({ row }) => {
-          row.original.total
-        }
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.Monto}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

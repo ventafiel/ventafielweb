@@ -77,3 +77,27 @@ export const CountReviewsByDay = async params => {
     throw new Error(error)
   }
 }
+
+export const CountOrdersByStatus = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountOrdersByStatus?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetOrdenesDetalles = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrdenesDetalles?ordenid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
