@@ -12,6 +12,10 @@ export type OrdenType = {
   Cliente: string
   NombreEstado: string
   Pago: string
+  TarifaEnvio: number
+  DireccionEntrega: string
+  Correo: string
+  Tarjeta: number
 }
 
 export type productosType = {
