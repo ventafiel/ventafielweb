@@ -50,7 +50,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   console.log(data, 'Aasdasdkljhalsdjakd')
 
   const initialData: ProductosTypes2 = {
-    id: data?.id || 0,
+    ID: data?.ID || 0,
     empresaid: valor.empresaId,
     nombre: data?.nombre || '',
     descripcion: data?.descripcion || '',
@@ -63,17 +63,17 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     precio: data?.precio || 0,
     quantity: data?.quantity || 0,
     estadoId: data?.estadoId || 0,
-    status: [{ ID: 1, Nombre: 'Published' }],
+    status: [{ ID: 1, nombre: 'Published' }],
     code: data?.code || '',
     itbis: 0,
-    unidad_medida: '',
-    productoPics: '',
+    unidad_medida: data?.unidad_medida || '',
 
     isEnable: data?.isEnable || false,
     puntos: data?.puntos || 0,
     puntosTotal: data?.puntos || 0,
     nombreCategoria: data?.nombreCategoria || '',
-    nombreEstados: data?.nombreEstados || ''
+    nombreEstados: data?.nombreEstados || '',
+    Nombre: data?.Nombre || ''
   }
 
   // States
@@ -94,7 +94,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     setOpen(false)
 
     setValue({
-      id: data?.id || 0,
+      ID: data?.ID || 0,
       empresaid: valor.empresaId,
       nombre: data?.nombre || '',
       descripcion: data?.descripcion || '',
@@ -107,17 +107,17 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       precio: data?.precio || 0,
       quantity: data?.quantity || 0,
       estadoId: data?.estadoId || 0,
-      status: [{ ID: 0, Nombre: 'Published' }],
+      status: [{ ID: 0, nombre: 'Published' }],
       code: data?.code || '',
       itbis: 0,
       unidad_medida: '',
-      productoPics: '',
 
       isEnable: data?.isEnable || false,
       puntos: data?.puntos || 0,
       puntosTotal: data?.puntos || 0,
       nombreCategoria: data?.nombreCategoria || '',
-      nombreEstados: data?.nombreEstados || ''
+      nombreEstados: data?.nombreEstados || '',
+      Nombre: data?.Nombre || ''
     })
   }
 
@@ -200,7 +200,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            value={data?.categoryId}
+            value={data?.categoryId ?? 0}
             onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.Categoria}
           >
@@ -238,7 +238,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            value={data?.estadoId}
+            value={data?.estadoId ?? 0}
             onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Status}
             inputProps={{ placeholder: 'Status 3' }}

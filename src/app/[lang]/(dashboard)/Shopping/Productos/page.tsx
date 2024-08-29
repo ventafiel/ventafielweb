@@ -69,7 +69,7 @@ function Productos() {
           <CardDetails data={data} />
         </Grid>
         <Grid item xs={12}>
-          <TableProducts tableData={[{}]} params={useParams()} />
+          <TableProducts tableData={[]} params={useParams()} />
         </Grid>
       </Grid>
     </div>

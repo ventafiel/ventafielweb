@@ -242,7 +242,7 @@ const TableProducts = ({ tableData, params }: Props) => {
       const nuevoEstado = !row.isEnable // Cambia el estado actual
 
       await EditIsEnable({
-        id: row.id,
+        ID: row.ID,
         categoryId: row.categoryId,
         code: row.sku,
         empresaid: row.empresaid,
@@ -291,7 +291,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           />
         )
       },
-      columnHelper.accessor('id', {
+      columnHelper.accessor('ID', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
         cell: ({ row }) => (
           <div className='flex items-center'>
