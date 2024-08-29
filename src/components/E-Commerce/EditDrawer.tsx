@@ -17,10 +17,9 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 
-import { UpdateProductos } from '@/libs/ShoppingApi/ProductosRequest'
+import { UpdateProductos, GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
-import { GetStatus } from '@/libs/ShoppingApi/StatusRequest'
 
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -38,7 +37,7 @@ type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
-  data?: any
+  data?: ProductosTypes2
 }
 
 const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
@@ -46,78 +45,79 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
-  const StatusRequest: any = UseFidelizacionHook(GetStatus)
+  const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
-  // console.log('ESto es la data: ', data)
-
-  const [dataEdit, setData] = useState({
-    id: 0,
-    producto: '',
-    productoSub: '',
-    avatar: '',
-    categoryId: 0,
-    categorias: [{ id: 0, nombre: '' }],
-    iconCategoria: '',
-    stock: '',
-    sku: '',
-    precio: 0,
-    qty: 0,
-    statusId: 0,
-    status: [{ id: 0, nombre: '' }],
-    code: ''
-  })
-
-  console.log(dataEdit)
+  console.log(data, 'Aasdasdkljhalsdjakd')
 
   const initialData: ProductosTypes2 = {
-    id: data?.id,
-    empresaid: 0,
-    producto: data?.nombre || '',
-    productoSub: data?.descripcion || '',
-    categoryId: data?.categoryId,
+    id: data?.id || 0,
+    empresaid: valor.empresaId,
+    nombre: data?.nombre || '',
+    descripcion: data?.descripcion || '',
+    categoryId: data?.categoryId || 0,
     categorias: [{ id: 1, nombre: 'Utils' }],
-    avatar: data?.imageUrl || '',
+    imagenUrl: data?.imagenUrl || '',
     iconCategoria: data?.iconCategoria || '',
     stock: data?.stock || '',
     sku: data?.sku || '',
     precio: data?.precio || 0,
-    qty: data?.quantity || 0,
-    statusId: data?.estadoId || 0,
-    status: [{ id: 1, nombre: 'Published' }],
-    code: data?.code || ''
+    quantity: data?.quantity || 0,
+    estadoId: data?.estadoId || 0,
+    status: [{ ID: 1, Nombre: 'Published' }],
+    code: data?.code || '',
+    itbis: 0,
+    unidad_medida: '',
+    productoPics: '',
+
+    isEnable: data?.isEnable || false,
+    puntos: data?.puntos || 0,
+    puntosTotal: data?.puntos || 0,
+    nombreCategoria: data?.nombreCategoria || '',
+    nombreEstados: data?.nombreEstados || ''
   }
 
   // States
   const [value, setValue] = useState<ProductosTypes2>(initialData)
+  const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setOpen(false)
-    setData(value)
   }
 
-  // const handleClose = () => {
-  //   setOpen(true)
-  // }
+  const handleClose = () => {
+    setOpen(true)
+    handleReset()
+  }
 
   const handleReset = () => {
     setOpen(false)
 
-    setData({
-      id: 0,
-      producto: '',
-      productoSub: '',
-      categoryId: 0,
-      categorias: [{ id: 0, nombre: '' }],
-      avatar: '',
-      iconCategoria: '',
-      stock: '',
-      sku: '',
-      precio: 0,
-      qty: 0,
-      statusId: 0,
-      status: [{ id: 0, nombre: '' }],
-      code: ''
+    setValue({
+      id: data?.id || 0,
+      empresaid: valor.empresaId,
+      nombre: data?.nombre || '',
+      descripcion: data?.descripcion || '',
+      categoryId: data?.categoryId || 0,
+      categorias: [{ id: 1, nombre: 'Utils' }],
+      imagenUrl: data?.imagenUrl || '',
+      iconCategoria: data?.iconCategoria || '',
+      stock: data?.stock || '',
+      sku: data?.sku || '',
+      precio: data?.precio || 0,
+      quantity: data?.quantity || 0,
+      estadoId: data?.estadoId || 0,
+      status: [{ ID: 0, Nombre: 'Published' }],
+      code: data?.code || '',
+      itbis: 0,
+      unidad_medida: '',
+      productoPics: '',
+
+      isEnable: data?.isEnable || false,
+      puntos: data?.puntos || 0,
+      puntosTotal: data?.puntos || 0,
+      nombreCategoria: data?.nombreCategoria || '',
+      nombreEstados: data?.nombreEstados || ''
     })
   }
 
@@ -143,8 +143,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   useEffect(() => {
     if (StatusRequest.data) {
-      console.log('StatusRequest.data:', StatusRequest.data)
-      setValue({ ...value, categorias: StatusRequest.data })
+      console.log('StatusRequest.data: 333', StatusRequest.data)
+      setValorStatus(StatusRequest.data)
     }
   }, [StatusRequest.data])
 
@@ -153,13 +153,13 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       open={open}
       anchor='right'
       variant='temporary'
-      onClose={handleReset}
+      onClose={handleClose}
       ModalProps={{ keepMounted: true }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
         <Typography variant='h5'>{titulo}</Typography>
-        <IconButton onClick={handleReset}>
+        <IconButton onClick={handleClose}>
           <i className='tabler-x text-textPrimary' />
         </IconButton>
       </div>
@@ -170,15 +170,15 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto}
             fullWidth
             placeholder='Producto'
-            value={value.producto}
-            onChange={e => setValue({ ...value, producto: e.target.value })}
+            value={data?.nombre}
+            onChange={e => setValue({ ...value, nombre: e.target.value })}
           />
           <CustomTextField
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SubtitulodelProducto}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SubtitulodelProducto}
-            value={value?.productoSub}
-            onChange={e => setValue({ ...value, productoSub: e.target.value })}
+            value={data?.descripcion}
+            onChange={e => setValue({ ...value, descripcion: e.target.value })}
           />
           <Grid container spacing={8} alignItems='center'>
             <Grid item xs={8}>
@@ -186,8 +186,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 label='Avatar'
                 fullWidth
                 placeholder='Avatar'
-                value={value?.avatar}
-                onChange={e => setValue({ ...value, avatar: e.target.value })}
+                value={data?.imagenUrl}
+                onChange={e => setValue({ ...value, imagenUrl: e.target.value })}
               />
             </Grid>
             <Grid item xs={4} className='pt-12'>
@@ -200,7 +200,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            value={value?.categoryId}
+            value={data?.categoryId}
             onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.Categoria}
           >
@@ -223,30 +223,30 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Qty}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Qty}
-            value={value.qty || 0}
-            onChange={e => setValue({ ...value, qty: Number(e.target.value) })}
+            value={data?.quantity || 0}
+            onChange={e => setValue({ ...value, quantity: Number(e.target.value) })}
           />
 
           <CustomTextField
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
-            value={value.sku}
+            value={data?.sku}
             onChange={e => setValue({ ...value, sku: e.target.value })}
           />
 
           <CustomTextField
             select
             fullWidth
-            value={value?.statusId}
-            onChange={e => setValue({ ...value, statusId: Number(e.target.value) })}
+            value={data?.estadoId}
+            onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Status}
-            inputProps={{ placeholder: 'Status' }}
+            inputProps={{ placeholder: 'Status 3' }}
             onClick={e => e.stopPropagation()}
           >
-            {value.status.map(x => (
-              <MenuItem key={x.id} value={x.id}>
-                {x.nombre}
+            {valorStatus.map(x => (
+              <MenuItem key={x.ID} value={x.ID}>
+                {x.Nombre}
               </MenuItem>
             ))}
           </CustomTextField>
@@ -255,7 +255,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             <Button variant='contained' type='submit' onClick={() => UpdateProducto(value)}>
               {TraduccionPages(params).Compras.CategoriaDrawer.add}
             </Button>
-            <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
+            <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>
           </div>
