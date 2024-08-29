@@ -17,7 +17,7 @@ type Resultados = {
     disponibilidad: Disponibilidad []
 }
 
-const TabServicios = () => {
+const TabServiciosEmpresarial = () => {
 
     const UserInfo = JSON.parse(localStorage.getItem('Values')!)
     const DataRequest:any = UseFidelizacionHook(GetDisponibilidad,UserInfo.empresaId )
@@ -67,4 +67,4 @@ const TabServicios = () => {
     )
 }
 
-export default TabServicios
+export default TabServiciosEmpresarial
