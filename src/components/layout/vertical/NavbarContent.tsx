@@ -1,25 +1,20 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-
+import React, { useState, useEffect, useRef } from 'react'
 import { useParams, usePathname } from 'next/navigation'
 
+// import { useTheme } from '@mui/material/styles'
+import IconButton from '@mui/material/IconButton'
+import MenuList from '@mui/material/MenuList'
+import MenuItem from '@mui/material/MenuItem'
 import classnames from 'classnames'
 
 // Importaciones de componentes
 import UserDropdown from '@components/layout/shared/UserDropdown'
 import LanguageDropdown from '../shared/LanguageDropdown'
+import ModeDropdown from '@components/layout/shared/ModeDropdown'
 
-// import { useLocation } from 'react-router-dom'
-// import { useSearchParam } from 'next/navigation'
-
-// import { useLocation } from 'react-router-dom'
-// import { useSearchParam } from 'next/navigation'
-
-// Importaciones de utilidades
-import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
-
-// Importar `RouteItem`, `getHome` y `getGiftcard`
+// Importar `RouteItem`, `getHome` y otros submenús
 import type { RouteItem } from '@/types/apps/RouteItemType'
 import { getHome } from '@/app/AppSubMenus/home'
 import { MyCompany } from '@/app/AppSubMenus/MyCompany'
@@ -34,106 +29,88 @@ import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { CRM } from '@/app/AppSubMenus/CRM'
+import NotificationDropdown from '@components/NotificationDropdown'
+import { NotificationList } from '@/libs/Notifications/NotificationMain'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
+// Importaciones de utilidades
 
-// Componente `NavbarLink` para representar cada enlace
-// const NavbarLink: React.FC<{ item: RouteItem; isSelected: boolean; onClick: () => void }> = ({
-//   item,
-//   isSelected,
-//   onClick
-// }) => {
-//   const linkClasses = isSelected ? 'nav-link selected-link' : 'nav-link'
-
-//   return (
-//     <a href={item.route} className={classnames(linkClasses)} onClick={onClick}>
-//       {item.name}
-//     </a>
-//   )
-// }
-
-// Componente `NavbarContent`
 const NavbarContent: React.FC = () => {
+  // const verticalNavOptions = useVerticalNav()
+  // const theme = useTheme()
+  // const { settings } = useSettings()
+
+  const anchorRef = useRef<HTMLButtonElement>(null)
   const params = useParams()
-  const pathname = usePathname() // Utiliza el hook para obtener la ruta actual
+  const pathname = usePathname()
 
   let locale = params.lang
 
-  // Convertir `locale` a un string si es un array
-  if (Array.isArray(locale)) {
-    locale = locale[0]
-  }
+  if (Array.isArray(locale)) locale = locale[0]
 
   const validLocales: string[] = ['es', 'en', 'fr', 'ar']
 
-  // Verifica si `locale` no es uno de los valores permitidos
   if (!validLocales.includes(locale)) {
-    // Si `locale` no es válido, asignar un valor por defecto (por ejemplo, 'en')
-    // locale = 'en'
+    locale = 'en'
   }
 
   const [menuItems, setMenuItems] = useState<RouteItem[]>([])
 
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(() => {
-    const savedIndex = localStorage.getItem('selectedIndex')
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(
+    parseInt(localStorage.getItem('selectedIndex') || '0', 10)
+  )
 
-    return savedIndex !== null ? parseInt(savedIndex, 10) : null
-  })
+  const [, setOpen] = useState(false)
+
+  const handleToggle = () => setOpen(prevOpen => !prevOpen)
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
   useEffect(() => {
-    // console.log(pathname, 'PARAMS')
-
-    // console.log(pathname, 'PARAMS')
-
-    async function fetchMenuItems() {
-      let data: RouteItem[]
+    const fetchMenuItems = async () => {
+      let data: RouteItem[] = []
 
       switch (true) {
         case pathname.includes('/Giftcard'):
-          data = await getGiftcard(String(locale))
+          data = await getGiftcard(locale)
           break
-
         case pathname.includes('/MyCompany'):
-          data = await MyCompany(String(locale))
+          data = await MyCompany(locale)
           break
-
         case pathname.includes('/Support'):
-          data = await Support(String(locale))
+          data = await Support(locale)
           break
-
         case pathname.includes('/home'):
-          data = await getHome(String(locale))
+          data = await getHome(locale)
           break
-
         case pathname.includes('/Tickets'):
-          data = await Tickets(String(locale))
+          data = await Tickets(locale)
           break
         case pathname.includes('/Vouchers'):
-          data = await Vouchers(String(locale))
+          data = await Vouchers(locale)
           break
         case pathname.includes('/Sorteo'):
-          data = await Sorteo(String(locale))
+          data = await Sorteo(locale)
           break
         case pathname.includes('/Shopping'):
-          data = await Compras(String(locale))
+          data = await Compras(locale)
           break
         case pathname.includes('/Referral'):
-          data = await Referimientos(String(locale))
+          data = await Referimientos(locale)
           break
         case pathname.includes('/Reservaciones'):
-          data = await Reservaciones(String(locale))
+          data = await Reservaciones(locale)
           break
         case pathname.includes('/Offers'):
-          data = await Offers(String(locale))
+          data = await Offers(locale)
           break
         case pathname.includes('/CreditLine'):
-          data = await CreditLine(String(locale))
+          data = await CreditLine(locale)
           break
         case pathname.includes('/CRM'):
-            data = await CRM(String(locale))
-            break
+          data = await CRM(locale)
+          break
         default:
-          data = await getHome(String(locale))
-
+          data = await getHome(locale)
           break
       }
 
@@ -144,97 +121,83 @@ const NavbarContent: React.FC = () => {
   }, [locale, pathname])
 
   const handleLinkClick = (index: number) => {
-    localStorage.setItem('selectedIndex', index.toString())
     setSelectedIndex(index)
-
+    localStorage.setItem('selectedIndex', index.toString())
     const route = menuItems[index].route
 
-    // Realiza una redirección a la URL especificada en `item.route`
-    window.location.href = locale + route
+    window.location.href = `/${locale}${route}`
   }
 
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
 
-  ///FUNCION PARA IDENTIFICAR LOS PERMISOS Y ROLES DEL MENU PRINCIPAL
-
   const verificacionSubmodulo = (path: string, origenPath: string) => {
-    const modulo = modulos.find((item: string) => String(item.link) === origenPath.substring(3))
+    const modulo = modulos.find((item: any) => String(item.link) === origenPath.substring(3))
 
     if (modulo) {
-      return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+      return modulo.opcionesDto.some((item: any) => String(item.link) === path)
+    } else if (origenPath.split('/').filter(segment => segment.length > 0).length > 2) {
+      const modulo = modulos.find((item: any) => path.includes(item.link))
+
+      return modulo?.opcionesDto.some((item: any) => String(item.link) === path) || false
     } else {
-      if (origenPath.split('/').filter(segment => segment.length > 0).length > 2) {
-        const modulo = modulos.find((item: any) => path.includes(item.link))
-
-        // const modulo = modulos.find((item: string) => String(item.link) === origenPath.substring(3))
-
-        return modulo.opcionesDto.some((item: string) => String(item.link) === path)
-      } else {
-        return false
-      }
+      return false
     }
   }
 
-  // const verificacionSubmodulo = (path: string) => {
-  //   const modulo = modulos.find((item: any) => path.includes(item.link))
-
-  //   if (modulo) {
-  //     return modulo.opcionesDto.some((item: string) => String(item.link) === path)
-  //   }
-
-  //   if (path.split('/').filter(segment => segment.length > 0).length > 2) {
-  //     return modulo.opcionesDto.some((item: string) => String(item.link) === path)
-  //   } else {
-  //     return false
-  //   }
-  // }
-
   const links = menuItems.map((item, index) => (
-    <a
+    <MenuItem
       key={index}
-      href={`/${locale}${item.route}`} // Incluir el locale en la URL
-      className={index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
       onClick={() => handleLinkClick(index)}
-      style={{ display: verificacionSubmodulo(String(item.route), pathname) ? 'flex' : 'none' }}
+      style={{
+        display: verificacionSubmodulo(item.route, pathname) ? 'flex' : 'none',
+        backgroundColor: index === selectedIndex ? Values.colorsWeb : 'transparent',
+        color: index === selectedIndex ? '#000' : 'inherit',
+        padding: '8px 16px' // Adjust padding for horizontal spacing
+      }}
+      className={index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
     >
       {item.name}
-    </a>
+    </MenuItem>
   ))
 
+  const param = {
+    empresaId: Values.empresaId,
+    rolReceiverId: Values.rolId,
+    usuarioReceiverId: Values.usuarioId
+  }
+
+  const datarequest = UseFidelizacionHook(NotificationList, param).data
+
+  // const notifications = NotificationList(param).then(response => {
+  //   console.log(response)
+
+  //   return response
+  // })
+
   return (
-    <div className={classnames(verticalLayoutClasses.navbarContent, 'flex items-center justify-between gap-4 w-full')}>
-      <div className='w-full flex items-center gap-4'>{links}</div>
+    <>
+      <div className={classnames('flex items-center justify-between w-full')}>
+        <MenuList className='flex flex-row gap-4'>
+          {' '}
+          {/* Adjusted for horizontal layout */}
+          {links}
+        </MenuList>
+        <div className='flex items-center gap-2'>
+          <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
+            <NotificationDropdown notifications={datarequest} />
 
-      <div className='flex items-center gap-4'>{/* Otras secciones del navbar */}</div>
-
-      <div className='flex items-center'>
-        <UserDropdown />
-        <LanguageDropdown />
+            {/* <i className='tabler-bell' /> */}
+            <div style={{ backgroundColor: '#FFD43B', padding: '5px', borderRadius: '8px' }}>
+              <a className='tabler-headset' style={{ fontSize: '24px', color: '#444' }} href={`/${locale}/Support`} />
+            </div>
+          </IconButton>
+          <ModeDropdown />
+          <LanguageDropdown />
+          <UserDropdown />
+        </div>
       </div>
-    </div>
+    </>
   )
 }
-
-// Estilos CSS
-const styles = `
-    .nav-link {
-        padding: 0.5rem 1rem;
-        color: black;
-        text-decoration: none;
-    }
-
-    .nav-link.selected-link {
-        font-weight: bold;
-        background-color: lightgray;
-        border-radius: 8px;
-    }
-`
-
-// Agrega el estilo CSS al documento
-const styleSheet = document.createElement('style')
-
-styleSheet.type = 'text/css'
-styleSheet.innerText = styles
-document.head.appendChild(styleSheet)
 
 export default NavbarContent
