@@ -327,7 +327,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, producto: row.original.producto })} */}
+            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 <strong>{row.original.nombre}</strong>
@@ -344,7 +344,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {row.original.iconCategoria}
-            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })}
+            {/* {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombreCategoria}
