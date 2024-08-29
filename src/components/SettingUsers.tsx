@@ -37,6 +37,7 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
   const handleSave = () => {
     if (newPassword !== confirmPassword) {
       setError('Las contraseñas no coinciden')
+
       return false
     } else {
       return true
@@ -44,6 +45,7 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
   }
 
   const Values = JSON.parse(localStorage.getItem('Values')!)
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
@@ -79,6 +81,7 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
       console.log('Selected file:', file)
 
       const formulario = new FormData()
+
       formulario.append('file', file)
 
       try {
@@ -100,17 +103,21 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
           console.log(url)
           console.log(foto)
           console.log(image)
+
           // setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
         } else {
           console.error('URL not found in the response')
+
           return null
         }
       } catch (error) {
         console.error('Error uploading file:', error)
+
         return null
       }
     } else {
       console.log('No file selected or multiple files selected')
+
       return null
     }
   }
@@ -133,6 +140,7 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
   useEffect(() => {
     console.log(image, 'foto')
   }, [image])
+
   return (
     <>
       {alert && (
