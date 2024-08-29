@@ -169,8 +169,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             icon={<i className='tabler-ticket' />}
             style={{ display: !VerificarMen('/Tickets') ? 'none' : 'flex' }}
           >
-
-        {dictionary['navigation'].Tickets}
+            {dictionary['navigation'].Tickets}
           </MenuItem>
           <MenuItem
             href={`/${locale}/CRM`}

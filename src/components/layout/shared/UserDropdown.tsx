@@ -24,6 +24,8 @@ import Button from '@mui/material/Button'
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 import { useDataEmpresa } from '@/store/dataStore'
+import UserProfileHeader from '@/components/UserProfileHeader'
+import SettingUsers from '@/components/SettingUsers'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -52,13 +54,26 @@ const UserDropdown = () => {
   }
 
   const handleDropdownClose = (event?: MouseEvent<HTMLLIElement> | (MouseEvent | TouchEvent), url?: string) => {
-    if (url) {
-      router.push(url)
+    // console.log(event, url, 'EVENTO PERFIL ')
+
+    switch (url) {
+      case 'Profile':
+        setModalOpen(true)
+        break
+      case 'Setting':
+        setmodalSettinOpen(true)
+        break
+      default:
+        break
     }
 
-    if (anchorRef.current && anchorRef.current.contains(event?.target as HTMLElement)) {
-      return
-    }
+    // if (url) {
+    //   router.push(url)
+    // }
+
+    // if (anchorRef.current && anchorRef.current.contains(event?.target as HTMLElement)) {
+    //   return
+    // }
 
     setOpen(false)
   }
@@ -76,10 +91,25 @@ const UserDropdown = () => {
   // const empresaid = useDataEmpresa(state => state.empresaid)
   // const { clearStore } = useDataEmpresa()
 
-  // const valor = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalSettinOpen, setmodalSettinOpen] = useState(false)
+
+  const data = {
+    fullName: valor.empresaName,
+    location: valor.correo,
+    joiningDate: valor.empresaName,
+    designation: valor.nombreRol,
+    profileImg: valor.photoUsuario,
+    designationIcon: 'tabler-crown',
+    coverImg: '/images/pages/aaArtboard 1.png'
+  }
 
   return (
     <>
+      <UserProfileHeader data={data} open={modalOpen} setOpen={setModalOpen} />
+      <SettingUsers data={data} open={modalSettinOpen} setOpen={setmodalSettinOpen} />
+
       <Badge
         ref={anchorRef}
         overlap='circular'
@@ -121,11 +151,11 @@ const UserDropdown = () => {
                     </div>
                   </div>
                   <Divider className='mlb-1' />
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
+                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e, 'Profile')}>
                     <i className='tabler-user text-[22px]' />
                     <Typography color='text.primary'>My Profile</Typography>
                   </MenuItem>
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
+                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e, 'Setting')}>
                     <i className='tabler-settings text-[22px]' />
                     <Typography color='text.primary'>Settings</Typography>
                   </MenuItem>
@@ -133,7 +163,7 @@ const UserDropdown = () => {
                     <i className='tabler-currency-dollar text-[22px]' />
                     <Typography color='text.primary'>Pricing</Typography>
                   </MenuItem>
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
+                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e, '/Support/FAQ')}>
                     <i className='tabler-help-circle text-[22px]' />
                     <Typography color='text.primary'>FAQ</Typography>
                   </MenuItem>
