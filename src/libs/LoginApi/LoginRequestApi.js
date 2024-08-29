@@ -10,7 +10,8 @@ export const AuthLogin = async params => {
       },
       body: JSON.stringify({
         user: params.user,
-        password: params.password
+        password: params.password,
+        tipo: params.tipo
       })
     })
 

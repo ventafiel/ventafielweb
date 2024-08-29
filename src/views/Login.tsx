@@ -14,7 +14,7 @@ import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import { Alert, SvgIcon } from '@mui/material'
+import { Alert, Link, MenuItem, SvgIcon } from '@mui/material'
 import LoadingButton from '@mui/lab/LoadingButton'
 
 import classnames from 'classnames'
@@ -77,6 +77,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const { settings, updateSettings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
+  // const authBackground = useImageVariant(mode, lightImg, darkImg)
+  // const authBackground=
+  const [pass, setPass] = useState<string>('')
+  const [email, setEmail] = useState<string>('')
+  const [Type, setType] = useState<string>('')
+
 
   const characterIllustration = useImageVariant(
     mode,
@@ -109,8 +115,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     } else {
       setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
     }
+  }
 
-    setLoading(false)
+  const params = {
+    user: email,
+    password: pass,
+    tipo: Type
   }
 
   useEffect(() => {
@@ -213,7 +223,28 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <Typography>Please sign-in to your account and start the adventure</Typography>
             </div>
 
-            <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
+            <form noValidate autoComplete='off' className='flex flex-col gap-5'>
+            <CustomTextField
+                autoFocus
+                fullWidth
+                select
+                label='Type of User'
+                value={Type}
+                onChange={e => setType(e.target.value)}
+              >
+                <MenuItem key={"p"} value={"p"}>
+                Proveedor
+                </MenuItem>
+
+                <MenuItem key={"c"} value={"c"}>
+                Cliente
+                </MenuItem>
+
+                <MenuItem key={"v"} value={"v"}>
+                Vendedor
+                </MenuItem>
+
+              </CustomTextField>
               <CustomTextField
                 autoFocus
                 fullWidth
@@ -251,9 +282,20 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   label='Remember me'
                 />{' '}
                 <Typography
-                  className='text-link !m-0 cursor-pointer'
-                  onClick={() => router.push('forgot-password')}
-                >{`Forgot password?`}</Typography>
+                  className='text-end'
+                  color='seagreen'
+                  onClick={() => {
+                    const params = {
+                      correo: email
+                    }
+                    ChangePasswordUserPlataforma(params).then(resp => {
+                      setAlert({ message: resp, severity: 'warning' })
+                    })
+                  }}
+                >
+                  Forgot password?
+                </Typography>
+                </a>
               </div>
               <LoadingButton loading={loading} fullWidth type='submit' variant='contained'>
                 Login

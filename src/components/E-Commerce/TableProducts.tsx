@@ -69,16 +69,18 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-import { CardContent, Chip, FormControlLabel, Switch, Tooltip } from '@mui/material'
+import { CardContent, Chip, FormControlLabel, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
 // import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
-import EDDropDown from './EDDropDown'
 import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
-import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
+import OptionMenu from '@/@core/components/option-menu'
+import EditDrawer from './EditDrawer'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -95,7 +97,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type UsersTypeWithAction = any & {
+type UsersTypeWithAction = ProductosTypes2 & {
   action?: string
 }
 
@@ -181,14 +183,14 @@ type DropStock = {
 
 type Props = {
   params: any
-  tableData?: any[]
+  tableData?: ProductosTypes2[]
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
-  // const valor = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -196,15 +198,24 @@ const TableProducts = ({ tableData, params }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [DrawerData, SetDrawerData] = useState({} as ProductosTypes2)
 
   const [status, setStatus] = useState<DropStatus['estado']>('0')
   const [statusCategoria, setCategoria] = useState<DropCategoria['categoria']>('0')
 
   const [Stock, setStock] = useState<DropStock['stock']>('')
+  const [open, setOpen] = useState<boolean>(false)
+
+  const handleClickOpen = (rowdata: ProductosTypes2) => {
+    setOpen(true)
+
+    SetDrawerData(rowdata)
+    console.log('DATOS A EDITAR', rowdata)
+  }
 
   useEffect(() => {
     const params = {
-      empresaid: 8,
+      empresaid: valor.empresaId,
       status: String(status),
       statusCategoria: String(statusCategoria)
     }
@@ -216,7 +227,7 @@ const TableProducts = ({ tableData, params }: Props) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [status, statusCategoria])
+  }, [valor.empresaId, status, statusCategoria])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -231,17 +242,17 @@ const TableProducts = ({ tableData, params }: Props) => {
       const nuevoEstado = !row.isEnable // Cambia el estado actual
 
       await EditIsEnable({
-        id: row.id,
-        categoria: row.categoria,
+        ID: row.ID,
+        categoryId: row.categoryId,
         code: row.sku,
         empresaid: row.empresaid,
-        producto: row.producto,
-        productoSub: row.descripcion,
+        nombre: row.nombre,
+        descripcion: row.descripcion,
         precio: row.precio,
-        qty: row.qty,
+        quantity: row.quantity,
         sku: row.sku,
-        avatar: row.avatar,
-        status: row.status,
+        imagenUrl: row.imagenUrl,
+        estadoId: row.estadoId,
         IsEnable: nuevoEstado
       })
 
@@ -256,7 +267,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   // Hooks
   // const { lang: locale } = useParams()
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, ProductosTypes>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       {
         id: 'select',
@@ -280,27 +291,43 @@ const TableProducts = ({ tableData, params }: Props) => {
           />
         )
       },
-      columnHelper.accessor('acciones', {
+      columnHelper.accessor('ID', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <div>
-              <EDDropDown
-                data={row.original}
-                titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
-              />
-              <Tooltip title={TraduccionPages(params).Compras.ComprasSubMenu.Labels['Habilitar/Deshabilitar']} arrow>
-                <i className='tabler-upload' onClick={() => EditHabilitar(row.original)} />
-              </Tooltip>
-            </div>
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original)
+                    }
+                  }
+                },
+                {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
+                  icon: 'tabler-upload text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      await EditHabilitar(row.original)
+                    }
+                  }
+                }
+              ]}
+            />
           </div>
         )
       }),
-      columnHelper.accessor('producto', {
+      columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, producto: row.original.producto })} */}
+            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 <strong>{row.original.nombre}</strong>
@@ -312,12 +339,12 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('categoria', {
+      columnHelper.accessor('categorias.nombre', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Categoria,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {row.original.iconCategoria}
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            {/* {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombreCategoria}
@@ -370,7 +397,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('qty', {
+      columnHelper.accessor('quantity', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.QTY,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
@@ -430,7 +457,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   )
 
   const table = useReactTable({
-    data: data as any[],
+    data: data as ProductosTypes2[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -458,19 +485,19 @@ const TableProducts = ({ tableData, params }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<ProductosTypes, 'avatar' | 'producto'>) => {
-  //   const { avatar, producto } = params
+  const getAvatar = (params: Pick<ProductosTypes2, 'imagenUrl' | 'nombre'>) => {
+    const { imagenUrl } = params
 
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} skin='light' size={34} variant='square' />
-  //   } else {
-  //     return (
-  //       <CustomAvatar skin='light' size={34} variant='square'>
-  //         {getInitials(producto as string)}
-  //       </CustomAvatar>
-  //     )
-  //   }
-  // }
+    if (imagenUrl) {
+      return <CustomAvatar src={imagenUrl} skin='light' size={34} variant='square' />
+    } else {
+      return (
+        <CustomAvatar skin='light' size={34} variant='square'>
+          {/* {getInitials(nombre as string)} */}
+        </CustomAvatar>
+      )
+    }
+  }
 
   return (
     <>
@@ -620,6 +647,12 @@ const TableProducts = ({ tableData, params }: Props) => {
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
+      <EditDrawer
+        open={open}
+        data={DrawerData}
+        titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
+        setOpen={value => setOpen(value)}
+      />
     </>
   )
 }

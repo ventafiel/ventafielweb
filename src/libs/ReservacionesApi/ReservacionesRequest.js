@@ -79,6 +79,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                     'Content-Type': 'application/json'
                   },
                 body: JSON.stringify({
+                     title : params.title,
                      empresaid : params.empresaid,
                      tipoNegocio : params.tipoNegocio,
                      Articulo :  params.Articulo,
@@ -91,7 +92,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                      isEnable : params.isEnable,
                      reservacion_Espacio : {
                        empresaID : params.empresaid,
-                       title : ' ' ,
+                       title : params.title ,
                        qty : params.QTY,
                        price : params.price,
                        total : params.total

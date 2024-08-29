@@ -20,14 +20,13 @@ export const InsertReferidos = async params => {
     telefono: params.telefono,
     correo: params.correo,
     template: 'd-4792407683f54c33a0ea4d64d0335147',
-    codigo: 12356 /* params.codigo */,
     completado: params.completado,
     usuarioId: params.usuarioId,
     empresaid: params.empresaid
   }
 
   try {
-    const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferidos`, {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferimiento`, {
       method: 'POST',
 
       headers: {
