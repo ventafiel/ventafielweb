@@ -14,7 +14,7 @@ import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import { Alert, Link, MenuItem, SvgIcon } from '@mui/material'
+import { Alert, SvgIcon } from '@mui/material'
 import LoadingButton from '@mui/lab/LoadingButton'
 
 import classnames from 'classnames'
@@ -48,11 +48,21 @@ const MaskImg = styled('img')({
   insetBlockEnd: 0,
   zIndex: -1
 })
+
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [pass, setPass] = useState<string>('')
+  const [email, setEmail] = useState<string>('')
+  const [token, setToken] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const [alert2, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
   const [rememberMe, setRememberMe] = useState(false)
 
   // Vars
@@ -64,12 +74,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const borderedLightIllustration = '/images/illustrations/auth/LoginPage.png'
 
   // Hooks
-  const { settings } = useSettings()
+  const { settings, updateSettings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
-  const [pass, setPass] = useState<string>('')
-  const [email, setEmail] = useState<string>('')
-  const [Type, setType] = useState<string>('')
 
   const characterIllustration = useImageVariant(
     mode,
@@ -81,75 +88,82 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-  const [token, setToken] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
-  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
-  const { updateSettings } = useSettings()
-  const [alert2, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
-    null
-  )
   const params = {
     user: email,
-    password: pass,
-    tipo: Type
+    password: pass
   }
-
-  useEffect(() => {
-    // Recuperar datos si "Recordar contraseña" fue seleccionado
-    const rememberedEmail = localStorage.getItem('rememberedEmail')
-    const rememberedType = localStorage.getItem('rememberedType')
-
-    if (rememberedEmail) setEmail(rememberedEmail)
-    if (rememberedType) setType(rememberedType)
-  }, [])
 
   const handlerClick = async () => {
     setLoading(true)
 
     const tokens = await AuthLogin(params)
-
     setToken(tokens)
 
-    if (tokens != 'Credeciales no valida') {
+    if (tokens !== 'Credeciales no valida') {
       const valueRequest = await AuthInfo(tokens)
-
       updateSettings({ primaryColor: valueRequest.colorsWeb })
 
       localStorage.setItem('Values', JSON.stringify(valueRequest))
       localStorage.setItem('Token', JSON.stringify(tokens))
-
-      // Recordar credenciales si "Recordar contraseña" está seleccionado
-      if (rememberMe) {
-        localStorage.setItem('rememberedEmail', email)
-        localStorage.setItem('rememberedType', Type)
-      } else {
-        localStorage.removeItem('rememberedEmail')
-        localStorage.removeItem('rememberedType')
-      }
-
-      router.push(`home`)
-      setLoading(false)
+      router.push('home')
     } else {
-      setLoading(false)
+      setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
     }
+
+    setLoading(false)
   }
 
   useEffect(() => {
-    if (token == 'Credeciales no valida') {
+    if (token === 'Credeciales no valida') {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
-    } else if (token != 'Credeciales no valida' && token != '') {
+    } else if (token && token !== 'Credeciales no valida') {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
     }
   }, [token])
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
+  useEffect(() => {
+    if (alert2) {
+      const timer = setTimeout(() => setAlert(null), 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [alert2])
 
   const router = useRouter()
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem('email')
+    const savedPassword = localStorage.getItem('password')
+
+    if (savedEmail && savedPassword) {
+      setEmail(savedEmail)
+      setPass(savedPassword)
+      setRememberMe(true)
+    }
+  }, [])
+
+  const handleRememberMeChange = (e: any) => {
+    setRememberMe(e.target.checked)
+  }
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault()
+
+    if (rememberMe) {
+      // Guardar credenciales en localStorage si "Remember Me" está seleccionado
+      localStorage.setItem('email', email)
+      localStorage.setItem('password', pass)
+    } else {
+      // Limpiar credenciales del localStorage si no está seleccionado
+      localStorage.removeItem('email')
+      localStorage.removeItem('password')
+    }
+
+    // Ejecutar la autenticación
+    await handlerClick()
+  }
+
   return (
     <>
       {alert2 && (
@@ -199,27 +213,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <Typography>Please sign-in to your account and start the adventure</Typography>
             </div>
 
-            <form noValidate autoComplete='off' className='flex flex-col gap-5'>
-              <CustomTextField
-                autoFocus
-                fullWidth
-                select
-                label='Type of User'
-                value={Type}
-                onChange={e => setType(e.target.value)}
-              >
-                <MenuItem key={'p'} value={'p'}>
-                  Proveedor
-                </MenuItem>
-
-                <MenuItem key={'c'} value={'c'}>
-                  Cliente
-                </MenuItem>
-
-                <MenuItem key={'v'} value={'v'}>
-                  Vendedor
-                </MenuItem>
-              </CustomTextField>
+            <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
               <CustomTextField
                 autoFocus
                 fullWidth
@@ -247,29 +241,21 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 }}
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
-                    handlerClick()
+                    handleSubmit(e)
                   }
                 }}
               />
               <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
                 <FormControlLabel
-                  control={<Checkbox checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} />}
+                  control={<Checkbox color='success' checked={rememberMe} onChange={handleRememberMeChange} />}
                   label='Remember me'
-                />
-                <Link href='/forgot-password' underline='hover'>
-                  Forgot Password?
-                </Link>
+                />{' '}
+                <Typography
+                  className='text-link !m-0 cursor-pointer'
+                  onClick={() => router.push('forgot-password')}
+                >{`Forgot password?`}</Typography>
               </div>
-              <LoadingButton
-                fullWidth
-                size='large'
-                type='submit'
-                variant='contained'
-                loading={loading}
-                onClick={() => {
-                  handlerClick()
-                }}
-              >
+              <LoadingButton loading={loading} fullWidth type='submit' variant='contained'>
                 Login
               </LoadingButton>
             </form>
