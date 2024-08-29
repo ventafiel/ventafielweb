@@ -22,6 +22,7 @@ import Calendar from '@/components/Reservaciones/Calendario/Calendar'
 import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 import AddEventSidebarServicios from './AddEventSidebarServicios'
+import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
 
 // CalendarColors Object
 const calendarsColor: any = {
@@ -122,6 +123,52 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
     dispatch({ type: 'selected_all_calendars', view_all })
   }
 
+  const handlerAddEvent  = () =>  {
+
+    if(TipoNegocio == 0) {
+      return  <AddEventSidebar
+      calendars={calendars}
+      calendarApi={calendarApi}
+      handleAddEvent={handleAddEvent}
+      handleUpdateEvent={handleUpdateEvent}
+      handleDeleteEvent={handleDeleteEvent}
+      addEventSidebarOpen={addEventSidebarOpen}
+      handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+      handleSelectEvent={handleSelectEvent}
+      /> 
+      }    
+    
+      
+      if(TipoNegocio == 1) {
+      return  <AddEventSidebarServicios
+        calendars={calendars}
+        calendarApi={calendarApi}
+        handleAddEvent={handleAddEvent}
+        handleUpdateEvent={handleUpdateEvent}
+        handleDeleteEvent={handleDeleteEvent}
+        addEventSidebarOpen={addEventSidebarOpen}
+        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+        handleSelectEvent={handleSelectEvent}
+      />
+      }
+
+      else {        
+      return <AddEventSidebarEmpresa
+        calendars={calendars}
+        calendarApi={calendarApi}
+        handleAddEvent={handleAddEvent}
+        handleUpdateEvent={handleUpdateEvent}
+        handleDeleteEvent={handleDeleteEvent}
+        addEventSidebarOpen={addEventSidebarOpen}
+        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+        handleSelectEvent={handleSelectEvent}
+      />
+
+      }
+      
+           
+  }
+
   return (
     <>
       <SidebarLeft
@@ -153,32 +200,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         />
       </div>
-
-{TipoNegocio == 0 ?    
-
-<AddEventSidebar
-        calendars={calendars}
-        calendarApi={calendarApi}
-        handleAddEvent={handleAddEvent}
-        handleUpdateEvent={handleUpdateEvent}
-        handleDeleteEvent={handleDeleteEvent}
-        addEventSidebarOpen={addEventSidebarOpen}
-        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
-        handleSelectEvent={handleSelectEvent}
-      /> 
-      :
-
-      <AddEventSidebarServicios
-        calendars={calendars}
-        calendarApi={calendarApi}
-        handleAddEvent={handleAddEvent}
-        handleUpdateEvent={handleUpdateEvent}
-        handleDeleteEvent={handleDeleteEvent}
-        addEventSidebarOpen={addEventSidebarOpen}
-        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
-        handleSelectEvent={handleSelectEvent}
-      />
-    }
+      {handlerAddEvent()}
     </>
   )
 }
