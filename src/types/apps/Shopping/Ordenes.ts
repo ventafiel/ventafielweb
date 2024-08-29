@@ -16,6 +16,7 @@ export type OrdenType = {
   DireccionEntrega: string
   Correo: string
   Tarjeta: number
+  imagenCliente: string
 }
 
 export type productosType = {

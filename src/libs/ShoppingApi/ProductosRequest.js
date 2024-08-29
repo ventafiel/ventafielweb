@@ -125,3 +125,19 @@ export const EditIsEnable = async params => {
     throw new Error(error)
   }
 }
+
+export const GetStatusOrder = async params => {
+  console.log(params)
+
+  try {
+    console.log({ params })
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetStatusOrder`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
