@@ -28,8 +28,10 @@ import { useSettings } from '@/@core/hooks/useSettings'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
+import MenuItem from '@mui/material/MenuItem'
 
 import type { SystemMode } from '@core/types'
+// import { Alert, SvgIcon } from '@mui/material'
 
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
@@ -65,6 +67,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   )
   const [rememberMe, setRememberMe] = useState(false)
 
+  const [Type, setType] = useState<string>('')
+
   // Vars
   const darkImg = '/images/pages/auth-mask-dark.png'
   const lightImg = '/images/pages/auth-mask-light.png'
@@ -90,7 +94,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const params = {
     user: email,
-    password: pass
+    password: pass,
+    tipo: Type
   }
 
   const handlerClick = async () => {
@@ -217,6 +222,26 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <CustomTextField
                 autoFocus
                 fullWidth
+                select
+                label='Type of User'
+                value={Type}
+                onChange={e => setType(e.target.value)}
+              >
+                <MenuItem key={'p'} value={'p'}>
+                  Proveedor
+                </MenuItem>
+
+                <MenuItem key={'c'} value={'c'}>
+                  Cliente
+                </MenuItem>
+
+                <MenuItem key={'v'} value={'v'}>
+                  Vendedor
+                </MenuItem>
+              </CustomTextField>
+              <CustomTextField
+                autoFocus
+                fullWidth
                 label='Email or Username'
                 placeholder='Enter your email or username'
                 value={email}
@@ -250,10 +275,22 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   control={<Checkbox color='success' checked={rememberMe} onChange={handleRememberMeChange} />}
                   label='Remember me'
                 />{' '}
-                <Typography
-                  className='text-link !m-0 cursor-pointer'
-                  onClick={() => router.push('forgot-password')}
-                >{`Forgot password?`}</Typography>
+                <a href=''>
+                  <Typography
+                    className='text-end'
+                    color='seagreen'
+                    onClick={() => {
+                      const params = {
+                        correo: email
+                      }
+                      ChangePasswordUserPlataforma(params).then(resp => {
+                        setAlert({ message: resp, severity: 'warning' })
+                      })
+                    }}
+                  >
+                    Forgot password?
+                  </Typography>
+                </a>
               </div>
               <LoadingButton loading={loading} fullWidth type='submit' variant='contained'>
                 Login
