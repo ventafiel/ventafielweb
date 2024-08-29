@@ -52,6 +52,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetOrders } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -198,7 +199,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            {/* {getAvatar({ avatar: row.original.avatar, customer: row.original.customer })} */}
+            {getAvatar({ imagenCliente: row.original.imagenCliente, Cliente: row.original.Cliente })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.Cliente}
@@ -293,19 +294,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<OrdenType, 'avatar' | 'customer'>) => {
-  //   const { avatar, customer } = params
+  const getAvatar = (params: Pick<OrdenType, 'imagenCliente' | 'Cliente'>) => {
+    const { imagenCliente } = params
 
-  // if (avatar) {
-  //   return <CustomAvatar src={avatar} skin='light' size={34} />
-  // } else {
-  //   return (
-  //     <CustomAvatar skin='light' size={34}>
-  //       {getInitials(customer as string)}
-  //     </CustomAvatar>
-  //   )
-  // }
-  // }
+    if (imagenCliente) {
+      return <CustomAvatar src={imagenCliente} skin='light' size={34} />
+    } else {
+      return <CustomAvatar skin='light' size={34}></CustomAvatar>
+    }
+  }
 
   return (
     <>
