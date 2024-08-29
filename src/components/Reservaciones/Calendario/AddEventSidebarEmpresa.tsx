@@ -37,6 +37,7 @@ import { useParams } from 'next/navigation'
 import { Alert } from '@mui/material'
 import { locale } from 'moment'
 import { GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
 
 
 interface PickerProps {
@@ -129,7 +130,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
 
   const DataRequest:any = UseFidelizacionHook(GetService, InfoUser.empresaId)
-  const OperadoresData:any = UseFidelizacionHook(GetService, InfoUser.empresaId)
+  const OperadoresData:any = UseFidelizacionHook(GetOperadoresFiltro, InfoUser.empresaId)
 
   const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
 
