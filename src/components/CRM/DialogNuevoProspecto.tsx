@@ -1,6 +1,6 @@
 'use client'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 import { Avatar, Box, Divider, Grid, MenuItem, styled } from '@mui/material'
@@ -18,17 +18,37 @@ import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
+import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
+import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
 // import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
+
+type FormDataType = {
+  salesPersonName?: string
+  companyName: string
+  vatRegistrationNumber: string
+  address: string
+  city: string
+  firstName: string
+  middleName: string
+  surName: string
+  phoneNumber: string
+  email: string
+  sellerId: number
+  salesPersonCode: string
+  fullName: string
+  isEnabled: boolean
+  type?: number
+}
 
 type PropCreate = {
   open: boolean
   onClose: () => void
   onCloseUpdate: () => void
   type: number
-  data?: CustomerType
+  data?: ProspectosTableTypes
 }
 
 type FileProp = {
@@ -58,16 +78,36 @@ const StyledBox = styled(Box)(() => ({
   }
 }))
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
-  const handleCloseUpdate = async () => {
-    onCloseUpdate()
-  }
+const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     onClose()
   }
 
   const [files, setFiles] = useState<File[]>([])
+  const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
+
+  const initialData: FormDataType = {
+    salesPersonName: '',
+    companyName: '',
+    vatRegistrationNumber: '',
+    address: '',
+    city: '',
+    firstName: '',
+    middleName: '',
+    surName: '',
+    phoneNumber: '',
+    email: '',
+    sellerId: 0,
+    salesPersonCode: '',
+    fullName: '',
+    isEnabled: false,
+    type: 0
+  }
+
+  // States
+  const [formData, setFormData] = useState<FormDataType>(initialData)
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -82,6 +122,39 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
   const img = files.map((file: FileProp) => (
     <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
   ))
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    const params = {
+      companyName: formData.companyName,
+      vatRegistrationNumber: formData.vatRegistrationNumber,
+      address: formData.address,
+      city: formData.city,
+      firstName: formData.firstName,
+      middleName: formData.middleName,
+      surName: formData.surName,
+      phoneNumber: formData.phoneNumber,
+      email: formData.email,
+      sellerId: formData.sellerId,
+      salesPersonCode: formData.salesPersonCode,
+      salesPersonName: formData.salesPersonName,
+      type: formData.type
+    }
+
+    InsertProspecto(params)
+    onCloseUpdate()
+    setFormData(initialData)
+    //updateTable()
+  }
+
+  useEffect(() => {
+    GetSellers(valor.companycode).then(response => {
+      if (Array.isArray(response)) {
+        setVendedores(response)
+      }
+    })
+  }, [open])
 
   return (
     <>
@@ -116,129 +189,201 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
 
         <DialogContent>
           <CardContent>
-            <Grid container spacing={4}>
-              <Grid
-                item
-                xs={3}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center', // Centra horizontalmente (opcional)
-                  alignItems: 'center' // Centra verticalmente // Ajusta la altura del contenedor
-                }}
-              >
-                <StyledBox {...getRootProps({ className: 'dropzone' })}>
-                  <input {...getInputProps()} />
-                  {data ? (
-                    <img src={String(data)} alt='Uploaded' />
-                  ) : files.length ? (
-                    img
-                  ) : (
-                    <div className='flex items-center flex-col'>
-                      <br />
-                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                        <i className='tabler-camera-plus' />
-                      </Avatar>
-                    </div>
-                  )}
-                </StyledBox>
-              </Grid>
-              <Grid item xs={9}>
-                <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
-                  <Grid item xs={12}>
-                    <div className='pb-5'>
-                      <Typography>Información de la empresa</Typography>
-                    </div>
-                    <Divider className='mb-3' />
-                  </Grid>
-                  <Grid item xs={12} sm={4} md={3} lg={3}>
-                    <Typography>Nombre</Typography>
-                    <CustomTextField name='nombre' value='' fullWidth />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>Correo Electrónico</Typography>
-                    <CustomTextField name='correo' value='' fullWidth />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>Telefono</Typography>
-                    <CustomTextField name='telefono' value='' fullWidth />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>RNC</Typography>
-                    <CustomTextField name='rnc' value='' fullWidth />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>País</Typography>
-                    <CustomTextField select name='pais' value='' fullWidth>
-                      <MenuItem value={1}>Ferreteria</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>Estado</Typography>
-                    <CustomTextField name='estado' value='' fullWidth />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>Ciudad</Typography>
-                    <CustomTextField name='ciudad' value='' fullWidth />
-                  </Grid>
-
-                  <Grid item xs={12} sm={8} md={3} lg={3}>
-                    <Typography>Tipo</Typography>
-                    <CustomTextField select name='tipo' value='' fullWidth>
-                      <MenuItem value={1}>Ferreteria</MenuItem>
-                    </CustomTextField>
-                  </Grid>
-                </Grid>
-
+            <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+              <Grid container spacing={4}>
                 <Grid
-                  container
-                  spacing={3}
-                  display='flex'
-                  justifyContent='center'
-                  alignItems='center'
-                  className='mt-10'
+                  item
+                  xs={3}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center', // Centra horizontalmente (opcional)
+                    alignItems: 'center' // Centra verticalmente // Ajusta la altura del contenedor
+                  }}
                 >
-                  <Grid item xs={12}>
-                    <div className='pb-5'>
-                      <Typography>Contacto Principal</Typography>
-                    </div>
-                    <Divider className='mb-3' />
-                  </Grid>
-                  <Grid item xs={12} sm={4} md={4} lg={4}>
-                    <Typography>Nombre</Typography>
-                    <CustomTextField name='nombreContacto' value='' fullWidth />
+                  <StyledBox {...getRootProps({ className: 'dropzone' })}>
+                    <input {...getInputProps()} />
+                    {data ? (
+                      <img src={String(data)} alt='Uploaded' />
+                    ) : files.length ? (
+                      img
+                    ) : (
+                      <div className='flex items-center flex-col'>
+                        <br />
+                        <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                          <i className='tabler-camera-plus' />
+                        </Avatar>
+                      </div>
+                    )}
+                  </StyledBox>
+                </Grid>
+                <Grid item xs={9}>
+                  <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+                    <Grid item xs={12}>
+                      <div className='pb-5'>
+                        <Typography>Información de la empresa</Typography>
+                      </div>
+                      <Divider className='mb-3' />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                      <Typography>Nombre de la compañia</Typography>
+                      <CustomTextField
+                        name='companyName'
+                        value={formData.companyName}
+                        onChange={e => setFormData({ ...formData, companyName: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                      <Typography>RNC</Typography>
+                      <CustomTextField
+                        name='rnc'
+                        value={formData.vatRegistrationNumber}
+                        onChange={e => setFormData({ ...formData, vatRegistrationNumber: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                      <Typography>Tipo</Typography>
+                      <CustomTextField
+                        disabled
+                        select
+                        name='tipo'
+                        value={formData.type}
+                        onChange={e => setFormData({ ...formData, type: Number(e.target.value) })}
+                        fullWidth
+                      >
+                        <MenuItem value={1}>1</MenuItem>
+                        <MenuItem value={2}>2</MenuItem>
+                      </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                      <Typography>Vendedor</Typography>
+                      <CustomTextField
+                        select
+                        name='vendedor'
+                        value={formData.salesPersonCode}
+                        onChange={e => {
+                          const selectedOption = vendedores.find(option => option.salesPersonCode === e.target.value)
+                          setFormData({
+                            ...formData,
+                            salesPersonCode: e.target.value,
+                            salesPersonName: selectedOption?.fullName
+                          })
+                        }}
+                        fullWidth
+                      >
+                        {vendedores.map(option => (
+                          <MenuItem
+                            key={option.salesPersonCode}
+                            value={option.salesPersonCode}
+                            disabled={option.isEnabled ? true : false}
+                          >
+                            {option.fullName}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Direccion</Typography>
+                      <CustomTextField
+                        name='Adress'
+                        value={formData.address}
+                        onChange={e => setFormData({ ...formData, address: e.target.value })}
+                        fullWidth
+                      ></CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Ciudad</Typography>
+                      <CustomTextField
+                        name='ciudad'
+                        value={formData.city}
+                        onChange={e => setFormData({ ...formData, city: e.target.value })}
+                        fullWidth
+                      >
+                        <MenuItem value='Santo Domingo'>Santo Domingo</MenuItem>
+                      </CustomTextField>
+                    </Grid>
                   </Grid>
 
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Correo Electrónico</Typography>
-                    <CustomTextField name='correoContacto' value='' fullWidth />
+                  <Grid
+                    container
+                    spacing={3}
+                    display='flex'
+                    justifyContent='center'
+                    alignItems='center'
+                    className='mt-10'
+                  >
+                    <Grid item xs={12}>
+                      <div className='pb-5'>
+                        <Typography>Contacto Principal</Typography>
+                      </div>
+                      <Divider className='mb-3' />
+                    </Grid>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                      <Typography>Nombre</Typography>
+                      <CustomTextField
+                        name='nombre'
+                        value={formData.firstName}
+                        onChange={e => setFormData({ ...formData, firstName: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                      <Typography>Segundo Nombre</Typography>
+                      <CustomTextField
+                        name='segundoNombre'
+                        value={formData.middleName}
+                        onChange={e => setFormData({ ...formData, middleName: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                      <Typography>Apellido</Typography>
+                      <CustomTextField
+                        name='Apellido'
+                        value={formData.surName}
+                        onChange={e => setFormData({ ...formData, surName: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Correo Electrónico</Typography>
+                      <CustomTextField
+                        name='correo'
+                        value={formData.email}
+                        onChange={e => setFormData({ ...formData, email: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                      <Typography>Telefono</Typography>
+                      <CustomTextField
+                        name='telefono'
+                        value={formData.phoneNumber}
+                        onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
+                        fullWidth
+                      />
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center' className='mt-6'>
+                  <Grid item>
+                    <Button onClick={handleClose} variant='tonal' color='secondary'>
+                      Cancelar
+                    </Button>
                   </Grid>
 
-                  <Grid item xs={12} sm={8} md={4} lg={4}>
-                    <Typography>Telefono</Typography>
-                    <CustomTextField name='telefonoContacto' value='' fullWidth />
+                  <Grid item>
+                    <Button variant='contained' type='submit' className='is-full sm:is-auto'>
+                      Guardar
+                    </Button>
                   </Grid>
                 </Grid>
               </Grid>
-              <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center' className='mt-6'>
-                <Grid item>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    Cancelar
-                  </Button>
-                </Grid>
-
-                <Grid item>
-                  <Button variant='contained' onClick={handleCloseUpdate} className='is-full sm:is-auto'>
-                    Guardar
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
+            </form>
           </CardContent>
         </DialogContent>
       </Dialog>
@@ -246,4 +391,4 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
   )
 }
 
-export default DialogCrearOportunidad
+export default DialogNuevoProspecto

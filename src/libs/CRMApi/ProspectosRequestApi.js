@@ -1,0 +1,87 @@
+import { CrmApi } from '../ApiConfi'
+
+export const GetProspectosList = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/GetProspectosList?companyCode=${params}&pageNumber=1`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const GetSellers = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/GetSellers?companyCode=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const InsertProspecto = async params => {
+  let data = {
+    companyName: params.companyName,
+    address: params.address,
+    city: params.city,
+    firstName: params.firstName,
+    middleName: params.middleName,
+    surName: params.surName,
+    phoneNumber: params.phoneNumber,
+    email: params.email,
+    vatRegistrationNumber: params.vatRegistrationNumber,
+    salesPersonCode: params.salesPersonCode,
+    salesPersonName: params.salesPersonName
+  }
+  try {
+    await fetch(`${CrmApi}/CRM/InsertProspecto`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const EditProspecto = async params => {
+  debugger
+  let data = {
+    id: params.id,
+    companyName: params.companyName,
+    address: params.address,
+    city: params.city,
+    firstName: params.firstName,
+    middleName: params.middleName,
+    surName: params.surName,
+    phoneNumber: params.phoneNumber,
+    email: params.email,
+    vatRegistrationNumber: params.vatRegistrationNumber,
+    salesPersonCode: params.salesPersonCode,
+    salesPersonName: params.salesPersonName,
+    contactCode: params.contactCode,
+    sellerId: params.sellerId,
+    companyId: params.companyId,
+    type: params.type
+  }
+  try {
+    await fetch(
+      `${CrmApi}/CRM/EditProspecto?Id=${data.id}&SalesPersonCode=${data.salesPersonCode}&ContactCode=${data.contactCode}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      }
+    )
+  } catch (error) {
+    throw new Error(error)
+  }
+}
