@@ -59,14 +59,15 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const [Data, SetData] = useState([] as ZonaType [])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
 
-
+  
   useEffect(()=> {
     SetData(...[DataLocalidades.data]) 
     SetDataServicios(...[RequestServicios.data])
-  }, [DataLocalidades.data])
-
+  }, [DataLocalidades.data, RequestServicios.data])
+  
   const params = useParams()
-
+  
+  console.log(DataServicios.result)
   localStorage.setItem("Localidades", JSON.stringify(DataLocalidades.data))
   localStorage.setItem("Servicios", JSON.stringify(DataServicios.result))
 

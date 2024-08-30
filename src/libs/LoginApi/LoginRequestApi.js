@@ -83,3 +83,24 @@ export const ChangePasswordUserPlataforma = async (params, empresaid = null) => 
     throw error
   }
 }
+
+export const ChangeUserInfo = async params => {
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/ChangeUserInfo`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error changing password:', error)
+    throw error
+  }
+}

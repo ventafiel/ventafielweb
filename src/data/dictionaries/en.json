@@ -152,7 +152,10 @@
         "BotonAceptar": "Accept",
         "pais": "Country",
         "modificar": "Modify",
-        "eliminar": "Delete"
+        "eliminar": "Delete",
+        "newpass": "New Password",
+        "oldpass": "Old Password",
+        "confpass": "Confirm New Password"
       },
       "formcontactos": {
         "nombre": "Name",
@@ -1046,5 +1049,103 @@
   "CreditLine": {
     "Panel": "Panel"
   },
-  "botonExportar": "Export"
+  "botonExportar": "Export",
+  "FrequentlyAskedQuestions": {
+    "ID1": {
+      "id": "1",
+      "title": "Client Management",
+      "subtitle": "Frequently asked questions about client management",
+      "icon": "person",
+      "questionsAnswers": {
+        "id1": {
+          "question": "How to view a client's cards?",
+          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"View cards\"."
+        },
+        "id2": {
+          "question": "How to view the expiration date of the cards?",
+          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"View cards\". A sub-screen appears where the expiration date is in the last column."
+        },
+        "id3": {
+          "question": "How to apply payments to a client?",
+          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"Apply payments\". A sub-screen appears with all the client's information."
+        },
+        "id4": {
+          "question": "How to decrease a client's balance?",
+          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"Decrease balance\". A sub-screen appears that asks for payment information."
+        }
+      }
+    },
+    "ID2": {
+      "id": "2",
+      "title": "Queries and Reports",
+      "subtitle": "Frequently asked questions about queries and reports",
+      "icon": "query_stats",
+      "questionsAnswers": {
+        "id1": {
+          "question": "How to cancel a transaction?",
+          "answer": "Yes. Go to \"Query\", enter \"Transaction\", filter by dates and cardholder. Check the transaction, go to the action wheel, choose \"Cancel\", and the transaction will turn red and the amount will be credited back to the client."
+        },
+        "id2": {
+          "question": "How to filter transactions by branch?",
+          "answer": "Yes. Go to \"Query\", enter \"Transaction\", select the branch and dates, and click \"Refresh\". The transactions for the selected branch will be filtered."
+        },
+        "id3": {
+          "question": "How to export data to Excel?",
+          "answer": "Yes. In the \"Transaction\" section, you can view data by clients, cardholders, and by branch, all marked in red. You can export this data in Excel and TXT."
+        },
+        "id4": {
+          "question": "How to create a new operator?",
+          "answer": "Yes. Go to \"Administration\", enter \"Operators\", in the action wheel choose \"Create\". A sub-screen will appear requesting various details."
+        }
+      }
+    },
+    "ID3": {
+      "id": "3",
+      "title": "Product and Service Management",
+      "subtitle": "Frequently asked questions about products and services",
+      "icon": "category",
+      "questionsAnswers": {
+        "id1": {
+          "question": "How to modify a product?",
+          "answer": "Yes. Go to \"Administration\", enter \"Products and Services\", check the product in the list, go to the action wheel, and choose \"Modify\". A sub-screen will appear with the product information."
+        },
+        "id2": {
+          "question": "Is there a limit to the number of products that can be created?",
+          "answer": "There is no limit to the number of products that can be created."
+        }
+      }
+    },
+    "ID4": {
+      "id": "4",
+      "title": "Data Export",
+      "subtitle": "Frequently asked questions about data export",
+      "icon": "file_download",
+      "questionsAnswers": {
+        "id1": {
+          "question": "How to export transaction data to Excel?",
+          "answer": "Yes. In \"Query\", enter \"Transaction\", select the dates, go to the action wheel, and choose \"Export to Excel\"."
+        },
+        "id2": {
+          "question": "How to export account statements to Excel?",
+          "answer": "Yes. In \"Company\", enter \"Account Statement\", filter the dates you need, and in the action wheel, you can export them to Excel."
+        },
+        "id3": {
+          "question": "How to export recharges and payments to Excel?",
+          "answer": "Yes. In \"Query\", enter \"Recharges and Payments\", filter by client, select the dates you need, click \"Refresh\", and in the action wheel, you can export them to Excel."
+        }
+      }
+    },
+    "ID5": {
+      "id": "5",
+      "title": "User Management",
+      "subtitle": "Frequently asked questions about user management",
+      "icon": "security",
+      "questionsAnswers": {
+        "id1": {
+          "question": "How to create a new user?",
+          "answer": "Yes. In \"Security\", enter \"Users\", in the action wheel choose \"Create\". A screen will appear with the necessary data and roles for creation."
+        }
+      }
+    }
+  }
 }

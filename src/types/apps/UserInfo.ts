@@ -1,7 +1,8 @@
 export type Values = {
   clientcode?: string
   clienteId?: number
-  usuarioId?: number
+  usuarioid?: number
+  usuarioRolId?: number
   companycode?: string
   empresaId?: number
   empresaName?: string
@@ -9,6 +10,8 @@ export type Values = {
   tipoUsuariO?: string
   colorWeb?: string
   imageURL?: string
+  correo?: string
+  photoUsuario?: string
   modulos?: modulos
   ContactCode?: string
 }
