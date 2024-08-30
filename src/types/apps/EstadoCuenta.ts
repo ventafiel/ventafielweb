@@ -4,4 +4,6 @@ export type EstadoCuenta = {
   expirationDate: string
   importRemain: number
   invoiceDescription: string
+  Monto: string
+  BalancePendiente: string
 }
