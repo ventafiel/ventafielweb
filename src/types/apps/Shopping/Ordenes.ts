@@ -1,16 +1,34 @@
 export type OrdenType = {
-  ordenId: number
-  avatar: string
-  date: string
-  customer: string
-  payment: string
-  status: string
-  metodo: string
+  ID: number
+  ClienteID: number
+  EmpresaID: number
+  PaymentID: number
+  Subtotal: number
+  Total: number
+  StatusID: number
+  Fecha: Date
+  review: number
+  comment: string
+  Cliente: string
+  NombreEstado: string
+  Pago: string
+  TarifaEnvio: number
+  DireccionEntrega: string
+  Correo: string
+  Tarjeta: number
+  imagenCliente: string
 }
 
 export type productosType = {
-  producto: string
-  price: number
-  qty: number
-  total: number
+  ID: number
+  OrdenID: number
+  ProductoID: number
+  QTY: number
+  ITBS: number
+  Monto: number
+  empresaid: number
+  TarifaEnvio: number
+  DireccionEntrega: string
+  Total: number
+  NombreProducto: string
 }

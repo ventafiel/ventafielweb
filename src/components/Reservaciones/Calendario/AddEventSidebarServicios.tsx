@@ -239,6 +239,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
      calendarApi.refetchEvents()
      handleSidebarClose()
+     location.reload()
   }
 
   const RenderSidebarFooter = () => {

@@ -152,7 +152,10 @@
         "BotonAceptar": "Accepter",
         "pais": "Pays",
         "modificar": "Modifier",
-        "eliminar": "Supprimer"
+        "eliminar": "Supprimer",
+        "newpass": "Nouveau Mot de Passe",
+        "oldpass": "Ancien Mot de Passe",
+        "confpass": "Confirmer Nouveau Mot de Passe"
       },
       "formcontactos": {
         "nombre": "Nom",
@@ -1041,5 +1044,103 @@
       "ventas": "Ventes"
     }
   },
-  "botonExportar": "Exporter"
+  "botonExportar": "Exporter",
+  "FrequentlyAskedQuestions": {
+    "ID1": {
+      "id": "1",
+      "title": "Gestion des Clients",
+      "subtitle": "Questions fréquemment posées sur la gestion des clients",
+      "icon": "person",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment voir les cartes d'un client ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Voir les cartes\"."
+        },
+        "id2": {
+          "question": "Comment voir la date d'expiration des cartes ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Voir les cartes\". Un sous-écran apparaît où la date d'expiration se trouve dans la dernière colonne."
+        },
+        "id3": {
+          "question": "Comment appliquer des paiements à un client ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Appliquer des paiements\". Un sous-écran apparaît avec toutes les informations du client."
+        },
+        "id4": {
+          "question": "Comment diminuer le solde d'un client ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Diminution du solde\". Un sous-écran apparaît qui demande les informations de paiement."
+        }
+      }
+    },
+    "ID2": {
+      "id": "2",
+      "title": "Requêtes et Rapports",
+      "subtitle": "Questions fréquemment posées sur les requêtes et rapports",
+      "icon": "query_stats",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment annuler une transaction ?",
+          "answer": "Oui. Allez dans \"Requête\", entrez dans \"Transaction\", filtrez par dates et par titulaire de la carte. Cochez la transaction, allez à la roue d'actions, choisissez \"Annuler\", et la transaction deviendra rouge et le montant sera crédité au client."
+        },
+        "id2": {
+          "question": "Comment filtrer les transactions par succursale ?",
+          "answer": "Oui. Allez dans \"Requête\", entrez dans \"Transaction\", sélectionnez la succursale et les dates, et cliquez sur \"Actualiser\". Les transactions de la succursale sélectionnée seront filtrées."
+        },
+        "id3": {
+          "question": "Comment exporter des données vers Excel ?",
+          "answer": "Oui. Dans la section \"Transaction\", vous pouvez visualiser les données par clients, titulaires de carte et par succursale, tous marqués en rouge. Vous pouvez exporter ces données en Excel et TXT."
+        },
+        "id4": {
+          "question": "Comment créer un nouvel opérateur ?",
+          "answer": "Oui. Allez dans \"Administration\", entrez dans \"Opérateurs\", dans la roue d'actions, choisissez \"Créer\". Un sous-écran apparaîtra demandant divers détails."
+        }
+      }
+    },
+    "ID3": {
+      "id": "3",
+      "title": "Gestion des Produits et Services",
+      "subtitle": "Questions fréquemment posées sur les produits et services",
+      "icon": "category",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment modifier un produit ?",
+          "answer": "Oui. Allez dans \"Administration\", entrez dans \"Produits et Services\", cochez le produit dans la liste, allez à la roue d'actions, et choisissez \"Modifier\". Un sous-écran apparaîtra avec les informations du produit."
+        },
+        "id2": {
+          "question": "Y a-t-il une limite pour la création de produits ?",
+          "answer": "Il n'y a pas de limite pour la création de produits."
+        }
+      }
+    },
+    "ID4": {
+      "id": "4",
+      "title": "Exportation de Données",
+      "subtitle": "Questions fréquemment posées sur l'exportation de données",
+      "icon": "file_download",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment exporter des données de transaction vers Excel ?",
+          "answer": "Oui. Dans \"Requête\", entrez dans \"Transaction\", sélectionnez les dates, allez à la roue d'actions, et choisissez \"Exporter vers Excel\"."
+        },
+        "id2": {
+          "question": "Comment exporter des relevés de compte vers Excel ?",
+          "answer": "Oui. Dans \"Entreprise\", entrez dans \"Relevé de Compte\", filtrez les dates nécessaires, et dans la roue d'actions, vous pouvez les exporter vers Excel."
+        },
+        "id3": {
+          "question": "Comment exporter des recharges et paiements vers Excel ?",
+          "answer": "Oui. Dans \"Requête\", entrez dans \"Recharges et Paiements\", filtrez par client, sélectionnez les dates nécessaires, cliquez sur \"Actualiser\", et dans la roue d'actions, vous pouvez les exporter vers Excel."
+        }
+      }
+    },
+    "ID5": {
+      "id": "5",
+      "title": "Gestion des Utilisateurs",
+      "subtitle": "Questions fréquemment posées sur la gestion des utilisateurs",
+      "icon": "security",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment créer un nouvel utilisateur ?",
+          "answer": "Oui. Dans \"Sécurité\", entrez dans \"Utilisateurs\", dans la roue d'actions, choisissez \"Créer\". Un écran apparaîtra avec les données et rôles nécessaires pour la création."
+        }
+      }
+    }
+  }
 }

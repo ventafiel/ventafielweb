@@ -29,3 +29,87 @@ export const GetSatisfaccion = async params => {
     throw new Error(error)
   }
 }
+
+export const CountReviews = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviews?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CountReviewsByWeek = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByWeek?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CountReviewsByStars = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStars?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CountReviewsByDay = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByDay?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CountOrdersByStatus = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountOrdersByStatus?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetOrdenesDetalles = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrdenesDetalles?ordenid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CountOrdersByClient = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountOrdersByClient?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

@@ -53,23 +53,22 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
-  const DataRequest:any = UseFidelizacionHook((TipoNegocio == 0 ? GetLocalidades :GetServices) , UserInfo.empresaId)
+  const DataLocalidades:any = UseFidelizacionHook(GetLocalidades , UserInfo.empresaId)
+  const RequestServicios:any = UseFidelizacionHook(GetServices , UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ZonaType [])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
 
-
+  
   useEffect(()=> {
-
-    TipoNegocio == 0 ?  
-    SetData(...[DataRequest.data]) 
-    :SetDataServicios(...[DataRequest.data])
-
-  }, [DataRequest.data])
-
+    SetData(...[DataLocalidades.data]) 
+    SetDataServicios(...[RequestServicios.data])
+  }, [DataLocalidades.data, RequestServicios.data])
+  
   const params = useParams()
-
-  localStorage.setItem("Localidades", JSON.stringify(DataRequest.data))
+  
+  console.log(DataServicios.result)
+  localStorage.setItem("Localidades", JSON.stringify(DataLocalidades.data))
   localStorage.setItem("Servicios", JSON.stringify(DataServicios.result))
 
 

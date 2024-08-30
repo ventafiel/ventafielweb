@@ -85,6 +85,7 @@ import { GetSatisfaccion } from '@/libs/ShoppingApi/OrdenesRequest'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
 // import Table from '@mui/material/Table'
 import { format } from 'date-fns'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -166,6 +167,9 @@ type Ratings = {
   ProductoID: number
   NombreEstado: string
   nombreProducto: string
+  imagenCliente: string
+  imagenProducto: string
+  nombreCliente: string
 }
 
 // Column Definitions
@@ -228,7 +232,10 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         header: 'Producto',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
+            {getimagenProducto({
+              imagenProducto: row.original.imagenProducto,
+              nombreProducto: row.original.nombreProducto
+            })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombreProducto}
@@ -242,7 +249,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         header: 'Reviewer',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, reviewer: row.original.reviewer })} */}
+            {getAvatar({ imagenCliente: row.original.imagenCliente, nombreCliente: row.original.nombreCliente })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombreCliente}
@@ -330,20 +337,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         cell: ({ row }) => {
           return <Chip label={row.original.NombreEstado} color='success' size='small' variant='tonal' />
         }
-      }),
-      columnHelper.accessor('acciones', {
-        header: 'Acciones',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.acciones}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -379,19 +372,21 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<Ratings, 'avatar' | 'reviewer'>) => {
-  //   const { avatar, reviewer } = params
+  const getAvatar = (params: Pick<Ratings, 'imagenCliente' | 'nombreCliente'>) => {
+    const { imagenCliente } = params
 
-  //   if (avatar) {
-  //     return <CustomAvatar src={avatar} skin='light' size={34} />
-  //   } else {
-  //     return (
-  //       <CustomAvatar skin='light' size={34}>
-  //         {getInitials(reviewer as string)}
-  //       </CustomAvatar>
-  //     )
-  //   }
-  // }
+    if (imagenCliente) {
+      return <CustomAvatar src={imagenCliente} skin='light' size={34} />
+    } else return <CustomAvatar skin='light' size={34} />
+  }
+
+  const getimagenProducto = (params: Pick<Ratings, 'imagenProducto' | 'nombreProducto'>) => {
+    const { imagenProducto } = params
+
+    if (imagenProducto) {
+      return <CustomAvatar src={imagenProducto} skin='light' size={34} />
+    } else return <CustomAvatar skin='light' size={34} />
+  }
 
   return (
     <>

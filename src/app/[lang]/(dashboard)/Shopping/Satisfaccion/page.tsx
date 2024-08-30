@@ -1,11 +1,33 @@
+'use client'
 import ChartReview from '@/components/E-Commerce/ChartReview'
 import { Card, CardContent, Chip, Grid, Icon, LinearProgress, Typography } from '@mui/material'
 
-import { getServerMode } from '@core/utils/serverHelpers'
+// import { getServerMode } from '@core/utils/serverHelpers'
 import TablaSatisfaccion from '@/components/E-Commerce/TablaSatisfaccion'
+import { useEffect, useState } from 'react'
+import { CountReviews, CountReviewsByWeek, CountReviewsByStars } from '@/libs/ShoppingApi/OrdenesRequest'
+
+interface StarCount {
+  review: number
+  review_count: number
+}
 
 function Satisfaccion() {
-  const serverMode = getServerMode()
+  // const serverMode = getServerMode()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [totalOpiniones, setTotalOpiniones] = useState<number>(0)
+  const [totalOpinionesSemanal, setTotalOpinionesSemanal] = useState<number>(0)
+
+  const [opinionesPorEstrella, setOpinionesPorEstrella] = useState<{ [key: number]: number }>({
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0
+  })
+
+  const [promedioEstrellas, setPromedioEstrellas] = useState<number>(0)
 
   // const Opniones: any[] = [
   //   {
@@ -24,6 +46,72 @@ function Satisfaccion() {
   //   }
   // ]
 
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    CountReviews(params)
+      .then(result => {
+        setTotalOpiniones(result[0])
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [valor.empresaId])
+
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    CountReviewsByWeek(params)
+      .then(result => {
+        setTotalOpinionesSemanal(result[0])
+      })
+      .catch(error => {
+        console.error('Error fetching states:', error)
+      })
+  }, [valor.empresaId])
+
+  useEffect(() => {
+    const params = {
+      empresaid: valor.empresaId
+    }
+
+    CountReviewsByStars(params)
+      .then((result: StarCount[]) => {
+        // Especifica que result es un array de StarCount
+        // Usar reduce con tipos especificados
+        const starCounts = result.reduce(
+          (acc: { [key: number]: number }, item: StarCount) => {
+            acc[item.review] = item.review_count
+
+            return acc
+          },
+          { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+        )
+
+        setOpinionesPorEstrella(starCounts)
+
+        const totalReviews = Object.values(starCounts).reduce((a, b) => a + b, 0)
+
+        const sumOfStars = Object.keys(starCounts).reduce(
+          (sum, star) => sum + parseInt(star) * starCounts[parseInt(star)],
+          0
+        )
+
+        const average = totalReviews ? (sumOfStars / totalReviews).toFixed(1) : '0'
+
+        setPromedioEstrellas(parseFloat(average))
+      })
+      .catch(error => {
+        console.error('Error fetching reviews by stars:', error)
+      })
+  }, [valor.empresaId])
+
+  const totalEstrellas = Object.values(opinionesPorEstrella).reduce((a, b) => a + b, 0)
+
   return (
     <>
       <Grid container spacing={3}>
@@ -33,17 +121,30 @@ function Satisfaccion() {
               <Grid container spacing={3}>
                 <Grid item xs={12} sm={6} className='border-r'>
                   <div style={{ display: 'flex', alignItems: 'center', color: '#7367F0' }}>
-                    <h2>4.8&nbsp;</h2>
+                    <h2>{promedioEstrellas}&nbsp;</h2>
                     <Icon className='tabler-star-filled' color='primary' />
                   </div>
                   <Typography style={{ color: 'black' }}>
-                    <strong>187 Opiniones en Total</strong>
+                    <strong>{totalOpiniones} Opiniones en Total</strong>
                   </Typography>
                   <Typography>Todas las reseñas son de clientes genuinos</Typography>
-                  <Chip variant='tonal' size='small' color='primary' label='+5 Esta Semana' />
+                  <Chip variant='tonal' size='small' color='primary' label={`+${totalOpinionesSemanal} Esta Semana`} />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
+                  {Object.keys(opinionesPorEstrella).map(star => {
+                    const starNumber = parseInt(star)
+                    const value = opinionesPorEstrella[starNumber]
+                    const percentage = totalEstrellas ? (value / totalEstrellas) * 100 : 0
+
+                    return (
+                      <div key={star} className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography className='font-medium mbe-1.5'>{starNumber} Estrellas&nbsp;&nbsp;</Typography>
+                        <LinearProgress variant='determinate' value={percentage} style={{ width: '63%' }} />
+                        <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;{value}</Typography>
+                      </div>
+                    )
+                  })}
+                  {/* <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
                     <Typography className='font-medium mbe-1.5'>5 Estrellas&nbsp;&nbsp;</Typography>
                     <LinearProgress variant='determinate' value={80} style={{ width: '63%' }} />
                     <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;124</Typography>
@@ -55,19 +156,19 @@ function Satisfaccion() {
                   </div>
                   <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
                     <Typography className='font-medium mbe-1.5'>3 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={30} style={{ width: '66%' }} />
+                    <LinearProgress variant='determinate' value={30} style={{ width: '63%' }} />
                     <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;12</Typography>
                   </div>
                   <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
                     <Typography className='font-medium mbe-1.5'>2 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={25} style={{ width: '68%' }} />
+                    <LinearProgress variant='determinate' value={25} style={{ width: '63%' }} />
                     <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;7</Typography>
                   </div>
                   <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>1 Estrella&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={10} style={{ width: '70%' }} />
+                    <Typography className='font-medium mbe-1.5'>1 Estrella &nbsp; &nbsp;</Typography>
+                    <LinearProgress variant='determinate' value={10} style={{ width: '63%' }} />
                     <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;2</Typography>
-                  </div>
+                  </div> */}
                 </Grid>
               </Grid>
             </CardContent>
@@ -75,7 +176,7 @@ function Satisfaccion() {
         </Grid>
 
         <Grid item xs={12} sm={6}>
-          <ChartReview serverMode={serverMode} />
+          <ChartReview />
 
           {/* <Card>
             <CardContent>...</CardContent>
