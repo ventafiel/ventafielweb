@@ -307,6 +307,8 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
+              {/* {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })} */}
+
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombre}
               </Typography>
@@ -382,6 +384,20 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
+
+  // const getAvatar = (params: Pick<ClientesTypes2, 'imageUrl' | 'nombre'>) => {
+  //   const { imageUrl } = params
+
+  //   if (imageUrl) {
+  //     return <CustomAvatar src={imageUrl} skin='light' size={34} variant='square' />
+  //   } else {
+  //     return (
+  //       <CustomAvatar skin='light' size={34} variant='square'>
+  //         {/* {getInitials(nombre as string)} */}
+  //       </CustomAvatar>
+  //     )
+  //   }
+  // }
 
   return (
     <>

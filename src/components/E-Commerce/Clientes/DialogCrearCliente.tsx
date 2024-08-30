@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
-import { Avatar, Box, FormControlLabel, Grid, styled, Switch } from '@mui/material'
+import { Alert, AlertTitle, Avatar, Box, FormControlLabel, Grid, styled, Switch } from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CardContent from '@mui/material/CardContent'
@@ -79,7 +79,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     nombre: data?.nombre || '',
     correo: data?.correo || '',
     password: data?.password || '',
-    tarjetaid: data?.tarjetaid || '',
+
     isEnable: data?.isEnable || false,
     confirmPassword: data?.password || '',
     imageUrl: data?.imageUrl || '',
@@ -95,7 +95,10 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
   const GuardarCliente = async (params: ClientesTypes2) => {
     if (params.password !== params.confirmPassword) {
-      alert('Las contraseñas no coinciden')
+      ;<Alert severity='error'>
+        <AlertTitle>Error</AlertTitle>
+        Las contraseñas no coinciden
+      </Alert>
 
       return
     }
@@ -104,17 +107,23 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     params.nombre = value.nombre
     params.correo = value.correo
     params.password = value.password
-    params.tarjetaid = value.tarjetaid
+
     params.isEnable = value.isEnable
-    params.imageUrl = await UploadFile()
+    const imageUrl = await UploadFile()
+
+    params.imageUrl = imageUrl
 
     try {
       if (params.id > 0) {
         console.log('Datos editados', params)
 
         await EditarCliente(params)
+
+        //await UploadFile()
       } else {
         await InsertarCliente(params)
+
+        // await UploadFile()
       }
 
       onCloseUpdate()
@@ -146,13 +155,15 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
       formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch('/api/Ecommerce', {
         body: formulario,
         method: 'POST'
       })
 
       const res = await resp.json()
       const { url } = res
+
+      setValue({ ...value, imageUrl: url })
 
       console.log('url', url)
 
@@ -258,14 +269,6 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                     <CustomTextField
                       value={value.confirmPassword}
                       onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
-                      placeholder=''
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={6}>
-                    <Typography>Tarjeta</Typography>
-                    <CustomTextField
-                      value={value.tarjetaid}
-                      onChange={e => setValue({ ...value, tarjetaid: e.target.value })}
                       placeholder=''
                     />
                   </Grid>
