@@ -21,10 +21,6 @@ import TablePagination from '@mui/material/TablePagination'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
-// import Image from 'next/image'
-
-// import carnetpng from '@public/images/carnetpng.png'
-// import carnet from '../public/images/Logo/CarnetImg.png'
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -65,6 +61,9 @@ import React from 'react'
 import PaymentsButtons from '@components/PaymentsButtons/page'
 import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
 import { useShallow } from 'zustand/react/shallow'
+
+import Box from '@mui/material/Box'
+import PaymentCardNet from '../PaymentCardNet'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -151,22 +150,12 @@ const TableEstadoCuenta = ({ param }: Props) => {
     }
   }, [datacustomers.data])
 
-  // if (true) {
-  //   setData(fakeTerminalsData)
-  // }
-
-  // const handleClick = async () => {
-  //   try {
-  //     console.log('parmas')
-  //   } catch (error) {
-  //     console.error('Error fetching customers:', error)
-  //   }
-  // }
-
   // Hooks
   const { lang: locale } = useParams()
 
   const addFactura = useFacturasSelecionadasStore(useShallow(state => state.addFactura))
+  const [cardpay, setcardpay] = useState<boolean>(false)
+  const [visible, setvisible] = useState<boolean>(true)
 
   const columns = useMemo<ColumnDef<EstadoCuentaWithAction, any>[]>(
     () => [
@@ -187,6 +176,9 @@ const TableEstadoCuenta = ({ param }: Props) => {
               original: { importRemain, invoiceNumber }
             } = row
 
+            console.log('adadafadfasfas')
+
+            // setInvoiceList({ importRemain, invoiceNumber })
             addFactura({ importRemain, invoiceNumber })
           }
 
@@ -211,7 +203,6 @@ const TableEstadoCuenta = ({ param }: Props) => {
               <Typography className='font-medium' color='text.primary'>
                 {row.original.invoiceNumber}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
@@ -337,148 +328,187 @@ const TableEstadoCuenta = ({ param }: Props) => {
 
   // manejo de items selecionado
 
-  return (
-    <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
+  const SalirdaPay = () => {
+    setcardpay(false)
+    setvisible(true)
+    handleClose()
+  }
+
+  return visible ? (
+    <>
+      <Card>
+        <img
+          src='/images/CarnetImg.png'
+          alt='CardNet'
+          style={{ width: 420, height: 150, marginTop: 20, marginLeft: 20 }}
+        />
+
+        <Grid container spacing={6}>
+          <Grid item xs={15} sm={6} md={4} lg={2}>
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
+          </Grid>
         </Grid>
-      </Grid>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <Grid container spacing={8}></Grid>
-      </CardContent>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <Grid container spacing={8}></Grid>
+        </CardContent>
 
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+              <Button
+                variant='contained'
+                onClick={() => {
+                  //console.log('pagar was clicked')
+                  handleClickOpen()
+                }}
+                component={Link}
+                startIcon={<i className='tabler-currency-dollar' />}
+                href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
+                className='is-full sm:is-auto'
+              >
+                {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
+              </Button>
+            </div>
+          </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
+              className='is-[250px]'
+            />
+          </div>
+        </CardContent>
+        <Dialog
+          open={open}
+          TransitionComponent={Transition}
+          keepMounted
+          onClose={handleClose}
+          aria-describedby='alert-dialog-slide-description'
+        >
+          <DialogTitle>
+            {' '}
+            <h2> {'Selecione un metodo de pago'} </h2>{' '}
+          </DialogTitle>
+          <DialogContent>
+            <br />
+
             <Button
-              variant='contained'
-              onClick={() => {
-                //console.log('pagar was clicked')
-                handleClickOpen()
+              variant='outlined'
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '8px 16px',
+                borderColor: '#4D90FE',
+                borderRadius: '12px',
+                height: '60px',
+                marginLeft: 5
               }}
-              component={Link}
-              startIcon={<i className='tabler-currency-dollar' />}
-              href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
-              className='is-full sm:is-auto'
+              onClick={() => {
+                setcardpay(true)
+                setvisible(false)
+              }}
             >
-              {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
+              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <Box sx={{ marginRight: '8px', fontSize: '16px', fontWeight: '500' }}>Tarjeta de Crédito</Box>
+                <Box sx={{ display: 'flex', gap: '8px' }}>
+                  <img src='/images/visa.png' alt='Visa' style={{ width: 50, height: 30 }} />
+                  <img src='/images/mastercard.png' alt='MasterCard' style={{ width: 50, height: 30 }} />
+                  <img src='/images/amex.png' alt='American Express' style={{ width: 50, height: 30 }} />
+                </Box>
+              </Box>
             </Button>
-          </div>
-        </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
-            className='is-[250px]'
-          />
-          {/* <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            Buscar
-          </Button> */}
-        </div>
-      </CardContent>
-      <Dialog
-        open={open}
-        TransitionComponent={Transition}
-        keepMounted
-        onClose={handleClose}
-        aria-describedby='alert-dialog-slide-description'
-      >
-        <DialogTitle>
-          {' '}
-          <h2> {'Selecione un metodo de pago'} </h2>{' '}
-        </DialogTitle>
-        <DialogContent>
-          <div>
-            <PaymentsButtons callback={handleClose} />
-          </div>
 
-          {/* <DialogContentText id='alert-dialog-slide-description'>
-            Selecione un metodo de pago para completar la transaccion
-          </DialogContentText> */}
-        </DialogContent>
-        <DialogActions>
-          {/* <Button onClick={handleClose}>Disagree</Button> */}
-          <Button onClick={handleClose}>Cancelar</Button>
-        </DialogActions>
-      </Dialog>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-      />
-    </Card>
+            <br />
+            <br />
+            <div>
+              <PaymentsButtons callback={handleClose} />
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleClose}>Cancelar</Button>
+          </DialogActions>
+        </Dialog>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </>
+  ) : (
+    <PaymentCardNet datainvoice={[]} visible={cardpay} SalirdaPay={SalirdaPay} />
   )
 }
 
