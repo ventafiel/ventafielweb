@@ -21,7 +21,7 @@ type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
-  data?: CategoriaTypes
+  data?: CategoriaTypes | null
   updateTable: () => void
 }
 
@@ -47,7 +47,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const [categorias, setCategorias] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
-    id: 0,
+    id: data?.id || 0,
     nombre: data?.nombre || '',
     descripcion: data?.descripcion || '',
     isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
@@ -73,27 +73,29 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    const params = {
-      id: data?.id,
-      empresaId: valor.empresaId,
-      nombre: formData.nombre,
-      descripcion: formData.descripcion,
-      isEnable: formData.isEnable == 1 ? true : false,
-      isCategoria_principal: formData.isCategoria_principal == 1 ? true : false,
-      categoria_principal: formData.categoria_principal
+    try {
+      const params = {
+        id: formData?.id,
+        empresaId: valor.empresaId,
+        nombre: formData.nombre,
+        descripcion: formData.descripcion,
+        isEnable: formData.isEnable === 1,
+        isCategoria_principal: formData.isCategoria_principal === 1,
+        categoria_principal: formData.categoria_principal
+      }
+
+      if (titulo === agregar) {
+        await InsertCategory(params)
+      } else if (titulo === modificar) {
+        await UpdateCategory(params)
+      }
+
+      setOpen(false)
+      setFormData(initialData)
+      updateTable()
+    } catch (error) {
+      console.error('Error al enviar el formulario:', error)
     }
-
-    if (titulo == agregar) {
-      await InsertCategory(params)
-    } else if (titulo == modificar) {
-      await UpdateCategory(params)
-    }
-
-    setOpen(false)
-
-    setFormData(initialData)
-
-    updateTable()
   }
 
   useEffect(() => {
@@ -126,7 +128,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             select
             fullWidth
             id='isPrincipal'
-            value={formData.isCategoria_principal}
+            value={data?.isCategoria_principal ?? 0}
             onChange={e => setFormData({ ...formData, isCategoria_principal: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.ComprasSubMenu.Clientes.Esunacategoriaprincipal}
           >
@@ -137,7 +139,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             label={TraduccionPages(params).Compras.CategoriaDrawer.titulo}
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.tituloPlaceholder}
-            value={formData.nombre}
+            value={data?.nombre}
             onChange={e => setFormData({ ...formData, nombre: e.target.value })}
           />
           {/* <CustomTextField
@@ -165,11 +167,11 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             </Grid>
           </Grid> */}
           <CustomTextField
-            disabled={formData.isCategoria_principal == 1 ? true : false}
+            disabled={data?.isCategoria_principal == 1 ? true : false}
             select
             fullWidth
             id='categoriaNombre'
-            value={formData.categoria_principal}
+            value={formData?.categoria_principal}
             onChange={e => setFormData({ ...formData, categoria_principal: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.categoriaPrincipal}
             SelectProps={{ displayEmpty: true }}
@@ -187,7 +189,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             multiline
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.descripcionPlaceholder}
-            value={formData.descripcion}
+            value={data?.descripcion}
             onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
           />
 
@@ -195,7 +197,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             select
             fullWidth
             id='estado'
-            value={formData.isEnable}
+            value={data?.isEnable ?? 0}
             onChange={e => setFormData({ ...formData, isEnable: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.estado}
             inputProps={{ placeholder: TraduccionPages(params).Compras.CategoriaDrawer.estado }}
