@@ -7,7 +7,7 @@ import TableComponent from '@/components/TableComponents/TableRB1'
 import type { BalanceType, BalanceCardsType } from '@/types/apps/GiftCard/Balances'
 import type { ColumnDef } from '@tanstack/react-table'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-import { GetAllCardsBalance, GetAllCardsBalanceCards } from '@/libs/GiftCardApi/BalanceRequest'
+import { GetAllCardsBalanceCards } from '@/libs/GiftCardApi/BalanceRequest'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import { createColumnHelper } from '@tanstack/table-core'
@@ -57,17 +57,18 @@ export default function Giftcard({ params }: Props) {
   }
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest = UseFidelizacionRequestApi(GetAllCardsBalance, valor.empresaId)
+
+  // const DataRequest = UseFidelizacionRequestApi(GetAllCardsBalance, valor.empresaId)
   const DataRequestCards = UseFidelizacionRequestApi(GetAllCardsBalanceCards, valor.empresaId)
 
-  const [data, setData] = useState([DataRequest])
+  // const [data, setData] = useState([DataRequest])
   const [dataCards, setDataCards] = useState<BalanceCardsType>(initialgenearlData)
 
-  useEffect(() => {
-    if (DataRequest.data && typeof DataRequest.data === 'object') {
-      setData(...[DataRequest.data])
-    }
-  }, [DataRequest.data])
+  // useEffect(() => {
+  //   if (DataRequest.data && typeof DataRequest.data === 'object') {
+  //     setData(...[DataRequest.data])
+  //   }
+  // }, [DataRequest.data])
 
   useEffect(() => {
     if (DataRequestCards.data && typeof DataRequestCards.data === 'object') {
@@ -241,7 +242,7 @@ export default function Giftcard({ params }: Props) {
             avatarColor={Theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
-            height={260}
+            height={300}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -252,7 +253,7 @@ export default function Giftcard({ params }: Props) {
             avatarColor={Theme.palette.warning.main}
             Porcertanje={80}
             coloricon='warning'
-            height={260}
+            height={300}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -262,7 +263,6 @@ export default function Giftcard({ params }: Props) {
             Total={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.BalanceDisponible}
             Porcertanje={String(Number(dataCards.balancePorcentage?.porcentage).toFixed())}
             chartColor={[Theme.palette.warning.main]}
-            height={260}
           ></RadialBarChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -273,12 +273,10 @@ export default function Giftcard({ params }: Props) {
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
             Total=''
-            width='320px'
-            height='260px'
           ></DistributedBarChartOrder>
         </Grid>
         <Grid item xs={12}>
-          <TableComponent Data={data != null ? data : []} columns={columns}></TableComponent>
+          <TableComponent columns={columns}></TableComponent>
         </Grid>
       </Grid>
     </div>

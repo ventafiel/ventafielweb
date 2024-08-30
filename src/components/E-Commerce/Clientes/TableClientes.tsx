@@ -163,7 +163,7 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   const params = useParams()
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
 
@@ -173,10 +173,16 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [updateTrigger, setUpdateTrigger] = useState(false)
 
   const [open, setOpen] = useState<boolean>(false)
 
   const handleClose = () => {
+    setOpen(false)
+  }
+
+  const handleCloseUpdate = () => {
+    setUpdateTrigger(!updateTrigger)
     setOpen(false)
   }
 
@@ -192,7 +198,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
 
   useEffect(() => {
     const params = {
-      empresaid: valor.empresaId
+      empresaid: empresaId
     }
 
     GetClientes(params)
@@ -202,7 +208,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [data, valor.empresaId])
+  }, [empresaId, updateTrigger])
 
   // useEffect(() => {
   //   const fetchClientes = async () => {
@@ -233,7 +239,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         isEnable: nuevoEstado
       })
 
-      location.reload()
+      setUpdateTrigger(!updateTrigger)
 
       // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
     } catch (error) {
@@ -274,7 +280,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      EditHabilitar(row.original)
+                      await EditHabilitar(row.original)
                     }
                   }
                 }
@@ -380,7 +386,13 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   return (
     <>
       <Card>
-        <DialogCrearCliente open={open} onClose={handleClose} data={dataCliente} type={type} />
+        <DialogCrearCliente
+          open={open}
+          onCloseUpdate={handleCloseUpdate}
+          onClose={handleClose}
+          data={dataCliente}
+          type={type}
+        />
         <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.ListadoClientes} />
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput

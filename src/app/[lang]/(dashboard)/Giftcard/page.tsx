@@ -13,9 +13,9 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 export default function Giftcard() {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest = UseFidelizacionHook(GetAllClients, valor.empresaId)
-  const DataRequestCards = UseFidelizacionHook(GetAllCardsClients, valor.empresaId)
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+
+  const DataRequestCards = UseFidelizacionHook(GetAllCardsClients, empresaId)
 
   const [datos] = useState({
     estadosCard: {
@@ -37,14 +37,29 @@ export default function Giftcard() {
     }
   }
 
-  const [data, setData] = useState(...[DataRequest.data])
+  const [data, setData] = useState()
+
+  const [updateTrigger, setUpdateTrigger] = useState(false)
+
+  const updateData = () => {
+    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+  }
+
   const [dataCards, setDataCards] = useState<CustomersCardType>(initialgenearlData)
 
   useEffect(() => {
-    if (data && typeof data === 'object') {
-      setData(...[DataRequest.data])
-    }
-  }, [DataRequest.data])
+    GetAllClients(empresaId).then(result => {
+      if (result && typeof result === 'object') {
+        setData(...[result])
+      }
+    })
+  }, [empresaId, updateTrigger])
+
+  // useEffect(() => {
+  //   if (data && typeof data === 'object') {
+  //     setData(...[DataRequest.data])
+  //   }
+  // }, [DataRequest.data])
 
   useEffect(() => {
     if (dataCards && typeof dataCards === 'object') {
@@ -105,6 +120,7 @@ export default function Giftcard() {
             avatarColor={theme.palette.Slider.primaryTrack}
             Porcertanje={80}
             coloricon='primary'
+            height={300}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -115,11 +131,12 @@ export default function Giftcard() {
             avatarColor={theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
+            height={300}
           ></LineAreaDailySalesChart>
         </Grid>
 
         <Grid item xs={12}>
-          <TableCustomers CustomersData={data != null ? data : []} params={useParams()} />
+          <TableCustomers CustomersData={data != null ? data : []} params={useParams()} updateData={updateData} />
         </Grid>
       </Grid>
     </div>

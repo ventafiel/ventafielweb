@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react'
 
 // Next Imports
 import { useRouter } from 'next/navigation'
-// import { useParams } from 'next/navigation'
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
@@ -18,38 +17,21 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import { Alert, SvgIcon } from '@mui/material'
 import LoadingButton from '@mui/lab/LoadingButton'
 
-// import Divider from '@mui/material/Divider'
-
 import classnames from 'classnames'
 
-// import { UserData } from '../UserData'
-// import { UserData } from '../ApiConfi'
-
-// import { getLocalizedUrl } from '@/utils/i18n'
-// import type { Locale } from '@configs/i18n'
-
-// Third-party Imports
-
 // Type Imports
-
 import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
-//import Link from '@components/Link'
-import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
-import Image from 'next/image'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
-
-// Config Imports
-// import themeConfig from '@configs/themeConfig'
-
-// Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
+import MenuItem from '@mui/material/MenuItem'
 
 import type { SystemMode } from '@core/types'
+// import { Alert, SvgIcon } from '@mui/material'
 
 // Styled Custom Components
 const LoginIllustration = styled('img')(({ theme }) => ({
@@ -68,11 +50,24 @@ const MaskImg = styled('img')({
   insetBlockEnd: 0,
   zIndex: -1
 })
+
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [pass, setPass] = useState<string>('')
+  const [email, setEmail] = useState<string>('')
+  const [token, setToken] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const [alert2, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+  const [rememberMe, setRememberMe] = useState(false)
+
+  const [Type, setType] = useState<string>('')
 
   // Vars
   const darkImg = '/images/pages/auth-mask-dark.png'
@@ -80,22 +75,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
   const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
   const borderedDarkIllustration = '/images/illustrations/auth/v2-login-dark-border.png'
-  // const borderedLightIllustration = '/images/illustrations/auth/v2-login-light-border.png'
   const borderedLightIllustration = '/images/illustrations/auth/LoginPage.png'
 
-  // import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-  // import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
-
-  // import UseLoginRequest from '@/hooks/UseLoginRequest'
-
   // Hooks
-  const { settings } = useSettings()
+  const { settings, updateSettings } = useSettings()
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
-  // const authBackground = useImageVariant(mode, lightImg, darkImg)
-  // const authBackground=
-  const [pass, setPass] = useState<string>('')
-  const [email, setEmail] = useState<string>('')
 
   const characterIllustration = useImageVariant(
     mode,
@@ -107,88 +92,83 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-  // const { lang: locale } = useParams()
-
-  const [token, setToken] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
-  const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
-  const { updateSettings } = useSettings()
-  const [alert2, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
-    null
-  )
+  const params = {
+    user: email,
+    password: pass,
+    tipo: Type
+  }
 
   const handlerClick = async () => {
     setLoading(true)
 
     const tokens = await AuthLogin(params)
-
     setToken(tokens)
 
-    if (tokens != 'Credeciales no valida') {
+    if (tokens !== 'Credeciales no valida') {
       const valueRequest = await AuthInfo(tokens)
-
       updateSettings({ primaryColor: valueRequest.colorsWeb })
 
       localStorage.setItem('Values', JSON.stringify(valueRequest))
       localStorage.setItem('Token', JSON.stringify(tokens))
-      router.push(`home`)
-      setLoading(false)
+      router.push('home')
     } else {
-      setLoading(false)
+      setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
     }
-  }
 
-  const alert = () => {
-    if (VisibleFalseAlert) {
-      return <Alert severity='error'>Credenciales Incorrectas.</Alert>
-    } else if (VisibleTrueAlert) {
-      return <Alert severity='success'>Credenciales Correctas.</Alert>
-    }
-  }
-
-  const params = {
-    user: email,
-    password: pass
+    setLoading(false)
   }
 
   useEffect(() => {
-    if (token == 'Credeciales no valida') {
+    if (token === 'Credeciales no valida') {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
-    } else if (token != 'Credeciales no valida' && token != '') {
+    } else if (token && token !== 'Credeciales no valida') {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
     }
   }, [token])
 
-  // const AuthLogin = async (email, pass) => {
-  //   try {
-  //     // Specify the Content-Type header as application/json
-  //     const response = await fetch(`http://localhost:5135/api/Ncfmovil/auth/login`, {
-  //       method: 'POST',
-  //       headers: {
-  //         'Content-Type': 'application/json' // Specify JSON content type
-  //       },
-  //       body: JSON.stringify({
-  //         user: email,
-  //         password: pass
-  //       })
-  //     })
+  useEffect(() => {
+    if (alert2) {
+      const timer = setTimeout(() => setAlert(null), 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [alert2])
 
-  //     // Parse the response as JSON
-  //     return response.json()
-  //   } catch (error) {
-  //     console.error('Error during authentication:', error)
-
-  //     // Optionally, throw the error or handle it appropriately
-  //     throw error
-  //   }
-  // }
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
   const router = useRouter()
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem('email')
+    const savedPassword = localStorage.getItem('password')
+
+    if (savedEmail && savedPassword) {
+      setEmail(savedEmail)
+      setPass(savedPassword)
+      setRememberMe(true)
+    }
+  }, [])
+
+  const handleRememberMeChange = (e: any) => {
+    setRememberMe(e.target.checked)
+  }
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault()
+
+    if (rememberMe) {
+      // Guardar credenciales en localStorage si "Remember Me" está seleccionado
+      localStorage.setItem('email', email)
+      localStorage.setItem('password', pass)
+    } else {
+      // Limpiar credenciales del localStorage si no está seleccionado
+      localStorage.removeItem('email')
+      localStorage.removeItem('password')
+    }
+
+    // Ejecutar la autenticación
+    await handlerClick()
+  }
+
   return (
     <>
       {alert2 && (
@@ -238,7 +218,27 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <Typography>Please sign-in to your account and start the adventure</Typography>
             </div>
 
-            <form noValidate autoComplete='off' className='flex flex-col gap-5'>
+            <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
+              <CustomTextField
+                autoFocus
+                fullWidth
+                select
+                label='Type of User'
+                value={Type}
+                onChange={e => setType(e.target.value)}
+              >
+                <MenuItem key={'p'} value={'p'}>
+                  Proveedor
+                </MenuItem>
+
+                <MenuItem key={'c'} value={'c'}>
+                  Cliente
+                </MenuItem>
+
+                <MenuItem key={'v'} value={'v'}>
+                  Vendedor
+                </MenuItem>
+              </CustomTextField>
               <CustomTextField
                 autoFocus
                 fullWidth
@@ -266,42 +266,35 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 }}
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
-                    handlerClick()
+                    handleSubmit(e)
                   }
                 }}
               />
               <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
-                <FormControlLabel control={<Checkbox color='success' />} label='Remember me' />
-                <Typography
-                  className='text-end'
-                  color='seagreen'
-                  onClick={() => {
-                    const params = {
-                      correo: email
-                    }
-                    ChangePasswordUserPlataforma(params).then(resp => {
-                      setAlert({ message: resp, severity: 'warning' })
-                    })
-                  }}
-                >
-                  Forgot password?
-                </Typography>
+                <FormControlLabel
+                  control={<Checkbox color='success' checked={rememberMe} onChange={handleRememberMeChange} />}
+                  label='Remember me'
+                />{' '}
+                <a href=''>
+                  <Typography
+                    className='text-end'
+                    color='seagreen'
+                    onClick={() => {
+                      const params = {
+                        correo: email
+                      }
+                      ChangePasswordUserPlataforma(params).then(resp => {
+                        setAlert({ message: resp, severity: 'warning' })
+                      })
+                    }}
+                  >
+                    Forgot password?
+                  </Typography>
+                </a>
               </div>
-              <LoadingButton
-                fullWidth
-                variant='contained'
-                loading={loading}
-                loadingPosition='end'
-                endIcon={<SvgIcon />}
-                type='button'
-                style={{ backgroundColor: '#436CFF' }}
-                onClick={async () => {
-                  await handlerClick()
-                }}
-              >
+              <LoadingButton loading={loading} fullWidth type='submit' variant='contained'>
                 Login
               </LoadingButton>
-              <div className='flex justify-center items-center flex-wrap gap-2'></div>
             </form>
           </div>
         </div>

@@ -72,6 +72,8 @@ import ButtonCrear from './ButtonCrear'
 import EditDeleteDropdown from './EditDeleteDropdown'
 import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 import { CircularProgress } from '@mui/material'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -138,8 +140,9 @@ const TableSupport = ({
   handleDeleteCards: () => void
 }) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const params = useParams()
 
-  const [mes, setMes] = useState<string>('Ultimo mes')
+  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.ultimoMes)
   const [estado, setEstado] = useState(0)
 
   const [rowSelection, setRowSelection] = useState({})
@@ -169,16 +172,16 @@ const TableSupport = ({
         let startDate: Date | null = null
 
         switch (mes) {
-          case 'Ultimo mes':
+          case TraduccionPages(params).Support.filtros.ultimoMes:
             startDate = new Date(now.setMonth(now.getMonth() - 1))
             break
-          case 'Ultimos dos meses':
+          case TraduccionPages(params).Support.filtros.ultimoDosMeses:
             startDate = new Date(now.setMonth(now.getMonth() - 2))
             break
-          case 'Ultimos tres meses':
+          case TraduccionPages(params).Support.filtros.ultimoTresMeses:
             startDate = new Date(now.setMonth(now.getMonth() - 3))
             break
-          case 'Todos':
+          case TraduccionPages(params).Support.filtros.todos:
             startDate = null
             break
           default:
@@ -187,15 +190,11 @@ const TableSupport = ({
 
         const responseFiltradoEstado = response.filter(item => item.statuss === estado)
 
-        console.log(responseFiltradoEstado)
-
         const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
           const itemDate = new Date(item.fecha)
 
           return startDate ? itemDate >= startDate : true
         })
-
-        console.log(responseFiltradoFecha)
 
         setData(responseFiltradoFecha)
       }
@@ -258,7 +257,7 @@ const TableSupport = ({
         )
       },
       columnHelper.accessor('action', {
-        header: 'Acciones',
+        header: TraduccionPages(params).Support.acciones,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
@@ -269,7 +268,7 @@ const TableSupport = ({
       }),
 
       columnHelper.accessor('serviceRequestId', {
-        header: 'N.Solicitud',
+        header: TraduccionPages(params).Support.nSolicitud,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -282,7 +281,7 @@ const TableSupport = ({
         )
       }),
       columnHelper.accessor('fecha', {
-        header: 'Fecha Registro',
+        header: TraduccionPages(params).Support.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -295,7 +294,7 @@ const TableSupport = ({
       }),
 
       columnHelper.accessor('createdBy', {
-        header: 'Creado por',
+        header: TraduccionPages(params).Support.creadoPor,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -308,12 +307,20 @@ const TableSupport = ({
       }),
 
       columnHelper.accessor('serviceType', {
-        header: 'Tipo',
+        header: TraduccionPages(params).Support.tipo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.serviceType}
+                {row.original.serviceTypeId == 375
+                  ? TraduccionPages(params).Support.soporteWeb
+                  : row.original.serviceTypeId == 376
+                    ? TraduccionPages(params).Support.APP
+                    : row.original.serviceTypeId == 377
+                      ? TraduccionPages(params).Support.terminales
+                      : row.original.serviceTypeId == 378
+                        ? TraduccionPages(params).Support.nuevoDesarrollo
+                        : row.original.serviceTypeId}
               </Typography>
             </div>
           </div>
@@ -321,12 +328,30 @@ const TableSupport = ({
       }),
 
       columnHelper.accessor('product', {
-        header: 'Producto',
+        header: TraduccionPages(params).Support.producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.product}
+                {row.original.productCode == 32
+                  ? TraduccionPages(params).navigation.Fidelizacion
+                  : row.original.productCode == 33
+                    ? TraduccionPages(params).navigation.GiftCard
+                    : row.original.productCode == 34
+                      ? TraduccionPages(params).navigation.Sorteo
+                      : row.original.productCode == 35
+                        ? TraduccionPages(params).navigation.Ofertas
+                        : row.original.productCode == 36
+                          ? TraduccionPages(params).navigation.Compras
+                          : row.original.productCode == 37
+                            ? TraduccionPages(params).navigation.Reservaciones
+                            : row.original.productCode == 38
+                              ? TraduccionPages(params).navigation.Tickets
+                              : row.original.productCode == 39
+                                ? TraduccionPages(params).navigation.Referimientos
+                                : row.original.productCode == 40
+                                  ? TraduccionPages(params).navigation.Linesacredito
+                                  : ''}
               </Typography>
             </div>
           </div>
@@ -372,23 +397,23 @@ const TableSupport = ({
       }), */
 
       columnHelper.accessor('statuss', {
-        header: 'Status',
+        header: TraduccionPages(params).Support.estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.statuss == 0
-                  ? 'activo'
+                  ? TraduccionPages(params).Support.filtros.nuevos
                   : row.original.statuss == 3
-                    ? 'En progreso'
+                    ? TraduccionPages(params).Support.filtros.enProgreso
                     : row.original.statuss == 4
-                      ? 'Cerrada'
+                      ? TraduccionPages(params).Support.filtros.cerrada
                       : row.original.statuss == 5
-                        ? 'Validada'
+                        ? TraduccionPages(params).Support.filtros.validada
                         : row.original.statuss == 9
-                          ? 'Cancelada'
+                          ? TraduccionPages(params).Support.filtros.cancelada
                           : row.original.statuss == 14
-                            ? 'Completada'
+                            ? TraduccionPages(params).Support.filtros.completada
                             : ''}
               </Typography>
             </div>
@@ -423,7 +448,7 @@ const TableSupport = ({
         )
       }), */
       columnHelper.accessor('comentary', {
-        header: 'Descripcion',
+        header: TraduccionPages(params).Support.descripcion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -492,10 +517,18 @@ const TableSupport = ({
             onChange={e => setMes(e.target.value)}
             className='is-[200px]'
           >
-            <MenuItem value='Ultimo mes'>Ultimo mes</MenuItem>
-            <MenuItem value='Ultimo dos meses'>Ultimo dos meses</MenuItem>
-            <MenuItem value='Ultimo tres meses'>Ultimo tres meses</MenuItem>
-            <MenuItem value='Todos'>Todos</MenuItem>
+            <MenuItem value={TraduccionPages(params).Support.filtros.ultimoMes}>
+              {TraduccionPages(params).Support.filtros.ultimoMes}
+            </MenuItem>
+            <MenuItem value={TraduccionPages(params).Support.filtros.ultimoDosMeses}>
+              {TraduccionPages(params).Support.filtros.ultimoDosMeses}
+            </MenuItem>
+            <MenuItem value={TraduccionPages(params).Support.filtros.ultimoTresMeses}>
+              {TraduccionPages(params).Support.filtros.ultimoTresMeses}
+            </MenuItem>
+            <MenuItem value={TraduccionPages(params).Support.filtros.todos}>
+              {TraduccionPages(params).Support.filtros.todos}
+            </MenuItem>
           </CustomTextField>
           <CustomTextField
             select
@@ -504,24 +537,24 @@ const TableSupport = ({
             onChange={e => setEstado(parseInt(e.target.value))}
             className='is-[200px]'
           >
-            <MenuItem value={0}>Nuevos</MenuItem>
-            <MenuItem value={3}>En progreso</MenuItem>
-            <MenuItem value={4}>Cerrada</MenuItem>
-            <MenuItem value={5}>Validada</MenuItem>
-            <MenuItem value={9}>Cancelada</MenuItem>
-            <MenuItem value={14}>Completada</MenuItem>
+            <MenuItem value={0}>{TraduccionPages(params).Support.filtros.nuevos}</MenuItem>
+            <MenuItem value={3}>{TraduccionPages(params).Support.filtros.enProgreso}</MenuItem>
+            <MenuItem value={4}>{TraduccionPages(params).Support.filtros.cerrada}</MenuItem>
+            <MenuItem value={5}>{TraduccionPages(params).Support.filtros.validada}</MenuItem>
+            <MenuItem value={9}>{TraduccionPages(params).Support.filtros.cancelada}</MenuItem>
+            <MenuItem value={14}>{TraduccionPages(params).Support.filtros.completada}</MenuItem>
           </CustomTextField>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Buscar'
+            placeholder={TraduccionPages(params).Support.buscar}
             className='is-[250px]'
           />
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            Buscar
+            {TraduccionPages(params).Support.buscar}
           </Button>
           <Buttonexport data={data} />
-          <ButtonCrear buttonTitle='Nueva Solicitud' updateTable={updateTable} />
+          <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

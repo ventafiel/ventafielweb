@@ -41,7 +41,6 @@ const RadialBarChart = ({ title, subheader, Total, Porcertanje, chartColor }: Pr
 
   // const porcentajeEmitidos: number = datarequest.data.porcentaje_Emitidos ?? 0
 
-  // console.log(porcentajeEmitidos)
   // const objeto: { [key: string]: number } = datarequest.data.array_Emitidos
 
   // const seriesData = [

@@ -15,7 +15,8 @@
     "Soporte": "Soutien",
     "Salir": "Quitter",
     "Reservaciones": "Réservations",
-    "Calendario": "Calendrier"
+    "Calendario": "Calendrier",
+    "CRM": "Ventas"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clients",
@@ -151,7 +152,10 @@
         "BotonAceptar": "Accepter",
         "pais": "Pays",
         "modificar": "Modifier",
-        "eliminar": "Supprimer"
+        "eliminar": "Supprimer",
+        "newpass": "Nouveau Mot de Passe",
+        "oldpass": "Ancien Mot de Passe",
+        "confpass": "Confirmer Nouveau Mot de Passe"
       },
       "formcontactos": {
         "nombre": "Nom",
@@ -252,7 +256,48 @@
   },
   "Support": {
     "Soporte": "Support",
-    "Contactos": "Contacts"
+    "Contactos": "Contacts",
+    "carts": {
+      "solicitudesPendientes": "Demandes en attente",
+      "solicitudesDiarias": "Demandes quotidiennes clôturées",
+      "solicitudesPorMes": "Demandes par mois",
+      "cumplimientoSLA": "Conformité SLA",
+      "indice": "Indice de satisfaction"
+    },
+    "filtros": {
+      "ultimoMes": "Le mois dernier",
+      "ultimoDosMeses": "Les deux derniers mois",
+      "ultimoTresMeses": "Les trois derniers mois",
+      "todos": "Tous",
+      "nuevos": "Nouveaux",
+      "enProgreso": "En cours",
+      "cerrada": "Clôturée",
+      "validada": "Validée",
+      "cancelada": "Annulée",
+      "completada": "Terminée"
+    },
+    "buscar": "Rechercher",
+    "nuevaSolicitud": "Nouvelle demande",
+    "acciones": "Actions",
+    "nSolicitud": "Numéro de demande",
+    "fecha": "Date d'enregistrement",
+    "creadoPor": "Créé par",
+    "tipo": "Type",
+    "producto": "Produit",
+    "estado": "État",
+    "descripcion": "Description",
+    "detalle": "Détail",
+    "cancelarSolicitud": "Annuler la demande",
+    "titulo": "Titre",
+    "tipoDeSolicitud": "Type de demande",
+    "soporteWeb": "Support Web",
+    "APP": "APP",
+    "terminales": "Terminaux",
+    "nuevoDesarrollo": "Nouveau développement",
+    "cancelar": "Annuler",
+    "enviar": "Envoyer",
+    "detalleCancelar": "Détail | Annuler la Demande",
+    "detalleSolicitud": "Détail de la Demande"
   },
   "Giftcard": {
     "Clientes": "Clients",
@@ -321,10 +366,12 @@
       "ticketsInactivos": "Tickets Inactifs",
       "ticketsNewOrd": "2,4k nouvelles commandes",
       "emitidosTitulo": "Émis cette année",
+      "ClienteTitulo": "Clients",
       "emitidosConsumidos": "Consommés",
       "emitidosPendientes": "En attente",
       "ventasTitulo": "Ventes cette année",
       "totalTitulo": "Total de clients",
+      "totalCobrarTitulo": "Compte à Recevoir",
       "totalSemana": "La semaine dernière"
     },
     "TicketsFiltro": {
@@ -480,6 +527,39 @@
       "asunto": "Sujet",
       "sucursal": "Succursale",
       "cliente": "Client"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Nom",
+      "Fecha": "Date de Création",
+      "Status": "Statut",
+      "clienteRnc": "RNC",
+      "balance": "Solde",
+      "disponible_distribuir": "Solde à Distribuer"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Billets",
+      "Titulo2": "Consommés",
+      "Titulo3": "En attente",
+      "Titulo4": "Inactifs"
+    },
+    "BotonGenerar": "Générer des Billets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Générer",
+      "Columan1": "Ajouter",
+      "Columan2": "Dénomination",
+      "Columan3": "Montant Total",
+      "Boton": "Effacer"
+    },
+    "CardAuditoria": {
+      "Orden": "Commande Capturée",
+      "Factura": "Facture",
+      "Referencia": "Référence",
+      "Empresa": "Entreprise",
+      "Cliente": "Client",
+      "statusTickets": "Statut des Tickets",
+      "Titulo1": "Audit des Tickets",
+      "Titulo2": "Filtre",
+      "Titulo3": "Informations Générales"
     }
   },
   "Comprobante": {
@@ -746,46 +826,76 @@
     }
   },
   "Referimiento": {
-    "Referidos": "Référé",
+    "Referidos": "Parrainages",
     "ReferidosCards": {
       "UsuariosReferidos": {
-        "titulo": "Utilisateurs Référencés",
+        "titulo": "Utilisateurs Parrainés",
         "subtitulo": "Le Mois Dernier"
       },
       "Indice": {
-        "titulo": "Taux de Conversion Référencé",
-        "subtitulo": "10k dépensés de plus que le mois dernier"
+        "titulo": "Taux de Conversion des Parrainages",
+        "subtitulo": "10k de dépenses de plus que le mois dernier"
       },
       "Conversiones": {
         "titulo": "Conversions en Attente",
-        "subtitulo": "Ce Mois-ci"
+        "subtitulo": "Ce Mois"
       },
       "Promedio": {
-        "titulo": "Moyenne des Références Quotidiennes",
+        "titulo": "Moyenne Quotidienne des Parrainages",
         "subtitulo": "La Semaine Dernière"
       },
       "Clientes": {
-        "titulo": "Leads Générés",
+        "titulo": "Clients Potentiels Générés",
         "subtitulo": "Rapports Mensuels"
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nouveau Produit",
-      "clientes": "Clients",
-      "clienteId": "ID Client",
+      "buscar": "Rechercher",
+      "nuevoReferido": "Nouveau Parrainage",
+      "cliente": "Client/Parrain",
+      "beneficio": "Avantage",
+      "creditoDisponible": "Crédit Disponible",
+      "consumido": "Consommé",
       "pais": "Pays",
-      "pedidos": "Commandes",
-      "unidad": "Unité de Mesure"
+      "estado": "État",
+      "ciudad": "Ville",
+      "porcentajeReferidor": "% du Parrain",
+      "detalles": "Détails"
     },
-    "Configuracion": "Configuration",
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Liste des Parrainages",
+      "referido": "Parrainé",
+      "telefono": "Téléphone",
+      "codigo": "Code",
+      "estado": "État",
+      "completado": "Terminé",
+      "pendiente": "En Attente",
+      "buscar": "Rechercher",
+      "porcentaje_referido": "% du référé"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nouveau Parrainage",
+      "agregarNuevoReferido": "Ajouter un Nouveau Parrainage",
+      "nombre": "Nom",
+      "telefono": "Téléphone",
+      "correo": "E-mail",
+      "correoPlaceholder": "nom@email.com",
+      "cancelar": "Annuler",
+      "agregar": "Ajouter",
+      "mensaje": "Vous devez créer une configuration de parrainage pour pouvoir créer un parrainage"
+    },
+    "Configuracion": "Paramètres",
     "ConfiguracionFormulario": {
-      "titulo": "Paramètres de Référencement",
-      "porcentaje": "Pourcentage pour le Référent",
-      "porcentajePlaceholder": "pourcentage",
-      "tipo": "Type d'Application pour le Référent",
-      "tipoPlaceholderUno": "Premier achat",
-      "tipoPlaceholderDos": "Tous les achats",
-      "boton": "Enregistrer"
+      "titulo": "Paramètres de Parrainage",
+      "porcentajeReferidor": "Pourcentage du Parrain",
+      "porcentajeReferido": "Pourcentage du Parrainé",
+      "tipoReferidor": "Type d'Application pour le Parrain",
+      "tipoReferido": "Type d'Application pour le Parrainé",
+      "tipoPlaceholderUno": "Premier Achat",
+      "tipoPlaceholderDos": "Tous les Achats",
+      "guardar": "Enregistrer",
+      "cancelar": "Annuler",
+      "mensaje": "Une configuration pour cette entreprise existe déjà"
     }
   },
   "Reseervaciones": {
@@ -926,5 +1036,111 @@
   "CreditLine": {
     "Panel": "Panneau"
   },
-  "botonExportar": "Exporter"
+  "CRM": {
+    "prospecto": "prospect",
+    "submenu": {
+      "prospecto": "Prospect",
+      "cliente": "Client",
+      "ventas": "Ventes"
+    }
+  },
+  "botonExportar": "Exporter",
+  "FrequentlyAskedQuestions": {
+    "ID1": {
+      "id": "1",
+      "title": "Gestion des Clients",
+      "subtitle": "Questions fréquemment posées sur la gestion des clients",
+      "icon": "person",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment voir les cartes d'un client ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Voir les cartes\"."
+        },
+        "id2": {
+          "question": "Comment voir la date d'expiration des cartes ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Voir les cartes\". Un sous-écran apparaît où la date d'expiration se trouve dans la dernière colonne."
+        },
+        "id3": {
+          "question": "Comment appliquer des paiements à un client ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Appliquer des paiements\". Un sous-écran apparaît avec toutes les informations du client."
+        },
+        "id4": {
+          "question": "Comment diminuer le solde d'un client ?",
+          "answer": "Oui. Allez dans \"Clients\", entrez dans \"Administration\", où se trouve la liste des clients. Cochez le client, allez à la roue d'actions et choisissez \"Diminution du solde\". Un sous-écran apparaît qui demande les informations de paiement."
+        }
+      }
+    },
+    "ID2": {
+      "id": "2",
+      "title": "Requêtes et Rapports",
+      "subtitle": "Questions fréquemment posées sur les requêtes et rapports",
+      "icon": "query_stats",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment annuler une transaction ?",
+          "answer": "Oui. Allez dans \"Requête\", entrez dans \"Transaction\", filtrez par dates et par titulaire de la carte. Cochez la transaction, allez à la roue d'actions, choisissez \"Annuler\", et la transaction deviendra rouge et le montant sera crédité au client."
+        },
+        "id2": {
+          "question": "Comment filtrer les transactions par succursale ?",
+          "answer": "Oui. Allez dans \"Requête\", entrez dans \"Transaction\", sélectionnez la succursale et les dates, et cliquez sur \"Actualiser\". Les transactions de la succursale sélectionnée seront filtrées."
+        },
+        "id3": {
+          "question": "Comment exporter des données vers Excel ?",
+          "answer": "Oui. Dans la section \"Transaction\", vous pouvez visualiser les données par clients, titulaires de carte et par succursale, tous marqués en rouge. Vous pouvez exporter ces données en Excel et TXT."
+        },
+        "id4": {
+          "question": "Comment créer un nouvel opérateur ?",
+          "answer": "Oui. Allez dans \"Administration\", entrez dans \"Opérateurs\", dans la roue d'actions, choisissez \"Créer\". Un sous-écran apparaîtra demandant divers détails."
+        }
+      }
+    },
+    "ID3": {
+      "id": "3",
+      "title": "Gestion des Produits et Services",
+      "subtitle": "Questions fréquemment posées sur les produits et services",
+      "icon": "category",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment modifier un produit ?",
+          "answer": "Oui. Allez dans \"Administration\", entrez dans \"Produits et Services\", cochez le produit dans la liste, allez à la roue d'actions, et choisissez \"Modifier\". Un sous-écran apparaîtra avec les informations du produit."
+        },
+        "id2": {
+          "question": "Y a-t-il une limite pour la création de produits ?",
+          "answer": "Il n'y a pas de limite pour la création de produits."
+        }
+      }
+    },
+    "ID4": {
+      "id": "4",
+      "title": "Exportation de Données",
+      "subtitle": "Questions fréquemment posées sur l'exportation de données",
+      "icon": "file_download",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment exporter des données de transaction vers Excel ?",
+          "answer": "Oui. Dans \"Requête\", entrez dans \"Transaction\", sélectionnez les dates, allez à la roue d'actions, et choisissez \"Exporter vers Excel\"."
+        },
+        "id2": {
+          "question": "Comment exporter des relevés de compte vers Excel ?",
+          "answer": "Oui. Dans \"Entreprise\", entrez dans \"Relevé de Compte\", filtrez les dates nécessaires, et dans la roue d'actions, vous pouvez les exporter vers Excel."
+        },
+        "id3": {
+          "question": "Comment exporter des recharges et paiements vers Excel ?",
+          "answer": "Oui. Dans \"Requête\", entrez dans \"Recharges et Paiements\", filtrez par client, sélectionnez les dates nécessaires, cliquez sur \"Actualiser\", et dans la roue d'actions, vous pouvez les exporter vers Excel."
+        }
+      }
+    },
+    "ID5": {
+      "id": "5",
+      "title": "Gestion des Utilisateurs",
+      "subtitle": "Questions fréquemment posées sur la gestion des utilisateurs",
+      "icon": "security",
+      "questionsAnswers": {
+        "id1": {
+          "question": "Comment créer un nouvel utilisateur ?",
+          "answer": "Oui. Dans \"Sécurité\", entrez dans \"Utilisateurs\", dans la roue d'actions, choisissez \"Créer\". Un écran apparaîtra avec les données et rôles nécessaires pour la création."
+        }
+      }
+    }
+  }
 }

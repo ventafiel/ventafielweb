@@ -7,24 +7,25 @@ import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrappe
 
 // Styled Component Imports
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'
+
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetReservaciones, GetTipoNegocio } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { useEffect, useState } from 'react'
+
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
+
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
-// async function fetchEvents() {
-//   //   // Vars
-//   const res = await fetch(`${process.env.API_URL}/apps/calendar-events`)
 
-//   if (!res.ok) {
-//     throw new Error('Failed to fetch data')
-//   }
-
-//   return res.json()
-//   return res.json()
-//   return res.json()
-// }
+type TipoNegocioType = {
+  reservas?: 
+    {
+      Id: number,
+      EmpresaId: number,
+      NegocioId: number
+    } []
+  
+}
 
 function Calendario() {
 
@@ -32,15 +33,22 @@ function Calendario() {
 
   const DataRequest:any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
 
+  const TipoNegocio:any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
+
   const [Data, SetData] = useState([] as ReservacionesType [])
+
+  const [TipoNegocioData, SetTipoNegocioData] = useState([] as TipoNegocioType)
+
 
   useEffect(()=> {
     SetData(...[DataRequest.data])
+    SetTipoNegocioData(...[TipoNegocio.data])
   }, [DataRequest.data])
+
 
   const Datos:any = []
 
-  Data.forEach((x)=> {
+  Data?.forEach((x)=> {
     Datos.push({
       id: x.id,
       url: '',
@@ -53,10 +61,12 @@ function Calendario() {
       },
       articulo: x.articulo,
       eventId:x.eventId
+      
     })
   })
 
   localStorage.setItem("Calendario", JSON.stringify(Datos))
+  localStorage.setItem("TipoNegocio", JSON.stringify(Number(TipoNegocioData.reservas?.map(x=> x.NegocioId))))
 
   return (
     <Card className='overflow-visible'>

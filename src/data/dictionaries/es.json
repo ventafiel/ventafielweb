@@ -15,7 +15,8 @@
     "Soporte": "Soporte",
     "Salir": "Salir",
     "Reservaciones": "Reservaciones",
-    "Calendario": "Calendario"
+    "Calendario": "Calendario",
+    "CRM": "Prospectos"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clientes",
@@ -151,7 +152,10 @@
         "BotonAceptar": "Aceptar",
         "pais": "Pais",
         "modificar": "Modificar",
-        "eliminar": "Eliminar"
+        "eliminar": "Eliminar",
+        "newpass": "Nueva Contraseña",
+        "oldpass": "Contraseña Vieja",
+        "confpass": "Confirmar Nueva Contraseña"
       },
       "formcontactos": {
         "nombre": "Nombre",
@@ -252,7 +256,48 @@
   },
   "Support": {
     "Soporte": "Soporte",
-    "Contactos": "Contactos"
+    "Contactos": "Contactos",
+    "carts": {
+      "solicitudesPendientes": "Solicitudes Pendientes",
+      "solicitudesDiarias": "Solicitudes Diarias Cerradas",
+      "solicitudesPorMes": "Solicitudes Por Mes",
+      "cumplimientoSLA": "Cumplimiento SLA",
+      "indice": "Indice de Satisfaccion"
+    },
+    "filtros": {
+      "ultimoMes": "Ultimo mes",
+      "ultimoDosMeses": "Ultimo dos meses",
+      "ultimoTresMeses": "Ultimo tres meses",
+      "todos": "Todos",
+      "nuevos": "Nuevos",
+      "enProgreso": "En progreso",
+      "cerrada": "Cerrada",
+      "validada": "Validada",
+      "cancelada": "Cancelada",
+      "completada": "Completada"
+    },
+    "buscar": "Buscar",
+    "nuevaSolicitud": "Nueva Solicitud",
+    "acciones": "Acciones",
+    "nSolicitud": "N.Solicitud",
+    "fecha": "Fecha Registro",
+    "creadoPor": "Creado Por",
+    "tipo": "Tipo",
+    "producto": "Producto",
+    "estado": "Estado",
+    "descripcion": "Descripcion",
+    "detalle": "Detalle",
+    "cancelarSolicitud": "Cancelar solicitud",
+    "titulo": "Título",
+    "tipoDeSolicitud": "Tipo de Solicitud",
+    "soporteWeb": "Soporte Web",
+    "APP": "APP",
+    "terminales": "Terminales",
+    "nuevoDesarrollo": "Nuevo desarrollo",
+    "cancelar": "Cancelar",
+    "enviar": "Enviar",
+    "detalleCancelar": "Detalle | Cancelar Solicitud",
+    "detalleSolicitud": "Detalle de la Solicitud"
   },
   "Giftcard": {
     "Clientes": "Clientes",
@@ -321,10 +366,12 @@
       "ticketsInactivos": "Tickets Inactivos",
       "ticketsNewOrd": "2.4k nuevos pedidos",
       "emitidosTitulo": "Emitidos en el año",
+      "ClienteTitulo": "Clientes",
       "emitidosConsumidos": "Consumidos",
       "emitidosPendientes": "Pendientes",
       "ventasTitulo": "Ventas del año",
       "totalTitulo": "Total de Clientes",
+      "totalCobrarTitulo": "Cuenta por Cobrar",
       "totalSemana": "La semana pasada"
     },
     "TicketsFiltro": {
@@ -480,6 +527,39 @@
       "asunto": "Asunto",
       "sucursal": "Sucursal",
       "cliente": "Cliente"
+    },
+    "TablaTicketsClientes": {
+      "Nombre": "Nombre",
+      "Fecha": "Fecha de Creaccion",
+      "Status": "Estatus",
+      "clienteRnc": "RNC",
+      "balance": "Balance",
+      "disponible_distribuir": "Balance a Distribuir"
+    },
+    "TicketsCardPrincipal": {
+      "Titulo1": "Tickets",
+      "Titulo2": "Consumidos",
+      "Titulo3": "Pendiente",
+      "Titulo4": "Inactivos"
+    },
+    "BotonGenerar": "Generar Tickets",
+    "TablaGeneracionTickets": {
+      "Titulo": "Generar",
+      "Columan1": "Agregar",
+      "Columan2": "Denominacion",
+      "Columan3": "Monto Total",
+      "Boton": "Limpiar"
+    },
+    "CardAuditoria": {
+      "Orden": "Orden Capturada",
+      "Factura": "Factura",
+      "Referencia": "Referencia",
+      "Empresa": "Empresa",
+      "Cliente": "Cliente",
+      "statusTickets": "Estatus Tickets",
+      "Titulo1": "Auditoria de Tickets",
+      "Titulo2": "Filtro",
+      "Titulo3": "Datos Generales"
     }
   },
   "Comprobante": {
@@ -770,22 +850,52 @@
       }
     },
     "ReferidosTabla": {
-      "botonNuevoProducto": "Nuevo Producto",
-      "clientes": "Clientes",
-      "clienteId": "Cliente Id",
-      "pais": "País",
-      "pedidos": "Pedidos",
-      "unidad": "Unidad de Medida"
+      "buscar": "Buscar",
+      "nuevoReferido": "Nuevo Referido",
+      "cliente": "Cliente/Referidor",
+      "beneficio": "Beneficio",
+      "creditoDisponible": "Credito Disponible",
+      "consumido": "Consumido",
+      "pais": "pais",
+      "estado": "Estado",
+      "ciudad": "Ciudad",
+      "porcentajeReferidor": "% Del Referidor",
+      "detalles": "Detalles"
+    },
+    "ReferidosTablaDetalles": {
+      "listaDeReferidos": "Lista de Referidos",
+      "referido": "referido",
+      "telefono": "Telefono",
+      "codigo": "Codigo",
+      "estado": "Estado",
+      "completado": "Completado",
+      "pendiente": "Pendiente",
+      "buscar": "Buscar",
+      "porcentaje_referido": "% del referido"
+    },
+    "dialogNuevoReferido": {
+      "nuevoReferido": "Nuevo Referido",
+      "agregarNuevoReferido": "Agregar nuevo referido",
+      "nombre": "Nombre",
+      "telefono": "Telefono",
+      "correo": "Correo",
+      "correoPlaceholder": "nombre@correo.com",
+      "cancelar": "Cancelar",
+      "agregar": "Agregar",
+      "mensaje": "Debes crear una configuracion de referimiento para poder crear un referido"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {
       "titulo": "Configuracion Referimientos",
-      "porcentaje": "Porcentaje para Referidor",
-      "porcentajePlaceholder": "porcentaje",
-      "tipo": "Tipo de Aplicacion para Referidor",
+      "porcentajeReferidor": "Porcentaje para Referidor",
+      "porcentajeReferido": "Porcentaje para Referido",
+      "tipoReferidor": "Tipo de Aplicacion para Referidor",
+      "tipoReferido": "Tipo de Aplicacion para Referido",
       "tipoPlaceholderUno": "Primera compra",
       "tipoPlaceholderDos": "Todas las compras",
-      "boton": "Guardar"
+      "guardar": "Guardar",
+      "cancelar": "Cancelar",
+      "mensaje": "Ya existe una configuracion para esta empresa"
     }
   },
   "Reseervaciones": {
@@ -926,5 +1036,111 @@
   "CreditLine": {
     "Panel": "Panel"
   },
-  "botonExportar": "Exportar"
+  "CRM": {
+    "prospecto": "prospecto",
+    "submenu": {
+      "prospecto": "Prospecto",
+      "cliente": "Cliente",
+      "ventas": "Ventas"
+    }
+  },
+  "botonExportar": "Exportar",
+  "FrequentlyAskedQuestions": {
+    "ID1": {
+      "id": "1",
+      "title": "Gestión de Clientes",
+      "subtitle": "Preguntas frecuentes sobre la gestión de clientes",
+      "icon": "person",
+      "questionsAnswers": {
+        "id1": {
+          "question": "¿Cómo ver las tarjetas de un cliente?",
+          "answer": "Sí. Vas a \"Clientes\", entra en \"Administración\", ahí está el listado de clientes. Coteja el cliente, ve a la rueda de acciones y elige \"Ver tarjetas\"."
+        },
+        "id2": {
+          "question": "¿Cómo ver la fecha de vencimiento de las tarjetas?",
+          "answer": "Sí. Vas a \"Clientes\", entra en \"Administración\", ahí está el listado de clientes. Coteja el cliente, ve a la rueda de acciones y elige \"Ver tarjetas\". Aparece una subpantalla donde en la última columna está la fecha de vencimiento."
+        },
+        "id3": {
+          "question": "¿Cómo aplicar pagos a un cliente?",
+          "answer": "Sí. Vas a \"Clientes\", entra en \"Administración\", ahí está el listado de clientes. Coteja el cliente, ve a la rueda de acciones y elige \"Aplicar pagos\". Aparece una subpantalla con toda la información del cliente."
+        },
+        "id4": {
+          "question": "¿Cómo disminuir el balance de un cliente?",
+          "answer": "Sí. Vas a \"Clientes\", entra en \"Administración\", ahí está el listado de clientes. Coteja el cliente, ve a la rueda de acciones y elige \"Disminución de balance\". Aparece una subpantalla que pide la información del pago."
+        }
+      }
+    },
+    "ID2": {
+      "id": "2",
+      "title": "Consultas y Reportes",
+      "subtitle": "Preguntas frecuentes sobre consultas y reportes",
+      "icon": "query_stats",
+      "questionsAnswers": {
+        "id1": {
+          "question": "¿Cómo anular un consumo?",
+          "answer": "Sí. Vas a \"Consulta\", entra a \"Consumo\", filtra las fechas y el tarjetahabiente. Coteja el consumo, ve a la rueda de acciones, elige \"Anular\" y el consumo se pondrá en rojo y el monto se acreditará al cliente."
+        },
+        "id2": {
+          "question": "¿Cómo filtrar consumos por sucursal?",
+          "answer": "Sí. Vas a \"Consulta\", entra a \"Consumo\", selecciona la sucursal y las fechas, y haz clic en \"Refrescar\". Se filtrarán los consumos de la sucursal elegida."
+        },
+        "id3": {
+          "question": "¿Cómo exportar datos a Excel?",
+          "answer": "Sí. En la parte de \"Consumo\", puedes visualizar datos por clientes, tarjetahabientes y por sucursal, todos marcados en rojo. Puedes exportar estos datos en Excel y TXT."
+        },
+        "id4": {
+          "question": "¿Cómo crear un nuevo operario?",
+          "answer": "Sí. Vas a \"Administración\", entra a \"Operarios\", en la rueda de acción elige \"Crear\". Sale una subpantalla que pide varios datos."
+        }
+      }
+    },
+    "ID3": {
+      "id": "3",
+      "title": "Administración de Productos y Servicios",
+      "subtitle": "Preguntas frecuentes sobre productos y servicios",
+      "icon": "category",
+      "questionsAnswers": {
+        "id1": {
+          "question": "¿Cómo modificar un producto?",
+          "answer": "Sí. Vas a \"Administración\", entra en \"Productos y Servicios\", en el listado coteja el producto, ve a la rueda de acción y elige \"Modificar\". Sale una subpantalla con la información del producto."
+        },
+        "id2": {
+          "question": "¿Hay límite para la creación de productos?",
+          "answer": "No hay límite para la creación de productos."
+        }
+      }
+    },
+    "ID4": {
+      "id": "4",
+      "title": "Exportación de Datos",
+      "subtitle": "Preguntas frecuentes sobre la exportación de datos",
+      "icon": "file_download",
+      "questionsAnswers": {
+        "id1": {
+          "question": "¿Cómo exportar datos de consumo a Excel?",
+          "answer": "Sí. En \"Consulta\", entra a \"Consumo\", elige las fechas, ve a la rueda de acciones y elige \"Exportar a Excel\"."
+        },
+        "id2": {
+          "question": "¿Cómo exportar estado de cuentas a Excel?",
+          "answer": "Sí. En \"Empresa\", entra en \"Estado de Cuentas\", filtra las fechas que necesitas, en la rueda de acciones puedes exportarlos a Excel."
+        },
+        "id3": {
+          "question": "¿Cómo exportar recargas y pagos a Excel?",
+          "answer": "Sí. En \"Consulta\", entra en \"Recargas y Pagos\", filtra el cliente, las fechas que necesitas, haz clic en \"Refrescar\", en la rueda de acciones puedes exportarlos a Excel."
+        }
+      }
+    },
+    "ID5": {
+      "id": "5",
+      "title": "Gestión de Usuarios",
+      "subtitle": "Preguntas frecuentes sobre la gestión de usuarios",
+      "icon": "security",
+      "questionsAnswers": {
+        "id1": {
+          "question": "¿Cómo crear un nuevo usuario?",
+          "answer": "Sí. En \"Seguridad\", entra a \"Usuarios\", en la rueda de acciones elige \"Crear\". Aparece la pantalla con los datos y roles necesarios para la creación."
+        }
+      }
+    }
+  }
 }

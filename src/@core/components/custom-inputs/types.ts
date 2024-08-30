@@ -8,6 +8,7 @@ import type { GridProps } from '@mui/material/Grid'
 
 // Type Imports
 import type { ThemeColor } from '@core/types'
+import type { CardnetType } from '@/types/apps/MiEmpresa/CarnetType'
 
 // Types of Horizontal Custom Inputs
 export type CustomInputHorizontalData = {
@@ -32,6 +33,9 @@ export type CustomInputHorizontalProps = {
   name: string
   color?: ThemeColor
   gridProps?: GridProps
+  img?: string
+  alt?: string
+  meta?: string
   data: CustomInputHorizontalData
 } & (
   | {
@@ -84,6 +88,52 @@ export type CustomInputImgProps = {
   color?: ThemeColor
   gridProps: GridProps
   data: CustomInputImgData
+} & (
+  | {
+      type: 'checkbox'
+      selected: string[]
+      handleChange: (value: string) => void
+    }
+  | {
+      type: 'radio'
+      selected: string
+      handleChange: (value: string | ChangeEvent<HTMLInputElement>) => void
+    }
+)
+
+export type CustomInputHorizontalDataW = {
+  CardnetType?: CardnetType
+  value: string
+  content?: ReactNode
+  isSelected?: boolean
+  img?: string
+  alt?: string
+  enabled?: boolean
+  uniqueID?: string
+  token: string
+  customerId: number
+} & (
+  | {
+      meta: ReactNode
+      title: ReactNode
+    }
+  | {
+      meta?: never
+      title?: never
+    }
+  | {
+      title: ReactNode
+      meta?: never
+    }
+)
+export type CustomInputHorizontalPropsW = {
+  name: string
+  color?: ThemeColor
+  gridProps?: GridProps
+  img?: string
+  alt?: string
+  meta?: string
+  data: CustomInputHorizontalDataW
 } & (
   | {
       type: 'checkbox'

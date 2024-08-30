@@ -17,6 +17,23 @@ export const GetReservaciones = async (params) => {
     }
 }
 
+export const GetTipoNegocio = async (params) => {
+    try {
+        const response = await fetch(`${ReservacionesApi}/Reservas/GetTipoNegocio?empresaid=${params}`, 
+            {
+                method: 'GET'
+            }
+        )
+
+        return response.json()
+        
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
 export const GetReservaciones_Disponibles = async (params) => {
     try {
         const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, 
@@ -62,6 +79,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                     'Content-Type': 'application/json'
                   },
                 body: JSON.stringify({
+                     title : params.title,
                      empresaid : params.empresaid,
                      tipoNegocio : params.tipoNegocio,
                      Articulo :  params.Articulo,
@@ -74,7 +92,7 @@ export const CreateReservaciones_Espacio = async (params) => {
                      isEnable : params.isEnable,
                      reservacion_Espacio : {
                        empresaID : params.empresaid,
-                       title : ' ' ,
+                       title : params.title ,
                        qty : params.QTY,
                        price : params.price,
                        total : params.total

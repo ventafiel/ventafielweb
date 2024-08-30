@@ -32,9 +32,20 @@ type Props = {
   valor: string
 }
 
-const SalesOverview = ({ Total, SubVtotal, SubStotal, porcertaje, SubVporcertaje, SubSporcertaje, valor, title, title1v, title2v }: Props) => {
+const SalesOverview = ({
+  Total,
+  SubVtotal,
+  SubStotal,
+  porcertaje,
+  SubVporcertaje,
+  SubSporcertaje,
+  valor,
+  title,
+  title1v,
+  title2v
+}: Props) => {
   return (
-    <Card>
+    <Card style={{ height: '300px' }}>
       <CardContent>
         <div className='flex items-start justify-between gap-3'>
           <div>

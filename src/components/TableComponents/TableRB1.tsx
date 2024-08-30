@@ -65,6 +65,7 @@ import tableStyles from '@core/styles/table.module.css'
 // import { Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { GetAllCardsBalance } from '@/libs/GiftCardApi/BalanceRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -117,19 +118,30 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const TableComponent = ({ Data, columns }: { Data: any; columns: any }) => {
-  const [año, setAño] = useState<string>('')
-  const [mes, setMes] = useState<string>('')
+const TableComponent = ({ Data, columns }: { Data?: any; columns: any }) => {
+  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+  const [anio, setAño] = useState<string>('0')
+  const [mes, setMes] = useState<string>('0')
 
   const [rowSelection, setRowSelection] = useState({})
 
   const [data, setValue] = useState([])
 
+  // use
+
   useEffect(() => {
-    if (data && typeof data === 'object') {
-      setValue(...[Data])
+    if (Data) {
+      if (Data && typeof Data === 'object') {
+        setValue(...[Data])
+      }
+    } else {
+      GetAllCardsBalance({ empresaId, mes, anio }).then(result => {
+        if (result && typeof result === 'object') {
+          setValue(result)
+        }
+      })
     }
-  }, [Data])
+  }, [Data, anio, empresaId, mes])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -139,23 +151,22 @@ const TableComponent = ({ Data, columns }: { Data: any; columns: any }) => {
 
   function getMonthsList() {
     const months = [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre'
+      { id: 1, name: 'Enero' },
+      { id: 2, name: 'Febrero' },
+      { id: 3, name: 'Marzo' },
+      { id: 4, name: 'Abril' },
+      { id: 5, name: 'Mayo' },
+      { id: 6, name: 'Junio' },
+      { id: 7, name: 'Julio' },
+      { id: 8, name: 'Agosto' },
+      { id: 9, name: 'Septiembre' },
+      { id: 10, name: 'Octubre' },
+      { id: 11, name: 'Noviembre' },
+      { id: 12, name: 'Diciembre' }
     ]
 
-    const currentMonthIndex = new Date().getMonth() // Índice del mes actual (0 para enero, 11 para diciembre)
+    const currentMonthIndex = new Date().getMonth()
 
-    // Mueve el mes actual al principio de la lista
     const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
     return monthsList
@@ -246,12 +257,12 @@ const TableComponent = ({ Data, columns }: { Data: any; columns: any }) => {
                 <CustomTextField
                   select
                   id='select-year'
-                  value={año}
+                  value={anio}
                   onChange={e => setAño(e.target.value)}
                   className='is-[200px]'
                   SelectProps={{ displayEmpty: true }}
                 >
-                  <MenuItem value=''>{TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}</MenuItem>
+                  <MenuItem value='0'>{TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}</MenuItem>
                   {/* Itera sobre los años para generar opciones */}
                   {yearsList.map((year, index) => (
                     <MenuItem key={index} value={year}>
@@ -268,11 +279,11 @@ const TableComponent = ({ Data, columns }: { Data: any; columns: any }) => {
                 className='is-[200px]'
                 SelectProps={{ displayEmpty: true }}
               >
-                <MenuItem value=''>{TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Mes}</MenuItem>
+                <MenuItem value='0'>{TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Mes}</MenuItem>
                 {/* Itera sobre los meses para generar opciones */}
                 {monthsList.map((month, index) => (
-                  <MenuItem key={index} value={month}>
-                    {month}
+                  <MenuItem key={index} value={month.id}>
+                    {month.name}
                   </MenuItem>
                 ))}
               </CustomTextField>

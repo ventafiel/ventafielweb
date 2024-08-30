@@ -70,3 +70,18 @@ export const PostFactura = async params => {
     throw new error(error)
   }
 }
+
+export const ActivarComprobanteElectronico = async params => {
+  try {
+    const response = await fetch(`${ComprobantesApI}/comprobante/ActivarElectronico?rnc_empresa=${params}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
