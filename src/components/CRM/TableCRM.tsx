@@ -141,22 +141,25 @@ const TableCRM = () => {
 
   const [dataEdit, setDataForEdit] = useState()
   const [dialogType, setDialogType] = useState<number>(0)
+  const [page, setPage] = useState(0)
+  const [contador, setContador] = useState(1)
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
   }
 
+  const param = {
+    companycode: valor.companycode,
+    page: contador
+  }
+
   useEffect(() => {
-    GetProspectosList(valor.companycode).then(response => {
+    GetProspectosList(param).then(response => {
       if (Array.isArray(response)) {
-        setData(response)
+        setData(prevData => [...prevData, ...response])
       }
     })
-  }, [updated])
-
-  const CardDetalleProps = {
-    children: <i className='tabler-list-details text-textPrimary' />
-  }
+  }, [contador])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
@@ -288,23 +291,6 @@ const TableCRM = () => {
           </div>
         )
       }),
-      /* columnHelper.accessor('sellerName', {
-        header: 'Contacto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <CustomAvatar src={row.original.supportSellerImageUrl} skin='light' size={34} />
-              <Grid container>
-                <Grid item xs={12}>
-                  <Typography className='font-medium' color='text.primary'>
-                    {row.original.sellerName}
-                  </Typography>
-                </Grid>
-              </Grid>
-            </div>
-          </div>
-        )
-      }), */
       columnHelper.accessor('type', {
         header: 'tipo',
         cell: ({ row }) => (
@@ -349,6 +335,22 @@ const TableCRM = () => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
+
+  useEffect(() => {
+    const handlePageChange = () => {
+      let pagina = table.getState().pagination.pageIndex + 1
+
+      let resultado = pagina / 10
+
+      let entero = Number.isInteger(resultado)
+
+      if (entero && resultado >= contador) {
+        setContador(resultado + 1)
+      }
+      setPage(pagina)
+    }
+    handlePageChange()
+  }, [table.getState().pagination.pageIndex])
 
   return (
     <div>

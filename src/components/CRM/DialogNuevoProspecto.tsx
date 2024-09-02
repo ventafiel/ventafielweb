@@ -20,6 +20,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
+import { Controller, useForm } from 'react-hook-form'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -88,26 +89,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   const [files, setFiles] = useState<File[]>([])
   const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
 
-  const initialData: FormDataType = {
-    salesPersonName: '',
-    companyName: '',
-    vatRegistrationNumber: '',
-    address: '',
-    city: '',
-    firstName: '',
-    middleName: '',
-    surName: '',
-    phoneNumber: '',
-    email: '',
-    sellerId: 0,
-    salesPersonCode: '',
-    fullName: '',
-    isEnabled: false,
-    type: 0
-  }
-
   // States
-  const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [salesName, SetSalesName] = useState<any>('')
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -123,31 +106,6 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
   ))
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-
-    const params = {
-      companyName: formData.companyName,
-      vatRegistrationNumber: formData.vatRegistrationNumber,
-      address: formData.address,
-      city: formData.city,
-      firstName: formData.firstName,
-      middleName: formData.middleName,
-      surName: formData.surName,
-      phoneNumber: formData.phoneNumber,
-      email: formData.email,
-      sellerId: formData.sellerId,
-      salesPersonCode: formData.salesPersonCode,
-      salesPersonName: formData.salesPersonName,
-      type: formData.type
-    }
-
-    InsertProspecto(params)
-    onCloseUpdate()
-    setFormData(initialData)
-    //updateTable()
-  }
-
   useEffect(() => {
     GetSellers(valor.companycode).then(response => {
       if (Array.isArray(response)) {
@@ -155,6 +113,56 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       }
     })
   }, [open])
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    trigger,
+    formState: { errors }
+  } = useForm<FormDataType>({
+    defaultValues: {
+      salesPersonName: '',
+      companyName: '',
+      vatRegistrationNumber: '',
+      address: '',
+      city: '',
+      firstName: '',
+      middleName: '',
+      surName: '',
+      phoneNumber: '',
+      email: '',
+      sellerId: 0,
+      salesPersonCode: '',
+      fullName: '',
+      isEnabled: false
+    }
+  })
+
+  const onSubmit = async (data: FormDataType) => {
+    const isValid = await trigger()
+    if (isValid) {
+      const params = {
+        ...data,
+        companyName: data.companyName,
+        vatRegistrationNumber: data.vatRegistrationNumber,
+        address: data.address,
+        city: data.city,
+        firstName: data.firstName,
+        middleName: data.middleName,
+        surName: data.surName,
+        phoneNumber: data.phoneNumber,
+        email: data.email,
+        sellerId: data.sellerId,
+        salesPersonCode: data.salesPersonCode,
+        salesPersonName: salesName
+      }
+
+      InsertProspecto(params)
+      onCloseUpdate()
+      reset()
+    }
+  }
 
   return (
     <>
@@ -189,7 +197,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
 
         <DialogContent>
           <CardContent>
-            <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-6 p-6'>
               <Grid container spacing={4}>
                 <Grid
                   item
@@ -224,85 +232,104 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Nombre de la compañia</Typography>
-                      <CustomTextField
+                      <Controller
                         name='companyName'
-                        value={formData.companyName}
-                        onChange={e => setFormData({ ...formData, companyName: e.target.value })}
-                        fullWidth
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.companyName && { error: true, helperText: 'This field is required.' })}
+                          />
+                        )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>RNC</Typography>
-                      <CustomTextField
-                        name='rnc'
-                        value={formData.vatRegistrationNumber}
-                        onChange={e => setFormData({ ...formData, vatRegistrationNumber: e.target.value })}
-                        fullWidth
+                      <Controller
+                        name='vatRegistrationNumber'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.vatRegistrationNumber && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
                       />
                     </Grid>
 
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
-                      <Typography>Tipo</Typography>
-                      <CustomTextField
-                        disabled
-                        select
-                        name='tipo'
-                        value={formData.type}
-                        onChange={e => setFormData({ ...formData, type: Number(e.target.value) })}
-                        fullWidth
-                      >
-                        <MenuItem value={1}>1</MenuItem>
-                        <MenuItem value={2}>2</MenuItem>
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Vendedor</Typography>
-                      <CustomTextField
-                        select
-                        name='vendedor'
-                        value={formData.salesPersonCode}
-                        onChange={e => {
-                          const selectedOption = vendedores.find(option => option.salesPersonCode === e.target.value)
-                          setFormData({
-                            ...formData,
-                            salesPersonCode: e.target.value,
-                            salesPersonName: selectedOption?.fullName
-                          })
-                        }}
-                        fullWidth
-                      >
-                        {vendedores.map(option => (
-                          <MenuItem
-                            key={option.salesPersonCode}
-                            value={option.salesPersonCode}
-                            disabled={option.isEnabled ? true : false}
+                      <Controller
+                        name='salesPersonCode'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.salesPersonCode && { error: true, helperText: 'This field is required.' })}
                           >
-                            {option.fullName}
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>
+                            {vendedores.map(option => (
+                              <MenuItem
+                                key={option.salesPersonCode}
+                                value={option.salesPersonCode}
+                                disabled={option.isEnabled ? true : false}
+                                onClick={() => {
+                                  SetSalesName(option.fullName)
+                                }}
+                              >
+                                {option.fullName}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
+                        )}
+                      />
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Direccion</Typography>
-                      <CustomTextField
-                        name='Adress'
-                        value={formData.address}
-                        onChange={e => setFormData({ ...formData, address: e.target.value })}
-                        fullWidth
-                      ></CustomTextField>
+                      <Controller
+                        name='address'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.address && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
+                      />
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Ciudad</Typography>
-                      <CustomTextField
-                        name='ciudad'
-                        value={formData.city}
-                        onChange={e => setFormData({ ...formData, city: e.target.value })}
-                        fullWidth
-                      >
-                        <MenuItem value='Santo Domingo'>Santo Domingo</MenuItem>
-                      </CustomTextField>
+                      <Controller
+                        name='city'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.city && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
+                      />
                     </Grid>
                   </Grid>
 
@@ -322,49 +349,94 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                     </Grid>
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Nombre</Typography>
-                      <CustomTextField
-                        name='nombre'
-                        value={formData.firstName}
-                        onChange={e => setFormData({ ...formData, firstName: e.target.value })}
-                        fullWidth
+                      <Controller
+                        name='firstName'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.firstName && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
                       />
                     </Grid>
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Segundo Nombre</Typography>
-                      <CustomTextField
-                        name='segundoNombre'
-                        value={formData.middleName}
-                        onChange={e => setFormData({ ...formData, middleName: e.target.value })}
-                        fullWidth
+                      <Controller
+                        name='middleName'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.middleName && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
                       />
                     </Grid>
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Apellido</Typography>
-                      <CustomTextField
-                        name='Apellido'
-                        value={formData.surName}
-                        onChange={e => setFormData({ ...formData, surName: e.target.value })}
-                        fullWidth
+                      <Controller
+                        name='surName'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.surName && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
                       />
                     </Grid>
 
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Correo Electrónico</Typography>
-                      <CustomTextField
-                        name='correo'
-                        value={formData.email}
-                        onChange={e => setFormData({ ...formData, email: e.target.value })}
-                        fullWidth
+                      <Controller
+                        name='email'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.email && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
                       />
                     </Grid>
 
                     <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Telefono</Typography>
-                      <CustomTextField
-                        name='telefono'
-                        value={formData.phoneNumber}
-                        onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
-                        fullWidth
+                      <Controller
+                        name='phoneNumber'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.phoneNumber && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
                       />
                     </Grid>
                   </Grid>

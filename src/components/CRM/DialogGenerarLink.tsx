@@ -30,7 +30,6 @@ type PropCreate = {
 }
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate /* data */ }: PropCreate) => {
-  console.log('Entre Generar Link')
   const handleCloseUpdate = async () => {
     onCloseUpdate()
   }

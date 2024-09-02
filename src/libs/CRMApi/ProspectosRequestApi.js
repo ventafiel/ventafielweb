@@ -2,9 +2,12 @@ import { CrmApi } from '../ApiConfi'
 
 export const GetProspectosList = async params => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/GetProspectosList?companyCode=${params}&pageNumber=1`, {
-      method: 'GET'
-    })
+    const response = await fetch(
+      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {
