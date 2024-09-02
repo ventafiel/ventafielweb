@@ -43,7 +43,6 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -59,13 +58,12 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { Button, Grid, IconButton } from '@mui/material'
+import { Grid, IconButton } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
 import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
@@ -136,13 +134,14 @@ const TableCRM = () => {
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<ClientesTableTypes>>([])
-  const [updated, setUpdateTable] = useState(false)
+
+  //const [updated, setUpdateTable] = useState(false)
+
   const [dataDetails, setDataDatails] = useState()
 
   //const [updated, setUpdateTable] = useState(false)
 
   const [openInfo, setOpenInfo] = useState<boolean>(false)
-  const [dataCustomer /* setDataCustomer */] = useState<CustomerType>()
 
   useEffect(() => {
     GetClientesList(valor.companycode).then(response => {
@@ -150,7 +149,7 @@ const TableCRM = () => {
         setData(response)
       }
     })
-  }, [updated])
+  }, [])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
@@ -317,7 +316,7 @@ const TableCRM = () => {
       }),
       columnHelper.accessor('verProductos', {
         header: 'Ver Productos',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>

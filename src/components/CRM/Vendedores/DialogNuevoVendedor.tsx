@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Divider, Grid, MenuItem, styled } from '@mui/material'
+import { Avatar, Box, Grid, MenuItem, styled } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -11,8 +11,6 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
-
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 
 // import MenuItem from '@mi/material/MenuItem'
 
@@ -141,6 +139,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
 
   const onSubmit = async (data: FormDataType) => {
     const isValid = await trigger()
+
     if (isValid) {
       const params = {
         ...data,

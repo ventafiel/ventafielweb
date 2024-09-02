@@ -10,15 +10,12 @@ import CardContent from '@mui/material/CardContent'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
-import Button from '@mui/material/Button'
-
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 
 // import MenuItem from '@mi/material/MenuItem'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
-import { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
+import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -58,11 +55,8 @@ const StyledBox = styled(Box)(() => ({
   }
 }))
 
-const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
+const DialogCrearOportunidad = ({ open, onClose, data }: PropCreate) => {
   console.log('Entre')
-  const handleCloseUpdate = async () => {
-    onCloseUpdate()
-  }
 
   const handleClose = () => {
     onClose()

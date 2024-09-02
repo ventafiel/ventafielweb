@@ -13,7 +13,6 @@ import CardContent from '@mui/material/CardContent'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -57,7 +56,6 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { Button, Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -133,20 +131,19 @@ const TableVendedores = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
-  const [updated, setUpdateTable] = useState(false)
+
+  //const [updated, setUpdateTable] = useState(false)
+
   const [openGenerar, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
   const [openEdit, setOpenEdit] = useState<boolean>(false)
-  const [updateTrigger, setUpdateTrigger] = useState(false)
 
   const [dataEdit, setDataForEdit] = useState()
-  const [dialogType, setDialogType] = useState<number>(0)
-  const [page, setPage] = useState(0)
-  const [contador, setContador] = useState(1)
+  const [dialogType /* setDialogType */] = useState<number>(0)
 
-  const updateTable = () => {
-    setUpdateTable(updated => !updated)
-  }
+  //const [page, setPage] = useState(0)
+
+  const [contador, setContador] = useState(1)
 
   const param = {
     companycode: valor.companycode,
@@ -182,7 +179,6 @@ const TableVendedores = () => {
   }
 
   const handleCloseUpdate = () => {
-    setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenGenerar(false)
     setOpenNuevo(false)
     setOpenEdit(false)
@@ -370,17 +366,17 @@ const TableVendedores = () => {
 
   useEffect(() => {
     const handlePageChange = () => {
-      let pagina = table.getState().pagination.pageIndex + 1
+      const pagina = table.getState().pagination.pageIndex + 1
 
-      let resultado = pagina / 10
+      const resultado = pagina / 10
 
-      let entero = Number.isInteger(resultado)
+      const entero = Number.isInteger(resultado)
 
       if (entero && resultado >= contador) {
         setContador(resultado + 1)
       }
-      setPage(pagina)
     }
+
     handlePageChange()
   }, [table.getState().pagination.pageIndex])
 

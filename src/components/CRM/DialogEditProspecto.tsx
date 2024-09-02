@@ -12,8 +12,6 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
-
 // import MenuItem from '@mi/material/MenuItem'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
@@ -177,6 +175,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     EditProspecto(params)
     onCloseUpdate()
     setFormData(initialData)
+
     //updateTable()
   }
 
@@ -296,6 +295,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         value={formData.salesPersonCode}
                         onChange={e => {
                           const selectedOption = vendedores.find(option => option.salesPersonCode === e.target.value)
+
                           setFormData({
                             ...formData,
                             salesPersonCode: e.target.value,

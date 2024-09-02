@@ -12,19 +12,11 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
-
-// import MenuItem from '@mi/material/MenuItem'
-
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
-
-// import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
-
-// import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
 
 type FormDataType = {
   salesPersonName?: string
@@ -141,6 +133,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
 
   const onSubmit = async (data: FormDataType) => {
     const isValid = await trigger()
+
     if (isValid) {
       const params = {
         ...data,

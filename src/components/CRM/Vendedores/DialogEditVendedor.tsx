@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Divider, Grid, MenuItem, styled } from '@mui/material'
+import { Avatar, Box, Grid, MenuItem, styled } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -12,14 +12,12 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
-
 // import MenuItem from '@mi/material/MenuItem'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-import { EditProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
+import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -83,14 +81,13 @@ const StyledBox = styled(Box)(() => ({
 }))
 
 const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+  //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     onClose()
   }
 
   const [files, setFiles] = useState<File[]>([])
-  const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
     salesPersonName: '',
@@ -177,16 +174,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
     EditProspecto(params)
     onCloseUpdate()
     setFormData(initialData)
+
     //updateTable()
   }
-
-  useEffect(() => {
-    GetSellers(valor.companycode).then(response => {
-      if (Array.isArray(response)) {
-        setVendedores(response)
-      }
-    })
-  }, [open])
 
   return (
     <>
