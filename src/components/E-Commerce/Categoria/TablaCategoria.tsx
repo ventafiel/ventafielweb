@@ -40,7 +40,6 @@ import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 //import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import EditDeleteDropdown from '@/components/E-Commerce/Categoria/EditDeleteDropdown'
 
 // Util Imports
 
@@ -54,6 +53,7 @@ import ButtonCrear from './ButtonCrear'
 
 // api
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -124,9 +124,11 @@ const TablaCategoria = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [data, setData] = useState([])
+  const [data, setData] = useState<CategoriaTypes[]>([])
   const [updated, setUpdateTable] = useState(false)
   const [deleted, setDeleteTable] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState<CategoriaTypes | null>(null)
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
@@ -134,6 +136,13 @@ const TablaCategoria = () => {
 
   const deleteTable = () => {
     setDeleteTable(deleted => !deleted)
+  }
+
+  const handleClickOpen = (rowdata: CategoriaTypes) => {
+    setOpen(true)
+
+    setSelectedCategory(rowdata)
+    console.log('DATOS A EDITAR', rowdata)
   }
 
   useEffect(() => {
@@ -206,17 +215,47 @@ const TablaCategoria = () => {
       columnHelper.accessor('acciones', {
         header: TraduccionPages(params).Compras.CategoriaTabla.acciones,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <div>
-              <EditDeleteDropdown
-                data={row.original}
-                titulo={TraduccionPages(params)?.Compras.CategoriaDrawer.tituloModificar}
-                deleteTable={deleteTable}
-                updateTable={updateTable}
-              />
-            </div>
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original)
+                    }
+                  }
+                },
+                {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Funciones.Eliminar,
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      deleteTable()
+                    }
+                  }
+                }
+              ]}
+            />
           </div>
         )
+
+        //   (
+        //   <div className='flex items-center gap-4'>
+        //     <div>
+        //       <EditDeleteDropdown
+        //         data={row.original}
+        //         titulo={TraduccionPages(params)?.Compras.CategoriaDrawer.tituloModificar}
+        //         deleteTable={deleteTable}
+        //         updateTable={updateTable}
+        //       />
+        //     </div>
+        //   </div>
+        // )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -348,6 +387,13 @@ const TablaCategoria = () => {
           }}
         />
       </Card>
+      <AddCategoryDrawer
+        open={open}
+        data={selectedCategory}
+        titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
+        setOpen={value => setOpen(value)}
+        updateTable={updateTable}
+      />
     </>
   )
 }
