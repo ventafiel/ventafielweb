@@ -2,7 +2,7 @@
 export type ProductosTypes = {
   producto: string
   productoSub: string
-  avatar: string
+
   categoria: string
   iconCategoria: string
   stock: string
@@ -13,6 +13,7 @@ export type ProductosTypes = {
   code: string
   empresaid: number
   isEnable: boolean
+  imagenUrl: string
 }
 
 export type ProductosTypes2 = {

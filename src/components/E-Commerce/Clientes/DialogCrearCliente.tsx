@@ -109,9 +109,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     params.password = value.password
 
     params.isEnable = value.isEnable
-    const imageUrl = await UploadFile()
-
-    params.imageUrl = imageUrl
+    params.imageUrl = await UploadFile()
 
     try {
       if (params.id > 0) {
@@ -155,15 +153,16 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
       formulario.append('file', file)
 
-      const resp = await fetch('/api/Ecommerce', {
+      const resp = await fetch('/api/Empresa', {
         body: formulario,
         method: 'POST'
       })
 
-      const res = await resp.json()
-      const { url } = res
+      console.log('RESPUESTA', resp)
 
-      setValue({ ...value, imageUrl: url })
+      const res = await resp.json()
+
+      const { url } = res
 
       console.log('url', url)
 
@@ -298,7 +297,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                  <Button variant='contained' onClick={() => GuardarCliente(value)}>
+                  <Button variant='contained' onClick={async () => await GuardarCliente(value)}>
                     {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
                   </Button>
                 </Grid>

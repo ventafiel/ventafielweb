@@ -14,24 +14,26 @@ import Typography from '@mui/material/Typography'
 // React Imports
 
 // MUI Imports
-import List from '@mui/material/List'
+
 import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { useDropzone } from 'react-dropzone'
-import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import ProductosRequest from '@/hooks/UseFidelizacionRequestApi'
-import { InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { GetStatusOrder, InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 type FileProp = {
   name: string
   type: string
   size: number
-  data?: ProductosTypes
+  data?: ProductosTypes2
 }
 
 // const InsertProducts = async (params: any) => {
@@ -50,20 +52,53 @@ function AddProductos() {
 
   const dataproducts = ProductosRequest(InsertProducts, valor.empresaId)
 
+  const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
+
+  const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
+
+  const [valorCategory, setvalorCategory] = useState<ProductosTypes2[]>([] as any)
+  const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
+
+  useEffect(() => {
+    if (DataRequest.data) {
+      console.log('DataRequest.data:', DataRequest.data)
+      setvalorCategory(DataRequest.data)
+    }
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    if (StatusRequest.data) {
+      console.log('StatusRequest.data: 333', StatusRequest.data)
+      setValorStatus(StatusRequest.data)
+    }
+  }, [StatusRequest.data])
+
   const [data, setData] = useState({
-    producto: '',
-    productoSub: '',
-    avatar: '',
-    categoria: '',
+    ID: 0,
+    nombre: '',
+    descripcion: '',
+
+    categoryId: 0,
     iconCategoria: '',
     stock: '',
     sku: '',
     precio: 0,
-    qty: 0,
-    status: '',
+    quantity: 0,
+    estadoId: 0,
     code: '',
     empresaid: 0,
-    isEnable: false
+    isEnable: false,
+    imagenUrl: '',
+    puntos: 0,
+    puntosTotal: 0,
+
+    itbis: 0,
+    nombreCategoria: '',
+    nombreEstados: '',
+    Nombre: '',
+    unidad_medida: '',
+    categorias: [{ id: 1, nombre: 'Utils' }],
+    status: [{ ID: 0, nombre: 'Published' }]
   })
 
   useEffect(() => {
@@ -72,29 +107,41 @@ function AddProductos() {
     }
   }, [dataproducts.data])
 
-  const initialgeneralData: ProductosTypes = {
-    producto: data.producto,
-    productoSub: data.productoSub,
-    avatar: data.avatar,
-    categoria: data.categoria,
+  const initialgeneralData: ProductosTypes2 = {
+    ID: data.estadoId,
+    nombre: data.nombre,
+    descripcion: data.descripcion,
+
+    categoryId: data.categoryId,
     iconCategoria: data.iconCategoria,
     stock: data.stock,
     sku: data.sku,
     precio: data.precio,
-    qty: data.qty,
-    status: data.status,
+    quantity: data.quantity,
+    estadoId: data.estadoId,
     code: data.code,
     empresaid: data.empresaid,
-    isEnable: data.isEnable
+    isEnable: data.isEnable,
+    imagenUrl: data.imagenUrl,
+    puntos: data.puntos,
+    puntosTotal: data.puntosTotal,
+    unidad_medida: data.unidad_medida,
+
+    itbis: data.itbis,
+    nombreCategoria: data.nombreCategoria,
+    nombreEstados: data.nombreEstados,
+    Nombre: data.Nombre,
+    categorias: [{ id: 1, nombre: 'Utils' }],
+    status: [{ ID: 0, nombre: 'Published' }]
   }
 
-  const [value, setValue] = useState<ProductosTypes>(initialgeneralData)
+  const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, avatar: files[0].name })
+      setValue({ ...value, imagenUrl: files[0].name })
     }
   })
 
@@ -113,25 +160,49 @@ function AddProductos() {
     setFiles([...filtered])
   }
 
-  const GuardarProducto = async (params: ProductosTypes) => {
+  const GuardarProducto = async (params: ProductosTypes2) => {
     console.log(params)
 
     params.empresaid = valor.empresaId
-    params.producto = value.producto
-    params.productoSub = value.productoSub
-    params.avatar = value.avatar
-    params.categoria = value.categoria
+    params.nombre = value.nombre
+    params.descripcion = value.descripcion
+
+    params.categoryId = value.categoryId
     params.iconCategoria = value.iconCategoria
     params.stock = value.stock
     params.sku = value.sku
     params.precio = value.precio
-    params.qty = value.qty
+    params.quantity = value.quantity
     params.status = value.status
     params.code = value.code
+    params.imagenUrl = await UploadFile()
 
     await InsertProducts(params)
 
     // console.log(response)
+  }
+
+  const UploadFile = async () => {
+    if (files.length > 0 && files.length == 1) {
+      const file = files[0]
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+
+      const { url } = res
+
+      console.log('url', url)
+
+      return url
+    }
   }
 
   const fileList = files.map((file: FileProp) => (
@@ -184,8 +255,8 @@ function AddProductos() {
                     multiline
                     className='border rounded'
                     placeholder='Product Title'
-                    value={value?.producto}
-                    onChange={e => setValue({ ...value, producto: e.target.value })}
+                    value={value?.nombre}
+                    onChange={e => setValue({ ...value, nombre: e.target.value })}
                   />
                 </Grid>
                 <Grid item xs={12} sm={8} md={8} lg={6}>
@@ -305,9 +376,18 @@ function AddProductos() {
               <div {...getRootProps({ className: 'dropzone' })}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
-                  <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                    <i className='tabler-upload' />
-                  </Avatar>
+                  {value.imagenUrl ? (
+                    <img src={String(value.imagenUrl)} alt='Uploaded' />
+                  ) : files.length ? (
+                    fileList
+                  ) : (
+                    <div className='flex items-center flex-col'>
+                      <br />
+                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                        <i className='tabler-camera-plus' />
+                      </Avatar>
+                    </div>
+                  )}
                   <Typography variant='h4' className='mbe-2.5'>
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropFiles}
                   </Typography>
@@ -319,11 +399,6 @@ function AddProductos() {
                   </Typography>
                 </div>
               </div>
-              {files.length ? (
-                <>
-                  <List>{fileList}</List>
-                </>
-              ) : null}
             </CardContent>
           </Card>
         </Grid>
@@ -364,16 +439,16 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-10 flex-wrap'>
                   <div className='flex items-center justify-between'>
                     <CustomTextField
-                      className='is-[200px]'
-                      placeholder='SKU'
-                      SelectProps={{ displayEmpty: true }}
                       select
-                      value={value?.categoria}
-                      onChange={e => setValue({ ...value, categoria: e.target.value })}
+                      fullWidth
+                      value={data?.categoryId}
+                      onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
                     >
-                      <MenuItem value='22'>House</MenuItem>
-                      <MenuItem value='23'>Electronic</MenuItem>
-                      <MenuItem value='21'>Office</MenuItem>
+                      {valorCategory.map(x => (
+                        <MenuItem key={x.ID} value={x.ID}>
+                          {x.nombre}
+                        </MenuItem>
+                      ))}
                     </CustomTextField>
 
                     <Button startIcon={<i className='tabler-plus' />} variant='tonal' className='is-[10px]'></Button>
@@ -399,23 +474,25 @@ function AddProductos() {
               </Grid>
               <br />
 
-              <Grid item xs={12} sm={8} md={8} lg={6}>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-4'>
-                    <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Status}
-                    </InputLabel>
+              <Grid item xs={12}>
+                <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                  {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Status}
+                </InputLabel>
+                <div className='flex justify-between flex-col gap-10 flex-wrap'>
+                  <div className='flex items-center justify-between'>
                     <CustomTextField
-                      className='is-[270px]'
-                      placeholder='SKU'
-                      SelectProps={{ displayEmpty: true }}
                       select
-                      value={value?.status}
-                      onChange={e => setValue({ ...value, status: e.target.value })}
+                      fullWidth
+                      value={data?.estadoId}
+                      onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
+                      inputProps={{ placeholder: 'Status 3' }}
+                      onClick={e => e.stopPropagation()}
                     >
-                      <MenuItem value='2'>Published</MenuItem>
-                      <MenuItem value='3'>Scheduled</MenuItem>
-                      <MenuItem value='4'>Inactive</MenuItem>
+                      {valorStatus.map(x => (
+                        <MenuItem key={x.ID} value={x.ID}>
+                          {x.Nombre}
+                        </MenuItem>
+                      ))}
                     </CustomTextField>
                   </div>
                 </div>
