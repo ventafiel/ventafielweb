@@ -75,7 +75,7 @@ const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardPr
     telefono: '',
     correo: '',
     codigo: '',
-    usuarioId: 0,
+    usuarioid: 0,
     empresaid: ''
   }
 
@@ -95,7 +95,7 @@ const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardPr
       correo: cardData.correo,
       codigo: cardData.codigo,
       completado: 0,
-      usuarioId: valor.usuarioId,
+      usuarioid: valor.usuarioid,
       empresaid: valor.empresaId
     }
 
