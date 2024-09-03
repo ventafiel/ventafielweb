@@ -76,6 +76,36 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     Nombre: data?.Nombre || ''
   }
 
+  useEffect(() => {
+    if (data) {
+      setValue({
+        ID: data.ID || 0,
+        empresaid: valor.empresaId,
+        nombre: data.nombre || '',
+        descripcion: data.descripcion || '',
+        categoryId: data.categoryId || 0,
+        categorias: [{ id: 1, nombre: 'Utils' }],
+        imagenUrl: data.imagenUrl || '',
+        iconCategoria: data.iconCategoria || '',
+        stock: data.stock || '',
+        sku: data.sku || '',
+        precio: data.precio || 0,
+        quantity: data.quantity || 0,
+        estadoId: data.estadoId || 0,
+        status: [{ ID: 1, nombre: 'Published' }],
+        code: data.code || '',
+        itbis: 0,
+        unidad_medida: data.unidad_medida || '',
+        isEnable: data.isEnable || false,
+        puntos: data.puntos || 0,
+        puntosTotal: data.puntos || 0,
+        nombreCategoria: data.nombreCategoria || '',
+        nombreEstados: data.nombreEstados || '',
+        Nombre: data.Nombre || ''
+      })
+    }
+  }, [data])
+
   // States
   const [value, setValue] = useState<ProductosTypes2>(initialData)
   const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
@@ -136,8 +166,10 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   useEffect(() => {
     if (DataRequest.data) {
-      console.log('DataRequest.data:', DataRequest.data)
-      setValue({ ...value, categorias: DataRequest.data })
+      setValue(prevValue => ({
+        ...prevValue,
+        categorias: DataRequest.data
+      }))
     }
   }, [DataRequest.data])
 
@@ -170,14 +202,14 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto}
             fullWidth
             placeholder='Producto'
-            value={data?.nombre}
+            value={value?.nombre}
             onChange={e => setValue({ ...value, nombre: e.target.value })}
           />
           <CustomTextField
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SubtitulodelProducto}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SubtitulodelProducto}
-            value={data?.descripcion}
+            value={value?.descripcion}
             onChange={e => setValue({ ...value, descripcion: e.target.value })}
           />
           <Grid container spacing={8} alignItems='center'>
@@ -186,7 +218,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 label='Avatar'
                 fullWidth
                 placeholder='Avatar'
-                value={data?.imagenUrl}
+                value={value?.imagenUrl}
                 onChange={e => setValue({ ...value, imagenUrl: e.target.value })}
               />
             </Grid>
@@ -200,7 +232,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <CustomTextField
             select
             fullWidth
-            value={data?.categoryId ?? 0}
+            value={value?.categoryId || 0}
             onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.Categoria}
           >
@@ -216,14 +248,14 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Precio}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Precio}
-            value={value.precio || 0}
+            value={value?.precio || 0}
             onChange={e => setValue({ ...value, precio: Number(e.target.value) })}
           />
           <CustomTextField
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Qty}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Qty}
-            value={data?.quantity || 0}
+            value={value?.quantity || 0}
             onChange={e => setValue({ ...value, quantity: Number(e.target.value) })}
           />
 
@@ -231,14 +263,14 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
-            value={data?.sku}
+            value={value?.sku}
             onChange={e => setValue({ ...value, sku: e.target.value })}
           />
 
           <CustomTextField
             select
             fullWidth
-            value={data?.estadoId ?? 0}
+            value={value?.estadoId ?? 0}
             onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.Status}
             inputProps={{ placeholder: 'Status 3' }}
