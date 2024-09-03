@@ -23,9 +23,10 @@ type PropCreate = {
   onClose: () => void
   data?: CustomerType
   paymentProfile: CustomInputHorizontalDataW
+  customerId: string
 }
 
-function InfoPagoDialog({ open, onClose, data }: PropCreate) {
+function InfoPagoDialog({ open, onClose, data, customerId }: PropCreate) {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [uniqueId, setUniqueId] = useState<string | null>(null)
 
@@ -34,7 +35,7 @@ function InfoPagoDialog({ open, onClose, data }: PropCreate) {
   const fetchUniqueId = async () => {
     try {
       // Obtener nuevo uniqueID
-      const result = await GetCustomer({ cardnetClienteID: valor.usuarioId })
+      const result = await GetCustomer({ cardnetClienteID: customerId })
 
       if (result.errors && result.errors.length > 0) {
         console.error('Errors:', result.errors)

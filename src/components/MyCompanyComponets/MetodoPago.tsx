@@ -80,9 +80,9 @@ function MetodoPago() {
       .then(result => {
         console.log('Resultado de ClientInfo:', result)
 
-        if (result && result.cardnetCustomerId) {
-          console.log('CardNetCustomerId:', result.cardnetCustomerId)
-          setCustomerId(parseInt(result.cardnetCustomerId, 10))
+        if (result) {
+          console.log('CardNetCustomerId:', result[0].cardnetCustomerId)
+          setCustomerId(parseInt(result[0].cardnetCustomerId, 10))
         } else {
           console.error('CardNetCustomerId no encontrado en la respuesta:', result)
         }
@@ -178,7 +178,12 @@ function MetodoPago() {
 
   return (
     <Card>
-      <InfoPagoDialog open={open} onClose={handleClose} paymentProfile={selectedProfile || defaultPaymentProfile} />
+      <InfoPagoDialog
+        open={open}
+        onClose={handleClose}
+        customerId={customerId.toString()}
+        paymentProfile={selectedProfile || defaultPaymentProfile}
+      />
       <DialogActivarTarjeta
         open={openActivar}
         onClose={handleClose}
