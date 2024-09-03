@@ -69,9 +69,11 @@ function a11yProps(index: number) {
 const Page = () => {
   // TOUR
 
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setIsOpen, setCurrentStep, isOpen } = useTour()
 
+  setIsOpen(prev => !prev)
   setCurrentStep(8)
+  //console.log(isOpen)
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const datacompany = UseFidelizacionRequestApi(GetConfiguracionEmpresa, valor.empresaId)
@@ -222,7 +224,6 @@ const Page = () => {
           <Tab label='Rifas / Sorteo' {...a11yProps(1)} />
         </Tabs>
         <CustomTabPanel value={valueTap} index={0}>
-          <Button onClick={() => setIsOpen(true)}>Tour</Button>
           <Grid container spacing={5}>
             <Grid item xs={15} sm={6} md={6} lg={6}>
               <Card>
