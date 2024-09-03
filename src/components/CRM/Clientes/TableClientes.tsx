@@ -43,7 +43,6 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -59,12 +58,14 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { Button, Grid } from '@mui/material'
+import { Grid, IconButton } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
-import DialogInformacionCliente from '@/components/CRM/Clientes/DialogInformacionCliente'
+import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
+import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
+import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -123,60 +124,46 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableClientes = () => {
+const TableCRM = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
 
   const [globalFilter, setGlobalFilter] = useState('')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [data /* setData */] = useState<Array<ClientesTableTypes>>([])
+  const [data, setData] = useState<Array<ClientesTableTypes>>([])
 
   //const [updated, setUpdateTable] = useState(false)
 
-  const [openGenerar, setOpenGenerar] = useState<boolean>(false)
+  const [dataDetails, setDataDatails] = useState()
 
-  console.log(openGenerar)
+  //const [updated, setUpdateTable] = useState(false)
 
-  const [openNuevo, setOpenNuevo] = useState<boolean>(false)
+  const [openInfo, setOpenInfo] = useState<boolean>(false)
 
-  const [dataCustomer /* setDataCustomer */] = useState<CustomerType>()
-  const [dialogType /* setDialogType */] = useState<number>(0)
-
-  /* const updateTable = () => {
-    setUpdateTable(updated => !updated)
-  } */
-
-  /*  useEffect(() => {
-    GetReferimientos(valor.empresaId).then(response => {
+  useEffect(() => {
+    GetClientesList(valor.companycode).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
-  }, [updated]) */
+  }, [])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
-      setOpenNuevo(true)
-    } else if (type == 1) {
-      setOpenGenerar(true)
-    } else if (type == 2) {
+      setOpenInfo(true)
+      setDataDatails(rowdata)
     }
   }
 
-  const handleNuevoOpen = () => {
-    setOpenNuevo(true)
-  }
-
   const handleClose = () => {
-    setOpenGenerar(false)
-    setOpenNuevo(false)
+    setOpenInfo(false)
   }
 
   const handleCloseUpdate = () => {
-    setOpenGenerar(false)
-    setOpenNuevo(false)
+    setOpenInfo(false)
   }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -189,32 +176,12 @@ const TableClientes = () => {
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Modificar',
+                  text: 'Informacion del Cliente',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       handleClickOpen(row.original, 0)
-                    }
-                  }
-                },
-                {
-                  text: 'Detalles',
-                  icon: 'tabler-external-link text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 1)
-                    }
-                  }
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 2)
                     }
                   }
                 }
@@ -225,94 +192,111 @@ const TableClientes = () => {
         enableSorting: false
       }),
 
-      columnHelper.accessor('telefono', {
+      columnHelper.accessor('phoneNumber', {
         header: 'telefono',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.telefono}
+                {row.original.phoneNumber}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombreCliente', {
+      columnHelper.accessor('name', {
         header: 'Cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Grid container>
-                <Grid item xs={12}>
-                  <Typography className='font-medium' color='text.primary'>
-                    {row.original.nombreCliente}
-                  </Typography>
+                <Grid item xs={1.6}>
+                  {getAvatar({ avatar: '' })}
                 </Grid>
-                <Grid item>
-                  <Typography className='font-medium' color='text.secundary'>
-                    {row.original.correoCliente}
-                  </Typography>
+                <Grid container xs={8}>
+                  <Grid item xs={12}>
+                    <Typography className='font-medium' color='text.primary'>
+                      {row.original.name}
+                    </Typography>
+                  </Grid>
+                  <Grid item>
+                    <Typography className='font-medium' color='text.secundary'>
+                      {row.original.email}
+                    </Typography>
+                  </Grid>
                 </Grid>
               </Grid>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('pais', {
-        header: 'pais',
+      columnHelper.accessor('address', {
+        header: 'Direccion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
+                {row.original.address}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('estado', {
-        header: 'estado',
+      columnHelper.accessor('sector', {
+        header: 'Sector',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
+                {row.original.sector}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('ciudad', {
+      columnHelper.accessor('city', {
         header: 'ciudad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
+                {row.original.city}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('tipo', {
+      columnHelper.accessor('clientType', {
         header: 'tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipo}
+                {row.original.clientType}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('plan', {
+      columnHelper.accessor('employeesQuantity', {
+        header: 'tamaño',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.employeesQuantity}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('clasification', {
         header: 'plan',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.plan}
+                {row.original.clasification}
               </Typography>
             </div>
           </div>
@@ -331,32 +315,39 @@ const TableClientes = () => {
         )
       }),
       columnHelper.accessor('verProductos', {
-        header: 'ver Productos',
-        cell: ({ row }) => (
+        header: 'Ver Productos',
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.verProductos}
+                <IconButton>
+                  <i className='tabler-eye text-[30px]'></i>
+                </IconButton>
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombreVendedor', {
+      columnHelper.accessor('salesPersonName', {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Grid container>
-                <Grid item xs={12}>
-                  <Typography className='font-medium' color='text.primary'>
-                    {row.original.nombreVendedor}
-                  </Typography>
+                <Grid item xs={4}>
+                  {getAvatar({ avatar: row.original.salesPersonPhoto })}
                 </Grid>
-                <Grid item>
-                  <Typography className='font-medium' color='text.secundary'>
-                    {row.original.correoVendedor}
-                  </Typography>
+                <Grid item xs={8}>
+                  <Grid item xs={12}>
+                    <Typography className='font-medium' color='text.primary'>
+                      {row.original.salesPersonName}
+                    </Typography>
+                  </Grid>
+                  <Grid item>
+                    <Typography className='font-medium' color='text.secundary'>
+                      {row.original.correoVendedor}
+                    </Typography>
+                  </Grid>
                 </Grid>
               </Grid>
             </div>
@@ -367,26 +358,8 @@ const TableClientes = () => {
     []
   )
 
-  const d: ClientesTableTypes[] = [
-    {
-      telefono: '+1 234 567 890',
-      nombreCliente: 'John Doe',
-      correoCliente: 'john.doe@example.com',
-      pais: 'Estados Unidos',
-      estado: 'California',
-      ciudad: 'Los Ángeles',
-      tipo: 'Corporativo',
-      tamaño: 'Grande',
-      plan: 'Premium',
-      apps: 'CRM, ERP',
-      verProductos: '5 productos',
-      nombreVendedor: 'Jane Smith',
-      correoVendedor: 'jane.smith@example.com'
-    }
-  ]
-
   const table = useReactTable({
-    data: d as ClientesTableTypes[],
+    data: data as ClientesTableTypes[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -414,22 +387,16 @@ const TableClientes = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
   return (
     <div>
-      {/* <DialogGenerarLink
-        open={openGenerar}
-        onClose={handleClose}
-        onCloseUpdate={handleCloseUpdate}
-        type={dialogType}
-        data={dataCustomer}
-      /> */}
-      <DialogInformacionCliente
-        open={openNuevo}
-        onClose={handleClose}
-        onCloseUpdate={handleCloseUpdate}
-        type={dialogType}
-        data={dataCustomer}
-      />
+      <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
+
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
@@ -454,9 +421,6 @@ const TableClientes = () => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
-            <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
-              <i className='tabler-plus text-[24px]'></i>Nuevo
-            </Button>
             {/* <ButtonCrear
             buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
             Dialog={DialogNuevoReferido}
@@ -534,4 +498,4 @@ const TableClientes = () => {
   )
 }
 
-export default TableClientes
+export default TableCRM

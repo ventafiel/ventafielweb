@@ -56,16 +56,14 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-
-//import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
-
 import { Button, Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
-import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto'
+import DialogEditProspecto from '@/components/CRM/DialogEditProspecto'
+import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -127,36 +125,37 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 const TableCRM = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
-
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  //const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const [data /* setData */] = useState<Array<ProspectosTableTypes>>([])
-
-  //const [updated, setUpdateTable] = useState(false)
+  const [data, setData] = useState<Array<ProspectosTableTypes>>([])
 
   const [openGenerar, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
+  const [openEdit, setOpenEdit] = useState<boolean>(false)
 
-  const [dataCustomer /* setDataCustomer */] = useState<CustomerType>()
+  const [dataEdit, setDataForEdit] = useState()
   const [dialogType /* setDialogType */] = useState<number>(0)
+  const [contador, setContador] = useState(1)
 
-  /* const updateTable = () => {
-    setUpdateTable(updated => !updated)
-  } */
+  const param = {
+    companycode: valor.companycode,
+    page: contador
+  }
 
-  /*  useEffect(() => {
-    GetReferimientos(valor.empresaId).then(response => {
+  useEffect(() => {
+    GetProspectosList(param).then(response => {
       if (Array.isArray(response)) {
-        setData(response)
+        setData(prevData => [...prevData, ...response])
       }
     })
-  }, [updated]) */
+  }, [contador])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
-      setOpenNuevo(true)
+      setOpenEdit(true)
+      setDataForEdit(rowdata)
     } else if (type == 1) {
       setOpenGenerar(true)
     } else if (type == 2) {
@@ -170,11 +169,13 @@ const TableCRM = () => {
   const handleClose = () => {
     setOpenGenerar(false)
     setOpenNuevo(false)
+    setOpenEdit(false)
   }
 
   const handleCloseUpdate = () => {
     setOpenGenerar(false)
     setOpenNuevo(false)
+    setOpenEdit(false)
   }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -223,19 +224,19 @@ const TableCRM = () => {
         enableSorting: false
       }),
 
-      columnHelper.accessor('telefono', {
-        header: 'telefono',
+      columnHelper.accessor('phoneNumber', {
+        header: 'Telefono',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.telefono}
+                {row.original.phoneNumber}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombreProspecto', {
+      columnHelper.accessor('fullName', {
         header: 'Prospecto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -243,12 +244,12 @@ const TableCRM = () => {
               <Grid container>
                 <Grid item xs={12}>
                   <Typography className='font-medium' color='text.primary'>
-                    {row.original.nombreProspecto}
+                    {row.original.fullName}
                   </Typography>
                 </Grid>
                 <Grid item>
                   <Typography className='font-medium' color='text.secundary'>
-                    {row.original.correoProspecto}
+                    {row.original.email}
                   </Typography>
                 </Grid>
               </Grid>
@@ -256,70 +257,37 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('pais', {
-        header: 'pais',
+      columnHelper.accessor('contactAddress', {
+        header: 'Direccion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
+                {row.original.contactAddress}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('estado', {
-        header: 'estado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('ciudad', {
+      columnHelper.accessor('city', {
         header: 'ciudad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
+                {row.original.city}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombreContacto', {
-        header: 'Contacto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={12}>
-                  <Typography className='font-medium' color='text.primary'>
-                    {row.original.nombreContacto}
-                  </Typography>
-                </Grid>
-                <Grid item>
-                  <Typography className='font-medium' color='text.secundary'>
-                    {row.original.correoContacto}
-                  </Typography>
-                </Grid>
-              </Grid>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('tipo', {
+      columnHelper.accessor('type', {
         header: 'tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipo}
+                {row.original.type}
               </Typography>
             </div>
           </div>
@@ -358,6 +326,22 @@ const TableCRM = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  useEffect(() => {
+    const handlePageChange = () => {
+      const pagina = table.getState().pagination.pageIndex + 1
+
+      const resultado = pagina / 10
+
+      const entero = Number.isInteger(resultado)
+
+      if (entero && resultado >= contador) {
+        setContador(resultado + 1)
+      }
+    }
+
+    handlePageChange()
+  }, [table.getState().pagination.pageIndex])
+
   return (
     <div>
       <DialogGenerarLink
@@ -365,14 +349,20 @@ const TableCRM = () => {
         onClose={handleClose}
         onCloseUpdate={handleCloseUpdate}
         type={dialogType}
-        data={dataCustomer}
+        data={dataEdit}
       />
       <DialogNuevoProspecto
         open={openNuevo}
         onClose={handleClose}
         onCloseUpdate={handleCloseUpdate}
         type={dialogType}
-        data={dataCustomer}
+      />
+      <DialogEditProspecto
+        open={openEdit}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataEdit}
       />
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
