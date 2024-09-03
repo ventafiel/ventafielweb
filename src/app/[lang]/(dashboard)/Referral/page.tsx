@@ -54,7 +54,7 @@ export default function Referral() {
   //const [cards, SetCards] = useState([])
 
   useEffect(() => {
-    GetUsuariosReferidos(Valores.usuarioId).then(response => {
+    GetUsuariosReferidos(Valores.usuarioid).then(response => {
       setData(prevState => ({
         ...prevState,
         result: {
@@ -67,16 +67,16 @@ export default function Referral() {
       }))
       console.log(response)
     })
-    GetIndiceConversionReferido(Valores.usuarioId).then(response => {
+    GetIndiceConversionReferido(Valores.usuarioid).then(response => {
       setData(prevState => ({ ...prevState, indiceConversionReferidos: response[0]?.indiceConversionReferidos }))
     })
-    GetConversionesPendientes(Valores.usuarioId).then(response => {
+    GetConversionesPendientes(Valores.usuarioid).then(response => {
       setData(prevState => ({ ...prevState, conversionesPendientes: response[0]?.conversionesPendientes }))
     })
-    GetPromedioReferidosDiarios(Valores.usuarioId).then(response => {
+    GetPromedioReferidosDiarios(Valores.usuarioid).then(response => {
       setData(prevState => ({ ...prevState, promedioReferidosDiarios: response[0]?.promedioReferidosDiarios }))
     })
-    GetClientesPotenciales(Valores.usuarioId).then(response => {
+    GetClientesPotenciales(Valores.usuarioid).then(response => {
       setData(prevState => ({ ...prevState, clientesPotencialesMesActual: response[0]?.clientesPotencialesMesActual }))
     })
   }, [updated])

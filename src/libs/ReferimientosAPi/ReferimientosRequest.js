@@ -21,7 +21,7 @@ export const InsertReferidos = async params => {
     correo: params.correo,
     template: 'd-4792407683f54c33a0ea4d64d0335147',
     completado: params.completado,
-    usuarioId: params.usuarioId,
+    usuarioid: params.usuarioid,
     empresaid: params.empresaid
   }
 
