@@ -9,6 +9,7 @@ import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal2'
 import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import DialogActivarTarjeta from './DialogActivarTarjeta'
 import DialogEditarPayment from './DialogEditarPayment'
+import IFrameCardNet from './IFrameCardNet'
 
 // type PaymentProfile = {
 //   paymentProfileId: number
@@ -45,6 +46,14 @@ function MetodoPago() {
   const [selected, setSelected] = useState<string>(initialSelected)
   const [customerId, setCustomerId] = useState<number>(0)
 
+  const [uniqueId, setUniqueId] = useState<string | null>(null)
+
+  const [openIFrame, setOpenIFrame] = useState<boolean>(true)
+
+  const handleCloseFrame = () => {
+    setOpenIFrame(false)
+  }
+
   const handleChange = (prop: string | ChangeEvent<HTMLInputElement>) => {
     if (typeof prop === 'string') {
       setSelected(prop)
@@ -59,8 +68,48 @@ function MetodoPago() {
     setOpenEditar(false)
   }
 
-  const handleClickOpen = () => {
-    setOpen(true)
+  const fetchUniqueId = async () => {
+    try {
+      // Obtener nuevo uniqueID
+      const result: any = await GetCustomer({ cardnetClienteID: customerId.toString() })
+
+      console.log(result.response.uniqueID, 'Asdasdjkanhdjkashdjklas')
+
+      return result.response.uniqueID
+
+      if (result.errors && result.errors.length > 0) {
+        console.error('Errors:', result.errors)
+
+        return
+      }
+
+      // if (result.response && result.response.uniqueID) {
+      // } else {
+      //   console.error('uniqueID no encontrado en la respuesta:', result)
+      // }
+    } catch (error) {
+      console.error('Error fetching uniqueID:', error)
+    }
+  }
+
+  const handleCheckoutClick = async (values: any) => {
+    const captureUrl = 'https://lab.cardnet.com.do/servicios/tokens/v1/Capture'
+
+    // const UniqueId = paymentProfile.uniqueID
+    window.PWCheckout.OpenIframeCustom(
+      `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${values}`,
+      values
+    )
+  }
+
+  const handleClickOpen = async () => {
+    if (customerId) {
+      const values: any = await fetchUniqueId()
+
+      await handleCheckoutClick(values)
+    } else {
+      //setOpen(true)
+    }
   }
 
   const handleClickOpenActivar = () => {
@@ -336,6 +385,8 @@ function MetodoPago() {
           </Grid>
         </Grid>
       </CardContent>
+
+      <IFrameCardNet openIFrame={openIFrame} onClose={handleCloseFrame} />
     </Card>
   )
 }

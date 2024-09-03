@@ -125,6 +125,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVendedores = () => {
+  const infoValues = JSON.parse(localStorage.getItem("sellerId")!)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -147,8 +148,7 @@ const TableVendedores = () => {
   const [contador, setContador] = useState(1)
 
   const param = {
-    companycode: valor.companycode,
-    page: contador
+    sellerIdL : infoValues
   }
 
   useEffect(() => {
