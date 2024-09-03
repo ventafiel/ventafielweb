@@ -4,7 +4,7 @@ import { Box, Button, Card, CardContent, CardHeader, Grid, Typography } from '@m
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 import InfoPagoDialog from './InfoPagoDialog'
-import { EliminarTarjeta, GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
+import { ClientInfo, EliminarTarjeta, GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
 import CustomInputHorizontal from '@/@core/components/custom-inputs/Horizontal2'
 import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 import DialogActivarTarjeta from './DialogActivarTarjeta'
@@ -73,8 +73,30 @@ function MetodoPago() {
 
   useEffect(() => {
     const params = {
-      empresaid: valor.empresaId,
-      usuarioid: valor.usuarioId
+      empresaid: valor.empresaId
+    }
+
+    ClientInfo(params)
+      .then(result => {
+        console.log('Resultado de ClientInfo:', result)
+
+        if (result && result.cardnetCustomerId) {
+          console.log('CardNetCustomerId:', result.cardnetCustomerId)
+          setCustomerId(parseInt(result.cardnetCustomerId, 10))
+        } else {
+          console.error('CardNetCustomerId no encontrado en la respuesta:', result)
+        }
+      })
+      .catch(error => {
+        console.error('Error fetching client info:', error)
+      })
+  }, [valor.empresaId])
+
+  useEffect(() => {
+    if (customerId === 0) return
+
+    const params = {
+      cardnetClienteID: customerId
     }
 
     GetCustomer(params)
@@ -82,10 +104,9 @@ function MetodoPago() {
         if (Array.isArray(result.response.paymentProfiles)) {
           // console.log('API result:', result.response.paymentProfiles)
           // console.log('API result2:', result.response)
+
           // console.log('API result3:', result.response.uniqueID)
           // console.log('API result3:', result.response.customerId)
-
-          setCustomerId(result.response.customerId)
 
           // Transformar el resultado al formato esperado
           const updatedData: CustomInputHorizontalDataW[] = result.response.paymentProfiles.map((profile: any) => ({
@@ -113,7 +134,7 @@ function MetodoPago() {
       .catch(error => {
         console.error('Error fetching client info:', error)
       })
-  }, [valor.usuarioId, valor.empresaId])
+  }, [customerId])
 
   // console.log('DATAAAAAAAAAAA', data)
 
@@ -153,6 +174,8 @@ function MetodoPago() {
     }
   }
 
+  const tienePaymentProfiles = data.length > 0
+
   return (
     <Card>
       <InfoPagoDialog open={open} onClose={handleClose} paymentProfile={selectedProfile || defaultPaymentProfile} />
@@ -188,31 +211,34 @@ function MetodoPago() {
                 />
               ))}
             </Grid>
-            <Grid
-              item
-              xs={8}
-              sm={1}
-              marginTop={'5px'}
-              style={{ display: 'flex', flexDirection: 'row', padding: '2px' }}
-            >
-              <div className='flex gap-4 '>
-                <div className='flex gap-3 '>
-                  <Button variant='text' color='secondary' onClick={() => handleClickOpenEditar()}>
-                    Editar
-                  </Button>
+
+            {tienePaymentProfiles && (
+              <Grid
+                item
+                xs={8}
+                sm={1}
+                marginTop={'5px'}
+                style={{ display: 'flex', flexDirection: 'row', padding: '2px' }}
+              >
+                <div className='flex gap-4 '>
+                  <div className='flex gap-3 '>
+                    <Button variant='text' color='secondary' onClick={() => handleClickOpenEditar()}>
+                      Editar
+                    </Button>
+                  </div>
+                  <div className='flex gap-4 border-l'>
+                    <Button variant='text' color='secondary' style={{ marginLeft: '10px' }} onClick={handleDelete}>
+                      Eliminar
+                    </Button>
+                  </div>
+                  <div className='flex gap-4 border-l'>
+                    <Button variant='text' color='secondary' onClick={() => handleClickOpenActivar()}>
+                      Activar
+                    </Button>
+                  </div>
                 </div>
-                <div className='flex gap-4 border-l'>
-                  <Button variant='text' color='secondary' style={{ marginLeft: '10px' }} onClick={handleDelete}>
-                    Eliminar
-                  </Button>
-                </div>
-                <div className='flex gap-4 border-l'>
-                  <Button variant='text' color='secondary' onClick={() => handleClickOpenActivar()}>
-                    Activar
-                  </Button>
-                </div>
-              </div>
-            </Grid>
+              </Grid>
+            )}
             <br />
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <Button variant='tonal' size='medium' onClick={() => handleClickOpen()}>
