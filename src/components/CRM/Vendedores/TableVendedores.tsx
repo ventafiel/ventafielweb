@@ -63,8 +63,9 @@ import OptionMenu from '@/@core/components/option-menu'
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
-import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi'
+import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -151,7 +152,7 @@ const TableVendedores = () => {
   }
 
   useEffect(() => {
-    GetProspectosList(param).then(response => {
+    GetVendedoresList(param).then(response => {
       if (Array.isArray(response)) {
         setData(prevData => [...prevData, ...response])
       }
@@ -189,7 +190,6 @@ const TableVendedores = () => {
       columnHelper.accessor('action', {
         header: '',
         cell: ({ row }) => (
-          <div className='flex items-center'>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               options={[
@@ -215,122 +215,70 @@ const TableVendedores = () => {
                 }
               ]}
             />
-          </div>
         ),
         enableSorting: false
       }),
-      columnHelper.accessor('nombreVendedor', {
+      columnHelper.accessor('Name', {
         header: 'Vendedor',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={4}>
-                  {getAvatar({ avatar: row.original.fotoVendedor })}
-                </Grid>
-                <Grid item xs={8}>
-                  <Grid item xs={12}>
+          <div className='flex items-center gap-4'>
+                  {getAvatar({ avatar: row.original.ImageUrl })}
+                  <div className='flex flex-col'>
                     <Typography className='font-medium' color='text.primary'>
-                      {row.original.nombreVendedor}
+                      {row.original.Name}
                     </Typography>
-                  </Grid>
-                  <Grid item>
+
                     <Typography className='font-medium' color='text.secundary'>
-                      {row.original.emailVendedor}
+                      {row.original.Email}
                     </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
-            </div>
+                    </div>
           </div>
         )
       }),
       columnHelper.accessor('supervisados', {
         header: 'supervisados',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
+          <div className='flex items-center gap-3' style={{justifyContent:'center'}}>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.supervisados}
               </Typography>
-            </div>
           </div>
         )
       }),
       columnHelper.accessor('nombreSupervisor', {
         header: 'Supervisor',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: row.original.fotoSupervisor })}
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={4}>
-                  {getAvatar({ avatar: row.original.fotoSupervisor })}
-                </Grid>
-                <Grid item xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.nombreSupervisor}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.emailSupervisor}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombreSupervisor}
+              </Typography>
+              <Typography className='font-medium' color='text.secundary'>
+                  {row.original.emailSupervisor}
+                </Typography>
             </div>
+            
           </div>
         )
       }),
       columnHelper.accessor('telefono', {
         header: 'telefono',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
+
               <Typography className='font-medium' color='text.primary'>
                 {row.original.telefono}
               </Typography>
-            </div>
-          </div>
         )
       }),
-      columnHelper.accessor('pais', {
-        header: 'pais',
+      columnHelper.accessor('Direccion', {
+        header: 'Direccion',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
+                {row.original.Direccion}
               </Typography>
-            </div>
-          </div>
         )
       }),
-      columnHelper.accessor('estado', {
-        header: 'estado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('ciudad', {
-        header: 'ciudad',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
-              </Typography>
-            </div>
-          </div>
-        )
-      })
     ],
     []
   )
@@ -481,9 +429,9 @@ const TableVendedores = () => {
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => {
                     return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      <tr  key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                         {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td  key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
                     )

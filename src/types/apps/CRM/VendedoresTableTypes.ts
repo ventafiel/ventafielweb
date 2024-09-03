@@ -1,14 +1,12 @@
 export type VendedoresTableTypes = {
   id?: number
-  nombreVendedor: string
-  emailVendedor: string
-  fotoVendedor: string
+  Name: string
+  Email: string
   supervisados: number
+  ImageUrl: string
+  telefono: string
+  Direccion: string
   nombreSupervisor: string
   emailSupervisor: string
   fotoSupervisor: string
-  telefono: string
-  pais: string
-  estado: string
-  ciudad: string
 }
