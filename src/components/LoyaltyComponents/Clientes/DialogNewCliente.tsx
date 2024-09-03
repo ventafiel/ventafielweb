@@ -36,6 +36,10 @@ import {
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
+// TOUR
+import { TourProvider, useTour } from '@reactour/tour'
+import { fidelizacionSteps } from '@/app/[lang]/(dashboard)/home/steps'
+
 type CountryType = {
   countryId: number
   country: string
@@ -104,6 +108,13 @@ function a11yProps(index: number) {
 }
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
+  const { setCurrentStep } = useTour()
+
+  if (open) {
+    setCurrentStep(5)
+  }
+
+  //setIsOpen(true)
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const initialClienteData: CustomerType = {
@@ -284,6 +295,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
     }
 
     onCloseUpdate()
+    setCurrentStep(6)
   }
 
   const handlePostCloseUpdate = () => {
@@ -296,6 +308,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(6)
   }
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -303,7 +316,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   }
 
   return (
-    <>
+    <TourProvider steps={fidelizacionSteps}>
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
@@ -925,7 +938,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
               </>
             ) : null}
 
-            <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+            <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center' className='step-6'>
               {type === Number(1) ? (
                 <>
                   <Grid item xs={12} sm={8} md={6} lg={6}>
@@ -989,7 +1002,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
           </CardContent>
         </DialogContent>
       </Dialog>
-    </>
+    </TourProvider>
   )
 }
 
