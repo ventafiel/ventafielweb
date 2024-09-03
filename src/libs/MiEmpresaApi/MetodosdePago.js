@@ -142,3 +142,23 @@ export const ActivarTarjeta = async params => {
     throw new Error(error)
   }
 }
+
+export const ProceedPurchaseToken = async params => {
+  try {
+    const url = `${CardNetApi}/cardnet/ProceedPurchaseToken`
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(
+         params
+      )
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
