@@ -1,13 +1,26 @@
 export type ProspectosTableTypes = {
-  id?: number
-  telefono: string
-  nombreProspecto: string
-  correoProspecto: string
-  pais: string
-  estado: string
-  ciudad: string
-  nombreContacto: string
-  correoContacto: string
-  tipo: string
-  acciones: string
+  id?: number // id
+  phoneNumber?: string // phoneNumber
+  fullName?: string //fullName
+  email?: string //email
+  contactAddress?: string
+  city?: string // city
+  nombreContacto?: string //sellerName ?
+  correoContacto?: string
+  type?: number // type
+  acciones?: string
+  companyName?: string
+  vatRegistrationNumber?: string
+  address?: string
+  firstName?: string
+  middleName?: string
+  surName?: string
+  sellerId?: number
+  sellerName?: string
+  supportSellerImageUrl?: string
+  salesPersonName?: string
+  salesPersonCode?: string
+  isEnabled?: boolean
+  contactCode?: string
+  companyId?: string
 }

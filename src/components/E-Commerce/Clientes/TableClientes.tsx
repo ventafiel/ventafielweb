@@ -58,7 +58,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import CustomAvatar from '@core/components/mui/Avatar'
+import CustomAvatar from '@core/components/mui/Avatar'
 
 // // Util Imports
 // import { getInitials } from '@/utils/getInitials'
@@ -306,9 +306,8 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
+            {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })}
             <div className='flex flex-col'>
-              {/* {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })} */}
-
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombre}
               </Typography>
@@ -385,19 +384,19 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // const getAvatar = (params: Pick<ClientesTypes2, 'imageUrl' | 'nombre'>) => {
-  //   const { imageUrl } = params
+  const getAvatar = (params: Pick<ClientesTypes2, 'imageUrl' | 'nombre'>) => {
+    const { imageUrl } = params
 
-  //   if (imageUrl) {
-  //     return <CustomAvatar src={imageUrl} skin='light' size={34} variant='square' />
-  //   } else {
-  //     return (
-  //       <CustomAvatar skin='light' size={34} variant='square'>
-  //         {/* {getInitials(nombre as string)} */}
-  //       </CustomAvatar>
-  //     )
-  //   }
-  // }
+    if (imageUrl) {
+      return <CustomAvatar src={imageUrl} skin='light' size={34} />
+    } else {
+      return (
+        <CustomAvatar skin='light' size={34}>
+          {/* {getInitials(nombre as string)} */}
+        </CustomAvatar>
+      )
+    }
+  }
 
   return (
     <>

@@ -2,9 +2,23 @@
 
 import { CardNetApi } from '../ApiConfi'
 
+export const ClientInfo = async params => {
+  try {
+    const response = await fetch(`${CardNetApi}/cardnet/ClientInfo?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetCustomer = async params => {
   try {
-    const response = await fetch(`${CardNetApi}/cardnet/GetCustomer/${params.usuarioid}`, {
+    console.log('Params', params)
+
+    const response = await fetch(`${CardNetApi}/cardnet/GetCustomer/${params.cardnetClienteID}`, {
       method: 'GET'
     })
 
