@@ -56,7 +56,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { Button, Grid } from '@mui/material'
+import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
@@ -65,7 +65,6 @@ import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
 import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -125,12 +124,13 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVendedores = () => {
-  const infoValues = JSON.parse(localStorage.getItem("sellerId")!)
+  const infoValues = JSON.parse(localStorage.getItem('sellerId')!)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
 
@@ -148,7 +148,7 @@ const TableVendedores = () => {
   const [contador, setContador] = useState(1)
 
   const param = {
-    sellerIdL : infoValues
+    sellerIdL: infoValues
   }
 
   useEffect(() => {
@@ -190,31 +190,31 @@ const TableVendedores = () => {
       columnHelper.accessor('action', {
         header: '',
         cell: ({ row }) => (
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Modificar',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 0)
-                    }
-                  }
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 2)
-                    }
+          <OptionMenu
+            iconClassName='text-[22px] text-textSecondary'
+            options={[
+              {
+                text: 'Modificar',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: async () => {
+                    handleClickOpen(row.original, 0)
                   }
                 }
-              ]}
-            />
+              },
+              {
+                text: 'Eliminar',
+                icon: 'tabler-trash text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: async () => {
+                    handleClickOpen(row.original, 2)
+                  }
+                }
+              }
+            ]}
+          />
         ),
         enableSorting: false
       }),
@@ -222,26 +222,26 @@ const TableVendedores = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-                  {getAvatar({ avatar: row.original.ImageUrl })}
-                  <div className='flex flex-col'>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.Name}
-                    </Typography>
+            {getAvatar({ avatar: row.original.ImageUrl })}
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.Name}
+              </Typography>
 
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.Email}
-                    </Typography>
-                    </div>
+              <Typography className='font-medium' color='text.secundary'>
+                {row.original.Email}
+              </Typography>
+            </div>
           </div>
         )
       }),
       columnHelper.accessor('supervisados', {
         header: 'supervisados',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3' style={{justifyContent:'center'}}>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.supervisados}
-              </Typography>
+          <div className='flex items-center gap-3' style={{ justifyContent: 'center' }}>
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.supervisados}
+            </Typography>
           </div>
         )
       }),
@@ -255,30 +255,28 @@ const TableVendedores = () => {
                 {row.original.nombreSupervisor}
               </Typography>
               <Typography className='font-medium' color='text.secundary'>
-                  {row.original.emailSupervisor}
-                </Typography>
+                {row.original.emailSupervisor}
+              </Typography>
             </div>
-            
           </div>
         )
       }),
       columnHelper.accessor('telefono', {
         header: 'telefono',
         cell: ({ row }) => (
-
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.telefono}
-              </Typography>
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.telefono}
+          </Typography>
         )
       }),
       columnHelper.accessor('Direccion', {
         header: 'Direccion',
         cell: ({ row }) => (
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.Direccion}
-              </Typography>
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.Direccion}
+          </Typography>
         )
-      }),
+      })
     ],
     []
   )
@@ -429,9 +427,9 @@ const TableVendedores = () => {
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => {
                     return (
-                      <tr  key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                         {row.getVisibleCells().map(cell => (
-                          <td  key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
                     )

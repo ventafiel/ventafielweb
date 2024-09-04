@@ -74,6 +74,7 @@ function AddProductos() {
   }, [StatusRequest.data])
 
   const [data, setData] = useState({
+    id: 0,
     ID: 0,
     nombre: '',
     descripcion: '',
@@ -88,7 +89,7 @@ function AddProductos() {
     code: '',
     empresaid: 0,
     isEnable: false,
-    imagenUrl: '',
+    imageUrl: '',
     puntos: 0,
     puntosTotal: 0,
 
@@ -108,7 +109,8 @@ function AddProductos() {
   }, [dataproducts.data])
 
   const initialgeneralData: ProductosTypes2 = {
-    ID: data.estadoId,
+    id: data.id,
+    ID: data.ID,
     nombre: data.nombre,
     descripcion: data.descripcion,
 
@@ -122,7 +124,7 @@ function AddProductos() {
     code: data.code,
     empresaid: data.empresaid,
     isEnable: data.isEnable,
-    imagenUrl: data.imagenUrl,
+    imageUrl: data.imageUrl,
     puntos: data.puntos,
     puntosTotal: data.puntosTotal,
     unidad_medida: data.unidad_medida,
@@ -141,7 +143,7 @@ function AddProductos() {
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, imagenUrl: files[0].name })
+      setValue({ ...value, imageUrl: files[0].name })
     }
   })
 
@@ -175,7 +177,7 @@ function AddProductos() {
     params.quantity = value.quantity
     params.status = value.status
     params.code = value.code
-    params.imagenUrl = await UploadFile()
+    params.imageUrl = await UploadFile()
 
     await InsertProducts(params)
 
@@ -376,8 +378,8 @@ function AddProductos() {
               <div {...getRootProps({ className: 'dropzone' })}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
-                  {value.imagenUrl ? (
-                    <img src={String(value.imagenUrl)} alt='Uploaded' />
+                  {value.imageUrl ? (
+                    <img src={String(value.imageUrl)} alt='Uploaded' />
                   ) : files.length ? (
                     fileList
                   ) : (
