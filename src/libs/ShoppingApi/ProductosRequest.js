@@ -80,17 +80,17 @@ export const UpdateProductos = async params => {
       },
       body: JSON.stringify({
         id: params.id,
-        categoryId: params.categoria,
+        categoryId: params.categoryId,
         code: '' + params.code + '',
         empresaid: params.empresaid,
-        nombre: params.producto,
-        descripcion: params.productoSub,
+        nombre: params.nombre,
+        descripcion: params.descripcion,
         precio: params.precio,
-        quantity: params.qty,
+        quantity: params.quantity,
         sku: params.sku,
-        imageUrl: params.avatar,
+        imageUrl: params.imageUrl,
         dateCreated: new Date(),
-        estadoId: params.status
+        estadoId: params.estadoId
       })
     })
   } catch (error) {

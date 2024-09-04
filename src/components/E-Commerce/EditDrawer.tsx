@@ -50,13 +50,14 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   console.log(data, 'Aasdasdkljhalsdjakd')
 
   const initialData: ProductosTypes2 = {
+    id: data?.id || 0,
     ID: data?.ID || 0,
     empresaid: valor.empresaId,
     nombre: data?.nombre || '',
     descripcion: data?.descripcion || '',
     categoryId: data?.categoryId || 0,
     categorias: [{ id: 1, nombre: 'Utils' }],
-    imagenUrl: data?.imagenUrl || '',
+    imageUrl: data?.imageUrl || '',
     iconCategoria: data?.iconCategoria || '',
     stock: data?.stock || '',
     sku: data?.sku || '',
@@ -79,13 +80,14 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   useEffect(() => {
     if (data) {
       setValue({
+        id: data?.id || 0,
         ID: data.ID || 0,
         empresaid: valor.empresaId,
         nombre: data.nombre || '',
         descripcion: data.descripcion || '',
         categoryId: data.categoryId || 0,
         categorias: [{ id: 1, nombre: 'Utils' }],
-        imagenUrl: data.imagenUrl || '',
+        imageUrl: data?.imageUrl || '',
         iconCategoria: data.iconCategoria || '',
         stock: data.stock || '',
         sku: data.sku || '',
@@ -109,6 +111,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   // States
   const [value, setValue] = useState<ProductosTypes2>(initialData)
   const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
+  const [valorCat, setValorCat] = useState<ProductosTypes2[]>([] as any)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -124,13 +127,14 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     setOpen(false)
 
     setValue({
+      id: data?.id || 0,
       ID: data?.ID || 0,
       empresaid: valor.empresaId,
       nombre: data?.nombre || '',
       descripcion: data?.descripcion || '',
       categoryId: data?.categoryId || 0,
       categorias: [{ id: 1, nombre: 'Utils' }],
-      imagenUrl: data?.imagenUrl || '',
+      imageUrl: data?.imageUrl || '',
       iconCategoria: data?.iconCategoria || '',
       stock: data?.stock || '',
       sku: data?.sku || '',
@@ -151,7 +155,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     })
   }
 
-  const UpdateProducto = async (params: any) => {
+  const UpdateProducto = async (params: ProductosTypes2) => {
     params.empresaid = valor.empresaId
 
     await UpdateProductos(params)
@@ -166,10 +170,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   useEffect(() => {
     if (DataRequest.data) {
-      setValue(prevValue => ({
-        ...prevValue,
-        categorias: DataRequest.data
-      }))
+      console.log('DataRequest.data: 444', DataRequest.data)
+      setValorCat(DataRequest.data)
     }
   }, [DataRequest.data])
 
@@ -215,11 +217,11 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <Grid container spacing={8} alignItems='center'>
             <Grid item xs={8}>
               <CustomTextField
-                label='Avatar'
+                label='ImagenUrl'
                 fullWidth
-                placeholder='Avatar'
-                value={value?.imagenUrl}
-                onChange={e => setValue({ ...value, imagenUrl: e.target.value })}
+                placeholder='ImageUrl'
+                value={value?.imageUrl}
+                onChange={e => setValue({ ...value, imageUrl: e.target.value })}
               />
             </Grid>
             <Grid item xs={4} className='pt-12'>
@@ -236,7 +238,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.Categoria}
           >
-            {value.categorias.map(x => (
+            {valorCat.map(x => (
               <MenuItem key={x.id} value={x.id}>
                 {x.nombre}
               </MenuItem>

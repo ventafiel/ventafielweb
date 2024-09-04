@@ -17,10 +17,11 @@ export type ProductosTypes = {
 }
 
 export type ProductosTypes2 = {
+  id: number
   ID: number
   nombre: string
   descripcion: string
-  imagenUrl: string
+  imageUrl: string
   categoryId: number
   categorias: { id: number; nombre: string }[]
   iconCategoria: string

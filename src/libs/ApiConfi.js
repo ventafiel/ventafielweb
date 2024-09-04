@@ -49,5 +49,4 @@ export const CrmApi = 'https://localhost:7161/api'
 
 //export const CardNetApi = 'https://cardnet-api.api.tennosbusiness.com/api'
 
-
 export const CardNetApi = 'https://localhost:7169/api'
