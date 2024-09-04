@@ -20,26 +20,6 @@ export const GetProducts = async params => {
 
 export const InsertProducts = async params => {
   try {
-    const data = JSON.stringify({
-      categoryId: params.categoria,
-      code: params.code,
-      empresaid: params.empresaid,
-      nombre: params.producto,
-      descripcion: params.productoSub,
-      precio: params.precio,
-      itbis: params.itbis,
-      quantity: params.qty,
-      sku: params.sku,
-      imagenUrl: params.imagenUrl,
-      productoPics: params.productoPics,
-      dateCreated: new Date(),
-      isEnable: params.isEnable,
-      puntos: params.puntos,
-      estadoId: params.status
-    })
-
-    console.log(data)
-
     await fetch(`${Ecommerce}/Products/PostProductos`, {
       method: 'POST',
 
@@ -47,21 +27,21 @@ export const InsertProducts = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        categoryId: params.categoria,
+        categoryId: params.categoryId,
         code: params.code,
         empresaid: params.empresaid,
-        nombre: params.producto,
-        descripcion: params.productoSub,
+        nombre: params.nombre,
+        descripcion: params.descripcion,
         precio: params.precio,
         itbis: params.itbis,
-        quantity: params.qty,
+        quantity: params.quantity,
         sku: params.sku,
-        imagenUrl: params.imagenUrl,
+        imageUrl: params.imageUrl,
         productoPics: params.productoPics,
         dateCreated: new Date(),
         isEnable: params.isEnable,
         puntos: params.puntos,
-        estadoId: params.status
+        estadoId: params.estadoId
       })
     })
   } catch (error) {

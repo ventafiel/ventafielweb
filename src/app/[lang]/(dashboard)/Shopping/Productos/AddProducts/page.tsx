@@ -20,14 +20,14 @@ import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { useDropzone } from 'react-dropzone'
-import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2, status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import ProductosRequest from '@/hooks/UseFidelizacionRequestApi'
 import { GetStatusOrder, InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
 type FileProp = {
   name: string
@@ -50,14 +50,12 @@ function AddProductos() {
   const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const dataproducts = ProductosRequest(InsertProducts, valor.empresaId)
-
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
   const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
-  const [valorCategory, setvalorCategory] = useState<ProductosTypes2[]>([] as any)
-  const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
+  const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+  const [valorStatus, setValorStatus] = useState<status[]>([] as any)
 
   useEffect(() => {
     if (DataRequest.data) {
@@ -73,7 +71,7 @@ function AddProductos() {
     }
   }, [StatusRequest.data])
 
-  const [data, setData] = useState({
+  const [data] = useState({
     id: 0,
     ID: 0,
     nombre: '',
@@ -102,12 +100,6 @@ function AddProductos() {
     status: [{ ID: 0, nombre: 'Published' }]
   })
 
-  useEffect(() => {
-    if (dataproducts.data && typeof dataproducts.data === 'object') {
-      setData(prevState => ({ ...prevState, ...dataproducts.data }))
-    }
-  }, [dataproducts.data])
-
   const initialgeneralData: ProductosTypes2 = {
     id: data.id,
     ID: data.ID,
@@ -132,9 +124,7 @@ function AddProductos() {
     itbis: data.itbis,
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
-    Nombre: data.Nombre,
-    categorias: [{ id: 1, nombre: 'Utils' }],
-    status: [{ ID: 0, nombre: 'Published' }]
+    Nombre: data.Nombre
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -170,12 +160,11 @@ function AddProductos() {
     params.descripcion = value.descripcion
 
     params.categoryId = value.categoryId
-    params.iconCategoria = value.iconCategoria
     params.stock = value.stock
     params.sku = value.sku
     params.precio = value.precio
     params.quantity = value.quantity
-    params.status = value.status
+    params.estadoId = value.estadoId
     params.code = value.code
     params.imageUrl = await UploadFile()
 
@@ -443,11 +432,11 @@ function AddProductos() {
                     <CustomTextField
                       select
                       fullWidth
-                      value={data?.categoryId}
+                      value={value?.categoryId ?? 0}
                       onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
                     >
                       {valorCategory.map(x => (
-                        <MenuItem key={x.ID} value={x.ID}>
+                        <MenuItem key={x.id} value={x.id}>
                           {x.nombre}
                         </MenuItem>
                       ))}
@@ -480,12 +469,12 @@ function AddProductos() {
                 <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
                   {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Status}
                 </InputLabel>
-                <div className='flex justify-between flex-col gap-10 flex-wrap'>
+                <div className='flex justify-between flex-col gap-4 flex-wrap'>
                   <div className='flex items-center justify-between'>
                     <CustomTextField
                       select
                       fullWidth
-                      value={data?.estadoId}
+                      value={value?.estadoId ?? 0}
                       onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
                       inputProps={{ placeholder: 'Status 3' }}
                       onClick={e => e.stopPropagation()}
