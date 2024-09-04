@@ -5,7 +5,7 @@ export type ReferidoType = {
   correo: string
   codigo: string
   fecha?: string
-  usuarioId: number
+  usuarioid: number
   empresaid: string
   porcentaje_referido?: number
 }

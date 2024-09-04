@@ -128,7 +128,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             select
             fullWidth
             id='isPrincipal'
-            value={data?.isCategoria_principal ?? 0}
+            value={formData?.isCategoria_principal ?? 0}
             onChange={e => setFormData({ ...formData, isCategoria_principal: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.ComprasSubMenu.Clientes.Esunacategoriaprincipal}
           >
@@ -139,7 +139,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             label={TraduccionPages(params).Compras.CategoriaDrawer.titulo}
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.tituloPlaceholder}
-            value={data?.nombre}
+            value={formData?.nombre}
             onChange={e => setFormData({ ...formData, nombre: e.target.value })}
           />
           {/* <CustomTextField
@@ -189,7 +189,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             multiline
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.descripcionPlaceholder}
-            value={data?.descripcion}
+            value={formData?.descripcion}
             onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
           />
 
@@ -197,7 +197,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             select
             fullWidth
             id='estado'
-            value={data?.isEnable ?? 0}
+            value={formData?.isEnable ?? 0}
             onChange={e => setFormData({ ...formData, isEnable: parseInt(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.estado}
             inputProps={{ placeholder: TraduccionPages(params).Compras.CategoriaDrawer.estado }}

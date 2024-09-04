@@ -33,6 +33,9 @@ import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
+import { TourProvider } from '@reactour/tour'
+import { fidelizacionSteps } from '@/app/[lang]/(dashboard)/home/steps'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Importaciones de utilidades
 
@@ -160,7 +163,7 @@ const NavbarContent: React.FC = () => {
         color: index === selectedIndex ? '#ffffff' : 'inherit',
         padding: '8px 16px' // Adjust padding for horizontal spacing
       }}
-      className={index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
+      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'} ${item.name === TraduccionPages(params).FidelizacionSubmenu.Configuracion ? 'step-8' : ''}`}
     >
       {item.name}
     </MenuItem>
@@ -183,11 +186,13 @@ const NavbarContent: React.FC = () => {
   return (
     <>
       <div className={classnames('flex items-center justify-between w-full')}>
-        <MenuList className='flex flex-row gap-4'>
-          {' '}
-          {/* Adjusted for horizontal layout */}
-          {links}
-        </MenuList>
+        <TourProvider steps={fidelizacionSteps}>
+          <MenuList className='flex flex-row gap-4 step-7'>
+            {' '}
+            {/* Adjusted for horizontal layout */}
+            {links}
+          </MenuList>
+        </TourProvider>
         <div className='flex items-center gap-2'>
           <LanguageDropdown />
           <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>

@@ -46,7 +46,7 @@ type FileProp = {
 type PropCreate = {
   open: boolean
   onClose: () => void
-  onCloseUpdate: () => void
+  onCloseUpdate: (type: number) => void
   data?: OfertaItemsType
   typeId: number
 }
@@ -223,7 +223,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     }
 
     cleanData()
-    onCloseUpdate()
+    onCloseUpdate(typeId)
   }
 
   const handlePostCloseUpdate = async () => {
@@ -256,7 +256,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     }
 
     cleanData()
-    onCloseUpdate()
+    onCloseUpdate(typeId)
   }
 
   const handleClose = () => {
