@@ -71,7 +71,7 @@ import tableStyles from '@core/styles/table.module.css'
 import ButtonCrear from './ButtonCrear'
 import EditDeleteDropdown from './EditDeleteDropdown'
 import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
-import { CircularProgress } from '@mui/material'
+
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -590,7 +590,7 @@ const TableSupport = ({
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  <CircularProgress disableShrink />
+                  No data available
                 </td>
               </tr>
             </tbody>

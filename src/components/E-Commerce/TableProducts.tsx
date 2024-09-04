@@ -76,11 +76,12 @@ import Buttonexport from '@/components/utils/Buttonexport'
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
 // import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
-import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { EditIsEnable, GetProducts, GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import OptionMenu from '@/@core/components/option-menu'
 import EditDrawer from './EditDrawer'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -172,11 +173,10 @@ const DebouncedInput = ({
 //const tableData = [{}]
 
 type DropStatus = {
-  estado: string
+  ID: string
+  Nombre: string
 }
-type DropCategoria = {
-  categoria: string
-}
+
 type DropStock = {
   stock: string
 }
@@ -184,6 +184,11 @@ type DropStock = {
 type Props = {
   params: any
   tableData?: ProductosTypes2[]
+}
+
+type CategorySeleted = {
+  id: string
+  nombre: string
 }
 
 // Column Definitions
@@ -200,8 +205,21 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [DrawerData, SetDrawerData] = useState({} as ProductosTypes2)
 
-  const [status, setStatus] = useState<DropStatus['estado']>('0')
-  const [statusCategoria, setCategoria] = useState<DropCategoria['categoria']>('0')
+  const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
+  const [statusCategoria, setCategoria] = useState<string>('0')
+
+  const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
+  const [CategoriaSelected, setCategoriaSelected] = useState<CategorySeleted[]>([])
+
+  useEffect(() => {
+    GetAllCategories(valor.empresaId).then((result: any) => {
+      setCategoriaSelected(result)
+    })
+
+    GetStatusOrder().then((result: any) => {
+      setEcommerceStatusSelected(result)
+    })
+  }, [])
 
   const [Stock, setStock] = useState<DropStock['stock']>('')
   const [open, setOpen] = useState<boolean>(false)
@@ -216,7 +234,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   useEffect(() => {
     const params = {
       empresaid: valor.empresaId,
-      status: String(status),
+      status: String(ecommerceStatus),
       statusCategoria: String(statusCategoria)
     }
 
@@ -227,7 +245,7 @@ const TableProducts = ({ tableData, params }: Props) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [valor.empresaId, status, statusCategoria])
+  }, [ecommerceStatus, statusCategoria, valor.empresaId])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -512,12 +530,15 @@ const TableProducts = ({ tableData, params }: Props) => {
                 id='select-status'
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
-                value={status}
-                onChange={e => setStatus(e.target.value)}
+                value={ecommerceStatus}
+                onChange={e => setEcommerceStatus(e.target.value)}
               >
                 <MenuItem value='0'>Select Status</MenuItem>
-                <MenuItem value='2'>Comprado</MenuItem>
-                <MenuItem value='3'>Abierta</MenuItem>
+                {ecommerceStatusSelected.map(x => (
+                  <MenuItem key={x.ID} value={x.ID}>
+                    {x.Nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
@@ -530,10 +551,11 @@ const TableProducts = ({ tableData, params }: Props) => {
                 onChange={e => setCategoria(e.target.value)}
               >
                 <MenuItem value='0'>Select Categoria</MenuItem>
-                <MenuItem value='29'>Test 2</MenuItem>
-                <MenuItem value='58'>Cuadernos</MenuItem>
-                <MenuItem value='59'>lapiz</MenuItem>
-                <MenuItem value='65'>Celulares</MenuItem>
+                {CategoriaSelected.map(x => (
+                  <MenuItem key={x.id} value={x.id}>
+                    {x.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid item xs={15} sm={8} md={5} lg={3}>
