@@ -21,7 +21,10 @@ export default function Giftcard() {
     estadosCard: {
       activos: 0,
       inactivos: 0,
-      total: 0
+      total: 0,
+      consumoDelAnio: 0,
+      compraDelAnio: 0,
+      totalClientes: 0
     }
   })
 
@@ -33,7 +36,10 @@ export default function Giftcard() {
     estadosCard: {
       activos: datos.estadosCard.activos,
       inactivos: datos.estadosCard.inactivos,
-      total: datos.estadosCard.total
+      total: datos.estadosCard.total,
+      consumoDelAnio: datos.estadosCard.consumoDelAnio,
+      compraDelAnio: datos.estadosCard.compraDelAnio,
+      totalClientes: datos.estadosCard.totalClientes
     }
   }
 
@@ -69,17 +75,23 @@ export default function Giftcard() {
 
   const theme = useTheme()
 
-  const porcentajeActivos = (
+  console.log('valores: ', 0 / 0)
+
+  let porcentajeActivos = (
     ((dataCards.estadosCard?.activos != null ? dataCards.estadosCard?.activos : 0) /
       (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) *
     100
   ).toFixed()
 
-  const porcentajeInactivos = (
+  if (isNaN(Number(porcentajeActivos))) porcentajeActivos = '0'
+
+  let porcentajeInactivos = (
     ((dataCards.estadosCard?.inactivos != null ? dataCards.estadosCard?.inactivos : 0) /
       (dataCards.estadosCard?.total != null ? dataCards.estadosCard?.total : 0)) *
     100
   ).toFixed()
+
+  if (isNaN(Number(porcentajeInactivos))) porcentajeInactivos = '0'
 
   const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
@@ -92,8 +104,8 @@ export default function Giftcard() {
           <LineChartProfit
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Clientes}
             subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Alafecha}
-            Total={100}
-            Porcertanje={110}
+            Total={dataCards.estadosCard?.totalClientes ?? 0}
+            Porcertanje={dataCards.estadosCard?.totalClientes ?? 0}
             seriesData={series}
           />
         </Grid>
@@ -118,7 +130,7 @@ export default function Giftcard() {
             avatarIcon='tabler-users'
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual}
             avatarColor={theme.palette.Slider.primaryTrack}
-            Porcertanje={80}
+            Porcertanje={dataCards.estadosCard?.compraDelAnio ?? 0}
             coloricon='primary'
             height={300}
           ></LineAreaDailySalesChart>
@@ -129,7 +141,7 @@ export default function Giftcard() {
             series={series!}
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ConsumoAnual}
             avatarColor={theme.palette.error.main}
-            Porcertanje={80}
+            Porcertanje={dataCards.estadosCard?.consumoDelAnio ?? 0}
             coloricon='error'
             height={300}
           ></LineAreaDailySalesChart>
