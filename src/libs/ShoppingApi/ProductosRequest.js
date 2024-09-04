@@ -8,9 +8,12 @@ export const GetProducts = async params => {
   try {
     console.log({ params })
 
-    const response = await fetch(`${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}`, {
-      method: 'GET'
-    })
+    const response = await fetch(
+      `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {
