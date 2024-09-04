@@ -46,7 +46,7 @@ function MetodoPago() {
   const [selected, setSelected] = useState<string>(initialSelected)
   const [customerId, setCustomerId] = useState<number>(0)
 
-  const [uniqueId, setUniqueId] = useState<string | null>(null)
+  // const [uniqueId, setUniqueId] = useState<string | null>(null)
 
   const [openIFrame, setOpenIFrame] = useState<boolean>(true)
 
