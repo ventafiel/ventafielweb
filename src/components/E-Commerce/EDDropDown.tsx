@@ -24,7 +24,7 @@ import { useParams } from 'next/navigation'
 import ConfirmarDelete from './Categoria/ConfirmarDelete'
 import OpenDialogOnElementClick from './Categoria/OpenDialogOnElementClick'
 import type { CardProps } from '@mui/material/Card'
-import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import EditDrawer from './EditDrawer'
 
 /* type CategoriaTypeWithAction = CategoriaTypes & {
@@ -32,7 +32,7 @@ import EditDrawer from './EditDrawer'
   row?: object
 } */
 
-const EDDropDown = ({ data, titulo }: { data: ProductosTypes; titulo: string }) => {
+const EDDropDown = ({ data, titulo }: { data: ProductosTypes2; titulo: string }) => {
   const params = useParams()
 
   console.log(data)

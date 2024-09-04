@@ -35,7 +35,7 @@ export const UploadFile = 'https://localhost:7155/api'
 export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
 //export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
-// export const Ecommerce = 'https://localhost:7061/api'
+//export const Ecommerce = 'https://localhost:7061/api'
 
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
@@ -46,5 +46,7 @@ export const CrmApi = 'https://localhost:7161/api'
 // export const SorteoApI = 'https://localhost:7015/api'
 
 // export const EmpresaApI = 'https://localhost:7060/api'
+
+//export const CardNetApi = 'https://cardnet-api.api.tennosbusiness.com/api'
 
 export const CardNetApi = 'https://localhost:7169/api'

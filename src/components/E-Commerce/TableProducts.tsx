@@ -251,7 +251,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         precio: row.precio,
         quantity: row.quantity,
         sku: row.sku,
-        imagenUrl: row.imagenUrl,
+        imagenUrl: row.imageUrl,
         estadoId: row.estadoId,
         IsEnable: nuevoEstado
       })
@@ -327,7 +327,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })}
+            {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 <strong>{row.original.nombre}</strong>
@@ -339,7 +339,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('categorias.nombre', {
+      columnHelper.accessor('nombreCategoria', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Categoria,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
@@ -411,7 +411,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('status', {
+      columnHelper.accessor('estadoId', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
@@ -485,11 +485,11 @@ const TableProducts = ({ tableData, params }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<ProductosTypes2, 'imagenUrl' | 'nombre'>) => {
-    const { imagenUrl } = params
+  const getAvatar = (params: Pick<ProductosTypes2, 'imageUrl' | 'nombre'>) => {
+    const { imageUrl } = params
 
-    if (imagenUrl) {
-      return <CustomAvatar src={imagenUrl} skin='light' size={34} variant='square' />
+    if (imageUrl) {
+      return <CustomAvatar src={imageUrl} skin='light' size={34} variant='square' />
     } else {
       return (
         <CustomAvatar skin='light' size={34} variant='square'>

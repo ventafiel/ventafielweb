@@ -56,14 +56,14 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { Button, Grid } from '@mui/material'
+import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
-import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi'
+import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
@@ -124,11 +124,13 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVendedores = () => {
+  const infoValues = JSON.parse(localStorage.getItem('sellerId')!)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
 
@@ -146,12 +148,11 @@ const TableVendedores = () => {
   const [contador, setContador] = useState(1)
 
   const param = {
-    companycode: valor.companycode,
-    page: contador
+    sellerIdL: infoValues
   }
 
   useEffect(() => {
-    GetProspectosList(param).then(response => {
+    GetVendedoresList(param).then(response => {
       if (Array.isArray(response)) {
         setData(prevData => [...prevData, ...response])
       }
@@ -189,58 +190,47 @@ const TableVendedores = () => {
       columnHelper.accessor('action', {
         header: '',
         cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Modificar',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 0)
-                    }
-                  }
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 2)
-                    }
+          <OptionMenu
+            iconClassName='text-[22px] text-textSecondary'
+            options={[
+              {
+                text: 'Modificar',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: async () => {
+                    handleClickOpen(row.original, 0)
                   }
                 }
-              ]}
-            />
-          </div>
+              },
+              {
+                text: 'Eliminar',
+                icon: 'tabler-trash text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: async () => {
+                    handleClickOpen(row.original, 2)
+                  }
+                }
+              }
+            ]}
+          />
         ),
         enableSorting: false
       }),
-      columnHelper.accessor('nombreVendedor', {
+      columnHelper.accessor('Name', {
         header: 'Vendedor',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: row.original.ImageUrl })}
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={4}>
-                  {getAvatar({ avatar: row.original.fotoVendedor })}
-                </Grid>
-                <Grid item xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.nombreVendedor}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.emailVendedor}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.Name}
+              </Typography>
+
+              <Typography className='font-medium' color='text.secundary'>
+                {row.original.Email}
+              </Typography>
             </div>
           </div>
         )
@@ -248,37 +238,25 @@ const TableVendedores = () => {
       columnHelper.accessor('supervisados', {
         header: 'supervisados',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.supervisados}
-              </Typography>
-            </div>
+          <div className='flex items-center gap-3' style={{ justifyContent: 'center' }}>
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.supervisados}
+            </Typography>
           </div>
         )
       }),
       columnHelper.accessor('nombreSupervisor', {
         header: 'Supervisor',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: row.original.fotoSupervisor })}
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={4}>
-                  {getAvatar({ avatar: row.original.fotoSupervisor })}
-                </Grid>
-                <Grid item xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.nombreSupervisor}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.emailSupervisor}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombreSupervisor}
+              </Typography>
+              <Typography className='font-medium' color='text.secundary'>
+                {row.original.emailSupervisor}
+              </Typography>
             </div>
           </div>
         )
@@ -286,49 +264,17 @@ const TableVendedores = () => {
       columnHelper.accessor('telefono', {
         header: 'telefono',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.telefono}
-              </Typography>
-            </div>
-          </div>
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.telefono}
+          </Typography>
         )
       }),
-      columnHelper.accessor('pais', {
-        header: 'pais',
+      columnHelper.accessor('Direccion', {
+        header: 'Direccion',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('estado', {
-        header: 'estado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('ciudad', {
-        header: 'ciudad',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
-              </Typography>
-            </div>
-          </div>
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.Direccion}
+          </Typography>
         )
       })
     ],

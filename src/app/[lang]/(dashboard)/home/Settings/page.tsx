@@ -2,19 +2,9 @@
 import React, { useEffect, useState } from 'react'
 
 import type { SnackbarCloseReason } from '@mui/material'
-import {
-  CardContent,
-  Card,
-  Grid,
-  Tabs,
-  Tab,
-  Box,
-  FormControlLabel,
-  Switch,
-  Alert,
-  Snackbar,
-  Button
-} from '@mui/material'
+import { CardContent, Card, Grid, Tabs, Tab, Box, FormControlLabel, Switch, Alert, Snackbar } from '@mui/material'
+
+// import{  Button} from '@mui/material'
 
 // import classNames from 'classnames'
 // import useMediaQuery from '@mui/material/useMediaQuery'
@@ -69,10 +59,13 @@ function a11yProps(index: number) {
 const Page = () => {
   // TOUR
 
-  const { setIsOpen, setCurrentStep, isOpen } = useTour()
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // const { isOpen } = useTour()
 
   setIsOpen(prev => !prev)
   setCurrentStep(8)
+
   //console.log(isOpen)
 
   const valor = JSON.parse(localStorage.getItem('Values')!)

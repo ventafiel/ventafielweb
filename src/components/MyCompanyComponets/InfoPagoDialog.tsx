@@ -5,7 +5,9 @@ import DialogCloseButton from '../utils/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEffect, useState } from 'react'
 import IFrameCardNet from './IFrameCardNet'
-import { CreateCustomer, GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
+import { GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
+
+// import { CreateCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
 import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
 
 type CustomerType = {
@@ -23,9 +25,10 @@ type PropCreate = {
   onClose: () => void
   data?: CustomerType
   paymentProfile: CustomInputHorizontalDataW
+  customerId: string
 }
 
-function InfoPagoDialog({ open, onClose, data }: PropCreate) {
+function InfoPagoDialog({ open, onClose, data, customerId }: PropCreate) {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [uniqueId, setUniqueId] = useState<string | null>(null)
 
@@ -34,7 +37,9 @@ function InfoPagoDialog({ open, onClose, data }: PropCreate) {
   const fetchUniqueId = async () => {
     try {
       // Obtener nuevo uniqueID
-      const result = await GetCustomer({ cardnetClienteID: valor.usuarioId })
+      const result = await GetCustomer({ cardnetClienteID: customerId })
+
+      console.log(result, 'Asdasdjkanhdjkashdjklas')
 
       if (result.errors && result.errors.length > 0) {
         console.error('Errors:', result.errors)
@@ -70,16 +75,12 @@ function InfoPagoDialog({ open, onClose, data }: PropCreate) {
 
     // const UniqueId = paymentProfile.uniqueID
 
-    if (typeof window !== 'undefined' && window.PWCheckout) {
-      // console.log(
-      //   'Opening iframe with URL:',
-      //   `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${UniqueId}`
-      // )
-      window.PWCheckout.OpenIframeCustom(
-        `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${uniqueId}`,
-        uniqueId
-      )
-    }
+    window.PWCheckout.OpenIframeCustom(
+      `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${uniqueId}`,
+      uniqueId
+    )
+
+    console.log('Opening iframe with URL:', `${captureUrl}?key=X56VkWMBxv8IcGfgS-wtbG_I56ONV7HQ&session_id=${uniqueId}`)
   }
 
   const handleClickOpenIFrame = () => {
@@ -109,9 +110,7 @@ function InfoPagoDialog({ open, onClose, data }: PropCreate) {
 
     handleClickOpenIFrame()
 
-    await CreateCustomer(params)
-
-    //handleClose()
+    //await CreateCustomer(params)
   }
 
   return (
