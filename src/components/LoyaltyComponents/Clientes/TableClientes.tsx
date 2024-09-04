@@ -512,13 +512,15 @@ const ClientesListTable = ({ params }: Props) => {
 
   return (
     <>
-      <DialogNewCliente
-        open={openCreate}
-        onClose={handleClose}
-        onCloseUpdate={handleCloseUpdate}
-        type={dialogType}
-        data={dataCustomer}
-      />
+      <div className=''>
+        <DialogNewCliente
+          open={openCreate}
+          onClose={handleClose}
+          onCloseUpdate={handleCloseUpdate}
+          type={dialogType}
+          data={dataCustomer}
+        />
+      </div>
       <Card>
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
@@ -535,7 +537,7 @@ const ClientesListTable = ({ params }: Props) => {
           </Grid>
         </Grid>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={8}>
+          <Grid container spacing={8} className='step-2'>
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
@@ -642,8 +644,9 @@ const ClientesListTable = ({ params }: Props) => {
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-              className='is-[250px]'
+              className='is-[250px] step-3'
             />
+            {/* <Button onClick={() => setIsOpen(true)}>Tour</Button> */}
             <Button
               variant='tonal'
               startIcon={<i className='tabler-search' />}
@@ -652,12 +655,14 @@ const ClientesListTable = ({ params }: Props) => {
             >
               {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
             </Button>
-            <Buttonexport data={data} />
+            <div className='step-4'>
+              <Buttonexport data={data} />
+            </div>
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               onClick={() => handleClickOpen(null, 1)}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-5'
             >
               {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
             </Button>
