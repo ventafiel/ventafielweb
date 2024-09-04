@@ -935,18 +935,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
 
                   <Grid item xs={12} sm={8} md={4} lg={6}>
                     <Typography>Correo Electronico</Typography>
-                    <CustomTextField
-                      name='correoElectronico'
-                      value={clienteData.correo}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
+                    <CustomTextField name='correo' value={clienteData.correo} fullWidth onChange={handleClientChange} />
                   </Grid>
                   <Grid item xs={12} sm={8} md={4} lg={6}>
                     <Typography>Contraseña</Typography>
                     <CustomTextField
                       name='contrasena'
                       value={clienteData.contrasena}
+                      type='password'
                       fullWidth
                       onChange={handleClientChange}
                     />

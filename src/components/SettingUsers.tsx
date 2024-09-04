@@ -52,8 +52,8 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
 
   const params = {
     userid: Number(Values.usuarioid),
-    name: 'Usuario Prueba Proveedor',
-    email: 'pruebaproveerdor@magycorp.com',
+    name: nombre,
+    email: email,
     oldpassword: currentPassword,
     newpassword: newPassword,
     image: image

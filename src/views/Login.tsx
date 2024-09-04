@@ -110,7 +110,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
       localStorage.setItem('Values', JSON.stringify(valueRequest))
       localStorage.setItem('Token', JSON.stringify(tokens))
-      router.push('home')
+
+      const { modulos } = JSON.parse(localStorage.getItem('Values')!)
+
+      router.push('/MyCompany')
     } else {
       setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
     }
