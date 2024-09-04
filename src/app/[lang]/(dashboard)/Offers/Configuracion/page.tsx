@@ -48,6 +48,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import type { SnackbarCloseReason } from '@mui/material'
+import { Alert, Snackbar } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -122,6 +124,12 @@ const UserListTable = () => {
   const [type, setType] = useState<number>(0)
   const [dataOffer, setDataOffer] = useState<OfertasType>()
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  const [open, setOpen] = useState(false)
+
   const handleClickOpen = (rowdata: any, type: number) => {
     setType(type)
     setDataOffer(rowdata)
@@ -132,9 +140,23 @@ const UserListTable = () => {
     setOpenCreate(false)
   }
 
-  const handleCloseUpdate = () => {
+  const handleCloseUpdate = (type: number) => {
     setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenCreate(false)
+
+    setAlert({
+      message: type == 1 ? 'Se ha modificado la categoria' : 'Se ha agregado una nueva categoria',
+      severity: 'success'
+    })
+    setOpen(true)
+  }
+
+  const handleCloseSnackbar = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+    if (reason === 'clickaway') {
+      return
+    }
+
+    setOpen(false)
   }
 
   const [estadoSelected, setEstadoSelected] = useState<String>('ALL')
@@ -248,6 +270,16 @@ const UserListTable = () => {
 
   return (
     <>
+      <Snackbar
+        open={open}
+        autoHideDuration={4000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert onClose={handleCloseSnackbar} severity={alert?.severity} variant='filled' sx={{ width: '100%' }}>
+          {alert?.message}
+        </Alert>
+      </Snackbar>
       <Card>
         <DialogCrearOferta
           open={openCreate}

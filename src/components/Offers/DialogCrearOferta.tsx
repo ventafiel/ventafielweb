@@ -22,7 +22,7 @@ import type { OfertasType } from '@/types/apps/Offers/Oferta'
 type PropCreate = {
   open: boolean
   onClose: () => void
-  onCloseUpdate: () => void
+  onCloseUpdate: (value: number) => void
   data?: OfertasType
   type: number
 }
@@ -62,7 +62,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
       await UpdateCategory(request)
     }
 
-    onCloseUpdate()
+    onCloseUpdate(type)
   }
 
   return (
