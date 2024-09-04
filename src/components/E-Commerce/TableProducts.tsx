@@ -339,7 +339,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('categorias.nombre', {
+      columnHelper.accessor('nombreCategoria', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Categoria,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
@@ -411,7 +411,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('status', {
+      columnHelper.accessor('estadoId', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
