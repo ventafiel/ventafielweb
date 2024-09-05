@@ -255,12 +255,12 @@ const TableProducts = ({ tableData, params }: Props) => {
   // location.reload()
   // }
 
-  const EditHabilitar = async (row: UsersTypeWithAction) => {
+  const EditHabilitar = async (row: ProductosTypes2) => {
     try {
-      const nuevoEstado = !row.isEnable // Cambia el estado actual
+      const nuevoEstado = !row.isEnable
 
       await EditIsEnable({
-        ID: row.ID,
+        id: row.id,
         categoryId: row.categoryId,
         code: row.sku,
         empresaid: row.empresaid,
@@ -269,7 +269,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         precio: row.precio,
         quantity: row.quantity,
         sku: row.sku,
-        imagenUrl: row.imageUrl,
+        imagenUrl: row.imagenUrl,
         estadoId: row.estadoId,
         IsEnable: nuevoEstado
       })
@@ -345,7 +345,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })}
+            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 <strong>{row.original.nombre}</strong>
@@ -503,11 +503,11 @@ const TableProducts = ({ tableData, params }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<ProductosTypes2, 'imageUrl' | 'nombre'>) => {
-    const { imageUrl } = params
+  const getAvatar = (params: Pick<ProductosTypes2, 'imagenUrl' | 'nombre'>) => {
+    const { imagenUrl } = params
 
-    if (imageUrl) {
-      return <CustomAvatar src={imageUrl} skin='light' size={34} variant='square' />
+    if (imagenUrl) {
+      return <CustomAvatar src={imagenUrl} skin='light' size={34} variant='square' />
     } else {
       return (
         <CustomAvatar skin='light' size={34} variant='square'>

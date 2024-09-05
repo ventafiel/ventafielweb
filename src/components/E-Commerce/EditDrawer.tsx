@@ -72,7 +72,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     puntosTotal: data?.puntos || 0,
     nombreCategoria: data?.nombreCategoria || '',
     nombreEstados: data?.nombreEstados || '',
-    Nombre: data?.Nombre || ''
+    Nombre: data?.Nombre || '',
+    imagenUrl: data?.imagenUrl || ''
   }
 
   useEffect(() => {
@@ -99,7 +100,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
         puntosTotal: data.puntos || 0,
         nombreCategoria: data.nombreCategoria || '',
         nombreEstados: data.nombreEstados || '',
-        Nombre: data.Nombre || ''
+        Nombre: data.Nombre || '',
+        imagenUrl: data.imagenUrl || ''
       })
     }
   }, [data])
@@ -145,13 +147,13 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       puntosTotal: data?.puntos || 0,
       nombreCategoria: data?.nombreCategoria || '',
       nombreEstados: data?.nombreEstados || '',
-      Nombre: data?.Nombre || ''
+      Nombre: data?.Nombre || '',
+      imagenUrl: data?.imagenUrl || ''
     })
   }
 
   const UpdateProducto = async (params: ProductosTypes2) => {
     params.empresaid = valor.empresaId
-
     await UpdateProductos(params)
 
     location.reload()
@@ -175,6 +177,20 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       setValorStatus(StatusRequest.data)
     }
   }, [StatusRequest.data])
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+
+    if (file) {
+      const reader = new FileReader()
+
+      reader.onloadend = () => {
+        setValue({ ...value, imagenUrl: reader.result as string })
+      }
+
+      reader.readAsDataURL(file)
+    }
+  }
 
   return (
     <Drawer
@@ -211,17 +227,17 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
           <Grid container spacing={8} alignItems='center'>
             <Grid item xs={8}>
               <CustomTextField
-                label='ImagenUrl'
+                label='Imagen Url'
                 fullWidth
-                placeholder='ImageUrl'
-                value={value?.imageUrl}
-                onChange={e => setValue({ ...value, imageUrl: e.target.value })}
+                placeholder='Image Url'
+                value={value?.imagenUrl}
+                onChange={e => setValue({ ...value, imagenUrl: e.target.value })}
               />
             </Grid>
             <Grid item xs={4} className='pt-12'>
               <Button color='primary' variant='tonal' component='label' role={undefined} tabIndex={-1} className='h-9'>
                 {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Elegir}
-                <VisuallyHiddenInput type='file' />
+                <VisuallyHiddenInput type='file' onChange={handleFileChange} />
               </Button>
             </Grid>
           </Grid>

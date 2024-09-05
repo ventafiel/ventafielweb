@@ -753,7 +753,7 @@
         "Descripcion": "الوصف (اختياري)",
         "Precios": "الأسعار",
         "PrecioBase": "السعر الأساسي",
-        "PrecioDescuento": "السعر مع الخصم",
+        "QTY": "الكمية",
         "Cobrarimpuestos": "تحصيل الضرائب على هذا المنتج",
         "Enstock": "متوفر في المخزون",
         "ImagenProducto": "صورة المنتج",
