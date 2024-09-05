@@ -31,18 +31,30 @@ function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
-  const DataRequest:any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
 
+  
   const TipoNegocio:any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
-
-  const [Data, SetData] = useState([] as ReservacionesType [])
-
+  
+  
   const [TipoNegocioData, SetTipoNegocioData] = useState([] as TipoNegocioType)
+  const [Data, SetData] = useState([] as ReservacionesType [])
+  
+  useEffect(()=> {
+    SetTipoNegocioData(...[TipoNegocio.data])
+  }, [TipoNegocio.data])
 
+  const params = {
+    empresaId: UserInfo.empresaId,
+    TipoNegocio: Number(TipoNegocioData.reservas?.map(x=> x.NegocioId))
+  }
+  
+
+  
+  
+  const DataRequest:any = UseFidelizacionHook(GetReservaciones, params )
 
   useEffect(()=> {
     SetData(...[DataRequest.data])
-    SetTipoNegocioData(...[TipoNegocio.data])
   }, [DataRequest.data])
 
 
