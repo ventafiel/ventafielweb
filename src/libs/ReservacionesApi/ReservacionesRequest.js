@@ -2,7 +2,9 @@ import {ReservacionesApi} from '../ApiConfi'
 
 export const GetReservaciones = async (params) => {
     try {
-        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservas?empresaid=${params}`, 
+
+        console.log(params,"asd/aksdhjklasdhjklashdbjkasdbagjksdbgsaj")
+        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`, 
             {
                 method: 'GET'
             }
@@ -72,6 +74,8 @@ export const GetReservaciones_Disponible = async (params) => {
 export const CreateReservaciones_Espacio = async (params) => {
     try {
 
+        console.log(params)
+
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
             {
                 method: 'POST',
@@ -96,7 +100,8 @@ export const CreateReservaciones_Espacio = async (params) => {
                        qty : params.QTY,
                        price : params.price,
                        total : params.total
-                    }
+                    },
+                    UsuarioId: params.usuarioId
                 })
             }
         )
