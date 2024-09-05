@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -25,6 +25,7 @@ import { useSettings } from '@core/hooks/useSettings'
 type LanguageDataType = {
   langCode: Locale
   langName: string
+  flagIcon: string // Path to the flag icon
 }
 
 const getLocalePath = (pathName: string, locale: string) => {
@@ -40,25 +41,30 @@ const getLocalePath = (pathName: string, locale: string) => {
 const languageData: LanguageDataType[] = [
   {
     langCode: 'es',
-    langName: 'Español'
+    langName: 'Español',
+    flagIcon: 'https://flagcdn.com/w320/es.png'
   },
   {
     langCode: 'en',
-    langName: 'English'
+    langName: 'English',
+    flagIcon: 'https://flagcdn.com/w320/us.png'
   },
   {
     langCode: 'fr',
-    langName: 'French'
+    langName: 'French',
+    flagIcon: 'https://flagcdn.com/w320/fr.png'
   },
   {
     langCode: 'ar',
-    langName: 'Arabic'
+    langName: 'Arabic',
+    flagIcon: 'https://flagcdn.com/w320/sa.png'
   }
 ]
 
 const LanguageDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
+  const [selectedLang, setSelectedLang] = useState<LanguageDataType | null>(null)
 
   // Refs
   const anchorRef = useRef<HTMLButtonElement>(null)
@@ -68,6 +74,13 @@ const LanguageDropdown = () => {
   const { settings } = useSettings()
   const { lang } = useParams()
 
+  useEffect(() => {
+    // Set the initial selected language based on the current locale
+    const currentLang = languageData.find(locale => locale.langCode === lang)
+
+    setSelectedLang(currentLang || languageData[0])
+  }, [lang])
+
   const handleClose = () => {
     setOpen(false)
   }
@@ -76,10 +89,23 @@ const LanguageDropdown = () => {
     setOpen(prevOpen => !prevOpen)
   }
 
+  const handleSelectLanguage = (locale: LanguageDataType) => {
+    setSelectedLang(locale)
+    handleClose()
+  }
+
   return (
     <>
       <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
-        <i className='tabler-language' />
+        {selectedLang && (
+          <img
+            src={selectedLang.flagIcon}
+            alt={selectedLang.langName}
+            width={24}
+            height={24}
+            style={{ borderRadius: '4px' }}
+          />
+        )}
       </IconButton>
       <Popper
         open={open}
@@ -102,9 +128,14 @@ const LanguageDropdown = () => {
                       key={locale.langCode}
                       component={Link}
                       href={getLocalePath(pathName, locale.langCode)}
-                      onClick={handleClose}
+                      onClick={() => handleSelectLanguage(locale)}
                       selected={lang === locale.langCode}
                     >
+                      <img
+                        src={locale.flagIcon}
+                        alt={locale.langName}
+                        style={{ marginRight: 8, width: 30, height: 20 }}
+                      />
                       {locale.langName}
                     </MenuItem>
                   ))}

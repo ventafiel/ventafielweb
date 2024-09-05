@@ -1,37 +1,75 @@
-'use client'
-
 import { Box, Button, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material'
-import type { ChangeEvent } from 'react'
-import { useEffect, useState } from 'react'
-import { GetCustomer } from '@/libs/MiEmpresaApi/MetodosdePago'
-import CustomInputHorizontalPay from '@/components/MyCompanyComponets/EstadoCuenta/CustomInputHorizontalPay'
-import type { CustomInputHorizontalDataW } from '@/@core/components/custom-inputs/types'
-
-import type { CustomerResponse } from '@/types/apps/MiEmpresa/CustomerResponse'
-import { useShallow } from 'zustand/react/shallow'
-import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
 import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
+import { useEffect, useState } from 'react'
+import { GetCustomer, GetClientInfo, ProceedPurchaseToken } from '@/libs/MiEmpresaApi/MetodosdePago'
+import CustomInputHorizontalPay from '@/components/MyCompanyComponets/EstadoCuenta/CustomInputHorizontalPay'
+import { useShallow } from 'zustand/react/shallow'
+import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
+import DialogConfirmation from '@/components/DialogConfirmation'
+import LoadingButton from '@mui/lab/LoadingButton'
 
-type Props = {
-  datainvoice?: any
-  DataCreditCard?: CustomerResponse[]
-  visible: boolean
-  SalirdaPay: () => void
+type props = {
+  visible: any
+  SalirdaPay: any
 }
 
-function PaymentCardNet({ visible, SalirdaPay }: Props) {
+interface dialogtype {
+  trasaccion?: string
+  laststep?: string
+  icono?: string
+}
+
+function PaymentCardNet({ visible, SalirdaPay }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const [cardsNet, setCardtsNet] = useState<CustomInputHorizontalDataW[]>([])
-  const [noCardsAvailable, setNoCardsAvailable] = useState<boolean>(false)
+  const [cardsNet, setCardtsNet] = useState([])
+  const [noCardsAvailable, setNoCardsAvailable] = useState(false)
+  const [loading, setloading] = useState(false)
+  const [selectedCard, setSelectedCard] = useState('')
+  const facturas = useFacturasSelecionadasStore(useShallow(state => state.facturas))
+
+  const totalImportRemain = facturas.reduce((acc, current) => acc + current?.importRemain, 0)
+
+  const params = {
+    empresaid: valor.empresaId,
+    usuarioid: 51511
+  }
+
+  const paramsPayCardNetInit = {
+    TrxToken: selectedCard,
+    Order: '001',
+    Amount: totalImportRemain,
+    Currency: 'DOP',
+    Tip: 0,
+    Descripcion: '',
+    CustomerIP: 'string',
+    DataDo: {
+      Invoice: '',
+      Tax: 0
+    },
+    empresaid: valor.empresaId
+  }
+
+  const [ParametrosClientes, setParametrosClientes] = useState({ ...params })
+  const [paramsPayCardNet, setParamsPayCardNet] = useState({ ...paramsPayCardNetInit })
+
+  const [estatusTranssaccion, setestatusTranssaccion] = useState<dialogtype>({
+    trasaccion: '',
+    laststep: '',
+    icono: ''
+  })
+
+  // const [estatusTranssaccion, setestatusTranssaccion] = useState<dialogtype[]>(transsacionArray)
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId,
-      usuarioid: 515041
-    }
+    const descripcionFacturas = facturas.map(factura => factura.invoiceNumber).join(', ')
 
-    GetCustomer(params)
+    setParamsPayCardNet(prevState => ({
+      ...prevState,
+      Descripcion: descripcionFacturas
+    }))
+    GetCustomer(ParametrosClientes)
       .then(result => {
         if (result.response.paymentProfiles.length > 0) {
           setCardtsNet(result.response.paymentProfiles)
@@ -41,39 +79,50 @@ function PaymentCardNet({ visible, SalirdaPay }: Props) {
         }
       })
       .catch(error => {
+        setloading(false)
+
         setNoCardsAvailable(true)
         console.error('Error fetching client info:', error)
-        setCardtsNet([]) // Ensure it's an array even in case of error
+        setCardtsNet([])
       })
+  }, [ParametrosClientes.usuarioid])
+
+  useEffect(() => {
+    GetClientInfo(params).then(result => {
+      setParametrosClientes(prevState => ({
+        ...prevState,
+        usuarioid: result.usuarioid
+      }))
+    })
   }, [])
+
+  useEffect(() => {
+    setParamsPayCardNet(prevState => ({
+      ...prevState,
+      TrxToken: selectedCard
+    }))
+  }, [selectedCard])
+
+  useEffect(() => {
+    if (facturas.length > 0) {
+      setParamsPayCardNet(prevState => ({
+        ...prevState,
+        DataDo: {
+          ...prevState.DataDo,
+          Invoice: facturas[0].invoiceNumber
+        }
+      }))
+    } else {
+      setAlert({ message: 'Debe de seleccionar sus facturas a pagar', severity: 'warning' })
+    }
+  }, [facturas])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
-  const [selectedCard, setSelectedCard] = useState('')
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: any) => {
     setSelectedCard(event.target.value)
-  }
-
-  const facturas = useFacturasSelecionadasStore(useShallow(state => state.facturas))
-
-  const totalImportRemain = facturas.reduce((acc, current: any) => acc + current?.importRemain, 0)
-
-  const params = {
-    trxToken: selectedCard,
-    order: '001',
-    amount: totalImportRemain,
-    currency: 'DOP',
-    tip: 0,
-    descripcion: '',
-    customerIP: 'string',
-    dataDo: {
-      invoice: '0001',
-      tax: 0
-    },
-    empresaid: valor.empresaId
   }
 
   const handlerOnclick = () => {
@@ -83,8 +132,47 @@ function PaymentCardNet({ visible, SalirdaPay }: Props) {
       return
     }
 
-    console.log(params)
+    if (facturas.length == 0) {
+      setAlert({ message: 'Debe de seleccionar sus facturas a pagar', severity: 'warning' })
+
+      return
+    }
+
+    setloading(true)
+    ProceedPurchaseToken(paramsPayCardNet)
+      .then(respuesta => {
+        // setAlert({ message: 'Por favor, selecciona un método de pago antes de continuar.', severity: 'error' })
+        console.log(respuesta.errors)
+        console.log(respuesta)
+
+        if (respuesta.response.purchaseId != null) {
+          setestatusTranssaccion(prevState => ({
+            ...prevState,
+            trasaccion: respuesta.response.transaction.status,
+            laststep:
+              respuesta.response.transaction.steps[Number(respuesta.response.transaction.steps.length) - 1].status,
+            icono: '/images/Check.png'
+          }))
+        } else {
+          setestatusTranssaccion(prevState => ({
+            ...prevState,
+            trasaccion: respuesta.errors[0].errorCode,
+            laststep: respuesta.errors[0].message,
+
+            icono: '/images/Avatar.png'
+          }))
+        }
+      })
+      .finally(() => {
+        setDialogOpen(true)
+
+        setloading(false)
+      })
   }
+
+  useEffect(() => {
+    console.log(estatusTranssaccion)
+  }, [estatusTranssaccion])
 
   setTimeout(() => {
     setAlert(null)
@@ -92,6 +180,13 @@ function PaymentCardNet({ visible, SalirdaPay }: Props) {
 
   return visible ? (
     <>
+      <DialogConfirmation
+        open={dialogOpen}
+        setOpen={setDialogOpen}
+        title={estatusTranssaccion?.trasaccion}
+        description={estatusTranssaccion?.laststep}
+        img={estatusTranssaccion?.icono}
+      />
       {alert && (
         <div
           style={{
@@ -122,11 +217,11 @@ function PaymentCardNet({ visible, SalirdaPay }: Props) {
               style={{ display: 'flex', flexDirection: 'column', padding: '16px' }}
               className='border-r'
             >
-              {cardsNet.length === 0 && !noCardsAvailable ? (
+              {cardsNet.length === 0 && !noCardsAvailable && estatusTranssaccion?.trasaccion === '' ? (
                 <Typography variant='body1' color='textSecondary' align='center'>
                   <CircularProgress />
                 </Typography>
-              ) : noCardsAvailable ? (
+              ) : noCardsAvailable && estatusTranssaccion?.trasaccion === '' ? (
                 <Box display='flex' justifyContent='center' alignItems='center' height='100%'>
                   No tienes métodos de pago disponibles. Por favor, añade uno. Dirigete Mi Empresa/Generales/Metodos de
                   Pagos
@@ -171,9 +266,11 @@ function PaymentCardNet({ visible, SalirdaPay }: Props) {
                   </Grid>
                 </Grid>
                 <Grid style={{ marginTop: '16px' }}>
-                  <Button fullWidth variant='contained' onClick={handlerOnclick}>
+                  <LoadingButton loading={loading} fullWidth type='submit' onClick={handlerOnclick} variant='contained'>
                     Proceder con el Pago <i className='tabler-arrow-narrow-right' />
-                  </Button>
+                  </LoadingButton>
+                  {/* <Button fullWidth variant='contained' onClick={handlerOnclick}>
+                  </Button> */}
                 </Grid>
                 <Grid style={{ marginTop: '20px' }}>
                   <Typography gridAutoRows={3}>
@@ -181,8 +278,18 @@ function PaymentCardNet({ visible, SalirdaPay }: Props) {
                     pagos no son reembolsables.
                   </Typography>
                 </Grid>
-                <Grid style={{ marginTop: '20px' }}>
-                  <Button onClick={SalirdaPay}>Salir</Button>
+
+                <Grid style={{ marginTop: 'auto', width: '100%', display: 'flex', justifyContent: 'center' }}>
+                  <Button
+                    variant='contained'
+                    color='error'
+                    onClick={() => {
+                      window.location.reload()
+                      SalirdaPay()
+                    }}
+                  >
+                    Salir <i className='tabler-logout' />
+                  </Button>
                 </Grid>
               </Box>
             </Grid>
