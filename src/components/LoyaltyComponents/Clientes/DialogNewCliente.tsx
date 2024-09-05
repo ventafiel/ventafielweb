@@ -332,9 +332,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
             <>
               <Tabs value={valueTap} onChange={handleChange} aria-label='basic tabs example'>
                 <Tab label='Datos Generales' {...a11yProps(0)} />
-                <Tab label='Otros Datos' {...a11yProps(1)} />
+                {/* <Tab label='Otros Datos' {...a11yProps(1)} />
                 <Tab label='Vehiculo' {...a11yProps(2)} />
-                <Tab label='Equipo' {...a11yProps(3)} />
+                <Tab label='Equipo' {...a11yProps(3)} /> */}
               </Tabs>
             </>
           ) : null}

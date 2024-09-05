@@ -1,12 +1,12 @@
-import paypal from '@paypal/checkout-server-sdk'
+import { core, orders } from '@paypal/checkout-server-sdk'
 import { NextResponse } from 'next/server'
 
 const clientId = 'AYe6pQ-D72JjaCMcf4n5r-kdWb4szdlKcXjjam2PH-6-VMGujFSsqxLHuvc2pUUh9_6vOHAKVo5rbGrJ'
 const clientSecret = 'EBFNFO3La8GfpfGzz4JPreHRthkFLQarBJiT0mRv99zpLNhFOmklEhCuI1WEH7jFRbfQCvlTU38JQa_c'
 
 // This sample uses SandboxEnvironment. In production, use LiveEnvironment
-const environment = new paypal.core.SandboxEnvironment(clientId, clientSecret)
-const client = new paypal.core.PayPalHttpClient(environment)
+const environment = new core.SandboxEnvironment(clientId, clientSecret)
+const client = new core.PayPalHttpClient(environment)
 
 export async function POST(req: Request) {
   const facturas = await req.json()
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     quantity: '1'
   }))
 
-  const request = new paypal.orders.OrdersCreateRequest()
+  const request = new orders.OrdersCreateRequest()
 
   request.requestBody({
     intent: 'CAPTURE',

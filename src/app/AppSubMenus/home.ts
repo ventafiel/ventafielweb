@@ -29,7 +29,8 @@ export function getHome(locale: string): RouteItem[] {
 
   return [
     { name: translations.FidelizacionSubmenu.Clientes, route: '/home' },
-    { name: translations.FidelizacionSubmenu.Sorteo, route: '/home' },
+
+    // { name: translations.FidelizacionSubmenu.Sorteo, route: '/home' },
     { name: translations.FidelizacionSubmenu.Reportes, route: '/home/Reports' },
 
     // { name: translations.FidelizacionSubmenu.Sucursales, route: '/home/Sucursales' },
