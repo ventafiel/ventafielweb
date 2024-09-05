@@ -15,8 +15,11 @@ export type CustomersType = {
 
 export type CustomersCardType = {
   estadosCard?: {
-    activos?: number,
-    inactivos?: number,
+    activos?: number
+    inactivos?: number
     total?: number
+    consumoDelAnio?: number
+    compraDelAnio?: number
+    totalClientes?: number
   }
 }

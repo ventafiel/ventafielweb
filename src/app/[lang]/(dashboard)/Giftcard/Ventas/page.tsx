@@ -36,7 +36,11 @@ export default function Giftcard({ params }: Props) {
   const [datos] = useState({
     ventasOfYear: [],
     weekCardCount: [],
-    ventasOfMonth: 0
+    ventasOfMonth: 0,
+    consumoAnual: 0,
+    ventaInternacional: 0,
+    ventaNacional: 0,
+    ventaPromedioCompra: 0
   })
 
   type AddGeneralsDataProps = {
@@ -46,7 +50,11 @@ export default function Giftcard({ params }: Props) {
   const initialgenearlData: AddGeneralsDataProps['datos'] = {
     ventasOfYear: datos.ventasOfYear,
     weekCardCount: datos.weekCardCount,
-    ventasOfMonth: datos.ventasOfMonth
+    ventasOfMonth: datos.ventasOfMonth,
+    consumoAnual: datos.consumoAnual,
+    ventaInternacional: datos.ventaInternacional,
+    ventaNacional: datos.ventaNacional,
+    ventaPromedioCompra: datos.ventaPromedioCompra
   }
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -222,7 +230,7 @@ export default function Giftcard({ params }: Props) {
             avatarIcon='tabler-shopping-cart'
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual}
             avatarColor={Theme.palette.error.main}
-            Porcertanje={80}
+            Porcertanje={dataCards.consumoAnual ?? 0}
             coloricon='error'
           ></LineAreaDailySalesChart>
         </Grid>
@@ -231,7 +239,7 @@ export default function Giftcard({ params }: Props) {
           <CardStatsVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.VentasTotales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
-            stats={'30'}
+            stats={String(dataCards.ventaNacional ?? 0)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
@@ -247,7 +255,7 @@ export default function Giftcard({ params }: Props) {
           <CardStatsVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.VentasLocales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
-            stats={'30'}
+            stats={String(dataCards.ventaNacional ?? 0)}
             avatarColor='info'
             avatarIcon='tabler-credit-card'
             avatarSkin='light'
@@ -263,7 +271,7 @@ export default function Giftcard({ params }: Props) {
           <CardStatsVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.VentasInternacionales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
-            stats={'30'}
+            stats={String(dataCards.ventaInternacional ?? 0)}
             avatarColor='error'
             avatarIcon='tabler-credit-card'
             avatarSkin='light'
@@ -281,7 +289,7 @@ export default function Giftcard({ params }: Props) {
             avatarIcon='Percent'
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.PromedioDiario}
             avatarColor={Theme.palette.success.main}
-            Porcertanje={80}
+            Porcertanje={dataCards.ventaPromedioCompra ?? 0}
             coloricon='success'
           ></LineAreaDailySalesChart>
         </Grid>
