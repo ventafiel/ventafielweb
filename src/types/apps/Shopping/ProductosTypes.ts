@@ -25,4 +25,5 @@ export type ProductosTypes2 = {
   nombreCategoria: string
   nombreEstados: string
   Nombre: string
+  imagenUrl: string
 }

@@ -753,7 +753,7 @@
         "Descripcion": "Description (Optionnel)",
         "Precios": "Prix",
         "PrecioBase": "Prix de Base",
-        "PrecioDescuento": "Prix avec Réduction",
+        "QTY": "Quantité",
         "Cobrarimpuestos": "Facturer des taxes sur ce produit",
         "Enstock": "En stock",
         "ImagenProducto": "Image du Produit",
