@@ -39,12 +39,20 @@ export const InsertProducts = async params => {
         itbis: params.itbis,
         quantity: params.quantity,
         sku: params.sku,
-        imageUrl: params.imageUrl,
+        ImagenUrl: params.imagenUrl,
         productoPics: params.productoPics,
         dateCreated: new Date(),
         isEnable: params.isEnable,
         puntos: params.puntos,
-        estadoId: params.estadoId
+        estadoId: params.estadoId,
+
+        productImages: [
+          {
+            date: new Date(),
+            imageUrl: params.imagenUrl,
+            empresaid: params.empresaid
+          }
+        ]
       })
     })
   } catch (error) {
@@ -71,7 +79,7 @@ export const UpdateProductos = async params => {
         precio: params.precio,
         quantity: params.quantity,
         sku: params.sku,
-        imageUrl: params.imageUrl,
+        imageUrl: params.imagenUrl,
         dateCreated: new Date(),
         estadoId: params.estadoId
       })
@@ -90,17 +98,17 @@ export const EditIsEnable = async params => {
       },
       body: JSON.stringify({
         id: params.id,
-        categoryId: params.categoria,
+        categoryId: params.categoryId,
         code: params.code,
         empresaid: params.empresaid,
-        nombre: params.producto,
-        descripcion: params.productoSub,
+        nombre: params.nombre,
+        descripcion: params.descripcion,
         precio: params.precio,
-        quantity: params.qty,
+        quantity: params.quantity,
         sku: params.sku,
-        imageUrl: params.avatar,
+        imageUrl: params.imagenUrl,
         dateCreated: new Date(),
-        estadoId: params.status,
+        estadoId: params.estadoId,
         IsEnable: params.IsEnable
       })
     })

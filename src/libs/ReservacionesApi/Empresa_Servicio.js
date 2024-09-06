@@ -61,6 +61,30 @@ export const CreateServices = async params => {
   }
 }
 
+export const UpdateServices = async params => {
+  try {
+    await fetch(`${ReservacionesApi}/Services/UpdateServices`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        Id: params.Id,
+        empresaid: params.Empresaid,
+        nombre: params.Nombre,
+        descripcion: params.Descripcion,
+        duracion: params.Duracion,
+        fechaCreacion: new Date(),
+        precio: params.Precio
+      })
+    })
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}
+
+
 export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) => {
   try {
     await fetch(`${ReservacionesApi}/Reservas/CreateDisponibilidad`, {

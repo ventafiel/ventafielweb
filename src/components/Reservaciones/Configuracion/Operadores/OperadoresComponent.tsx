@@ -19,7 +19,7 @@ import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@core/components/mui/TextField'
 import { Button, Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@/configs/i18n'
 import type { OperadoresType, Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
@@ -106,6 +106,8 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
 
   const params = useParams()
   const { lang: locale } = useParams()
+  const router = useRouter()
+
 
   const [files, setFiles] = useState<File[]>([])
 
@@ -158,8 +160,8 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
     
     const { url } = res
 
-    SetDataForm({...DataForm, Image_Url: url})
-
+    
+    DataForm.Image_Url = url
 
     if(DataForm.Id > 0)
     {
@@ -168,6 +170,8 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
     else {
       await CreateOperador(DataForm,DataHorario, DataDisponibilidad)
     }
+
+    router.push(getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale))
   } 
 
   const fileList = files.map((file: FileProp) => (
@@ -605,7 +609,7 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
                 <Button variant='tonal' color='secondary' type='reset' href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}>
                 Cancelar
               </Button>
-              <Button variant='contained' color='primary'  onClick={()=> HandlerOperador()} href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)} >
+              <Button variant='contained' color='primary'  onClick={()=> HandlerOperador()}  >
                 Guardar
               </Button>
               </div>

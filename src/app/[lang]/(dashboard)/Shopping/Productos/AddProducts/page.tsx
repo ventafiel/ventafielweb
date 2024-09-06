@@ -23,11 +23,13 @@ import { useDropzone } from 'react-dropzone'
 import type { ProductosTypes2, status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { GetStatusOrder, InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
+import type { Locale } from '@/configs/i18n'
+import { getLocalizedUrl } from '@/utils/i18n'
 
 type FileProp = {
   name: string
@@ -47,8 +49,11 @@ type FileProp = {
 
 function AddProductos() {
   const params = useParams()
+  const { lang: locale } = useParams()
   const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const router = useRouter()
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
@@ -97,7 +102,8 @@ function AddProductos() {
     Nombre: '',
     unidad_medida: '',
     categorias: [{ id: 1, nombre: 'Utils' }],
-    status: [{ ID: 0, nombre: 'Published' }]
+    status: [{ ID: 0, nombre: 'Published' }],
+    imagenUrl: ''
   })
 
   const initialgeneralData: ProductosTypes2 = {
@@ -124,7 +130,8 @@ function AddProductos() {
     itbis: data.itbis,
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
-    Nombre: data.Nombre
+    Nombre: data.Nombre,
+    imagenUrl: data.imagenUrl
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -133,7 +140,7 @@ function AddProductos() {
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, imageUrl: files[0].name })
+      setValue({ ...value, imagenUrl: files[0].name })
     }
   })
 
@@ -153,8 +160,6 @@ function AddProductos() {
   }
 
   const GuardarProducto = async (params: ProductosTypes2) => {
-    console.log(params)
-
     params.empresaid = valor.empresaId
     params.nombre = value.nombre
     params.descripcion = value.descripcion
@@ -166,9 +171,11 @@ function AddProductos() {
     params.quantity = value.quantity
     params.estadoId = value.estadoId
     params.code = value.code
-    params.imageUrl = await UploadFile()
+    params.imagenUrl = await UploadFile()
 
     await InsertProducts(params)
+
+    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
 
     // console.log(response)
   }
@@ -189,8 +196,6 @@ function AddProductos() {
       const res = await resp.json()
 
       const { url } = res
-
-      console.log('url', url)
 
       return url
     }
@@ -323,9 +328,14 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioDescuento}
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
                     </InputLabel>
-                    <CustomTextField className='is-[260px]' placeholder='Discaunted Price' />
+                    <CustomTextField
+                      className='is-[260px]'
+                      placeholder='Cantidad'
+                      value={value?.quantity}
+                      onChange={e => setValue({ ...value, quantity: Number(e.target.value) })}
+                    />
                   </div>
                 </div>
               </Grid>
@@ -367,8 +377,8 @@ function AddProductos() {
               <div {...getRootProps({ className: 'dropzone' })}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
-                  {value.imageUrl ? (
-                    <img src={String(value.imageUrl)} alt='Uploaded' />
+                  {value.imagenUrl ? (
+                    <img src={String(value.imagenUrl)} alt='Uploaded' />
                   ) : files.length ? (
                     fileList
                   ) : (

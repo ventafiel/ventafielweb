@@ -2,7 +2,9 @@ import {ReservacionesApi} from '../ApiConfi'
 
 export const GetReservaciones = async (params) => {
     try {
-        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservas?empresaid=${params}`, 
+
+
+        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`, 
             {
                 method: 'GET'
             }
@@ -72,6 +74,8 @@ export const GetReservaciones_Disponible = async (params) => {
 export const CreateReservaciones_Espacio = async (params) => {
     try {
 
+        console.log(params)
+
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
             {
                 method: 'POST',
@@ -96,7 +100,8 @@ export const CreateReservaciones_Espacio = async (params) => {
                        qty : params.QTY,
                        price : params.price,
                        total : params.total
-                    }
+                    },
+                    UsuarioId: params.usuarioId
                 })
             }
         )
@@ -129,6 +134,48 @@ export const CreateReservaciones_Disponibles = async (params) => {
             }
         )
     }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+export const CreateReservacion_Personal = async (params) => {
+    try {
+
+
+     await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                  },
+                body: JSON.stringify({
+                     title : params.title,
+                     empresaid : params.empresaid,
+                     tipoNegocio : params.tipoNegocio,
+                     Articulo :  params.Articulo,
+                     description :  params.description ,
+                     startDate : params.startDate,
+                     endDate : params.endDate ,
+                     allDay : params.allDay,
+                     EventTypeBool :  params.EventType ,
+                     executed : params.executed,
+                     isEnable : params.isEnable,
+                     reservacion_Personal : {
+                       empresaID : params.empresaid,
+                       title : params.title,
+                       descripcion : params.description ,
+                       operador :{
+                        id: params.Articulo,
+                       }
+                    },
+                    UsuarioId: params.usuarioId
+                })
+            }
+        )
+    }
+
     catch(error){
         console.log('Error: ', error)
         throw new Error(error)

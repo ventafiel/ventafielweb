@@ -127,7 +127,7 @@ export const UpdateOperador = async (params, horario, disponibilidad) => {
                      empresaId : params.empresaId,
                      isEnable : params.isEnable,
                      fechaCreacion :  new Date() ,
-                     image_Url: params.Image_Url,
+                     Image_Url: params.Image_Url,
                      horario : {
                        operadorID : params.Id,
                        empresaID : params.empresaId,
