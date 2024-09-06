@@ -185,11 +185,27 @@ export const gifCardSteps = [
 export const reservacionesSteps = [
   {
     selector: '.step-1',
-    content:
-      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios como año y mes. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.',
-    padding: {
-      mask: -10
-    }
+    content: 'Calendario de eventos.'
+  },
+  {
+    selector: '.step-2',
+    content: 'Puedes ver tus eventos y filtrarlos por mes, semana y dia.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Aqui tienes mas opciones de filtrado, puedes seleccionar varias a la vez'
+  },
+  {
+    selector: '.step-4',
+    content: 'Para agregar un nuevo evento al calendario dale click aqui'
+  },
+  {
+    selector: '.step-5',
+    content: 'Llena todos los campos del formulario y luego dale a guardar o cerrar ( X )'
+  },
+  {
+    selector: '.step-6',
+    content: 'Selecciona configuracion'
   }
 ]
 

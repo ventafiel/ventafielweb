@@ -170,6 +170,9 @@ const NavbarContent: React.FC = () => {
       },
       AddProducts: {
         [TraduccionPages(params).Compras.Productos]: 'step-31'
+      },
+      Reservaciones: {
+        [TraduccionPages(params).Reseervaciones.Configuracion]: 'step-6'
       }
     }
 

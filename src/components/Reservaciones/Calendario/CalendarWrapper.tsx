@@ -19,7 +19,6 @@ import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
-import { useTour } from '@reactour/tour'
 
 // CalendarColors Object
 const calendarsColor: any = {
@@ -31,19 +30,6 @@ const calendarsColor: any = {
 }
 
 const AppCalendar = ({ events }: { events: EventType[] }) => {
-  const { setIsOpen, setCurrentStep } = useTour()
-
-  // TOUR
-  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
-
-  useEffect(() => {
-    if (isTourOpen) {
-      setIsOpen(true)
-
-      setCurrentStep(0)
-    }
-  }, [isTourOpen, setIsOpen, setCurrentStep])
-
   // States
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
@@ -192,7 +178,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
       />
 
       <div
-        className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px] step-1'
+        className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px] step-2'
 
         // ...(mdAbove ? { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } : {})
       >
