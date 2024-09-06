@@ -29,7 +29,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservaciones_Espacio, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservacion_Personal, CreateReservaciones_Espacio, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -132,7 +132,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const DataRequest:any = UseFidelizacionHook(GetService, InfoUser.empresaId)
   const OperadoresData:any = UseFidelizacionHook(GetOperadoresFiltro, InfoUser.empresaId)
 
-  const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
+  const TipoNegocios = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
   
   const [Servicio, SetServicio] = useState(...[DataRequest.data as Servicios])
@@ -243,14 +243,15 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         price: parseFloat(formData.price.toString()+'.00'),                     
         executed : false,
         isEnable : true,
-        total: parseFloat(formData.price.toString()+'.00')
+        total: parseFloat(formData.price.toString()+'.00'),
+        usuarioId: InfoUser.usuarioid
     }
     
-     await CreateReservaciones_Espacio(params)
+     await CreateReservacion_Personal(params)
 
      calendarApi.refetchEvents()
      handleSidebarClose()
-     location.reload()
+    // location.reload()
   }
 
   const RenderSidebarFooter = () => {
@@ -395,8 +396,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
             select
             fullWidth
             id='country'
-            value={formData.Operador}
-            onChange={e => {setFormData({...formData, Operador: Number(e.target.value)})}}
+            value={formData.articulo}
+            onChange={e => {setFormData({...formData, articulo: Number(e.target.value)})}}
             label={'Operador'}
             inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
