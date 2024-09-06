@@ -355,7 +355,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
               </Grid>
 
               <Grid item xs={12} sm={8} md={12} lg={12} marginLeft={'50px'}>
-                <Typography>Descipcion</Typography>
+                <Typography>Descripción</Typography>
                 <CustomTextField
                   rows={4}
                   multiline

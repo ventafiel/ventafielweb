@@ -104,12 +104,26 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
       return (
-        <img
-          className='w-400 h-60 inline-block mr-5'
-          alt={file.name}
-          src={URL.createObjectURL(file as any)}
-          style={{ width: '200px', height: '50px' }}
-        />
+        <div
+          style={{
+            width: '200px',
+            height: '50px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            overflow: 'hidden'
+          }}
+        >
+          <img
+            alt={file.name}
+            src={URL.createObjectURL(file as any)}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain'
+            }}
+          />
+        </div>
       )
     } else {
       return <i className='tabler-file-description' />
@@ -561,7 +575,28 @@ const FormCompany = ({ params }: CustomizerProps) => {
               >
                 {Image ? (
                   <>
-                    <img src={valor.imageURL} width={200} height={50} alt='Logo' />
+                    <div
+                      style={{
+                        width: '200px',
+                        height: '50px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <img
+                        src={valor.imageURL}
+                        alt='Logo'
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'contain'
+                        }}
+                      />
+                    </div>
+
+                    {/* <img src={valor.imageURL} width={200} height={50} alt='Logo' /> */}
                     <IconButton onClick={() => handleRemoveImag()}>
                       <i className='tabler-x text-xl' />
                     </IconButton>
