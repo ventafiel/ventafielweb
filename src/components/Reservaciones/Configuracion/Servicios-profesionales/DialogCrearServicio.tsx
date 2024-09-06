@@ -19,7 +19,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 import { useState } from 'react'
-import { CreateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { CreateServices, UpdateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type RoleDialogProps = {
   open: boolean
@@ -48,7 +48,18 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const [formData, setFormData] = useState<ServiciosTypes>(initialData)
 
   const handlerSubmite = async (params: any)  => {
-    await CreateServices (params)
+    
+    if(initialData.Id > 0){
+
+      await UpdateServices(params)
+
+    }
+    else {
+
+      await CreateServices(params)
+
+    }
+
     location.reload()
   }
 
