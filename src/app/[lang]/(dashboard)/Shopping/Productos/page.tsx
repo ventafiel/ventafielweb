@@ -5,7 +5,9 @@ import TableProducts from '@components/E-Commerce/TableProducts'
 
 // import { FormControlLabel,Switch } from '@mui/material'
 import { Grid } from '@mui/material'
+import { useTour } from '@reactour/tour'
 import { useParams } from 'next/navigation'
+import { useEffect } from 'react'
 
 // import Avatar from '@/@core/components/mui/Avatar'
 
@@ -34,6 +36,25 @@ import { useParams } from 'next/navigation'
 // ]
 
 function Productos() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+  const currentStepFromStorage = localStorage.getItem('currentStep')
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(23)
+
+      if (currentStepFromStorage === '30') {
+        setCurrentStep(31)
+        localStorage.setItem('currentStep', '0')
+      }
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const data = [
     {
       title: 24,
@@ -63,7 +84,7 @@ function Productos() {
   ]
 
   return (
-    <div>
+    <div className='step-24'>
       <Grid container spacing={6}>
         <Grid item xs={12}>
           <CardDetails data={data} />

@@ -1,18 +1,14 @@
 'use client'
 
 // React Imports
-import { useReducer, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 
 // MUI Imports
 import { useMediaQuery } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
 
 // Type Imports
-import type {
-  AddEventType,
-  CalendarType,
-  EventType
-} from '@/types/apps/Reservaciones/calendarTypes'
+import type { AddEventType, CalendarType, EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
 // Reducer Imports
 import calendarReducer from '@reducers/calendarReducer'
@@ -23,6 +19,7 @@ import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
+import { useTour } from '@reactour/tour'
 
 // CalendarColors Object
 const calendarsColor: any = {
@@ -34,6 +31,19 @@ const calendarsColor: any = {
 }
 
 const AppCalendar = ({ events }: { events: EventType[] }) => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   // States
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
@@ -52,7 +62,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
 
   const handleLeftSidebarToggle = () => setLeftSidebarOpen(!leftSidebarOpen)
 
-  const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
+  const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const handleAddEventSidebarToggle = () => setAddEventSidebarOpen(!addEventSidebarOpen)
 
@@ -68,7 +78,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         // Dispatch Add Event Action
         dispatch({ type: 'added', event: data.event })
       })
-    }
+  }
 
   // Update event handler
   const handleUpdateEvent = async (event: EventType) => {
@@ -105,15 +115,13 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   }
 
   const handleSelectEvent = (event: EventType | null) => {
-    
-    const Events:Array<any> = typeof window !== "undefined" ?  JSON.parse(localStorage.getItem("Calendario")!) : []
-    const Id:number  = event?.id || 0
-    
-    event = event?.articulo == 0 ? event : Events.find((x)=> Number(x.id) == Number(Id))
+    const Events: Array<any> = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario')!) : []
+    const Id: number = event?.id || 0
+
+    event = event?.articulo == 0 ? event : Events.find(x => Number(x.id) == Number(Id))
 
     dispatch({ type: 'selected_event', event: event as EventType })
   }
-
 
   const handleCalendarsUpdate = (calendar: String) => {
     dispatch({ type: 'selected_calendars', calendar })
@@ -123,50 +131,49 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
     dispatch({ type: 'selected_all_calendars', view_all })
   }
 
-  const handlerAddEvent  = () =>  {
+  const handlerAddEvent = () => {
+    if (TipoNegocio == 0) {
+      return (
+        <AddEventSidebar
+          calendars={calendars}
+          calendarApi={calendarApi}
+          handleAddEvent={handleAddEvent}
+          handleUpdateEvent={handleUpdateEvent}
+          handleDeleteEvent={handleDeleteEvent}
+          addEventSidebarOpen={addEventSidebarOpen}
+          handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+          handleSelectEvent={handleSelectEvent}
+        />
+      )
+    }
 
-    if(TipoNegocio == 0) {
-      return  <AddEventSidebar
-      calendars={calendars}
-      calendarApi={calendarApi}
-      handleAddEvent={handleAddEvent}
-      handleUpdateEvent={handleUpdateEvent}
-      handleDeleteEvent={handleDeleteEvent}
-      addEventSidebarOpen={addEventSidebarOpen}
-      handleAddEventSidebarToggle={handleAddEventSidebarToggle}
-      handleSelectEvent={handleSelectEvent}
-      /> 
-      }    
-    
-      
-      if(TipoNegocio == 1) {
-      return  <AddEventSidebarServicios
-        calendars={calendars}
-        calendarApi={calendarApi}
-        handleAddEvent={handleAddEvent}
-        handleUpdateEvent={handleUpdateEvent}
-        handleDeleteEvent={handleDeleteEvent}
-        addEventSidebarOpen={addEventSidebarOpen}
-        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
-        handleSelectEvent={handleSelectEvent}
-      />
-      }
-
-      else {        
-      return <AddEventSidebarEmpresa
-        calendars={calendars}
-        calendarApi={calendarApi}
-        handleAddEvent={handleAddEvent}
-        handleUpdateEvent={handleUpdateEvent}
-        handleDeleteEvent={handleDeleteEvent}
-        addEventSidebarOpen={addEventSidebarOpen}
-        handleAddEventSidebarToggle={handleAddEventSidebarToggle}
-        handleSelectEvent={handleSelectEvent}
-      />
-
-      }
-      
-           
+    if (TipoNegocio == 1) {
+      return (
+        <AddEventSidebarServicios
+          calendars={calendars}
+          calendarApi={calendarApi}
+          handleAddEvent={handleAddEvent}
+          handleUpdateEvent={handleUpdateEvent}
+          handleDeleteEvent={handleDeleteEvent}
+          addEventSidebarOpen={addEventSidebarOpen}
+          handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+          handleSelectEvent={handleSelectEvent}
+        />
+      )
+    } else {
+      return (
+        <AddEventSidebarEmpresa
+          calendars={calendars}
+          calendarApi={calendarApi}
+          handleAddEvent={handleAddEvent}
+          handleUpdateEvent={handleUpdateEvent}
+          handleDeleteEvent={handleDeleteEvent}
+          addEventSidebarOpen={addEventSidebarOpen}
+          handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+          handleSelectEvent={handleSelectEvent}
+        />
+      )
+    }
   }
 
   return (
@@ -183,8 +190,9 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         handleLeftSidebarToggle={handleLeftSidebarToggle}
         handleAddEventSidebarToggle={handleAddEventSidebarToggle}
       />
+
       <div
-        className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px]'
+        className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px] step-1'
 
         // ...(mdAbove ? { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } : {})
       >
@@ -200,6 +208,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         />
       </div>
+
       {handlerAddEvent()}
     </>
   )

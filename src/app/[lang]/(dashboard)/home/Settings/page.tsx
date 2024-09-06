@@ -2,19 +2,7 @@
 import React, { useEffect, useState } from 'react'
 
 import type { SnackbarCloseReason } from '@mui/material'
-import {
-  CardContent,
-  Card,
-  Grid,
-  Tabs,
-  Tab,
-  Box,
-  FormControlLabel,
-  Switch,
-  Alert,
-  Snackbar,
-  Button
-} from '@mui/material'
+import { CardContent, Card, Grid, Tabs, Tab, Box, FormControlLabel, Switch, Alert, Snackbar } from '@mui/material'
 
 // import classNames from 'classnames'
 // import useMediaQuery from '@mui/material/useMediaQuery'
@@ -34,8 +22,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 //TOUR
-import { TourProvider, useTour } from '@reactour/tour'
-import { fidelizacionSteps2 } from '@/app/[lang]/(dashboard)/home/steps'
+import { useTour } from '@reactour/tour'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -67,15 +54,21 @@ function a11yProps(index: number) {
 }
 
 const Page = () => {
-  // TOUR
-
-  const { setIsOpen, setCurrentStep, isOpen } = useTour()
-
-  setIsOpen(prev => !prev)
-  setCurrentStep(8)
-  //console.log(isOpen)
+  const { setIsOpen, setCurrentStep } = useTour()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(8)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const datacompany = UseFidelizacionRequestApi(GetConfiguracionEmpresa, valor.empresaId)
 
   const [data, setData] = useState({
@@ -206,8 +199,8 @@ const Page = () => {
   }
 
   return (
-    <TourProvider steps={fidelizacionSteps2}>
-      <div>
+    <>
+      <div className='step-9'>
         <Snackbar
           open={open}
           autoHideDuration={4000}
@@ -228,7 +221,7 @@ const Page = () => {
             <Grid item xs={15} sm={6} md={6} lg={6}>
               <Card>
                 <CardContent className='sm:!p-12' style={{ height: '398.5px' }}>
-                  <Grid className='step-9'>
+                  <Grid>
                     <h2>
                       {/* {
                       TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
@@ -472,12 +465,12 @@ const Page = () => {
         </CustomTabPanel>
         <div className='flex flex-row gap-2 justify-between'>
           <br />
-          <div>
+          <div className='step-10'>
             <ButtonUpdateEmpresa responseMessage={reponseMessage} data={value} />
           </div>
         </div>
       </div>
-    </TourProvider>
+    </>
   )
 }
 

@@ -81,6 +81,7 @@ import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import OptionMenu from '@/@core/components/option-menu'
 import EditDrawer from './EditDrawer'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { useTour } from '@reactour/tour'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -190,6 +191,8 @@ type Props = {
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
+  const { setCurrentStep } = useTour()
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // // States
@@ -296,7 +299,9 @@ const TableProducts = ({ tableData, params }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-33'
+              tourProps={33}
+              tourClass='step-34'
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
@@ -304,6 +309,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
+                      setCurrentStep(34)
                       handleClickOpen(row.original)
                     }
                   }
@@ -502,54 +508,56 @@ const TableProducts = ({ tableData, params }: Props) => {
   return (
     <>
       <Card>
-        <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
+        <div className='step-25'>
+          <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={8}>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField
-                select
-                id='select-status'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={status}
-                onChange={e => setStatus(e.target.value)}
-              >
-                <MenuItem value='0'>Select Status</MenuItem>
-                <MenuItem value='2'>Comprado</MenuItem>
-                <MenuItem value='3'>Abierta</MenuItem>
-              </CustomTextField>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+            <Grid container spacing={8}>
+              <Grid item xs={15} sm={8} md={5} lg={3}>
+                <CustomTextField
+                  select
+                  id='select-status'
+                  className='is-[250px]'
+                  SelectProps={{ displayEmpty: true }}
+                  value={status}
+                  onChange={e => setStatus(e.target.value)}
+                >
+                  <MenuItem value='0'>Select Status</MenuItem>
+                  <MenuItem value='2'>Comprado</MenuItem>
+                  <MenuItem value='3'>Abierta</MenuItem>
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={15} sm={8} md={5} lg={3}>
+                <CustomTextField
+                  select
+                  id='select-category'
+                  className='is-[250px]'
+                  SelectProps={{ displayEmpty: true }}
+                  value={statusCategoria}
+                  onChange={e => setCategoria(e.target.value)}
+                >
+                  <MenuItem value='0'>Select Categoria</MenuItem>
+                  <MenuItem value='29'>Test 2</MenuItem>
+                  <MenuItem value='58'>Cuadernos</MenuItem>
+                  <MenuItem value='59'>lapiz</MenuItem>
+                  <MenuItem value='65'>Celulares</MenuItem>
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={15} sm={8} md={5} lg={3}>
+                <CustomTextField
+                  select
+                  id='select-stock'
+                  className='is-[250px]'
+                  SelectProps={{ displayEmpty: true }}
+                  value={Stock}
+                  onChange={e => setStock(e.target.value)}
+                >
+                  <MenuItem value=''>Select Stock</MenuItem>
+                </CustomTextField>
+              </Grid>
             </Grid>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField
-                select
-                id='select-category'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={statusCategoria}
-                onChange={e => setCategoria(e.target.value)}
-              >
-                <MenuItem value='0'>Select Categoria</MenuItem>
-                <MenuItem value='29'>Test 2</MenuItem>
-                <MenuItem value='58'>Cuadernos</MenuItem>
-                <MenuItem value='59'>lapiz</MenuItem>
-                <MenuItem value='65'>Celulares</MenuItem>
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField
-                select
-                id='select-stock'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={Stock}
-                onChange={e => setStock(e.target.value)}
-              >
-                <MenuItem value=''>Select Stock</MenuItem>
-              </CustomTextField>
-            </Grid>
-          </Grid>
-        </CardContent>
+          </CardContent>
+        </div>
 
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <CustomTextField
@@ -574,7 +582,7 @@ const TableProducts = ({ tableData, params }: Props) => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-26'
               href='Productos/AddProducts'
             >
               {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}

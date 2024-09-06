@@ -20,6 +20,7 @@ import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import { UpdateProductos, GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { useTour } from '@reactour/tour'
 
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
@@ -41,6 +42,7 @@ type Props = {
 }
 
 const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
+  const { setCurrentStep } = useTour()
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
@@ -113,11 +115,13 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setOpen(false)
+    setCurrentStep(35)
   }
 
   const handleClose = () => {
     setOpen(true)
     handleReset()
+    setCurrentStep(35)
   }
 
   const handleReset = () => {
@@ -196,7 +200,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
         </IconButton>
       </div>
       <Divider />
-      <div>
+      <div className='step-35'>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
             label={TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto}

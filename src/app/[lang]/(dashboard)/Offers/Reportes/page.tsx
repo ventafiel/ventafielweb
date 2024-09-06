@@ -45,6 +45,7 @@ import tableStyles from '@core/styles/table.module.css'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { CardContent } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -106,6 +107,19 @@ const columnHelper = createColumnHelper<OfertaItemsTypeWithAction>()
 
 const UserListTable = () => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
 
   const tableData: OfertaItemsType[] = []
 
@@ -267,7 +281,7 @@ const UserListTable = () => {
   })
 
   return (
-    <>
+    <div>
       <DialogCreateOportunidad
         open={openCreate}
         onClose={handleClose}
@@ -388,7 +402,7 @@ const UserListTable = () => {
           </Card>
         </Grid>
       </Grid>
-    </>
+    </div>
   )
 }
 

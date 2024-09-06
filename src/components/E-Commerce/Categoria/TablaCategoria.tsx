@@ -54,6 +54,7 @@ import ButtonCrear from './ButtonCrear'
 // api
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,6 +119,7 @@ const columnHelper = createColumnHelper<CategoriaTypeWithAction>()
 const TablaCategoria = () => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const { setCurrentStep } = useTour()
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -217,7 +219,9 @@ const TablaCategoria = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-20'
+              tourProps={20}
+              tourClass='step-21'
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
@@ -226,6 +230,7 @@ const TablaCategoria = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       handleClickOpen(row.original)
+                      setCurrentStep(21)
                     }
                   }
                 },
@@ -293,7 +298,7 @@ const TablaCategoria = () => {
 
   return (
     <>
-      <Card>
+      <Card className='step-16'>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
@@ -315,11 +320,13 @@ const TablaCategoria = () => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrear
-              buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
-              Dialog={AddCategoryDrawer}
-              updateTable={updateTable}
-            />
+            <div className='step-17'>
+              <ButtonCrear
+                buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
+                Dialog={AddCategoryDrawer}
+                updateTable={updateTable}
+              />
+            </div>
           </div>
         </div>
         <div className='overflow-x-auto'>

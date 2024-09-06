@@ -32,8 +32,6 @@ import { CRM } from '@/app/AppSubMenus/CRM'
 import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { TourProvider } from '@reactour/tour'
-import { fidelizacionSteps } from '@/app/[lang]/(dashboard)/home/steps'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Importaciones de utilidades
@@ -147,6 +145,37 @@ const NavbarContent: React.FC = () => {
     }
   }
 
+  const pathParts = pathname.split('/').filter(Boolean)
+
+  let productName = pathParts.length > 0 ? pathParts[1] : ''
+
+  if (productName == 'Shopping' && pathParts[3] == 'AddProducts') {
+    productName = pathParts[3]
+  }
+
+  const setStepClass = (name: string) => {
+    const steps: Record<string, Record<string, string>> = {
+      home: {
+        [TraduccionPages(params).FidelizacionSubmenu.Configuracion]: 'step-8'
+      },
+      Giftcard: {
+        [TraduccionPages(params).Giftcard.Balance]: 'step-8'
+      },
+      Shopping: {
+        [TraduccionPages(params).Compras.Clientes]: 'step-8',
+        [TraduccionPages(params).Compras.Categoria]: 'step-15',
+        [TraduccionPages(params).Compras.Productos]: 'step-23',
+        [TraduccionPages(params).Compras.Reportes]: 'step-36',
+        [TraduccionPages(params).Compras.Satisfaccion]: 'step-38'
+      },
+      AddProducts: {
+        [TraduccionPages(params).Compras.Productos]: 'step-31'
+      }
+    }
+
+    return steps[productName]?.[name] || null
+  }
+
   const links = menuItems.map((item, index) => (
     <MenuItem
       key={index}
@@ -157,7 +186,8 @@ const NavbarContent: React.FC = () => {
         color: index === selectedIndex ? '#000' : 'inherit',
         padding: '8px 16px' // Adjust padding for horizontal spacing
       }}
-      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'} ${item.name === TraduccionPages(params).FidelizacionSubmenu.Configuracion ? 'step-8' : ''}`}
+      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'} 
+      ${setStepClass(item.name)}`}
     >
       {item.name}
     </MenuItem>
@@ -180,13 +210,24 @@ const NavbarContent: React.FC = () => {
   return (
     <>
       <div className={classnames('flex items-center justify-between w-full')}>
-        <TourProvider steps={fidelizacionSteps}>
-          <MenuList className='flex flex-row gap-4 step-7'>
-            {' '}
-            {/* Adjusted for horizontal layout */}
-            {links}
-          </MenuList>
-        </TourProvider>
+        <MenuList
+          className={`${'flex flex-row gap-4'} ${
+            productName == 'home'
+              ? 'step-7'
+              : productName == 'Offers'
+                ? ''
+                : productName == 'Giftcard'
+                  ? 'step-7'
+                  : productName == 'Shopping'
+                    ? 'step-7'
+                    : ''
+          }`}
+        >
+          {' '}
+          {/* Adjusted for horizontal layout */}
+          {links}
+        </MenuList>
+
         <div className='flex items-center gap-2'>
           <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
             <NotificationDropdown notifications={datarequest} />

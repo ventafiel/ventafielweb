@@ -16,6 +16,7 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
 import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { useTour } from '@reactour/tour'
 
 type Props = {
   open: boolean
@@ -37,6 +38,16 @@ type FormDataType = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  console.log(currentStep)
+
+  useEffect(() => {
+    if (open && currentStep < 17) {
+      setCurrentStep(17)
+    }
+  }, [open])
+
   const params = useParams()
 
   const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
@@ -60,6 +71,13 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   const handleReset = () => {
     setOpen(false)
+
+    if (data == undefined || null) {
+      setCurrentStep(19)
+    } else {
+      setCurrentStep(22)
+    }
+
     setFormData({
       id: 0,
       nombre: '',
@@ -91,7 +109,15 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       }
 
       setOpen(false)
+
+      if (data == undefined || null) {
+        setCurrentStep(19)
+      } else {
+        setCurrentStep(22)
+      }
+
       setFormData(initialData)
+
       updateTable()
     } catch (error) {
       console.error('Error al enviar el formulario:', error)
@@ -122,11 +148,12 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
         </IconButton>
       </div>
       <Divider />
-      <div>
+      <div className={data == undefined || null ? 'step-19' : 'step-22'}>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
             select
             fullWidth
+            className='step-18'
             id='isPrincipal'
             value={data?.isCategoria_principal ?? 0}
             onChange={e => setFormData({ ...formData, isCategoria_principal: parseInt(e.target.value) })}
