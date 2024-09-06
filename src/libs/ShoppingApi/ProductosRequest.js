@@ -8,9 +8,12 @@ export const GetProducts = async params => {
   try {
     console.log({ params })
 
-    const response = await fetch(`${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}`, {
-      method: 'GET'
-    })
+    const response = await fetch(
+      `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {
@@ -20,26 +23,6 @@ export const GetProducts = async params => {
 
 export const InsertProducts = async params => {
   try {
-    const data = JSON.stringify({
-      categoryId: params.categoria,
-      code: params.code,
-      empresaid: params.empresaid,
-      nombre: params.producto,
-      descripcion: params.productoSub,
-      precio: params.precio,
-      itbis: params.itbis,
-      quantity: params.qty,
-      sku: params.sku,
-      imagenUrl: params.imagenUrl,
-      productoPics: params.productoPics,
-      dateCreated: new Date(),
-      isEnable: params.isEnable,
-      puntos: params.puntos,
-      estadoId: params.status
-    })
-
-    console.log(data)
-
     await fetch(`${Ecommerce}/Products/PostProductos`, {
       method: 'POST',
 
@@ -47,21 +30,29 @@ export const InsertProducts = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        categoryId: params.categoria,
+        categoryId: params.categoryId,
         code: params.code,
         empresaid: params.empresaid,
-        nombre: params.producto,
-        descripcion: params.productoSub,
+        nombre: params.nombre,
+        descripcion: params.descripcion,
         precio: params.precio,
         itbis: params.itbis,
-        quantity: params.qty,
+        quantity: params.quantity,
         sku: params.sku,
-        imagenUrl: params.imagenUrl,
+        ImagenUrl: params.imagenUrl,
         productoPics: params.productoPics,
         dateCreated: new Date(),
         isEnable: params.isEnable,
         puntos: params.puntos,
-        estadoId: params.status
+        estadoId: params.estadoId,
+
+        productImages: [
+          {
+            date: new Date(),
+            imageUrl: params.imagenUrl,
+            empresaid: params.empresaid
+          }
+        ]
       })
     })
   } catch (error) {
@@ -80,17 +71,17 @@ export const UpdateProductos = async params => {
       },
       body: JSON.stringify({
         id: params.id,
-        categoryId: params.categoria,
+        categoryId: params.categoryId,
         code: '' + params.code + '',
         empresaid: params.empresaid,
-        nombre: params.producto,
-        descripcion: params.productoSub,
+        nombre: params.nombre,
+        descripcion: params.descripcion,
         precio: params.precio,
-        quantity: params.qty,
+        quantity: params.quantity,
         sku: params.sku,
-        imageUrl: params.avatar,
+        imageUrl: params.imagenUrl,
         dateCreated: new Date(),
-        estadoId: params.status
+        estadoId: params.estadoId
       })
     })
   } catch (error) {
@@ -107,17 +98,17 @@ export const EditIsEnable = async params => {
       },
       body: JSON.stringify({
         id: params.id,
-        categoryId: params.categoria,
+        categoryId: params.categoryId,
         code: params.code,
         empresaid: params.empresaid,
-        nombre: params.producto,
-        descripcion: params.productoSub,
+        nombre: params.nombre,
+        descripcion: params.descripcion,
         precio: params.precio,
-        quantity: params.qty,
+        quantity: params.quantity,
         sku: params.sku,
-        imageUrl: params.avatar,
+        imageUrl: params.imagenUrl,
         dateCreated: new Date(),
-        estadoId: params.status,
+        estadoId: params.estadoId,
         IsEnable: params.IsEnable
       })
     })

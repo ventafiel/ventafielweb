@@ -25,7 +25,6 @@ import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { useSettings } from '@/@core/hooks/useSettings'
-import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 import MenuItem from '@mui/material/MenuItem'
@@ -110,7 +109,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
       localStorage.setItem('Values', JSON.stringify(valueRequest))
       localStorage.setItem('Token', JSON.stringify(tokens))
-      router.push('home')
+
+      const { modulos } = JSON.parse(localStorage.getItem('Values')!)
+
+      router.push('/MyCompany')
     } else {
       setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
     }
@@ -275,18 +277,14 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   control={<Checkbox color='success' checked={rememberMe} onChange={handleRememberMeChange} />}
                   label='Remember me'
                 />{' '}
-                <a href=''>
+                <a href='/SendEmailPass'>
                   <Typography
                     className='text-end'
                     color='seagreen'
                     onClick={() => {
-                      const params = {
-                        correo: email
-                      }
-                      ChangePasswordUserPlataforma(params).then(resp => {
-                        setAlert({ message: resp, severity: 'warning' })
-                      })
+                      router.push('/SendEmailPass')
                     }}
+                    style={{ cursor: 'pointer' }}
                   >
                     Forgot password?
                   </Typography>

@@ -14,6 +14,8 @@ import DialogCrearOferta from '@/components/Offers/DialogCrearOferta'
 import DialogCreateOportunidad from '@/components/Offers/DialogCrearOportunidad'
 import type { OfertasType } from '@/types/apps/Offers/Oferta'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
+import type { SnackbarCloseReason } from '@mui/material'
+import { Alert, Snackbar } from '@mui/material'
 import { useTour } from '@reactour/tour'
 
 function Listado() {
@@ -45,6 +47,12 @@ function Listado() {
   const [updateTrigger, setUpdateTrigger] = useState(false)
   const [type, setType] = useState(0)
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  const [open, setOpen] = useState(false)
+
   const handleClickOpen = (rowdata: any, type: number) => {
     setType(type)
     setDataOffer(rowdata)
@@ -55,9 +63,16 @@ function Listado() {
     setOpenCreate(false)
   }
 
-  const handleCloseUpdate = () => {
+  const handleCloseUpdate = (type: number) => {
     setUpdateTrigger(!updateTrigger)
     setOpenCreate(false)
+
+    console.log('type', type)
+    setAlert({
+      message: type == 1 ? 'Se ha modificado la categoria' : 'Se ha agregado una nueva categoria',
+      severity: 'success'
+    })
+    setOpen(true)
   }
 
   const handleClickOpenOportunidad = (datarow: any, categoriaId: number) => {
@@ -96,6 +111,9 @@ function Listado() {
   const handleCloseUpdateOportunidad = () => {
     setUpdateTrigger(!updateTrigger)
     setOpenCreateOportunidad(false)
+
+    setAlert({ message: 'Se agrego un nuevo contenido', severity: 'success' })
+    setOpen(true)
   }
 
   const [data, setData] = useState<categoriesWithOffersType[]>([])
@@ -106,8 +124,26 @@ function Listado() {
     })
   }, [empresaId, updateTrigger])
 
+  const handleCloseSnackbar = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+    if (reason === 'clickaway') {
+      return
+    }
+
+    setOpen(false)
+  }
+
   return (
-    <div className='step-1'>
+    <>
+      <Snackbar
+        open={open}
+        autoHideDuration={4000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert onClose={handleCloseSnackbar} severity={alert?.severity} variant='filled' sx={{ width: '100%' }}>
+          {alert?.message}
+        </Alert>
+      </Snackbar>
       <DialogCrearOferta
         open={openCreate}
         onClose={handleClose}
@@ -186,7 +222,7 @@ function Listado() {
           )}
         </Card>
       </div>
-    </div>
+    </>
   )
 }
 

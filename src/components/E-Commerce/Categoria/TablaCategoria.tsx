@@ -52,7 +52,7 @@ import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
 
 // api
-import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
 
@@ -128,16 +128,12 @@ const TablaCategoria = () => {
 
   const [data, setData] = useState<CategoriaTypes[]>([])
   const [updated, setUpdateTable] = useState(false)
-  const [deleted, setDeleteTable] = useState(false)
+
   const [open, setOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<CategoriaTypes | null>(null)
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
-  }
-
-  const deleteTable = () => {
-    setDeleteTable(deleted => !deleted)
   }
 
   const handleClickOpen = (rowdata: CategoriaTypes) => {
@@ -159,7 +155,7 @@ const TablaCategoria = () => {
         setData(data)
       }
     })
-  }, [updated, deleted])
+  }, [updated])
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
@@ -239,8 +235,9 @@ const TablaCategoria = () => {
                   icon: 'tabler-trash text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      deleteTable()
+                    onClick: async () => {
+                      DeleteCategory({ empresaId: valor.empresaId, id: row.original.id })
+                      location.reload()
                     }
                   }
                 }

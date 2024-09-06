@@ -43,7 +43,8 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
-import { CardContent } from '@mui/material'
+import type { SnackbarCloseReason } from '@mui/material'
+import { Alert, CardContent, Snackbar } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
 
@@ -136,9 +137,22 @@ const UserListTable = () => {
   const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
   const [type, setType] = useState(0)
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  const [open, setOpen] = useState(false)
+
   // useEffect(() => {
 
   // }, [])
+  const handleCloseSnackbar = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+    if (reason === 'clickaway') {
+      return
+    }
+
+    setOpen(false)
+  }
 
   useEffect(() => {
     GetOfferta(empresaId).then(resp => {
@@ -156,9 +170,15 @@ const UserListTable = () => {
     setOpenCreate(false)
   }
 
-  const handleCloseUpdate = () => {
+  const handleCloseUpdate = (type: number) => {
     setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
     setOpenCreate(false)
+
+    setAlert({
+      message: type == 1 ? 'Se ha modificado el contenido' : 'Se ha agregado un nuevo contenido',
+      severity: 'success'
+    })
+    setOpen(true)
   }
 
   const columns = useMemo<ColumnDef<OfertaItemsTypeWithAction, any>[]>(
@@ -281,7 +301,17 @@ const UserListTable = () => {
   })
 
   return (
-    <div>
+    <>
+      <Snackbar
+        open={open}
+        autoHideDuration={4000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert onClose={handleCloseSnackbar} severity={alert?.severity} variant='filled' sx={{ width: '100%' }}>
+          {alert?.message}
+        </Alert>
+      </Snackbar>
       <DialogCreateOportunidad
         open={openCreate}
         onClose={handleClose}
@@ -402,7 +432,7 @@ const UserListTable = () => {
           </Card>
         </Grid>
       </Grid>
-    </div>
+    </>
   )
 }
 

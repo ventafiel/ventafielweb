@@ -154,6 +154,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
   const { lang: locale } = useParams()
 
   const addFactura = useFacturasSelecionadasStore(useShallow(state => state.addFactura))
+
   const [cardpay, setcardpay] = useState<boolean>(false)
   const [visible, setvisible] = useState<boolean>(true)
 
@@ -337,12 +338,6 @@ const TableEstadoCuenta = ({ param }: Props) => {
   return visible ? (
     <>
       <Card>
-        <img
-          src='/images/CarnetImg.png'
-          alt='CardNet'
-          style={{ width: 420, height: 150, marginTop: 20, marginLeft: 20 }}
-        />
-
         <Grid container spacing={6}>
           <Grid item xs={15} sm={6} md={4} lg={2}>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
@@ -378,6 +373,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
               >
                 {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
               </Button>
+              <img src='/images/cardnet.png' alt='CardNet' />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -402,30 +398,33 @@ const TableEstadoCuenta = ({ param }: Props) => {
           </DialogTitle>
           <DialogContent>
             <br />
-
             <Button
               variant='outlined'
               sx={{
                 display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                justifyContent: 'center', // Centrar contenido horizontalmente
+                alignItems: 'center', // Alinear contenido verticalmente
                 padding: '8px 16px',
-                borderColor: '#4D90FE',
-                borderRadius: '12px',
+                borderColor: '#000000',
+                borderRadius: '3px',
                 height: '60px',
-                marginLeft: 5
+                width: '510px',
+                '&:hover': {
+                  backgroundColor: '#f5f5f5', // Color de fondo en hover
+                  borderColor: '#000000'
+                }
               }}
               onClick={() => {
                 setcardpay(true)
                 setvisible(false)
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Box sx={{ marginRight: '8px', fontSize: '16px', fontWeight: '500' }}>Tarjeta de Crédito</Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Box sx={{ fontSize: '16px', fontWeight: '500', color: '#000000' }}>Tarjeta de Crédito</Box>
                 <Box sx={{ display: 'flex', gap: '8px' }}>
-                  <img src='/images/visa.png' alt='Visa' style={{ width: 50, height: 30 }} />
-                  <img src='/images/mastercard.png' alt='MasterCard' style={{ width: 50, height: 30 }} />
-                  <img src='/images/amex.png' alt='American Express' style={{ width: 50, height: 30 }} />
+                  <img src='/images/visa.png' alt='Visa' style={{ width: 40, height: 30 }} />
+                  <img src='/images/mastercard.png' alt='MasterCard' style={{ width: 40, height: 30 }} />
+                  <img src='/images/amex.png' alt='American Express' style={{ width: 40, height: 30 }} />
                 </Box>
               </Box>
             </Button>
@@ -508,7 +507,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
       </Card>
     </>
   ) : (
-    <PaymentCardNet datainvoice={[]} visible={cardpay} SalirdaPay={SalirdaPay} />
+    <PaymentCardNet visible={cardpay} SalirdaPay={SalirdaPay} />
   )
 }
 

@@ -17,14 +17,6 @@ import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 import { useTour } from '@reactour/tour'
 
-type TipoNegocioType = {
-  reservas?: {
-    Id: number
-    EmpresaId: number
-    NegocioId: number
-  }[]
-}
-
 function Calendario() {
   const { setIsOpen, setCurrentStep } = useTour()
 
@@ -41,18 +33,23 @@ function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
-  const DataRequest: any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
+  const params = {
+    empresaId: UserInfo.empresaId,
+    TipoNegocio: 0
+  }
 
   const TipoNegocio: any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ReservacionesType[])
 
-  const [TipoNegocioData, SetTipoNegocioData] = useState([] as TipoNegocioType)
+  console.log(TipoNegocio.data)
 
   useEffect(() => {
-    SetData(...[DataRequest.data])
-    SetTipoNegocioData(...[TipoNegocio.data])
-  }, [DataRequest.data])
+    params.TipoNegocio = Number(TipoNegocio.data[0]?.NegocioId) ?? 0
+    GetReservaciones(params).then(resp => {
+      SetData(...[resp])
+    })
+  }, [TipoNegocio.data])
 
   const Datos: any = []
 
@@ -73,7 +70,7 @@ function Calendario() {
   })
 
   localStorage.setItem('Calendario', JSON.stringify(Datos))
-  localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocioData.reservas?.map(x => x.NegocioId))))
+  localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
 
   return (
     <Card className='overflow-visible'>

@@ -57,28 +57,28 @@ function Productos() {
 
   const data = [
     {
-      title: 24,
+      title: 0,
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.VentasEnLaTienda,
-      subtitle: '5K ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: '0k' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-smart-home'
     },
     {
-      title: 165,
+      title: 0,
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.VentasdeSitioWeb,
 
-      subtitle: '21K ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: '0k' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-device-laptop'
     },
     {
-      title: '$2.46k',
+      title: '$0',
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Descuento,
-      subtitle: '6k ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: '0k' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-gift'
     },
     {
-      title: '$876',
+      title: '$0',
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Afiliados,
-      subtitle: '150 ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: '0 ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-wallet'
     }
   ]

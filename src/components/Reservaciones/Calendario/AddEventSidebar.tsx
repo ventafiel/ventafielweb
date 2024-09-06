@@ -231,7 +231,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       price: parseFloat(formData.price.toString() + '.00'),
       executed: false,
       isEnable: true,
-      total: parseFloat(formData.price.toString() + '.00')
+      total: parseFloat(formData.price.toString() + '.00'),
+      usuarioId: InfoUser.usuarioid
     }
 
     await CreateReservaciones_Espacio(params)

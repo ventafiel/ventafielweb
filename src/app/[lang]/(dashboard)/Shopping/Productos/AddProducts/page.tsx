@@ -20,14 +20,16 @@ import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { useDropzone } from 'react-dropzone'
-import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2, status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import ProductosRequest from '@/hooks/UseFidelizacionRequestApi'
 import { GetStatusOrder, InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
+import type { Locale } from '@/configs/i18n'
+import { getLocalizedUrl } from '@/utils/i18n'
 import { useTour } from '@reactour/tour'
 
 type FileProp = {
@@ -61,17 +63,16 @@ function AddProductos() {
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
   const params = useParams()
+  const { lang: locale } = useParams()
   const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const dataproducts = ProductosRequest(InsertProducts, valor.empresaId)
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
   const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
-  const [valorCategory, setvalorCategory] = useState<ProductosTypes2[]>([] as any)
-  const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
+  const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+  const [valorStatus, setValorStatus] = useState<status[]>([] as any)
 
   useEffect(() => {
     if (DataRequest.data) {
@@ -87,7 +88,8 @@ function AddProductos() {
     }
   }, [StatusRequest.data])
 
-  const [data, setData] = useState({
+  const [data] = useState({
+    id: 0,
     ID: 0,
     nombre: '',
     descripcion: '',
@@ -102,7 +104,7 @@ function AddProductos() {
     code: '',
     empresaid: 0,
     isEnable: false,
-    imagenUrl: '',
+    imageUrl: '',
     puntos: 0,
     puntosTotal: 0,
 
@@ -112,17 +114,13 @@ function AddProductos() {
     Nombre: '',
     unidad_medida: '',
     categorias: [{ id: 1, nombre: 'Utils' }],
-    status: [{ ID: 0, nombre: 'Published' }]
+    status: [{ ID: 0, nombre: 'Published' }],
+    imagenUrl: ''
   })
 
-  useEffect(() => {
-    if (dataproducts.data && typeof dataproducts.data === 'object') {
-      setData(prevState => ({ ...prevState, ...dataproducts.data }))
-    }
-  }, [dataproducts.data])
-
   const initialgeneralData: ProductosTypes2 = {
-    ID: data.estadoId,
+    id: data.id,
+    ID: data.ID,
     nombre: data.nombre,
     descripcion: data.descripcion,
 
@@ -136,7 +134,7 @@ function AddProductos() {
     code: data.code,
     empresaid: data.empresaid,
     isEnable: data.isEnable,
-    imagenUrl: data.imagenUrl,
+    imageUrl: data.imageUrl,
     puntos: data.puntos,
     puntosTotal: data.puntosTotal,
     unidad_medida: data.unidad_medida,
@@ -145,8 +143,7 @@ function AddProductos() {
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
     Nombre: data.Nombre,
-    categorias: [{ id: 1, nombre: 'Utils' }],
-    status: [{ ID: 0, nombre: 'Published' }]
+    imagenUrl: data.imagenUrl
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -175,19 +172,16 @@ function AddProductos() {
   }
 
   const GuardarProducto = async (params: ProductosTypes2) => {
-    console.log(params)
-
     params.empresaid = valor.empresaId
     params.nombre = value.nombre
     params.descripcion = value.descripcion
 
     params.categoryId = value.categoryId
-    params.iconCategoria = value.iconCategoria
     params.stock = value.stock
     params.sku = value.sku
     params.precio = value.precio
     params.quantity = value.quantity
-    params.status = value.status
+    params.estadoId = value.estadoId
     params.code = value.code
     params.imagenUrl = await UploadFile()
 
@@ -212,8 +206,6 @@ function AddProductos() {
       const res = await resp.json()
 
       const { url } = res
-
-      console.log('url', url)
 
       return url
     }
@@ -250,7 +242,12 @@ function AddProductos() {
           <Button color='secondary' variant='tonal' className='capitalize'>
             {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descartar}
           </Button>
-          <Button variant='tonal' className='capitalize' onClick={() => GuardarProducto(data)}>
+          <Button
+            variant='tonal'
+            className='capitalize'
+            onClick={() => GuardarProducto(data)}
+            href={getLocalizedUrl(`Shopping/Productos`, locale as Locale)}
+          >
             {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.GuardarProducto}
           </Button>
         </div>
@@ -348,9 +345,14 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioDescuento}
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
                     </InputLabel>
-                    <CustomTextField className='is-[260px]' placeholder='Discaunted Price' />
+                    <CustomTextField
+                      className='is-[260px]'
+                      placeholder='Cantidad'
+                      value={value?.quantity}
+                      onChange={e => setValue({ ...value, quantity: Number(e.target.value) })}
+                    />
                   </div>
                 </div>
               </Grid>
@@ -457,11 +459,11 @@ function AddProductos() {
                     <CustomTextField
                       select
                       fullWidth
-                      value={data?.categoryId}
+                      value={value?.categoryId ?? 0}
                       onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
                     >
                       {valorCategory.map(x => (
-                        <MenuItem key={x.ID} value={x.ID}>
+                        <MenuItem key={x.id} value={x.id}>
                           {x.nombre}
                         </MenuItem>
                       ))}
@@ -494,12 +496,12 @@ function AddProductos() {
                 <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
                   {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Status}
                 </InputLabel>
-                <div className='flex justify-between flex-col gap-10 flex-wrap'>
+                <div className='flex justify-between flex-col gap-4 flex-wrap'>
                   <div className='flex items-center justify-between'>
                     <CustomTextField
                       select
                       fullWidth
-                      value={data?.estadoId}
+                      value={value?.estadoId ?? 0}
                       onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
                       inputProps={{ placeholder: 'Status 3' }}
                       onClick={e => e.stopPropagation()}

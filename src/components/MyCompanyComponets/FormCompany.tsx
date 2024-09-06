@@ -391,6 +391,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
     setAlert(null)
   }, 5000)
 
+  useEffect(() => {
+    handleInputChange('ImagUrl', valor.imageURL)
+  }, [])
+
   return (
     <div style={{ display: 'flex' }}>
       {alert && (

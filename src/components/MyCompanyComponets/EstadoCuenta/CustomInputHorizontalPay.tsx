@@ -52,10 +52,12 @@ const CustomInputHorizontalPay = ({ data, selected, handleChange, gridProps }: p
           sx={{ color: selected ? 'blue' : 'grey' }}
         />
         <img src={logo} alt='Visa Logo' style={{ marginLeft: '8px', marginRight: '16px', width: '40px' }} />
-        <CardContent sx={{ padding: '8px' }}>
-          <Typography variant='subtitle1'>Visa Terminada en {data.last4}</Typography>
+        <br />
+        <br />
+        <CardContent sx={{ padding: '15px' }}>
+          <Typography variant='subtitle1'>**** **** **** {data.last4}</Typography>
           <Typography variant='body2' color='textSecondary'>
-            Caduca {data.expiration}
+            Vence {data.expiration.substring(0, 4)}/{data.expiration.substring(4, 2)}
           </Typography>
         </CardContent>
       </Card>

@@ -331,9 +331,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
             <>
               <Tabs value={valueTap} onChange={handleChange} aria-label='basic tabs example'>
                 <Tab label='Datos Generales' {...a11yProps(0)} />
-                <Tab label='Otros Datos' {...a11yProps(1)} />
+                {/* <Tab label='Otros Datos' {...a11yProps(1)} />
                 <Tab label='Vehiculo' {...a11yProps(2)} />
-                <Tab label='Equipo' {...a11yProps(3)} />
+                <Tab label='Equipo' {...a11yProps(3)} /> */}
               </Tabs>
             </>
           ) : null}
@@ -947,18 +947,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
 
                   <Grid item xs={12} sm={8} md={4} lg={6}>
                     <Typography>Correo Electronico</Typography>
-                    <CustomTextField
-                      name='correoElectronico'
-                      value={clienteData.correo}
-                      fullWidth
-                      onChange={handleClientChange}
-                    />
+                    <CustomTextField name='correo' value={clienteData.correo} fullWidth onChange={handleClientChange} />
                   </Grid>
                   <Grid item xs={12} sm={8} md={4} lg={6}>
                     <Typography>Contraseña</Typography>
                     <CustomTextField
                       name='contrasena'
                       value={clienteData.contrasena}
+                      type='password'
                       fullWidth
                       onChange={handleClientChange}
                     />

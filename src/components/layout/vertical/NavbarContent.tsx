@@ -32,6 +32,9 @@ import { CRM } from '@/app/AppSubMenus/CRM'
 import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { useSettings } from '@/@core/hooks/useSettings'
+import { TourProvider } from '@reactour/tour'
+import { fidelizacionSteps } from '@/app/[lang]/(dashboard)/home/steps'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Importaciones de utilidades
@@ -56,6 +59,7 @@ const NavbarContent: React.FC = () => {
   }
 
   const [menuItems, setMenuItems] = useState<RouteItem[]>([])
+  const { settings } = useSettings()
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(
     parseInt(localStorage.getItem('selectedIndex') || '0', 10)
@@ -67,6 +71,10 @@ const NavbarContent: React.FC = () => {
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   useEffect(() => {
+    if (pathname.split('/').length === 3) {
+      setSelectedIndex(0)
+    }
+
     const fetchMenuItems = async () => {
       let data: RouteItem[] = []
 
@@ -185,8 +193,8 @@ const NavbarContent: React.FC = () => {
       onClick={() => handleLinkClick(index)}
       style={{
         display: verificacionSubmodulo(item.route, pathname) ? 'flex' : 'none',
-        backgroundColor: index === selectedIndex ? Values.colorsWeb : 'transparent',
-        color: index === selectedIndex ? '#000' : 'inherit',
+        backgroundColor: index === selectedIndex ? settings.primaryColor : 'transparent',
+        color: index === selectedIndex ? '#ffffff' : 'inherit',
         padding: '8px 16px' // Adjust padding for horizontal spacing
       }}
       className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'} 
@@ -232,16 +240,14 @@ const NavbarContent: React.FC = () => {
         </MenuList>
 
         <div className='flex items-center gap-2'>
+          <LanguageDropdown />
           <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
-            <NotificationDropdown notifications={datarequest} />
-
-            {/* <i className='tabler-bell' /> */}
             <div style={{ backgroundColor: '#FFD43B', padding: '5px', borderRadius: '8px' }}>
               <a className='tabler-headset' style={{ fontSize: '24px', color: '#444' }} href={`/${locale}/Support`} />
             </div>
           </IconButton>
           <ModeDropdown />
-          <LanguageDropdown />
+          <NotificationDropdown notifications={datarequest} />
           <UserDropdown />
         </div>
       </div>
