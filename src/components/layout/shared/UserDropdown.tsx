@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 
 // Next Imports
@@ -98,7 +98,16 @@ const UserDropdown = () => {
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [modalOpen, setModalOpen] = useState(false)
+  const [foto, setfoto] = useState('')
   const [modalSettinOpen, setmodalSettinOpen] = useState(false)
+
+  useEffect(() => {
+    if (valor.photoUsuario != '') {
+      setfoto(valor.photoUsuario)
+    } else {
+      setfoto('/images/avatars/1.png')
+    }
+  }, [])
 
   const data = {
     fullName: valor.empresaName,
@@ -125,7 +134,7 @@ const UserDropdown = () => {
         <Avatar
           ref={anchorRef}
           alt='John Doe'
-          src='/images/avatars/1.png'
+          src={foto}
           onClick={handleDropdownOpen}
           className='cursor-pointer bs-[38px] is-[38px]'
         />
