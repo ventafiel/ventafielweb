@@ -48,12 +48,18 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const [formData, setFormData] = useState<ServiciosTypes>(initialData)
 
   const handlerSubmite = async (params: any)  => {
+    
     if(initialData.Id > 0){
+
       await UpdateServices(params)
+
     }
     else {
+
       await CreateServices(params)
+
     }
+
     location.reload()
   }
 

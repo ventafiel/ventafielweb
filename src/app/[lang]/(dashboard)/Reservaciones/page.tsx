@@ -17,15 +17,12 @@ import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
 
-type TipoNegocioType = {
-      Id: number,
-      EmpresaId: number,
-      NegocioId: number
-}
+
 
 function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
+
   const params = {
     empresaId: UserInfo.empresaId,
     TipoNegocio: 0
@@ -42,7 +39,6 @@ function Calendario() {
     params.TipoNegocio = Number(TipoNegocio.data[0]?.NegocioId) ?? 0
     GetReservaciones(params)
     .then((resp) => {
-      console.log("sdsadads", resp)
       SetData(...[resp])
     })
   }, [TipoNegocio.data])
