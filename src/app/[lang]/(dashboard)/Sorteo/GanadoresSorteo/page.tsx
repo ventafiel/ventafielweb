@@ -5,6 +5,7 @@ import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetGanadoresInstantaneos } from '@/libs/Sorteo/GanadoresSorteoInstantaneosRequest'
 import { useEffect, useState } from 'react'
+import { useTour } from '@reactour/tour'
 
 //import type { FilterStateType } from './FilterStates/AwardedPrisesFilterStates'
 
@@ -28,6 +29,18 @@ type GanadoresInstantaneos = {
 let WinersRequestAfterFilter: GanadoresInstantaneos[] = []
 
 export default function DrawWinners() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(15)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
   const [filtersCounter, setfiltersCounter] = useState(0)
   const [value, setValue] = useState<GanadoresInstantaneos[]>([])
 
@@ -107,7 +120,7 @@ export default function DrawWinners() {
 
   return (
     <>
-      <Grid container spacing={6}>
+      <Grid container spacing={6} className='step-16'>
         <Grid item xs={12}>
           <CardsGanadoresSorteo TableData={value} />
         </Grid>

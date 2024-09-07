@@ -447,3 +447,73 @@ export const ecommerceSteps = [
     content: 'Módulo de satisfacción: proporciona información sobre las valoraciones del cliente mediante estrellas.'
   }
 ]
+
+export const sorteoSteps = [
+  {
+    selector: '.step-1',
+    content: 'Aqui debes de llenar los parametros de del sorteo.'
+  },
+  {
+    selector: '.step-2',
+    content: 'Apartado de linea de impresion.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Estos son los módulos.'
+  },
+  {
+    selector: '.step-4',
+    content: 'Selecciona Boletos Automaticos.'
+  },
+  {
+    selector: '.step-5',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios como fecha, operarios, estado y más. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.'
+  },
+  {
+    selector: '.step-6',
+    content: 'Aquí puedes buscar y filtrar entre tus boletos.'
+  },
+  {
+    selector: '.step-7',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-8',
+    content: 'Selecciona premios instantaneos.'
+  },
+  {
+    selector: '.step-9',
+    content: 'Puedes seleccionar la empresa aqui.'
+  },
+  {
+    selector: '.step-10',
+    content: 'Para crear un nuevo premio, dale click aqui..'
+  },
+  {
+    selector: '.step-11',
+    content:
+      'Llena todos los campos, ten en cuenta que el codigo no se puede repetir. Luego de llenar dale a Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-12',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-13',
+    content: 'Puedes Modificar o Eliminar un premio. Haz click en Modificar.'
+  },
+  {
+    selector: '.step-14',
+    content: 'Modifica los campos que necesites cambiar y luego dale click a Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-15',
+    content: 'Selecciona Ganadores Sorteo Instantaneo.'
+  },
+  {
+    selector: '.step-16',
+    content: 'En este apartado puedes ver los ganadores de los sorteos realizados.'
+  }
+]

@@ -21,7 +21,8 @@ import {
   contenidoSteps,
   gifCardSteps,
   reservacionesSteps,
-  ecommerceSteps
+  ecommerceSteps,
+  sorteoSteps
 } from '@/app/[lang]/(dashboard)/home/steps'
 
 const LayoutContent = ({ children }: ChildrenType) => {
@@ -104,7 +105,9 @@ const LayoutContent = ({ children }: ChildrenType) => {
                   ? reservacionesSteps
                   : productName == 'Shopping'
                     ? ecommerceSteps
-                    : []
+                    : productName == 'Sorteo'
+                      ? sorteoSteps
+                      : []
         }
         beforeClose={() => {
           localStorage.setItem('isTourOpen', 'false')

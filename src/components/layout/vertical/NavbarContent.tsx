@@ -176,6 +176,11 @@ const NavbarContent: React.FC = () => {
         [TraduccionPages(params).Compras.Reportes]: 'step-36',
         [TraduccionPages(params).Compras.Satisfaccion]: 'step-38'
       },
+      Sorteo: {
+        [TraduccionPages(params).Sorteo.BoletosAuto]: 'step-4',
+        [TraduccionPages(params).Sorteo.PrimosInsta]: 'step-8',
+        [TraduccionPages(params).Sorteo.GanadoresSorteoInsta]: 'step-15'
+      },
       AddProducts: {
         [TraduccionPages(params).Compras.Productos]: 'step-31'
       },
@@ -231,7 +236,9 @@ const NavbarContent: React.FC = () => {
                   ? 'step-7'
                   : productName == 'Shopping'
                     ? 'step-7'
-                    : ''
+                    : productName == 'Sorteo'
+                      ? 'step-3'
+                      : ''
           }`}
         >
           {' '}
