@@ -24,11 +24,13 @@ import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion
 
 import DialogLocalidades from './Localidades/DialogLocalidades'
 
-
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
-const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string; data: any, title: string }) => {
+const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string; data: any; title: string }) => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
   const params = useParams()
 
   // States
@@ -48,6 +50,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
 
   const handleToggle = () => {
     setOpen(prevOpen => !prevOpen)
+    setCurrentStep(13)
   }
 
   const handleEditar = () => {
@@ -66,13 +69,13 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
   const openDialog = () => {
     switch (tipoNegocio) {
       case 'restaurante':
-        return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={data} title={title}/>
+        return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={data} title={title} />
       case 'servicios-profesionales':
         return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={data} />
       case 'empresa-servicios':
         return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={data} />
-        case 'Localizacion':
-          return <DialogLocalidades open={modalOpen} setOpen={setModalOpen} data={data} title={title} />
+      case 'Localizacion':
+        return <DialogLocalidades open={modalOpen} setOpen={setModalOpen} data={data} title={title} />
     }
   }
 
@@ -85,7 +88,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
         open={open ? false : tooltipOpen ? true : false}
         PopperProps={{ className: 'capitalize' }}
       >
-        <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
+        <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary step-13'>
           <i className={getModeIcon()} />
         </IconButton>
       </Tooltip>
@@ -95,7 +98,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
         disablePortal
         placement='bottom-start'
         anchorEl={anchorRef.current}
-        className='min-is-[160px] !mbs-3 z-[1]'
+        className='min-is-[160px] !mbs-3 z-[1] step-14'
       >
         {({ TransitionProps, placement }) => (
           <Fade

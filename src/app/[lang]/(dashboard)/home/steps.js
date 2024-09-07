@@ -18,7 +18,8 @@ export const fidelizacionSteps = [
   },
   {
     selector: '.step-4',
-    content: 'Al hacer clic en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
   },
   {
     selector: '.step-5',
@@ -26,7 +27,7 @@ export const fidelizacionSteps = [
   },
   {
     selector: '.step-6',
-    content: 'Debes llenar cada campo y luego hacer clic en guardar.'
+    content: 'Debes llenar cada campo y luego hacer click en guardar.'
   },
   {
     selector: '.step-7',
@@ -34,7 +35,7 @@ export const fidelizacionSteps = [
   },
   {
     selector: '.step-8',
-    content: 'Haz clic aquí.'
+    content: 'Haz click aquí.'
   },
   {
     selector: '.step-9',
@@ -54,7 +55,7 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-2',
-    content: 'Para insertar un nuevo contenido, haz clic aquí.'
+    content: 'Para insertar un nuevo contenido, haz click aquí.'
   },
   {
     selector: '.step-3',
@@ -70,7 +71,7 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-6',
-    content: 'Para subir una imagen, puedes arrastrarla o hacer clic en el botón de Buscar Archivo.'
+    content: 'Para subir una imagen, puedes arrastrarla o hacer click en el botón de Buscar Archivo.'
   },
   {
     selector: '.step-7',
@@ -82,11 +83,11 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-9',
-    content: 'Para editar el contenido, haz clic aquí.'
+    content: 'Para editar el contenido, haz click aquí.'
   },
   {
     selector: '.step-10',
-    content: 'Llena todos los campos y luego haz clic en el botón de guardar.'
+    content: 'Llena todos los campos y luego haz click en el botón de guardar.'
   },
   {
     selector: '.step-11',
@@ -106,15 +107,16 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-15',
-    content: 'Al hacer clic en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
   },
   {
     selector: '.step-16',
-    content: 'Puedes activar o desactivar un contenido haciendo clic aquí.'
+    content: 'Puedes activar o desactivar un contenido haciendo click aquí.'
   },
   {
     selector: '.step-17',
-    content: 'Para ver más acciones, haz clic aquí.'
+    content: 'Para ver más acciones, haz click aquí.'
   },
   {
     selector: '.step-18',
@@ -130,11 +132,11 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-21',
-    content: 'Haz clic aquí.'
+    content: 'Haz click aquí.'
   },
   {
     selector: '.step-22',
-    content: 'Llena todos los campos y haz clic en guardar.'
+    content: 'Llena todos los campos y haz click en guardar.'
   }
 ]
 
@@ -153,15 +155,16 @@ export const gifCardSteps = [
   },
   {
     selector: '.step-3',
-    content: 'Al hacer clic en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
   },
   {
     selector: '.step-4',
-    content: 'Para ver más acciones, haz clic aquí.'
+    content: 'Para ver más acciones, haz click aquí.'
   },
   {
     selector: '.step-5',
-    content: 'Puedes desactivar, cancelar y modificar una tarjeta de regalo. Haz clic en Modificar Información.'
+    content: 'Puedes desactivar, cancelar y modificar una tarjeta de regalo. Haz click en Modificar Información.'
   },
   {
     selector: '.step-6',
@@ -173,7 +176,7 @@ export const gifCardSteps = [
   },
   {
     selector: '.step-8',
-    content: 'Haz clic aquí.'
+    content: 'Haz click aquí.'
   },
   {
     selector: '.step-9',
@@ -206,6 +209,70 @@ export const reservacionesSteps = [
   {
     selector: '.step-6',
     content: 'Selecciona configuracion'
+  },
+  {
+    selector: '.step-7',
+    content: 'En este apartado se configuran las mesas'
+  },
+  {
+    selector: '.step-8',
+    content: 'Puedes buscar y filtrar las mesas usando esta barra de búsqueda.'
+  },
+  {
+    selector: '.step-9',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-10',
+    content: 'Para agregar una nueva mesa haz click aqui.'
+  },
+  {
+    selector: '.step-11',
+    content: 'Llena todos los campos y luego selecciona añadir o descartar.'
+  },
+  {
+    selector: '.step-12',
+    content: 'Puedes cambiar la disponibilidad desde aqui.'
+  },
+  {
+    selector: '.step-13',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-14',
+    content: 'Puedes modificar y eliminar una mesa. Haz click en Modificar.'
+  },
+  {
+    selector: '.step-15',
+    content: 'Modifica los campos que necesites cambiar y luego dale click a añadir o descartar.'
+  },
+  {
+    selector: '.step-16',
+    content: 'Selecciona Zonas.'
+  },
+  {
+    selector: '.step-17',
+    content: 'Para agregar una nueva Zona haz click aqui.'
+  },
+  {
+    selector: '.step-18',
+    content: 'Llena todos los campos y luego selecciona añadir o descartar.'
+  },
+  {
+    selector: '.step-19',
+    content: 'Puedes cambiar la disponibilidad y la aplicacion de precio desde aqui.',
+    padding: {
+      mask: [0, 280, 0, 0]
+    }
+  },
+  {
+    selector: '.step-20',
+    content: 'Selecciona Disponibilidad.'
+  },
+  {
+    selector: '.step-21',
+    content: 'En este apartado puedes poner tus horarios de disponibilidad.'
   }
 ]
 
@@ -224,16 +291,17 @@ export const ecommerceSteps = [
   },
   {
     selector: '.step-4',
-    content: 'Al hacer clic en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
   },
   {
     selector: '.step-5',
-    content: 'Para ver más acciones, haz clic aquí.'
+    content: 'Para ver más acciones, haz click aquí.'
   },
   {
     selector: '.step-6',
     content:
-      'Puedes modificar y eliminar las órdenes haciendo clic en uno de estos botones. Selecciona la flecha de siguiente...'
+      'Puedes modificar y eliminar las órdenes haciendo click en uno de estos botones. Selecciona la flecha de siguiente...'
   },
   {
     selector: '.step-7',
@@ -257,7 +325,7 @@ export const ecommerceSteps = [
   },
   {
     selector: '.step-12',
-    content: 'Para ver más acciones, haz clic aquí.'
+    content: 'Para ver más acciones, haz click aquí.'
   },
   {
     selector: '.step-13',
@@ -293,7 +361,7 @@ export const ecommerceSteps = [
   },
   {
     selector: '.step-20',
-    content: 'Para ver más acciones, haz clic aquí.'
+    content: 'Para ver más acciones, haz click aquí.'
   },
   {
     selector: '.step-21',
@@ -352,7 +420,7 @@ export const ecommerceSteps = [
   },
   {
     selector: '.step-33',
-    content: 'Para ver más acciones, haz clic aquí.'
+    content: 'Para ver más acciones, haz click aquí.'
   },
   {
     selector: '.step-34',
