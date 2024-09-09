@@ -273,7 +273,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         estado: data.infoEmpresa[0].estado,
         direccion3: data.infoEmpresa[0].direccion3,
         email: data.infoEmpresa[0].email,
-        ImagUrl: data.infoEmpresa[0].ImagUrl,
+        ImagUrl: valor.imageURL,
         colorWeb: valor.colorWeb
       }
     ],
@@ -725,6 +725,11 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     variant='contained'
                     className={classNames('min-is-[200px]')}
                     onClick={() => {
+                      if (!infoEmpresa.infoEmpresa[0].ImagUrl) {
+                        handleInputChange('ImagUrl', valor.imageURL)
+                        console.log(infoEmpresa.infoEmpresa[0].ImagUrl)
+                      }
+
                       UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
