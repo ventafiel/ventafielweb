@@ -91,11 +91,13 @@ const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     }
 
     cleanData()
+
     if (type == 1) {
       setCurrentStep(25)
     } else if (type == 2) {
       setIsOpen(false)
     }
+
     onCloseUpdate()
   }
 
@@ -114,7 +116,9 @@ const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
   const handleClose = () => {
     cleanData()
+
     onClose()
+
     if (type == 1) {
       setCurrentStep(25)
     } else if (type == 2) {
