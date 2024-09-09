@@ -233,6 +233,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
     cleanData()
     onCloseUpdate(typeId)
+
     if (typeId == 0) {
       setCurrentStep(8)
     } else {
@@ -270,7 +271,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     }
 
     cleanData()
+
     onCloseUpdate(typeId)
+
     if (typeId == 0) {
       setCurrentStep(8)
     } else {
@@ -280,6 +283,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
   const handleClose = () => {
     onClose()
+
     if (typeId == 0) {
       setCurrentStep(8)
     } else {

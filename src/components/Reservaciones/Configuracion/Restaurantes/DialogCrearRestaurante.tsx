@@ -43,7 +43,7 @@ type RoleDialogProps = {
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
 
   useEffect(() => {
     if (open && data == undefined) {
@@ -95,6 +95,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
 
     location.reload()
+
     if (data == undefined || null) {
       setCurrentStep(11)
     } else {
@@ -104,6 +105,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   const handleClose = () => {
     setOpen(false)
+
     if (data == undefined || null) {
       setCurrentStep(11)
     } else {
@@ -113,8 +115,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
     setOpen(false)
+
     setFormData(initialData)
+
     if (data == undefined || null) {
       setCurrentStep(11)
     } else {

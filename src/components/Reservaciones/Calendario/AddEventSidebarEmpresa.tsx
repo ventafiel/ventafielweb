@@ -93,8 +93,10 @@ const defaultState: DefaultStateType = {
 }
 
 const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
+
   // Props
+
   const {
     calendars,
     calendarApi,

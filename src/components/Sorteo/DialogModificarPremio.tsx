@@ -34,7 +34,7 @@ type PropCreate = {
 }
 
 const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCreate) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
 
   useEffect(() => {
     if (open && type == 0) {
@@ -69,7 +69,9 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
 
   const handleClose = () => {
     setValidacion(false)
+
     onClose()
+
     if (type == 0) {
       setCurrentStep(11)
     } else if (type == 1) {

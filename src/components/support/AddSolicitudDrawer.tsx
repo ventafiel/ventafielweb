@@ -43,9 +43,7 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
-  const param = useParams()
-
-  const { setCurrentStep, currentStep, setIsOpen } = useTour()
+  const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
     if (open && currentStep < 5) {

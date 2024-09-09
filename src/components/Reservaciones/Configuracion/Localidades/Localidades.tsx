@@ -3,11 +3,8 @@ import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { Grid } from '@mui/material'
 import { useEffect, useState } from 'react'
 import TablaZona from '../Restaurantes/TablaZona'
-import { useTour } from '@reactour/tour'
 
 const Localidad = () => {
-  const { setIsOpen, setCurrentStep } = useTour()
-
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const DataRequest = UseFidelizacionHook(GetLocalidades, Values.empresaId)

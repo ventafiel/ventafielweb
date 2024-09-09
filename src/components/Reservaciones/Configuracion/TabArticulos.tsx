@@ -11,7 +11,6 @@ import DisponibilidadComponent from './Restaurantes/Disponibilidad'
 import type { Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { useTour } from '@reactour/tour'
 
 const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))
 
@@ -21,7 +20,6 @@ type Resultados = {
 }
 
 const Articulos = () => {
-  const { setIsOpen, setCurrentStep } = useTour()
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetDisponibilidad, UserInfo.empresaId)
   const [value, setValue] = useState('one')

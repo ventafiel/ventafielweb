@@ -33,7 +33,7 @@ type ServicesFilresTypes = {
 }
 
 const SidebarLeft = (props: SidebarLeftProps) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
   // Props

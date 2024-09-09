@@ -94,7 +94,7 @@ const defaultState: DefaultStateType = {
 }
 
 const AddEventSidebar = (props: AddEventSidebarType) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
 
   // Props
   const {

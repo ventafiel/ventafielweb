@@ -126,9 +126,9 @@ type Props = {
 }
 
 const DetallesReferidos = ({ open, setOpen, titulo, userId }: Props) => {
-  const param = useParams()
+  // param = useParams()
 
-  const { setCurrentStep, currentStep, setIsOpen } = useTour()
+  const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
     if (open && currentStep < 6) {

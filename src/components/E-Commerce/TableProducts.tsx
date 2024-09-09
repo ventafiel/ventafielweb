@@ -525,9 +525,8 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   return (
     <>
-      <Card>
-        <div className='step-25'>
-          <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
+      <Card className='step-25'>
+        <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={8}>

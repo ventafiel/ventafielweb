@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useReducer, useState } from 'react'
+import { useReducer, useState } from 'react'
 
 // MUI Imports
 import { useMediaQuery } from '@mui/material'

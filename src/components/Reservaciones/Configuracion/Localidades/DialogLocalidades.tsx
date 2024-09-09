@@ -31,7 +31,7 @@ type RoleDialogProps = {
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
 
   useEffect(() => {
     if (open && data == undefined) {

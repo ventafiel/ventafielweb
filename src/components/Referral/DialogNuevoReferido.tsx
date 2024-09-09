@@ -67,7 +67,7 @@ const DialogCloseButton = styled(Button)<ButtonProps>({
 const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardProps) => {
   const param = useParams()
 
-  const { setCurrentStep, currentStep, setIsOpen } = useTour()
+  const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
     if (open && currentStep < 4) {

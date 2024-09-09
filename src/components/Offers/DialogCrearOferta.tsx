@@ -35,6 +35,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
     if (open && type == 1 && currentStep < 9) {
       setCurrentStep(9)
     }
+
     if (open && type == 0 && currentStep < 21) {
       setCurrentStep(21)
     }
@@ -57,6 +58,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
 
   const handleClose = () => {
     onClose()
+
     if (type == 1) {
       setCurrentStep(10)
     } else if (type == 0) {
@@ -80,6 +82,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
     }
 
     onCloseUpdate(type)
+
     if (type == 1) {
       setCurrentStep(10)
     } else if (type == 0) {

@@ -69,6 +69,7 @@ export default function Configuration() {
         severity: 'warning'
       })
     }
+
     setIsOpen(false)
   }
 

@@ -18,6 +18,7 @@ export default function BoletosAuto() {
       setCurrentStep(4)
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
+
   return (
     <div>
       <TableBoletosAuto Params={useParams()} />

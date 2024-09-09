@@ -29,7 +29,7 @@ import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
 
 const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string; data: any; title: string }) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
 
   const params = useParams()
 

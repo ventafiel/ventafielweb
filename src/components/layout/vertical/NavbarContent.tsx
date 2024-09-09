@@ -33,8 +33,6 @@ import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
-import { TourProvider } from '@reactour/tour'
-import { fidelizacionSteps } from '@/app/[lang]/(dashboard)/home/steps'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Importaciones de utilidades

@@ -87,8 +87,10 @@ const defaultState: DefaultStateType = {
 }
 
 const AddEventSidebarServicios = (props: AddEventSidebarType) => {
-  const { setIsOpen, setCurrentStep } = useTour()
+  const { setCurrentStep } = useTour()
+
   // Props
+
   const {
     calendars,
     calendarApi,
