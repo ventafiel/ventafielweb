@@ -50,6 +50,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import type { SnackbarCloseReason } from '@mui/material'
 import { Alert, Snackbar } from '@mui/material'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -110,6 +111,19 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<OfertasTypeWithAction>()
 
 const UserListTable = () => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(19)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const tableData: OfertasType[] = []
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
@@ -280,7 +294,7 @@ const UserListTable = () => {
           {alert?.message}
         </Alert>
       </Snackbar>
-      <Card>
+      <Card className='step-20'>
         <DialogCrearOferta
           open={openCreate}
           onClose={handleClose}
@@ -345,7 +359,7 @@ const UserListTable = () => {
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               onClick={() => handleClickOpen(null, 0)}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-21'
             >
               Crear Categoria
             </Button>

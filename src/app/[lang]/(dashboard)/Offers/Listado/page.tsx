@@ -28,13 +28,7 @@ function Listado() {
     if (isTourOpen) {
       setIsOpen(true)
 
-      // Ejecutar setCurrentStep después de 2 segundos
-      const timeoutId = setTimeout(() => {
-        setCurrentStep(0)
-      }, 100000)
-
-      // Limpiar el timeout en caso de que el componente se desmonte antes de que se ejecute
-      return () => clearTimeout(timeoutId)
+      setCurrentStep(0)
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
@@ -203,11 +197,16 @@ function Listado() {
                       </Grid>
 
                       <Grid item xs={12} display='flex' gap={3}>
-                        <Button variant='tonal' onClick={() => handleClickOpen(categoryData.categoryWithId, 1)}>
+                        <Button
+                          className='step-9'
+                          variant='tonal'
+                          onClick={() => handleClickOpen(categoryData.categoryWithId, 1)}
+                        >
                           Editar
                         </Button>
                         <Button
                           variant='tonal'
+                          className='step-2'
                           onClick={() => handleClickOpenOportunidad(null, categoryData.categoryWithId.id)}
                         >
                           Insertar Contenido

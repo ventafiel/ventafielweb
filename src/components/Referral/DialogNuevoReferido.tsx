@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
@@ -24,6 +24,7 @@ import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 type BillingCardData = {
   nombre?: string
@@ -66,6 +67,14 @@ const DialogCloseButton = styled(Button)<ButtonProps>({
 const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardProps) => {
   const param = useParams()
 
+  const { setCurrentStep, currentStep, setIsOpen } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 4) {
+      setCurrentStep(4)
+    }
+  }, [open])
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
@@ -84,6 +93,7 @@ const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardPr
 
   const handleClose = () => {
     setOpen(false)
+    setCurrentStep(5)
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -109,6 +119,7 @@ const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardPr
     }
 
     setOpen(false)
+    setCurrentStep(5)
     setCardData(initialCardData)
     updateTable()
   }
@@ -150,7 +161,7 @@ const BillingCard = ({ open, setOpen, data, titulo, updateTable }: BillingCardPr
               : TraduccionPages(param).Referimiento.dialogNuevoReferido.agregarNuevoReferido}
           </Typography>
         </DialogTitle>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className='step-5'>
           <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>
             <Grid container spacing={6}>
               <Grid item xs={12}>

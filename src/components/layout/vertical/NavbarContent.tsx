@@ -169,6 +169,10 @@ const NavbarContent: React.FC = () => {
       Giftcard: {
         [TraduccionPages(params).Giftcard.Balance]: 'step-8'
       },
+      Offers: {
+        [TraduccionPages(params).Ofertas.Reportes]: 'step-12',
+        [TraduccionPages(params).Ofertas.Configuracion]: 'step-19'
+      },
       Shopping: {
         [TraduccionPages(params).Compras.Clientes]: 'step-8',
         [TraduccionPages(params).Compras.Categoria]: 'step-15',
@@ -181,11 +185,17 @@ const NavbarContent: React.FC = () => {
         [TraduccionPages(params).Sorteo.PrimosInsta]: 'step-8',
         [TraduccionPages(params).Sorteo.GanadoresSorteoInsta]: 'step-15'
       },
+      Referral: {
+        [TraduccionPages(params).Referimiento.Configuracion]: 'step-8'
+      },
       AddProducts: {
         [TraduccionPages(params).Compras.Productos]: 'step-31'
       },
       Reservaciones: {
         [TraduccionPages(params).Reseervaciones.Configuracion]: 'step-6'
+      },
+      Support: {
+        [TraduccionPages(params).Support.Contactos]: 'step-11'
       }
     }
 
@@ -231,7 +241,7 @@ const NavbarContent: React.FC = () => {
             productName == 'home'
               ? 'step-7'
               : productName == 'Offers'
-                ? ''
+                ? 'step-11'
                 : productName == 'Giftcard'
                   ? 'step-7'
                   : productName == 'Shopping'

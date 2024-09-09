@@ -8,8 +8,22 @@ import { InsertConfiguracion, GetConfiguracion } from '@/libs/ReferimientosAPi/R
 import { useEffect, useState } from 'react'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 export default function Configuration() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(8)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const param = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -55,10 +69,12 @@ export default function Configuration() {
         severity: 'warning'
       })
     }
+    setIsOpen(false)
   }
 
   const handleReset = () => {
     setFormData(initialData)
+    setIsOpen(false)
   }
 
   setTimeout(() => {
@@ -91,9 +107,9 @@ export default function Configuration() {
           <Typography variant='h5'>{TraduccionPages(param).Referimiento.ConfiguracionFormulario.titulo}</Typography>
         </CardContent>
         <CardContent className='px-12 pb-12 pt-2'>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className='step-13'>
             <Grid container spacing={6}>
-              <Grid item xs={6}>
+              <Grid item xs={6} className='step-9'>
                 <CustomTextField
                   fullWidth
                   name='Porcentaje para Referidor'
@@ -103,7 +119,7 @@ export default function Configuration() {
                   onChange={e => setFormData({ ...formData, porcentaje_referidor: Number(e.target.value) })}
                 />
               </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={6} className='step-11'>
                 <CustomTextField
                   fullWidth
                   name='Porcentaje para Referido'
@@ -113,7 +129,7 @@ export default function Configuration() {
                   onChange={e => setFormData({ ...formData, porcentaje_referido: Number(e.target.value) })}
                 />
               </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={6} className='step-10'>
                 <CustomTextField
                   fullWidth
                   select
@@ -130,7 +146,7 @@ export default function Configuration() {
                   </MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={6} className='step-12'>
                 <CustomTextField
                   fullWidth
                   select

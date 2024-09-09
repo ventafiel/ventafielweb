@@ -67,7 +67,7 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-5',
-    content: 'Si quieres programar tu contenido, activa esta opción y luego llena los campos que te solicita.'
+    content: 'Si quieres programar tu contenido, activa esta opción.'
   },
   {
     selector: '.step-6',
@@ -79,7 +79,7 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-8',
-    content: 'Luego de llenar todos los campos, puedes guardar la oferta o publicarla.'
+    content: 'Luego de llenar todos los campos, puedes guardar la oferta o publicarla, de momento selecciona descartar.'
   },
   {
     selector: '.step-9',
@@ -87,7 +87,7 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-10',
-    content: 'Llena todos los campos y luego haz click en el botón de guardar.'
+    content: 'Modifica los campos que necesites cambiar y luego haz click en el botón de guardar o cancelar.'
   },
   {
     selector: '.step-11',
@@ -136,7 +136,7 @@ export const contenidoSteps = [
   },
   {
     selector: '.step-22',
-    content: 'Llena todos los campos y haz click en guardar.'
+    content: 'Llena todos los campos y haz click en guardar o cancelar.'
   }
 ]
 
@@ -515,5 +515,119 @@ export const sorteoSteps = [
   {
     selector: '.step-16',
     content: 'En este apartado puedes ver los ganadores de los sorteos realizados.'
+  }
+]
+
+export const referimientosSteps = [
+  {
+    selector: '.step-1',
+    content: 'Estas son tarjetas, brinda información adicional sobre cada módulo de la aplicación.'
+  },
+  {
+    selector: '.step-2',
+    content: 'Aquí puedes buscar y filtrar entre tus contenidos.'
+  },
+  {
+    selector: '.step-3',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-4',
+    content: 'Para crear un nuevo referido, haz click aqui.'
+  },
+  {
+    selector: '.step-5',
+    content: 'Llena todos los campos, y luego dale a Agregar o Cancelar.'
+  },
+  {
+    selector: '.step-6',
+    content: 'Para ver todos los referidos de este referidor haz click aqui.'
+  },
+  {
+    selector: '.step-7',
+    content: 'Cuando se crea un referido se le asigna un codigo de referidor unico, selecciona la X.'
+  },
+  {
+    selector: '.step-8',
+    content: 'Selecciona configuracion.'
+  },
+  {
+    selector: '.step-9',
+    content:
+      'Aqui debes de poner el porcentaje que quieres que cada referidor gane al referir a alguien, puede ir de 0 a 100.'
+  },
+  {
+    selector: '.step-10',
+    content:
+      'En esta parte puedes elegir cuantas veces quieres que el referidor gane el porcentaje anteriormente mencionado.'
+  },
+  {
+    selector: '.step-11',
+    content:
+      'Aqui debes de poner el porcentaje que quieres que cada referido gane al hacer una compra, puede ir de 0 a 100.'
+  },
+  {
+    selector: '.step-12',
+    content:
+      'En esta parte puedes elegir cuantas veces quieres que el referido gane el porcentaje anteriormente mencionado.'
+  },
+  {
+    selector: '.step-13',
+    content: 'Para finalizar selecciona guardar o cancelar.'
+  }
+]
+
+export const soporteSteps = [
+  {
+    selector: '.step-1',
+    content: 'Estas son tarjetas, brinda información adicional sobre cada módulo de la aplicación.'
+  },
+  {
+    selector: '.step-2',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios como periodo de tiempo y estado de la solicitud. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Aquí puedes buscar y filtrar entre tus solicitudes.'
+  },
+  {
+    selector: '.step-4',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-5',
+    content: 'Para crear una solicitud dale click aqui.'
+  },
+  {
+    selector: '.step-6',
+    content: 'Dale un titulo a tu solicitud en este apartado.'
+  },
+  {
+    selector: '.step-7',
+    content: 'Selecciona el tipo de solicitud.'
+  },
+  {
+    selector: '.step-8',
+    content: 'Selecciona el producto donde tienes dudas o problemas'
+  },
+  {
+    selector: '.step-9',
+    content: 'Describe tu inquietud en este apartado'
+  },
+  {
+    selector: '.step-10',
+    content: 'Luego de llenar todos los campos, selecciona enviar o cancelar'
+  },
+  {
+    selector: '.step-11',
+    content: 'Selecciona Contactos'
+  },
+  {
+    selector: '.step-12',
+    content:
+      'En caso de que quieras un soporte mas directo, puedes contactar a uno de ellos para solucionar tu inquietud.'
   }
 ]

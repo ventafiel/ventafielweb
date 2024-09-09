@@ -22,7 +22,9 @@ import {
   gifCardSteps,
   reservacionesSteps,
   ecommerceSteps,
-  sorteoSteps
+  sorteoSteps,
+  referimientosSteps,
+  soporteSteps
 } from '@/app/[lang]/(dashboard)/home/steps'
 
 const LayoutContent = ({ children }: ChildrenType) => {
@@ -107,7 +109,11 @@ const LayoutContent = ({ children }: ChildrenType) => {
                     ? ecommerceSteps
                     : productName == 'Sorteo'
                       ? sorteoSteps
-                      : []
+                      : productName == 'Referral'
+                        ? referimientosSteps
+                        : productName == 'Support'
+                          ? soporteSteps
+                          : []
         }
         beforeClose={() => {
           localStorage.setItem('isTourOpen', 'false')
