@@ -631,3 +631,44 @@ export const soporteSteps = [
       'En caso de que quieras un soporte mas directo, puedes contactar a uno de ellos para solucionar tu inquietud.'
   }
 ]
+
+export const comprobanteSteps = [
+  {
+    selector: '.step-1',
+    content: 'Estas son tarjetas, brinda información adicional sobre cada módulo de la aplicación.'
+  },
+  {
+    selector: '.step-2',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios como año y mes. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Aquí puedes buscar y filtrar entre tus comprobantes.'
+  },
+  {
+    selector: '.step-4',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-5',
+    content: 'Para crear una Factura, dale click aqui.'
+  },
+  {
+    selector: '.step-6',
+    content: 'Para crear una Factura, dale click aqui.'
+  },
+  {
+    selector: '.step-7',
+    content: 'Debes llenar cada campo y luego hacer click en guardar o cancelar.'
+  },
+  {
+    selector: '.step-8',
+    content: 'Estos son los módulos.'
+  },
+  {
+    selector: '.step-9',
+    content: 'Selecciona Secuencias.'
+  }
+]

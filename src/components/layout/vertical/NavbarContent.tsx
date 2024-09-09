@@ -192,12 +192,20 @@ const NavbarContent: React.FC = () => {
       Reservaciones: {
         [TraduccionPages(params).Reseervaciones.Configuracion]: 'step-6'
       },
+      Vouchers: {
+        [TraduccionPages(params).Comprobante.Secuencias]: 'step-9'
+      },
       Support: {
         [TraduccionPages(params).Support.Contactos]: 'step-11'
       }
     }
 
     return steps[productName]?.[name] || null
+  }
+
+  const openTour = () => {
+    localStorage.setItem('isTourOpen', 'true')
+    window.location.reload()
   }
 
   const links = menuItems.map((item, index) => (
@@ -246,12 +254,15 @@ const NavbarContent: React.FC = () => {
                     ? 'step-7'
                     : productName == 'Sorteo'
                       ? 'step-3'
-                      : ''
+                      : productName == 'Vouchers'
+                        ? 'step-8'
+                        : ''
           }`}
         >
           {' '}
           {/* Adjusted for horizontal layout */}
           {links}
+          <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tutorial}</MenuItem>
         </MenuList>
 
         <div className='flex items-center gap-2'>

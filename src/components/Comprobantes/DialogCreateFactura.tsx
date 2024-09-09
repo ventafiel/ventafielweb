@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import DialogCloseButton from '../utils/DialogCloseButton'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FindCredenciales, PostFactura } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -28,6 +29,14 @@ type FindCredencialesType = {
 }
 
 const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 6) {
+      setCurrentStep(6)
+    }
+  })
+
   const [dateDesde, setdateDesde] = useState<Date>(new Date())
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
@@ -82,6 +91,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(7)
   }
 
   const handlerSave = async () => {
@@ -122,7 +132,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
             <i className='tabler-x' />
           </DialogCloseButton>
         </DialogTitle>
-        <DialogContent>
+        <DialogContent className='step-7'>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8} marginTop={3} marginLeft={10}>
               <Grid item xs={12} sm={8} md={6} lg={6}>
