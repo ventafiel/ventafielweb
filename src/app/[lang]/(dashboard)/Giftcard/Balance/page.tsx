@@ -13,6 +13,7 @@ import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/Di
 import { createColumnHelper } from '@tanstack/table-core'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -34,6 +35,19 @@ type Props = {
 }
 
 export default function Giftcard({ params }: Props) {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(8)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const [datos] = useState({
     consumesOfYear: [],
     weekCardCount: [],

@@ -5,17 +5,16 @@ import { useEffect, useState } from 'react'
 import TablaZona from '../Restaurantes/TablaZona'
 
 const Localidad = () => {
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
-  const Values = JSON.parse(localStorage.getItem("Values")!)
-
-  const DataRequest = UseFidelizacionHook(GetLocalidades,Values.empresaId)
+  const DataRequest = UseFidelizacionHook(GetLocalidades, Values.empresaId)
 
   const [data, SetData] = useState([DataRequest])
 
   console.log(data)
 
-  useEffect(()=> {
-    if(DataRequest.data != null && typeof DataRequest.data === 'object' ){
+  useEffect(() => {
+    if (DataRequest.data != null && typeof DataRequest.data === 'object') {
       SetData(...[DataRequest.data])
     }
   }, [DataRequest.data])

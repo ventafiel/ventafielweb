@@ -6,6 +6,7 @@ import { Card, CardContent, Chip, Grid, Icon, LinearProgress, Typography } from 
 import TablaSatisfaccion from '@/components/E-Commerce/TablaSatisfaccion'
 import { useEffect, useState } from 'react'
 import { CountReviews, CountReviewsByWeek, CountReviewsByStars } from '@/libs/ShoppingApi/OrdenesRequest'
+import { useTour } from '@reactour/tour'
 
 interface StarCount {
   review: number
@@ -13,7 +14,22 @@ interface StarCount {
 }
 
 function Satisfaccion() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(38)
+      localStorage.setItem('currentStep', String(38))
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   // const serverMode = getServerMode()
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [totalOpiniones, setTotalOpiniones] = useState<number>(0)
@@ -114,7 +130,7 @@ function Satisfaccion() {
 
   return (
     <>
-      <Grid container spacing={3}>
+      <Grid container spacing={3} className='step-39'>
         <Grid item xs={12} sm={6}>
           <Card>
             <CardContent>

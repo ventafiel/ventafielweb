@@ -509,7 +509,7 @@ const TableSupport = ({
             </CustomTextField>
           </div>
         </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4 step-2'>
           <CustomTextField
             select
             id='select-month'
@@ -548,13 +548,17 @@ const TableSupport = ({
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
             placeholder={TraduccionPages(params).Support.buscar}
-            className='is-[250px]'
+            className='is-[250px] step-3'
           />
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
             {TraduccionPages(params).Support.buscar}
           </Button>
-          <Buttonexport data={data} />
-          <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+          <div className='step-4'>
+            <Buttonexport data={data} />
+          </div>
+          <div className='step-5'>
+            <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+          </div>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

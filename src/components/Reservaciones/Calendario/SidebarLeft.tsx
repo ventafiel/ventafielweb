@@ -23,18 +23,17 @@ import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useEffect, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
-
-
+import { useTour } from '@reactour/tour'
 
 type ServicesFilresTypes = {
   result?: {
-    Id: number,
+    Id: number
     Nombre: string
-  } []
+  }[]
 }
 
 const SidebarLeft = (props: SidebarLeftProps) => {
-
+  const { setCurrentStep } = useTour()
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
   // Props
@@ -50,64 +49,64 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleAddEventSidebarToggle
   } = props
 
+  const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
-  const TipoNegocio = JSON.parse(localStorage.getItem("TipoNegocio")!)
+  const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
+  const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
 
-  const DataLocalidades:any = UseFidelizacionHook(GetLocalidades , UserInfo.empresaId)
-  const RequestServicios:any = UseFidelizacionHook(GetServices , UserInfo.empresaId)
-
-  const [Data, SetData] = useState([] as ZonaType [])
+  const [Data, SetData] = useState([] as ZonaType[])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
 
-  
-  useEffect(()=> {
-    SetData(...[DataLocalidades.data]) 
+  useEffect(() => {
+    SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
   }, [DataLocalidades.data, RequestServicios.data])
-  
+
   const params = useParams()
-  
+
   console.log(DataServicios.result)
-  localStorage.setItem("Localidades", JSON.stringify(DataLocalidades.data))
-  localStorage.setItem("Servicios", JSON.stringify(DataServicios.result))
+  localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data))
+  localStorage.setItem('Servicios', JSON.stringify(DataServicios.result))
 
-
-  const renderFilters =  TipoNegocio == 0 ? Data?.map((x) => {
-        return (
-          <FormControlLabel
-            className='mbe-1'
-            key={x.ID}
-            label={x.Nombre}
-            control={
-              <Checkbox
-                color={'primary'}
-                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                onChange={() => handleCalendarsUpdate(x.Nombre)}
-              />
-            }
-          />
-        )
-      })
-      : DataServicios.result?.map((x) => {
-        return (
-          <FormControlLabel
-            className='mbe-1'
-            key={x.Id}
-            label={x.Nombre}
-            control={
-              <Checkbox
-                color={'primary'}
-                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                onChange={() => handleCalendarsUpdate(x.Nombre)}
-              />
-            }
-          />
-        )
-      })
+  const renderFilters =
+    TipoNegocio == 0
+      ? Data?.map(x => {
+          return (
+            <FormControlLabel
+              className='mbe-1'
+              key={x.ID}
+              label={x.Nombre}
+              control={
+                <Checkbox
+                  color={'primary'}
+                  checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                  onChange={() => handleCalendarsUpdate(x.Nombre)}
+                />
+              }
+            />
+          )
+        })
+      : DataServicios.result?.map(x => {
+          return (
+            <FormControlLabel
+              className='mbe-1'
+              key={x.Id}
+              label={x.Nombre}
+              control={
+                <Checkbox
+                  color={'primary'}
+                  checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                  onChange={() => handleCalendarsUpdate(x.Nombre)}
+                />
+              }
+            />
+          )
+        })
 
   const handleSidebarToggleSidebar = () => {
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
+    setCurrentStep(4)
   }
 
   if (renderFilters) {
@@ -122,7 +121,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           disableScrollLock: true,
           keepMounted: true // Better open performance on mobile.
         }}
-        className={classnames('block', { static: mdAbove, absolute: !mdAbove })}
+        className={classnames('block step-3', { static: mdAbove, absolute: !mdAbove })}
         PaperProps={{
           className: classnames('items-start is-[280px] shadow-none rounded-s-[6px]', {
             static: mdAbove,
@@ -148,6 +147,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             variant='contained'
             onClick={handleSidebarToggleSidebar}
             startIcon={<i className='tabler-plus' />}
+            className='step-4'
           >
             {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
           </Button>
@@ -173,7 +173,9 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             control={
               <Checkbox
                 color='secondary'
-                checked={calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)}
+                checked={
+                  calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)
+                }
                 onChange={e => handleAllCalendars(e.target.checked)}
               />
             }

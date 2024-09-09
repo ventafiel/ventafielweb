@@ -20,8 +20,23 @@ import {
 } from '@/libs/Ecommerce/ReportesRequestApi'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useTour } from '@reactour/tour'
 
 export default function Reportes() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(36)
+      localStorage.setItem('currentStep', String(36))
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const parametros = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -198,7 +213,7 @@ export default function Reportes() {
   }))
 
   return (
-    <div>
+    <div className='step-37'>
       <div className='flex'>
         <Grid container spacing={4}>
           <Grid item xs={2}>

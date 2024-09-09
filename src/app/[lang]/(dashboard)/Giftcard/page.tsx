@@ -11,8 +11,22 @@ import TableCustomers from '@/components/GiftCard/TableCustomers'
 import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 export default function Giftcard() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const DataRequestCards = UseFidelizacionHook(GetAllCardsClients, empresaId)
@@ -100,7 +114,7 @@ export default function Giftcard() {
   return (
     <div>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        <Grid item xs={12} sm={6} md={4} lg={3} className='step-1'>
           <LineChartProfit
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Clientes}
             subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Alafecha}
