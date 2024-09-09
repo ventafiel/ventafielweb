@@ -16,8 +16,22 @@ import type { OfertasType } from '@/types/apps/Offers/Oferta'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import type { SnackbarCloseReason } from '@mui/material'
 import { Alert, Snackbar } from '@mui/material'
+import { useTour } from '@reactour/tour'
 
 function Listado() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const [openCreate, setOpenCreate] = useState<boolean>(false)
@@ -138,65 +152,71 @@ function Listado() {
         data={contenido}
         typeId={0}
       />
-      <Card style={{ marginBottom: '20px' }}>
-        <Grid container display='flex' justifyContent='end'>
-          <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
-            <i className='tabler-circle-plus' />
-          </Button>
-        </Grid>
+      <div>
+        <Card style={{ marginBottom: '20px' }}>
+          <Grid container display='flex' justifyContent='end'>
+            <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
+              <i className='tabler-circle-plus' />
+            </Button>
+          </Grid>
 
-        {data.length > 0 ? (
-          data.map(
-            categoryData =>
-              categoryData.estado == 'ACT' && (
-                <CardContent key={categoryData.id}>
-                  <Grid container spacing={6}>
-                    <Grid item xs={12}>
-                      <Typography fontSize={30} fontWeight={500}>
-                        {categoryData.nombre}
-                      </Typography>
-                      <Grid
-                        container
-                        spacing={2}
-                        alignItems='center'
-                        style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '16px' }}
-                      >
-                        {categoryData.offerts.map(offer => (
-                          <Grid item key={offer.id}>
-                            {offer.img1.includes('youtube') ? (
-                              <iframe
-                                width='200'
-                                src={offer.img1.replace('watch?v=', 'embed/')}
-                                title='YouTube video player'
-                                frameBorder='0'
-                                allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-                                referrerPolicy='strict-origin-when-cross-origin'
-                                allowFullScreen
-                              ></iframe>
-                            ) : (
-                              <img src={offer.img1} alt={offer.nombre} width={200} />
-                            )}
-                          </Grid>
-                        ))}
+          {data.length > 0 ? (
+            data.map(
+              categoryData =>
+                categoryData.estado == 'ACT' && (
+                  <CardContent key={categoryData.id}>
+                    <Grid container spacing={6}>
+                      <Grid item xs={12}>
+                        <Typography fontSize={30} fontWeight={500}>
+                          {categoryData.nombre}
+                        </Typography>
+                        <Grid
+                          container
+                          spacing={2}
+                          alignItems='center'
+                          style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '16px' }}
+                        >
+                          {categoryData.offerts.map(offer => (
+                            <Grid item key={offer.id}>
+                              {offer.img1.includes('youtube') ? (
+                                <iframe
+                                  width='200'
+                                  src={offer.img1.replace('watch?v=', 'embed/')}
+                                  title='YouTube video player'
+                                  frameBorder='0'
+                                  allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+                                  referrerPolicy='strict-origin-when-cross-origin'
+                                  allowFullScreen
+                                ></iframe>
+                              ) : (
+                                <img src={offer.img1} alt={offer.nombre} width={200} />
+                              )}
+                            </Grid>
+                          ))}
+                        </Grid>
+                      </Grid>
+
+                      <Grid item xs={12} display='flex' gap={3}>
+                        <Button className='step-9' variant='tonal' onClick={() => handleClickOpen(categoryData, 1)}>
+                          Editar
+                        </Button>
+                        <Button
+                          variant='tonal'
+                          className='step-2'
+                          onClick={() => handleClickOpenOportunidad(null, categoryData.id)}
+                        >
+                          Insertar Contenido
+                        </Button>
                       </Grid>
                     </Grid>
-
-                    <Grid item xs={12} display='flex' gap={3}>
-                      <Button variant='tonal' onClick={() => handleClickOpen(categoryData, 1)}>
-                        Editar
-                      </Button>
-                      <Button variant='tonal' onClick={() => handleClickOpenOportunidad(null, categoryData.id)}>
-                        Insertar Contenido
-                      </Button>
-                    </Grid>
-                  </Grid>
-                </CardContent>
-              )
-          )
-        ) : (
-          <div>No hay nada que mostrar</div>
-        )}
-      </Card>
+                  </CardContent>
+                )
+            )
+          ) : (
+            <div>No hay nada que mostrar</div>
+          )}
+        </Card>
+      </div>
     </>
   )
 }

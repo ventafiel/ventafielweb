@@ -238,7 +238,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         cell: () => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-5'
+              tourProps={5}
+              tourClass='step-6'
               options={[
                 {
                   text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Modificar,
@@ -312,7 +314,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
-            className='is-full sm:is-auto'
+            className='is-full sm:is-auto step-3'
           />
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField
@@ -326,7 +328,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
+            <div className='step-4'>
+              <Buttonexport data={data} />
+            </div>
           </div>
         </div>
         <div className='overflow-x-auto'>

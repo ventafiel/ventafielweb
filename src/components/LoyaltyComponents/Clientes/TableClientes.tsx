@@ -71,6 +71,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
 import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -150,6 +151,19 @@ type Props = {
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const ClientesListTable = ({ params }: Props) => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [pais, setPais] = useState<number>(0)

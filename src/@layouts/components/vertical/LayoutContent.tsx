@@ -15,6 +15,18 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 // Styled Component Imports
 import StyledMain from '@layouts/styles/shared/StyledMain'
+import { TourProvider } from '@reactour/tour'
+import {
+  fidelizacionSteps,
+  contenidoSteps,
+  gifCardSteps,
+  reservacionesSteps,
+  ecommerceSteps,
+  sorteoSteps,
+  referimientosSteps,
+  soporteSteps,
+  comprobanteSteps
+} from '@/app/[lang]/(dashboard)/home/steps'
 
 const LayoutContent = ({ children }: ChildrenType) => {
   // Hooks
@@ -73,6 +85,9 @@ const LayoutContent = ({ children }: ChildrenType) => {
     }
   }
 
+  const pathParts = pathname.split('/').filter(Boolean)
+  const productName = pathParts.length > 0 ? pathParts[1] : ''
+
   return (
     <StyledMain
       isContentCompact={contentCompact}
@@ -81,7 +96,66 @@ const LayoutContent = ({ children }: ChildrenType) => {
         [verticalLayoutClasses.contentWide]: contentWide
       })}
     >
-      {children}
+      <TourProvider
+        steps={
+          productName == 'home'
+            ? fidelizacionSteps
+            : productName == 'Offers'
+              ? contenidoSteps
+              : productName == 'Giftcard'
+                ? gifCardSteps
+                : productName == 'Reservaciones'
+                  ? reservacionesSteps
+                  : productName == 'Shopping'
+                    ? ecommerceSteps
+                    : productName == 'Sorteo'
+                      ? sorteoSteps
+                      : productName == 'Referral'
+                        ? referimientosSteps
+                        : productName == 'Support'
+                          ? soporteSteps
+                          : productName == 'Vouchers'
+                            ? comprobanteSteps
+                            : []
+        }
+        beforeClose={() => {
+          localStorage.setItem('isTourOpen', 'false')
+        }}
+        styles={{
+          popover: base => ({
+            ...base,
+            borderRadius: 10
+          }),
+          maskArea: base => ({ ...base, rx: 10 }),
+          controls: base => ({ ...base, marginTop: 100 }),
+          close: base => ({
+            ...base,
+            top: 0,
+            right: 0,
+            color: 'var(--mui-palette-text-disabled)',
+            position: 'absolute',
+            boxShadow: 'var(--mui-customShadows-xs)',
+            transform: 'translate(7px, -8px)',
+            borderRadius: '10%',
+            backgroundColor: '#FFFFFF',
+            transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out, scale 0.25s ease-in-out',
+            blockSize: '30px',
+            inlineSize: '30px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 5,
+            '&:hover': {
+              blockSize: '25px',
+              inlineSize: '25px',
+              boxShadow: 'var(--mui-customShadows-sm)',
+              transform: 'translate(7px, -5px)'
+            }
+          })
+        }}
+      >
+        {children}
+      </TourProvider>
     </StyledMain>
   )
 }

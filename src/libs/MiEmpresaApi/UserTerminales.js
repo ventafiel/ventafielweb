@@ -61,3 +61,31 @@ export const GetTerminalesCards = async params => {
     throw new Error(error)
   }
 }
+
+export const GetInfoKeys = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/GetInfoKeys?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CreateNewKeyCompany = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/CreateNewKeyCompany`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

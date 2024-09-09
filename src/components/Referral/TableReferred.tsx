@@ -275,7 +275,7 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
         header: TraduccionPages(params).Referimiento.ReferidosTabla.detalles,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
+            <div className='flex flex-col step-6'>
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={CardDetalleProps}
@@ -330,7 +330,7 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-              className='is-[250px]'
+              className='is-[250px] step-2'
             />
           </div>
         </div>
@@ -345,12 +345,16 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Buttonexport data={data} />
-          <ButtonCrear
-            buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
-            Dialog={DialogNuevoReferido}
-            updateTable={updateTable}
-          />
+          <div className='step-3'>
+            <Buttonexport data={data} />
+          </div>
+          <div className='step-4'>
+            <ButtonCrear
+              buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
+              Dialog={DialogNuevoReferido}
+              updateTable={updateTable}
+            />
+          </div>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

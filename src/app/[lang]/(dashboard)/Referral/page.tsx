@@ -17,6 +17,7 @@ import {
   GetPromedioReferidosDiarios,
   GetClientesPotenciales
 } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { useTour } from '@reactour/tour'
 
 type cards = {
   result: {
@@ -33,6 +34,19 @@ type cards = {
 }
 
 export default function Referral() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const Valores = JSON.parse(localStorage.getItem('Values')!)
 
   const [updated, setUpdate] = useState(false)
@@ -104,72 +118,74 @@ export default function Referral() {
 
   return (
     <div style={{ display: 'flex' }}>
-      <Grid container spacing={6}>
-        <Grid item xs={8} sm={6} md={4} lg={2.2}>
-          <LineAreaYearlySalesChart
-            title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.titulo}
-            subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.subtitulo}
-            Total={data.result.usuariosReferidos}
-            series={[
-              {
-                data: [
-                  data.result.totalSemana1,
-                  data.result.totalSemana2,
-                  data.result.totalSemana3,
-                  data.result.totalSemanaActual
-                ]
-              }
-            ]}
-            height='300px'
-            width='220px'
-          />
-        </Grid>
-        <Grid item xs={8} sm={6} md={4} lg={2.2}>
-          <RadialBarChart
-            title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.titulo}
-            subheader=''
-            Total={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.subtitulo}
-            Porcertanje={String(data.indiceConversionReferidos.toFixed(2))}
-            chartColor={[Theme.palette.warning.main]}
-          />
-        </Grid>
-        <Grid item xs={8} sm={6} md={4} lg={2.2}>
-          <DistributedBarChartOrder
-            title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.titulo}
-            subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.subtitulo}
-            Total={String(data.conversionesPendientes)}
-            Porcertanje=''
-            series={FacturasPerMonths}
-            actionSelectedColor={Theme.palette.action.selected}
-          ></DistributedBarChartOrder>
-        </Grid>
-        <Grid item xs={8} sm={6} md={4} lg={2.2}>
-          <CardStatsVertical
-            title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.titulo}
-            subtitle={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.subtitulo}
-            stats={String(data.promedioReferidosDiarios)}
-            avatarColor='success'
-            avatarIcon='tabler-currency-dollar'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={String(data.promedioReferidosDiarios)}
-            chipColor='success'
-            chipVariant='tonal'
-          />
-        </Grid>
+      <Grid container>
+        <Grid container spacing={6} className='mb-4 step-1'>
+          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+            <LineAreaYearlySalesChart
+              title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.titulo}
+              subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.subtitulo}
+              Total={data.result.usuariosReferidos}
+              series={[
+                {
+                  data: [
+                    data.result.totalSemana1,
+                    data.result.totalSemana2,
+                    data.result.totalSemana3,
+                    data.result.totalSemanaActual
+                  ]
+                }
+              ]}
+              height='300px'
+              width='220px'
+            />
+          </Grid>
+          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+            <RadialBarChart
+              title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.titulo}
+              subheader=''
+              Total={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.subtitulo}
+              Porcertanje={String(data.indiceConversionReferidos.toFixed(2))}
+              chartColor={[Theme.palette.warning.main]}
+            />
+          </Grid>
+          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+            <DistributedBarChartOrder
+              title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.titulo}
+              subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.subtitulo}
+              Total={String(data.conversionesPendientes)}
+              Porcertanje=''
+              series={FacturasPerMonths}
+              actionSelectedColor={Theme.palette.action.selected}
+            ></DistributedBarChartOrder>
+          </Grid>
+          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+            <CardStatsVertical
+              title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.titulo}
+              subtitle={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.subtitulo}
+              stats={String(data.promedioReferidosDiarios)}
+              avatarColor='success'
+              avatarIcon='tabler-currency-dollar'
+              avatarSkin='light'
+              avatarSize={44}
+              avatarIconSize={28}
+              chipText={String(data.promedioReferidosDiarios)}
+              chipColor='success'
+              chipVariant='tonal'
+            />
+          </Grid>
 
-        <Grid item xs={8} sm={6} md={4} lg={2.2}>
-          <AppReactApexReferrissCharts
-            title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.titulo}
-            subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.subtitulo}
-            monto={data.clientesPotencialesMesActual}
-            percent={'10%'}
-            serverMode='dark'
-            series={value}
-            height='300px'
-            width='350px'
-          ></AppReactApexReferrissCharts>
+          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+            <AppReactApexReferrissCharts
+              title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.titulo}
+              subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.subtitulo}
+              monto={data.clientesPotencialesMesActual}
+              percent={'10%'}
+              serverMode='dark'
+              series={value}
+              height='300px'
+              width='350px'
+            ></AppReactApexReferrissCharts>
+          </Grid>
         </Grid>
 
         <Grid item xs={12}>
