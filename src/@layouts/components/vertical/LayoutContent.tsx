@@ -24,7 +24,8 @@ import {
   ecommerceSteps,
   sorteoSteps,
   referimientosSteps,
-  soporteSteps
+  soporteSteps,
+  comprobanteSteps
 } from '@/app/[lang]/(dashboard)/home/steps'
 
 const LayoutContent = ({ children }: ChildrenType) => {
@@ -113,7 +114,9 @@ const LayoutContent = ({ children }: ChildrenType) => {
                         ? referimientosSteps
                         : productName == 'Support'
                           ? soporteSteps
-                          : []
+                          : productName == 'Vouchers'
+                            ? comprobanteSteps
+                            : []
         }
         beforeClose={() => {
           localStorage.setItem('isTourOpen', 'false')
