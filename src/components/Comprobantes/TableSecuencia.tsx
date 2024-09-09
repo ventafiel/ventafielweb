@@ -274,7 +274,9 @@ const TableSecuencia = ({
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-11'
+              tourClass='step-12'
+              tourProps={11}
               options={[
                 {
                   text: 'Modificar NCF',
@@ -416,7 +418,9 @@ const TableSecuencia = ({
                 <MenuItem value='25'>25</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
-              <FunctionSecuencias updateTable={updateTable} />
+              <div className='step-14'>
+                <FunctionSecuencias updateTable={updateTable} />
+              </div>
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

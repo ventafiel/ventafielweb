@@ -16,6 +16,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 
 import type { Cliente } from '@/types/apps/Comprobantes/ClienteFinal'
 import { EditClinteFinal, InsertClinteFinal } from '@/libs/ComprobantesApi/ClienteFinalRequest'
+import { useTour } from '@reactour/tour'
 
 type PropCreate = {
   open: boolean
@@ -26,6 +27,16 @@ type PropCreate = {
 }
 
 const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
+  const { setCurrentStep, setIsOpen } = useTour()
+
+  useEffect(() => {
+    if (open && type == 1) {
+      setCurrentStep(24)
+    } else if (open && type == 2) {
+      setCurrentStep(27)
+    }
+  })
+
   const { rnc } = JSON.parse(localStorage.getItem('Values')!)
 
   const initialClienteData: Cliente = {
@@ -80,6 +91,11 @@ const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     }
 
     cleanData()
+    if (type == 1) {
+      setCurrentStep(25)
+    } else if (type == 2) {
+      setIsOpen(false)
+    }
     onCloseUpdate()
   }
 
@@ -99,6 +115,11 @@ const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   const handleClose = () => {
     cleanData()
     onClose()
+    if (type == 1) {
+      setCurrentStep(25)
+    } else if (type == 2) {
+      setIsOpen(false)
+    }
   }
 
   return (
@@ -128,7 +149,14 @@ const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
         <DialogContent>
           <CardContent>
-            <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+            <Grid
+              container
+              spacing={3}
+              display='flex'
+              justifyContent='center'
+              alignItems='center'
+              className={type == 1 ? 'step-25' : type == 2 ? 'step-28' : ''}
+            >
               <Grid item xs={12} sm={8} md={4} lg={4}>
                 <Typography>Nombre</Typography>
                 <CustomTextField name='nombre' value={clienteData.nombre} fullWidth onChange={handleClientChange} />

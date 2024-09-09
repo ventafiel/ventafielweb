@@ -193,7 +193,9 @@ const NavbarContent: React.FC = () => {
         [TraduccionPages(params).Reseervaciones.Configuracion]: 'step-6'
       },
       Vouchers: {
-        [TraduccionPages(params).Comprobante.Secuencias]: 'step-9'
+        [TraduccionPages(params).Comprobante.Secuencias]: 'step-9',
+        [TraduccionPages(params).Comprobante.Reporte_Venta]: 'step-21',
+        [TraduccionPages(params).Comprobante.Cliente_Final]: 'step-23'
       },
       Support: {
         [TraduccionPages(params).Support.Contactos]: 'step-11'
