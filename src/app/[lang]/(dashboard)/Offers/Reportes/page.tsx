@@ -46,6 +46,7 @@ import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import type { SnackbarCloseReason } from '@mui/material'
 import { Alert, CardContent, Snackbar } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -107,6 +108,19 @@ const columnHelper = createColumnHelper<OfertaItemsTypeWithAction>()
 
 const UserListTable = () => {
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(12)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
 
   const tableData: OfertaItemsType[] = []
 
@@ -174,7 +188,9 @@ const UserListTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-17'
+              tourProps={17}
+              tourClass='step-18'
               options={[
                 {
                   text: 'Editar Contenido',
@@ -233,6 +249,7 @@ const UserListTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <Button
+              className='step-16'
               onClick={async () => {
                 if (row.original.estado === 'ACT') {
                   await inactivarOfferta({ id: row.original.id, empresaId })
@@ -305,7 +322,7 @@ const UserListTable = () => {
         data={dataOfertas}
         typeId={type}
       />
-      <Grid container spacing={6}>
+      <Grid container spacing={6} className='step-13'>
         <Grid item xs={12}>
           <Card>
             <CardContent>
@@ -320,7 +337,7 @@ const UserListTable = () => {
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
                 placeholder='Buscar Nombre'
-                className='is-full sm:is-auto'
+                className='is-full sm:is-auto step-14'
               />
               <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                 <CustomTextField
@@ -337,7 +354,7 @@ const UserListTable = () => {
                   color='secondary'
                   variant='tonal'
                   startIcon={<i className='tabler-upload' />}
-                  className='is-full sm:is-auto'
+                  className='is-full sm:is-auto step-15'
                 >
                   Export
                 </Button>

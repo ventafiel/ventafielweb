@@ -26,6 +26,7 @@ import type { OptionsMenuType, OptionType, OptionMenuItemType } from './types'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
+import { useTour } from '@reactour/tour'
 
 const MenuItemWrapper = ({ children, option }: { children: ReactNode; option: OptionMenuItemType }) => {
   if (option.href) {
@@ -39,9 +40,16 @@ const MenuItemWrapper = ({ children, option }: { children: ReactNode; option: Op
   }
 }
 
-const OptionMenu = (props: OptionsMenuType) => {
+type MenuPropos = OptionsMenuType & {
+  tourProps?: number
+  tourClass?: string
+}
+
+const OptionMenu = (props: MenuPropos) => {
+  const { setCurrentStep } = useTour()
+
   // Props
-  const { icon, iconClassName, options, leftAlignMenu, iconButtonProps } = props
+  const { icon, iconClassName, options, leftAlignMenu, iconButtonProps, tourProps, tourClass } = props
 
   // States
   const [open, setOpen] = useState(false)
@@ -54,6 +62,7 @@ const OptionMenu = (props: OptionsMenuType) => {
 
   const handleToggle = () => {
     setOpen(prevOpen => !prevOpen)
+    setCurrentStep(tourProps == undefined ? 0 : tourProps)
   }
 
   const handleClose = (event: Event | SyntheticEvent) => {
@@ -87,7 +96,7 @@ const OptionMenu = (props: OptionsMenuType) => {
           <Fade {...TransitionProps}>
             <Paper className={settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}>
               <ClickAwayListener onClickAway={handleClose}>
-                <MenuList autoFocusItem={open}>
+                <MenuList autoFocusItem={open} className={tourClass}>
                   {options.map((option: OptionType, index: number) => {
                     if (typeof option === 'string') {
                       return (

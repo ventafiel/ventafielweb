@@ -82,6 +82,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import EditDrawer from './EditDrawer'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { useTour } from '@reactour/tour'
 
 // import AddNewProductDialog from './AddNewProduct'
 
@@ -195,6 +196,8 @@ type CategorySeleted = {
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
+  const { setCurrentStep } = useTour()
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // // States
@@ -314,7 +317,9 @@ const TableProducts = ({ tableData, params }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-33'
+              tourProps={33}
+              tourClass='step-34'
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
@@ -322,6 +327,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
+                      setCurrentStep(34)
                       handleClickOpen(row.original)
                     }
                   }
@@ -519,7 +525,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   return (
     <>
-      <Card>
+      <Card className='step-25'>
         <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -596,7 +602,7 @@ const TableProducts = ({ tableData, params }: Props) => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-26'
               href='Productos/AddProducts'
             >
               {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}

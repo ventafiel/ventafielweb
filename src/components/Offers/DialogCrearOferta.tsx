@@ -18,6 +18,7 @@ import { InsertCategory, UpdateCategory } from '@/libs/OffersApi/categoriaReques
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { OfertasType } from '@/types/apps/Offers/Oferta'
+import { useTour } from '@reactour/tour'
 
 type PropCreate = {
   open: boolean
@@ -28,6 +29,18 @@ type PropCreate = {
 }
 
 const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCreate) => {
+  const { setCurrentStep, currentStep, setIsOpen } = useTour()
+
+  useEffect(() => {
+    if (open && type == 1 && currentStep < 9) {
+      setCurrentStep(9)
+    }
+
+    if (open && type == 0 && currentStep < 21) {
+      setCurrentStep(21)
+    }
+  }, [open])
+
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const [nombre, setNombre] = useState<string>('')
@@ -45,6 +58,12 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
 
   const handleClose = () => {
     onClose()
+
+    if (type == 1) {
+      setCurrentStep(10)
+    } else if (type == 0) {
+      setIsOpen(false)
+    }
   }
 
   const handleGuardar = async () => {
@@ -63,6 +82,12 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
     }
 
     onCloseUpdate(type)
+
+    if (type == 1) {
+      setCurrentStep(10)
+    } else if (type == 0) {
+      setIsOpen(false)
+    }
   }
 
   return (
@@ -89,7 +114,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
           </DialogCloseButton>
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent className={type == 0 ? 'step-22' : type == 1 ? 'step-10' : ''}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={6} display='flex' justifyContent='center' alignItems='center'>
               <Grid item xs={12} sm={8} md={6} lg={6}>

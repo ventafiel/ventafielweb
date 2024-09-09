@@ -8,6 +8,7 @@ import classnames from 'classnames'
 import { useEffect, useState } from 'react'
 import TableOrdenes from '@/components/E-Commerce/TableOrdenes'
 import { CountOrdersByStatus } from '@/libs/ShoppingApi/OrdenesRequest'
+import { useTour } from '@reactour/tour'
 
 interface StatusCount {
   StatusID: number
@@ -20,6 +21,11 @@ interface StatusInfo {
 }
 
 function Ordenes() {
+  // TOUR
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [statusCounts, setStatusCounts] = useState<StatusCount[]>([])
@@ -83,10 +89,19 @@ function Ordenes() {
       })
   }, [valor.empresaId])
 
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+      localStorage.setItem('currentStep', String(0))
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   return (
     <>
       <Card>
-        <CardContent>
+        <CardContent className='step-2'>
           <Grid container spacing={6}>
             {statusCounts.map((statusCount, index) => {
               const { StatusID, Total_Ordenes } = statusCount

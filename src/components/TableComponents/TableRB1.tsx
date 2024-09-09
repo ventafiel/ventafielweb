@@ -243,7 +243,7 @@ const TableComponent = ({ Data, columns }: { Data?: any; columns: any }) => {
           </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Grid container spacing={4}>
+          <Grid container spacing={4} className='step-9'>
             <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
                 <DebouncedInput

@@ -24,6 +24,7 @@ import { EditarCliente, InsertarCliente } from '@/libs/ShoppingApi/ClientesReque
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
+import { useTour } from '@reactour/tour'
 
 // import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
@@ -70,6 +71,23 @@ type PropCreate = {
 }
 
 const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCreate) => {
+  // TOUR
+
+  const { setCurrentStep, currentStep } = useTour()
+
+  console.log(currentStep)
+
+  useEffect(() => {
+    if (open && currentStep < 9 && type == 0) {
+      setCurrentStep(9)
+    }
+
+    if (open && currentStep < 13 && type == 1) {
+      console.log('editar')
+      setCurrentStep(13)
+    }
+  }, [open])
+
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -130,7 +148,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     }
   }
 
-  const [validacion, setValidacion] = useState(false)
+  //const [validacion, setValidacion] = useState(false)
 
   const Title =
     type === 1
@@ -138,9 +156,19 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
       : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.CrearCliente
 
   const handleClose = () => {
-    setValidacion(false)
+    //setValidacion(false)
+
     onClose()
-    console.log(validacion)
+
+    if (type == 0) {
+      setCurrentStep(11)
+    }
+
+    if (type == 1) {
+      setCurrentStep(14)
+    }
+
+    //console.log(validacion)
   }
 
   const [files, setFiles] = useState<File[]>([])
@@ -161,6 +189,14 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
       console.log('RESPUESTA', resp)
 
       const res = await resp.json()
+
+      if (type == 0) {
+        setCurrentStep(11)
+      }
+
+      if (type == 1) {
+        setCurrentStep(14)
+      }
 
       const { url } = res
 
@@ -199,112 +235,114 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
           }
         }}
       >
-        <DialogTitle
-          id='customized-dialog-title'
-          sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
-        >
-          <Typography variant='h3' component='span'>
-            {Title}
-          </Typography>
-          <DialogCloseButton
-            onClick={handleClose}
-            disableRipple
-            sx={{ position: 'absolute', top: '8px', right: '8px' }}
+        <div className={type == 0 ? 'step-11' : type == 1 ? 'step-14' : ''}>
+          <DialogTitle
+            id='customized-dialog-title'
+            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
           >
-            <i className='tabler-x' />
-          </DialogCloseButton>
-        </DialogTitle>
+            <Typography variant='h3' component='span'>
+              {Title}
+            </Typography>
+            <DialogCloseButton
+              onClick={handleClose}
+              disableRipple
+              sx={{ position: 'absolute', top: '8px', right: '8px' }}
+            >
+              <i className='tabler-x' />
+            </DialogCloseButton>
+          </DialogTitle>
 
-        <DialogContent>
-          <CardContent className='flex flex-col md:flex-row gap-6'>
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={4}>
-                <StyledBox {...getRootProps({ className: 'dropzone' })}>
-                  <input {...getInputProps()} />
-                  {value.imageUrl ? (
-                    <img src={String(value.imageUrl)} alt='Uploaded' />
-                  ) : files.length ? (
-                    img
-                  ) : (
-                    <div className='flex items-center flex-col'>
-                      <br />
-                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                        <i className='tabler-camera-plus' />
-                      </Avatar>
-                    </div>
-                  )}
-                </StyledBox>
-              </Grid>
-              <Grid item xs={12} md={8}>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} md={6}>
-                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre}</Typography>
-                    <CustomTextField
-                      value={value?.nombre || ''}
-                      onChange={e => setValue({ ...value, nombre: e.target.value })}
-                      placeholder=''
-                    />
-                  </Grid>
+          <DialogContent>
+            <CardContent className='flex flex-col md:flex-row gap-6'>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={4} className={type == 0 ? 'step-10' : ''}>
+                  <StyledBox {...getRootProps({ className: 'dropzone' })}>
+                    <input {...getInputProps()} />
+                    {value.imageUrl ? (
+                      <img src={String(value.imageUrl)} alt='Uploaded' />
+                    ) : files.length ? (
+                      img
+                    ) : (
+                      <div className='flex items-center flex-col'>
+                        <br />
+                        <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                          <i className='tabler-camera-plus' />
+                        </Avatar>
+                      </div>
+                    )}
+                  </StyledBox>
+                </Grid>
+                <Grid item xs={12} md={8}>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} md={6}>
+                      <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre}</Typography>
+                      <CustomTextField
+                        value={value?.nombre || ''}
+                        onChange={e => setValue({ ...value, nombre: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
 
-                  <Grid item xs={12} md={6}>
-                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Correo}</Typography>
-                    <CustomTextField
-                      value={value?.correo}
-                      onChange={e => setValue({ ...value, correo: e.target.value })}
-                      placeholder=''
-                    />
-                  </Grid>
+                    <Grid item xs={12} md={6}>
+                      <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Correo}</Typography>
+                      <CustomTextField
+                        value={value?.correo}
+                        onChange={e => setValue({ ...value, correo: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
 
-                  <Grid item xs={12} md={6}>
-                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
-                    <CustomTextField
-                      value={value?.password}
-                      onChange={e => setValue({ ...value, password: e.target.value })}
-                      placeholder=''
-                    />
+                    <Grid item xs={12} md={6}>
+                      <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
+                      <CustomTextField
+                        value={value?.password}
+                        onChange={e => setValue({ ...value, password: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                      <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Repetir}</Typography>
+                      <CustomTextField
+                        value={value.confirmPassword}
+                        onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid item xs={12} md={6}>
-                    <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Repetir}</Typography>
-                    <CustomTextField
-                      value={value.confirmPassword}
-                      onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
-                      placeholder=''
-                    />
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={value?.isEnable}
+                        onChange={e => setValue({ ...value, isEnable: e.target.checked })}
+                      />
+                    }
+                    label='Habilitar'
+                    style={{ marginTop: '10px' }}
+                  />
+                </Grid>
+                <Grid
+                  item
+                  container
+                  spacing={2}
+                  justifyContent='center'
+                  alignItems='center'
+                  style={{ marginTop: '15px' }}
+                >
+                  <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
+                    <Button onClick={handleClose} variant='tonal' color='secondary'>
+                      {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
+                    </Button>
+                  </Grid>
+                  <Grid item xs={12} sm={8} md={6} lg={3.7}>
+                    <Button variant='contained' onClick={async () => await GuardarCliente(value)}>
+                      {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
+                    </Button>
                   </Grid>
                 </Grid>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={value?.isEnable}
-                      onChange={e => setValue({ ...value, isEnable: e.target.checked })}
-                    />
-                  }
-                  label='Habilitar'
-                  style={{ marginTop: '10px' }}
-                />
               </Grid>
-              <Grid
-                item
-                container
-                spacing={2}
-                justifyContent='center'
-                alignItems='center'
-                style={{ marginTop: '15px' }}
-              >
-                <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
-                  <Button onClick={handleClose} variant='tonal' color='secondary'>
-                    {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                  <Button variant='contained' onClick={async () => await GuardarCliente(value)}>
-                    {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
-          </CardContent>
-        </DialogContent>
+            </CardContent>
+          </DialogContent>
+        </div>
       </Dialog>
     </>
   )

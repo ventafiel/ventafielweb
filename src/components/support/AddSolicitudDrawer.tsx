@@ -1,5 +1,5 @@
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -24,6 +24,7 @@ import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw } from 'draft-js'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 type Props = {
   open: boolean
@@ -42,6 +43,14 @@ type Props = {
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 5) {
+      setCurrentStep(5)
+    }
+  }, [open])
+
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -133,6 +142,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     }
 
     setOpen(false)
+    setCurrentStep(10)
     await InsertSolicitud(params)
     setFormData(initialData)
     setDescriptionValue(EditorState.createEmpty())
@@ -160,6 +170,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   const handleReset = () => {
     setOpen(false)
+    setCurrentStep(10)
     setFormData({
       productCode: 0,
       serviceTypeId: 0,
@@ -190,13 +201,14 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
         </IconButton>
       </div>
       <Divider />
-      <div>
+      <div className='step-10'>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <Grid container spacing={2}>
             <Grid item xs={4}>
               <CustomTextField
                 label={TraduccionPages(params).Support.titulo}
                 fullWidth
+                className='step-6'
                 placeholder=''
                 value={formData.reference}
                 onChange={e => setFormData({ ...formData, reference: e.target.value })}
@@ -206,6 +218,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
               <CustomTextField
                 select
                 fullWidth
+                className='step-7'
                 id='Solicitud'
                 value={formData.serviceTypeId}
                 onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
@@ -223,6 +236,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
               <CustomTextField
                 select
                 fullWidth
+                className='step-8'
                 id='Producto'
                 value={formData.productCode}
                 onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
@@ -240,10 +254,12 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
           <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
             {TraduccionPages(params).Support.descripcion}
           </InputLabel>
-          <AppReactDraftWysiwyg
-            editorState={descriptionValue}
-            onEditorStateChange={data => setDescriptionValue(data)}
-          />
+          <div className='step-9'>
+            <AppReactDraftWysiwyg
+              editorState={descriptionValue}
+              onEditorStateChange={data => setDescriptionValue(data)}
+            />
+          </div>
           {/* <CustomTextField
             label='Descripcion'
             rows={10}

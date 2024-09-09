@@ -54,6 +54,7 @@ import { useParams } from 'next/navigation'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -114,6 +115,19 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<PremioInstaTypeWithAction>()
 
 const UserListTable = () => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(8)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const params = useParams()
 
   const tableData: PremiosInstaType[] = []
@@ -185,7 +199,9 @@ const UserListTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-12'
+              tourProps={12}
+              tourClass='step-13'
               options={[
                 {
                   text: 'Modificar',
@@ -277,6 +293,7 @@ const UserListTable = () => {
               <CustomTextField
                 select
                 fullWidth
+                className='step-9'
                 id='select-plan'
                 value={empresaId}
                 onChange={e => setEmpresaId(e.target.value)}
@@ -316,7 +333,7 @@ const UserListTable = () => {
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               onClick={() => handleClickOpen(null, 0)}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-10'
             >
               {TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.botonCrear}
             </Button>
