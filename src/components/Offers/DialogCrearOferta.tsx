@@ -130,7 +130,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
                 </CustomTextField>
               </Grid>
               <Grid item xs={12} sm={8} md={12} lg={12}>
-                <Typography>Descipcion</Typography>
+                <Typography>Descripción</Typography>
                 <CustomTextField
                   rows={4}
                   value={descripcion}

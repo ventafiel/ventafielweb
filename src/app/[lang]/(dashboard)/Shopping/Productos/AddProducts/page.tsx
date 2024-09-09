@@ -23,7 +23,7 @@ import { useDropzone } from 'react-dropzone'
 import type { ProductosTypes2, status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { GetStatusOrder, InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -66,6 +66,8 @@ function AddProductos() {
   const { lang: locale } = useParams()
   const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const router = useRouter()
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
@@ -187,6 +189,8 @@ function AddProductos() {
 
     await InsertProducts(params)
 
+    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+
     // console.log(response)
   }
 
@@ -242,12 +246,7 @@ function AddProductos() {
           <Button color='secondary' variant='tonal' className='capitalize'>
             {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descartar}
           </Button>
-          <Button
-            variant='tonal'
-            className='capitalize'
-            onClick={() => GuardarProducto(data)}
-            href={getLocalizedUrl(`Shopping/Productos`, locale as Locale)}
-          >
+          <Button variant='tonal' className='capitalize' onClick={() => GuardarProducto(data)}>
             {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.GuardarProducto}
           </Button>
         </div>
