@@ -47,7 +47,8 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleAllCalendars,
     handleCalendarsUpdate,
     handleLeftSidebarToggle,
-    handleAddEventSidebarToggle
+    handleAddEventSidebarToggle,
+    handleLeftSidebarHoliday
   } = props
 
 
@@ -110,6 +111,11 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleAddEventSidebarToggle()
   }
 
+  const handleSidebarToggleSidebarHoliday = () => {
+    handleSelectEvent(null)
+    handleLeftSidebarHoliday()
+  }
+
   if (renderFilters) {
     return (
       <Drawer
@@ -142,7 +148,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           }
         }}
       >
-        <div className='is-full p-6'>
+        <div className='is-full p-2'>
           <Button
             fullWidth
             variant='contained'
@@ -150,6 +156,16 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             startIcon={<i className='tabler-plus' />}
           >
             {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
+          </Button>
+          </div>
+          <div className='is-full p-2'>
+          <Button
+            fullWidth
+            variant='tonal'
+            onClick={handleSidebarToggleSidebarHoliday}
+            startIcon={<i className='tabler-plus' />}
+          >
+            Add Holiday
           </Button>
         </div>
         <Divider className='is-full' />
