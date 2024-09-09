@@ -148,12 +148,12 @@ function Listado() {
         {data.length > 0 ? (
           data.map(
             categoryData =>
-              categoryData.categoryWithId.estado == 'ACT' && (
-                <CardContent key={categoryData.categoryWithId.id}>
+              categoryData.estado == 'ACT' && (
+                <CardContent key={categoryData.id}>
                   <Grid container spacing={6}>
                     <Grid item xs={12}>
                       <Typography fontSize={30} fontWeight={500}>
-                        {categoryData.categoryWithId.nombre}
+                        {categoryData.nombre}
                       </Typography>
                       <Grid
                         container
@@ -161,7 +161,7 @@ function Listado() {
                         alignItems='center'
                         style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '16px' }}
                       >
-                        {categoryData.offertsIdDTOs.map(offer => (
+                        {categoryData.offerts.map(offer => (
                           <Grid item key={offer.id}>
                             {offer.img1.includes('youtube') ? (
                               <iframe
@@ -182,13 +182,10 @@ function Listado() {
                     </Grid>
 
                     <Grid item xs={12} display='flex' gap={3}>
-                      <Button variant='tonal' onClick={() => handleClickOpen(categoryData.categoryWithId, 1)}>
+                      <Button variant='tonal' onClick={() => handleClickOpen(categoryData, 1)}>
                         Editar
                       </Button>
-                      <Button
-                        variant='tonal'
-                        onClick={() => handleClickOpenOportunidad(null, categoryData.categoryWithId.id)}
-                      >
+                      <Button variant='tonal' onClick={() => handleClickOpenOportunidad(null, categoryData.id)}>
                         Insertar Contenido
                       </Button>
                     </Grid>
