@@ -59,6 +59,7 @@ import { GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { Drawer, IconButton } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -124,7 +125,17 @@ type Props = {
   userId: string
 }
 
-const TableReferidos = ({ open, setOpen, titulo, userId }: Props) => {
+const DetallesReferidos = ({ open, setOpen, titulo, userId }: Props) => {
+  // param = useParams()
+
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 6) {
+      setCurrentStep(6)
+    }
+  }, [open])
+
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -134,6 +145,7 @@ const TableReferidos = ({ open, setOpen, titulo, userId }: Props) => {
 
   const handleOpen = () => {
     setOpen(false)
+    setCurrentStep(7)
   }
 
   useEffect(() => {
@@ -274,7 +286,7 @@ const TableReferidos = ({ open, setOpen, titulo, userId }: Props) => {
           <i className='tabler-x text-textPrimary' />
         </IconButton>
       </div> */}
-      <Card>
+      <Card className='step-7'>
         <div className='flex items-center justify-between pl-5 pt-5'>
           <Typography variant='h5'>{titulo}</Typography>
           <IconButton onClick={handleOpen}>
@@ -376,4 +388,4 @@ const TableReferidos = ({ open, setOpen, titulo, userId }: Props) => {
   )
 }
 
-export default TableReferidos
+export default DetallesReferidos

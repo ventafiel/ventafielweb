@@ -7,8 +7,14 @@ import { Grid } from '@mui/material'
 import ContactsComponent from '@/components/LoyaltyComponents/Contacts/ContactsComponents'
 import { GetContacts } from '@/libs/ContactosApi/ContactosRequestApi'
 import type { ContactType } from '@/types/apps/Soporte/contactosType'
+import { useTour } from '@reactour/tour'
 
 const Contacts = () => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const params = {
@@ -20,15 +26,22 @@ const Contacts = () => {
   const [data, setData] = useState<Array<ContactType>>([])
 
   useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+    }
+  }, [data])
+
+  useEffect(() => {
     GetContacts(params).then(response => {
       if (Array.isArray(response)) {
         setData(response)
+        setCurrentStep(11)
       }
     })
   }, [])
 
   return (
-    <Grid container>
+    <Grid container className='step-12'>
       {data.map((contacto, index) => (
         <Grid item xs={12} md={4} className='mb-4 flex justify-center' key={index}>
           <ContactsComponent

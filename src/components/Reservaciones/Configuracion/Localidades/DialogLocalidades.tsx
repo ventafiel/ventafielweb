@@ -12,26 +12,37 @@ import { Divider, Drawer, IconButton, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CreateLocalidad, UpdateLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { useTour } from '@reactour/tour'
 
 type ArticulosType = {
-  Nombre: string,
-  Img_url: string,
-  Price: number,
+  Nombre: string
+  Img_url: string
+  Price: number
   Enable_Precio: boolean
 }
 
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
-  data?: ZonaType,
+  data?: ZonaType
   title: string
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
+  const { setCurrentStep } = useTour()
+
+  useEffect(() => {
+    if (open && data == undefined) {
+      setCurrentStep(17)
+    } else if (open) {
+      setCurrentStep(0)
+    }
+  })
+
   const params = useParams()
-  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+  const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
   const initialData: ArticulosType = {
     Nombre: data?.Nombre || '',
@@ -40,34 +51,44 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     Enable_Precio: data?.Enable_Precio || false
   }
 
-
-
-
   const [formData, setFormData] = useState<ArticulosType>(initialData)
 
   const handleCreate = async () => {
     const params = {
-        id: data?.ID,
-        empresaId: InfoUser.empresaId,
-        nombre: formData.Nombre,
-        price: formData.Price,
-        imG_url: formData.Img_url
+      id: data?.ID,
+      empresaId: InfoUser.empresaId,
+      nombre: formData.Nombre,
+      price: formData.Price,
+      imG_url: formData.Img_url
     }
 
     console.log(params)
 
-    if(title != null){
-        await UpdateLocalidad(params)
-    }
-    else { 
-        await CreateLocalidad(params)
+    if (title != null) {
+      await UpdateLocalidad(params)
+    } else {
+      await CreateLocalidad(params)
     }
 
-     //location.reload()
+    if (data == undefined || null) {
+      setCurrentStep(18)
+    } else {
+      setCurrentStep(15)
+    }
+
+    //location.reload()
   }
 
   const handleClose = () => {
     setOpen(false)
+
+    //location.reload()
+
+    if (data == undefined || null) {
+      setCurrentStep(18)
+    } else {
+      setCurrentStep(0)
+    }
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -78,33 +99,32 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   return (
     <Drawer
-    open={open}
-    anchor='right'
-    variant='temporary'
-    onClose={handleClose}
-    ModalProps={{ keepMounted: true }}
-    sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-  >
-    <div className='flex items-center justify-between plb-5 pli-6'>
-      <Typography variant='h5'>{title || 'Crear Articulo'}</Typography>
-      <IconButton onClick={handleClose}>
-        <i className='tabler-x text-textPrimary' />
-      </IconButton>
-    </div>
-    <Divider />
-    <div>
-      <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+      open={open}
+      anchor='right'
+      variant='temporary'
+      onClose={handleClose}
+      ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+    >
+      <div className='flex items-center justify-between plb-5 pli-6'>
+        <Typography variant='h5'>{title || 'Crear Articulo'}</Typography>
+        <IconButton onClick={handleClose}>
+          <i className='tabler-x text-textPrimary' />
+        </IconButton>
+      </div>
+      <Divider />
+      <div className={data == undefined || null ? 'step-18' : 'step-15'}>
+        <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+          <CustomTextField
+            label={'Nombre'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
+            variant='outlined'
+            fullWidth
+            placeholder='Localizacion'
+            value={formData.Nombre}
+            onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
+          />
 
-              <CustomTextField
-                label={'Nombre'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
-                variant='outlined'
-                fullWidth
-                placeholder='Localizacion'
-                value={formData.Nombre}
-                onChange={e => setFormData({...formData, Nombre: e.target.value})}
-              />
-
-            {/* <CustomTextField
+          {/* <CustomTextField
                   label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
                   variant='outlined'
                   type={'file'}
@@ -114,27 +134,27 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                   onChange={e => setFormData({...formData, Img_url: e.target.value})}
                 /> */}
 
-              <CustomTextField
-                label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
-                variant='outlined'
-                type='number'
-                fullWidth
-                placeholder='$0'
-                value={formData.Price}
-                onChange={e => setFormData({...formData, Price: Number(e.target.value)})}
-              />
+          <CustomTextField
+            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
+            variant='outlined'
+            type='number'
+            fullWidth
+            placeholder='$0'
+            value={formData.Price}
+            onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
+          />
 
-        <div className='flex items-center gap-4'>
-        <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
-            {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
-          </Button>
-          <Button variant='contained' type='submit' onClick={handleCreate}>
-            {TraduccionPages(params).Compras.CategoriaDrawer.add}
-          </Button>
-        </div>
-      </form>
-    </div>
-  </Drawer>
+          <div className='flex items-center gap-4'>
+            <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
+              {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
+            </Button>
+            <Button variant='contained' type='submit' onClick={handleCreate}>
+              {TraduccionPages(params).Compras.CategoriaDrawer.add}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </Drawer>
   )
 }
 

@@ -64,6 +64,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import TextField from '@mui/material/TextField'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -123,6 +124,19 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData: any; FiltroData: FiltroType }) => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(21)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const ValoresFiltro: FiltroType = {
     productos: [{ nombre: '' }],
     getOperarios: [{ usuario: '' }],
@@ -366,7 +380,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
 
   return (
     <Card>
-      <Grid container spacing={6}>
+      <Grid container spacing={6} className='step-22'>
         <Grid item xs={15} sm={6} md={4} lg={4}>
           <h1>Reporte de Consumos</h1>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>

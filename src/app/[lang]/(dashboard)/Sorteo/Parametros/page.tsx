@@ -7,6 +7,7 @@ import { GetParametrosInfo } from '@/libs/Sorteo/ParametrosRequest'
 import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 // import TextField from '@/@core/components/mui/TextField'
 
@@ -36,6 +37,19 @@ type ParametrosType = {
 }
 
 export default function Parametros() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest = UseFidelizacionHook(GetParametrosInfo, valor.empresaId)
 
@@ -132,7 +146,7 @@ export default function Parametros() {
   return (
     <>
       <Grid container spacing={2}>
-        <Grid item xs={12} sm={12} md={12}>
+        <Grid item xs={12} sm={12} md={12} className='step-1'>
           <Card>
             <CardContent className='sm:!p-12'>
               <Typography variant='h4' component='h3' className='font-medium'>
@@ -233,7 +247,7 @@ export default function Parametros() {
           </Typography>
         </Grid>
 
-        <Grid item xs={12} sm={12} md={12}>
+        <Grid item xs={12} sm={12} md={12} className='step-2'>
           <Grid container spacing={3}>
             <Grid item xs={12} sm={4} md={4}>
               <Card>

@@ -5,19 +5,17 @@ import { Grid } from '@mui/material'
 import { useEffect, useState } from 'react'
 
 const Restaurante = () => {
+  const Values = JSON.parse(localStorage.getItem('Values')!)
 
-  const Values = JSON.parse(localStorage.getItem("Values")!)
-
-  const DataRequest = UseFidelizacionHook(GetReservaciones_Disponible,Values.empresaId)
+  const DataRequest = UseFidelizacionHook(GetReservaciones_Disponible, Values.empresaId)
 
   const [data, SetData] = useState([DataRequest])
 
-  useEffect(()=> {
-    if(DataRequest.data != null && typeof DataRequest.data === 'object' ){
+  useEffect(() => {
+    if (DataRequest.data != null && typeof DataRequest.data === 'object') {
       SetData(...[DataRequest.data])
     }
   }, [DataRequest.data])
-
 
   return (
     <>

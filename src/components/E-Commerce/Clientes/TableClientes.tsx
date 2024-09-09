@@ -267,13 +267,15 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-12'
+              tourClass='step-13'
+              tourProps={12}
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
+                    className: 'flex items-center gap-2 text-textSecondary ',
                     onClick: async () => {
                       handleClickOpen(row.original, 1)
                     }
@@ -451,7 +453,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
             </CustomTextField>
             <Buttonexport data={data != null ? data : []} />
             <Button
-              className='is-full sm:is-auto'
+              className='step-9'
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               onClick={() => handleClickOpen(null, 0)}

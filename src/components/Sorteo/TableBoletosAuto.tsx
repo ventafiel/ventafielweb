@@ -469,7 +469,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
           </Grid>
         </Grid>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={10}>
+          <Grid container spacing={10} className='step-5'>
             <Grid item xs={15} sm={6} md={2} lg={2.2}>
               <Typography>{TraduccionPages(useParams())!.Sorteo.BoletosAutoFiltro.inputFechaInicio}</Typography>
               <AppReactDatepicker
@@ -563,7 +563,7 @@ const TableBoletosAuto = ({ Params }: Props) => {
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
                 placeholder={TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.buscar}
-                className='is-[250px]'
+                className='is-[250px] step-6'
               />
             </div>
           </div>
@@ -578,7 +578,9 @@ const TableBoletosAuto = ({ Params }: Props) => {
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            <Buttonexport data={data} />
+            <div className='step-7'>
+              <Buttonexport data={data} />
+            </div>
             <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonAceptar}>
               {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
             </Button>
