@@ -1,5 +1,5 @@
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 import MenuItem from '@mui/material/MenuItem'
 import { Grid } from '@mui/material'
@@ -15,6 +15,7 @@ import Alert from '@mui/material/Alert'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { CreateSecuencia, GetTiposNcf } from '@/libs/ComprobantesApi/SecuenciasRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -31,6 +32,14 @@ type Tipos = {
 
 // }
 const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
+  const { setCurrentStep } = useTour()
+
+  useEffect(() => {
+    if (open) {
+      setCurrentStep(14)
+    }
+  })
+
   const [tipo, setTipo] = useState<number>()
   const [fin, setFin] = useState<Boolean>()
   const [secuenciaText, setSecuenciaText] = useState<number>()
@@ -50,6 +59,7 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(15)
   }
 
   const resetFields = () => {
@@ -100,6 +110,7 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
 
     // console.log(response)
     updateTable()
+    setCurrentStep(15)
   }
 
   return (
@@ -139,7 +150,7 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-15'>
             <Grid container spacing={8}>
               <Grid item xs={15}>
                 <Typography>Tipo</Typography>

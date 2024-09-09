@@ -15,6 +15,7 @@ import Popper from '@mui/material/Popper'
 import MenuItem from '@mui/material/MenuItem'
 import MenuList from '@mui/material/MenuList'
 import classnames from 'classnames'
+import { useTour } from '@reactour/tour'
 
 const options = ['Crear NCF', 'Activar Nueva Generación', 'Activar NCF Electrónico', 'Subir Certificado Digital']
 
@@ -23,6 +24,8 @@ type SplitButtonProps = {
 }
 
 const SplitButton: React.FC<SplitButtonProps> = ({ onOptionClick }) => {
+  const { setCurrentStep } = useTour()
+
   const [open, setOpen] = useState(false)
   const anchorRef = useRef<HTMLDivElement>(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -39,6 +42,7 @@ const SplitButton: React.FC<SplitButtonProps> = ({ onOptionClick }) => {
 
   const handleToggle = () => {
     setOpen(prevOpen => !prevOpen)
+    setCurrentStep(16)
   }
 
   const handleClose = (event: Event) => {
@@ -60,13 +64,22 @@ const SplitButton: React.FC<SplitButtonProps> = ({ onOptionClick }) => {
           aria-label='select merge strategy'
           aria-haspopup='menu'
           onClick={handleToggle}
+          className='step-16'
         >
           <i className={classnames('tabler-chevron-down')} />
 
           {/* <ArrowDropDownIcon /> */}
         </Button>
       </ButtonGroup>
-      <Popper sx={{ zIndex: 1 }} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
+      <Popper
+        sx={{ zIndex: 1 }}
+        open={open}
+        anchorEl={anchorRef.current}
+        role={undefined}
+        transition
+        disablePortal
+        className='step-17'
+      >
         {({ TransitionProps, placement }) => (
           <Grow
             {...TransitionProps}

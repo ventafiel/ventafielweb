@@ -2,6 +2,7 @@
 
 import TableSecuencia from '@/components/Comprobantes/TableSecuencia'
 import { GetSecuencias } from '@/libs/ComprobantesApi/SecuenciasRequest'
+import { useTour } from '@reactour/tour'
 import { useEffect, useState } from 'react'
 
 // import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
@@ -24,6 +25,19 @@ import { useEffect, useState } from 'react'
 // ]
 
 export default function Vouchers() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(9)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   //const DataRequest = UseFidelizacionHook(GetSecuencias, valor.rnc)
