@@ -17,7 +17,7 @@ import { useDropzone } from 'react-dropzone'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Button, Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/material'
+import { Button, Card, CardContent, CardHeader, Checkbox, FormControl, Grid, OutlinedInput, Select, useTheme } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useRouter } from 'next/navigation'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -25,6 +25,9 @@ import type { Locale } from '@/configs/i18n'
 import type { OperadoresType, Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import  moment from 'moment'
 import { CreateOperador, UpdateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type FileProp = {
   name: string
@@ -42,13 +45,38 @@ type OperariosData = {
 
 const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) => {
 
-  const UserInfo = JSON.parse(localStorage.getItem('Values')!)
+  const UserInfo:any = JSON.parse(localStorage.getItem('Values')!)
+  const ITEM_HEIGHT = 48;
+  const ITEM_PADDING_TOP = 8;
 
 
+ const datarequest = UseFidelizacionHook(GetServices, UserInfo.empresaId) 
 
  const [DataForm, SetDataForm] = useState<OperadoresType>([] as any)
  const [DataHorario, SetDataHorario] = useState<Horarios>([] as any)
  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>([] as any)
+ const [DataServicios, SetDataServicios] = useState<ServiciosTypes []>([] as any)
+
+function getStyles(name:any, personName:any, theme:any) {
+  return {
+    fontWeight:
+      personName.indexOf(name) === -1
+        ? theme.typography.fontWeightRegular
+        : theme.typography.fontWeightMedium,
+  };
+}
+
+ const [personName, setPersonName] = useState([]);
+
+ const handleChange = (event:any) => {
+   const {
+     target: { value },
+   } = event;
+   setPersonName(
+     // On autofill we get a stringified value.
+     typeof value === 'string' ? value.split(',') : value,
+   );
+ };
 
  
  useEffect(()=>{
@@ -63,7 +91,8 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
     empresaId: UserInfo.empresaId || 0,
     isEnable: data?.isEnable || false,
     FechaCreacion: '',
-    Image_Url: data?.Image_Url || ''
+    Image_Url: data?.Image_Url || '',
+    Servicio: []
   }
 
   const initialData2: Horarios = {
@@ -98,6 +127,7 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
   SetDataForm(initialData)
   SetDataHorario(initialData2)
   SetDataDisponibilidad(initialData3)
+  SetDataServicios(datarequest.data as any)
 
 },[data])
 
@@ -138,12 +168,16 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
     }
   }
 
+
+  const theme = useTheme();
+
   const handleRemoveFile = (file: FileProp) => {
     const uploadedFiles = files
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
     setFiles([...filtered])
   }
+
 
   const HandlerOperador = async () => {
 
@@ -258,11 +292,11 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
                   />
                 </div>
                 <div>
-                  <CustomTextField
+                <CustomTextField
                     select
                     required
                     defaultValue='Activo'
-                    label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad}
+                    label={'Servicios'}
                     id='disponibilidad'
                     value={DataForm.isEnable == true ? TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.activo : TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo || TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo}
                     onChange={e=> SetDataForm({...DataForm, isEnable: e.target.value == TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.activo ? true : false})}
@@ -276,6 +310,35 @@ const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) =>
                       {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo}
                     </MenuItem>
                   </CustomTextField>
+                </div>
+                <div>
+                  <FormControl sx={{m: 1, width: 370, mt: 3 }}>
+                    <Select
+                    multiple
+                    displayEmpty
+                    value={personName}
+                    onChange={handleChange}
+                    input={<OutlinedInput/>}
+                    renderValue={(selected) => {
+                      if(selected.length === 0){
+                        return <em>Servicios...</em>;
+                      }
+                      return selected.join(', ');
+                    }}
+                    >
+                    {DataServicios?.map((x) => (
+                      <MenuItem
+                        key={x.Id}
+                        value={x.Id}
+                        style={getStyles(x.Nombre, personName, theme)}
+                      >
+                        {x.Nombre}
+                      </MenuItem>
+                      ))}
+                    </Select>
+
+                  </FormControl>
+               
                 </div>
               </div>
             </Grid>
