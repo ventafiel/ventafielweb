@@ -92,15 +92,19 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const initialgeneralData: ClientesTypes2 = {
-    id: data?.id || 0,
-    EmpresaId: valor.empresaId,
+    idProfile: data?.idProfile ?? 0,
+    empresaId: valor.empresaId,
     nombre: data?.nombre || '',
+    apellido: data?.apellido || '',
     correo: data?.correo || '',
-    password: data?.password || '',
+    contraseña: data?.contraseña || '',
 
     isEnable: data?.isEnable || false,
-    confirmPassword: data?.password || '',
+    confirmPassword: data?.contraseña || '',
     imageUrl: data?.imageUrl || '',
+    direccion: data?.direccion || '',
+    telefono: data?.telefono || '',
+    cedula: data?.cedula || '',
     acciones: ''
   }
 
@@ -112,34 +116,33 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   }, [data])
 
   const GuardarCliente = async (params: ClientesTypes2) => {
-    if (params.password !== params.confirmPassword) {
-      ;<Alert severity='error'>
-        <AlertTitle>Error</AlertTitle>
-        Las contraseñas no coinciden
-      </Alert>
+    if (params.contraseña !== params.confirmPassword) {
+      ;<div className='flex flex-col gap-4'>
+        <Alert severity='error'>
+          <AlertTitle>Error</AlertTitle>
+          Las contraseñas no coinciden
+        </Alert>
+      </div>
 
       return
     }
 
-    params.EmpresaId = valor.empresaId
+    params.empresaId = valor.empresaId
     params.nombre = value.nombre
+    params.apellido = value.apellido
+    params.direccion = value.direccion
     params.correo = value.correo
-    params.password = value.password
-
+    params.contraseña = value.contraseña
+    params.telefono = value.telefono
+    params.cedula = value.cedula
     params.isEnable = value.isEnable
     params.imageUrl = await UploadFile()
 
     try {
-      if (params.id > 0) {
-        console.log('Datos editados', params)
-
+      if (params.idProfile > 0) {
         await EditarCliente(params)
-
-        //await UploadFile()
       } else {
         await InsertarCliente(params)
-
-        // await UploadFile()
       }
 
       onCloseUpdate()
@@ -255,7 +258,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
           <DialogContent>
             <CardContent className='flex flex-col md:flex-row gap-6'>
               <Grid container spacing={2}>
-                <Grid item xs={12} md={4} className={type == 0 ? 'step-10' : ''}>
+                <Grid item xs={12} md={4}>
                   <StyledBox {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
                     {value.imageUrl ? (
@@ -273,8 +276,8 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                   </StyledBox>
                 </Grid>
                 <Grid item xs={12} md={8}>
-                  <Grid container spacing={2}>
-                    <Grid item xs={12} md={6}>
+                  <Grid container spacing={3}>
+                    <Grid item xs={12} md={4}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre}</Typography>
                       <CustomTextField
                         value={value?.nombre || ''}
@@ -282,7 +285,22 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         placeholder=''
                       />
                     </Grid>
-
+                    <Grid item xs={12} md={4}>
+                      <Typography>Apellido</Typography>
+                      <CustomTextField
+                        value={value.apellido}
+                        onChange={e => setValue({ ...value, apellido: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
+                    <Grid item xs={12} md={4}>
+                      <Typography>Cedula</Typography>
+                      <CustomTextField
+                        value={value.cedula}
+                        onChange={e => setValue({ ...value, cedula: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
                     <Grid item xs={12} md={6}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Correo}</Typography>
                       <CustomTextField
@@ -291,12 +309,19 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         placeholder=''
                       />
                     </Grid>
-
+                    <Grid item xs={12} md={6}>
+                      <Typography>Telefono</Typography>
+                      <CustomTextField
+                        value={value.telefono}
+                        onChange={e => setValue({ ...value, telefono: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
                     <Grid item xs={12} md={6}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
                       <CustomTextField
-                        value={value?.password}
-                        onChange={e => setValue({ ...value, password: e.target.value })}
+                        value={value?.contraseña}
+                        onChange={e => setValue({ ...value, contraseña: e.target.value })}
                         placeholder=''
                       />
                     </Grid>
@@ -306,6 +331,17 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value.confirmPassword}
                         onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
                         placeholder=''
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Typography>Direccion</Typography>
+                      <CustomTextField
+                        value={value.direccion}
+                        onChange={e => setValue({ ...value, direccion: e.target.value })}
+                        placeholder=''
+                        fullWidth
+                        multiline
+                        rows={2}
                       />
                     </Grid>
                   </Grid>

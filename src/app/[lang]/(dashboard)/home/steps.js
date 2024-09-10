@@ -670,5 +670,83 @@ export const comprobanteSteps = [
   {
     selector: '.step-9',
     content: 'Selecciona Secuencias.'
+  },
+  {
+    selector: '.step-10',
+    content: 'Modulo de secuencia, dale a siguiente ->.'
+  },
+  {
+    selector: '.step-11',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-12',
+    content: 'Puedes Modificar, eliminar y refrescar un NCF, selecciona modificar NFC.'
+  },
+  {
+    selector: '.step-13',
+    content: 'Modifica los campos que necesites cambiar y luego haz click en el botón de guardar o cancelar.'
+  },
+  {
+    selector: '.step-14',
+    content: 'Para crear un NCF dale click aqui.'
+  },
+  {
+    selector: '.step-15',
+    content: 'Llena todos los campos y luego dale a guardar o cancelar.'
+  },
+  {
+    selector: '.step-16',
+    content: 'Dale aqui para desplegar mas opciones.'
+  },
+  {
+    selector: '.step-17',
+    content:
+      'Puedes Activar una Nueva generacion, activar un nfc y subir un certificado digital. Selecciona Subir certificado digital.'
+  },
+  {
+    selector: '.step-18',
+    content: 'Agrega el certificado dando le click al boton.'
+  },
+  {
+    selector: '.step-19',
+    content: 'Inserta la contraseña.'
+  },
+  {
+    selector: '.step-20',
+    content: 'Luego de llenar todos los campos, selecciona guardar o cancelar.'
+  },
+  {
+    selector: '.step-21',
+    content: 'Selecciona Reporte de Venta.'
+  },
+  {
+    selector: '.step-22',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios.'
+  },
+  {
+    selector: '.step-23',
+    content: 'Selecciona Cliente Final.'
+  },
+  {
+    selector: '.step-24',
+    content: 'Haz Click aqui para añadir un nuevo cliente final.'
+  },
+  {
+    selector: '.step-25',
+    content: 'Llena todos los campos y luego dale a guardar o cancelar.'
+  },
+  {
+    selector: '.step-26',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-27',
+    content: 'Selecciona Modificar.'
+  },
+  {
+    selector: '.step-28',
+    content: 'Modifica los campos que necesites cambiar y luego haz click en el botón de guardar o cancelar.'
   }
 ]
