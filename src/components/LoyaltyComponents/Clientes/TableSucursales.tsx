@@ -206,7 +206,9 @@ const SucursalesListTable = ({ params }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-18'
+              tourClass='step-19'
+              tourProps={18}
               options={[
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.modificar,
@@ -401,7 +403,7 @@ const SucursalesListTable = ({ params }: Props) => {
           </Grid>
         </Grid>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={8}>
+          <Grid container spacing={8} className='step-13'>
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
@@ -446,7 +448,7 @@ const SucursalesListTable = ({ params }: Props) => {
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
                 placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
-                className='is-[250px]'
+                className='is-[250px] step-14'
               />
             </div>
           </div>
@@ -461,11 +463,13 @@ const SucursalesListTable = ({ params }: Props) => {
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            <Buttonexport data={data} />
+            <div className='step-15'>
+              <Buttonexport data={data} />
+            </div>
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-16'
               onClick={handleOnClick}
             >
               {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevaSucursal}

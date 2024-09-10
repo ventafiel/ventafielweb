@@ -353,6 +353,7 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
             <Button
               variant='contained'
               size='medium'
+              className='step-9'
               onClick={() => {
                 TicketsAValidar()
 

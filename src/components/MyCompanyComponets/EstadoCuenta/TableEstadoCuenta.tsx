@@ -64,6 +64,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import Box from '@mui/material/Box'
 import PaymentCardNet from '../PaymentCardNet'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -136,6 +137,7 @@ const Transition = React.forwardRef(function Transition(
 })
 
 const TableEstadoCuenta = ({ param }: Props) => {
+  const { setCurrentStep } = useTour()
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const params = { clientCode: valor.clientcode, company: valor.companycode }
@@ -325,6 +327,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
 
   const handleClose = () => {
     setOpen(false)
+    setCurrentStep(41)
   }
 
   // manejo de items selecionado
@@ -333,6 +336,10 @@ const TableEstadoCuenta = ({ param }: Props) => {
     setcardpay(false)
     setvisible(true)
     handleClose()
+  }
+
+  if (open) {
+    setCurrentStep(40)
   }
 
   return visible ? (
@@ -369,7 +376,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
                 component={Link}
                 startIcon={<i className='tabler-currency-dollar' />}
                 href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
-                className='is-full sm:is-auto'
+                className='is-full sm:is-auto step-40'
               >
                 {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
               </Button>
@@ -396,7 +403,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
             {' '}
             <h2> {'Selecione un metodo de pago'} </h2>{' '}
           </DialogTitle>
-          <DialogContent>
+          <DialogContent className='step-41'>
             <br />
             <Button
               variant='outlined'

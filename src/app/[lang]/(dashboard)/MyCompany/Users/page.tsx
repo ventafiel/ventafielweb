@@ -2,9 +2,10 @@
 import UsuariosWeb from '@/components/LoyaltyComponents/MiEmpresa/UsuariosWeb'
 import UsuariosTerminales from '@/components/LoyaltyComponents/MiEmpresa/UsuariosTerminales'
 import { Box, Tab, Tabs } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -36,6 +37,19 @@ function a11yProps(index: number) {
 }
 
 const Page = () => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(21)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const params = useParams()
   const [value, setValue] = useState(0)
 
@@ -49,7 +63,14 @@ const Page = () => {
         <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '320px' }}>
           <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
             <Tab label={TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosWeb} {...a11yProps(0)} />
-            <Tab label={TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosTerminales} {...a11yProps(1)} />
+            <Tab
+              label={TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosTerminales}
+              {...a11yProps(1)}
+              className='step-35'
+              onClick={() => {
+                setCurrentStep(35)
+              }}
+            />
           </Tabs>
         </Box>
         <CustomTabPanel value={value} index={0}>

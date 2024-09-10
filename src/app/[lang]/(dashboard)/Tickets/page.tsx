@@ -15,6 +15,7 @@ import { GetTickets, GetTicketsCards } from '@/libs/Tickets/TicketsMain.js'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
+import { useTour } from '@reactour/tour'
 
 type TicketsSchema = {
   ticketid?: string
@@ -84,6 +85,19 @@ type TicketsResponse = {
 let TicketsRequestAfterFilter: TicketsSchema[] = []
 
 export default function Tickets() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const params = useParams()
   const theme = useTheme()
 
@@ -261,49 +275,51 @@ export default function Tickets() {
 
   return (
     <>
-      <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
-          <SalesOverview
-            Total={String(ticketsCardsRequest.ticketsThisYear.count)}
-            title={TraduccionPages(params)?.Tickets.TicketsCards.emitidosTitulo}
-            title1v={TraduccionPages(params)?.Tickets.TicketsCards.emitidosConsumidos}
-            title2v={TraduccionPages(params)?.Tickets.TicketsCards.emitidosPendientes}
-            SubStotal={String(ticketsCardsRequest.activeTicketsThisYear.count)}
-            SubVtotal={String(ticketsCardsRequest.consumedTicketsThisYear.count)}
-            porcertaje=''
-            SubSporcertaje={String(ticketsCardsRequest.activeTicketsPorcentage) + '%'}
-            SubVporcertaje={String(ticketsCardsRequest.consumedTicketsPorcentage) + '%'}
-            valor={'10'}
-          />
-        </Grid>
+      <Grid container>
+        <Grid container spacing={6} className='mb-4 step-1'>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <SalesOverview
+              Total={String(ticketsCardsRequest.ticketsThisYear.count)}
+              title={TraduccionPages(params)?.Tickets.TicketsCards.emitidosTitulo}
+              title1v={TraduccionPages(params)?.Tickets.TicketsCards.emitidosConsumidos}
+              title2v={TraduccionPages(params)?.Tickets.TicketsCards.emitidosPendientes}
+              SubStotal={String(ticketsCardsRequest.activeTicketsThisYear.count)}
+              SubVtotal={String(ticketsCardsRequest.consumedTicketsThisYear.count)}
+              porcertaje=''
+              SubSporcertaje={String(ticketsCardsRequest.activeTicketsPorcentage) + '%'}
+              SubVporcertaje={String(ticketsCardsRequest.consumedTicketsPorcentage) + '%'}
+              valor={'10'}
+            />
+          </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={3}>
-          <ChartsStatus data={data} title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <DistributedBarChartOrder
-            title={TraduccionPages(params)?.Tickets.TicketsCards.ventasTitulo}
-            subheader=''
-            Total={String(usDollarFormatter.format(totalSales))}
-            Porcertanje='0'
-            series={series}
-            actionSelectedColor={theme.palette.action.selected}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <CardStatVertical
-            title={TraduccionPages(params)?.Tickets.TicketsCards.totalTitulo}
-            subtitle={TraduccionPages(params)?.Tickets.TicketsCards.totalSemana}
-            stats={String(ticketsCardsRequest.newClient)}
-            avatarColor='success'
-            avatarIcon='tabler-users-group'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={String(usDollarFormatter.format(0))}
-            chipColor='success'
-            chipVariant='tonal'
-          />
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <ChartsStatus data={data} title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={2}>
+            <DistributedBarChartOrder
+              title={TraduccionPages(params)?.Tickets.TicketsCards.ventasTitulo}
+              subheader=''
+              Total={String(usDollarFormatter.format(totalSales))}
+              Porcertanje='0'
+              series={series}
+              actionSelectedColor={theme.palette.action.selected}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={2}>
+            <CardStatVertical
+              title={TraduccionPages(params)?.Tickets.TicketsCards.totalTitulo}
+              subtitle={TraduccionPages(params)?.Tickets.TicketsCards.totalSemana}
+              stats={String(ticketsCardsRequest.newClient)}
+              avatarColor='success'
+              avatarIcon='tabler-users-group'
+              avatarSkin='light'
+              avatarSize={44}
+              avatarIconSize={28}
+              chipText={String(usDollarFormatter.format(0))}
+              chipColor='success'
+              chipVariant='tonal'
+            />
+          </Grid>
         </Grid>
 
         <Grid item xs={12}>

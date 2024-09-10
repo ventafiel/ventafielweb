@@ -139,7 +139,7 @@ function FormApp() {
 
   return (
     <>
-      <Grid>
+      <Grid className='step-8'>
         <Card>
           <CardHeader title='Información General para la App' />
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
