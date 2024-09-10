@@ -153,7 +153,9 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-4'
+              tourProps={4}
+              tourClass='step-5'
               options={[
                 {
                   text: row.original.status == 'INA' ? 'Activar' : 'Desactivar',
@@ -318,7 +320,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder={TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.Buscar}
-              className='is-[250px]'
+              className='is-[250px] step-2'
             />
           </div>
         </div>
@@ -333,7 +335,9 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Buttonexport data={data} />
+          <div className='step-3'>
+            <Buttonexport data={data} />
+          </div>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

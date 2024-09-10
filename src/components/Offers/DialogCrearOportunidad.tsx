@@ -36,6 +36,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
 import { InsertOffert, UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
+import { useTour } from '@reactour/tour'
 
 type FileProp = {
   name: string
@@ -52,6 +53,14 @@ type PropCreate = {
 }
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: PropCreate) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && typeId == 0 && currentStep < 2) {
+      setCurrentStep(2)
+    }
+  }, [open])
+
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
   const [itemsSelected, setItemsSelected] = useState<OfertaItemsType[]>([])
@@ -224,6 +233,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
     cleanData()
     onCloseUpdate(typeId)
+
+    if (typeId == 0) {
+      setCurrentStep(8)
+    } else {
+      setCurrentStep(22)
+    }
   }
 
   const handlePostCloseUpdate = async () => {
@@ -256,11 +271,24 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     }
 
     cleanData()
+
     onCloseUpdate(typeId)
+
+    if (typeId == 0) {
+      setCurrentStep(8)
+    } else {
+      setCurrentStep(22)
+    }
   }
 
   const handleClose = () => {
     onClose()
+
+    if (typeId == 0) {
+      setCurrentStep(8)
+    } else {
+      setCurrentStep(22)
+    }
   }
 
   return (
@@ -288,7 +316,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
           </DialogCloseButton>
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent className='step-3'>
           <CardContent>
             <Grid container spacing={2} display='flex' justifyContent='center' alignItems='center'>
               <Grid container xs={12} sm={12} md={12} lg={12} marginLeft={'50px'}>
@@ -303,6 +331,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                     select
                     fullWidth
                     id='select-plan'
+                    className='step-4'
                     value={categoriaId}
                     placeholder='Selecciona una categoria'
                     onChange={e => setCategoriaId(e.target.value)}
@@ -318,6 +347,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
                 <Grid item xs={12} sm={12} md={12} lg={12}>
                   <FormControlLabel
+                    className='step-5'
                     control={<Switch defaultChecked checked={checked} onChange={handleChangeCheck} />}
                     label='Programar contenido'
                   />
@@ -355,7 +385,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
               </Grid>
 
               <Grid item xs={12} sm={8} md={12} lg={12} marginLeft={'50px'}>
-                <Typography>Descipcion</Typography>
+                <Typography>Descripción</Typography>
                 <CustomTextField
                   rows={4}
                   multiline
@@ -380,6 +410,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                   item
                   xs={12}
                   md={4}
+                  className='step-6'
                   display='flex'
                   flexDirection='column'
                   justifyContent='center'
@@ -424,12 +455,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                     </>
                   ) : null}
                   {!files.length || img.length > 0 ? (
-                    <>
+                    <div className='step-7'>
                       <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                         {files.length && img.length > 0 ? 'Link' : 'Link de Youtube'}
                       </Typography>
                       <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
-                    </>
+                    </div>
                   ) : null}
                   {files.length && img.length <= 0 ? (
                     <>
@@ -473,6 +504,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 width={'650px'}
                 marginTop={'20px'}
                 gap={4}
+                className='step-8'
               >
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                   Descartar

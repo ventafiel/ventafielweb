@@ -441,7 +441,7 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
           </CardContent>
         </Grid>
       </Grid>
-      <Grid container spacing={6}>
+      <Grid container spacing={6} className='step-2'>
         <Grid item xs={15} sm={8} md={5} lg={3} style={{ marginLeft: '25px' }}>
           <CustomTextField
             select
@@ -487,7 +487,7 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Buscar'
-              className='is-[250px]'
+              className='is-[250px] step-3'
             />
           </div>
         </div>
@@ -503,11 +503,13 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Buttonexport data={data} />
+          <div className='step-4'>
+            <Buttonexport data={data} />
+          </div>
           <Button
             variant='contained'
             startIcon={<i className='tabler-plus' />}
-            className='is-full sm:is-auto'
+            className='is-full sm:is-auto step-5'
             onClick={OnclickHandler}
           >
             Crear Factura

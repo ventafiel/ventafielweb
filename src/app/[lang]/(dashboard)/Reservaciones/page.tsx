@@ -15,11 +15,21 @@ import { useEffect, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
-
-
-
+import { useTour } from '@reactour/tour'
 
 function Calendario() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
@@ -28,26 +38,22 @@ function Calendario() {
     TipoNegocio: 0
   }
 
-  const TipoNegocio:any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
-  
-  
-  const [Data, SetData] = useState([] as ReservacionesType [])
+  const TipoNegocio: any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
+
+  const [Data, SetData] = useState([] as ReservacionesType[])
 
   console.log(TipoNegocio.data)
-  
-  useEffect(()=> {
+
+  useEffect(() => {
     params.TipoNegocio = Number(TipoNegocio.data[0]?.NegocioId) ?? 0
-    GetReservaciones(params)
-    .then((resp) => {
+    GetReservaciones(params).then(resp => {
       SetData(...[resp])
     })
   }, [TipoNegocio.data])
 
+  const Datos: any = []
 
-
-  const Datos:any = []
-
-  Data?.forEach((x)=> {
+  Data?.forEach(x => {
     Datos.push({
       id: x.id,
       url: '',
@@ -59,18 +65,17 @@ function Calendario() {
         calendar: x.eventType
       },
       articulo: x.articulo,
-      eventId:x.eventId
-      
+      eventId: x.eventId
     })
   })
 
-  localStorage.setItem("Calendario", JSON.stringify(Datos))
-  localStorage.setItem("TipoNegocio", JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
+  localStorage.setItem('Calendario', JSON.stringify(Datos))
+  localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
 
   return (
     <Card className='overflow-visible'>
-      <AppFullCalendar className='app-calendar'>
-        <CalendarWrapper events={Datos != null ? Datos as EventType : [] as any} />
+      <AppFullCalendar className='app-calendar step-1'>
+        <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
       </AppFullCalendar>
     </Card>
   )

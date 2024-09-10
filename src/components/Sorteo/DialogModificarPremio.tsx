@@ -20,6 +20,8 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { PremiosInstaType } from '@/types/apps/Sorteo/PremiosInsta'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
+import classNames from 'classnames'
 
 // import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
@@ -32,6 +34,15 @@ type PropCreate = {
 }
 
 const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCreate) => {
+  const { setCurrentStep } = useTour()
+
+  useEffect(() => {
+    if (open && type == 0) {
+      setCurrentStep(10)
+    } else if (open && type == 1) {
+      setCurrentStep(13)
+    }
+  })
   const params = useParams()
 
   const [codigo, setCodigo] = useState<string>('')
@@ -58,7 +69,14 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
 
   const handleClose = () => {
     setValidacion(false)
+
     onClose()
+
+    if (type == 0) {
+      setCurrentStep(11)
+    } else if (type == 1) {
+      setCurrentStep(14)
+    }
   }
 
   const handleGuardar = async () => {
@@ -81,6 +99,12 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
 
         return
       }
+    }
+
+    if (type == 0) {
+      setCurrentStep(11)
+    } else if (type == 1) {
+      setCurrentStep(14)
     }
 
     onCloseUpdate()
@@ -111,7 +135,12 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
         </DialogTitle>
 
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <CardContent
+            className={classNames(
+              'flex justify-between flex-col items-start md:items-center md:flex-row gap-6',
+              `${type == 0 ? 'step-11' : type == 1 ? 'step-14' : ''}`
+            )}
+          >
             <Grid container spacing={8}>
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
                 <Typography>{TraduccionPages(params)?.Sorteo.PrimosInstaDialog.codigo}</Typography>

@@ -17,14 +17,16 @@ export const GetClientes = async params => {
 export const InsertarCliente = async params => {
   try {
     const data = JSON.stringify({
-      EmpresaId: params.EmpresaId,
+      empresaId: params.empresaId,
       nombre: params.nombre,
+      apellido: params.apellido,
       correo: params.correo,
-      password: params.password,
-      tarjetaid: params.tarjetaid,
-      CreateAt: new Date(),
+      contraseña: params.contraseña,
+      telefono: params.telefono,
+      direccion: params.direccion,
       isEnable: params.isEnable,
-      ImageUrl: params.imageUrl
+      cedula: params.cedula,
+      imageUrl: params.imageUrl
     })
 
     await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
@@ -50,15 +52,17 @@ export const EditarCliente = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        id: params.id,
-        EmpresaId: params.EmpresaId,
-        Nombre: params.nombre,
-        Correo: params.correo,
-        Password: params.password,
-        Tarjetaid: params.tarjetaid,
-        CreateAt: new Date(),
-        IsEnable: params.isEnable,
-        ImageUrl: params.imageUrl
+        IdProfile: params.idProfile,
+        empresaId: params.empresaId,
+        nombre: params.nombre,
+        apellido: params.apellido,
+        correo: params.correo,
+        contraseña: params.contraseña,
+        telefono: params.telefono,
+        direccion: params.direccion,
+        isEnable: params.isEnable,
+        cedula: params.cedula,
+        imageUrl: params.imageUrl
       })
     })
   } catch (error) {
@@ -74,14 +78,17 @@ export const EditIsEnable = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        id: params.id,
+        IdProfile: params.idProfile,
         empresaId: params.empresaId,
         nombre: params.nombre,
+        apellido: params.apellido,
         correo: params.correo,
-        password: params.password,
-        tarjetaid: params.tarjetaid,
-        CreateAt: new Date(),
-        isEnable: params.isEnable
+        contraseña: params.contraseña,
+        telefono: params.telefono,
+        direccion: params.direccion,
+        isEnable: params.isEnable,
+        cedula: params.cedula,
+        imageUrl: params.imageUrl
       })
     })
   } catch (error) {

@@ -225,21 +225,26 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   //   fetchClientes()
   // }, [valor.empresaId])
 
-  const EditHabilitar = async (row: UsersTypeWithAction) => {
+  const EditHabilitar = async (row: ClientesTypes2) => {
     try {
-      const nuevoEstado = !row.isEnable // Cambia el estado actual
+      const nuevoEstado = !row.isEnable
 
       await EditIsEnable({
-        id: row.id,
+        idProfile: row.idProfile,
         empresaId: row.empresaId,
         nombre: row.nombre,
+        Apellido: row.apellido,
         correo: row.correo,
-        password: row.password,
-        tarjetaid: row.tarjetaid,
+        password: row.contraseña,
+        confirmPassword: row.contraseña,
+        imageUrl: row.imageUrl,
+        Direccion: row.direccion,
+        Telefono: row.telefono,
+        cedula: row.cedula,
         isEnable: nuevoEstado
       })
 
-      setUpdateTrigger(!updateTrigger)
+      // location.reload()
 
       // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
     } catch (error) {
@@ -262,13 +267,15 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-12'
+              tourClass='step-13'
+              tourProps={12}
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
+                    className: 'flex items-center gap-2 text-textSecondary ',
                     onClick: async () => {
                       handleClickOpen(row.original, 1)
                     }
@@ -289,19 +296,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
           </div>
         )
       }),
-      columnHelper.accessor('id', {
-        header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.ID,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.id}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
+
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre,
         cell: ({ row }) => (
@@ -309,21 +304,49 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
             {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.nombre}
+                {row.original.nombre} {row.original.apellido}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('tarjetaId', {
-        header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.TarjetaId,
+      columnHelper.accessor('correo', {
+        header: 'Correo',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
-                {row.original.tarjetaid}
+                {row.original.correo}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('telefono', {
+        header: 'Telefono',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                {row.original.telefono}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('direccion', {
+        header: 'Direccion',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                {row.original.direccion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -430,7 +453,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
             </CustomTextField>
             <Buttonexport data={data != null ? data : []} />
             <Button
-              className='is-full sm:is-auto'
+              className='step-9'
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               onClick={() => handleClickOpen(null, 0)}

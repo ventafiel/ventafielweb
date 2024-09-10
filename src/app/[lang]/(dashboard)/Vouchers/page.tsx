@@ -13,6 +13,7 @@ import ComprobantesListTable from '@/components/Comprobantes/TableComprobantes'
 import { GetAllComprobantesCards } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import type { FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 import { useEffect, useState } from 'react'
+import { useTour } from '@reactour/tour'
 
 const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -30,6 +31,19 @@ const MonthMap: { [key: string]: number } = {
 }
 
 export default function Vouchers() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const [año, setAño] = useState<string>('2023')
   const [mes, setMes] = useState<string>('8')
 
@@ -271,7 +285,7 @@ export default function Vouchers() {
 
   return (
     <div>
-      <div className='flex'>
+      <div className='flex step-1'>
         <div className='w-[65%]'>
           <Grid container spacing={2}>
             <Grid item xs={4.4}>

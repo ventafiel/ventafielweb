@@ -3,12 +3,27 @@
 import TableComprobanteClienteFinal from '@/components/Comprobantes/ClienteFinalTable'
 import { Grid } from '@mui/material'
 import AppReactApexSalesCharts from '@/components/LoyaltyComponents/Clientes/AppReactApexSalesCharts'
+import { useTour } from '@reactour/tour'
+import { useEffect } from 'react'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 // import { GetAllFinalClients } from '@/libs/ComprobantesApi/ClienteFinalRequest'
 // import { useEffect, useState } from 'react'
 
 export default function Client_Final() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(23)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   // const Values = JSON.parse(localStorage.getItem("Values")!);
   // const DataRequest = UseFidelizacionHook(GetAllFinalClients, Values.rnc)
 

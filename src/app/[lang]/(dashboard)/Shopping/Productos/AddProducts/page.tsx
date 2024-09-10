@@ -23,13 +23,14 @@ import { useDropzone } from 'react-dropzone'
 import type { ProductosTypes2, status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { GetStatusOrder, InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import type { Locale } from '@/configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
+import { useTour } from '@reactour/tour'
 
 type FileProp = {
   name: string
@@ -48,10 +49,25 @@ type FileProp = {
 // }
 
 function AddProductos() {
+  const { setIsOpen, setCurrentStep, currentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(26)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const params = useParams()
   const { lang: locale } = useParams()
   const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const router = useRouter()
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
@@ -173,6 +189,8 @@ function AddProductos() {
 
     await InsertProducts(params)
 
+    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+
     // console.log(response)
   }
 
@@ -216,6 +234,8 @@ function AddProductos() {
     </ListItem>
   ))
 
+  localStorage.setItem('currentStep', String(currentStep))
+
   return (
     <div>
       {' '}
@@ -226,19 +246,14 @@ function AddProductos() {
           <Button color='secondary' variant='tonal' className='capitalize'>
             {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descartar}
           </Button>
-          <Button
-            variant='tonal'
-            className='capitalize'
-            onClick={() => GuardarProducto(data)}
-            href={getLocalizedUrl(`Shopping/Productos`, locale as Locale)}
-          >
+          <Button variant='tonal' className='capitalize' onClick={() => GuardarProducto(data)}>
             {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.GuardarProducto}
           </Button>
         </div>
       </div>
       <p>{TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Pedidosrealizados}</p>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={9}>
+        <Grid item xs={12} sm={6} md={4} lg={9} className='step-27'>
           <Card>
             <CardHeader title='Product Information' />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -306,7 +321,7 @@ function AddProductos() {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={4} md={2} lg={3}>
+        <Grid item xs={12} sm={4} md={2} lg={3} className='step-28'>
           <Card>
             <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Precios}></CardHeader>
             <CardContent>
@@ -364,7 +379,7 @@ function AddProductos() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={9}>
+        <Grid item xs={12} sm={6} md={4} lg={9} className='step-29'>
           <Card className='' style={{ height: '100%' }}>
             <CardHeader
               title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
@@ -404,7 +419,7 @@ function AddProductos() {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={4} md={2} lg={3}>
+        <Grid item xs={12} sm={4} md={2} lg={3} className='step-30'>
           <Card>
             <CardHeader title='Organize'></CardHeader>
             <CardContent>

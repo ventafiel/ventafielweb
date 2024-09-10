@@ -173,7 +173,9 @@ const TableComprobanteClienteFinal = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-26'
+              tourClass='step-27'
+              tourProps={26}
               options={[
                 {
                   text: 'Modificar',
@@ -360,7 +362,7 @@ const TableComprobanteClienteFinal = () => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-24'
               onClick={() => handleClickOpen(null, 1)}
             >
               Nuevo Cliente Final

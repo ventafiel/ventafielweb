@@ -17,6 +17,7 @@ import Alert from '@mui/material/Alert'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 import { UpdateSecuencia } from '@/libs/ComprobantesApi/SecuenciasRequest'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -26,6 +27,14 @@ type Prop = {
 }
 
 const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
+  const { setCurrentStep } = useTour()
+
+  useEffect(() => {
+    if (open) {
+      setCurrentStep(12)
+    }
+  })
+
   const [fin, setFin] = useState<boolean | Number>(true)
   const [secuenciaText, setSecuenciaText] = useState<string>('')
   const [secuenciaFijaText, setSecuenciaFijaText] = useState<string>('')
@@ -58,6 +67,7 @@ const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(13)
   }
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -96,6 +106,7 @@ const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
     }, 5000)
 
     updateTable()
+    setCurrentStep(13)
 
     // console.log(response)
   }
@@ -146,7 +157,7 @@ const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
         </DialogTitle>
 
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-13'>
             <Grid container spacing={8}>
               <Grid item xs={12} sm={8} md={6} lg={3.7}>
                 <Typography>Secuencia Fija</Typography>

@@ -114,7 +114,7 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const params = useParams()
 
-  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+  const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -122,26 +122,20 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-
-
-
   const RefreshData = async () => {
-
     const data = await GetLocalidades(InfoUser.empresaId)
 
     setData(data)
-    
   }
 
   const parameters = (value: ZonaType) => {
-    return { 
+    return {
       id: value.ID,
       empresaId: InfoUser.empresaId,
       isEnable: value.isEnable == true ? false : true,
       Enable_Precio: value.Enable_Precio == true ? false : true
     }
   }
-
 
   const HandlerIsEanble = async (row: any) => {
     await Update_isEnable(parameters(row as ZonaType))
@@ -153,10 +147,9 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     await RefreshData()
   }
 
-  useEffect(()=> {
+  useEffect(() => {
     setData(tableData)
   }, [tableData, setData])
-
 
   // Hooks
 
@@ -164,7 +157,9 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion'/>
+        cell: ({ row }) => (
+          <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion' />
+        )
       }),
       columnHelper.accessor('ID', {
         header: 'ID', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
@@ -185,13 +180,22 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       columnHelper.accessor('isEnable', {
         header: 'Disponible',
         cell: ({ row }) => (
-          <Switch color='primary' onClick={()=> HandlerIsEanble(row.original)} checked={row.original.isEnable}/>
+          <Switch
+            color='primary'
+            onClick={() => HandlerIsEanble(row.original)}
+            checked={row.original.isEnable}
+            className='step-19'
+          />
         )
       }),
       columnHelper.accessor('Enable_Precio', {
         header: 'Aplica Precio',
         cell: ({ row }) => (
-          <Switch color='primary' onClick={()=> HandlerAplica_Price(row.original)} checked={row.original.Enable_Precio}/>
+          <Switch
+            color='primary'
+            onClick={() => HandlerAplica_Price(row.original)}
+            checked={row.original.Enable_Precio}
+          />
         )
       }),
       columnHelper.accessor('Precio', {
@@ -246,7 +250,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             className='font-medium'
             color='text.primary'
           >
-           {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
+            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
             Lista de Zonas
           </Typography>
         </CardContent>
@@ -271,10 +275,12 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <ButtonCrear
-              buttonTitle={'Crear Zona'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
-              tipoNegocio={'Localidades'}
-            />
+            <div className='step-17'>
+              <ButtonCrear
+                buttonTitle={'Crear Zona'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+                tipoNegocio={'Localidades'}
+              />
+            </div>
           </div>
         </div>
         <div className='overflow-x-auto'>
