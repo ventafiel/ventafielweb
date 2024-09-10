@@ -27,9 +27,25 @@ const Logo = ({ Img }: Prop) => {
   }
 
   return (
-    <div className='logo-container'>
-      <img src={imageURL} width={200} height={50} alt='Logo' />
-      {/* <Image src={imageURL} width={200} height={50} alt='Logo' /> */}
+    <div
+      style={{
+        width: '200px',
+        height: '50px',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden'
+      }}
+    >
+      <img
+        src={imageURL}
+        alt='Logo'
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'contain'
+        }}
+      />
     </div>
   )
 }

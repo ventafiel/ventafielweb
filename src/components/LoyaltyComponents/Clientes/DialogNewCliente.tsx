@@ -37,8 +37,7 @@ import {
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 // TOUR
-import { TourProvider, useTour } from '@reactour/tour'
-import { fidelizacionSteps } from '@/app/[lang]/(dashboard)/home/steps'
+import { useTour } from '@reactour/tour'
 
 type CountryType = {
   countryId: number
@@ -316,7 +315,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   }
 
   return (
-    <TourProvider steps={fidelizacionSteps}>
+    <>
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
@@ -998,7 +997,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
           </CardContent>
         </DialogContent>
       </Dialog>
-    </TourProvider>
+    </>
   )
 }
 

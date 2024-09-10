@@ -33,12 +33,11 @@ import { CreateReservacion_Personal, ValidReservacion } from '@/libs/Reservacion
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
-
 import { Alert } from '@mui/material'
 import { locale } from 'moment'
 import { GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
-
+import { useTour } from '@reactour/tour'
 
 interface PickerProps {
   label?: string
@@ -58,29 +57,27 @@ interface DefaultStateType {
 }
 
 type Servicios = {
-  servicios?: {Id: number, Nombre: string, Duracion: number, Precio: number} []
+  servicios?: { Id: number; Nombre: string; Duracion: number; Precio: number }[]
 }
 
 type Operadores = {
-    operadores?: {Id: number, Nombre: string} []
-  }
-
+  operadores?: { Id: number; Nombre: string }[]
+}
 
 type FormDataType = {
   title: string
-  StartDate: Date,
-  EndDate: Date,
-  description: string,
-  EventType: number,
-  Operador: number,
-  EventTypes: {id: number, nombre:string} []
-  allDay: boolean,
-  QTY: number,
-  price: number,
-  Total: number,
+  StartDate: Date
+  EndDate: Date
+  description: string
+  EventType: number
+  Operador: number
+  EventTypes: { id: number; nombre: string }[]
+  allDay: boolean
+  QTY: number
+  price: number
+  Total: number
   articulo: number
 }
-
 
 // Vars
 
@@ -96,7 +93,10 @@ const defaultState: DefaultStateType = {
 }
 
 const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
+  const { setCurrentStep } = useTour()
+
   // Props
+
   const {
     calendars,
     calendarApi,
@@ -107,18 +107,18 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   } = props
 
   const initialData: FormDataType = {
-    title:  '',
-    StartDate:  new Date(),
+    title: '',
+    StartDate: new Date(),
     EndDate: new Date(),
     description: '',
     EventType: 1,
-    Operador : 0,
-    EventTypes: [{id: 1, nombre:'Terraza'}],
+    Operador: 0,
+    EventTypes: [{ id: 1, nombre: 'Terraza' }],
     allDay: false,
     QTY: 1,
     price: 0,
     Total: 0,
-    articulo: 0,
+    articulo: 0
   }
 
   // States
@@ -126,29 +126,26 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const [formData, setFormData] = useState<FormDataType>(initialData)
 
-  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+  const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
+  const DataRequest: any = UseFidelizacionHook(GetService, InfoUser.empresaId)
+  const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, InfoUser.empresaId)
 
-  const DataRequest:any = UseFidelizacionHook(GetService, InfoUser.empresaId)
-  const OperadoresData:any = UseFidelizacionHook(GetOperadoresFiltro, InfoUser.empresaId)
+  const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
-  const TipoNegocios = JSON.parse(localStorage.getItem("TipoNegocio")!)
-
-  
   const [Servicio, SetServicio] = useState(...[DataRequest.data as Servicios])
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
 
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
-  
+
   const params = useParams()
-  
-  useEffect(()=> {
+
+  useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
     SetOperador(OperadoresData.data as Operadores)
   }, [DataRequest.data])
-  
 
   // Refs
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
@@ -167,18 +164,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   // Hooks
   const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
-  const {
-    setValue,
-    clearErrors,
-    handleSubmit
-  } = useForm({ defaultValues: { title: '' } })
+  const { setValue, clearErrors, handleSubmit } = useForm({ defaultValues: { title: '' } })
 
   const resetToStoredValues = useCallback(() => {
     if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
       const event = calendars.selectedEvent
 
       setValue('title', event?.title || '')
-
 
       setFormData({
         title: event?.title || '',
@@ -187,7 +179,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         description: '',
         articulo: event?.articulo ?? 0,
         EventType: event?.eventId || 0,
-        EventTypes: [{id: 1, nombre:'Terraza'}],
+        EventTypes: [{ id: 1, nombre: 'Terraza' }],
         Operador: 0,
         allDay: false,
         QTY: 1,
@@ -195,7 +187,6 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         Total: 0
       })
     }
-
   }, [setFormData, calendars.selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
@@ -211,6 +202,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     handleAddEventSidebarToggle()
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
+    setCurrentStep(5)
   }
 
   const handleDeleteButtonClick = () => {
@@ -230,34 +222,33 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const handleCreate = async () => {
     const params = {
-        empresaid: InfoUser.empresaId,
-        tipoNegocio: TipoNegocios,
-        title: formData.title,
-        Articulo: formData.articulo,
-        startDate:FormateDate(formData.StartDate),
-        endDate: FormateDate(formData.EndDate),
-        description: formData.description,
-        EventType: formData.EventType,
-        allDay: formData.allDay,
-        QTY: formData.QTY,
-        price: parseFloat(formData.price.toString()+'.00'),                     
-        executed : false,
-        isEnable : true,
-        total: parseFloat(formData.price.toString()+'.00'),
-        usuarioId: InfoUser.usuarioid
+      empresaid: InfoUser.empresaId,
+      tipoNegocio: TipoNegocios,
+      title: formData.title,
+      Articulo: formData.articulo,
+      startDate: FormateDate(formData.StartDate),
+      endDate: FormateDate(formData.EndDate),
+      description: formData.description,
+      EventType: formData.EventType,
+      allDay: formData.allDay,
+      QTY: formData.QTY,
+      price: parseFloat(formData.price.toString() + '.00'),
+      executed: false,
+      isEnable: true,
+      total: parseFloat(formData.price.toString() + '.00'),
+      usuarioId: InfoUser.usuarioid
     }
-    
-     await CreateReservacion_Personal(params)
 
-     calendarApi.refetchEvents()
-     handleSidebarClose()
-     location.reload()
+    await CreateReservacion_Personal(params)
+
+    calendarApi.refetchEvents()
+    handleSidebarClose()
+    location.reload()
   }
 
   const RenderSidebarFooter = () => {
     return (
       <div className='flex gap-4'>
-
         <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
           Reset
         </Button>
@@ -269,7 +260,6 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     )
   }
 
-
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
 
   useEffect(() => {
@@ -280,48 +270,41 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     }
   }, [addEventSidebarOpen, resetToStoredValues, resetToEmptyValues, calendars.selectedEvent])
 
-
   const handlerChangeServicio = (event: number) => {
+    const Articulovalues = Servicio.servicios?.find(x => x.Id == event)
 
-    const Articulovalues = Servicio.servicios?.find(x=> x.Id == event)
-    
     setFormData({ ...formData, EventType: event, QTY: 0, price: Number(Articulovalues?.Precio) })
-
   }
 
   const alert = () => {
     if (VisibleFalseAlert) {
       return <Alert severity='error'>Reservacion no Disponible</Alert>
-    } 
-    else if(VisibleTrueAlert){
+    } else if (VisibleTrueAlert) {
       return <Alert severity='success'>Reservacion Disponible</Alert>
     }
   }
 
   const FormateDate = (fecha: Date) => {
-    const dateObj = new Date(fecha);
+    const dateObj = new Date(fecha)
 
-    const year = dateObj.getUTCFullYear();
-    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2); // Months are zero-based
-    const day = ('0' + dateObj.getUTCDate()).slice(-2);
+    const year = dateObj.getUTCFullYear()
+    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2) // Months are zero-based
+    const day = ('0' + dateObj.getUTCDate()).slice(-2)
     const hour = dateObj.getHours()
-    const Minutes = (dateObj.getMinutes())
+    const Minutes = dateObj.getMinutes()
 
-
-    return `${year}-${month}-${day} ${hour}:${Minutes}`;
+    return `${year}-${month}-${day} ${hour}:${Minutes}`
   }
 
-
   const handlerValidacion = async () => {
-
     const params = {
       empresaid: InfoUser.empresaId,
       Articulo: formData.articulo,
-      startDate:FormateDate(formData.StartDate),
+      startDate: FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate)
-  }
+    }
 
-  const resp:any = await ValidReservacion(params)
+    const resp: any = await ValidReservacion(params)
 
     if (resp.disponible) {
       SetVisibleTrueAlert(true)
@@ -330,9 +313,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
     }
-    
   }
-  
 
   return (
     <Drawer
@@ -366,47 +347,50 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
           ? { className: 'bs-full overflow-y-auto overflow-x-hidden' }
           : { options: { wheelPropagation: false, suppressScrollX: true } })}
       >
-        <Box className='sidebar-body plb-5 pli-6'>
+        <Box className='sidebar-body plb-5 pli-6 step-5'>
           <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
-          <CustomTextField
-            label={'titulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
-            fullWidth
-            required={true}
-            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
-            value={formData.title}
-            onChange={e => setFormData({...formData, title: e.target.value})}
-          >
-          </CustomTextField>
-          <CustomTextField
-            select
-            fullWidth
-            id='country'
-            value={formData.EventType}
-            onChange={e => {handlerChangeServicio(Number(e.target.value)), SetDisableBotton(false)}}
-            label={'Servicio'}
-            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
+            <CustomTextField
+              label={'titulo'} //TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+              fullWidth
+              required={true}
+              placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+              value={formData.title}
+              onChange={e => setFormData({ ...formData, title: e.target.value })}
+            ></CustomTextField>
+            <CustomTextField
+              select
+              fullWidth
+              id='country'
+              value={formData.EventType}
+              onChange={e => {
+                handlerChangeServicio(Number(e.target.value)), SetDisableBotton(false)
+              }}
+              label={'Servicio'}
+              inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              {Servicio.servicios?.map(x=> (              
+              {Servicio.servicios?.map(x => (
                 <MenuItem key={x.Id} value={x.Id}>
                   {x.Nombre}
                 </MenuItem>
-                ))}
-          </CustomTextField>
-          <CustomTextField
-            select
-            fullWidth
-            id='country'
-            value={formData.articulo}
-            onChange={e => {setFormData({...formData, articulo: Number(e.target.value)})}}
-            label={'Operador'}
-            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
+              ))}
+            </CustomTextField>
+            <CustomTextField
+              select
+              fullWidth
+              id='country'
+              value={formData.articulo}
+              onChange={e => {
+                setFormData({ ...formData, articulo: Number(e.target.value) })
+              }}
+              label={'Operador'}
+              inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              {Operador.operadores?.map(x=> (              
+              {Operador.operadores?.map(x => (
                 <MenuItem key={x.Id} value={x.Id}>
                   {x.Nombre}
                 </MenuItem>
-                ))}
-          </CustomTextField>
+              ))}
+            </CustomTextField>
             <AppReactDatepicker
               selectsStart
               id='event-start-date'
@@ -430,17 +414,27 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='End Date' registername='endDate' />}
-              onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
+              onChange={(date: Date) => setFormData({ ...formData, EndDate: new Date(date) })}
             />
             {alert()}
-              <Button id='button' variant='contained' disabled={DisableBotton} onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
-                Validar Reservacion
-              </Button>
+            <Button
+              id='button'
+              variant='contained'
+              disabled={DisableBotton}
+              onClick={() => handlerValidacion()}
+              startIcon={<i className='tabler-success' />}
+              className='is-full sm:is-auto'
+            >
+              Validar Reservacion
+            </Button>
             <FormControl>
               <FormControlLabel
                 label='All Day'
                 control={
-                  <Switch checked={formData.allDay} onChange={e => setFormData({ ...formData, allDay: e.target.checked })} />
+                  <Switch
+                    checked={formData.allDay}
+                    onChange={e => setFormData({ ...formData, allDay: e.target.checked })}
+                  />
                 }
               />
             </FormControl>
@@ -470,24 +464,23 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
                 </div>
             </div> */}
 
-          <CustomTextField
-            type='number'
-            label='Precio'
-            disabled={true}
-            value={formData.price}
-            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
-          />
-          
+            <CustomTextField
+              type='number'
+              label='Precio'
+              disabled={true}
+              value={formData.price}
+              placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
+            />
 
-          <CustomTextField
-            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
-            rows={4}
-            multiline
-            fullWidth
-            placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
-            value={formData.description}
-            onChange={e => setFormData({ ...formData, description: e.target.value })}
-          />
+            <CustomTextField
+              label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
+              rows={4}
+              multiline
+              fullWidth
+              placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Descripcion}
+              value={formData.description}
+              onChange={e => setFormData({ ...formData, description: e.target.value })}
+            />
             <div className='flex items-center'>
               <RenderSidebarFooter />
             </div>
@@ -497,6 +490,5 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     </Drawer>
   )
 }
-
 
 export default AddEventSidebarEmpresa
