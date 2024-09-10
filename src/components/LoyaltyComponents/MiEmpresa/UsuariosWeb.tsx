@@ -6,6 +6,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { darken } from '@mui/system'
 import { useTheme } from '@mui/material/styles'
+import { useTour } from '@reactour/tour'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -30,6 +31,7 @@ function CustomTabPanel(props: TabPanelProps) {
 }
 
 const UsuariosWeb = () => {
+  const { setCurrentStep } = useTour()
   const [isActive, setIsActive] = useState(false)
   const [isActive1, setIsActive1] = useState(false)
   const params = useParams()
@@ -42,9 +44,11 @@ const UsuariosWeb = () => {
 
     if (newValue == 0) {
       setIsActive(false)
+
       setIsActive1(true)
     } else {
       setIsActive(true)
+      setCurrentStep(28)
       setIsActive1(false)
     }
   }
@@ -73,6 +77,7 @@ const UsuariosWeb = () => {
           <Button
             variant='contained'
             color='inherit'
+            className='step-28'
             sx={{
               borderRadius: 0,
               borderTopRightRadius: '4px',

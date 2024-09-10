@@ -370,7 +370,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
           </Alert>
         </div>
       )}
-      <Grid container spacing={{ xs: 1, md: 6 }}>
+      <Grid container spacing={{ xs: 1, md: 6 }} className='step-6'>
         <Grid item xs={12}>
           <Card>
             <CardHeader

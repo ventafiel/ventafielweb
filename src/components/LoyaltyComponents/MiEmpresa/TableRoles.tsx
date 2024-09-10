@@ -224,7 +224,9 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
               <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
+                iconClassName='text-[22px] text-textSecondary step-31'
+                tourClass='step-32'
+                tourProps={31}
                 options={[
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
@@ -377,7 +379,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
             variant='contained'
             startIcon={<i className='tabler-plus' />}
             onClick={OpenModalCreateNewUser}
-            className='is-full sm:is-auto'
+            className='is-full sm:is-auto step-29'
           >
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoRol}
           </Button>

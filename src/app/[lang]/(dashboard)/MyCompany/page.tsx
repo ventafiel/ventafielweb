@@ -3,12 +3,13 @@ import { Box, Tab, Tabs } from '@mui/material'
 
 import FormCompany from '@/components/MyCompanyComponets/FormCompany'
 import { useParams } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ContactosMyCompany from '@/components/MyCompanyComponets/ContactosMyCompany'
 import KeysCompany from '@/components/MyCompanyComponets/KeysCompany'
 
 import FormApp from '@/components/MyCompanyComponets/FormApp'
 import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
+import { useTour } from '@reactour/tour'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -17,6 +18,19 @@ interface TabPanelProps {
 }
 
 function CustomTabPanel(props: TabPanelProps) {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(0)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const { children, value, index, ...other } = props
 
   return (
@@ -40,6 +54,7 @@ function a11yProps(index: number) {
 }
 
 export default function MyCompany() {
+  const { setCurrentStep } = useTour()
   const [value, setValue] = useState(0)
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -51,10 +66,38 @@ export default function MyCompany() {
       <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '1000px' }}>
         <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
           <Tab label='Generales' {...a11yProps(0)} />
-          <Tab label='Metodos De Pagos' {...a11yProps(1)} />
-          <Tab label='Contactos' {...a11yProps(2)} />
-          <Tab label='App' {...a11yProps(3)} />
-          <Tab label='Keys Empresa' {...a11yProps(4)} />
+          <Tab
+            label='Metodos De Pagos'
+            {...a11yProps(1)}
+            className='step-3'
+            onClick={() => {
+              setCurrentStep(3)
+            }}
+          />
+          <Tab
+            label='Contactos'
+            {...a11yProps(2)}
+            className='step-5'
+            onClick={() => {
+              setCurrentStep(5)
+            }}
+          />
+          <Tab
+            label='App'
+            {...a11yProps(3)}
+            className='step-7'
+            onClick={() => {
+              setCurrentStep(7)
+            }}
+          />
+          <Tab
+            label='Keys Empresa'
+            {...a11yProps(4)}
+            className='step-9'
+            onClick={() => {
+              setCurrentStep(9)
+            }}
+          />
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>

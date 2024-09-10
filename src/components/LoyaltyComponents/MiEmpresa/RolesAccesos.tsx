@@ -23,6 +23,7 @@ import classnames from 'classnames'
 import { GetModulos, GetAcciones, UpdateProducts, GetProducts } from '@/libs/MiEmpresaApi/UserList'
 
 import type { ProductoType, ModuloType, PermisosType } from '@/types/apps/MiEmpresa/UsuariosTypes'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -45,6 +46,14 @@ type AddGeneralsDataPermisos = {
 }
 
 export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 32) {
+      setCurrentStep(32)
+    }
+  })
+
   const [data] = useState({
     Modulo: [
       {
@@ -109,6 +118,7 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
     setVisible('hidden')
     setvisiblePermisos('hidden')
     onClose()
+    setCurrentStep(34)
   }
 
   const Handlerproductos = async (rolid: number) => {
@@ -200,11 +210,11 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
         <Typography variant='h3' component='span'>
           Accesos Rol
         </Typography>
-        <DialogCloseButton onClick={handleClose}>
+        <DialogCloseButton onClick={handleClose} className='step-34'>
           <i className='tabler-x' />
         </DialogCloseButton>
       </DialogTitle>
-      <CardContent>
+      <CardContent className='step-33'>
         <Grid container spacing={8} marginTop={3} marginLeft={10}>
           <Grid item xs={12} sm={8} md={6} lg={3.7}>
             <TextField

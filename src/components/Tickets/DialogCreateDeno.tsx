@@ -14,9 +14,10 @@ import Alert from '@mui/material/Alert'
 // import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -24,6 +25,14 @@ type Prop = {
 }
 
 const DialogCreateDeno = ({ open, onClose }: Prop) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 14) {
+      setCurrentStep(14)
+    }
+  })
+
   const param = useParams()
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
@@ -41,6 +50,7 @@ const DialogCreateDeno = ({ open, onClose }: Prop) => {
   const handleClose = () => {
     onClose()
     setDenominacion(0)
+    setCurrentStep(15)
   }
 
   const handleOnclick = () => {
@@ -56,6 +66,7 @@ const DialogCreateDeno = ({ open, onClose }: Prop) => {
         setAlert({ message: 'Ocurrio un Error en la Creacion', severity: 'error' })
       }
     })
+    setCurrentStep(15)
   }
 
   return (
@@ -101,7 +112,7 @@ const DialogCreateDeno = ({ open, onClose }: Prop) => {
             <i className='tabler-x' />
           </DialogCloseButton>
         </DialogTitle>
-        <DialogContent>
+        <DialogContent className='step-15'>
           <CardContent className='flex justify-center flex-col items-center gap-10'>
             <Grid container spacing={8} justifyContent='center'>
               <Grid item xs={12} sm={20} md={10} lg={8} className='flex justify-center'>
