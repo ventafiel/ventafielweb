@@ -1,8 +1,10 @@
-import type { OfertasType } from './Oferta'
-
 export type categoriesWithOffersType = {
-  categoryWithId: OfertasType
-  offertsIdDTOs: OffertsIdDTO[]
+  id: number
+  nombre: string
+  empresaid: number
+  estado: string
+  descripcion: string
+  offerts: OffertsIdDTO[]
 }
 
 type OffertsIdDTO = {

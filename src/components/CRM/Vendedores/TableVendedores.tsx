@@ -124,7 +124,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVendedores = () => {
-  const infoValues = JSON.parse(localStorage.getItem('sellerId')!)
+  const infoValues = JSON.parse(localStorage.getItem('Values')!)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -147,12 +147,9 @@ const TableVendedores = () => {
 
   const [contador, setContador] = useState(1)
 
-  const param = {
-    sellerIdL: infoValues
-  }
 
   useEffect(() => {
-    GetVendedoresList(param).then(response => {
+    GetVendedoresList(infoValues.sellerId).then(response => {
       if (Array.isArray(response)) {
         setData(prevData => [...prevData, ...response])
       }
