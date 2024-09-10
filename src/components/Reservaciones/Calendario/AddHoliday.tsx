@@ -8,7 +8,6 @@ import Box from '@mui/material/Box'
 import Drawer from '@mui/material/Drawer'
 import Switch from '@mui/material/Switch'
 import Button from '@mui/material/Button'
-import MenuItem from '@mui/material/MenuItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -28,14 +27,12 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservacion_Personal, CreateReservaciones_Disponibles, CreateReservaciones_Espacio, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+
+import { CreateReservacion_Personal } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 
-import { Alert } from '@mui/material'
 import { locale } from 'moment'
 
 
@@ -54,13 +51,6 @@ interface DefaultStateType {
   endDate: Date | string
   startDate: Date | string
   guests: string[] | undefined
-}
-
-type Localidades = {
-  localidad?: {ID: number, Nombre: string} []
-}
-type Articulos = {
-  articulos?: {id: number, nombre: string, localizacion: number,  cantidad: number, precio: number} []
 }
 
 
@@ -124,9 +114,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
 
-
-  const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
-  const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
   const TipoNegocios = JSON.parse(localStorage.getItem("TipoNegocio")!)
 
   const params = useParams()

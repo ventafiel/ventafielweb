@@ -21,11 +21,12 @@ import { Button, Card, CardContent, CardHeader, Checkbox, FormControl, Grid, Out
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useRouter } from 'next/navigation'
 import { getLocalizedUrl } from '@/utils/i18n'
+
 import type { Locale } from '@/configs/i18n'
 import type { OperadoresType, Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import  moment from 'moment'
 import { CreateOperador, UpdateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
-import { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
+import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
@@ -46,8 +47,7 @@ type OperariosData = {
 const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) => {
 
   const UserInfo:any = JSON.parse(localStorage.getItem('Values')!)
-  const ITEM_HEIGHT = 48;
-  const ITEM_PADDING_TOP = 8;
+
 
 
  const datarequest = UseFidelizacionHook(GetServices, UserInfo.empresaId) 
@@ -72,9 +72,11 @@ function getStyles(name:any, personName:any, theme:any) {
    const {
      target: { value },
    } = event;
+
    setPersonName(
-     // On autofill we get a stringified value.
+
      typeof value === 'string' ? value.split(',') : value,
+
    );
  };
 
@@ -320,10 +322,15 @@ function getStyles(name:any, personName:any, theme:any) {
                     onChange={handleChange}
                     input={<OutlinedInput/>}
                     renderValue={(selected) => {
+
                       if(selected.length === 0){
-                        return <em>Servicios...</em>;
+
+                        return <em>Servicios...</em>
+
                       }
+
                       return selected.join(', ');
+                      
                     }}
                     >
                     {DataServicios?.map((x) => (
