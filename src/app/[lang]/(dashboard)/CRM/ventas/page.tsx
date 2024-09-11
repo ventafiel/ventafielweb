@@ -1,7 +1,11 @@
 'use client'
 
-import TableVendedores from '@/components/CRM/Vendedores/TableVendedores'
+import TableVentas from '@/components/CRM/Ventas/TableVentas'
 
 export default function CRM() {
-  return <TableVendedores />
+  return (
+    <div>
+      <TableVentas />
+    </div>
+  )
 }
