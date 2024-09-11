@@ -38,14 +38,16 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import {
-  getAllCustomers,
-  getAllCountries
+  getAllCustomers
+
+  // getAllCountries
 
   // getAllStates,
   // getAllCities,
   // getCustomer
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+
+// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
 import CustomAvatar from '@core/components/mui/Avatar'
 
@@ -258,7 +260,7 @@ const EstadoCuentaCliente = () => {
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('id', {
+      columnHelper.accessor('nombre', {
         header: TraduccionPages(params)!.Tickets.EstadoCuenta.id,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -272,7 +274,7 @@ const EstadoCuentaCliente = () => {
           </div>
         )
       }),
-      columnHelper.accessor('numero', {
+      columnHelper.accessor('puntos', {
         header: TraduccionPages(params)!.Tickets.EstadoCuenta.Numero,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -285,7 +287,7 @@ const EstadoCuentaCliente = () => {
         )
       }),
 
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('tarjetaid', {
         header: TraduccionPages(params)!.Tickets.EstadoCuenta.Fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -298,7 +300,7 @@ const EstadoCuentaCliente = () => {
         )
       }),
 
-      columnHelper.accessor('monto', {
+      columnHelper.accessor('telefono', {
         header: TraduccionPages(params)!.Tickets.EstadoCuenta.Monto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -311,7 +313,7 @@ const EstadoCuentaCliente = () => {
         )
       }),
 
-      columnHelper.accessor('concepto', {
+      columnHelper.accessor('correo', {
         header: TraduccionPages(params)!.Tickets.EstadoCuenta.Concepto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -337,7 +339,7 @@ const EstadoCuentaCliente = () => {
         )
       }),
 
-      columnHelper.accessor('usuario', {
+      columnHelper.accessor('estado', {
         header: TraduccionPages(params)!.Tickets.EstadoCuenta.Usuario,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
