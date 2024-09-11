@@ -99,6 +99,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
       })}
     >
       <TourProvider
+        showDots={false}
         steps={
           productName == 'home'
             ? fidelizacionSteps
@@ -124,6 +125,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
                                 ? ticketSteps
                                 : []
         }
+        badgeContent={({ totalSteps, currentStep }) => currentStep + 1 + '/' + totalSteps}
         beforeClose={() => {
           localStorage.setItem('isTourOpen', 'false')
         }}
