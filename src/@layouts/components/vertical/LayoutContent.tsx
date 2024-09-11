@@ -2,7 +2,7 @@
 
 // Third-party Imports
 import classnames from 'classnames'
-import { usePathname, redirect, useParams } from 'next/navigation'
+import { usePathname, redirect } from 'next/navigation'
 
 // Type Imports
 import type { ChildrenType } from '@core/types'
@@ -38,8 +38,6 @@ const LayoutContent = ({ children }: ChildrenType) => {
   const contentCompact = settings.contentWidth === 'compact'
   const contentWide = settings.contentWidth === 'wide'
   const pathname = usePathname()
-  const params = useParams()
-  let locale = params.lang
 
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
 

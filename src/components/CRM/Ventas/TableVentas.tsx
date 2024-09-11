@@ -58,10 +58,9 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { Grid, IconButton } from '@mui/material'
+import { Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import OptionMenu from '@/@core/components/option-menu'
 import type { VentasTableTypes } from '@/types/apps/CRM/VentasTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
 import { GetVentasList } from '@/libs/CRMApi/VentasRequestApi'
@@ -138,7 +137,7 @@ const TableVentas = () => {
 
   //const [updated, setUpdateTable] = useState(false)
 
-  const [dataDetails, setDataDatails] = useState()
+  const [dataDetails /* setDataDatails */] = useState()
 
   //const [updated, setUpdateTable] = useState(false)
 
@@ -157,12 +156,12 @@ const TableVentas = () => {
     })
   }, [year])
 
-  const handleClickOpen = (rowdata: any, type: number) => {
+  /* const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
       setOpenInfo(true)
       setDataDatails(rowdata)
     }
-  }
+  } */
 
   const handleClose = () => {
     setOpenInfo(false)
