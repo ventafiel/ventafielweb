@@ -192,12 +192,35 @@ const NavbarContent: React.FC = () => {
       Reservaciones: {
         [TraduccionPages(params).Reseervaciones.Configuracion]: 'step-6'
       },
+      Vouchers: {
+        [TraduccionPages(params).Comprobante.Secuencias]: 'step-9',
+        [TraduccionPages(params).Comprobante.Reporte_Venta]: 'step-21',
+        [TraduccionPages(params).Comprobante.Cliente_Final]: 'step-23'
+      },
+      Tickets: {
+        [TraduccionPages(params).Tickets.Ordenes]: 'step-5',
+        [TraduccionPages(params).Tickets.Verificacion_de_Tickets]: 'step-7',
+        [TraduccionPages(params).Tickets.Generar]: 'step-11',
+        [TraduccionPages(params).Tickets.Configuracion]: 'step-13',
+        [TraduccionPages(params).Tickets.Auditoria]: 'step-17'
+      },
       Support: {
         [TraduccionPages(params).Support.Contactos]: 'step-11'
+      },
+      MyCompany: {
+        [TraduccionPages(params).Empresa.Sucursales]: 'step-12',
+        [TraduccionPages(params).Empresa.Usuario]: 'step-21',
+        [TraduccionPages(params).Empresa.EstadoCuenta]: 'step-39',
+        [TraduccionPages(params).Empresa.terminales]: 'step-42'
       }
     }
 
     return steps[productName]?.[name] || null
+  }
+
+  const openTour = () => {
+    localStorage.setItem('isTourOpen', 'true')
+    window.location.reload()
   }
 
   const links = menuItems.map((item, index) => (
@@ -246,12 +269,19 @@ const NavbarContent: React.FC = () => {
                     ? 'step-7'
                     : productName == 'Sorteo'
                       ? 'step-3'
-                      : ''
+                      : productName == 'Vouchers'
+                        ? 'step-8'
+                        : productName == 'Tickets'
+                          ? 'step-4'
+                          : productName == 'MyCompany'
+                            ? 'step-11'
+                            : ''
           }`}
         >
           {' '}
           {/* Adjusted for horizontal layout */}
           {links}
+          <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tutorial}</MenuItem>
         </MenuList>
 
         <div className='flex items-center gap-2'>

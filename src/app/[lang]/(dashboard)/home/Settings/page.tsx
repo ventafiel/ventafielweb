@@ -60,16 +60,8 @@ const Page = () => {
 
   const { setIsOpen, setCurrentStep } = useTour()
 
-  // const { isOpen } = useTour()
-
-  setIsOpen(prev => !prev)
-  setCurrentStep(8)
-
-  //console.log(isOpen)
-
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
 
   useEffect(() => {

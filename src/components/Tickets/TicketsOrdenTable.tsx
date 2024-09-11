@@ -608,7 +608,9 @@ const TicketsOrdenTable = () => {
               placeholder={TraduccionPages(param).Tickets.OrdenesTabla.buscar}
               className='is-full sm:is-auto'
             />
-            <Buttonexport data={data} />
+            <div className='step-6'>
+              <Buttonexport data={data} />
+            </div>
             <Button
               color='primary'
               variant='tonal'

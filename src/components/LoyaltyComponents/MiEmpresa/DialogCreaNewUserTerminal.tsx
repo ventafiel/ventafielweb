@@ -25,6 +25,7 @@ import { InsertUsuarioTerminale, ModificarUsuarioTerminal } from '@/libs/Fideliz
 import Alert from '@mui/material/Alert'
 import { useDropzone } from 'react-dropzone'
 import { makeStyles } from '@mui/styles'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -54,6 +55,13 @@ type AddGeneralsDatainfoEmpresa = {
 }
 
 export default function DialogCreaNewUserTerminal({ open, onClose, params, datos, Refrescardata }: Prop) {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 37) {
+      setCurrentStep(37)
+    }
+  })
   let pass = false
 
   const Values = JSON.parse(localStorage.getItem('Values')!)
@@ -119,6 +127,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
     reset()
     reset(Data)
     reset(datos)
+    setCurrentStep(38)
   }
 
   const dataStatus = [
@@ -197,6 +206,8 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
 
       return null
     }
+
+    setCurrentStep(38)
   }
 
   // = dataFiltro.User?.map(x => x.foto)
@@ -252,6 +263,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
         })
       }
     }, 1000)
+    setCurrentStep(38)
   }
 
   useEffect(() => {
@@ -315,7 +327,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
             <i className='tabler-x' />
           </DialogCloseButton>
         </DialogTitle>
-        <DialogContent>
+        <DialogContent className='step-38'>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={2}>
               <Grid
@@ -326,7 +338,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
               >
                 <div {...getRootProps()} style={{ display: 'inline-block' }}>
                   <input {...getInputProps()} />
-                  <IconButton component='span' sx={{ marginRight: 10 }}>
+                  <IconButton component='span' sx={{ marginRight: 10 }} className='step-37'>
                     <Avatar variant='circular' className={classes.avatar}>
                       {image ? (
                         <img src={image} alt='Uploaded' className={classes.image} />

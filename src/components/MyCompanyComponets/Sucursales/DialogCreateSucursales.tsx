@@ -16,6 +16,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -55,10 +56,19 @@ type MiObjeto = {
 }
 
 const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 16) {
+      setCurrentStep(16)
+    }
+  })
+
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(17)
   }
 
   let ultimoId: MiObjeto | undefined
@@ -160,6 +170,7 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
       .catch(error => {
         setAlert({ message: error, severity: 'error' })
       })
+    setCurrentStep(17)
   }
 
   return (
@@ -210,7 +221,7 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
         </DialogTitle>
 
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-17'>
             <Grid container spacing={6}>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField

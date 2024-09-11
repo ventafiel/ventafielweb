@@ -1,13 +1,16 @@
 export type ClientesTypes2 = {
   acciones: string
 
-  id: number
-  EmpresaId: number
+  idProfile: number
+  empresaId: number
   nombre: string
+  apellido: string
+  direccion: string
   correo?: string
-  password: string
-
+  contraseña: string
+  telefono: string
   isEnable: boolean
   confirmPassword: string
   imageUrl: string
+  cedula: string
 }

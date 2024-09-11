@@ -8,7 +8,8 @@ export type OperadoresType = {
     empresaId: number,
     FechaCreacion: string,
     isEnable: boolean,
-    Image_Url: string
+    Image_Url: string,
+    Servicio: Array<number>
 }
 
 export type Disponibilidad = {

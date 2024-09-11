@@ -10,6 +10,7 @@ import { Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
+import { useTour } from '@reactour/tour'
 
 type DataType = {
   icon: string
@@ -19,6 +20,19 @@ type DataType = {
 }
 
 export default function Ordenes() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(5)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [DatosCards, setDatosCards] = useState<any>({

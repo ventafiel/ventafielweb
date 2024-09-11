@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { NewRol, UpdateRol } from '@/libs/MiEmpresaApi/UserList'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -21,6 +22,13 @@ type Rol = {
 }
 
 export default function CreateRol({ open, onClose, Filtros, params, Refrescardata }: Prop) {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 29) {
+      setCurrentStep(29)
+    }
+  })
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
@@ -35,6 +43,7 @@ export default function CreateRol({ open, onClose, Filtros, params, Refrescardat
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(30)
   }
 
   const handlerCreate = async () => {
@@ -109,7 +118,7 @@ export default function CreateRol({ open, onClose, Filtros, params, Refrescardat
         </DialogTitle>
         <DialogContent>
           <CardContent
-            className='flex justify-between flex-col items-center md:items-center md:flex-row gap-6'
+            className='flex justify-between flex-col items-center md:items-center md:flex-row gap-6 step-30'
             sx={{ textAlign: 'center', width: '100%' }}
           >
             <Grid container spacing={2} marginTop={3} justifyContent='center'>

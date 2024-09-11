@@ -631,3 +631,396 @@ export const soporteSteps = [
       'En caso de que quieras un soporte mas directo, puedes contactar a uno de ellos para solucionar tu inquietud.'
   }
 ]
+
+export const comprobanteSteps = [
+  {
+    selector: '.step-1',
+    content: 'Estas son tarjetas, brinda información adicional sobre cada módulo de la aplicación.'
+  },
+  {
+    selector: '.step-2',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios como año y mes. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Aquí puedes buscar y filtrar entre tus comprobantes.'
+  },
+  {
+    selector: '.step-4',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-5',
+    content: 'Para crear una Factura, dale click aqui.'
+  },
+  {
+    selector: '.step-6',
+    content: 'Para crear una Factura, dale click aqui.'
+  },
+  {
+    selector: '.step-7',
+    content: 'Debes llenar cada campo y luego hacer click en guardar o cancelar.'
+  },
+  {
+    selector: '.step-8',
+    content: 'Estos son los módulos.'
+  },
+  {
+    selector: '.step-9',
+    content: 'Selecciona Secuencias.'
+  },
+  {
+    selector: '.step-10',
+    content: 'Modulo de secuencia, dale a siguiente ->.'
+  },
+  {
+    selector: '.step-11',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-12',
+    content: 'Puedes Modificar, eliminar y refrescar un NCF, selecciona modificar NFC.'
+  },
+  {
+    selector: '.step-13',
+    content: 'Modifica los campos que necesites cambiar y luego haz click en el botón de guardar o cancelar.'
+  },
+  {
+    selector: '.step-14',
+    content: 'Para crear un NCF dale click aqui.'
+  },
+  {
+    selector: '.step-15',
+    content: 'Llena todos los campos y luego dale a guardar o cancelar.'
+  },
+  {
+    selector: '.step-16',
+    content: 'Dale aqui para desplegar mas opciones.'
+  },
+  {
+    selector: '.step-17',
+    content:
+      'Puedes Activar una Nueva generacion, activar un nfc y subir un certificado digital. Selecciona Subir certificado digital.'
+  },
+  {
+    selector: '.step-18',
+    content: 'Agrega el certificado dando le click al boton.'
+  },
+  {
+    selector: '.step-19',
+    content: 'Inserta la contraseña.'
+  },
+  {
+    selector: '.step-20',
+    content: 'Luego de llenar todos los campos, selecciona guardar o cancelar.'
+  },
+  {
+    selector: '.step-21',
+    content: 'Selecciona Reporte de Venta.'
+  },
+  {
+    selector: '.step-22',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios.'
+  },
+  {
+    selector: '.step-23',
+    content: 'Selecciona Cliente Final.'
+  },
+  {
+    selector: '.step-24',
+    content: 'Haz Click aqui para añadir un nuevo cliente final.'
+  },
+  {
+    selector: '.step-25',
+    content: 'Llena todos los campos y luego dale a guardar o cancelar.'
+  },
+  {
+    selector: '.step-26',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-27',
+    content: 'Selecciona Modificar.'
+  },
+  {
+    selector: '.step-28',
+    content: 'Modifica los campos que necesites cambiar y luego haz click en el botón de guardar o cancelar.'
+  }
+]
+
+export const miEmpresaSteps = [
+  {
+    selector: '.step-1',
+    content: 'En este apartado debes de llenar la informacion general de la empresa.'
+  },
+  {
+    selector: '.step-2',
+    content:
+      'Puedes personalizar el aspecto de toda la aplicacion en este apartado, como la imagen que se ve en el lado izquierdo superior y los colores de los botones y graficos de las tarjetas.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Selecciona Metodos de pagos'
+  },
+  {
+    selector: '.step-4',
+    content: 'Aqui puedes añadir un nuevo metodo de pago, dale a siguiente -->'
+  },
+  {
+    selector: '.step-5',
+    content: 'Selecciona contactos'
+  },
+  {
+    selector: '.step-6',
+    content: 'Apartado de contactos de la empresa, llena todos los campos y luego dale a aceptar'
+  },
+  {
+    selector: '.step-7',
+    content: 'Selecciona APP'
+  },
+  {
+    selector: '.step-8',
+    content:
+      'En este apartado debes de detallar las informaciones generales de tu aplicacion, llena todos los campos y luego dale a guardar'
+  },
+  {
+    selector: '.step-9',
+    content: 'Selecciona Keys Empresa'
+  },
+  {
+    selector: '.step-10',
+    content:
+      'Aquí gestionarás las claves de acceso esenciales para la integración de servicios externos con tu aplicación. En esta sección, se encuentran tres tipos de claves, las de Uber, CardNet y Paypal, luego de llenar todos los campos dale click en aceptar'
+  },
+  {
+    selector: '.step-11',
+    content: 'Estos son los modulos'
+  },
+  {
+    selector: '.step-12',
+    content: 'Selecciona Sucursales'
+  },
+  {
+    selector: '.step-13',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios como nombre de la empresa y estado. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.'
+  },
+  {
+    selector: '.step-14',
+    content: 'Puedes buscar y filtrar entre tus sucarsales.'
+  },
+  {
+    selector: '.step-15',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-16',
+    content: 'Para agregar una nueva sucursal a la tabla, haz click aqui.'
+  },
+  {
+    selector: '.step-17',
+    content:
+      'Agrega la ubicacion de tu sucursal llenando todos los campos, luego de completar lo, haz click en Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-18',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-19',
+    content: 'Puedes modificar o eliminar una sucursal aqui, selecciona Modificar.'
+  },
+  {
+    selector: '.step-20',
+    content: 'Modifica los campos que necesites cambiar y luego dale click a Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-21',
+    content: 'Selecciona Usuarios.'
+  },
+  {
+    selector: '.step-22',
+    content: 'Para crear un nuevo usuario web, haz click aqui.'
+  },
+  {
+    selector: '.step-23',
+    content: 'Puedes Agregar una imagen dandole click aqui.'
+  },
+  {
+    selector: '.step-24',
+    content:
+      'Llena todos los campos y otorgale los permisos que requiere el nuevo usuario. Luego dale click a Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-25',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-26',
+    content: 'Selecciona Asignar Rol.'
+  },
+  {
+    selector: '.step-27',
+    content: 'Aqui puedes cambiar el rol del usuario, dale a guardar o cancelar.'
+  },
+  {
+    selector: '.step-28',
+    content: 'Selecciona Roles y Permisos.'
+  },
+  {
+    selector: '.step-29',
+    content: 'Haz click aqui para crear un nuevo rol.'
+  },
+  {
+    selector: '.step-30',
+    content: 'Asignale un nombre al nuevo rol y luego dale a Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-31',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-32',
+    content: 'Selecciona Configurar permisos.'
+  },
+  {
+    selector: '.step-33',
+    content:
+      'En este apartado puedes darle o quitarle el acceso al usuario seleccionado en los productos y modulos que especifiques, para habilitar un producto selecciona el check, para habilitar un modulo dale a la flecha " > " y selecciona los modulos. Tambien puedes permitirle hacer acciones especificas correspondientes a dicho modulo denominadas Funciones.'
+  },
+  {
+    selector: '.step-34',
+    content: 'Luego de configurar el acceso cierra la ventana dandole a la X en la esquina superior derecha.'
+  },
+  {
+    selector: '.step-35',
+    content: 'Selecciona Usuarios Terminales.'
+  },
+  {
+    selector: '.step-36',
+    content: 'Haz click aqui para crear un nuevo usuario terminal.'
+  },
+  {
+    selector: '.step-37',
+    content: 'Puedes Agregar una imagen dandole click aqui.'
+  },
+  {
+    selector: '.step-38',
+    content:
+      'Llena todos los campos y otorgale los permisos que requiere el nuevo usuario. Luego dale click a Guardar o Cancelar.'
+  },
+  {
+    selector: '.step-39',
+    content: 'Selecciona Estado de cuenta.'
+  },
+  {
+    selector: '.step-40',
+    content: 'Para hacer un pago dale click aqui.'
+  },
+  {
+    selector: '.step-41',
+    content:
+      'Selecciona el metodo de pago luego de haber seleccionado las facturas a pagarar en la tabla, pero de momento dale a cancelar para seguir con el tutorial.',
+    padding: {
+      mask: [10, 10, 80, 10]
+    }
+  },
+  {
+    selector: '.step-42',
+    content: 'Selecciona Terminales.'
+  },
+  {
+    selector: '.step-43',
+    content: 'Modulo de terminales, selecciona siguiente -->.'
+  },
+  {
+    selector: '.step-44',
+    content: 'Para ver más acciones, haz click aquí.'
+  },
+  {
+    selector: '.step-45',
+    content: 'Puedes Activar o Inactivar una terminal.'
+  }
+]
+
+export const ticketSteps = [
+  {
+    selector: '.step-1',
+    content: 'Estas tarjetas brindan información adicional sobre cada módulo.'
+  },
+  {
+    selector: '.step-2',
+    content:
+      'Usa los filtros para personalizar la vista de la tabla. Puedes filtrar los datos por diferentes criterios. Simplemente selecciona el filtro deseado, y la tabla se actualizará para mostrar solo los resultados relevantes, facilitando la búsqueda y análisis de la información.'
+  },
+  {
+    selector: '.step-3',
+    content: 'Aquí puedes buscar y filtrar entre tus tickets.'
+  },
+  {
+    selector: '.step-4',
+    content: 'Estos son los modulos...'
+  },
+  {
+    selector: '.step-5',
+    content: 'Selecciona Ordenes.'
+  },
+  {
+    selector: '.step-6',
+    content:
+      'Al hacer click en el botón exportar, podrás descargar toda la información de la tabla en un archivo Excel.'
+  },
+  {
+    selector: '.step-7',
+    content: 'Selecciona Validacion de Tickets.'
+  },
+  {
+    selector: '.step-8',
+    content: 'Puedes buscar los tickets insertando el numero del ticket separandolo por coma.'
+  },
+  {
+    selector: '.step-9',
+    content: 'Para validar un ticket dale click aqui.'
+  },
+  {
+    selector: '.step-10',
+    content: 'Inserta el NCF y luego dale click a Aceptar o Salir.'
+  },
+  {
+    selector: '.step-11',
+    content: 'Selecciona Generar Tickets.'
+  },
+  {
+    selector: '.step-12',
+    content:
+      'Para generar un ticket llena todos los campos y luego dale a generar tickets, de momento dale a siguiente para seguir con el tutorial -->.'
+  },
+  {
+    selector: '.step-13',
+    content: 'Selecciona Configuracion.'
+  },
+  {
+    selector: '.step-14',
+    content: 'Para agregar un nuevo valor a la tabla, dale click aqui.'
+  },
+  {
+    selector: '.step-15',
+    content: 'Agrega la denominacion y luego dale a guardar o cancelar.'
+  },
+  {
+    selector: '.step-16',
+    content: 'Puedes eliminar el valor dandole click aqui, selecciona siguiente -->.'
+  },
+  {
+    selector: '.step-17',
+    content: 'Selecciona Auditoria.'
+  },
+  {
+    selector: '.step-18',
+    content: 'Puedes filtrar los datos de la tabla por fecha de inicio y de fin.'
+  }
+]

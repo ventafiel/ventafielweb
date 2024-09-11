@@ -92,60 +92,70 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const initialgeneralData: ClientesTypes2 = {
-    id: data?.id || 0,
-    EmpresaId: valor.empresaId,
+    idProfile: data?.idProfile ?? 0,
+    empresaId: valor.empresaId,
     nombre: data?.nombre || '',
+    apellido: data?.apellido || '',
     correo: data?.correo || '',
-    password: data?.password || '',
+    contraseña: data?.contraseña || '',
 
     isEnable: data?.isEnable || false,
-    confirmPassword: data?.password || '',
+    confirmPassword: data?.contraseña || '',
     imageUrl: data?.imageUrl || '',
+    direccion: data?.direccion || '',
+    telefono: data?.telefono || '',
+    cedula: data?.cedula || '',
     acciones: ''
   }
 
   const [value, setValue] = useState<ClientesTypes2>(initialgeneralData)
+  const [originalImageUrl, setOriginalImageUrl] = useState<string | undefined>(data?.imageUrl)
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   useEffect(() => {
     setValue(initialgeneralData)
+    setOriginalImageUrl(data?.imageUrl)
     console.log('Data:', data?.correo)
   }, [data])
 
   const GuardarCliente = async (params: ClientesTypes2) => {
-    if (params.password !== params.confirmPassword) {
-      ;<Alert severity='error'>
-        <AlertTitle>Error</AlertTitle>
-        Las contraseñas no coinciden
-      </Alert>
+    if (params.contraseña !== params.confirmPassword) {
+      setAlert({ severity: 'error', message: 'Las contraseñas no coinciden' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
 
       return
     }
 
-    params.EmpresaId = valor.empresaId
+    params.empresaId = valor.empresaId
     params.nombre = value.nombre
+    params.apellido = value.apellido
+    params.direccion = value.direccion
     params.correo = value.correo
-    params.password = value.password
-
+    params.contraseña = value.contraseña
+    params.telefono = value.telefono
+    params.cedula = value.cedula
     params.isEnable = value.isEnable
-    params.imageUrl = await UploadFile()
+    params.imageUrl = files.length > 0 ? await UploadFile() : originalImageUrl
 
     try {
-      if (params.id > 0) {
-        console.log('Datos editados', params)
-
+      if (params.idProfile > 0) {
         await EditarCliente(params)
-
-        //await UploadFile()
       } else {
         await InsertarCliente(params)
-
-        // await UploadFile()
       }
 
       onCloseUpdate()
     } catch (error) {
       console.error('Error al guardar el cliente:', error)
     }
+
+    location.reload()
   }
 
   //const [validacion, setValidacion] = useState(false)
@@ -223,6 +233,26 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            <AlertTitle>Error</AlertTitle>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
@@ -255,7 +285,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
           <DialogContent>
             <CardContent className='flex flex-col md:flex-row gap-6'>
               <Grid container spacing={2}>
-                <Grid item xs={12} md={4} className={type == 0 ? 'step-10' : ''}>
+                <Grid item xs={12} md={4}>
                   <StyledBox {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
                     {value.imageUrl ? (
@@ -273,8 +303,8 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                   </StyledBox>
                 </Grid>
                 <Grid item xs={12} md={8}>
-                  <Grid container spacing={2}>
-                    <Grid item xs={12} md={6}>
+                  <Grid container spacing={3}>
+                    <Grid item xs={12} md={4}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre}</Typography>
                       <CustomTextField
                         value={value?.nombre || ''}
@@ -282,7 +312,22 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         placeholder=''
                       />
                     </Grid>
-
+                    <Grid item xs={12} md={4}>
+                      <Typography>Apellido</Typography>
+                      <CustomTextField
+                        value={value.apellido}
+                        onChange={e => setValue({ ...value, apellido: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
+                    <Grid item xs={12} md={4}>
+                      <Typography>Cedula</Typography>
+                      <CustomTextField
+                        value={value.cedula}
+                        onChange={e => setValue({ ...value, cedula: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
                     <Grid item xs={12} md={6}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Correo}</Typography>
                       <CustomTextField
@@ -291,12 +336,19 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         placeholder=''
                       />
                     </Grid>
-
+                    <Grid item xs={12} md={6}>
+                      <Typography>Telefono</Typography>
+                      <CustomTextField
+                        value={value.telefono}
+                        onChange={e => setValue({ ...value, telefono: e.target.value })}
+                        placeholder=''
+                      />
+                    </Grid>
                     <Grid item xs={12} md={6}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
                       <CustomTextField
-                        value={value?.password}
-                        onChange={e => setValue({ ...value, password: e.target.value })}
+                        value={value?.contraseña}
+                        onChange={e => setValue({ ...value, contraseña: e.target.value })}
                         placeholder=''
                       />
                     </Grid>
@@ -306,6 +358,17 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value.confirmPassword}
                         onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
                         placeholder=''
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Typography>Direccion</Typography>
+                      <CustomTextField
+                        value={value.direccion}
+                        onChange={e => setValue({ ...value, direccion: e.target.value })}
+                        placeholder=''
+                        fullWidth
+                        multiline
+                        rows={2}
                       />
                     </Grid>
                   </Grid>

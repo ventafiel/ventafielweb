@@ -49,6 +49,7 @@ export type SidebarLeftProps = {
   handleAllCalendars: (val: boolean) => void
   handleSelectEvent: (event: EventType | null) => void
   handleCalendarsUpdate: (val: String) => void
+  handleLeftSidebarHoliday: () => void
 }
 
 export type AddEventSidebarType = {
