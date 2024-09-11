@@ -91,6 +91,7 @@ function Listado() {
         estado: prev?.estado ?? '',
         nombre: prev?.nombre ?? '',
         renglon: prev?.renglon ?? '',
+        img2: prev?.img2 ?? '',
         [key]: value
       }
     })
