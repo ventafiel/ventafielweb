@@ -19,6 +19,7 @@ import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
+import AddHoliday from './AddHoliday'
 
 // CalendarColors Object
 const calendarsColor: any = {
@@ -34,6 +35,8 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState<boolean>(false)
+  const [addEventHolidayOpen, setaddEventHolidayOpen] = useState<boolean>(false)
+
 
   // Vars
   const initialState: CalendarType = {
@@ -47,6 +50,9 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   const mdAbove = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
 
   const handleLeftSidebarToggle = () => setLeftSidebarOpen(!leftSidebarOpen)
+
+  const handleLeftSidebarHoliday = () => setaddEventHolidayOpen(!addEventHolidayOpen)
+
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
@@ -175,6 +181,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         handleCalendarsUpdate={handleCalendarsUpdate}
         handleLeftSidebarToggle={handleLeftSidebarToggle}
         handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+        handleLeftSidebarHoliday={handleLeftSidebarHoliday}
       />
 
       <div
@@ -196,6 +203,16 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
       </div>
 
       {handlerAddEvent()}
+
+      <AddHoliday 
+         calendars={calendars}
+         calendarApi={calendarApi}
+         handleAddEvent={handleAddEvent}
+         handleUpdateEvent={handleUpdateEvent}
+         handleDeleteEvent={handleDeleteEvent}
+         addEventSidebarOpen={addEventHolidayOpen}
+         handleAddEventSidebarToggle={handleLeftSidebarHoliday}
+         handleSelectEvent={handleSelectEvent} />
     </>
   )
 }

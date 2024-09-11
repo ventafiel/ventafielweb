@@ -109,20 +109,25 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   }
 
   const [value, setValue] = useState<ClientesTypes2>(initialgeneralData)
+  const [originalImageUrl, setOriginalImageUrl] = useState<string | undefined>(data?.imageUrl)
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   useEffect(() => {
     setValue(initialgeneralData)
+    setOriginalImageUrl(data?.imageUrl)
     console.log('Data:', data?.correo)
   }, [data])
 
   const GuardarCliente = async (params: ClientesTypes2) => {
     if (params.contraseña !== params.confirmPassword) {
-      ;<div className='flex flex-col gap-4'>
-        <Alert severity='error'>
-          <AlertTitle>Error</AlertTitle>
-          Las contraseñas no coinciden
-        </Alert>
-      </div>
+      setAlert({ severity: 'error', message: 'Las contraseñas no coinciden' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
 
       return
     }
@@ -136,7 +141,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     params.telefono = value.telefono
     params.cedula = value.cedula
     params.isEnable = value.isEnable
-    params.imageUrl = await UploadFile()
+    params.imageUrl = files.length > 0 ? await UploadFile() : originalImageUrl
 
     try {
       if (params.idProfile > 0) {
@@ -149,6 +154,8 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     } catch (error) {
       console.error('Error al guardar el cliente:', error)
     }
+
+    location.reload()
   }
 
   //const [validacion, setValidacion] = useState(false)
@@ -226,6 +233,26 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            <AlertTitle>Error</AlertTitle>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'

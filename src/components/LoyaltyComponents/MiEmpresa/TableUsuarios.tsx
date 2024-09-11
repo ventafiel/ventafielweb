@@ -232,7 +232,9 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
               <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
+                iconClassName='text-[22px] text-textSecondary step-25'
+                tourClass='step-26'
+                tourProps={25}
                 options={[
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
@@ -456,7 +458,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
               variant='contained'
               startIcon={<i className='tabler-plus' />}
               onClick={OpenModalCreateNewUser}
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-22'
             >
               {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
             </Button>

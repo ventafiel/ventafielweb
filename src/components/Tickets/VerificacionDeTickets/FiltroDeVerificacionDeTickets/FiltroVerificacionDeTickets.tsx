@@ -109,6 +109,7 @@ const FiltroVerificacionDeTickets = ({ TicketsAValidar }: { TicketsAValidar: any
                 onChange={e => setBusqueda(e.target.value)}
                 fullWidth
                 required
+                className='step-8'
                 id='ticketNumber'
                 label={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busqueda}
                 placeholder={TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.busquedaPlaceholder}

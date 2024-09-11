@@ -15,7 +15,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import { Grid } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useTour } from '@reactour/tour'
 
 type RoleDialogProps = {
   open: boolean
@@ -24,12 +25,21 @@ type RoleDialogProps = {
 }
 
 const DialogValidarTicket = ({ open, setOpen, NcfData }: RoleDialogProps) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 9) {
+      setCurrentStep(9)
+    }
+  })
+
   // States
 
   const [ncf, setncf] = useState('')
 
   const handleClose = () => {
     setOpen(false)
+    setCurrentStep(10)
   }
 
   return (
@@ -46,7 +56,7 @@ const DialogValidarTicket = ({ open, setOpen, NcfData }: RoleDialogProps) => {
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
         Validar Tickets
       </DialogTitle>
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={e => e.preventDefault()} className='step-10'>
         <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
           <Grid container spacing={12}>
             <Grid item xs={12}>
@@ -69,6 +79,7 @@ const DialogValidarTicket = ({ open, setOpen, NcfData }: RoleDialogProps) => {
             onClick={() => {
               if (NcfData) {
                 NcfData(ncf)
+                setCurrentStep(10)
               }
             }}
           >

@@ -434,7 +434,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       <Grid>
         <Card>
           <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.InformacionGeneral} />
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-1'>
             <Grid container spacing={{ xs: 2, md: 3 }}>
               <Grid item xs={6} sm={6} md={4} lg={3}>
                 <CustomTextField
@@ -561,7 +561,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
           </CardContent>
         </Card>
         <br />
-        <Card>
+        <Card className='step-2'>
           <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloCardLogo} />
           <CardContent style={{ marginTop: '40px' }}>
             <Grid container spacing={{ xs: 2, md: 8 }}>
