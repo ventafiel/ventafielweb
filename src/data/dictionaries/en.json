@@ -91,6 +91,7 @@
     "Reportes": "Reports",
     "Sucursales": "Branches",
     "Tutorial": "Tutorial",
+    "Tour": "Tour",
     "Configuracion": "Settings"
   },
   "Empresa": {
@@ -1116,7 +1117,12 @@
     "submenu": {
       "prospecto": "Prospect",
       "cliente": "Client",
-      "ventas": "Sales"
+      "ventas": "Sales",
+      "comisiones": "Commissions",
+      "vendedores": "Sellers",
+      "estado_de_cuenta": "Account Statement",
+      "entrenamiento": "Training",
+      "Tutoriales": "Tutorials"
     }
   },
   "CreditLine": {

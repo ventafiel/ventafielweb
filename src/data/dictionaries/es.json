@@ -91,6 +91,7 @@
     "Reportes": "Reportes",
     "Sucursales": "Sucursales",
     "Tutorial": "Tutorial",
+    "Tour": "Tour",
     "Configuracion": "Configuracion"
   },
   "Empresa": {
@@ -1114,7 +1115,12 @@
     "submenu": {
       "prospecto": "Prospecto",
       "cliente": "Cliente",
-      "ventas": "Ventas"
+      "ventas": "Ventas",
+      "comisiones": "Comisiones",
+      "vendedores": "Vendedores",
+      "estado_de_cuenta": "Estado de Cuenta",
+      "entrenamiento": "Entrenamiento",
+      "Tutoriales": "Tutoriales"
     }
   },
   "botonExportar": "Exportar",

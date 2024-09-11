@@ -91,6 +91,7 @@
     "Reportes": "تقارير",
     "Sucursales": "فروع",
     "Tutorial": "دليل",
+    "Tour": "جولة",
     "Configuracion": "إعدادات"
   },
   "Empresa": {
@@ -1114,7 +1115,12 @@
     "submenu": {
       "prospecto": "متوقع",
       "cliente": "عميل",
-      "ventas": "مبيعات"
+      "ventas": "مبيعات",
+      "comisiones": "العمولات",
+      "vendedores": "البائعون",
+      "estado_de_cuenta": "كشف الحساب",
+      "entrenamiento": "التدريب",
+      "Tutoriales": "الدروس التعليمية"
     }
   },
   "botonExportar": "تصدير",
