@@ -12,6 +12,7 @@ import Alert from '@mui/material/Alert'
 import type { ThemeColor } from '@core/types'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 const initialState = {
   ticketsACrear: [{ monto: 0, cantidad: 0, total: 0 }],
@@ -53,6 +54,19 @@ type TicketsResponse = {
 }
 
 export default function GenerarTickets() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(11)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const params = useParams()
 
@@ -211,7 +225,7 @@ export default function GenerarTickets() {
           </Alert>
         </div>
       )}
-      <Grid container spacing={2} alignItems='stretch'>
+      <Grid container spacing={2} alignItems='stretch' className='step-12'>
         {/* Left Side */}
         <Grid item xs={12} md={6} container spacing={2} direction='column'>
           <Grid item>

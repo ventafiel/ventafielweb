@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 
 import { GetUser, AsignarRolUsuario } from '@/libs/MiEmpresaApi/UserList'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -36,6 +37,14 @@ type cliente = {
 }[]
 
 export default function UsuarioRol({ open, onClose, Filtros, params, Refrescardata }: Prop) {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 26) {
+      setCurrentStep(26)
+    }
+  })
+
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
@@ -48,6 +57,7 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
 
   const handleClose = () => {
     onClose()
+    setCurrentStep(27)
   }
 
   const handlerSave = async () => {
@@ -96,7 +106,7 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
         </DialogCloseButton>
       </DialogTitle>
       <DialogContent>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-27'>
           <Grid container spacing={8} marginTop={3} marginLeft={10}>
             <Grid item xs={12} sm={8} md={6} lg={4}>
               <TextField

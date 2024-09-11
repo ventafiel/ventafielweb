@@ -17,6 +17,7 @@ import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
 import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 interface Country {
   countryId: number
@@ -32,8 +33,17 @@ type Prop = {
 }
 
 const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 19) {
+      setCurrentStep(19)
+    }
+  })
+
   const handleClose = () => {
     onClose()
+    setCurrentStep(20)
   }
 
   const [data, setData] = useState<SucursalesTypes>(...[dataTable])
@@ -85,6 +95,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
       .catch(error => {
         setAlert({ message: error, severity: 'error' })
       })
+    setCurrentStep(20)
   }
 
   setTimeout(() => {
@@ -139,7 +150,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
         </DialogTitle>
 
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-20'>
             <Grid container spacing={6}>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField

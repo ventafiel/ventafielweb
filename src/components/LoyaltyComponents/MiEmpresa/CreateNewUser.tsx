@@ -22,6 +22,7 @@ import { CreateUsuario, UpdateUsuario } from '@/libs/MiEmpresaApi/UserList'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 type Prop = {
   open: boolean
@@ -52,6 +53,14 @@ type Filtro = {
 }
 
 export default function CreateUser({ open, onClose, Filtros, params, Refrescardata }: Prop) {
+  const { setCurrentStep, currentStep } = useTour()
+
+  useEffect(() => {
+    if (open && currentStep < 22) {
+      setCurrentStep(22)
+    }
+  })
+
   console.log(Filtros)
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
@@ -151,6 +160,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       Acceso: false
     }
 
+    setCurrentStep(24)
     SetData(initialData)
   }
 
@@ -356,7 +366,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                 md={2}
                 sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 30 }}
               >
-                <div {...getRootProps()} style={{ display: 'inline-block' }}>
+                <div {...getRootProps()} style={{ display: 'inline-block' }} className='step-23'>
                   <input {...getInputProps()} />
                   <IconButton component='span' sx={{ marginRight: 10 }}>
                     <Avatar variant='circular' className={classes.avatar}>
@@ -371,7 +381,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                   </IconButton>
                 </div>
               </Grid>
-              <Grid item xs={12} md={10}>
+              <Grid item xs={12} md={10} className='step-24'>
                 <Grid container spacing={2}>
                   <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
                     <TextField

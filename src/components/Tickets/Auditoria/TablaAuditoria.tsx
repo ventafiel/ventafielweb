@@ -45,6 +45,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -103,6 +104,19 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(17)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const params = useParams()
 
   // // States
@@ -303,7 +317,7 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           {/* <FiltersGanadoresSorteo setData={setData} tableData={data} /> */}
 
-          <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
+          <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4 step-18'>
             <Grid item xs={12} sm={6} md={3} lg={3}>
               <AppReactDatepicker
                 selected={initDate}

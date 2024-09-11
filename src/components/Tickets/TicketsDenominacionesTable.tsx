@@ -53,6 +53,7 @@ import DialogCreateDeno from './DialogCreateDeno'
 import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -83,6 +84,19 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const columnHelper = createColumnHelper<DenominacionesWithAction>()
 
 const TicketsDenominacionesTable = () => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(13)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const params = useParams()
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
@@ -120,6 +134,7 @@ const TicketsDenominacionesTable = () => {
         setAlert({ message: 'Ocurrió un error en la eliminación', severity: 'error' })
       }
     })
+    setCurrentStep(16)
   }
 
   useEffect(() => {
@@ -137,7 +152,7 @@ const TicketsDenominacionesTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <IconButton onClick={() => DeleteDenominacion(row.original.valor)}>
+              <IconButton onClick={() => DeleteDenominacion(row.original.valor)} className='step-16'>
                 <i className='tabler-trash text-[22px] text-textSecondary' />
               </IconButton>
             </div>
@@ -225,7 +240,7 @@ const TicketsDenominacionesTable = () => {
         </Grid>
 
         <div className='flex justify-end flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4 step-14'>
             <Button onClick={OpenDIalogo}>{TraduccionPages(params).Tickets.ConfiguracionCard.agregarValor}</Button>
           </div>
         </div>

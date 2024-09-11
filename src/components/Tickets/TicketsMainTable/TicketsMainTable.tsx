@@ -618,7 +618,7 @@ const TicketsMainTable = ({
       <Card>
         <CardHeader title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4 step-2'>
           <FiltersTicketsMain FilterData={FiltersTickectsMain} />
         </CardContent>
 
@@ -638,7 +638,7 @@ const TicketsMainTable = ({
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search User'
-              className='is-full sm:is-auto'
+              className='is-full sm:is-auto step-3'
             />
             <Button
               color='primary'

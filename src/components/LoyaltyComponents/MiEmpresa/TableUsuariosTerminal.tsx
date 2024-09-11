@@ -420,7 +420,7 @@ const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Prop
           <Button
             variant='contained'
             startIcon={<i className='tabler-plus' />}
-            className='is-full sm:is-auto'
+            className='is-full sm:is-auto step-36'
             onClick={() => {
               SetNewUSer([])
               SetViewModal(true)

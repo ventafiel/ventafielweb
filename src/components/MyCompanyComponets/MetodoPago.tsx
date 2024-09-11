@@ -226,7 +226,7 @@ function MetodoPago() {
   const tienePaymentProfiles = data.length > 0
 
   return (
-    <Card>
+    <Card className='step-4'>
       <InfoPagoDialog
         open={open}
         onClose={handleClose}

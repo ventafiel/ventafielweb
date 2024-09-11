@@ -6,8 +6,22 @@ import { GetTicketsVerificacion } from '@/libs/Tickets/TicketsMain.js'
 
 import TablaFiltroVerificacionDeTickets from '@/components/Tickets/VerificacionDeTickets/FiltroDeVerificacionDeTickets/TablaFiltroVerificacionDeTickets'
 import FiltroVerificacionDeTickets from '@/components/Tickets/VerificacionDeTickets/FiltroDeVerificacionDeTickets/FiltroVerificacionDeTickets'
+import { useTour } from '@reactour/tour'
 
 export default function Verificacion_de_Tickets() {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+
+      setCurrentStep(7)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const [dataTickets, setDataTickets] = useState<any>([])
 
   const valor = JSON.parse(localStorage.getItem('Values')!)

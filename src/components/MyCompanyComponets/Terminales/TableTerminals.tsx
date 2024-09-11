@@ -52,6 +52,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { ChangeStatusTerminal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -117,6 +118,18 @@ type Props = {
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
+  const { setIsOpen, setCurrentStep } = useTour()
+
+  // TOUR
+  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  useEffect(() => {
+    if (isTourOpen) {
+      setIsOpen(true)
+      setCurrentStep(42)
+    }
+  }, [isTourOpen, setIsOpen, setCurrentStep])
+
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setValue] = useState([])
@@ -151,7 +164,9 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+              iconClassName='text-[22px] text-textSecondary step-44'
+              tourClass='step-45'
+              tourProps={44}
               options={[
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ActivarTerminal,
