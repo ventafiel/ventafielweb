@@ -1,0 +1,249 @@
+import Typography from '@mui/material/Typography'
+import { Grid, FormControlLabel } from '@mui/material'
+import CardContent from '@mui/material/CardContent'
+import { useEffect, useState } from 'react'
+
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import Button from '@mui/material/Button'
+import CustomTextField from '@core/components/mui/TextField'
+import MenuItem from '@mui/material/MenuItem'
+
+// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
+// import { UltimaSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+
+import DialogCloseButton from '@components/utils/DialogCloseButton'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import Alert from '@mui/material/Alert'
+import Switch from '@mui/material/Switch'
+import { RecargaCliente } from '@/libs/Tickets/TicketsMain'
+
+type Prop = {
+  open: boolean
+  onClose: () => void
+  dataDialog: any
+}
+
+type Recarga = {
+  empresaid: number
+  rncCliente: string
+
+  nombrerazon: string
+  tiporecarga: number
+  concepto: string
+  monto: number
+
+  comprobante: boolean
+}
+
+const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
+  // const Values = JSON.parse(localStorage.getItem('Values')!)
+
+  const handleClose = () => {
+    onClose()
+  }
+
+  const [Checked, setChecked] = useState(false)
+
+  const [data, setData] = useState({
+    empresaid: 0,
+    rncCliente: '',
+    nombrerazon: '',
+    tiporecarga: '',
+    concepto: '',
+    monto: '',
+    comprobante: false
+  })
+
+  const handleInputChange = (field: keyof Recarga, value: string | number | boolean) => {
+    setData(prevData => ({
+      ...prevData,
+      [field]: value
+    }))
+  }
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  setTimeout(() => {
+    if (alert) window.location.reload()
+    setAlert(null)
+  }, 10000)
+
+  const InsertarData = () => {
+    RecargaCliente(data)
+      .then(resp => {
+        setAlert({ message: resp, severity: 'success' })
+      })
+      .catch(error => {
+        setAlert({ message: error, severity: 'success' })
+      })
+    handleClose()
+  }
+
+  const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // setChecked()
+    handleInputChange('comprobante', event.target.checked)
+    setChecked(event.target.checked)
+  }
+
+  useEffect(() => {
+    const data = {
+      empresaid: dataDialog.empresaid,
+      rncCliente: dataDialog.clienteRnc,
+      nombrerazon: dataDialog.nombreCliente,
+      clienteid: dataDialog.clienteid,
+      tiporecarga: '',
+      concepto: '',
+      monto: '',
+      comprobante: false
+    }
+
+    setData(data)
+  }, [dataDialog])
+
+  const listtipo = [
+    {
+      name: TraduccionPages(useParams())!.Tickets.AjusteCliente.tipodisminucion1,
+      key: '0',
+      values: 'P'
+    },
+    {
+      name: TraduccionPages(useParams())!.Tickets.AjusteCliente.tipodisminucion2,
+      key: '1',
+      values: 'C'
+    }
+  ]
+
+  return (
+    <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
+      <Dialog
+        onClose={handleClose}
+        aria-labelledby='customized-dialog-title'
+        open={open}
+        maxWidth='md'
+        fullWidth
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogTitle
+          id='customized-dialog-title'
+          sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+        >
+          <Typography variant='h3' component='span'>
+            {TraduccionPages(useParams())!.Tickets.recargarbalance}
+          </Typography>
+
+          <DialogCloseButton
+            onClick={handleClose}
+            disableRipple
+            sx={{ position: 'absolute', top: '8px', right: '8px' }}
+          >
+            <i className='tabler-x' />
+          </DialogCloseButton>
+        </DialogTitle>
+
+        <DialogContent>
+          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-10'>
+            <Grid container spacing={{ xs: 2, md: 5 }}>
+              <Grid item xs={12} sm={2} md={6} lg={12}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.IdRNC}
+                  fullWidth
+                  disabled
+                  value={data.rncCliente}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={2} md={6} lg={12}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Razon}
+                  fullWidth
+                  disabled
+                  value={data.nombrerazon}
+                />
+              </Grid>
+
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Tickets.AjusteCliente.tipoRecarga}
+                  fullWidth
+                  select
+                  value={data.tiporecarga}
+                  onChange={e => handleInputChange('tiporecarga', e.target.value)}
+                >
+                  {listtipo.map(item => (
+                    <MenuItem key={item.key} value={item.values}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Tickets.AjusteCliente.conceptoRecarga}
+                  fullWidth
+                  value={data.concepto}
+                  onChange={e => handleInputChange('concepto', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Tickets.AjusteCliente.montoRecarga}
+                  fullWidth
+                  name='state'
+                  variant='outlined'
+                  placeholder='State'
+                  value={data.monto}
+                  onChange={e => handleInputChange('monto', String(e.target.value))}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={2} md={6} lg={4}>
+                <FormControlLabel
+                  control={<Switch checked={Checked} onChange={handleChangeCheck} />}
+                  label={TraduccionPages(useParams())!.Tickets.AjusteCliente.switchComprobante}
+                  labelPlacement='start'
+                  sx={{ display: 'flex', alignItems: 'center', marginLeft: 1, marginRight: 1 }}
+                />
+              </Grid>
+
+              <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
+                <Button onClick={handleClose} variant='tonal' color='secondary'>
+                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
+                </Button>
+                <Button onClick={InsertarData} variant='tonal'>
+                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
+                </Button>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+export default RecargaBalance

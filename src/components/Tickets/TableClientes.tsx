@@ -9,7 +9,6 @@ import { useState, useEffect, useMemo } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 import moment from 'moment'
@@ -52,7 +51,20 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import React from 'react'
 
-import { GetClientes } from '@/libs/Tickets/TicketsMain.js'
+// import { GetClientes } from '@/libs/Tickets/TicketsMain.js'
+// import { useParams } from 'next/navigation'
+import InfoClienteTickets from './InfoClienteTickets'
+import OptionMenu from '@/@core/components/option-menu'
+import Button from '@mui/material/Button'
+import CreateNewClientDIalog from '@/components/Tickets/CreateNewClientDIalog'
+import RecargaBalance from '@/components/Tickets/RecargaBalance'
+import ModificarClienteDIalog from '@/components/Tickets/ModificarClienteDIalog'
+import DisminuirBalanceCliente from '@/components/Tickets/DisminuirBalanceCliente'
+import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
+
+import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
+import AjusteCxC from '@/components/Tickets/AjusteCxC'
+import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -66,6 +78,14 @@ declare module '@tanstack/table-core' {
 type ClienteWithAction = Cliente & {
   action?: string
 }
+
+// type dataDialog={
+
+//   empresaid: number
+//   nombreEmpresa: string
+//   rncCliente: string
+
+// }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -123,43 +143,169 @@ const TableClientes = ({ param }: Props) => {
 
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [visible, setvisible] = useState(true)
+  const [visibleinfo, setvisibleinfo] = useState(false)
+  const [create, setCreate] = useState(false)
+  const [modificar, setmodificar] = useState(false)
+  const [recargabalance, setrecargabalance] = useState(false)
+  const [disminuirbalance, setdisminuirbalance] = useState(false)
+
+  const [pagos, setpagos] = useState(false)
+  const [CxcDialog, setCxcDialog] = useState(false)
+  const [dataDialog, setdataDialog] = useState<any>([])
 
   const params = {
-    empresaid: valor.empresaId
+    empresaid: valor.empresaId,
+    usuarioid: valor.usuarioid
   }
 
   useEffect(() => {
     GetClientes(params).then(resp => {
+      console.log(resp)
       setData(resp.clientes)
     })
   }, [])
 
   const columns = useMemo<ColumnDef<ClienteWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => {
-          return (
-            <Checkbox
-              {...{
-                checked: row.getIsSelected(),
-                disabled: !row.getCanSelect(),
-                indeterminate: row.getIsSomeSelected(),
-                onChange: row.getToggleSelectedHandler()
-              }}
-            />
-          )
-        }
-      },
+      columnHelper.accessor('clienteid', {
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.UsuarioID,
+        cell: ({ row }) => (
+          <div>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: 'Informacion Cliente',
+                    icon: 'tabler-info-circle text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        setdataDialog(row.original)
+
+                        setvisible(false)
+                        setvisibleinfo(true)
+
+                        // HandlerModificar(row.original)
+                      }
+                    }
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
+                    icon: 'tabler-edit text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        setmodificar(true)
+
+                        // HandlerAsignarRol(row.original)
+                      }
+                    }
+                  },
+                  {
+                    text: 'Recargar Balance',
+                    icon: 'tabler-arrow-capsule text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        setrecargabalance(true)
+                        setdataDialog(row.original)
+
+                        // HandlerDeleteUser(row.original)
+                      }
+                    }
+                  },
+                  {
+                    text: 'Disminuir Balance',
+                    icon: 'tabler-arrow-big-down text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        setdisminuirbalance(true)
+                        setdataDialog(row.original)
+
+                        // ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
+                        //   setAlert({ message: resp, severity: 'warning' })
+                        // })
+                      }
+                    }
+                  },
+                  {
+                    text: 'Ajuste de CxC',
+                    icon: 'tabler-arrows-down-up text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        setdataDialog(row.original)
+                        setCxcDialog(true)
+
+                        // ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
+                        //   setAlert({ message: resp, severity: 'warning' })
+                        // })
+                      }
+                    }
+                  },
+                  {
+                    text: 'Realizar Cobro',
+                    icon: 'tabler-currency-dollar text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        setdataDialog(row.original)
+
+                        setpagos(true)
+
+                        // ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
+                        //   setAlert({ message: resp, severity: 'warning' })
+                        // })
+                      }
+                    }
+                  },
+                  {
+                    text: 'Generar Usuario',
+                    icon: 'tabler-user text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        // ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
+                        //   setAlert({ message: resp, severity: 'warning' })
+                        // })
+                      }
+                    }
+                  }
+                ]}
+              />
+            </div>
+            <div style={{ display: 'inline-block' }}>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.clienteid}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
 
       columnHelper.accessor('nombreCliente', {
         header: TraduccionPages(param).Tickets.TablaTicketsClientes.Nombre,
@@ -199,8 +345,45 @@ const TableClientes = ({ param }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('balance', {
+      columnHelper.accessor('limite_credito', {
         header: TraduccionPages(param).Tickets.TablaTicketsClientes.balance,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.limite_credito}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('balance_prepago', {
+        header: TraduccionPages(param).Tickets.TablaTicketsClientes.disponible_distribuir,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.balance_prepago}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('balance_credito', {
+        header: TraduccionPages(param).Tickets.TablaTicketsClientes.disponible_distribuir,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.balance_credito}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('balance', {
+        header: TraduccionPages(param).Tickets.TablaTicketsClientes.disponible_distribuir,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -211,14 +394,37 @@ const TableClientes = ({ param }: Props) => {
           </div>
         )
       }),
-
+      columnHelper.accessor('balance_tarjetas', {
+        header: TraduccionPages(param).Tickets.TablaTicketsClientes.disponible_distribuir,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.balance_tarjetas}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('disponible_distribuir', {
         header: TraduccionPages(param).Tickets.TablaTicketsClientes.disponible_distribuir,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {moment(row.original.disponible_distribuir).format('DD-MM-YYYY')}
+                {row.original.disponible_distribuir}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('fecha_limite', {
+        header: TraduccionPages(param).Tickets.TablaTicketsClientes.disponible_distribuir,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {moment(row.original.fecha_limite).format('DD-MM-YYYY')}
               </Typography>
             </div>
           </div>
@@ -256,108 +462,178 @@ const TableClientes = ({ param }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  return (
-    <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
-        </Grid>
-      </Grid>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <Grid container spacing={8}></Grid>
-      </CardContent>
+  const handlerback = () => {
+    setvisible(true)
+    setvisibleinfo(false)
+  }
 
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
-          </div>
-        </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
-            className='is-[250px]'
-          />
-        </div>
-      </CardContent>
+  const handleClose = () => {
+    setCreate(false)
 
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
+    // setModificar(false)
+  }
+
+  const handleClosemodificar = () => {
+    setmodificar(false)
+
+    // setModificar(false)
+  }
+
+  // const handlerCloserecargabalance=()=>{
+
+  // }
+
+  return visible ? (
+    <>
+      <CreateNewClientDIalog open={create} onClose={handleClose} />
+      <ModificarClienteDIalog dataDialog={dataDialog} open={modificar} onClose={handleClosemodificar} />
+      <FuncionPagoClientes
+        dataDialog={dataDialog}
+        open={pagos}
+        onClose={() => {
+          setpagos(false)
         }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
-    </Card>
+      <DisminuirBalanceCliente
+        dataDialog={dataDialog}
+        open={disminuirbalance}
+        onClose={() => {
+          setdisminuirbalance(false)
+        }}
+      />
+      <RecargaBalance
+        dataDialog={dataDialog}
+        open={recargabalance}
+        onClose={() => {
+          setrecargabalance(false)
+        }}
+      />
+      <AjusteCxC
+        dataDialog={dataDialog}
+        open={CxcDialog}
+        onClose={() => {
+          setCxcDialog(false)
+        }}
+      />
+      <Grid container spacing={6}>
+        <ChartPagesListClient />
+      </Grid>
+
+      <br />
+      <Card>
+        <Grid container spacing={6}>
+          <Grid item xs={15} sm={6} md={4} lg={2}>
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
+          </Grid>
+        </Grid>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <Grid container spacing={8}></Grid>
+        </CardContent>
+
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+            </div>
+          </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
+              className='is-[250px]'
+            />
+            <Button
+              size='large'
+              variant='contained'
+              onClick={() => {
+                // handlerback()
+                setCreate(true)
+              }}
+            >
+              Crear Clientes
+            </Button>
+          </div>
+        </CardContent>
+
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </>
+  ) : (
+    <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} />
   )
 }
 

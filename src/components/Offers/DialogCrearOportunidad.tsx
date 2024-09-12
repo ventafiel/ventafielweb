@@ -73,6 +73,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   const [endDate, setEndDate] = useState<Date | null | undefined>(null)
   const [descripcion, setDescripcion] = useState<string>('')
   const [img, setImg] = useState<string>('')
+  const [img2, setImg2] = useState<string>('')
 
   useEffect(() => {
     setNombre(...[String(data ? data.nombre : '')])
@@ -81,6 +82,10 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setEndDate(...[data ? data.fecha_fin : null])
     setDescripcion(...[String(data ? data.descripcion : '')])
     setImg(...[String(data ? data.img1 : '')])
+    setImg2(...[String(data ? data.img2 : '')])
+    setTipoContentido(data ? (data.img2 || typeId == 0 ? 'youtube' : 'onlyImage') : 'youtube')
+
+    // setTipoContentido(...[String(data ? data.img2 : '')])
 
     setChecked(data?.fecha_fin && data?.fecha_inicio ? true : false)
 
@@ -89,12 +94,13 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
       setItemsSelected(data)
     })
-  }, [data, empresaId])
+  }, [data, empresaId, typeId, open])
 
   const [fullWidth] = useState<boolean>(true)
   const [maxWidth] = useState<Breakpoint>('md')
   const [UpFile, SetUpFile] = useState('')
   const [files, setFiles] = useState<File[]>([])
+  const [tipoContentido, setTipoContentido] = useState<'youtube' | 'onlyImage'>('youtube')
 
   const Title = typeId == 0 ? 'Crear Contenido' : 'Editar Contenido'
 
@@ -113,10 +119,23 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
     onDrop: (acceptedFiles: File[]) => {
+      console.log('imagen length: ', img.length)
+      console.log('tipo contenido: ', tipoContentido)
+
+      if (typeId == 1) {
+        console.log('llegue')
+        setTipoContentido(img.length > 0 && tipoContentido != 'onlyImage' ? 'youtube' : 'onlyImage')
+      } else {
+        setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
+      }
+
+      // setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
+
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
       SetUpFile('none')
     },
     onDropRejected: () => {
+      console.log('Estre aqui no bultoooo ni paquete')
       toast.error('You can only upload 2 files & maximum size of 50 MB.', {
         autoClose: 3000
       })
@@ -129,14 +148,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     } else {
       return <i className='tabler-file-description' />
     }
-  }
-
-  const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = files
-    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-
-    setFiles([...filtered])
-    SetUpFile('')
   }
 
   const fileList = files.map((file: FileProp) => (
@@ -158,7 +169,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     </ListItem>
   ))
 
+  const handleRemoveFile = (file: FileProp) => {
+    const uploadedFiles = files
+    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
+
+    setFiles([...filtered])
+    SetUpFile('')
+    setTipoContentido('youtube')
+  }
+
   const handleRemoveAllFiles = () => {
+    if (img && tipoContentido == 'onlyImage' && typeId == 1) {
+      setImg('')
+    }
+
+    setTipoContentido('youtube')
     SetUpFile('')
     setFiles([])
   }
@@ -195,7 +220,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
       console.log('url', url)
 
-      setImg(url)
+      return url
 
       //TODO: guardar la imagen url en la base de datos
     }
@@ -208,6 +233,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setInitDate(null)
     setEndDate(null)
     setImg('')
+    handleRemoveAllFiles()
   }
 
   const handleCloseUpdate = async () => {
@@ -220,6 +246,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       fecha_inicio: initDate,
       fecha_fin: endDate,
       img1: img,
+      img2: img2,
       estado: 'INA'
     }
 
@@ -242,15 +269,15 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   }
 
   const handlePostCloseUpdate = async () => {
-    // if (img.length > 0 && files.length <= 0) {
-    //   const url = new URL(img)
-    //   const videoId = url.searchParams.get('v')
-    //   const newEmbed = `https://www.youtube.com/embed/${videoId}`
+    const imgData = await UploadFile()
 
-    //   setImg(newEmbed)
-    // }
+    if (tipoContentido == 'youtube') {
+      setImg2(imgData!)
+    } else {
+      setImg(imgData!)
+    }
 
-    await UploadFile()
+    console.log('imgData', imgData)
 
     const request = {
       id: data?.id,
@@ -260,7 +287,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       descripcion: descripcion,
       fecha_inicio: initDate,
       fecha_fin: endDate,
-      img1: img,
+      img1: tipoContentido == 'youtube' ? img : imgData,
+      img2: tipoContentido == 'youtube' ? imgData : '',
       estado: 'ACT'
     }
 
@@ -283,6 +311,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
   const handleClose = () => {
     onClose()
+    handleRemoveAllFiles()
 
     if (typeId == 0) {
       setCurrentStep(8)
@@ -419,7 +448,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                   alignItems='center'
                   marginTop={'20px'}
                 >
-                  {UpFile.length == 0 && img.length <= 0 ? (
+                  {UpFile.length == 0 ? (
                     <>
                       <div {...getRootProps({ className: 'dropzone' })}>
                         <input {...getInputProps()} />
@@ -427,12 +456,21 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                           className='flex items-center flex-col'
                           style={{ alignItems: 'center', alignContent: 'center', display: UpFile }}
                         >
-                          <Avatar variant='rounded' className='mbe-3'>
+                          {tipoContentido == 'youtube' && img2 ? (
+                            <img src={String(img2)} alt='Uploaded' width={300} />
+                          ) : tipoContentido == 'onlyImage' && img.length > 0 ? (
+                            <img src={String(img)} alt='Uploaded' width={300} />
+                          ) : (
+                            <div className='flex items-center flex-col'>
+                              <br />
+                              <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                                <i className='tabler-camera-plus' />
+                              </Avatar>
+                            </div>
+                          )}
+                          {/* <Avatar variant='rounded' className='mbe-3'>
                             <i className='tabler-camera-plus' />
-                          </Avatar>
-                          {/* <Typography variant='h4' className='mbe-2.5'>
-                          Texto
-                        </Typography> */}
+                          </Avatar> */}
                           <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
                             Insertar Foto, Video o Link de video de Youtube
                             <a
@@ -442,10 +480,13 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                             ></a>{' '}
                           </Typography>
                           <br />
-                          {/* <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>
-                          Browse Image
-                        </Button> */}
-                          <Button onClick={e => handlerVision(e)} variant='tonal' style={{ marginBottom: '15px' }}>
+                          <Button
+                            onClick={e => {
+                              handlerVision(e)
+                            }}
+                            variant='tonal'
+                            style={{ marginBottom: '15px' }}
+                          >
                             Buscar Archivo
                           </Button>
 
@@ -454,15 +495,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                       </div>
                     </>
                   ) : null}
-                  {!files.length || img.length > 0 ? (
-                    <div className='step-7'>
-                      <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                        {files.length && img.length > 0 ? 'Link' : 'Link de Youtube'}
-                      </Typography>
-                      <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
-                    </div>
-                  ) : null}
-                  {files.length && img.length <= 0 ? (
+                  {files.length ? (
                     <>
                       <List>{fileList}</List>
                       <div className='buttons'>
@@ -474,24 +507,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                         >
                           Remove All
                         </Button>
-                        <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[150px]')}>
-                          Upload Files
-                        </Button>
                       </div>
                     </>
                   ) : null}
-                  {/* <Avatar variant='rounded' className='mbe-3'>
-                    <i className='tabler-camera-plus' />
-                  </Avatar>
-                  <div>
-                    <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
-                      Imagen, Video o Link de video de Youtube
-                    </Typography>
-                    <Button onClick={handleClose} variant='tonal' style={{ marginBottom: '15px' }}>
-                      Buscar Archivo
-                    </Button>
-                    <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
-                  </div> */}
+                  {tipoContentido == 'youtube' ? (
+                    <div className='step-7'>
+                      <Typography variant='h4' style={{ fontSize: '15px', marginBottom: '10px' }}>
+                        Link de Youtube
+                      </Typography>
+                      <CustomTextField value={img} onChange={e => setImg(e.target.value)} className='is-[300px]' />
+                    </div>
+                  ) : null}
                 </Grid>
               </Grid>
 
@@ -509,10 +535,16 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                   Descartar
                 </Button>
-                <Button onClick={handleCloseUpdate} variant='tonal'>
+                <Button onClick={async () => await handleCloseUpdate()} variant='tonal'>
                   Guardar Oferta
                 </Button>
-                <Button onClick={handlePostCloseUpdate} variant='tonal'>
+                <Button
+                  onClick={async () => {
+                    // await UploadFile()
+                    await handlePostCloseUpdate()
+                  }}
+                  variant='tonal'
+                >
                   Publicar Oferta
                 </Button>
               </Grid>
