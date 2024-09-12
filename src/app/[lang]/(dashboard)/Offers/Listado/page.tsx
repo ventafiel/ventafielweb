@@ -153,21 +153,21 @@ function Listado() {
         typeId={0}
       />
       <div>
-        <Card style={{ marginBottom: '20px' }}>
-          <Grid container display='flex' justifyContent='end'>
-            <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
-              <i className='tabler-circle-plus' />
-            </Button>
-          </Grid>
+        <Grid container display='flex' justifyContent='end'>
+          <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
+            <i className='tabler-circle-plus' />
+          </Button>
+        </Grid>
 
-          {data.length > 0 ? (
-            data.map(
-              categoryData =>
-                categoryData.estado == 'ACT' && (
-                  <CardContent key={categoryData.id}>
+        {data.length > 0 ? (
+          data.map(
+            categoryData =>
+              categoryData.estado == 'ACT' && (
+                <Card key={categoryData.id} style={{ marginBottom: '20px' }}>
+                  <CardContent>
                     <Grid container spacing={6}>
                       <Grid item xs={12}>
-                        <Typography fontSize={30} fontWeight={500}>
+                        <Typography fontSize={18} fontWeight={500}>
                           {categoryData.nombre}
                         </Typography>
                         <Grid
@@ -178,19 +178,95 @@ function Listado() {
                         >
                           {categoryData.offerts.map(offer => (
                             <Grid item key={offer.id}>
-                              {offer.img1.includes('youtube') ? (
-                                <iframe
-                                  width='200'
-                                  src={offer.img1.replace('watch?v=', 'embed/')}
-                                  title='YouTube video player'
-                                  frameBorder='0'
-                                  allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-                                  referrerPolicy='strict-origin-when-cross-origin'
-                                  allowFullScreen
-                                ></iframe>
-                              ) : (
-                                <img src={offer.img1} alt={offer.nombre} width={200} />
-                              )}
+                              <div
+                                className='card'
+                                style={{
+                                  width: '259px',
+                                  height: '409px',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  alignItems: 'center',
+                                  backgroundColor: '#436CFF29',
+                                  borderRadius: '16px',
+                                  boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                                  padding: '40px',
+                                  marginLeft: '10px',
+                                  overflow: 'hidden'
+                                }}
+                              >
+                                <div
+                                  className='card-title'
+                                  style={{
+                                    width: '220px',
+                                    marginTop: '-25px',
+                                    textAlign: 'left',
+                                    fontSize: '18px',
+                                    fontWeight: 'bold',
+                                    boxSizing: 'border-box'
+                                  }}
+                                >
+                                  <Typography variant='h6'>
+                                    <strong>Te esperamos en @nocciolard 😋</strong>
+                                  </Typography>
+                                  <Typography variant='body2'>
+                                    Publicacion: &nbsp; &nbsp; &nbsp; <strong>9/08/2024</strong>{' '}
+                                  </Typography>
+                                  <Typography variant='body2'>
+                                    Creacion: &nbsp; &nbsp; &nbsp; <strong>10/08/2024</strong>{' '}
+                                  </Typography>
+                                </div>
+                                <div
+                                  className='card-body'
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    flex: '1 0 auto',
+                                    padding: '12px'
+                                  }}
+                                >
+                                  {offer.img1.includes('youtube') ? (
+                                    <iframe
+                                      width='239'
+                                      height='257'
+                                      src={offer.img1.replace('watch?v=', 'embed/')}
+                                      title='YouTube video player'
+                                      frameBorder='0'
+                                      allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+                                      referrerPolicy='strict-origin-when-cross-origin'
+                                      allowFullScreen
+                                      style={{ borderRadius: '16px' }}
+                                    ></iframe>
+                                  ) : (
+                                    <img
+                                      src={offer.img1}
+                                      alt={offer.nombre}
+                                      width={239}
+                                      height={257}
+                                      style={{ borderRadius: '16px' }}
+                                    />
+                                  )}
+                                </div>
+                                <div
+                                  className='icon-container'
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    gap: '10px'
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                    <i className='tabler-thumb-up' />0
+                                  </div>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                    <i className='tabler-thumb-down' /> 0
+                                  </div>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                    <i className='tabler-brand-hipchat' />0
+                                  </div>
+                                </div>
+                              </div>
                             </Grid>
                           ))}
                         </Grid>
@@ -210,12 +286,12 @@ function Listado() {
                       </Grid>
                     </Grid>
                   </CardContent>
-                )
-            )
-          ) : (
-            <div>No hay nada que mostrar</div>
-          )}
-        </Card>
+                </Card>
+              )
+          )
+        ) : (
+          <div>No hay nada que mostrar</div>
+        )}
       </div>
     </>
   )
