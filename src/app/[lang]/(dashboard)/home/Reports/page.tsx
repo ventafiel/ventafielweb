@@ -207,6 +207,7 @@ const Page = () => {
             amount2={String(amount[1] || 0)}
             amount1={String(amount[0] || 0)}
             series={datatransaccionesPormes}
+            height={472}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={4}>
