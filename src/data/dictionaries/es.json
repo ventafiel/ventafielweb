@@ -91,6 +91,7 @@
     "Reportes": "Reportes",
     "Sucursales": "Sucursales",
     "Tutorial": "Tutorial",
+    "Tour": "Tour",
     "Configuracion": "Configuracion"
   },
   "Empresa": {
@@ -359,6 +360,79 @@
     }
   },
   "Tickets": {
+    "CreateClientTickets": {
+      "Nombre": "Empresa",
+      "IdRNC": "Rnc o Cedula",
+      "Referencia": "Referencia",
+      "Razon": "Nombre Razon Social",
+      "tipoCom": "Tipo Comprobante",
+      "correo": "Correo Electrónico",
+      "telefono": "Telefono",
+      "Direccion": "Direccion",
+      "Ubicacion": "Sector/Ciudad",
+      "TipoCliente": "Tipo de Cliente",
+      "SwitchEstado": "Estado",
+      "SwitchGenerarNcf": "Creanerar Ncf al Consumir",
+      "SwitcActivaLC": "Activar Linea de credito",
+      "tipoCon": "Tipo consumo",
+      "Grupo": "Grupo de Cliente",
+      "FechaLC": "Fecha Limite de Credito",
+      "LimiteC": "Limite de Credito",
+      "tolerancia": "tolerancia de minutos en GPS",
+      "terminos": "Terminos"
+    },
+    "AjusteCliente": {
+      "tipoRecarga": "Tipo de Recarga",
+      "conceptoRecarga": "Condepto de Recarga",
+      "montoRecarga": "Monto de Recarga",
+      "switchComprobante": "Generar Comprobante Fiscal",
+      "tipoDismi": "Tipo de Disminucion",
+      "conceptoDismi": "Concepto de DIsminucion",
+      "MontDismui": "Monto de Disminucion",
+      "switchcxc": "Actualizar Cuenta por Cobrar",
+      "cxc": "Cuenta por Cobrar",
+      "operacion": "Operacion",
+      "ConceptoCXC": "Concepto de Ajuste",
+      "MontoCXC": "Monto",
+      "formaPago": "Forma de Pago",
+      "ConceptoPago": "Concepto de Pago",
+      "MontoPago": "Monto de Pago",
+      "noreferencia": "No. de Referencia",
+      "terminos": "Terminos",
+      "LimiteCredito": "Fecha Limite Credito",
+      "BalancePre": "Balance Prepago",
+      "BalanceCre": "Balance Credito",
+      "BalanceCXC": "Balance Cuenta por Cobrar",
+      "tipodisminucion1": "Credito",
+      "tipodisminucion2": "Prepago"
+    },
+    "EditarCliente": "Modificar Cliente",
+    "DisminuirBalance": "Disminuir Balance",
+    "AumentarBalance": "Aumentar Balance",
+    "cxcCliente": "Ajustar Cuentas por Cobrar",
+    "funcionpago": "Funcion de Pago",
+    "recargarbalance": "Recargar Balance",
+    "EstadoCuenta": {
+      "titulo": "Estado de Cuenta",
+      "id": "Id",
+      "Numero": "Numero",
+      "Fecha": "Fecha",
+      "Monto": "Monto",
+      "Concepto": "Concepto",
+      "TIpo": "TIpo",
+      "Usuario": "Usuario",
+      "CardCredito": "Credito",
+      "CardDebito": "Debito",
+      "CardBalance": "Balance",
+      "CardTransacciones": "Transacciones"
+    },
+    "listPaymentMethods": {
+      "cheque": "Cheque",
+      "transferencia": "Transferencia",
+      "efectivo": "Efectivo",
+      "tarjeta": "Tarjeta",
+      "otro": "Otra"
+    },
     "Tickets": "Tickets",
     "TicketsCards": {
       "ticketsActivos": "Tickets Activos",
@@ -1041,7 +1115,12 @@
     "submenu": {
       "prospecto": "Prospecto",
       "cliente": "Cliente",
-      "ventas": "Ventas"
+      "ventas": "Ventas",
+      "comisiones": "Comisiones",
+      "vendedores": "Vendedores",
+      "estado_de_cuenta": "Estado de Cuenta",
+      "entrenamiento": "Entrenamiento",
+      "Tutoriales": "Tutoriales"
     }
   },
   "botonExportar": "Exportar",

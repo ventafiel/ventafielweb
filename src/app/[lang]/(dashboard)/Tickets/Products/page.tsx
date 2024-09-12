@@ -1,20 +1,22 @@
 'use client'
 
-import { useTheme } from '@mui/material/styles'
+// import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
-import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
+
+// import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
 // import ChartsStatus from '@/components/Tickets/'
 
-import CardCentral from '@/components/card-statistics/CardCentral'
+// import CardCentral from '@/components/card-statistics/CardCentral'
 
 import { useEffect, useState } from 'react'
 import { GetClientes, GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
 
-import { TraduccionPages } from '@/utils/TraduccionPages'
+// import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
-import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
+
+// import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
 import TableClientes from '@/components/Tickets/TableClientes'
 
 type TicketData = {
@@ -34,8 +36,8 @@ type SeriesData = {
 }
 
 export default function Tickets() {
-  const params = useParams()
-  const theme = useTheme()
+  // const params = useParams()
+  // const theme = useTheme()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -43,8 +45,8 @@ export default function Tickets() {
     empresaid: valor.empresaId
   }
 
-  const [series, setSeries] = useState<SeriesData[] | undefined>(undefined)
-  const [cxc, setCxc] = useState('')
+  const [, setSeries] = useState<SeriesData[] | undefined>(undefined)
+  const [, setCxc] = useState('')
 
   const initialTicketsResponse: TicketData = {
     ticketsActivos: 0,
@@ -83,7 +85,7 @@ export default function Tickets() {
   return (
     <>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        {/* <Grid item xs={12} sm={6} md={4} lg={3}>
           <SalesOverview
             Total={String(ticketsCardsRequest.totalTickets)}
             title={TraduccionPages(params)?.Tickets.TicketsCards.ClienteTitulo}
@@ -137,7 +139,7 @@ export default function Tickets() {
             SubVporcertaje={String(ticketsCardsRequest.ticketsInactivosPorcentaje.toFixed(2)) + '%'}
             valor={'10'}
           />
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12}>
           <TableClientes param={useParams()} />
