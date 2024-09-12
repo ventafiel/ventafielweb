@@ -56,9 +56,20 @@ type Props = {
   amount1: string
   amount2: string
   series: Array<{ data: number[] }>
+  height?: number
 }
 
-const ChartStatus = ({ titulo, total, porcentaje, subtitulo1, subtitulo2, amount2, amount1, series }: Props) => {
+const ChartStatus = ({
+  titulo,
+  total,
+  porcentaje,
+  subtitulo1,
+  subtitulo2,
+  amount2,
+  amount1,
+  series,
+  height
+}: Props) => {
   // Hooks
   const theme = useTheme()
 
@@ -141,7 +152,7 @@ const ChartStatus = ({ titulo, total, porcentaje, subtitulo1, subtitulo2, amount
   data[0].amount = formatCurrency(Number(amount1))
 
   return (
-    <Card>
+    <Card style={{ height: height ? height : '100%' }}>
       <CardHeader title={titulo} />
       <CardContent className='flex flex-col gap-6'>
         <div className='flex items-center gap-4'>
