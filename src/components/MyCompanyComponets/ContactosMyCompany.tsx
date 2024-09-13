@@ -189,7 +189,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
     contactoprincipal: [
       {
         id: data.contactoprincipal[0].id,
-        empresaid: data.contactoprincipal[0].empresaid,
+        empresaid: valor.empresaId,
         nombre: data.contactoprincipal[0].nombre,
         correo: data.contactoprincipal[0].correo,
         direccion: data.contactoprincipal[0].direccion,

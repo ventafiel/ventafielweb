@@ -68,7 +68,7 @@ export default function Referral() {
   //const [cards, SetCards] = useState([])
 
   useEffect(() => {
-    GetUsuariosReferidos(Valores.usuarioid).then(response => {
+    GetUsuariosReferidos(Valores.empresaId).then(response => {
       setData(prevState => ({
         ...prevState,
         result: {
@@ -81,16 +81,16 @@ export default function Referral() {
       }))
       console.log(response)
     })
-    GetIndiceConversionReferido(Valores.usuarioid).then(response => {
+    GetIndiceConversionReferido(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, indiceConversionReferidos: response[0]?.indiceConversionReferidos }))
     })
-    GetConversionesPendientes(Valores.usuarioid).then(response => {
+    GetConversionesPendientes(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, conversionesPendientes: response[0]?.conversionesPendientes }))
     })
-    GetPromedioReferidosDiarios(Valores.usuarioid).then(response => {
+    GetPromedioReferidosDiarios(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, promedioReferidosDiarios: response[0]?.promedioReferidosDiarios }))
     })
-    GetClientesPotenciales(Valores.usuarioid).then(response => {
+    GetClientesPotenciales(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, clientesPotencialesMesActual: response[0]?.clientesPotencialesMesActual }))
     })
   }, [updated])
@@ -187,7 +187,6 @@ export default function Referral() {
             ></AppReactApexReferrissCharts>
           </Grid>
         </Grid>
-
         <Grid item xs={12}>
           <TableReferimientos updateCards={updateCards} />
         </Grid>
