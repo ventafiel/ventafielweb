@@ -166,7 +166,7 @@ function AddProductos() {
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
-      return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file as any)} />
+      return <img width={320} height={270} alt={file.name} src={URL.createObjectURL(file as any)} />
     } else {
       return <i className='tabler-file-description' />
     }
@@ -435,12 +435,7 @@ function AddProductos() {
               title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
             ></CardHeader>
             <CardContent>
-              <br />
-              <br />
-              <br />
-              <br />
-
-              <div {...getRootProps({ className: 'dropzone' })}>
+              <div {...getRootProps({ className: 'dropzone' })} style={{ display: 'flex', justifyContent: 'center' }}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
                   {value.imagenUrl ? (
