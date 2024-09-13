@@ -61,7 +61,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
+import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
