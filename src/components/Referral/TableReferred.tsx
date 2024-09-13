@@ -44,7 +44,6 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { ReferimientoDTO } from '@/types/apps/Referimientos/Reffered'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -59,12 +58,11 @@ import ButtonCrear from './ButtonCrear'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
-import OpenDialogOnElementClick from './OpenDialogOnElementClick'
-import DetallesDrawer from './DetallesDrawer'
-import { Button } from '@mui/material'
+import { GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -75,7 +73,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ProductsTypesWithAction = ReferimientoDTO & {
+type ProductsTypesWithAction = ReferidoType & {
   action?: string
 }
 
@@ -130,7 +128,7 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [data, setData] = useState<Array<ReferimientoDTO>>([])
+  const [data, setData] = useState<Array<ReferidoType>>([])
   const [updated, setUpdateTable] = useState(false)
 
   const updateTable = () => {
@@ -139,16 +137,19 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
   }
 
   useEffect(() => {
-    GetReferimientos(valor.empresaId).then(response => {
+    GetReferidos(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
   }, [updated])
 
-  const CardDetalleProps = {
-    children: <i className='tabler-list-details text-textPrimary' />
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
   }
+
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -175,125 +176,88 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
         )
       },
 
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('referido', {
         header: TraduccionPages(params).Referimiento.ReferidosTabla.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+                {row.original.referido}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('beneficio', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.beneficio,
+      columnHelper.accessor('telefono', {
+        header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.telefono,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.beneficio}
+                {row.original.telefono}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('credito_disponible', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.creditoDisponible,
+      columnHelper.accessor('correo', {
+        header: 'Correo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.credito_disponible}
+                {row.original.correo}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('consumido', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.consumido,
+      columnHelper.accessor('completado', {
+        header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.completado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.consumido}
+                {row.original.completado ? 'Yes' : 'No'}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('pais', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.pais,
+      columnHelper.accessor('fecha', {
+        header: 'Fecha',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
+                {row.original.fecha}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('estado', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.estado,
+      columnHelper.accessor('UsuarioName', {
+        header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.referido,
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: row.original.foto })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
+                {row.original.UsuarioName}
+              </Typography>
+              <Typography className='font-medium' color='text.secundary'>
+                {row.original.UsuarioCorreo}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('ciudad', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.ciudad,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.ciudad}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('porcentaje_referidor', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.porcentajeReferidor,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.porcentaje_referidor}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('detalles', {
-        header: TraduccionPages(params).Referimiento.ReferidosTabla.detalles,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col step-6'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={CardDetalleProps}
-                dialog={DetallesDrawer}
-                titulo={`Lista de Referidos de ${row.original.nombre}`}
-                userId={String(row.original.userid)}
-              />
-              {/* <i className='tabler-align-left' /> */}
-            </div>
-          </div>
-        )
-      })
     ],
     []
   )
 
   const table = useReactTable({
-    data: data as ReferimientoDTO[],
+    data: data as ReferidoType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter

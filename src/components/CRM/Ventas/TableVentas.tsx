@@ -176,27 +176,17 @@ const TableVentas = () => {
       columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+                  {getAvatar({ avatar: row.original.sellerCode })}
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={1.6}>
-                  {getAvatar({ avatar: '' })}
-                </Grid>
-                <Grid container xs={8}>
-                  <Grid item xs={12}>
                     <Typography className='font-medium' color='text.primary'>
                       {row.original.sellerName}
                     </Typography>
-                  </Grid>
-                  <Grid item>
                     <Typography className='font-medium' color='text.secundary'>
                       {row.original.email}
                     </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              </div>
             </div>
-          </div>
         )
       }),
       columnHelper.accessor('january', {
