@@ -17,7 +17,9 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 
-import { UpdateProductos, GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
+import { UpdateProductos } from '@/libs/ShoppingApi/ProductosRequest'
+
+// import {  GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import { useTour } from '@reactour/tour'
@@ -47,7 +49,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
-  const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
+  // const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
   console.log(data, 'Aasdasdkljhalsdjakd')
 
@@ -110,7 +112,8 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   // States
   const [value, setValue] = useState<ProductosTypes2>(initialData)
-  const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
+
+  // const [valorStatus, setValorStatus] = useState<ProductosTypes2[]>([] as any)
   const [valorCat, setValorCat] = useState<ProductosTypes2[]>([] as any)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -175,12 +178,12 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     }
   }, [DataRequest.data])
 
-  useEffect(() => {
-    if (StatusRequest.data) {
-      console.log('StatusRequest.data: 333', StatusRequest.data)
-      setValorStatus(StatusRequest.data)
-    }
-  }, [StatusRequest.data])
+  // useEffect(() => {
+  //   if (StatusRequest.data) {
+  //     console.log('StatusRequest.data: 333', StatusRequest.data)
+  //     setValorStatus(StatusRequest.data)
+  //   }
+  // }, [StatusRequest.data])
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -275,15 +278,15 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
             onChange={e => setValue({ ...value, quantity: Number(e.target.value) })}
           />
 
-          <CustomTextField
+          {/* <CustomTextField
             label={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
             fullWidth
             placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Drawer.SKU}
             value={value?.sku}
             onChange={e => setValue({ ...value, sku: e.target.value })}
-          />
+          /> */}
 
-          <CustomTextField
+          {/* <CustomTextField
             select
             fullWidth
             value={value?.estadoId ?? 0}
@@ -297,7 +300,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 {x.Nombre}
               </MenuItem>
             ))}
-          </CustomTextField>
+          </CustomTextField> */}
 
           <div className='flex items-center gap-4'>
             <Button variant='contained' type='submit' onClick={() => UpdateProducto(value)}>

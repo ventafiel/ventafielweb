@@ -76,7 +76,9 @@ import Buttonexport from '@/components/utils/Buttonexport'
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
 // import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
-import { EditIsEnable, GetProducts, GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
+import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+
+// import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import OptionMenu from '@/@core/components/option-menu'
 import EditDrawer from './EditDrawer'
@@ -173,14 +175,14 @@ const DebouncedInput = ({
 
 //const tableData = [{}]
 
-type DropStatus = {
-  ID: string
-  Nombre: string
-}
+// type DropStatus = {
+//   ID: string
+//   Nombre: string
+// }
 
-type DropStock = {
-  stock: string
-}
+// type DropStock = {
+//   stock: string
+// }
 
 type Props = {
   params: any
@@ -208,10 +210,10 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [DrawerData, SetDrawerData] = useState({} as ProductosTypes2)
 
-  const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
+  // const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
   const [statusCategoria, setCategoria] = useState<string>('0')
 
-  const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
+  // const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
   const [CategoriaSelected, setCategoriaSelected] = useState<CategorySeleted[]>([])
 
   useEffect(() => {
@@ -219,12 +221,12 @@ const TableProducts = ({ tableData, params }: Props) => {
       setCategoriaSelected(result)
     })
 
-    GetStatusOrder().then((result: any) => {
-      setEcommerceStatusSelected(result)
-    })
+    // GetStatusOrder().then((result: any) => {
+    //   setEcommerceStatusSelected(result)
+    // })
   }, [])
 
-  const [Stock, setStock] = useState<DropStock['stock']>('')
+  // const [Stock, setStock] = useState<DropStock['stock']>('')
   const [open, setOpen] = useState<boolean>(false)
 
   const handleClickOpen = (rowdata: ProductosTypes2) => {
@@ -237,7 +239,8 @@ const TableProducts = ({ tableData, params }: Props) => {
   useEffect(() => {
     const params = {
       empresaid: valor.empresaId,
-      status: String(ecommerceStatus),
+
+      // status: String(ecommerceStatus),
       statusCategoria: String(statusCategoria)
     }
 
@@ -248,7 +251,7 @@ const TableProducts = ({ tableData, params }: Props) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [ecommerceStatus, statusCategoria, valor.empresaId])
+  }, [statusCategoria, valor.empresaId])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -393,20 +396,21 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('sku', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.SKU,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.sku}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
+
+      // columnHelper.accessor('sku', {
+      //   header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.SKU,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-4'>
+      //       {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+      //       <div className='flex flex-col'>
+      //         <Typography color='text.primary' className='font-medium'>
+      //           {row.original.sku}
+      //         </Typography>
+      //         {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+      //       </div>
+      //     </div>
+      //   )
+      // }),
       columnHelper.accessor('precio', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Precio,
         cell: ({ row }) => (
@@ -435,26 +439,27 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('estadoId', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.estadoId === 2 ? (
-                  <Chip label={row.original.nombreEstados} color='success' size='small' variant='tonal' />
-                ) : row.original.estadoId === 3 ? (
-                  <Chip label={row.original.nombreEstados} color='warning' size='small' variant='tonal' />
-                ) : (
-                  <Chip label={row.original.nombreEstados} color='error' size='small' variant='tonal' />
-                )}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
+
+      // columnHelper.accessor('estadoId', {
+      //   header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-4'>
+      //       {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+      //       <div className='flex flex-col'>
+      //         <Typography color='text.primary' className='font-medium'>
+      //           {row.original.estadoId === 2 ? (
+      //             <Chip label={row.original.nombreEstados} color='success' size='small' variant='tonal' />
+      //           ) : row.original.estadoId === 3 ? (
+      //             <Chip label={row.original.nombreEstados} color='warning' size='small' variant='tonal' />
+      //           ) : (
+      //             <Chip label={row.original.nombreEstados} color='error' size='small' variant='tonal' />
+      //           )}
+      //         </Typography>
+      //         {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+      //       </div>
+      //     </div>
+      //   )
+      // }),
       columnHelper.accessor('isEnable', {
         header: 'Habilitado',
         cell: ({ row }) => (
@@ -530,7 +535,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={8}>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
+            {/* <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
                 id='select-status'
@@ -546,7 +551,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid> */}
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
@@ -564,7 +569,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                 ))}
               </CustomTextField>
             </Grid>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
+            {/* <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
                 id='select-stock'
@@ -575,7 +580,7 @@ const TableProducts = ({ tableData, params }: Props) => {
               >
                 <MenuItem value=''>Select Stock</MenuItem>
               </CustomTextField>
-            </Grid>
+            </Grid> */}
           </Grid>
         </CardContent>
 
