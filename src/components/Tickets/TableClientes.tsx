@@ -65,6 +65,8 @@ import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
 import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
 import AjusteCxC from '@/components/Tickets/AjusteCxC'
 import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import TextField from '@mui/material/TextField'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -157,7 +159,9 @@ const TableClientes = ({ param }: Props) => {
   const [params, setparams] = useState({
     empresaid: valor.empresaId,
     usuarioid: valor.usuarioid,
-    cxcFilter: null
+    cxcFilter: null,
+    estado: null,
+    fechaCorteCxc: null
   })
 
   const handleInputChange = (field: keyof any, value: string | number | boolean | Date) => {
@@ -513,6 +517,26 @@ const TableClientes = ({ param }: Props) => {
     }
   ]
 
+  const listaStatus = [
+    {
+      name: ' Activo ',
+      valor: 'ACT',
+      key: '0'
+    },
+
+    {
+      name: ' Inactivo ',
+      valor: 'INA',
+      key: '1'
+    },
+
+    {
+      name: 'Todos',
+      valor: 'null',
+      key: '2'
+    }
+  ]
+
   return visible ? (
     <>
       <CreateNewClientDIalog open={create} onClose={handleClose} />
@@ -629,11 +653,17 @@ const TableClientes = ({ param }: Props) => {
             <Grid item xs={12} md={4}>
               <CustomTextField
                 select
-                value={params.empresaid}
-                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
+                value={params.estado}
+                onChange={e => handleInputChange('estado', Number(e.target.value))}
                 className='is-[400px]'
                 label='Estatus'
-              />
+              >
+                {listaStatus.map(item => (
+                  <MenuItem key={item.key} value={item.valor}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
             </Grid>
 
             <Grid item xs={12} md={4}>
@@ -647,12 +677,20 @@ const TableClientes = ({ param }: Props) => {
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <CustomTextField
-                select
-                value={params.empresaid}
-                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
-                className='is-[400px]'
-                label='Tipo de Cliente'
+              <AppReactDatepicker
+                boxProps={{ className: 'is-full' }}
+                selected={params.fechaCorteCxc}
+                id='payment-date'
+                onChange={(date: Date) => handleInputChange('fechaCorteCxc', date)}
+                customInput={
+                  <TextField
+                    fullWidth
+                    label='Fecha de Corte' // Label similar to the 'Tipo de Cliente'
+                    InputProps={{
+                      inputComponent: CustomTextField as any
+                    }}
+                  />
+                }
               />
             </Grid>
           </Grid>
