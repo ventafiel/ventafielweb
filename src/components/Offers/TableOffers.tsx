@@ -268,14 +268,35 @@ const TableOffers = ({ tableData }: Props) => {
                 <Grid item xs={4}>
                   <Item style={{ display: 'flex', alignContent: 'center', justifyContent: 'center', height: '65px' }}>
                     {/* <Item>size=8</Item> */}
-                    <img
+                    {row.original.img1.includes('youtube') ? (
+                      <iframe
+                        width='100px'
+                        height='50px'
+                        src={row.original.img1.replace('watch?v=', 'embed/')}
+                        title='YouTube video player'
+                        frameBorder='0'
+                        allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+                        referrerPolicy='strict-origin-when-cross-origin'
+                        allowFullScreen
+                        style={{ borderRadius: '6px' }}
+                      ></iframe>
+                    ) : (
+                      <img
+                        src={row.original.img1}
+                        alt={row.original.nombre}
+                        width={'100px'}
+                        height={'50px'}
+                        style={{ borderRadius: '6px' }}
+                      />
+                    )}
+                    {/* <img
                       className={TableOffertStyles.contentImg}
                       style={{ width: '100px', height: '50px' }}
                       //srcSet={`${row.img}?w=164&h=164&fit=crop&auto=format&dpr=2 2x`}
                       src={`${row.original.img1}?fit=crop&auto=format`}
                       alt={row.original.nombre}
                       loading='lazy'
-                    />
+                    /> */}
                   </Item>
                 </Grid>
                 <Grid item xs={8} style={{ height: '50px' }}>
