@@ -13,8 +13,10 @@ import { getAllCountries } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import Alert from '@mui/material/Alert'
 import { useParams } from 'next/navigation'
 import EstadoCuentaCliente from './InfoClientes/EstadoCuentaCliente'
+import AuditoriaClientesTicket from './InfoClientes/AuditoriaClientesTicket'
 import TarjetaHabienteReport from './TarjetaHabienteReport'
-import ConsumosClientes from './ConsumosClientes'
+
+// import ConsumosClientes from './ConsumosClientes'
 import RecargasClientes from './RecargasClientes'
 import TicketsClientes from './TicketsClientes'
 
@@ -396,23 +398,35 @@ const InfoClienteTickets = ({ visible, handlerback, dataDialog }: CustomizerProp
                   </Tabs>
                 </Box>
                 <CustomTabPanel value={value} index={0}>
-                  <TarjetaHabienteReport />
+                  <h1>Tarjeta Habiente</h1>
+                  <TarjetaHabienteReport dataDialog={dataDialog.clienteid} />
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={1}>
+                  <h1>Tarjetas</h1>
+
                   <></>
                 </CustomTabPanel>
-                <CustomTabPanel value={value} index={2}></CustomTabPanel>
+                <CustomTabPanel value={value} index={2}>
+                  <h1>Recargas</h1>
+                </CustomTabPanel>
                 <CustomTabPanel value={value} index={3}>
+                  <h1>RecargasClientes</h1>
+
                   <RecargasClientes />
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={4}>
+                  <h1>TicketsClientes</h1>
+
                   <TicketsClientes />
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={5}>
-                  <ConsumosClientes />
+                  <h1>Estado de Cuenta</h1>
+
+                  {/* <ConsumosClientes /> */}
+                  <EstadoCuentaCliente />
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={6}>
-                  <EstadoCuentaCliente />
+                  <AuditoriaClientesTicket dataDialog={dataDialog.clienteid} />
                 </CustomTabPanel>
               </div>
             </Grid>

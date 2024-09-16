@@ -375,6 +375,17 @@
       "totalSemana": "Last Week",
       "totalCobrarTitulo": "Account Receivable"
     },
+    "TicketsClientes": {
+      "idTicket": "Ticket Number",
+      "ClienteTickets": "Customer Name",
+      "statusTickets": "Ticket Status",
+      "factura": "Invoice Number",
+      "sucursalconsumo": "Branch of Consumption",
+      "consumofecha": "Date of Consumption",
+      "totaltickets": "Total Tickets",
+      "Activo": "Active",
+      "ActivoSub": "Last Week"
+    },
     "CreateClientTickets": {
       "Nombre": "Company",
       "IdRNC": "RNC or ID",

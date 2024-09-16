@@ -7,7 +7,6 @@ import dynamic from 'next/dynamic'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
 import { useColorScheme, useTheme } from '@mui/material/styles'
 
 // Third-party Imports
@@ -21,12 +20,20 @@ import { rgbaToHex } from '@/utils/rgbaToHex'
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
 
-const series = [{ data: [40, 53, 66, 79, 92, 105, 118] }]
+// const series =
 
-const BarChartDailyTraffic = () => {
+type props = {
+  Datos: any
+  Total: number
+  subtitulo: string
+}
+
+const BarChartDailyTraffic = ({ Datos, Total, subtitulo }: props) => {
   // Hook
   const theme = useTheme()
   const { mode } = useColorScheme()
+
+  // Datos = [{ data: [40, 53, 66, 79, 92, 105, 118] }]
 
   // Vars
   const _mode = (mode === 'system' ? 'light' : mode) || 'light'
@@ -102,14 +109,14 @@ const BarChartDailyTraffic = () => {
       <CardContent>
         <div className='flex items-start justify-between'>
           <div className='flex flex-col items-start'>
-            <Typography variant='h4'>2.84k</Typography>
+            <Typography variant='h4'>{Total}k</Typography>
             <Typography variant='subtitle2' color='text.secondary'>
-              Avg Daily Traffic
+              {subtitulo}
             </Typography>
           </div>
-          <Chip variant='tonal' color='success' label='+15%' size='small' />
+          {/* <Chip variant='tonal' color='success' label='+15%' size='small' /> */}
         </div>
-        <AppReactApexCharts type='bar' height={156} series={series} options={options} />
+        <AppReactApexCharts type='bar' height={156} series={Datos} options={options} />
       </CardContent>
     </Card>
   )
