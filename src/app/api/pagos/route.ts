@@ -1,4 +1,4 @@
-import { core, orders } from '@paypal/checkout-server-sdk'
+import {core, orders} from '@paypal/checkout-server-sdk';
 import { NextResponse } from 'next/server'
 
 const clientId = 'AYe6pQ-D72JjaCMcf4n5r-kdWb4szdlKcXjjam2PH-6-VMGujFSsqxLHuvc2pUUh9_6vOHAKVo5rbGrJ'
