@@ -375,6 +375,17 @@
       "totalCobrarTitulo": "Compte à Recevoir",
       "totalSemana": "La semaine dernière"
     },
+    "TicketsClientes": {
+      "idTicket": "Numéro de Ticket",
+      "ClienteTickets": "Nom du Client",
+      "statusTickets": "Statut du Ticket",
+      "factura": "Numéro de Facture",
+      "sucursalconsumo": "Succursale de Consommation",
+      "consumofecha": "Date de Consommation",
+      "totaltickets": "Total des Tickets",
+      "Activo": "Actifs",
+      "ActivoSub": "Dernière Semaine"
+    },
     "CreateClientTickets": {
       "Nombre": "Entreprise",
       "IdRNC": "RNC ou ID",

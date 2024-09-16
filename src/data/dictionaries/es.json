@@ -434,6 +434,17 @@
       "otro": "Otra"
     },
     "Tickets": "Tickets",
+    "TicketsClientes": {
+      "idTicket": "Numero de Tickets",
+      "ClienteTickets": "Nombre Cliente",
+      "statusTickets": "Estatus Tickets",
+      "factura": "Numero de Factura",
+      "sucursalconsumo": "Sucursal de consumo",
+      "consumofecha": "Fecha de Consumo",
+      "totaltickets": "Total de Tickets",
+      "Activo": "Activos",
+      "ActivoSub": "Ultima semana"
+    },
     "TicketsCards": {
       "ticketsActivos": "Tickets Activos",
       "ticketsNewSus": "1.2k nuevo suscriptor",

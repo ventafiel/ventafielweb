@@ -1,7 +1,7 @@
 import Typography from '@mui/material/Typography'
 import { Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -18,6 +18,7 @@ import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import { GetClienteSingle } from '@/libs/Tickets/TicketsMain'
 
 type Prop = {
   open: boolean
@@ -33,13 +34,13 @@ type Cliente = {
   terminos: string
   referencia: string
   nombrerazon: string
-  tipoConsumo: number
-  grupocliente: string
+  tipo_consumo: number
+  grupoid: string
   tipocliente: string
   fechalimite: string
-  limitecredito: number
-  Estado: boolean
-  generarncf: boolean
+  limite_credito: number
+  status: boolean
+  genera_ncf: boolean
   activarcredito: boolean
   tolerancia: boolean
 }
@@ -91,19 +92,20 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
 
   const [data, setData] = useState({
     empresaid: 0,
+    clienteid: 0,
     rncCliente: '',
-    nombreEmpresa: dataDialog.nombrecliente,
+    nombreEmpresa: '',
     correo: '',
     terminos: '',
     referencia: '',
     nombrerazon: '',
-    tipoConsumo: 0,
-    grupocliente: '',
+    tipo_consumo: 0,
+    grupoid: '',
     tipocliente: '',
     fechalimite: '',
-    limitecredito: 0,
-    Estado: false,
-    generarncf: false,
+    limite_credito: 0,
+    status: false,
+    genera_ncf: false,
     activarcredito: false,
     tolerancia: false
   })
@@ -131,6 +133,61 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
   const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setChecked(event.target.checked)
   }
+
+  useEffect(() => {
+    const statusCliete = dataDialog.status === 'ACT' ? true : false
+
+    setData({
+      empresaid: dataDialog.empresaid,
+      clienteid: dataDialog.clienteid,
+      rncCliente: dataDialog.clienteRnc,
+      nombreEmpresa: dataDialog.nombreEmpresa,
+      correo: '',
+      terminos: dataDialog.termino,
+      referencia: dataDialog.referencia,
+      nombrerazon: dataDialog.nombreCliente,
+      tipo_consumo: 0,
+      grupoid: dataDialog.grupo,
+      tipocliente: '',
+      fechalimite: dataDialog.fecha_limite,
+      limite_credito: 0,
+      status: statusCliete,
+      genera_ncf: false,
+      activarcredito: false,
+      tolerancia: false
+    })
+
+    // setData({
+    //   empresaid: dataDialog.empresaid,
+    //   clienteid: dataDialog.clienteid,
+    //   rncCliente: dataDialog.clienteRnc,
+    //   nombreEmpresa: dataDialog.nombreEmpresa,
+    //   correo: '',
+    //   terminos: dataDialog.termino,
+    //   referencia: dataDialog.referencia,
+    //   nombrerazon: dataDialog.nombreCliente,
+    //   tipo_consumo: dataDialog.tipo,
+    //   grupoid: dataDialog.grupo,
+    //   tipocliente: dataDialog.tipo,
+    //   fechalimite: dataDialog.fecha_limite,
+    //   limite_credito: dataDialog.limite_credito,
+    //   status: dataDialog.status,
+    //   genera_ncf: false,
+    //   activarcredito: false,
+    //   tolerancia: false
+    // })
+
+    const params = {
+      empresaId: 8,
+      clienteid: dataDialog.clienteid
+    }
+
+    GetClienteSingle(params).then(resp => {
+      const generaNcf = resp.genera_ncf === 'S' ? true : false
+
+      handleInputChange('genera_ncf', generaNcf.toString())
+    })
+  }, [dataDialog])
 
   return (
     <>
@@ -239,8 +296,8 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.tipoCon}
                   fullWidth
                   select
-                  value={data.tipoConsumo}
-                  onChange={e => handleInputChange('tipoConsumo', e.target.value)}
+                  value={data.tipo_consumo}
+                  onChange={e => handleInputChange('tipo_consumo', e.target.value)}
                 />
               </Grid>
               <Grid item xs={4}>
@@ -248,8 +305,8 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Grupo}
                   fullWidth
                   select
-                  value={data.grupocliente}
-                  onChange={e => handleInputChange('grupocliente', e.target.value)}
+                  value={data.grupoid}
+                  onChange={e => handleInputChange('grupoid', e.target.value)}
                 />
               </Grid>
               <Grid item xs={4}>
@@ -284,8 +341,8 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.LimiteC}
                   fullWidth
-                  value={data.limitecredito}
-                  onChange={e => handleInputChange('limitecredito', e.target.value)}
+                  value={data.limite_credito}
+                  onChange={e => handleInputChange('limite_credito', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={4}>

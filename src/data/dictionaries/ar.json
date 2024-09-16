@@ -375,6 +375,17 @@
       "totalSemana": "الأسبوع الماضي",
       "totalCobrarTitulo": "حساب مستحق"
     },
+    "TicketsClientes": {
+      "idTicket": "رقم التذكرة",
+      "ClienteTickets": "اسم العميل",
+      "statusTickets": "حالة التذكرة",
+      "factura": "رقم الفاتورة",
+      "sucursalconsumo": "فرع الاستهلاك",
+      "consumofecha": "تاريخ الاستهلاك",
+      "totaltickets": "إجمالي التذاكر",
+      "Activo": "نشط",
+      "ActivoSub": "الأسبوع الماضي"
+    },
     "AjusteCliente": {
       "tipoRecarga": "نوع إعادة الشحن",
       "conceptoRecarga": "مفهوم إعادة الشحن",

@@ -21,13 +21,13 @@ import type { ApexOptions } from 'apexcharts'
 const AppReactApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 type Props = {
-  title: string
-  subheader: string
-  Total: number
+  title?: string
+  subheader?: string
+  Total?: number
   Porcertanje?: number
   series: Array<{ data: number[] }>
-  width: string
-  height: string
+  width?: string
+  height?: string
 }
 
 const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series, height, width }: Props) => {
