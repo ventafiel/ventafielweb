@@ -158,13 +158,13 @@ const ConsumosClientes = () => {
         )
       },
 
-      columnHelper.accessor('codigo', {
+      columnHelper.accessor('identificacion', {
         header: 'N.Solicitud',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.codigo}
+                {row.original.identificacion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>

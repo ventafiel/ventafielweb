@@ -41,7 +41,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // import { getAllCustomers } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 
 // import Buttonexport from '@/components/utils/Buttonexport'
-import { useTheme } from '@mui/material/styles'
+// import { useTheme } from '@mui/material/styles'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -61,7 +61,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 import { useTour } from '@reactour/tour'
-import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
+
+// import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
 import { useParams } from 'next/navigation'
 import { AuditoriaCliente } from '@/libs/Tickets/TicketsMain'
 
@@ -111,14 +112,15 @@ const AuditoriaClientesTicket = ({ dataDialog }: props) => {
       setCurrentStep(0)
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
-  const theme = useTheme()
+
+  // const theme = useTheme()
 
   // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // let parmas = { pais: 1, empresaid: valor.empresaId, ciudad: 0, estado: 0, tipo: 0 }
 
   // const [series] = useState<any[] | undefined>(undefined)
-  const series = [{ data: [0, 19, 7, 27, 15, 40] }]
+  // const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
