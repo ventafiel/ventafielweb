@@ -1,5 +1,8 @@
 export type ReferidoType = {
   id?: number
+  usuarioid?:number
+  nombre?:string
+  codigo?:string
   referido: string
   telefono: string
   correo: string
@@ -8,4 +11,5 @@ export type ReferidoType = {
   UsuarioCorreo: string
   foto:string
   completado?: boolean
+  empresaid:string
 }

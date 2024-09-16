@@ -11,6 +11,7 @@ type OpenDialogOnElementClickProps = {
   titulo?: string
   data?: object
   userId?: string
+  code?: string
   updateTable?: () => void
 }
 

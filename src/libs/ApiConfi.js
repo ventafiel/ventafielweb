@@ -23,7 +23,7 @@ export const lineacredito = 'https://localhost:7144/api'
 
 export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/api'
 
-//export const ReferimientosApi = 'https://localhost:32770/api'
+//export const ReferimientosApi = 'https://localhost:32772/api'
 
 export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/api'
 

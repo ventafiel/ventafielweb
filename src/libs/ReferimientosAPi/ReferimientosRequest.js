@@ -59,6 +59,18 @@ export const GetReferidos = async params => {
   }
 }
 
+export const GetCodeReferimiento = async params => {
+  try {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetLink?usuarioId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
 export const GetReferimientosCards = async params => {
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferimientosCards?empresaid=${params}`, {
