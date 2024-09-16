@@ -42,22 +42,19 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 
-// Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaHambienteType } from '@/types/apps/LineaDeCredito/TarjetaHambienteType'
+import type { Ticket } from '@/types/apps/LineaDeCredito/TarjetaHambienteType'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 
-// import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
-
-// import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
-// import { useTheme } from '@mui/material/styles'
-import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
+// import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 import CardStatVertical from '@/components/card-statistics/Vertical'
 import BarChartDailyTraffic from './BarChartDailyTraffic'
+import { ReporteTicketDetalleCliente } from '@/libs/Tickets/TicketsMain'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -68,13 +65,9 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = TarjetaHambienteType & {
+type TerminalsTypeWithAction = Ticket & {
   action?: string
 }
-
-// type SeriesData = {
-//   data: number[]
-// }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -123,20 +116,25 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 const TicketsClientes = () => {
   const [rowSelection, setRowSelection] = useState({})
 
-  // const [series] = useState<SeriesData[] | undefined>(undefined)
-
-  //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
-
-  //const [data, setData] = useState([])
-  const data: any = []
+  const [data, setData] = useState([])
 
   useEffect(() => {}, [])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // if (true) {
-  //   setData(fakeTerminalsData)
-  // }
+  function convertirFecha(fechaISO: any) {
+    const fecha = new Date(fechaISO)
+
+    const dia = fecha.getDate().toString().padStart(2, '0')
+    const mes = (fecha.getMonth() + 1).toString().padStart(2, '0') // Los meses empiezan desde 0
+    const anio = fecha.getFullYear()
+
+    const horas = fecha.getHours().toString().padStart(2, '0')
+    const minutos = fecha.getMinutes().toString().padStart(2, '0')
+    const segundos = fecha.getSeconds().toString().padStart(2, '0')
+
+    return `${dia}/${mes}/${anio} ${horas}:${minutos}:${segundos}`
+  }
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -163,65 +161,77 @@ const TicketsClientes = () => {
         )
       },
 
-      columnHelper.accessor('codigo', {
-        header: 'N.Solicitud',
+      columnHelper.accessor('ticketid', {
+        header: TraduccionPages(useParams).Tickets.TicketsClientes.idTicket,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.codigo}
+                {row.original.ticketid}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('nombre', {
-        header: 'Fecha Registro',
+      columnHelper.accessor('clienteNombre', {
+        header: TraduccionPages(useParams).Tickets.TicketsClientes.ClienteTickets,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+                {row.original.clienteNombre}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('identificacion', {
-        header: 'Creado por',
+      columnHelper.accessor('estado', {
+        header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.identificacion}
+                {row.original.estado}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('correo', {
-        header: 'Tipo',
+      columnHelper.accessor('factura', {
+        header: TraduccionPages(useParams).Tickets.TicketsClientes.factura,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.correo}
+                {row.original.factura}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('status', {
-        header: 'Producto',
+      columnHelper.accessor('sucursalConsumo', {
+        header: TraduccionPages(useParams).Tickets.TicketsClientes.sucursalconsumo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.status}
+                {row.original.sucursalConsumo}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('consumo_fecha', {
+        header: TraduccionPages(useParams).Tickets.TicketsClientes.consumofecha,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {convertirFecha(row.original.consumo_fecha)}
               </Typography>
             </div>
           </div>
@@ -232,7 +242,7 @@ const TicketsClientes = () => {
   )
 
   const table = useReactTable({
-    data: data as TarjetaHambienteType[],
+    data: data as Ticket[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -259,15 +269,33 @@ const TicketsClientes = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const params = {
+    pageSize: table.getState().pagination.pageSize,
+    pageNumber: table.getState().pagination.pageIndex + 1
+  }
+
+  const paramsCliente = {
+    clienteid: 3158,
+    empresaid: 8
+  }
+
+  ReporteTicketDetalleCliente(params, paramsCliente).then(rep => {
+    setData(rep)
+  })
+
   return (
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <BarChartDailyTraffic />
+          <BarChartDailyTraffic
+            Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
+            Total={10}
+            subtitulo={TraduccionPages(useParams).Tickets.TicketsClientes.totaltickets}
+          />
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <SalesOverview
+          {/* <SalesOverview
             Total='asfd'
             title='asdf'
             title1v='adsf'
@@ -278,10 +306,10 @@ const TicketsClientes = () => {
             SubSporcertaje='sfa'
             SubVporcertaje='adf'
             valor={'10'}
-          />
+          /> */}
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
-          <SalesOverview
+          {/* <SalesOverview
             Total='asfd'
             title='asdf'
             title1v='adsf'
@@ -292,12 +320,12 @@ const TicketsClientes = () => {
             SubSporcertaje='sfa'
             SubVporcertaje='adf'
             valor={'10'}
-          />
+          /> */}
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <CardStatVertical
-            title='Cantidad de Clientes'
-            subtitle='Ultima Semana'
+            title={TraduccionPages(useParams).Tickets.TicketsClientes.Activo}
+            subtitle={TraduccionPages(useParams).Tickets.TicketsClientes.ActivoSub}
             stats='24.67k'
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
