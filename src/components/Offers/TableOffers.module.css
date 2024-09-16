@@ -1,0 +1,10 @@
+.contentImg {
+  inline-size: Fixed (100px)px;
+  block-size: Fixed (50px)px;
+  block-size: 10px;
+  inline-size: 50px;
+  gap: 0px;
+  border-radius: 8px 0px 0px 0px;
+  opacity: 0px;
+
+}
