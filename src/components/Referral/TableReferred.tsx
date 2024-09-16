@@ -58,7 +58,7 @@ import ButtonCrear from './ButtonCrear'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetCodeReferimiento, GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
@@ -131,6 +131,8 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
   const [data, setData] = useState<Array<ReferidoType>>([])
   const [updated, setUpdateTable] = useState(false)
 
+  const [code, Setcode] = useState<string>('')
+
   const updateTable = () => {
     setUpdateTable(updated => !updated)
     updateCards()
@@ -142,7 +144,12 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
         setData(response)
       }
     })
+    GetCodeReferimiento(valor.usuarioid).then(response => {
+      Setcode(response[0].codigo)
+    })
+
   }, [updated])
+
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -317,6 +324,7 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
               buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
               Dialog={DialogNuevoReferido}
               updateTable={updateTable}
+              code={code ?? ''}
             />
           </div>
         </div>
