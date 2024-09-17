@@ -15,6 +15,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
+import { CrearCliente, BuscarRazonSocial } from '@/libs/Tickets/TicketsMain'
 
 type Prop = {
   open: boolean
@@ -23,17 +24,17 @@ type Prop = {
 
 type Sucursales = {
   empresaid: number
-  rncCliente: string
+  rnc: string
   nombreEmpresa: string
   realrnc: string
-  Referencia: string
-  nombreRazon: string
-  correo: string
+  referencia: string
+  nombre: string
+  email: string
   tipoCom: number
-  Direccion: string
-  Ubicacion: string
+  direccion: string
+  sector: string
   telefono: string
-  TipoCliente: number
+  TipoCliente: string
 }
 
 type DatosPais = {
@@ -79,19 +80,57 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
     }))
   }, [idsucursal, Values.rnc])
 
+  // {
+  //   "empresaid": 0,
+  //   "nombre": "string",
+  //   "rnc": "string",
+  //   "email": "string",
+  //   "referencia": "string",
+  //   "direccion": "string",
+  //   "sector": "string",
+  //   "telefono": "string",
+  //   "tipoConsumo": "string",
+  //   "tipoComprobante": 0
+  // }
+
+  const listTipoComprobante = [
+    {
+      name: ' SIN COMPROBANTE ',
+      valor: '0',
+      key: '0'
+    },
+    {
+      name: ' CON VALOR FISCAL ',
+      valor: '1',
+      key: '0'
+    },
+    {
+      name: ' GUBERNAMENTAL ',
+      valor: '2',
+      key: '0'
+    },
+    {
+      name: ' REGIMEN ESPECIAL ',
+      valor: '3',
+      key: '0'
+    }
+  ]
+
+  const [isFieldEnabled, setIsFieldEnabled] = useState<boolean>(false)
+
   const [data, setData] = useState<Sucursales>({
     empresaid: Values.empresaId,
-    rncCliente: '',
+    rnc: '',
     nombreEmpresa: '',
     realrnc: Values.rnc,
-    Referencia: '',
-    nombreRazon: '',
+    referencia: '',
+    nombre: '',
     tipoCom: 0,
-    correo: '',
-    Direccion: '',
-    Ubicacion: '',
+    email: '',
+    direccion: '',
+    sector: '',
     telefono: '',
-    TipoCliente: 0
+    TipoCliente: ''
   })
 
   const handleInputChange = (field: keyof Sucursales, value: string | number) => {
@@ -106,12 +145,35 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    // if (alert)
     setAlert(null)
   }, 5000)
 
   const InsertarData = () => {
-    console.log(data)
+    CrearCliente(data)
+      .then(resp => {
+        setAlert({ message: resp, severity: 'success' })
+
+        // console.log(resp, 'respuesta de creacion de clientes')
+      })
+      .catch(error => {
+        setAlert({ message: error, severity: 'error' })
+      })
+      .finally(() => {
+        window.location.reload()
+      })
+  }
+
+  const BuscarCliente = () => {
+    BuscarRazonSocial(data.rnc).then(resp => {
+      handleInputChange('nombre', resp.nombre)
+
+      if (resp && resp.nombre === 'Cliente no existe en la DGII') {
+        setIsFieldEnabled(true)
+      } else {
+        setIsFieldEnabled(false)
+      }
+    })
   }
 
   return (
@@ -177,49 +239,56 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.IdRNC}
                   fullWidth
-                  value={data.rncCliente}
-                  onChange={e => handleInputChange('rncCliente', e.target.value)}
+                  value={data.rnc}
+                  onChange={e => handleInputChange('rnc', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Referencia}
                   fullWidth
-                  value={data.Referencia}
-                  onChange={e => handleInputChange('Referencia', e.target.value)}
+                  value={data.referencia}
+                  onChange={e => handleInputChange('referencia', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Razon}
                   fullWidth
-                  disabled
-                  value={data.nombreRazon}
-                  onChange={e => handleInputChange('nombreRazon', e.target.value)}
+                  disabled={!isFieldEnabled}
+                  value={data.nombre}
+                  onChange={e => handleInputChange('nombre', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.tipoCom}
                   fullWidth
+                  select
                   value={data.tipoCom}
                   onChange={e => handleInputChange('tipoCom', e.target.value)}
-                />
+                >
+                  {listTipoComprobante.map(item => (
+                    <MenuItem key={item.key} value={item.valor !== null ? item.valor : ''}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.correo}
                   fullWidth
-                  value={data.correo}
-                  onChange={e => handleInputChange('correo', e.target.value)}
+                  value={data.email}
+                  onChange={e => handleInputChange('email', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Direccion}
                   fullWidth
-                  value={data.Direccion}
-                  onChange={e => handleInputChange('Direccion', e.target.value)}
+                  value={data.direccion}
+                  onChange={e => handleInputChange('direccion', e.target.value)}
                 />
               </Grid>
 
@@ -227,8 +296,8 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Ubicacion}
                   fullWidth
-                  value={data.Ubicacion}
-                  onChange={e => handleInputChange('Ubicacion', e.target.value)}
+                  value={data.sector}
+                  onChange={e => handleInputChange('sector', e.target.value)}
                 />
               </Grid>
               <Grid item xs={4}>
@@ -250,10 +319,10 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
                   value={data.TipoCliente}
                   onChange={e => handleInputChange('TipoCliente', String(e.target.value))}
                 >
-                  <MenuItem key='1' value='0'>
+                  <MenuItem key='1' value='Consumo Tarjeta'>
                     Tarjeta
                   </MenuItem>{' '}
-                  <MenuItem key='2' value='1'>
+                  <MenuItem key='2' value='Consumo Ticket'>
                     Tickets
                   </MenuItem>
                 </CustomTextField>
@@ -264,6 +333,9 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
                 </Button>
                 <Button onClick={InsertarData} variant='tonal'>
                   {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
+                </Button>
+                <Button onClick={BuscarCliente} variant='tonal'>
+                  Buscar Rnc{' '}
                 </Button>
               </Grid>
             </Grid>

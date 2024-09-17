@@ -13,10 +13,17 @@ import { getAllCountries } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import Alert from '@mui/material/Alert'
 import { useParams } from 'next/navigation'
 import EstadoCuentaCliente from './InfoClientes/EstadoCuentaCliente'
+import AuditoriaClientesTicket from './InfoClientes/AuditoriaClientesTicket'
+import TarjetaHabienteReport from './TarjetaHabienteReport'
+
+// import ConsumosClientes from './ConsumosClientes'
+import RecargasClientes from './RecargasClientes'
+import TicketsClientes from './TicketsClientes'
 
 type CustomizerProps = {
   visible: boolean
   handlerback: any
+  dataDialog: any
 }
 
 interface Country {
@@ -30,7 +37,7 @@ interface TabPanelProps {
   value: number
 }
 
-const InfoClienteTickets = ({ visible, handlerback }: CustomizerProps) => {
+const InfoClienteTickets = ({ visible, handlerback, dataDialog }: CustomizerProps) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const params = useParams()
@@ -63,7 +70,8 @@ const InfoClienteTickets = ({ visible, handlerback }: CustomizerProps) => {
     direccion3: '',
     colorWeb: '',
     ImagUrl: '',
-    email: ''
+    email: '',
+    clienteid: 0
   })
 
   type AddGeneralsData = {
@@ -80,6 +88,7 @@ const InfoClienteTickets = ({ visible, handlerback }: CustomizerProps) => {
     email?: string
     colorWeb?: string
     ImagUrl?: string
+    clienteid?: number
   }
 
   type AddGeneralsDatainfoEmpresa = {
@@ -95,6 +104,7 @@ const InfoClienteTickets = ({ visible, handlerback }: CustomizerProps) => {
     telefono: data.telofono,
     status: data.status,
     pais: data.pais,
+    clienteid: data.clienteid,
     ciudad: data.ciudad,
     estado: data.estado,
     direccion3: data.direccion3,
@@ -165,6 +175,27 @@ const InfoClienteTickets = ({ visible, handlerback }: CustomizerProps) => {
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValueTap(newValue)
   }
+
+  useEffect(() => {
+    const data = {
+      nombre: dataDialog.nombreCliente,
+      empresaid: valor.empresaId,
+      clienteid: valor.clienteid,
+      rnc: dataDialog.clienteRnc,
+      direccion1: '',
+      telofono: '',
+      status: '',
+      pais: '',
+      ciudad: '',
+      estado: '',
+      direccion3: '',
+      colorWeb: '',
+      ImagUrl: '',
+      email: ''
+    }
+
+    setinfoEmpresa(data)
+  }, [dataDialog])
 
   return visible ? (
     <>
@@ -355,28 +386,47 @@ const InfoClienteTickets = ({ visible, handlerback }: CustomizerProps) => {
           <Grid>
             <Grid item xs={12} sx={{ display: 'flex', gap: 3, marginTop: 10 }}>
               <div>
-                <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '1000px' }}>
+                <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '1400px' }}>
                   <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
                     <Tab label='Tarjeta Habiente' {...a11yProps(0)} />
                     <Tab label='Tarjeta' {...a11yProps(1)} />
                     <Tab label='Recargas' {...a11yProps(2)} />
-                    <Tab label='Recargas' {...a11yProps(3)} />
-                    <Tab label='Consumos' {...a11yProps(4)} />
-                    <Tab label='Tickets' {...a11yProps(5)} />
+                    <Tab label='Consumos' {...a11yProps(3)} />
+                    <Tab label='Tickets' {...a11yProps(4)} />
                     <Tab label='Estado de Cuenta' {...a11yProps(5)} />
                     <Tab label='Auditoria' {...a11yProps(6)} />
                   </Tabs>
                 </Box>
-                <CustomTabPanel value={value} index={0}></CustomTabPanel>
+                <CustomTabPanel value={value} index={0}>
+                  <h1>Tarjeta Habiente</h1>
+                  <TarjetaHabienteReport dataDialog={dataDialog.clienteid} />
+                </CustomTabPanel>
                 <CustomTabPanel value={value} index={1}>
+                  <h1>Tarjetas</h1>
+
                   <></>
                 </CustomTabPanel>
-                <CustomTabPanel value={value} index={2}></CustomTabPanel>
-                <CustomTabPanel value={value} index={3}></CustomTabPanel>
-                <CustomTabPanel value={value} index={4}></CustomTabPanel>
-                <CustomTabPanel value={value} index={5}></CustomTabPanel>
-                <CustomTabPanel value={value} index={6}>
+                <CustomTabPanel value={value} index={2}>
+                  <h1>Recargas</h1>
+                </CustomTabPanel>
+                <CustomTabPanel value={value} index={3}>
+                  <h1>RecargasClientes</h1>
+
+                  <RecargasClientes />
+                </CustomTabPanel>
+                <CustomTabPanel value={value} index={4}>
+                  <h1>TicketsClientes</h1>
+
+                  <TicketsClientes />
+                </CustomTabPanel>
+                <CustomTabPanel value={value} index={5}>
+                  <h1>Estado de Cuenta</h1>
+
+                  {/* <ConsumosClientes /> */}
                   <EstadoCuentaCliente />
+                </CustomTabPanel>
+                <CustomTabPanel value={value} index={6}>
+                  <AuditoriaClientesTicket dataDialog={dataDialog.clienteid} />
                 </CustomTabPanel>
               </div>
             </Grid>

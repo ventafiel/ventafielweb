@@ -1,6 +1,8 @@
 'use client'
 
-import { Box, Button, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material'
+import { Button, Card, CardContent, CardHeader, Grid } from '@mui/material'
+
+// import { Box, Typography } from '@mui/material'
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 import InfoPagoDialog from './InfoPagoDialog'
@@ -250,7 +252,8 @@ function MetodoPago() {
             xs={12}
             sm={8}
             style={{ display: 'flex', flexDirection: 'column', padding: '16px' }}
-            className='border-r'
+
+            // className='border-r'
           >
             <Grid container spacing={4}>
               {data.map((item, index) => (
@@ -302,15 +305,15 @@ function MetodoPago() {
             {/* Aquí puedes agregar contenido adicional para el lado izquierdo */}
           </Grid>
 
-          {/* Lado derecho: Más pequeño */}
-          <Grid
+          {/* Lado derecho: Más pequeño*/}
+          {/* <Grid
             item
             xs={12}
             sm={4}
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '16px' }}
-          >
-            {/* Caja del Precio */}
-            {/* <Box className='border-radius-md' style={{ width: '100%' }}>
+            > */}
+          {/* Caja del Precio */}
+          {/* <Box className='border-radius-md' style={{ width: '100%' }}>
               <Grid
                 container
                 item
@@ -345,9 +348,9 @@ function MetodoPago() {
                 </Grid>
               </Grid>
             </Box> */}
-            <h2 style={{ margin: 0, fontSize: '1rem' }}>Renta Mensual por Usuarios</h2>
+          {/* <h2 style={{ margin: 0, fontSize: '1rem' }}>Renta Mensual por Usuarios</h2> */}
 
-            {/* Información Detallada de los Precios */}
+          {/* Información Detallada de los Precios
             <Box style={{ width: '100%', marginTop: '16px' }}>
               <Grid container spacing={2}>
                 <Grid item xs={6} style={{ marginTop: '5px' }}>
@@ -382,7 +385,7 @@ function MetodoPago() {
                 </Typography>
               </Grid>
             </Box>
-          </Grid>
+          </Grid>  */}
         </Grid>
       </CardContent>
 

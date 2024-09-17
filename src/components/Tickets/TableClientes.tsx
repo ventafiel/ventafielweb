@@ -50,6 +50,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import React from 'react'
+import Alert from '@mui/material/Alert'
 
 // import { GetClientes } from '@/libs/Tickets/TicketsMain.js'
 // import { useParams } from 'next/navigation'
@@ -65,6 +66,9 @@ import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
 import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
 import AjusteCxC from '@/components/Tickets/AjusteCxC'
 import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetEmpresasByEmpresaid } from '@/libs/UserData'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -78,6 +82,11 @@ declare module '@tanstack/table-core' {
 type ClienteWithAction = Cliente & {
   action?: string
 }
+type optionsEmpresas = {
+  empresaid: number
+  nombre: string
+  rnc: string
+}[]
 
 // type dataDialog={
 
@@ -140,6 +149,11 @@ const TableClientes = ({ param }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // const datacustomers = UseFidelizacionRequestApi(GetStatusAccount, params)
+  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, valor.empresaId).data as optionsEmpresas
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -153,18 +167,71 @@ const TableClientes = ({ param }: Props) => {
   const [pagos, setpagos] = useState(false)
   const [CxcDialog, setCxcDialog] = useState(false)
   const [dataDialog, setdataDialog] = useState<any>([])
+  const [filtroCXC, setfiltroCXC] = useState<any>()
+  const [status, setstatus] = useState<any>()
 
-  const params = {
+  const [params, setparams] = useState({
     empresaid: valor.empresaId,
-    usuarioid: valor.usuarioid
+    usuarioid: valor.usuarioid,
+    cxcFilter: null,
+    estado: null,
+    fechaCorteCxc: null
+  })
+
+  const handleInputChange = (field: keyof any, value: string | number | boolean | Date) => {
+    setparams(prevData => ({
+      ...prevData,
+      [field]: value
+    }))
+
+    console.log(value, field, 'fuera del ')
+
+    if (field == 'cxcFilter' && value == 'todos') {
+      // removeParam('cxcFilter')
+      setfiltroCXC(value)
+
+      setparams(prevData => ({
+        ...prevData,
+        [field]: null
+      }))
+
+      // setparams(prevData => {
+      //   const { ['cxcFilter']: removedKey, ...restParams } = prevData
+
+      //   return prevData
+      // })
+      // console.log(value, field)
+      // setparams(prevData => ({
+      //   ...prevData,
+      //   ['cxcFilter']: null
+      // }))
+    }
+
+    if (field == 'estado' && value == 'todos') {
+      // removeParam('estado')
+      setparams(prevData => ({
+        ...prevData,
+        [field]: null
+      }))
+      setstatus(value)
+    }
   }
 
   useEffect(() => {
+    // setAlert({
+    //   message:
+    //     'LOS CARD AUN NO ESTAN INTEGRADOS AL IGUAL QUE LOS FILTROS DE GRUPO CLIENTE Y TIPO CLIENTE, ESTAN EN PROCESO',
+    //   severity: 'warning'
+    // })
+
     GetClientes(params).then(resp => {
       console.log(resp)
       setData(resp.clientes)
     })
   }, [])
+  setTimeout(() => {
+    setAlert(null)
+  }, 8000)
 
   const columns = useMemo<ColumnDef<ClienteWithAction, any>[]>(
     () => [
@@ -203,6 +270,8 @@ const TableClientes = ({ param }: Props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+
                         setmodificar(true)
 
                         // HandlerAsignarRol(row.original)
@@ -482,9 +551,70 @@ const TableClientes = ({ param }: Props) => {
   // const handlerCloserecargabalance=()=>{
 
   // }
+  // 1 > 0
+  // 0 = 0
+
+  const listTipoCXC = [
+    {
+      name: 'CXC > 0 ',
+      valor: '1',
+      key: '0'
+    },
+
+    {
+      name: 'CXC = 0 ',
+      valor: '0',
+      key: '1'
+    },
+
+    {
+      name: 'Todos',
+      valor: 'todos',
+      key: '2'
+    }
+  ]
+
+  const listaStatus = [
+    {
+      name: ' Activo ',
+      valor: 'ACT',
+      key: '0'
+    },
+
+    {
+      name: ' Inactivo ',
+      valor: 'INA',
+      key: '1'
+    },
+
+    {
+      name: 'Todos',
+      valor: 'todos',
+      key: '2'
+    }
+  ]
 
   return visible ? (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <CreateNewClientDIalog open={create} onClose={handleClose} />
       <ModificarClienteDIalog dataDialog={dataDialog} open={modificar} onClose={handleClosemodificar} />
       <FuncionPagoClientes
@@ -521,13 +651,118 @@ const TableClientes = ({ param }: Props) => {
 
       <br />
       <Card>
-        <Grid container spacing={6}>
-          <Grid item xs={15} sm={6} md={4} lg={2}>
-            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'></CardContent>
+        <Grid container direction='row' justifyContent='space-between' alignItems='center'>
+          {/* Título Clientes alineado a la izquierda */}
+          <Grid item>
+            <CardContent>
+              <Typography variant='h2' component='h2'>
+                Clientes
+              </Typography>
+            </CardContent>
+          </Grid>
+
+          {/* Icono alineado a la derecha */}
+          <Grid item>
+            <CardContent>
+              <Button
+                size='medium'
+                variant='contained'
+                onClick={() => {
+                  GetClientes(params).then(resp => {
+                    console.log(resp)
+                    setData(resp.clientes)
+                  })
+                }}
+              >
+                <i className='tabler-refresh text-xl' />
+              </Button>
+              {/* <IconButton sx={{ backgroundColor: '#3f51b5', color: '#fff' }}>
+                <RefreshIcon />
+              </IconButton> */}
+            </CardContent>
           </Grid>
         </Grid>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={8}></Grid>
+
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                select
+                value={params.empresaid}
+                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
+                fullWidth
+                label='Empresa'
+              >
+                {optionsEmpresas.map(option => (
+                  <MenuItem key={option.empresaid} value={option.empresaid}>
+                    {option.nombre}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                select
+                value={params.empresaid}
+                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
+                fullWidth
+                label='Grupo de Clientes'
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                label='Filtro Cuentas por Cobrar'
+                fullWidth
+                select
+                value={filtroCXC}
+                onChange={e => handleInputChange('cxcFilter', e.target.value)}
+              >
+                {listTipoCXC.map(item => (
+                  <MenuItem key={item.key} value={item.valor}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                select
+                value={status}
+                onChange={e => handleInputChange('estado', String(e.target.value))}
+                fullWidth
+                label='Estatus'
+              >
+                {listaStatus.map(item => (
+                  <MenuItem key={item.key} value={item.valor !== null ? item.valor : ''}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                select
+                value={params.empresaid}
+                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
+                fullWidth
+                label='Tipo de Cliente'
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <AppReactDatepicker
+                boxProps={{ className: 'is-full' }}
+                selected={params.fechaCorteCxc}
+                id='payment-date'
+                onChange={(date: Date) => handleInputChange('fechaCorteCxc', date)}
+                customInput={<CustomTextField fullWidth label='Fecha Corte CXC' />}
+              />
+            </Grid>
+          </Grid>
         </CardContent>
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -553,7 +788,7 @@ const TableClientes = ({ param }: Props) => {
               className='is-[250px]'
             />
             <Button
-              size='large'
+              size='medium'
               variant='contained'
               onClick={() => {
                 // handlerback()
@@ -633,7 +868,7 @@ const TableClientes = ({ param }: Props) => {
       </Card>
     </>
   ) : (
-    <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} />
+    <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} dataDialog={dataDialog} />
   )
 }
 
