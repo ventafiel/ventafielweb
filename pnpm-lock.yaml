@@ -110,12 +110,21 @@ dependencies:
   draft-js:
     specifier: ^0.11.7
     version: 0.11.7(react-dom@18.2.0)(react@18.2.0)
+  draftjs-to-html:
+    specifier: 0.9.0
+    version: 0.9.0
   firebase:
     specifier: ^10.12.2
     version: 10.12.2
+  html-to-draftjs:
+    specifier: ^1.4.0
+    version: 1.5.0(draft-js@0.11.7)(immutable@3.7.4)
   immer:
     specifier: ^10.1.1
     version: 10.1.1
+  jotai:
+    specifier: ^2.9.3
+    version: 2.9.3(@types/react@18.3.3)(react@18.2.0)
   moment:
     specifier: ^2.30.1
     version: 2.30.1
@@ -214,6 +223,12 @@ devDependencies:
   '@iconify/utils':
     specifier: 2.1.22
     version: 2.1.22
+  '@types/draftjs-to-html':
+    specifier: ^0.8.4
+    version: 0.8.4
+  '@types/html-to-draftjs':
+    specifier: ^1.4.3
+    version: 1.4.3
   '@types/node':
     specifier: ^20.11.25
     version: 20.14.9
@@ -3558,6 +3573,18 @@ packages:
       immutable: 3.7.4
     dev: true
 
+  /@types/draftjs-to-html@0.8.4:
+    resolution: {integrity: sha512-5FZcjFoJL57N/IttLCTCNI0krX+181oCl5hf76u3TqPkqBAphHrJAO9ReYesx9138kcObaYmpnWC2Yrqxoqd2Q==}
+    dependencies:
+      '@types/draft-js': 0.11.18
+    dev: true
+
+  /@types/html-to-draftjs@1.4.3:
+    resolution: {integrity: sha512-8TAgtzFA/sfwjGNXJ7Zod5tgnqsfJFQZYB8Nmu9GIoF7AVSwRm2quF1Ve09dHgHxSVsTSSy2diZSVdeSvTe7vg==}
+    dependencies:
+      '@types/draft-js': 0.11.18
+    dev: true
+
   /@types/js-cookie@2.2.7:
     resolution: {integrity: sha512-aLkWa0C0vO5b4Sr798E26QgOkss68Un0bLjs7u9qxzPT5CG+8DuNTffWES58YzJs3hrVAOs1wonycqEBqNJubA==}
     dev: false
@@ -4785,6 +4812,10 @@ packages:
       react-dom: 18.2.0(react@18.2.0)
     transitivePeerDependencies:
       - encoding
+    dev: false
+
+  /draftjs-to-html@0.9.0:
+    resolution: {integrity: sha512-tyP1WY0lH++WFWrz/3KkCDP+GCgKrqdraqBZ+HnTlv37TDJtZbwYHtiZCsAOZyCArxtFLQeSBYQMCRDIpevl8w==}
     dev: false
 
   /draftjs-utils@0.10.2(draft-js@0.11.7)(immutable@3.7.4):
@@ -6240,6 +6271,22 @@ packages:
 
   /jose@4.15.9:
     resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
+    dev: false
+
+  /jotai@2.9.3(@types/react@18.3.3)(react@18.2.0):
+    resolution: {integrity: sha512-IqMWKoXuEzWSShjd9UhalNsRGbdju5G2FrqNLQJT+Ih6p41VNYe2sav5hnwQx4HJr25jq9wRqvGSWGviGG6Gjw==}
+    engines: {node: '>=12.20.0'}
+    peerDependencies:
+      '@types/react': '>=17.0.0'
+      react: '>=17.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
+    dependencies:
+      '@types/react': 18.3.3
+      react: 18.2.0
     dev: false
 
   /js-cookie@2.2.1:
