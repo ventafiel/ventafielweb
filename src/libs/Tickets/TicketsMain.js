@@ -1,6 +1,6 @@
 'use client'
 
-import { TicketsApi } from '../ApiConfi'
+import { TicketsApi, lineacredito } from '../ApiConfi'
 
 export const GetTickets = async params => {
   try {
@@ -310,6 +310,174 @@ export const GenerarTicketsAPi = async params => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(params)
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const DisminuirCliente = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/DisminuirCliente`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const RecargaCliente = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/RecargaCliente`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const AjusteCxc = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/AjusteCxc`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const PagoCliente = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/PagoCliente`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const CrearCliente = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/CrearCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const BuscarRazonSocial = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/BuscarRazonSocial?rnc=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetClienteSingle = async params => {
+  try {
+    const response = await fetch(
+      `${lineacredito}/consumos/GetClienteSingle?empresaid=${params.empresaId}&clienteid=${params.clienteid}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ReporteTarjetaHabienteProveedor = async params => {
+  try {
+    const response = await fetch(
+      `${lineacredito}/consumos/ReporteTarjetaHabienteProveedor?clienteid=${params.clienteid}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ReporteTarjetaHabienteProveedorCards = async params => {
+  try {
+    const response = await fetch(
+      `${lineacredito}/consumos/ReporteTarjetaHabienteProveedorCards?clienteid=${params.clienteid}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const AuditoriaCliente = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/consumos/AuditoriaCliente?clienteid=¨${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ReporteTicketDetalleCliente = async (params, paramsCliente) => {
+  try {
+    const response = await fetch(
+      `${lineacredito}/consumos/ReporteTicketDetalleCliente?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(paramsCliente)
       }
     )
 

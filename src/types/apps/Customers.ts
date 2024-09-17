@@ -13,3 +13,13 @@ export type CustomersType = {
   city: string
   App: string
 }
+export type AuditoriaClienteType = {
+  id: number
+  oldData: string
+  newData: string
+  fecha: string
+  clienteid: number
+  clienteRnc: string
+  usuario: string
+  usuarioid: string
+}

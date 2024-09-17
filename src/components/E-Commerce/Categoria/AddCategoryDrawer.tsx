@@ -104,7 +104,9 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
       if (titulo === agregar) {
         await InsertCategory(params)
-      } else if (titulo === modificar) {
+      } else titulo === modificar
+
+      {
         await UpdateCategory(params)
       }
 
@@ -130,6 +132,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
         setCategorias(response)
       }
     })
+    setFormData(initialData)
   }, [open])
 
   return (
@@ -166,7 +169,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             label={TraduccionPages(params).Compras.CategoriaDrawer.titulo}
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.tituloPlaceholder}
-            value={formData?.nombre}
+            value={formData?.nombre || ''}
             onChange={e => setFormData({ ...formData, nombre: e.target.value })}
           />
           {/* <CustomTextField
@@ -194,7 +197,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             </Grid>
           </Grid> */}
           <CustomTextField
-            disabled={data?.isCategoria_principal == 1 ? true : false}
+            disabled={formData?.isCategoria_principal === 1}
             select
             fullWidth
             id='categoriaNombre'
@@ -216,7 +219,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             multiline
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.descripcionPlaceholder}
-            value={formData?.descripcion}
+            value={formData?.descripcion || ''}
             onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
           />
 
@@ -235,7 +238,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
           <div className='flex items-center gap-4'>
             <Button variant='contained' type='submit'>
-              {TraduccionPages(params).Compras.CategoriaDrawer.add}
+              {TraduccionPages(params).Sorteo.PrimosInstaDialog.botonGuardar}
             </Button>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}

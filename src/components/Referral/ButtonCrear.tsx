@@ -12,11 +12,13 @@ import OpenDialogOnElementClick from '@/components/Referral/OpenDialogOnElementC
 const ButtonCrearReferidor = ({
   buttonTitle,
   Dialog,
-  updateTable
+  updateTable,
+  code
 }: {
   buttonTitle: string
   Dialog: any
-  updateTable: () => void
+  updateTable: () => void,
+  code:string
 }) => {
   const CardProps: CardProps = {
     children: (
@@ -34,6 +36,7 @@ const ButtonCrearReferidor = ({
         dialog={Dialog}
         titulo={buttonTitle}
         updateTable={updateTable}
+        code={code}
       />
     </>
   )
