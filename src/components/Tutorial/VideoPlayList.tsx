@@ -96,7 +96,7 @@ const VideoList = ({ dataPlayList }: props) => {
         updateTable={() => {}}
       />
       <Card className='max-h-[600px] overflow-y-auto'>
-        <VerticalNav customBreakpoint='1100px' width={360} customStyles={{ height: 'auto' }}>
+        <VerticalNav width={360} customStyles={{ height: 'auto' }}>
           <Menu
             menuItemStyles={{
               button: ({ open, level }) => ({
