@@ -13,9 +13,7 @@
 /out/
 
 # vscode
-
-# .vscode/
-
+.vscode/
 
 # production
 /build
