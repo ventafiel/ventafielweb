@@ -93,11 +93,11 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         }}
       >
         {/* <MenuSection label={dictionary['navigation'].Productos}> */}
-        <MenuItem href={`/${locale}/home`} icon={<i className='tabler-user' />}>
-          Prospetos
+        <MenuItem href={`/${locale}/CRM/Prospectos`} icon={<i className='tabler-user' />}>
+          'Prospetos'
         </MenuItem>
         <MenuItem
-          href={`/${locale}/about`}
+          href={`/${locale}/CRM//Cliente`}
           icon={
             <i
               className='tabler-users
@@ -107,23 +107,23 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         >
           Cliente
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-pie' />}>
-          Ventas
+        <MenuItem href={`/${locale}/CRM//Ventas`} icon={<i className='tabler-chart-pie' />}>
+          'Ventas'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-currency-dollar' />}>
-          Comisiones
+        <MenuItem href={`/${locale}/CRM//Comisiones`} icon={<i className='tabler-currency-dollar' />}>
+          'Comisiones'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-coin' />}>
-          Vendedores
+        <MenuItem href={`/${locale}/CRM//Vendedores`} icon={<i className='tabler-coin' />}>
+          'Vendedores'
         </MenuItem>
-        <MenuItem href={`/${locale}/CRM/EstadoCuenta`} icon={<i className='tabler-chart-bar' />}>
-          Estado de Cuenta
+        <MenuItem href={`/${locale}/CRM//EstadoCuenta`} icon={<i className='tabler-chart-bar' />}>
+          'Estado de Cuenta'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-candle' />}>
-          Entrenamientos
+        <MenuItem href={`/${locale}/CRM/Entrenamientos`} icon={<i className='tabler-chart-candle' />}>
+          'Entrenamientos'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-brand-youtube' />}>
-          Tutoriales
+        <MenuItem href={`/${locale}/CRM/Tutoriales`} icon={<i className='tabler-brand-youtube' />}>
+          'Tutoriales'
         </MenuItem>
       </Menu>
     </HorizontalNav>
