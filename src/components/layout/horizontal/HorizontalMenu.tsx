@@ -125,6 +125,9 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         <MenuItem href={`/${locale}/CRM/Tutoriales`} icon={<i className='tabler-brand-youtube' />}>
           Tutoriales
         </MenuItem>
+        <MenuItem href={`/${locale}/CRM/Tutoriales`} icon={<i className='tabler-brand-youtube' />}>
+          {dictionary['navigation'].Fidelizacion}
+        </MenuItem>
       </Menu>
     </HorizontalNav>
   )
