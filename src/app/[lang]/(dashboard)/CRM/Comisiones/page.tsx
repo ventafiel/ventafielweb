@@ -1,9 +1,11 @@
 'use client'
 
+import TableComisiones from '@/components/CRM/Comisiones/TableComisiones'
+
 export default function ComisionesPage() {
   return (
     <div>
-      <h2>Comisiones pages</h2>
+      <TableComisiones></TableComisiones>
     </div>
   )
 }
