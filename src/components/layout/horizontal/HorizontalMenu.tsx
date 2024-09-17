@@ -93,67 +93,39 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         }}
       >
         {/* <MenuSection label={dictionary['navigation'].Productos}> */}
-        <MenuItem href={`/${locale}/home`} icon={<i className='tabler-heart' />}>
-          {dictionary['navigation'].Fidelizacion}
+        <MenuItem href={`/${locale}/home`} icon={<i className='tabler-user' />}>
+          'Prospetos'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-credit-card' />}>
-          {dictionary['navigation'].GiftCard}
+        <MenuItem
+          href={`/${locale}/about`}
+          icon={
+            <i
+              className='tabler-users
+        '
+            />
+          }
+        >
+          'Cliente'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-discount' />}>
-          {dictionary['navigation'].Ofertas}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-pie' />}>
+          'Ventas'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-shopping-cart' />}>
-          {dictionary['navigation'].Compras}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-currency-dollar' />}>
+          'Comisiones'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-users' />}>
-          {dictionary['navigation'].Referimientos}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-coin' />}>
+          'Vendedores'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-line' />}>
-          {dictionary['navigation'].Linesacredito}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-bar' />}>
+          'Estado de Cuenta'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-square-check' />}>
-          {dictionary['navigation'].Comprobantes}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-chart-candle' />}>
+          'Entrenamientos'
         </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-ticket' />}>
-          {dictionary['navigation'].Tickets}
+        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-brand-youtube' />}>
+          'Tutoriales'
         </MenuItem>
-        {/* </MenuSection> */}
-        {/* <MenuSection label={dictionary['navigation'].Administracion}> */}
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-user-search' />}>
-          {dictionary['navigation'].MiEmpresa}
-        </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-logout' />}>
-          {dictionary['navigation'].Salir}
-        </MenuItem>
-        {/* </MenuSection> */}
-        {/* <MenuItem href={`/${locale}/home`} icon={<i className='tabler-smart-home' />}>
-          {dictionary['navigation'].home}
-        </MenuItem>
-        <MenuItem href={`/${locale}/about`} icon={<i className='tabler-info-circle' />}>
-          {dictionary['navigation'].about}
-        </MenuItem> */}
-        <MenuItem href='/CrmHome'>CRM HOME</MenuItem>
       </Menu>
-      {/* <Menu
-        rootStyles={menuRootStyles(theme)}
-        renderExpandIcon={({ level }) => <RenderExpandIcon level={level} />}
-        menuItemStyles={menuItemStyles(settings, theme)}
-        renderExpandedMenuItemIcon={{ icon: <i className='tabler-circle text-xs' /> }}
-        popoutMenuOffset={{
-          mainAxis: ({ level }) => (level && level > 0 ? 14 : 12),
-          alignmentAxis: 0
-        }}
-        verticalMenuProps={{
-          menuItemStyles: verticalMenuItemStyles(verticalNavOptions, theme, settings),
-          renderExpandIcon: ({ open }) => (
-            <RenderVerticalExpandIcon open={open} transitionDuration={transitionDuration} />
-          ),
-          renderExpandedMenuItemIcon: { icon: <i className='tabler-circle text-xs' /> },
-          menuSectionStyles: verticalMenuSectionStyles(verticalNavOptions, theme)
-        }}
-      >
-        <GenerateHorizontalMenu menuData={menuData(dictionary, params)} />
-      </Menu> */}
     </HorizontalNav>
   )
 }
