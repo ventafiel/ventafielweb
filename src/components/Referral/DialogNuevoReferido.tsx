@@ -62,7 +62,7 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
 
   const { setCurrentStep, currentStep } = useTour()
 
-  const url = `http://localhost:3000/en/NewUserReferens?code=${code}`
+  const url = `https://app.ventafiel.com/en/NewUserReferens?code=${code}`
 
   useEffect(() => {
     if (open && currentStep < 4) {
