@@ -21,6 +21,10 @@ const TutorialPage = () => {
 
   let productName = pathParts.length > 0 ? pathParts[1] : ''
 
+  if (productName == 'home') {
+    productName = 'Fidelizacion'
+  }
+
   useEffect(() => {
     GetTutorial(productName).then(response => {
       setData(response)
@@ -57,30 +61,6 @@ const TutorialPage = () => {
                 Agregar un tutorial
               </Button>
             </Grid>
-            {/* <Grid item xs={12} className=''>
-              <div className='flex justify-between mt-4 ml-5'>
-                <Button
-                  variant='contained'
-                  startIcon={<i className='tabler-edit' />}
-                  className='w-[170px]'
-                  onClick={() => {
-                    handleOpenEditDrawer()
-                  }}
-                >
-                  Editar
-                </Button>
-                <Button
-                  variant='contained'
-                  startIcon={<i className='tabler-trash' />}
-                  className='w-[170px]'
-                  onClick={() => {
-                    handleOpenDeleteDrawer()
-                  }}
-                >
-                  Eliminar
-                </Button>
-              </div>
-            </Grid> */}
           </Grid>
         </Grid>
       </Grid>
