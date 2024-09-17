@@ -3,9 +3,9 @@ export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
 // export const FidelizacionAPI = 'http://localhost:5268/api'
 
-//export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
+export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 
- export const EmpresaApI = 'https://localhost:7060/api'
+//  export const EmpresaApI = 'https://localhost:7060/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 

@@ -112,7 +112,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
       const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
-      router.push('/MyCompany')
+      if (Type == 'p') {
+        router.push('/MyCompany')
+      } else {
+        router.push('/CRM/EstadoCuenta')
+      }
     } else {
       setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
     }
