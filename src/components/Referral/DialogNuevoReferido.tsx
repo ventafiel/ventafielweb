@@ -59,10 +59,10 @@ const DialogCloseButton = styled(Button)<ButtonProps>({
 })
 
 const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
-  const param = useParams()
 
-  console.log(code, "Hello word")
   const { setCurrentStep, currentStep } = useTour()
+
+  const url = `http://localhost:3000/en/NewUserReferens?code=${code}`
 
   useEffect(() => {
     if (open && currentStep < 4) {
@@ -95,11 +95,6 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
     setOpen(false)
     setCurrentStep(5)
   }
-
-  const qrCode = () => {
-    
-  }
-
 
   // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   //   e.preventDefault()
@@ -145,7 +140,7 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
           <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>
             <Grid container spacing={6}>
               <Grid item xs={12} textAlign={'center'}>
-              <QRCode value={`https://app.ventafiel.com/es/SendEmailPass/${code}`} size={200} color='red'></QRCode>
+              <QRCode value={url} size={200} color='red'></QRCode>
               </Grid>
               <Grid item xs={12} textAlign={'center'}>
               <Typography>
@@ -159,10 +154,10 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
               </Grid>
               <Grid item xs={12} textAlign={'center'}>
                 <Typography>
-                https://app.ventafiel.com/es/SendEmailPass/{code} 
+                {url}
                 <Link href={''}>
                 <i className='tabler-copy' style={{marginBottom:'-8px', marginLeft:'20px'}} 
-                onClick={()=> navigator.clipboard.writeText(`https://app.ventafiel.com/es/SendEmailPass/${code}`)}/>
+                onClick={()=> navigator.clipboard.writeText(url)}/>
                 </Link>
                 </Typography>
               </Grid>
