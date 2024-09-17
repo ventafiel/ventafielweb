@@ -6,7 +6,7 @@ import VerticalNav, { Menu, MenuItem, SubMenu } from '@menu/vertical-menu'
 // Hook
 import { useEffect, useState } from 'react'
 import { Card, Grid, Typography } from '@mui/material'
-import { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
+import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
 import OptionMenu from '@/@core/components/option-menu'
 import EditTutorialDrawer from '@/components/Tutorial/EditTutorialDrawer'
 // import { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
@@ -43,17 +43,21 @@ const VideoList = ({ dataPlayList }: props) => {
 
   useEffect(() => {
     if (reset) {
-      let index = 1
+      const index = 1
+
       setCurrentTutorialData(dataPlayList[0])
+
       setCurrentTutorialData({ ...dataPlayList[0], index })
     }
+
     dataPlayList.map(item => {
       CalculateTotalTime(item.duracion ?? '')
     })
   }, [dataPlayList])
 
   const handleMenuItemClick = (item: TutorialTypes, indice: number) => {
-    let index = indice + 1
+    const index = indice + 1
+
     setSelectedItem(index)
     setCurrentTutorialData(item)
     setCurrentTutorialData({ ...item, index })
@@ -73,8 +77,10 @@ const VideoList = ({ dataPlayList }: props) => {
   const handleDelete = () => {
     const params = {
       id: currentParams.id,
+
       producto: currentParams.producto
     }
+
     DeleteTutorial(params).then(() => {
       setUpdatePlayList(prev => !prev)
     })

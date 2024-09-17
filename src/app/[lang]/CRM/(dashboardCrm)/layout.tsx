@@ -6,7 +6,6 @@ import type { ChildrenType } from '@core/types'
 
 // Layout Imports
 import LayoutWrapperCrm from '@layouts/LayoutWrapperCrm'
-import VerticalLayout from '@layouts/VerticalLayout'
 import HorizontalLayout from '@layouts/HorizontalLayout'
 
 import { getDictionary } from '@/utils/getDictionary'
@@ -16,28 +15,23 @@ import type { Locale } from '@/configs/i18n'
 
 // Component Imports
 import Providers from '@components/Providers'
-import Navigation from '@components/layout/vertical/Navigation'
 import Header from '@components/layout/horizontal/Header'
-import Navbar from '@components/layout/vertical/Navbar'
-import VerticalFooter from '@components/layout/vertical/Footer'
 import HorizontalFooter from '@components/layout/horizontal/Footer'
 import ScrollToTop from '@core/components/scroll-to-top'
 
 // Util Imports
-import { getMode, getSystemMode } from '@core/utils/serverHelpers'
+import { getSystemMode } from '@core/utils/serverHelpers'
 
 const Layout = async ({ children, params }: ChildrenType & { params: { lang: Locale } }) => {
   const dictionary = await getDictionary(params.lang)
 
   const direction = i18n.langDirection[params.lang]
-  const mode = getMode()
   const systemMode = getSystemMode()
 
   return (
     <Providers direction={direction}>
       <LayoutWrapperCrm
         systemMode={systemMode}
-
         horizontalLayout={
           <HorizontalLayout header={<Header dictionary={dictionary} />} footer={<HorizontalFooter />}>
             {children}

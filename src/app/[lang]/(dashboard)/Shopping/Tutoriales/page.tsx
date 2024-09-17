@@ -6,7 +6,7 @@ import VideoList from '@/components/Tutorial/VideoPlayList'
 import { Button, Grid } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { GetTutorial } from '@/libs/Tutorial/TutorialRequestApi'
-import { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
+import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
 import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
 import { usePathname } from 'next/navigation'
@@ -19,7 +19,7 @@ const TutorialPage = () => {
 
   const pathParts = pathname.split('/').filter(Boolean)
 
-  let productName = pathParts.length > 0 ? pathParts[1] : ''
+  const productName = pathParts.length > 0 ? pathParts[1] : ''
 
   useEffect(() => {
     GetTutorial(productName).then(response => {

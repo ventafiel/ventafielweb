@@ -8,8 +8,6 @@ import YouTubeIcon from '@mui/icons-material/YouTube'
 
 const TutorialContent = () => {
   const [tutorialData] = useAtom<TutorialTypes>(currentTutorialData)
-  console.log('DATA')
-  console.log(tutorialData)
 
   return (
     <>

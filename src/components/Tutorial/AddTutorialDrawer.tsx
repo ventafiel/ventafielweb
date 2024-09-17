@@ -124,10 +124,12 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
       setVideoExist('si')
       setFormData({ ...formData, duracion: `${hours}:${minutes}:${seconds}` })
+
       return true
     } else {
       setVideoExist('no')
       setFormData({ ...formData, duracion: '00:00:00' })
+
       return false
     }
   }
