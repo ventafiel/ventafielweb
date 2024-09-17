@@ -61,9 +61,9 @@ import tableStyles from '@core/styles/table.module.css'
 import { Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type { ComisionesTableTypes } from '@/types/apps/CRM/ComisionesTableTypes'
+import type { VentasTableTypes } from '@/types/apps/CRM/VentasTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
-import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
+import { GetVentasList } from '@/libs/CRMApi/VentasRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
@@ -75,7 +75,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ProductsTypesWithAction = ComisionesTableTypes & {
+type ProductsTypesWithAction = VentasTableTypes & {
   action?: string
 }
 
@@ -123,16 +123,17 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableComisiones = () => {
+const TableVentas = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
 
   const [globalFilter, setGlobalFilter] = useState('')
+  const [year, setYear] = useState('2024')
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [data, setData] = useState<Array<ComisionesTableTypes>>([])
+  const [data, setData] = useState<Array<VentasTableTypes>>([])
 
   //const [updated, setUpdateTable] = useState(false)
 
@@ -142,13 +143,18 @@ const TableComisiones = () => {
 
   const [openInfo, setOpenInfo] = useState<boolean>(false)
 
+  const param = {
+    CompanyId: valor.companycode,
+    year: year
+  }
+
   useEffect(() => {
-    GetClientesList(valor.companycode).then(response => {
+    GetVentasList(param).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
-  }, [])
+  }, [year])
 
   /* const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
@@ -167,7 +173,7 @@ const TableComisiones = () => {
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
-      columnHelper.accessor('name', {
+      columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -179,7 +185,7 @@ const TableComisiones = () => {
                 <Grid container xs={8}>
                   <Grid item xs={12}>
                     <Typography className='font-medium' color='text.primary'>
-                      {row.original.name}
+                      {row.original.sellerName}
                     </Typography>
                   </Grid>
                   <Grid item>
@@ -193,157 +199,157 @@ const TableComisiones = () => {
           </div>
         )
       }),
-      columnHelper.accessor('enero', {
+      columnHelper.accessor('january', {
         header: 'Enero',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.enero}
+                {row.original.january}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('febrero', {
+      columnHelper.accessor('february', {
         header: 'Febrero',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.febrero}
+                {row.original.february}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('marzo', {
+      columnHelper.accessor('march', {
         header: 'Marzo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.marzo}
+                {row.original.march}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('abril', {
+      columnHelper.accessor('april', {
         header: 'Abril',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.abril}
+                {row.original.april}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('mayo', {
+      columnHelper.accessor('may', {
         header: 'Mayo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.mayo}
+                {row.original.may}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('junio', {
+      columnHelper.accessor('june', {
         header: 'Junio',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.junio}
+                {row.original.june}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('julio', {
+      columnHelper.accessor('july', {
         header: 'Julio',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.julio}
+                {row.original.july}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('agosto', {
+      columnHelper.accessor('august', {
         header: 'Agosto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.agosto}
+                {row.original.august}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('septiembre', {
+      columnHelper.accessor('september', {
         header: 'Septiembre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.septiembre}
+                {row.original.september}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('octubre', {
+      columnHelper.accessor('october', {
         header: 'Octubre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.octubre}
+                {row.original.october}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('noviembre', {
+      columnHelper.accessor('november', {
         header: 'Noviembre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.noviembre}
+                {row.original.november}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('diciembre', {
+      columnHelper.accessor('december', {
         header: 'Diciembre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.diciembre}
+                {row.original.december}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('total', {
+      columnHelper.accessor('totals', {
         header: 'Total',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.total}
+                {row.original.totals}
               </Typography>
             </div>
           </div>
@@ -354,7 +360,7 @@ const TableComisiones = () => {
   )
 
   const table = useReactTable({
-    data: data as ComisionesTableTypes[],
+    data: data as VentasTableTypes[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -402,6 +408,19 @@ const TableComisiones = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
+              <CustomTextField select value={year} className='is-[150px]' onChange={e => setYear(e.target.value)}>
+                <MenuItem value='2024'>2024</MenuItem>
+                <MenuItem value='2023'>2023</MenuItem>
+                <MenuItem value='2022'>2022</MenuItem>
+                <MenuItem value='2021'>2021</MenuItem>
+                <MenuItem value='2020'>2020</MenuItem>
+                <MenuItem value='2019'>2019</MenuItem>
+                <MenuItem value='2018'>2018</MenuItem>
+                <MenuItem value='2017'>2017</MenuItem>
+                <MenuItem value='2016'>2016</MenuItem>
+                <MenuItem value='2015'>2015</MenuItem>
+                <MenuItem value='2014'>2014</MenuItem>
+              </CustomTextField>
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -493,4 +512,4 @@ const TableComisiones = () => {
   )
 }
 
-export default TableComisiones
+export default TableVentas
