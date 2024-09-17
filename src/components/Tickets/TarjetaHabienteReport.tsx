@@ -53,6 +53,7 @@ import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle, {
   type UserDataType
 } from '@components/LineaDeCredito/Provedor/Cliente/Cards/HorizontalWithSubtitle'
+import { ReporteTarjetaHabienteProveedor, ReporteTarjetaHabienteProveedorCards } from '@/libs/Tickets/TicketsMain'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -63,8 +64,18 @@ declare module '@tanstack/table-core' {
   }
 }
 
+type props = {
+  dataDialog: any
+}
+
 type TerminalsTypeWithAction = TarjetaHambienteType & {
   action?: string
+}
+
+type cardDataType = {
+  tarjetasActivas: number
+  tarjetasInactivas: number
+  total: number
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -111,13 +122,20 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TarjetaHabienteReport = () => {
+const TarjetaHabienteReport = ({ dataDialog }: props) => {
   const [rowSelection, setRowSelection] = useState({})
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
-  //const [data, setData] = useState([])
-  const data: any = []
+  const [data, setData] = useState([])
+
+  const [cardData, setcardData] = useState<cardDataType>({
+    tarjetasActivas: 0,
+    tarjetasInactivas: 0,
+    total: 0
+  })
+
+  // const data: any = []
   const [estado, setEstado] = useState(0)
 
   useEffect(() => {}, [])
@@ -127,6 +145,19 @@ const TarjetaHabienteReport = () => {
   // if (true) {
   //   setData(fakeTerminalsData)
   // }
+
+  const params = {
+    clienteid: dataDialog
+  }
+
+  useEffect(() => {
+    ReporteTarjetaHabienteProveedor(params).then(resp => {
+      setData(resp)
+    })
+    ReporteTarjetaHabienteProveedorCards(params).then(resp => {
+      setcardData(resp)
+    })
+  }, [])
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -153,13 +184,13 @@ const TarjetaHabienteReport = () => {
         )
       },
 
-      columnHelper.accessor('codigo', {
-        header: 'N.Solicitud',
+      columnHelper.accessor('tarjetahabienteid', {
+        header: 'tarjetahabienteid',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.codigo}
+                {row.original.tarjetahabienteid}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
@@ -252,7 +283,7 @@ const TarjetaHabienteReport = () => {
   const dataCards: UserDataType[] = [
     {
       title: 'Total',
-      value: '42',
+      value: String(cardData.tarjetasActivas),
       porcentaje: '+18.2%',
       porcentajeSubtitle: 'than last week',
       avatarIcon: 'tabler-truck',
@@ -260,7 +291,7 @@ const TarjetaHabienteReport = () => {
     },
     {
       title: 'Total',
-      value: '42',
+      value: String(cardData.tarjetasInactivas),
       porcentaje: '+18.2%',
       porcentajeSubtitle: 'than last week',
       avatarIcon: 'tabler-truck',
@@ -268,7 +299,7 @@ const TarjetaHabienteReport = () => {
     },
     {
       title: 'Total',
-      value: '42',
+      value: String(cardData.total),
       porcentaje: '+18.2%',
       porcentajeSubtitle: 'than last week',
       avatarIcon: 'tabler-truck',
