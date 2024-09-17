@@ -54,6 +54,7 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
     const editorState2 = EditorState.createWithContent(contentState2)
     set_descripcion_principal_value(editorState1)
     set_descripcion_secundaria_value(editorState2)
+
     setFormData({
       id: data.id,
       titulo: data.titulo,

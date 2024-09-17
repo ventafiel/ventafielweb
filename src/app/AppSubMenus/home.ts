@@ -37,6 +37,6 @@ export function getHome(locale: string): RouteItem[] {
 
     { name: translations.FidelizacionSubmenu.Configuracion, route: '/home/Settings' },
 
-    { name: translations.FidelizacionSubmenu.Tutorial, route: '/Tutoriales' }
+    { name: translations.FidelizacionSubmenu.Tutorial, route: '/home/Tutoriales' }
   ]
 }

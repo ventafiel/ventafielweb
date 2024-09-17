@@ -27,6 +27,7 @@ export function Referimientos(locale: string): RouteItem[] {
 
   return [
     { name: translations.Referimiento.Referidos, route: '/Referral' },
-    { name: translations.Referimiento.Configuracion, route: '/Referral/Configuration' }
+    { name: translations.Referimiento.Configuracion, route: '/Referral/Configuration' },
+    { name: translations.Empresa.Tutoriales, route: '/Referral/Tutoriales' }
   ]
 }

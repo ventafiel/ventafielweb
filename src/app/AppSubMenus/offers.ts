@@ -29,6 +29,7 @@ export function Offers(locale: string): RouteItem[] {
     { name: translations.Ofertas.Listado, route: '/Offers/' },
     { name: translations.Ofertas.Listado, route: '/Offers/Listado' },
     { name: translations.Ofertas.Reportes, route: '/Offers/Reportes' },
-    { name: translations.Ofertas.Configuracion, route: '/Offers/Configuracion' }
+    { name: translations.Ofertas.Configuracion, route: '/Offers/Configuracion' },
+    { name: translations.Empresa.Tutoriales, route: '/Offers/Tutoriales' }
   ]
 }

@@ -39,9 +39,52 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const pathname = usePathname()
 
-  const pathParts = pathname.split('/').filter(Boolean)
+  let productName = ''
 
-  let productName = pathParts.length > 0 ? pathParts[1] : ''
+  switch (true) {
+    case pathname.includes('/Giftcard'):
+      productName = 'Giftcard'
+      break
+    case pathname.includes('/MyCompany'):
+      productName = 'MyCompany'
+      break
+    case pathname.includes('/Support'):
+      productName = 'Support'
+      break
+    case pathname.includes('/home'):
+      productName = 'Fidelizacion'
+      break
+    case pathname.includes('/Tickets'):
+      productName = 'Tickets'
+      break
+    case pathname.includes('/Vouchers'):
+      productName = 'Vouchers'
+      break
+    case pathname.includes('/Sorteo'):
+      productName = 'Sorteo'
+      break
+    case pathname.includes('/Shopping'):
+      productName = 'Shopping'
+      break
+    case pathname.includes('/Referral'):
+      productName = 'Referral'
+      break
+    case pathname.includes('/Reservaciones'):
+      productName = 'Reservaciones'
+      break
+    case pathname.includes('/Offers'):
+      productName = 'Offers'
+      break
+    case pathname.includes('/CreditLine'):
+      productName = 'CreditLine'
+      break
+    case pathname.includes('/CRM'):
+      productName = 'CRM'
+      break
+    default:
+      productName = ''
+      break
+  }
 
   const [, setUpdatePlayList] = useAtom(updatePlayList)
 
