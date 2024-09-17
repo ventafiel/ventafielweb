@@ -12,7 +12,7 @@ module.exports = {
     '@typescript-eslint/no-unused-vars': 'error',
     '@typescript-eslint/no-non-null-assertion': 'off',
     'lines-around-comment': [
-      'error',
+      'off',
       {
         beforeBlockComment: true,
         beforeLineComment: true,

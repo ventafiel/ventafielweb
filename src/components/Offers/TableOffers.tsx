@@ -68,7 +68,7 @@ import { styled } from '@mui/material/styles'
 import { format } from 'date-fns'
 
 //import CustomAvatar from '@/@core/components/mui/Avatar'
-import TableOffertStyles from './TableOffers.module.css'
+//import TableOffertStyles from './TableOffers.module.css'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -136,10 +136,10 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 //   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 // }
 
-interface StatusInfo {
-  label: string
-  color: 'success' | 'warning' | 'secondary' | 'error' // Ajusta los colores según sea necesario
-}
+// interface StatusInfo {
+//   label: string
+//   color: 'success' | 'warning' | 'secondary' | 'error' // Ajusta los colores según sea necesario
+// }
 
 // Define el tipo para statusMap
 // interface StatusMap {
