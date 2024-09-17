@@ -94,7 +94,7 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
       >
         {/* <MenuSection label={dictionary['navigation'].Productos}> */}
         <MenuItem href={`/${locale}/CRM/Prospectos`} icon={<i className='tabler-user' />}>
-          'Prospetos'
+          Prospetos
         </MenuItem>
         <MenuItem
           href={`/${locale}/CRM//Cliente`}
@@ -105,25 +105,25 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
             />
           }
         >
-          'Cliente'
+          Cliente
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Ventas`} icon={<i className='tabler-chart-pie' />}>
-          'Ventas'
+          Ventas
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Comisiones`} icon={<i className='tabler-currency-dollar' />}>
-          'Comisiones'
+          'Comisiones
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Vendedores`} icon={<i className='tabler-coin' />}>
-          'Vendedores'
+          Vendedores
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//EstadoCuenta`} icon={<i className='tabler-chart-bar' />}>
-          'Estado de Cuenta'
+          Estado de Cuenta
         </MenuItem>
         <MenuItem href={`/${locale}/CRM/Entrenamientos`} icon={<i className='tabler-chart-candle' />}>
-          'Entrenamientos'
+          Entrenamientos
         </MenuItem>
         <MenuItem href={`/${locale}/CRM/Tutoriales`} icon={<i className='tabler-brand-youtube' />}>
-          'Tutoriales'
+          Tutoriales
         </MenuItem>
       </Menu>
     </HorizontalNav>
