@@ -22,7 +22,7 @@ import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw, ContentState } from 'draft-js'
 import draftToHtml from 'draftjs-to-html'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams, usePathname } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import { GetVideoDuration, UpdateTutorial } from '@/libs/Tutorial/TutorialRequestApi'
 import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
@@ -52,6 +52,7 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
     const contentState2 = ContentState.createFromBlockArray(draftSecundario.contentBlocks)
     const editorState1 = EditorState.createWithContent(contentState1)
     const editorState2 = EditorState.createWithContent(contentState2)
+
     set_descripcion_principal_value(editorState1)
     set_descripcion_secundaria_value(editorState2)
 
@@ -87,11 +88,15 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
       const seconds = duration[3] ? duration[3].padStart(2, '0') : '00'
 
       setVideoExist('si')
+
       setFormData({ ...formData, duracion: `${hours}:${minutes}:${seconds}` })
+
       return true
     } else {
       setVideoExist('no')
+
       setFormData({ ...formData, duracion: '00:00:00' })
+
       return false
     }
   }

@@ -3,6 +3,7 @@ import { EmpresaApI } from '../ApiConfi'
 export const GetVideoDuration = async params => {
   const link = params.split(/=(.*?)(?:&|$)/).filter(Boolean)
   const id = link.length > 0 ? link[1] : ''
+
   try {
     const response = await fetch(
       `https://www.googleapis.com/youtube/v3/videos?id=${id}&key=AIzaSyAyL7PszUbORErFuHqOHWmcZut4TCXpyxI&part=snippet,contentDetails,statistics,status`,
@@ -53,6 +54,7 @@ export const InsertTutorial = async params => {
     throw new Error(error)
   }
 }
+
 export const UpdateTutorial = async params => {
   const data = {
     id: params.id,
@@ -78,6 +80,7 @@ export const UpdateTutorial = async params => {
     throw new Error(error)
   }
 }
+
 export const DeleteTutorial = async params => {
   try {
     await fetch(`${EmpresaApI}/Tutorial/DeleteTutorial?id=${params.id}&producto=${params.producto}`, {
