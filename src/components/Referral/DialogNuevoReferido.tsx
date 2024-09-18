@@ -165,6 +165,11 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
           </Grid>
         </DialogContent>
         {/* <DialogActions className='justify-center pbs-0 p-6 sm:pbe-16 sm:pli-16'>
+              </Typography>
+            </Grid>
+          </Grid>
+        </DialogContent>
+        {/* <DialogActions className='justify-center pbs-0 p-6 sm:pbe-16 sm:pli-16'>
             <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>
               {TraduccionPages(param).Referimiento.dialogNuevoReferido.cancelar}
             </Button>

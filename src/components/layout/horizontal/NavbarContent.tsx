@@ -5,20 +5,16 @@ import classnames from 'classnames'
 
 // Component Imports
 import NavToggle from './NavToggle'
-import Logo from '@components/layout/shared/Logo'
 import ModeDropdown from '@components/layout/shared/ModeDropdown'
 import UserDropdown from '@components/layout/shared/UserDropdown'
-import LanguageDropdown from '../shared/LanguageDropdown'
 
 // Hook Imports
-import useHorizontalNav from '@menu/hooks/useHorizontalNav'
 
 // Util Imports
 import { horizontalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 const NavbarContent = () => {
   // Hooks
-  const { isBreakpointReached } = useHorizontalNav()
 
   return (
     <div
@@ -27,11 +23,11 @@ const NavbarContent = () => {
       <div className='flex items-center gap-4'>
         <NavToggle />
         {/* Hide Logo on Smaller screens */}
-        {!isBreakpointReached && <Logo />}
+        {/* {!isBreakpointReached && <Logo />} */}
       </div>
       <div className='flex items-center'>
         <ModeDropdown />
-        <LanguageDropdown />
+        {/* <LanguageDropdown /> */}
         <UserDropdown />
       </div>
     </div>
