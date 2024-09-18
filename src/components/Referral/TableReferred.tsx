@@ -214,9 +214,22 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.completado ? 'Yes' : 'No'}
+              {row.original.completado ? 
+                <Typography className='font-medium' color='text.primary'>
+                <CustomAvatar variant='circular' skin='light' color='success'>
+                  <i className={classnames('tabler-check', `text-[28px]`)} />
+                </CustomAvatar>
               </Typography>
+               
+               : 
+               <Typography className='font-medium' color='text.primary'>
+                <CustomAvatar variant='circular' skin='light' color='error'>
+                  <i className={classnames('tabler-x', `text-[28px]`)} />
+                </CustomAvatar>
+              </Typography>
+              
+              }
+              
             </div>
           </div>
         )
@@ -227,7 +240,7 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
+                {new Date(row.original.fecha).toLocaleDateString("es-DO")}
               </Typography>
             </div>
           </div>

@@ -15,8 +15,6 @@ import { styled } from '@mui/material'
 
 // Type Imports
 
-// Component Imports
-import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
 import Link from 'next/link'
 
@@ -140,10 +138,7 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
         <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>
           <Grid container spacing={6}>
             <Grid item xs={12} textAlign={'center'}>
-              <QRCode value={`https://app.ventafiel.com/es/SendEmailPass/${code}`} size={200} color='red'></QRCode>
-            </Grid>
-            <Grid item xs={12} textAlign={'center'}>
-              <Typography>Este es tu codigo QR</Typography>
+              <QRCode value={url} size={200} color='red'></QRCode>
             </Grid>
             <Grid item xs={12} textAlign={'center'}>
               <Typography>
@@ -157,12 +152,12 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
               </Grid>
               <Grid item xs={12} textAlign={'center'}>
                 <Typography>
-                https://app.ventafiel.com/es/SendEmailPass/{code} 
+                {url}
                 <Link href={''}>
                   <i
                     className='tabler-copy'
                     style={{ marginBottom: '-8px', marginLeft: '20px' }}
-                    onClick={() => navigator.clipboard.writeText(`https://app.ventafiel.com/es/SendEmailPass/${code}`)}
+                    onClick={() => navigator.clipboard.writeText(url)}
                   />
                 </Link>
               </Typography>
