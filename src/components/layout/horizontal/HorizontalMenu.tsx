@@ -103,7 +103,7 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
           Ventas
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Comisiones`} icon={<i className='tabler-currency-dollar' />}>
-          'Comisiones
+          Comisiones
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Vendedores`} icon={<i className='tabler-coin' />}>
           Vendedores
