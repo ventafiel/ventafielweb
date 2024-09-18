@@ -2,7 +2,6 @@
 
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material'
 
-import { useRouter } from 'next/navigation'
 
 // import { ChangePassword } from '@/libs/LoginApi/LoginRequestApi'
 
@@ -58,7 +57,6 @@ const LoginPage = () => {
     setAlert(null)
   }, 5000)
 
-  const router = useRouter()
 
   return (
     <>
