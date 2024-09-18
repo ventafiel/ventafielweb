@@ -28,6 +28,8 @@ const ButtonCrearReferidor = ({
     )
   }
 
+  console.log("Viendo la mielda", code)
+
   return (
     <>
       <OpenDialogOnElementClick
