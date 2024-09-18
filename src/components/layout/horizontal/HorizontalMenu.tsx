@@ -96,15 +96,7 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         <MenuItem href={`/${locale}/CRM/Prospectos`} icon={<i className='tabler-user' />}>
           Prospetos
         </MenuItem>
-        <MenuItem
-          href={`/${locale}/CRM//Cliente`}
-          icon={
-            <i
-              className='tabler-users
-        '
-            />
-          }
-        >
+        <MenuItem href={`/${locale}/CRM//Cliente`} icon={<i className='tabler-users' />}>
           Cliente
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Ventas`} icon={<i className='tabler-chart-pie' />}>
@@ -124,6 +116,9 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         </MenuItem>
         <MenuItem href={`/${locale}/CRM/Tutoriales`} icon={<i className='tabler-brand-youtube' />}>
           Tutoriales
+        </MenuItem>
+        <MenuItem href={`/${locale}/CRM/Tutoriales`} icon={<i className='tabler-brand-youtube' />}>
+          {dictionary['navigation'].Fidelizacion}
         </MenuItem>
       </Menu>
     </HorizontalNav>
