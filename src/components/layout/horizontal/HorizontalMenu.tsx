@@ -96,15 +96,7 @@ const HorizontalMenu = ({ dictionary }: { dictionary: Awaited<ReturnType<typeof 
         <MenuItem href={`/${locale}/CRM/Prospectos`} icon={<i className='tabler-user' />}>
           Prospetos
         </MenuItem>
-        <MenuItem
-          href={`/${locale}/CRM//Cliente`}
-          icon={
-            <i
-              className='tabler-users
-        '
-            />
-          }
-        >
+        <MenuItem href={`/${locale}/CRM//Cliente`} icon={<i className='tabler-users' />}>
           Cliente
         </MenuItem>
         <MenuItem href={`/${locale}/CRM//Ventas`} icon={<i className='tabler-chart-pie' />}>

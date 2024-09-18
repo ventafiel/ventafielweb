@@ -4,7 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 // MUI Imports
@@ -14,7 +13,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
-import moment from 'moment'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -45,7 +43,6 @@ import type { EstadoCuenta } from '@/types/apps/EstadoCuenta'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -129,7 +126,6 @@ const Transition = React.forwardRef(function Transition(
 const TableEstadoCuentaCRM = () => {
   const { setCurrentStep } = useTour()
   const [rowSelection, setRowSelection] = useState({})
-  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const dataSellers = [
     {
@@ -192,14 +188,6 @@ const TableEstadoCuentaCRM = () => {
 
   const [data] = useState(dataSellers)
   const [globalFilter, setGlobalFilter] = useState('')
-
-  // useEffect(() => {
-  //   if (datacustomers.data && typeof datacustomers.data === 'object') {
-  //     setData(...[datacustomers.data])
-  //   }
-  // }, [datacustomers.data])a
-
-  // Hooks
 
   const [, setcardpay] = useState<boolean>(false)
   const [, setvisible] = useState<boolean>(true)
