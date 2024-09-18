@@ -4,8 +4,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import {
-  // ToggleButtonGroup,
-  // ToggleButton,
   Alert,
   Snackbar,
 
@@ -368,8 +366,6 @@ function Listado() {
                         style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '16px', paddingTop: '16px' }}
                       >
                         {
-                          // params={useParams()}
-
                           viewFormat === 'Table' && <TableOffers tableData={categoryData.offerts} />
 
                           /*(

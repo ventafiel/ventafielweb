@@ -1,12 +1,12 @@
 'use client'
 
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material'
-import Image from 'next/image'
+// import Image from 'next/image'
 
 // import { useSearchParams } from 'next/navigation'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
-import { useRouter } from 'next/navigation'
+// import { useRouter } from 'next/navigation'
 
 // import { ChangePassword } from '@/libs/LoginApi/LoginRequestApi'
 import Alert from '@mui/material/Alert'
@@ -15,23 +15,21 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetUserBycode } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useSearchParam } from 'react-use'
 
-
 type Referidor = {
-    colorWeb: string
-    image: string
-    nombreEmpresa : string
-    nombreReferidor : string
+  colorWeb: string
+  image: string
+  nombreEmpresa: string
+  nombreReferidor: string
 }
-
 
 const LoginPage = () => {
   // const params = useSearchParams()
   // // const [confirmPassword, setConfirmPassword] = useState('')
   const [email, setemail] = useState('')
 
-  const codeParath = useSearchParam("code")
+  const codeParath = useSearchParam('code')
 
-  const dataRequest:any = UseFidelizacionHook(GetUserBycode, codeParath)
+  const dataRequest: any = UseFidelizacionHook(GetUserBycode, codeParath)
 
   console.log(dataRequest.data)
 
@@ -41,7 +39,7 @@ const LoginPage = () => {
     null
   )
 
-  useEffect(()=> {
+  useEffect(() => {
     SetUserRefere(dataRequest.data as Referidor)
   })
 
@@ -59,7 +57,7 @@ const LoginPage = () => {
     setAlert(null)
   }, 5000)
 
-  const router = useRouter()
+  // const router = useRouter()
 
   return (
     <>
@@ -98,13 +96,18 @@ const LoginPage = () => {
         <Card style={{ width: '400px', padding: '20px', boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)' }}>
           <CardContent>
             <Box display='flex' justifyContent='center' mb={2}>
-              <img src={userRefer.image ?? '/images/logo/1.png'} width={100} style={{borderRadius: '80px'}} height={60}></img>
+              <img
+                src={userRefer.image ?? '/images/logo/1.png'}
+                width={100}
+                style={{ borderRadius: '80px' }}
+                height={60}
+              ></img>
             </Box>
-            <br/>
+            <br />
             <Typography variant='h5' component='h2' align='center' gutterBottom>
               {userRefer.nombreReferidor} quiere
-               <br/>
-                que te unas a  {userRefer.nombreEmpresa}
+              <br />
+              que te unas a {userRefer.nombreEmpresa}
             </Typography>
             <Typography variant='body2' color='textSecondary' align='center' gutterBottom>
               Se enviara un correo a este email con las credenciales del usuario

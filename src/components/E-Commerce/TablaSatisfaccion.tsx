@@ -69,7 +69,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
-import { Chip, Icon } from '@mui/material'
+import { Icon } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
@@ -325,18 +325,12 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Fecha ? format(new Date(row.original.Fecha), 'dd/MM/yyyy') : 'No disponible'}
+                {row.original.fecha ? format(new Date(row.original.fecha), 'dd/MM/yyyy') : 'No disponible'}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
-      }),
-      columnHelper.accessor('estado', {
-        header: 'Estado',
-        cell: ({ row }) => {
-          return <Chip label={row.original.NombreEstado} color='success' size='small' variant='tonal' />
-        }
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
