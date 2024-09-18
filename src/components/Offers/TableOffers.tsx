@@ -147,7 +147,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 // }
 
 type Props = {
-  //params: any
   tableData: any
 }
 
@@ -247,21 +246,10 @@ const TableOffers = ({ tableData }: Props) => {
         enableSorting: false
       }),
       columnHelper.accessor('nombre', {
-        header: 'CONTENIDO', // TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
+        header: 'CONTENIDO',
+
+        // TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
         cell: ({ row }) => (
-          // <Link href={getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ID}`, locale as Locale)}>
-          //   <Typography color='blueviolet'>#{row.original.ID}</Typography>
-          // </Link>
-
-          //   <>
-          //     <Box>
-          //       <Grid>
-          //         <p>{row.original.nombre}</p>
-          //       </Grid>
-          //     </Box>
-          //   </>
-          // )
-
           <>
             <Box sx={{ height: '70px' }}>
               <Grid container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
