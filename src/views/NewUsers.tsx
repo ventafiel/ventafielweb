@@ -1,14 +1,11 @@
 'use client'
 
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material'
-import Image from 'next/image'
-
-// import { useSearchParams } from 'next/navigation'
-import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
 import { useRouter } from 'next/navigation'
 
 // import { ChangePassword } from '@/libs/LoginApi/LoginRequestApi'
+
 import Alert from '@mui/material/Alert'
 import { useEffect, useState } from 'react'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -46,13 +43,15 @@ const LoginPage = () => {
   })
 
   const handleOnclick = () => {
-    const params = {
-      correo: email
-    }
 
-    ChangePasswordUserPlataforma(params).then(resp => {
-      setAlert({ message: resp, severity: 'warning' })
-    })
+    // const params = {
+    //   correo: email
+    // }
+
+    // // ChangePasswordUserPlataforma(params).then(resp => {
+    // //   setAlert({ message: resp, severity: 'warning' })
+    // // })
+
   }
 
   setTimeout(() => {
