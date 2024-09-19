@@ -113,7 +113,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
         }
       }))
     } else {
-      setAlert({ message: 'Debe de seleccionar sus facturas a pagar', severity: 'warning' })
+      setAlert({ message: 'No hay facturas seleccionadas', severity: 'warning' })
     }
   }, [facturas])
 
@@ -133,7 +133,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
     }
 
     if (facturas.length == 0) {
-      setAlert({ message: 'Debe de seleccionar sus facturas a pagar', severity: 'warning' })
+      setAlert({ message: 'No hay facturas seleccionadas', severity: 'warning' })
 
       return
     }

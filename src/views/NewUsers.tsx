@@ -11,7 +11,6 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetUserBycode, InsertReferido } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useSearchParam } from 'react-use'
 
-
 type Referidor = {
     colorWeb: string
     image: string
@@ -27,7 +26,6 @@ type Usuario = {
   telefono : string
 }
 
-
 const LoginPage = () => {
   // const params = useSearchParams()
   // // const [confirmPassword, setConfirmPassword] = useState('')
@@ -36,7 +34,7 @@ const LoginPage = () => {
 
   const [datos, setDatos] = useState({} as Usuario)
 
-  const codeParath = useSearchParam("code")
+  const codeParath = useSearchParam('code')
 
   const dataRequest:any = UseFidelizacionHook(GetUserBycode, codeParath)
 
@@ -46,7 +44,7 @@ const LoginPage = () => {
     null
   )
 
-  useEffect(()=> {
+  useEffect(() => {
     SetUserRefere(dataRequest.data as Referidor)
   })
 
@@ -171,13 +169,18 @@ const LoginPage = () => {
         <Card style={{ width: '400px', padding: '20px', boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)' }}>
           <CardContent>
             <Box display='flex' justifyContent='center' mb={2}>
-              <img src={userRefer.image ?? '/images/logo/1.png'} width={100} style={{borderRadius: '80px'}} height={60}></img>
+              <img
+                src={userRefer.image ?? '/images/logo/1.png'}
+                width={100}
+                style={{ borderRadius: '80px' }}
+                height={60}
+              ></img>
             </Box>
-            <br/>
+            <br />
             <Typography variant='h5' component='h2' align='center' gutterBottom>
               {userRefer.nombreReferidor} quiere
-               <br/>
-                que te unas a  {userRefer.nombreEmpresa}
+              <br />
+              que te unas a {userRefer.nombreEmpresa}
             </Typography>
             <Typography variant='body2' color='textSecondary' align='center' gutterBottom>
               Se enviara un correo a este email con las credenciales del usuario
