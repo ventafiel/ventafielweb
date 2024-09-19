@@ -39,7 +39,7 @@ export const InsertReferido = async params => {
       body: JSON.stringify(params)
     })
 
-    return response.json()
+    return await response.json()
 
   } catch (error) {
     throw new Error(error)

@@ -18,7 +18,7 @@ type Referidor = {
     nombreEmpresa : string
     nombreReferidor : string
     empresaid: number
-    usuarioid: number
+    userid: number
 }
 
 type Usuario = {
@@ -31,6 +31,9 @@ type Usuario = {
 const LoginPage = () => {
   // const params = useSearchParams()
   // // const [confirmPassword, setConfirmPassword] = useState('')
+
+  const [open, setOpen] = useState(true)
+
   const [datos, setDatos] = useState({} as Usuario)
 
   const codeParath = useSearchParam("code")
@@ -54,19 +57,20 @@ const LoginPage = () => {
       telefono: datos.telefono,
       correo: datos.correo,
       empresaid: userRefer.empresaid,
-      usuarioid: userRefer.usuarioid,
+      usuarioid: userRefer.userid,
       completado: 0,
       codigo: codeParath
     }
 
-    await InsertReferido(params)
-    .then(resp => {
-      if(resp == '0')
+ await InsertReferido(params)
+    .then(({isSuccessStatusCode}) => {
+      if(isSuccessStatusCode)
       {
-        setAlert({message: "Error al registrarme como usuario", severity: 'warning'}) 
+        setAlert({ message: 'Referido creado', severity: 'success' })
+        setOpen(false)
       }
       else {
-        setAlert({ message: resp, severity: 'success' })
+        setAlert({message: 'Existe un referido con este correo', severity: 'warning'}) 
       }
     })
     .catch(error => {
@@ -79,6 +83,55 @@ const LoginPage = () => {
   setTimeout(() => {
     setAlert(null)
   }, 5000)
+
+  const Formulary = () => {
+    return             <form className='flex flex-col gap-5' onSubmit={handleOnclick}>
+
+    <TextField
+    label='Nombre Usuario'
+    value={datos.usuario}
+    type='text'
+    onChange={x => {
+      setDatos({...datos, usuario: x.target.value})
+    }}
+    fullWidth
+    required={true}
+  />
+
+  <TextField
+    label='Correo electronico'
+    value={datos.correo}
+    type='email'
+    onChange={x => {
+      setDatos({...datos, correo: x.target.value})
+    }}
+    fullWidth
+    required={true}
+  />
+
+  
+  <TextField
+    label='Telefono'
+    value={datos.telefono}
+    type='tel'
+    onChange={x => {
+      setDatos({...datos, telefono: x.target.value})
+    }}
+    required={true}
+    fullWidth
+  />
+  <Button variant='contained' color='primary' fullWidth type='button' onClick={handleOnclick}>
+    Unirme
+  </Button>
+  </form>
+  }
+
+  const Confirmacion = () => {
+    return     <Typography>
+    ¡ Biemvenido a {userRefer.nombreEmpresa}, puedes Verificar tus 
+     credenciales en tu correo {datos.correo}!
+   </Typography>
+  }
 
 
   return (
@@ -131,45 +184,14 @@ const LoginPage = () => {
             </Typography>
             <br />
 
-            <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleOnclick}>
-
-              <TextField
-              label='Nombre Usuario'
-              value={datos.usuario}
-              type='text'
-              onChange={x => {
-                setDatos({...datos, usuario: x.target.value})
-              }}
-              fullWidth
-              required={true}
-            />
-
-            <TextField
-              label='Correo electronico'
-              value={datos.correo}
-              type='email'
-              onChange={x => {
-                setDatos({...datos, correo: x.target.value})
-              }}
-              fullWidth
-              required={true}
-            />
-
+            {open ?             
             
-            <TextField
-              label='Telefono'
-              value={datos.telefono}
-              type='tel'
-              onChange={x => {
-                setDatos({...datos, telefono: x.target.value})
-              }}
-              required={true}
-              fullWidth
-            />
-            <Button variant='contained' color='primary' fullWidth>
-              Unirme
-            </Button>
-            </form>
+            Formulary()
+              
+            :
+            Confirmacion()
+            }
+
 
 
           </CardContent>
