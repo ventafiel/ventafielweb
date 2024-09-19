@@ -1,12 +1,12 @@
 'use client'
 
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material'
-import Image from 'next/image'
+// import Image from 'next/image'
 
 // import { useSearchParams } from 'next/navigation'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
-import { useRouter } from 'next/navigation'
+// import { useRouter } from 'next/navigation'
 
 // import { ChangePassword } from '@/libs/LoginApi/LoginRequestApi'
 import Alert from '@mui/material/Alert'
@@ -59,7 +59,7 @@ const LoginPage = () => {
     setAlert(null)
   }, 5000)
 
-  const router = useRouter()
+  // const router = useRouter()
 
   return (
     <>
