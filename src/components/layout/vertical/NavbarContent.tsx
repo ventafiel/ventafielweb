@@ -281,7 +281,7 @@ const NavbarContent: React.FC = () => {
           {' '}
           {/* Adjusted for horizontal layout */}
           {links}
-          <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem>
+          {/* <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem> */}
         </MenuList>
 
         <div className='flex items-center gap-2'>
