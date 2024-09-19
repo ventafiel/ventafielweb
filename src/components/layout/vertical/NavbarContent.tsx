@@ -218,10 +218,10 @@ const NavbarContent: React.FC = () => {
     return steps[productName]?.[name] || null
   }
 
-  const openTour = () => {
+  /* const openTour = () => {
     localStorage.setItem('isTourOpen', 'true')
     window.location.reload()
-  }
+  } */
 
   const links = menuItems.map((item, index) => (
     <MenuItem
