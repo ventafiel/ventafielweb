@@ -15,7 +15,8 @@ import {
   GetIndiceConversionReferido,
   GetConversionesPendientes,
   GetPromedioReferidosDiarios,
-  GetClientesPotenciales
+  GetClientesPotenciales,
+  GetCodeReferimiento
 } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useTour } from '@reactour/tour'
 
@@ -51,6 +52,8 @@ export default function Referral() {
 
   const [updated, setUpdate] = useState(false)
 
+  const [code, Setcode] = useState('')
+
   const updateCards = () => {
     setUpdate(updated => !updated)
   }
@@ -79,7 +82,6 @@ export default function Referral() {
           totalSemana3: response.result.totalSemana3
         }
       }))
-      console.log(response)
     })
     GetIndiceConversionReferido(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, indiceConversionReferidos: response[0]?.indiceConversionReferidos }))
@@ -92,6 +94,9 @@ export default function Referral() {
     })
     GetClientesPotenciales(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, clientesPotencialesMesActual: response[0]?.clientesPotencialesMesActual }))
+    })
+    GetCodeReferimiento(Valores.usuarioid).then(response => {
+      Setcode(response[0].codigo)
     })
   }, [updated])
 
@@ -188,7 +193,7 @@ export default function Referral() {
           </Grid>
         </Grid>
         <Grid item xs={12}>
-          <TableReferimientos updateCards={updateCards} />
+          <TableReferimientos updateCards={updateCards} code={code ?? ''} />
         </Grid>
       </Grid>
     </div>

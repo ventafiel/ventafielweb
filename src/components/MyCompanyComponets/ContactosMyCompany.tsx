@@ -390,7 +390,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChange('nombre', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-
+{/* 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
@@ -402,7 +402,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].id}
                     onChange={e => handleInputChange('id', e.target.value)}
                   ></CustomTextField>
-                </Grid>
+                </Grid> */}
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -538,7 +538,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6} sm={6} md={4} lg={3}>
+                {/* <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -549,7 +549,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactopagos[0].id}
                     onChange={e => handleInputChangeContactoPago('id', String(e.target.value))}
                   ></CustomTextField>
-                </Grid>
+                </Grid> */}
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -668,7 +668,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6} sm={6} md={4} lg={3}>
+                {/* <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -679,7 +679,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoSistema[0].id}
                     onChange={e => handleInputChangeContactoSistema('id', String(e.target.value))}
                   ></CustomTextField>
-                </Grid>
+                </Grid> */}
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth

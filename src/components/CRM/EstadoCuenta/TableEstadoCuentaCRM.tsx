@@ -4,7 +4,6 @@
 import { useState, useEffect, useMemo } from 'react'
 
 // Next Imports
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 // MUI Imports
@@ -12,10 +11,8 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
-import moment from 'moment'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -43,13 +40,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import type { EstadoCuenta } from '@/types/apps/EstadoCuenta'
-import type { Locale } from '@configs/i18n'
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-import { GetStatusAccount } from '@/libs/StatusAccount/StatusAccountRequest'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -59,8 +52,6 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Slide } from '@mui/m
 import React from 'react'
 
 import PaymentsButtons from '@components/PaymentsButtons/page'
-import { useFacturasSelecionadasStore } from '@/data/FacturaStore'
-import { useShallow } from 'zustand/react/shallow'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 import Box from '@mui/material/Box'
@@ -121,10 +112,6 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-type Props = {
-  param: any
-}
-
 const columnHelper = createColumnHelper<EstadoCuentaWithAction>()
 
 const Transition = React.forwardRef(function Transition(
@@ -139,9 +126,6 @@ const Transition = React.forwardRef(function Transition(
 const TableEstadoCuentaCRM = () => {
   const { setCurrentStep } = useTour()
   const [rowSelection, setRowSelection] = useState({})
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-  const params = { clientCode: valor.clientcode, company: valor.companycode }
-  const datacustomers = UseFidelizacionRequestApi(GetStatusAccount, params)
 
   const dataSellers = [
     {
@@ -202,28 +186,17 @@ const TableEstadoCuentaCRM = () => {
     }
   ]
 
-  const [data, setData] = useState(dataSellers)
+  const [data] = useState(dataSellers)
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // useEffect(() => {
-  //   if (datacustomers.data && typeof datacustomers.data === 'object') {
-  //     setData(...[datacustomers.data])
-  //   }
-  // }, [datacustomers.data])a
-
-  // Hooks
-  const { lang: locale } = useParams()
-
-  const addFactura = useFacturasSelecionadasStore(useShallow(state => state.addFactura))
-
-  const [cardpay, setcardpay] = useState<boolean>(false)
-  const [visible, setvisible] = useState<boolean>(true)
+  const [, setcardpay] = useState<boolean>(false)
+  const [, setvisible] = useState<boolean>(true)
 
   const columns = useMemo<ColumnDef<EstadoCuentaWithAction, any>[]>(
     () => [
       columnHelper.accessor('invoiceNumber', {
         header: ' # Factura',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -235,7 +208,7 @@ const TableEstadoCuentaCRM = () => {
       }),
       columnHelper.accessor('invoiceNumber', {
         header: ' Estado ',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -249,7 +222,7 @@ const TableEstadoCuentaCRM = () => {
       }),
       columnHelper.accessor('invoiceNumber', {
         header: ' Cliente ',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -263,7 +236,7 @@ const TableEstadoCuentaCRM = () => {
       }),
       columnHelper.accessor('invoiceNumber', {
         header: ' Ventas ',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -275,7 +248,7 @@ const TableEstadoCuentaCRM = () => {
       }),
       columnHelper.accessor('invoiceNumber', {
         header: ' Fecha ',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -287,7 +260,7 @@ const TableEstadoCuentaCRM = () => {
       }),
       columnHelper.accessor('invoiceNumber', {
         header: ' Comision ',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -331,21 +304,9 @@ const TableEstadoCuentaCRM = () => {
 
   const [open, setOpen] = React.useState(false)
 
-  const handleClickOpen = () => {
-    setOpen(true)
-  }
-
   const handleClose = () => {
     setOpen(false)
     setCurrentStep(41)
-  }
-
-  // manejo de items selecionado
-
-  const SalirdaPay = () => {
-    setcardpay(false)
-    setvisible(true)
-    handleClose()
   }
 
   if (open) {
