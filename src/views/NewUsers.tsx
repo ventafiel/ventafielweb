@@ -8,7 +8,7 @@ import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/mate
 import Alert from '@mui/material/Alert'
 import { useEffect, useState } from 'react'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetUserBycode } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetUserBycode, InsertReferido } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useSearchParam } from 'react-use'
 
 
@@ -17,19 +17,25 @@ type Referidor = {
     image: string
     nombreEmpresa : string
     nombreReferidor : string
+    empresaid: number
+    usuarioid: number
+}
+
+type Usuario = {
+  usuario: string
+  correo: string
+  telefono : string
 }
 
 
 const LoginPage = () => {
   // const params = useSearchParams()
   // // const [confirmPassword, setConfirmPassword] = useState('')
-  const [email, setemail] = useState('')
+  const [datos, setDatos] = useState({} as Usuario)
 
   const codeParath = useSearchParam("code")
 
   const dataRequest:any = UseFidelizacionHook(GetUserBycode, codeParath)
-
-  console.log(dataRequest.data)
 
   const [userRefer, SetUserRefere] = useState({} as Referidor)
 
@@ -41,15 +47,32 @@ const LoginPage = () => {
     SetUserRefere(dataRequest.data as Referidor)
   })
 
-  const handleOnclick = () => {
+  const handleOnclick = async () => {
 
-    // const params = {
-    //   correo: email
-    // }
+    const params = {
+      nombre: datos.usuario,
+      telefono: datos.telefono,
+      correo: datos.correo,
+      empresaid: userRefer.empresaid,
+      usuarioid: userRefer.usuarioid,
+      completado: 0,
+      codigo: codeParath
+    }
 
-    // // ChangePasswordUserPlataforma(params).then(resp => {
-    // //   setAlert({ message: resp, severity: 'warning' })
-    // // })
+    await InsertReferido(params)
+    .then(resp => {
+      if(resp == '0')
+      {
+        setAlert({message: "Error al registrarme como usuario", severity: 'warning'}) 
+      }
+      else {
+        setAlert({ message: resp, severity: 'success' })
+      }
+    })
+    .catch(error => {
+      setAlert({ message: error, severity: 'error' })
+    })
+
 
   }
 
@@ -108,20 +131,47 @@ const LoginPage = () => {
             </Typography>
             <br />
 
-            <TextField
-              label='Correo electronico'
-              value={email}
+            <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleOnclick}>
+
+              <TextField
+              label='Nombre Usuario'
+              value={datos.usuario}
               type='text'
               onChange={x => {
-                setemail(x.target.value)
+                setDatos({...datos, usuario: x.target.value})
               }}
               fullWidth
+              required={true}
             />
-            <br />
-            <br />
-            <Button variant='contained' color='primary' fullWidth onClick={handleOnclick}>
+
+            <TextField
+              label='Correo electronico'
+              value={datos.correo}
+              type='email'
+              onChange={x => {
+                setDatos({...datos, correo: x.target.value})
+              }}
+              fullWidth
+              required={true}
+            />
+
+            
+            <TextField
+              label='Telefono'
+              value={datos.telefono}
+              type='tel'
+              onChange={x => {
+                setDatos({...datos, telefono: x.target.value})
+              }}
+              required={true}
+              fullWidth
+            />
+            <Button variant='contained' color='primary' fullWidth>
               Unirme
             </Button>
+            </form>
+
+
           </CardContent>
         </Card>
       </div>
