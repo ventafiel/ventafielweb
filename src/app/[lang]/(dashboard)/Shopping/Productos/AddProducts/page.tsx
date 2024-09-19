@@ -2,7 +2,18 @@
 import { useEffect, useState } from 'react'
 
 // import InfoProductsCard from '@/components/E-Commerce/InfoProductsCard'
-import { Button, Card, CardContent, CardHeader, Grid, InputLabel, MenuItem, Switch } from '@mui/material'
+import {
+  Alert,
+  AlertTitle,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Grid,
+  InputLabel,
+  MenuItem,
+  Switch
+} from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
 // import Checkbox from '@mui/material/Checkbox'
@@ -36,6 +47,7 @@ import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import type { Locale } from '@/configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useTour } from '@reactour/tour'
+import { convertToRaw, EditorState } from 'draft-js'
 
 type FileProp = {
   name: string
@@ -79,6 +91,10 @@ function AddProductos() {
   // const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
   const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   // const [valorStatus, setValorStatus] = useState<status[]>([] as any)
 
@@ -155,6 +171,7 @@ function AddProductos() {
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
+  const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
@@ -180,9 +197,26 @@ function AddProductos() {
   }
 
   const GuardarProducto = async (params: ProductosTypes2) => {
+    if (!value?.categoryId || value.categoryId === 0) {
+      setAlert({ severity: 'error', message: 'Por favor seleccione una categoria' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
+    const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
+
+    descripcionBlock.blocks.map(item => {
+      params.descripcion += `${item.text} \n`
+    })
+
     params.empresaid = valor.empresaId
     params.nombre = value.nombre
-    params.descripcion = value.descripcion
+
+    //params.descripcion = value.descripcion
 
     params.categoryId = value.categoryId
     params.stock = value.stock
@@ -249,7 +283,26 @@ function AddProductos() {
 
   return (
     <div>
-      {' '}
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            <AlertTitle>Error</AlertTitle>
+            {alert.message}
+          </Alert>
+        </div>
+      )}{' '}
       <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-2'>
         <h1>{TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.AñadirNuevoProducto}</h1>
       </div>
@@ -309,7 +362,10 @@ function AddProductos() {
                       <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
                         {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descripcion}
                       </InputLabel>
-                      <AppReactDraftWysiwyg />
+                      <AppReactDraftWysiwyg
+                        editorState={descriptionValue}
+                        onEditorStateChange={data => setDescriptionValue(data)}
+                      />
                     </div>
                   </div>
                 </Grid>
@@ -357,6 +413,7 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-10 flex-wrap'>
                   <div className='flex items-center justify-between'>
                     <CustomTextField
+                      required
                       select
                       className='is-[260px]'
                       fullWidth
