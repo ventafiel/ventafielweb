@@ -26,7 +26,9 @@ export const InsertarCliente = async params => {
       direccion: params.direccion,
       isEnable: params.isEnable,
       cedula: params.cedula,
-      imageUrl: params.imageUrl
+      imageUrl: params.imageUrl,
+      pais: params.pais,
+      estado: params.estado
     })
 
     await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
@@ -62,7 +64,9 @@ export const EditarCliente = async params => {
         direccion: params.direccion,
         isEnable: params.isEnable,
         cedula: params.cedula,
-        imageUrl: params.imageUrl
+        imageUrl: params.imageUrl,
+        pais: params.pais,
+        estado: params.estado
       })
     })
   } catch (error) {
