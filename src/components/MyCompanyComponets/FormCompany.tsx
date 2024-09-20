@@ -213,7 +213,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         estado: '',
         direccion3: '',
         colorWeb: '',
-        ImagUrl: '',
+        ImagUrl: null,
         email: ''
       }
     ],
@@ -390,7 +390,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       const { url } = res
 
       if (url) {
-        setAlert({ message: 'Subida Correctamente', severity: 'success' })
+        setAlert({ message: 'El Logo se a subida correctamente', severity: 'success' })
       } else {
         setAlert({ message: 'ERROR', severity: 'error' })
       }
@@ -405,9 +405,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
     setAlert(null)
   }, 5000)
 
-  useEffect(() => {
-    handleInputChange('ImagUrl', valor.imageURL)
-  }, [])
+  // useEffect(() => {
+  //   handleInputChange('ImagUrl', valor.imageURL)
+  // }, [])
 
   return (
     <div style={{ display: 'flex' }}>
@@ -725,10 +725,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     variant='contained'
                     className={classNames('min-is-[200px]')}
                     onClick={() => {
-                      if (!infoEmpresa.infoEmpresa[0].ImagUrl) {
-                        handleInputChange('ImagUrl', valor.imageURL)
-                        console.log(infoEmpresa.infoEmpresa[0].ImagUrl)
-                      }
+                      // if (!infoEmpresa.infoEmpresa[0].ImagUrl) {
+                      //   handleInputChange('ImagUrl', valor.imageURL)
+                      //   console.log(infoEmpresa.infoEmpresa[0].ImagUrl)
+                      // }
 
                       UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                         .then(response => {
