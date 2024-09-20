@@ -43,7 +43,6 @@ import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { CRM } from '@/app/AppSubMenus/CRM'
 import type { RouteItem } from '@/types/apps/RouteItemType'
-import { Menu } from '@/@menu/horizontal-menu'
 
 type Props = {
   open: boolean
@@ -110,8 +109,10 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
         default:
           break
       }
+
       setUrl(submodulo)
     }
+
     fetchMenuItems().then(() => {
       setReady(prev => !prev)
     })
@@ -120,7 +121,9 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
   useEffect(() => {
     url.map(item => {
       const rutas = item.route.split('/')
+
       const submodulo = rutas[2] == undefined ? rutas[1] : rutas[2]
+
       setModulo(prevState => [...prevState, { route: submodulo, name: item.name }])
     })
   }, [ready])

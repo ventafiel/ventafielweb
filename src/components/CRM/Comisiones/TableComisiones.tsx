@@ -129,7 +129,6 @@ const TableVentas = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [year, setYear] = useState('2024')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 

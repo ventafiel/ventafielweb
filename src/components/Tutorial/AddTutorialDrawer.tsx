@@ -1,5 +1,5 @@
 // React Imports
-import { use, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -17,7 +17,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
 import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
-import { Grid, InputLabel, MenuItem, MenuList } from '@mui/material'
+import { Grid, InputLabel, MenuItem } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw } from 'draft-js'
 import draftToHtml from 'draftjs-to-html'
@@ -122,8 +122,10 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
           productName = ''
           break
       }
+
       setUrl(submodulo)
     }
+
     fetchMenuItems().then(() => {
       setReady(prev => !prev)
     })
@@ -132,7 +134,9 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
   useEffect(() => {
     url.map(item => {
       const rutas = item.route.split('/')
+
       const submodulo = rutas[2] == undefined ? rutas[1] : rutas[2]
+
       setModulo(prevState => [...prevState, { route: submodulo, name: item.name }])
     })
   }, [ready])
