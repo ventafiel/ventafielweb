@@ -1,37 +1,42 @@
 'use client'
 
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material'
-// import Image from 'next/image'
 
-// import { useSearchParams } from 'next/navigation'
-import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
-
-// import { useRouter } from 'next/navigation'
 
 // import { ChangePassword } from '@/libs/LoginApi/LoginRequestApi'
+
 import Alert from '@mui/material/Alert'
 import { useEffect, useState } from 'react'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetUserBycode } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetUserBycode, InsertReferido } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useSearchParam } from 'react-use'
 
 type Referidor = {
-  colorWeb: string
-  image: string
-  nombreEmpresa: string
-  nombreReferidor: string
+    colorWeb: string
+    image: string
+    nombreEmpresa : string
+    nombreReferidor : string
+    empresaid: number
+    userid: number
+}
+
+type Usuario = {
+  usuario: string
+  correo: string
+  telefono : string
 }
 
 const LoginPage = () => {
   // const params = useSearchParams()
   // // const [confirmPassword, setConfirmPassword] = useState('')
-  const [email, setemail] = useState('')
+
+  const [open, setOpen] = useState(true)
+
+  const [datos, setDatos] = useState({} as Usuario)
 
   const codeParath = useSearchParam('code')
 
-  const dataRequest: any = UseFidelizacionHook(GetUserBycode, codeParath)
-
-  console.log(dataRequest.data)
+  const dataRequest:any = UseFidelizacionHook(GetUserBycode, codeParath)
 
   const [userRefer, SetUserRefere] = useState({} as Referidor)
 
@@ -43,21 +48,89 @@ const LoginPage = () => {
     SetUserRefere(dataRequest.data as Referidor)
   })
 
-  const handleOnclick = () => {
+  const handleOnclick = async () => {
+
     const params = {
-      correo: email
+      nombre: datos.usuario,
+      telefono: datos.telefono,
+      correo: datos.correo,
+      empresaid: userRefer.empresaid,
+      usuarioid: userRefer.userid,
+      completado: 0,
+      codigo: codeParath
     }
 
-    ChangePasswordUserPlataforma(params).then(resp => {
-      setAlert({ message: resp, severity: 'warning' })
+ await InsertReferido(params)
+    .then(({isSuccessStatusCode}) => {
+      if(isSuccessStatusCode)
+      {
+        setAlert({ message: 'Referido creado', severity: 'success' })
+        setOpen(false)
+      }
+      else {
+        setAlert({message: 'Existe un referido con este correo', severity: 'warning'}) 
+      }
     })
+    .catch(error => {
+      setAlert({ message: error, severity: 'error' })
+    })
+
+
   }
 
   setTimeout(() => {
     setAlert(null)
   }, 5000)
 
-  // const router = useRouter()
+  const Formulary = () => {
+    return             <form className='flex flex-col gap-5' onSubmit={handleOnclick}>
+
+    <TextField
+    label='Nombre Usuario'
+    value={datos.usuario}
+    type='text'
+    onChange={x => {
+      setDatos({...datos, usuario: x.target.value})
+    }}
+    fullWidth
+    required={true}
+  />
+
+  <TextField
+    label='Correo electronico'
+    value={datos.correo}
+    type='email'
+    onChange={x => {
+      setDatos({...datos, correo: x.target.value})
+    }}
+    fullWidth
+    required={true}
+  />
+
+  
+  <TextField
+    label='Telefono'
+    value={datos.telefono}
+    type='tel'
+    onChange={x => {
+      setDatos({...datos, telefono: x.target.value})
+    }}
+    required={true}
+    fullWidth
+  />
+  <Button variant='contained' color='primary' fullWidth type='button' onClick={handleOnclick}>
+    Unirme
+  </Button>
+  </form>
+  }
+
+  const Confirmacion = () => {
+    return     <Typography>
+    ¡ Biemvenido a {userRefer.nombreEmpresa}, puedes Verificar tus 
+     credenciales en tu correo {datos.correo}!
+   </Typography>
+  }
+
 
   return (
     <>
@@ -114,20 +187,16 @@ const LoginPage = () => {
             </Typography>
             <br />
 
-            <TextField
-              label='Correo electronico'
-              value={email}
-              type='text'
-              onChange={x => {
-                setemail(x.target.value)
-              }}
-              fullWidth
-            />
-            <br />
-            <br />
-            <Button variant='contained' color='primary' fullWidth onClick={handleOnclick}>
-              Unirme
-            </Button>
+            {open ?             
+            
+            Formulary()
+              
+            :
+            Confirmacion()
+            }
+
+
+
           </CardContent>
         </Card>
       </div>

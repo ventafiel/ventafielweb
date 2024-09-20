@@ -57,7 +57,7 @@ import DialogNuevoReferido from './DialogNuevoReferido'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetReferidos, InsertReferimiento } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
@@ -145,6 +145,27 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
     const { avatar } = params
 
     return <CustomAvatar src={avatar} size={34} />
+  }
+
+  const handlerClikc = async () => {
+
+    if(code.length == 0){
+
+      const params = {
+        Empresa: valor.empresaId,
+        Usuario: valor.usuarioid
+      }
+  
+      const codigo = await InsertReferimiento(params)
+  
+      code = codigo;
+
+    }
+
+
+
+    setUpdateTable(true)
+
   }
 
 
@@ -323,7 +344,7 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
             <Buttonexport data={data} />
           </div>
           <div className='step-4'>
-          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={()=> setUpdateTable(true)}>
+          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={()=> handlerClikc()}>
             Compartir Link
           </Button>
           </div>
