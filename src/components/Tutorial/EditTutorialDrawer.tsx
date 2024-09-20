@@ -17,16 +17,33 @@ import CustomTextField from '@core/components/mui/TextField'
 
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
 import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
-import { Grid, InputLabel } from '@mui/material'
+import { Grid, InputLabel, MenuItem } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw, ContentState } from 'draft-js'
 import draftToHtml from 'draftjs-to-html'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
+import { useParams, usePathname } from 'next/navigation'
 import { GetVideoDuration, UpdateTutorial } from '@/libs/Tutorial/TutorialRequestApi'
 import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
 import htmlToDraft from 'html-to-draftjs'
+
+// submodulos
+import { getHome } from '@/app/AppSubMenus/home'
+import { MyCompany } from '@/app/AppSubMenus/MyCompany'
+import { Referimientos } from '@/app/AppSubMenus/Referimientos'
+import { Support } from '@/app/AppSubMenus/Support'
+import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
+import { Tickets } from '@/app/AppSubMenus/Tickets'
+import { Vouchers } from '@/app/AppSubMenus/Comprobantes'
+import { Sorteo } from '@/app/AppSubMenus/Sorteo'
+import { Compras } from '@/app/AppSubMenus/Compras'
+import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
+import { Offers } from '@/app/AppSubMenus/offers'
+import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+import { CRM } from '@/app/AppSubMenus/CRM'
+import type { RouteItem } from '@/types/apps/RouteItemType'
+import { Menu } from '@/@menu/horizontal-menu'
 
 type Props = {
   open: boolean
@@ -38,6 +55,75 @@ type Props = {
 
 const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
   const params = useParams()
+
+  const pathname = usePathname()
+
+  const [url, setUrl] = useState<RouteItem[]>([])
+  const [ready, setReady] = useState(false)
+  const [editModule, setEditModule] = useState(false)
+  const [modulo, setModulo] = useState<RouteItem[]>([])
+
+  useEffect(() => {
+    let submodulo: RouteItem[] = []
+
+    const fetchMenuItems = async () => {
+      switch (true) {
+        case pathname.includes('/Giftcard'):
+          submodulo = await getGiftcard('es')
+          break
+        case pathname.includes('/MyCompany'):
+          submodulo = await MyCompany('es')
+          break
+        case pathname.includes('/Support'):
+          submodulo = await Support('es')
+          break
+        case pathname.includes('/home'):
+          submodulo = await getHome('es')
+          break
+        case pathname.includes('/Tickets'):
+          submodulo = await Tickets('es')
+          break
+        case pathname.includes('/Vouchers'):
+          submodulo = await Vouchers('es')
+          break
+        case pathname.includes('/Sorteo'):
+          submodulo = await Sorteo('es')
+          break
+        case pathname.includes('/Shopping'):
+          submodulo = await Compras('es')
+          break
+        case pathname.includes('/Referral'):
+          submodulo = await Referimientos('es')
+          break
+        case pathname.includes('/Reservaciones'):
+          submodulo = await Reservaciones('es')
+          break
+        case pathname.includes('/Offers'):
+          submodulo = await Offers('es')
+          break
+        case pathname.includes('/CreditLine'):
+          submodulo = await CreditLine('es')
+          break
+        case pathname.includes('/CRM'):
+          submodulo = await CRM('es')
+          break
+        default:
+          break
+      }
+      setUrl(submodulo)
+    }
+    fetchMenuItems().then(() => {
+      setReady(prev => !prev)
+    })
+  }, [pathname])
+
+  useEffect(() => {
+    url.map(item => {
+      const rutas = item.route.split('/')
+      const submodulo = rutas[2] == undefined ? rutas[1] : rutas[2]
+      setModulo(prevState => [...prevState, { route: submodulo, name: item.name }])
+    })
+  }, [ready])
 
   const [formData, setFormData] = useState<TutorialTypes>({})
   const [, setUpdatePlayList] = useAtom(updatePlayList)
@@ -146,6 +232,8 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
       console.log('Debes de agregar un link de youtube')
       setVideoExist('')
     }
+
+    setEditModule(false)
   }
 
   useEffect(() => {
@@ -213,15 +301,35 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
                 value={formData.producto}
               />
             </Grid>
-            <Grid item xs={6}>
+            <Grid item xs={4.3}>
               <CustomTextField
                 fullWidth
                 id='Solicitud'
-                placeholder=''
+                select={editModule}
+                disabled={!editModule}
                 value={formData.modulo}
                 onChange={e => setFormData({ ...formData, modulo: e.target.value })}
                 label='Modulo'
-              />
+              >
+                {editModule == true
+                  ? modulo.map((item, index) => (
+                      <MenuItem key={index} value={item.route}>
+                        {item.name}
+                      </MenuItem>
+                    ))
+                  : formData.modulo}
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={1.2}>
+              <Button
+                className='mt-5'
+                variant='tonal'
+                onClick={() => {
+                  setEditModule(prev => !prev)
+                }}
+              >
+                Editar
+              </Button>
             </Grid>
             <Grid item xs={12}>
               <Grid container spacing={2}>

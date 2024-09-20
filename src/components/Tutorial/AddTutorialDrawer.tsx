@@ -1,5 +1,5 @@
 // React Imports
-import { useEffect, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -17,7 +17,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
 import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
-import { Grid, InputLabel } from '@mui/material'
+import { Grid, InputLabel, MenuItem, MenuList } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw } from 'draft-js'
 import draftToHtml from 'draftjs-to-html'
@@ -26,6 +26,22 @@ import { useParams, usePathname } from 'next/navigation'
 import { GetVideoDuration, InsertTutorial } from '@/libs/Tutorial/TutorialRequestApi'
 import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
+
+// submodulos
+import { getHome } from '@/app/AppSubMenus/home'
+import { MyCompany } from '@/app/AppSubMenus/MyCompany'
+import { Referimientos } from '@/app/AppSubMenus/Referimientos'
+import { Support } from '@/app/AppSubMenus/Support'
+import { getGiftcard } from '@/app/AppSubMenus/Giftcard'
+import { Tickets } from '@/app/AppSubMenus/Tickets'
+import { Vouchers } from '@/app/AppSubMenus/Comprobantes'
+import { Sorteo } from '@/app/AppSubMenus/Sorteo'
+import { Compras } from '@/app/AppSubMenus/Compras'
+import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
+import { Offers } from '@/app/AppSubMenus/offers'
+import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+import { CRM } from '@/app/AppSubMenus/CRM'
+import type { RouteItem } from '@/types/apps/RouteItemType'
 
 type Props = {
   open: boolean
@@ -41,50 +57,85 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   let productName = ''
 
-  switch (true) {
-    case pathname.includes('/Giftcard'):
-      productName = 'Giftcard'
-      break
-    case pathname.includes('/MyCompany'):
-      productName = 'MyCompany'
-      break
-    case pathname.includes('/Support'):
-      productName = 'Support'
-      break
-    case pathname.includes('/home'):
-      productName = 'Fidelizacion'
-      break
-    case pathname.includes('/Tickets'):
-      productName = 'Tickets'
-      break
-    case pathname.includes('/Vouchers'):
-      productName = 'Vouchers'
-      break
-    case pathname.includes('/Sorteo'):
-      productName = 'Sorteo'
-      break
-    case pathname.includes('/Shopping'):
-      productName = 'Shopping'
-      break
-    case pathname.includes('/Referral'):
-      productName = 'Referral'
-      break
-    case pathname.includes('/Reservaciones'):
-      productName = 'Reservaciones'
-      break
-    case pathname.includes('/Offers'):
-      productName = 'Offers'
-      break
-    case pathname.includes('/CreditLine'):
-      productName = 'CreditLine'
-      break
-    case pathname.includes('/CRM'):
-      productName = 'CRM'
-      break
-    default:
-      productName = ''
-      break
-  }
+  const [url, setUrl] = useState<RouteItem[]>([])
+  const [ready, setReady] = useState(false)
+  const [modulo, setModulo] = useState<RouteItem[]>([])
+
+  useEffect(() => {
+    let submodulo: RouteItem[] = []
+
+    const fetchMenuItems = async () => {
+      switch (true) {
+        case pathname.includes('/Giftcard'):
+          productName = 'Giftcard'
+          submodulo = await getGiftcard('es')
+          break
+        case pathname.includes('/MyCompany'):
+          productName = 'MyCompany'
+          submodulo = await MyCompany('es')
+          break
+        case pathname.includes('/Support'):
+          productName = 'Support'
+          submodulo = await Support('es')
+          break
+        case pathname.includes('/home'):
+          productName = 'Fidelizacion'
+          submodulo = await getHome('es')
+          break
+        case pathname.includes('/Tickets'):
+          productName = 'Tickets'
+          submodulo = await Tickets('es')
+          break
+        case pathname.includes('/Vouchers'):
+          productName = 'Vouchers'
+          submodulo = await Vouchers('es')
+          break
+        case pathname.includes('/Sorteo'):
+          productName = 'Sorteo'
+          submodulo = await Sorteo('es')
+          break
+        case pathname.includes('/Shopping'):
+          productName = 'Shopping'
+          submodulo = await Compras('es')
+          break
+        case pathname.includes('/Referral'):
+          productName = 'Referral'
+          submodulo = await Referimientos('es')
+          break
+        case pathname.includes('/Reservaciones'):
+          productName = 'Reservaciones'
+          submodulo = await Reservaciones('es')
+          break
+        case pathname.includes('/Offers'):
+          productName = 'Offers'
+          submodulo = await Offers('es')
+          break
+        case pathname.includes('/CreditLine'):
+          productName = 'CreditLine'
+          submodulo = await CreditLine('es')
+          break
+        case pathname.includes('/CRM'):
+          productName = 'CRM'
+          submodulo = await CRM('es')
+          break
+        default:
+          productName = ''
+          break
+      }
+      setUrl(submodulo)
+    }
+    fetchMenuItems().then(() => {
+      setReady(prev => !prev)
+    })
+  }, [pathname])
+
+  useEffect(() => {
+    url.map(item => {
+      const rutas = item.route.split('/')
+      const submodulo = rutas[2] == undefined ? rutas[1] : rutas[2]
+      setModulo(prevState => [...prevState, { route: submodulo, name: item.name }])
+    })
+  }, [ready])
 
   const [, setUpdatePlayList] = useAtom(updatePlayList)
 
@@ -92,7 +143,7 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
     titulo: data?.titulo || '',
     descripcion_principal: data?.descripcion_principal || '',
     descripcion_secundaria: data?.descripcion_secundaria || '',
-    producto: data?.producto || productName,
+    producto: productName,
     modulo: data?.modulo || '',
     link: data?.link || '',
     duracion: data?.duracion || ''
@@ -246,11 +297,18 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
               <CustomTextField
                 fullWidth
                 id='Solicitud'
+                select
                 placeholder=''
                 value={formData.modulo}
                 onChange={e => setFormData({ ...formData, modulo: e.target.value })}
                 label='Modulo'
-              />
+              >
+                {modulo.map((item, index) => (
+                  <MenuItem key={index} value={item.route}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
             </Grid>
             <Grid item xs={12}>
               <Grid container spacing={2}>
