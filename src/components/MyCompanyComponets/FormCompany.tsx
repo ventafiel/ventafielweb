@@ -539,7 +539,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                   </MenuItem>
 
-                  {estadoOptions.map(option => (
+                  {estadoOptions?.map(option => (
                     <MenuItem key={option.regionId} value={option.regionId}>
                       {option.region}
                     </MenuItem>
