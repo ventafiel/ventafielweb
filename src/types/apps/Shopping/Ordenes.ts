@@ -32,3 +32,8 @@ export type productosType = {
   Total: number
   NombreProducto: string
 }
+export type ActivityOption ={
+  ID: number;
+  Nombre: string;
+  Descripcion: string;
+}

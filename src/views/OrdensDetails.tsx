@@ -1,5 +1,5 @@
 'use client'
-import { Box, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, CardHeader, Grid, Icon, Typography } from '@mui/material'
 
 //import { useSearchParams } from 'next/navigation'
 
@@ -17,7 +17,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useSearchParams } from 'next/navigation'
 import { GetOrdenesDetalles, GetOrders, CountOrdersByClient } from '@/libs/ShoppingApi/OrdenesRequest'
 import { useEffect, useState } from 'react'
-import type { OrdenType, productosType } from '@/types/apps/Shopping/Ordenes'
+import type { OrdenType, productosType,ActivityOption } from '@/types/apps/Shopping/Ordenes'
+import { useRouter } from 'next/navigation'
 
 export default function OrdenesDetail() {
   const params = useParams()
@@ -27,8 +28,10 @@ export default function OrdenesDetail() {
 
   const orden = search.get('orden')
   const [data, setData] = useState<productosType>()
+  const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
   const [dataClient, setDataClient] = useState<OrdenType>()
   const [dataCountOrders, setDataCountOrders] = useState<number>(0)
+  const router = useRouter()
 
   const subtotal = data?.Monto || 0
   const impuesto = data?.ITBS || 0
@@ -44,11 +47,13 @@ export default function OrdenesDetail() {
   useEffect(() => {
     GetOrdenesDetalles(orden)
       .then(result => {
-        setData(result[0])
+        setData(result.order_details[0])
+        setdataActivityOrden(result.orden_Activity)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
       })
+      
   }, [orden])
 
   useEffect(() => {
@@ -82,6 +87,18 @@ export default function OrdenesDetail() {
   return (
     <div style={{ display: 'flex' }}>
       <Box sx={{ flexGrow: 1 }}>
+      <Grid item xs={4}>
+  <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+    <Button variant='contained' color='error' sx={{ justifyContent: 'space-between' }} onClick={()=>{
+        router.push('/Shopping/Ordenes')
+
+      // window.location.reload()
+    }}>
+      <i className={classnames('tabler-logout')} />
+    </Button>
+  </Box>
+</Grid>
+<br/>
         <Grid container spacing={5}>
           <Grid item xs={8}>
             <Card style={{ height: '540px' }}>
@@ -93,155 +110,80 @@ export default function OrdenesDetail() {
                 <OrdenesDetailTable dataTable={[{}]} />
                 <br />
 
-                <div style={{ float: 'right' }}>
-                  <div style={{ display: 'flex' }}>
-                    <Typography variant='h5' style={{ paddingRight: '70px' }}>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Subtotal}
-                    </Typography>{' '}
-                    <Typography variant='h5' style={{ marginLeft: '75px' }}>{`$${subtotal}`}</Typography>
-                  </div>
+                <div style={{ float: 'right', width: '400px' }}> {/* Ajusta el ancho según sea necesario */}
+  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+    <Typography variant='h5'>
+      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Subtotal}
+    </Typography>
+    <Typography variant='h5'>
+      {`$${subtotal}`}
+    </Typography>
+  </div>
 
-                  <div style={{ display: 'flex' }}>
-                    <Typography variant='h5' style={{ paddingRight: '20px' }}>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.TarifaEnvio}
-                    </Typography>{' '}
-                    <Typography variant='h5' style={{ marginLeft: '75px' }}>
-                      {`$${tarifaenvio}`}
-                    </Typography>
-                  </div>
+  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+    <Typography variant='h5'>
+      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.TarifaEnvio}
+    </Typography>
+    <Typography variant='h5'>
+      {`$${tarifaenvio}`}
+    </Typography>
+  </div>
 
-                  <div style={{ display: 'flex' }}>
-                    <Typography variant='h5'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Impuesto}
-                    </Typography>{' '}
-                    <Typography style={{ marginLeft: '140px' }} variant='h5'>
-                      {`$${impuesto}`}
-                    </Typography>
-                  </div>
+  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+    <Typography variant='h5'>
+      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Impuesto}
+    </Typography>
+    <Typography variant='h5'>
+      {`$${impuesto}`}
+    </Typography>
+  </div>
 
-                  <div style={{ display: 'flex' }}>
-                    <Typography variant='h5'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total}
-                    </Typography>{' '}
-                    <Typography style={{ marginLeft: '176px' }} variant='h5'>
-                      {`$${total}`}
-                    </Typography>
-                  </div>
-                </div>
+  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+    <Typography variant='h5'>
+      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total}
+    </Typography>
+    <Typography variant='h5'>
+      {`$${total}`}
+    </Typography>
+  </div>
+</div>
+
               </CardContent>
             </Card>
             <br />
-            <Card style={{ height: '700px' }}>
+            <Card >
               <CardHeader></CardHeader>
               <CardContent>
                 <Typography variant='h4'>
                   {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Actividadenvio}
                 </Typography>
-                <div style={{ marginLeft: '-800px' }}>
+                <div style={{ marginLeft: '-650px' }}>
                   <br />
                   <Timeline>
-                    <TimelineItem>
-                      <TimelineSeparator>
-                        <TimelineDot color='primary' />
-                        <TimelineConnector />
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                          <Typography className='font-medium' color='text.primary'>
-                            Order was placed (Order ID: #32543)
-                          </Typography>
-                          <Typography variant='caption' color='text.disabled'>
-                            12 min ago
-                          </Typography>
-                        </div>
-                        <Typography className='mbe-2'>Your order has been placed successfully</Typography>
-                      </TimelineContent>
-                    </TimelineItem>
-                    <TimelineItem>
-                      <TimelineSeparator>
-                        <TimelineDot color='primary' />
-                        <TimelineConnector />
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                          <Typography className='font-medium' color='text.primary'>
-                            Pick-Up
-                          </Typography>
-                          <Typography variant='caption' color='text.disabled'>
-                            12 min ago
-                          </Typography>
-                        </div>
-                        <Typography className='mbe-2'>Pick-up scheduled with courier</Typography>
-                      </TimelineContent>
-                    </TimelineItem>
-                    <TimelineItem>
-                      <TimelineSeparator>
-                        <TimelineDot color='primary' />
-                        <TimelineConnector />
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                          <Typography className='font-medium' color='text.primary'>
-                            Dispatched
-                          </Typography>
-                          <Typography variant='caption' color='text.disabled'>
-                            12 min ago
-                          </Typography>
-                        </div>
-                        <Typography className='mbe-2'>Item has been picked up by courier</Typography>
-                      </TimelineContent>
-                    </TimelineItem>
-                    <TimelineItem>
-                      <TimelineSeparator>
-                        <TimelineDot color='primary'></TimelineDot>
-                        <TimelineConnector />
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                          <Typography className='font-medium' color='text.primary'>
-                            Package Arrived
-                          </Typography>
-                          <Typography variant='caption' color='text.disabled'>
-                            12 min ago
-                          </Typography>
-                        </div>
-                        <Typography className='mbe-2'>Package arrived at an Amazon facility, NY</Typography>
-                      </TimelineContent>
-                    </TimelineItem>
-                    <TimelineItem>
-                      <TimelineSeparator>
-                        <TimelineDot color='primary'></TimelineDot>
-                        <TimelineConnector />
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                          <Typography className='font-medium' color='text.primary'>
-                            Dispached for Delivery
-                          </Typography>
-                          <Typography variant='caption' color='text.disabled'>
-                            12 min ago
-                          </Typography>
-                        </div>
-                        <Typography className='mbe-2'>Package has left at an Amazon facility, NY</Typography>
-                      </TimelineContent>
-                    </TimelineItem>
-                    <TimelineItem>
-                      <TimelineSeparator>
-                        <TimelineDot color='grey'></TimelineDot>
-                        <TimelineConnector />
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                          <Typography className='font-medium' color='text.primary'>
-                            Delivery
-                          </Typography>
-                          <Typography variant='caption' color='text.disabled'>
-                            12 min ago
-                          </Typography>
-                        </div>
-                        <Typography className='mbe-2'>Package will be delivered by tomorrow</Typography>
-                      </TimelineContent>
-                    </TimelineItem>
+
+                  {dataActivityOrden?.length > 0 ? (
+        dataActivityOrden.map((option:ActivityOption) => (
+          <TimelineItem key={option.ID}> {/* Asegúrate de usar una clave única */}
+            <TimelineSeparator>
+              <TimelineDot color='primary' />
+              <TimelineConnector />
+            </TimelineSeparator>
+            <TimelineContent>
+              <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
+                <Typography className='font-medium' color='text.primary'>
+                  {option.Nombre}
+                </Typography>
+              </div>
+              <Typography className='mbe-2'>
+                {option.Descripcion}
+              </Typography>
+            </TimelineContent>
+          </TimelineItem>
+        ))
+      ) : (
+        <Typography variant='body1'>No hay actividad disponible para esta orden.</Typography>
+      )}
+                    
                   </Timeline>
                 </div>
               </CardContent>
@@ -323,11 +265,11 @@ export default function OrdenesDetail() {
 
                 <div style={{ marginTop: '40px' }}>
                   <Typography variant='h5' color='text.primary'>
-                    {' '}
-                    MasterCard
+                    Metodo de Pago 
                   </Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    {`XXXX-XXXX-XXXX-${tarjeta?.toString().slice(-4)}`}
+                    {dataClient?.Pago}
+                    {/* {`XXXX-XXXX-XXXX-${tarjeta?.toString().slice(-4)}`} */}
                   </Typography>
                 </div>
               </CardContent>

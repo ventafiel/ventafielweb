@@ -145,17 +145,36 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
     try {
       if (params.idProfile > 0) {
-        await EditarCliente(params)
+        await EditarCliente(params).then((rep)=>{
+          setAlert({ severity: 'success', message: (rep) })
+          
+        }
+      
+      ).catch((error)=>{
+
+        setAlert({ severity: 'error', message: String(error) })
+
+      })
       } else {
-        await InsertarCliente(params)
+        await InsertarCliente(params).then((rep)=>{
+
+          setAlert({ severity: 'success', message: String(rep) })
+
+        }).catch((error)=>{
+
+          setAlert({ severity: 'error', message: String(error) })
+  
+        })
       }
 
       onCloseUpdate()
     } catch (error) {
       console.error('Error al guardar el cliente:', error)
     }
-
-    location.reload()
+    setTimeout(() => {
+      setAlert(null)
+    }, 10000)
+    // location.reload()
   }
 
   //const [validacion, setValidacion] = useState(false)
@@ -248,7 +267,6 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
           }}
         >
           <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
-            <AlertTitle>Error</AlertTitle>
             {alert.message}
           </Alert>
         </div>
@@ -347,6 +365,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                     <Grid item xs={12} md={6}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
                       <CustomTextField
+                      type='password'
                         value={value?.contraseña}
                         onChange={e => setValue({ ...value, contraseña: e.target.value })}
                         placeholder=''
@@ -355,6 +374,8 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                     <Grid item xs={12} md={6}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Repetir}</Typography>
                       <CustomTextField
+                      type='password'
+
                         value={value.confirmPassword}
                         onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
                         placeholder=''

@@ -232,36 +232,37 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             </div>
           )
         }
-      }),
-      columnHelper.accessor('action', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
-        cell: () => (
-          <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-5'
-              tourProps={5}
-              tourClass='step-6'
-              options={[
-                {
-                  text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Modificar,
-                  icon: 'tabler-download text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary'
-                  }
-                },
-                {
-                  text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Eliminar,
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary'
-                  }
-                }
-              ]}
-            />
-          </div>
-        ),
-        enableSorting: false
       })
+      // ,
+      // columnHelper.accessor('action', {
+      //   header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
+      //   cell: () => (
+      //     <div className='flex items-center'>
+      //       <OptionMenu
+      //         iconClassName='text-[22px] text-textSecondary step-5'
+      //         tourProps={5}
+      //         tourClass='step-6'
+      //         options={[
+      //           {
+      //             text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Modificar,
+      //             icon: 'tabler-download text-[22px]',
+      //             menuItemProps: {
+      //               className: 'flex items-center gap-2 text-textSecondary'
+      //             }
+      //           },
+      //           {
+      //             text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Eliminar,
+      //             icon: 'tabler-edit text-[22px]',
+      //             menuItemProps: {
+      //               className: 'flex items-center gap-2 text-textSecondary'
+      //             }
+      //           }
+      //         ]}
+      //       />
+      //     </div>
+      //   ),
+      //   enableSorting: false
+      // })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
