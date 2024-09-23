@@ -745,7 +745,11 @@
       "categoria": "Categoria",
       "totalProductos": "Total de productos",
       "totalGanacias": "Total de Ganacias",
-      "acciones": "Acciones"
+      "acciones": "Acciones",
+      "Completados": "Completados",
+      "Fallido": "Fallido",
+      "Pagos": "Pagos Pendientes",
+      "Reembolsados": "Reembolsados"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Agregar nueva categoria",
@@ -883,6 +887,7 @@
         "Contraseña": "Contraseña",
         "Repetir": "Repetir Contraseña",
         "Habilitar": "Habilitar",
+        "Deshabilitar": "Deshabilitar",
         "ListadoClientes": "Listado de Clientes",
         "Esunacategoriaprincipal": "Es una categoria principal?"
       },

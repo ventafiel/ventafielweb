@@ -745,7 +745,11 @@
       "categoria": "Category",
       "totalProductos": "Total Products",
       "totalGanacias": "Total Profits",
-      "acciones": "Actions"
+      "acciones": "Actions",
+      "Completados": "Completed",
+      "Fallido": "Failed",
+      "Pagos": "Pending Payments",
+      "Reembolsados": "Refunded"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Add New Category",
@@ -883,6 +887,7 @@
         "Contraseña": "Password",
         "Repetir": "Repeat Password",
         "Habilitar": "Enable",
+        "Deshabilitar": "Disable",
         "ListadoClientes": "Customer List",
         "Esunacategoriaprincipal": "Is it a main category?"
       },
