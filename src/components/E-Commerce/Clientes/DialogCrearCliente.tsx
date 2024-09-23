@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
-import { Alert, AlertTitle, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
+import { Alert, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
 // import {  Avatar, Box,  styled} from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -221,8 +221,11 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
       onCloseUpdate()
     } catch (error) {
+      
       console.error('Error al guardar el cliente:', error)
+
     }
+
     setTimeout(() => {
       setAlert(null)
     }, 10000)

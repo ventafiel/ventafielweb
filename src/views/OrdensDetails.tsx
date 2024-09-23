@@ -1,5 +1,5 @@
 'use client'
-import { Box, Button, Card, CardContent, CardHeader, Grid, Icon, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material'
 
 //import { useSearchParams } from 'next/navigation'
 
@@ -41,7 +41,7 @@ export default function OrdenesDetail() {
   const clienteid = dataClient?.ClienteID || 0
   const dirEnvio = dataClient?.DireccionEntrega || 'No tiene direccion de envio'
   const ttlOrdersclient = dataCountOrders || 0
-  const tarjeta = dataClient?.Tarjeta
+  // const tarjeta = dataClient?.Tarjeta
   const correo = dataClient?.Correo
 
   useEffect(() => {

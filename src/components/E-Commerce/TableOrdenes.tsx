@@ -12,7 +12,6 @@ import { getLocalizedUrl } from '@/utils/i18n'
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
-import OptionMenu from '@core/components/option-menu'
 import { useParams } from 'next/navigation'
 
 // import { getInitials } from '@/utils/getInitials'

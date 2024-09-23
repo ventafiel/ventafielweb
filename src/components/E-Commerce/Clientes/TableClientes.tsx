@@ -175,6 +175,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [updateTrigger, setUpdateTrigger] = useState(false)
+  
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )

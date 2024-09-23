@@ -37,8 +37,13 @@ export const InsertarCliente = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: data
-    })
+      body: data 
+
+    
+    }
+  
+  )
+    
     return response.json()
 
   } catch (error) {
@@ -69,7 +74,9 @@ export const EditarCliente = async params => {
         pais: params.pais,
         estado: params.estado
       })
+    
     })
+
     return response.json()
 
   } catch (error) {
