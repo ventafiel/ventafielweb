@@ -218,10 +218,10 @@ const NavbarContent: React.FC = () => {
     return steps[productName]?.[name] || null
   }
 
-  const openTour = () => {
+  /* const openTour = () => {
     localStorage.setItem('isTourOpen', 'true')
     window.location.reload()
-  }
+  } */
 
   const links = menuItems.map((item, index) => (
     <MenuItem
@@ -281,7 +281,7 @@ const NavbarContent: React.FC = () => {
           {' '}
           {/* Adjusted for horizontal layout */}
           {links}
-          <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem>
+          {/* <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem> */}
         </MenuList>
 
         <div className='flex items-center gap-2'>

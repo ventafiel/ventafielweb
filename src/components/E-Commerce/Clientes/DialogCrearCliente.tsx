@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
-import { Alert, AlertTitle, Avatar, Box, FormControlLabel, Grid, styled, Switch } from '@mui/material'
+import { Alert, AlertTitle, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
+// import {  Avatar, Box,  styled} from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CardContent from '@mui/material/CardContent'
@@ -18,42 +19,49 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { useDropzone } from 'react-dropzone'
+// import { useDropzone } from 'react-dropzone'
 
 import { EditarCliente, InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
+import type { ClientesTypes, CountryMap } from '@/types/apps/Shopping/ClientesTypes'
 import { useTour } from '@reactour/tour'
+import { getAllCountries, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 
 // import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
 
-type FileProp = {
-  name: string
-  type: string
-  size: number
-}
+// type Country = {
+//   countryId?: number
+//   country?: string
+//   countryCode?: string
+// }
 
-const StyledBox = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '219px', // Ajusta el tamaño según tus necesidades
-  height: '219px', // Ajusta el tamaño según tus necesidades
-  borderRadius: '50%', // Hace que el área sea circular
-  border: '2px  #ccc',
-  overflow: 'hidden',
-  backgroundColor: '#EEEDF0',
-  position: 'relative',
-  '& input': {
-    display: 'none'
-  },
-  '& img': {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover'
-  }
-}))
+// type FileProp = {
+//   name: string
+//   type: string
+//   size: number
+// }
+
+// const StyledBox = styled(Box)(() => ({
+//   display: 'flex',
+//   alignItems: 'center',
+//   justifyContent: 'center',
+//   width: '219px', // Ajusta el tamaño según tus necesidades
+//   height: '219px', // Ajusta el tamaño según tus necesidades
+//   borderRadius: '50%', // Hace que el área sea circular
+//   border: '2px  #ccc',
+//   overflow: 'hidden',
+//   backgroundColor: '#EEEDF0',
+//   position: 'relative',
+//   '& input': {
+//     display: 'none'
+//   },
+//   '& img': {
+//     width: '100%',
+//     height: '100%',
+//     objectFit: 'cover'
+//   }
+// }))
 
 // const formatDate = (date: Date) => {
 //   const year = date.getFullYear();
@@ -66,7 +74,7 @@ type PropCreate = {
   open: boolean
   onClose: () => void
   onCloseUpdate: () => void
-  data?: ClientesTypes2
+  data?: ClientesTypes
   type: number
 }
 
@@ -91,7 +99,35 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const initialgeneralData: ClientesTypes2 = {
+  // const [pais, setPais] = useState<number>(68)
+  const [pais, setPais] = useState<CountryMap>([] as CountryMap)
+  const [estadoOptions, setEstadoOptions] = useState<any[]>([])
+
+  useEffect(() => {
+    // Función para obtener todos los países
+    const fetchCountries = async () => {
+      try {
+        const countries: any = await getAllCountries()
+
+        setPais(countries as CountryMap) // Almacena los países en el estado
+        getAllStates(data?.pais).then(resp => setEstadoOptions(resp))
+      } catch (error) {
+        console.error('Error fetching countries:', error)
+      }
+    }
+
+    fetchCountries()
+    console.log(estadoOptions, 'Estadonvvlemlcnekvn')
+  }, [data])
+
+  const handleCountryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedPais = Number(event.target.value)
+
+    getAllStates(event.target.value).then(resp => setEstadoOptions(resp))
+    setValue({ ...value, pais: selectedPais })
+  }
+
+  const initialgeneralData: ClientesTypes = {
     idProfile: data?.idProfile ?? 0,
     empresaId: valor.empresaId,
     nombre: data?.nombre || '',
@@ -105,11 +141,13 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     direccion: data?.direccion || '',
     telefono: data?.telefono || '',
     cedula: data?.cedula || '',
-    acciones: ''
+    acciones: '',
+    pais: data?.pais || 0,
+    estado: data?.estado ?? 0
   }
 
-  const [value, setValue] = useState<ClientesTypes2>(initialgeneralData)
-  const [originalImageUrl, setOriginalImageUrl] = useState<string | undefined>(data?.imageUrl)
+  const [value, setValue] = useState<ClientesTypes>(initialgeneralData)
+  // const [originalImageUrl, setOriginalImageUrl] = useState<string | undefined>(data?.imageUrl)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -117,11 +155,22 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
   useEffect(() => {
     setValue(initialgeneralData)
-    setOriginalImageUrl(data?.imageUrl)
-    console.log('Data:', data?.correo)
+    // setOriginalImageUrl(data?.imageUrl)
+    // console.log('Data:', data?.correo)
   }, [data])
 
-  const GuardarCliente = async (params: ClientesTypes2) => {
+  const randomString = (length = 10) => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()'
+    let password = ''
+
+    for (let i = 0; i < length; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length))
+    }
+
+    return password
+  }
+
+  const GuardarCliente = async (params: ClientesTypes) => {
     if (params.contraseña !== params.confirmPassword) {
       setAlert({ severity: 'error', message: 'Las contraseñas no coinciden' })
 
@@ -137,11 +186,14 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     params.apellido = value.apellido
     params.direccion = value.direccion
     params.correo = value.correo
-    params.contraseña = value.contraseña
+    params.contraseña = randomString()
     params.telefono = value.telefono
     params.cedula = value.cedula
     params.isEnable = value.isEnable
-    params.imageUrl = files.length > 0 ? await UploadFile() : originalImageUrl
+    params.pais = value.pais
+    params.estado = value.estado
+
+    // params.imageUrl = files.length > 0 ? await UploadFile() : originalImageUrl
 
     try {
       if (params.idProfile > 0) {
@@ -200,55 +252,55 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     //console.log(validacion)
   }
 
-  const [files, setFiles] = useState<File[]>([])
+  // const [files, setFiles] = useState<File[]>([])
 
-  const UploadFile = async () => {
-    if (files.length > 0 && files.length == 1) {
-      const file = files[0]
+  // const UploadFile = async () => {
+  //   if (files.length > 0 && files.length == 1) {
+  //     const file = files[0]
 
-      const formulario = new FormData()
+  //     const formulario = new FormData()
 
-      formulario.append('file', file)
+  //     formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
-        body: formulario,
-        method: 'POST'
-      })
+  //     const resp = await fetch('/api/Empresa', {
+  //       body: formulario,
+  //       method: 'POST'
+  //     })
 
-      console.log('RESPUESTA', resp)
+  //     console.log('RESPUESTA', resp)
 
-      const res = await resp.json()
+  //     const res = await resp.json()
 
-      if (type == 0) {
-        setCurrentStep(11)
-      }
+  //     if (type == 0) {
+  //       setCurrentStep(11)
+  //     }
 
-      if (type == 1) {
-        setCurrentStep(14)
-      }
+  //     if (type == 1) {
+  //       setCurrentStep(14)
+  //     }
 
-      const { url } = res
+  //     const { url } = res
 
-      console.log('url', url)
+  //     console.log('url', url)
 
-      return url
-    }
-  }
+  //     return url
+  //   }
+  // }
 
   // Hooks
-  const { getRootProps, getInputProps } = useDropzone({
-    multiple: false,
-    accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
-    },
-    onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-    }
-  })
+  // const { getRootProps, getInputProps } = useDropzone({
+  //   multiple: false,
+  //   accept: {
+  //     'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+  //   },
+  //   onDrop: (acceptedFiles: File[]) => {
+  //     setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+  //   }
+  // })
 
-  const img = files.map((file: FileProp) => (
-    <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
-  ))
+  // const img = files.map((file: FileProp) => (
+  //   <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
+  // ))
 
   return (
     <>
@@ -302,8 +354,8 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
           <DialogContent>
             <CardContent className='flex flex-col md:flex-row gap-6'>
-              <Grid container spacing={2}>
-                <Grid item xs={12} md={4}>
+              <Grid container spacing={1}>
+                {/* <Grid item xs={12} md={4}>
                   <StyledBox {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
                     {value.imageUrl ? (
@@ -319,8 +371,8 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                       </div>
                     )}
                   </StyledBox>
-                </Grid>
-                <Grid item xs={12} md={8}>
+                </Grid> */}
+                <Grid item xs={12}>
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={4}>
                       <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre}</Typography>
@@ -328,6 +380,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value?.nombre || ''}
                         onChange={e => setValue({ ...value, nombre: e.target.value })}
                         placeholder=''
+                        fullWidth
                       />
                     </Grid>
                     <Grid item xs={12} md={4}>
@@ -336,6 +389,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value.apellido}
                         onChange={e => setValue({ ...value, apellido: e.target.value })}
                         placeholder=''
+                        fullWidth
                       />
                     </Grid>
                     <Grid item xs={12} md={4}>
@@ -344,6 +398,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value.cedula}
                         onChange={e => setValue({ ...value, cedula: e.target.value })}
                         placeholder=''
+                        fullWidth
                       />
                     </Grid>
                     <Grid item xs={12} md={6}>
@@ -352,6 +407,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value?.correo}
                         onChange={e => setValue({ ...value, correo: e.target.value })}
                         placeholder=''
+                        fullWidth
                       />
                     </Grid>
                     <Grid item xs={12} md={6}>
@@ -360,26 +416,41 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         value={value.telefono}
                         onChange={e => setValue({ ...value, telefono: e.target.value })}
                         placeholder=''
+                        fullWidth
                       />
                     </Grid>
-                    <Grid item xs={12} md={6}>
-                      <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Contraseña}</Typography>
-                      <CustomTextField
-                      type='password'
-                        value={value?.contraseña}
-                        onChange={e => setValue({ ...value, contraseña: e.target.value })}
-                        placeholder=''
-                      />
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                      <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Repetir}</Typography>
-                      <CustomTextField
-                      type='password'
 
-                        value={value.confirmPassword}
-                        onChange={e => setValue({ ...value, confirmPassword: e.target.value })}
+                    <Grid item xs={12} md={6}>
+                      <Typography>Pais</Typography>
+                      <CustomTextField
+                        select
+                        value={value.pais ?? 0}
+                        onChange={handleCountryChange}
                         placeholder=''
-                      />
+                        fullWidth
+                      >
+                        {pais.map(option => (
+                          <MenuItem key={option.countryId} value={option.countryId}>
+                            {option.country}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                      <Typography>Estado/Provincia</Typography>
+                      <CustomTextField
+                        select
+                        value={value.estado ?? 0}
+                        onChange={e => setValue({ ...value, estado: Number(e.target.value) })}
+                        placeholder=''
+                        fullWidth
+                      >
+                        {estadoOptions?.map(option => (
+                          <MenuItem key={option.regionId} value={option.regionId}>
+                            {option.region}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
                     </Grid>
                     <Grid item xs={12}>
                       <Typography>Direccion</Typography>
@@ -388,8 +459,6 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                         onChange={e => setValue({ ...value, direccion: e.target.value })}
                         placeholder=''
                         fullWidth
-                        multiline
-                        rows={2}
                       />
                     </Grid>
                   </Grid>
@@ -408,20 +477,20 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
                   item
                   container
                   spacing={2}
-                  justifyContent='center'
-                  alignItems='center'
-                  style={{ marginTop: '15px' }}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Grid item xs={12} sm={8} md={6} lg={3.7} marginLeft={'110px'}>
-                    <Button onClick={handleClose} variant='tonal' color='secondary'>
-                      {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
-                    </Button>
-                  </Grid>
-                  <Grid item xs={12} sm={8} md={6} lg={3.7}>
-                    <Button variant='contained' onClick={async () => await GuardarCliente(value)}>
-                      {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
-                    </Button>
-                  </Grid>
+                  <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                    <Grid item xs={12}>
+                      <Button onClick={handleClose} variant='tonal' color='secondary'>
+                        {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
+                      </Button>
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Button variant='contained' onClick={async () => await GuardarCliente(value)}>
+                        {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
+                      </Button>
+                    </Grid>
+                  </div>
                 </Grid>
               </Grid>
             </CardContent>
