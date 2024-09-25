@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
-import { Alert, AlertTitle, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
+import { Alert, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
 // import {  Avatar, Box,  styled} from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -197,17 +197,39 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
     try {
       if (params.idProfile > 0) {
-        await EditarCliente(params)
+        await EditarCliente(params).then((rep)=>{
+          setAlert({ severity: 'success', message: (rep) })
+          
+        }
+      
+      ).catch((error)=>{
+
+        setAlert({ severity: 'error', message: String(error) })
+
+      })
       } else {
-        await InsertarCliente(params)
+        await InsertarCliente(params).then((rep)=>{
+
+          setAlert({ severity: 'success', message: String(rep) })
+
+        }).catch((error)=>{
+
+          setAlert({ severity: 'error', message: String(error) })
+  
+        })
       }
 
       onCloseUpdate()
     } catch (error) {
+      
       console.error('Error al guardar el cliente:', error)
+
     }
 
-    location.reload()
+    setTimeout(() => {
+      setAlert(null)
+    }, 10000)
+    // location.reload()
   }
 
   //const [validacion, setValidacion] = useState(false)
@@ -300,7 +322,6 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
           }}
         >
           <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
-            <AlertTitle>Error</AlertTitle>
             {alert.message}
           </Alert>
         </div>
