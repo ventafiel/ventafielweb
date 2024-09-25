@@ -304,7 +304,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
           <div className='flex items-center gap-4'>
             <Button variant='contained' type='submit' onClick={() => UpdateProducto(value)}>
-              {TraduccionPages(params).Compras.CategoriaDrawer.add}
+              {TraduccionPages(params).Sorteo.PrimosInstaDialog.botonGuardar}
             </Button>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
