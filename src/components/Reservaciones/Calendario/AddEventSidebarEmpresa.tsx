@@ -61,8 +61,11 @@ type Servicios = {
 }
 
 type Operadores = {
-  operadores?: { Id: number; Nombre: string }[]
+  operadores?: { OperadorId: number; Operador: string, ServicioId: number }[]
+  operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
+
 }
+
 
 type FormDataType = {
   title: string
@@ -130,11 +133,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const DataRequest: any = UseFidelizacionHook(GetService, InfoUser.empresaId)
   const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, InfoUser.empresaId)
+  
 
   const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const [Servicio, SetServicio] = useState(...[DataRequest.data as Servicios])
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
+
 
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
@@ -273,6 +278,10 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const handlerChangeServicio = (event: number) => {
     const Articulovalues = Servicio.servicios?.find(x => x.Id == event)
 
+    const Operadoress =  Operador.operadores?.filter(x=> x.ServicioId == event)  
+
+    if(Operadoress != null) SetOperador({...Operador, operadoresFiltro: Operadoress})
+
     setFormData({ ...formData, EventType: event, QTY: 0, price: Number(Articulovalues?.Precio) })
   }
 
@@ -385,9 +394,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               label={'Operador'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              {Operador.operadores?.map(x => (
-                <MenuItem key={x.Id} value={x.Id}>
-                  {x.Nombre}
+              {Operador.operadoresFiltro?.map(x => (
+                <MenuItem key={x.OperadorId} value={x.OperadorId}>
+                  {x.Operador}
                 </MenuItem>
               ))}
             </CustomTextField>

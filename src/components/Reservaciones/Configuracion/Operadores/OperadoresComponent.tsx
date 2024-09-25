@@ -258,11 +258,14 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
             <Grid item xs={6} md={6} lg={7}>
               <Grid container spacing={4}>
                 <Grid item xs={12} sm={6}>
+                  <Typography>
+                   Nombre 
+                  </Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
                     id='nombreOperador'
-                    value={DataForm.Nombre}
+                    value={DataForm?.Nombre}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.nombreOperador}
                     onChange={e => SetDataForm({ ...DataForm, Nombre: e.target.value })}
                     margin='dense'
@@ -270,11 +273,14 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
+                  <Typography>
+                    Cedula
+                  </Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
                     id='Cedula'
-                    value={DataForm.Cedula}
+                    value={DataForm?.Cedula}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.cedula}
                     onChange={e => SetDataForm({ ...DataForm, Cedula: e.target.value })}
                     margin='dense'
@@ -282,11 +288,14 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
+                <Typography>
+                    Email
+                  </Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
                     id='email'
-                    value={DataForm.Correo}
+                    value={DataForm?.Correo}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.correo}
                     onChange={e => SetDataForm({ ...DataForm, Correo: e.target.value })}
                     margin='dense'
@@ -294,11 +303,14 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
+                  <Typography>
+                    Telefono
+                  </Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
                     id='whatsapp'
-                    value={DataForm.Telefono}
+                    value={DataForm?.Telefono}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp}
                     onChange={e => SetDataForm({ ...DataForm, Telefono: e.target.value })}
                     margin='dense'
@@ -306,11 +318,14 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
+                <Typography>
+                    Titulo
+                  </Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
                     id='puesto'
-                    value={DataForm.Titulo}
+                    value={DataForm?.Titulo}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.puesto}
                     onChange={e => SetDataForm({ ...DataForm, Titulo: e.target.value })}
                     margin='dense'
@@ -318,6 +333,9 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
+                <Typography>
+                    Servicios
+                  </Typography>
                   <FormControl fullWidth className='mt-3'>
                     <Select
                       className='h-[38px]'
@@ -350,7 +368,10 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   </FormControl>
                 </Grid>
                 <Grid item xs={12}>
-                  <Switch checked={true} onChange={handleChange} inputProps={{ 'aria-label': 'controlled' }} />
+                  <Typography>
+                    Status
+                  </Typography>
+                  <Switch  checked={DataForm.isEnable ?? true} onChange={(x) => SetDataForm({...DataForm, isEnable: x.target.checked})} inputProps={{ 'aria-label': 'controlled' }} />
                 </Grid>
               </Grid>
             </Grid>
@@ -445,7 +466,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraInicio_Lunes}
+                  value={DataHorario?.HoraInicio_Lunes}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-lunes'
                   onChange={(date: Date) =>
@@ -466,7 +487,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraFin_Lunes}
+                  value={DataHorario?.HoraFin_Lunes}
                   id='time-only-picker-hasta-lunes'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Lunes: moment(date).format('h:mm a') })
@@ -493,7 +514,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-martes'
-                  value={DataHorario.HoraInicio_Martes}
+                  value={DataHorario?.HoraInicio_Martes}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Martes: moment(date).format('h:mm a') })
                   }
@@ -513,7 +534,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
                   id='time-only-picker-hasta-martes'
-                  value={DataHorario.HoraFin_Martes}
+                  value={DataHorario?.HoraFin_Martes}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Martes: moment(date).format('h:mm a') })
                   }
@@ -537,7 +558,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraInicio_Miercoles}
+                  value={DataHorario?.HoraInicio_Miercoles}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-miercoles'
                   onChange={(date: Date) =>
@@ -557,7 +578,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraFin_Miercoles}
+                  value={DataHorario?.HoraFin_Miercoles}
                   dateFormat='h:mm aa'
                   id='time-only-picker-hasta-miercoles'
                   onChange={(date: Date) =>

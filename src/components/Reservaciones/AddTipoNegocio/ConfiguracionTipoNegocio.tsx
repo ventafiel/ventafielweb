@@ -1,0 +1,240 @@
+'use client'
+import { InsertTipoNegocio } from "@/libs/ReservacionesApi/ReservacionesRequest"
+import {  Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography } from "@mui/material"
+import { useState } from "react"
+import swal from 'sweetalert2'
+
+
+type Style = {
+    color: any,
+    border: any
+}
+
+type TipoNegocio = {
+    negocio: number
+    empresaid: number
+}
+
+const ConfiguracionTipoNegocio = () => {
+
+    const userInfo = JSON.parse(localStorage.getItem("Values")!)
+
+    const listado = {
+        Negocio1: [
+            "Restaurantes",
+            "Bares",
+            "Discotecas",
+            "Cafeterias",
+            "Bodegas",
+            "Clubes"
+        ],
+        Negocio2: [
+            "Entrenadores Profesionales",
+            "Nutricionistas",
+            "Psicólogos Privados",
+            "Asesores Financieros",
+            "Tutorías Académicas",
+            "Cosmetólogos"
+        ],
+        Negocio3: [
+            "Consultorios Médicos",
+            "Salones de Belleza",
+            "Barberías",
+            "Servicios de consultoría",
+            "Despachos de abogados",
+            "Clínicas dentales"
+        ]
+    }
+
+    const alertComponent = () => {
+        swal.fire({
+            title: "Confirmacion",
+            text: "Estas seguro de elegir este Tipo de Negocio?",
+            showCancelButton: true,
+            showConfirmButton: true,
+            confirmButtonText: "si, estoy seguro",
+            icon: "warning",
+            preConfirm: () => {
+                InsertTipoNegocio(TypeBusiness).then(() => {
+                        swal.fire({
+                            icon: "success",
+                            text: "Tipo de Negocio Seleccionado con éxito",
+                            preConfirm: () => {
+                                location.reload()
+                            }
+                        })
+                    }
+                )
+           
+            }
+        })
+    }
+    
+    const initalData: Style = {
+        color : "tonal",
+        border: "",
+    }
+
+        
+    const initalDataBusiness: TipoNegocio = {
+        negocio : 0,
+        empresaid: userInfo.empresaId,
+    }
+
+    const [TypeBusiness, SetTypeBusiness] = useState<TipoNegocio>(initalDataBusiness)
+    const [btn1, setbtn1] = useState<Style>(initalData)
+    const [btn2, setbtn2] = useState<Style>(initalData)
+    const [btn3, setbtn3] = useState<Style>(initalData)
+
+    const handlerOnclick = (btn:number) => {
+        switch(btn){
+            case 0:
+                SetTypeBusiness({...TypeBusiness, negocio: 0})
+                setbtn1({...btn1, color: "contained", border: "solid 0.8px #436CFF"})
+                setbtn2({...btn1, color: "tonal", border: ""})
+                setbtn3({...btn1, color: "tonal", border: ""})
+                break
+            case 1:
+                SetTypeBusiness({...TypeBusiness, negocio: 1})
+                setbtn1({...btn1, color: "tonal", border: ""})
+                setbtn2({...btn1, color: "contained", border: "solid 0.8px #436CFF"})
+                setbtn3({...btn1, color: "tonal", border: ""})
+                break
+            case 2:
+                SetTypeBusiness({...TypeBusiness, negocio: 2})
+                setbtn1({...btn1, color: "tonal", border: ""})
+                setbtn2({...btn1, color: "tonal", border: ""})
+                setbtn3({...btn1, color: "contained", border: "solid 0.8px #436CFF"})
+                break
+                        
+                        
+            }
+
+         alertComponent()
+
+    }
+
+    
+    return (
+        <div>
+            <Grid container spacing={{xs: 2, md:3}} alignItems={'center'}>
+                <Grid item xs={2} sm={4} md={4} >
+                <Card style={{border: btn1.border}}>
+                    <CardHeader title='Restaurante' conten={"contained"} color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
+                    <CardContent>
+                        <Typography variant="inherit">
+                        <p>Facilita la gestión eficiente de reservaciones de  </p>
+                        <p>mesas y horarios, optimizando la experiencia del</p> 
+                        cliente y la operación del negocio.
+                        </Typography>
+                        <br/>
+                        <Typography>
+                            Ideal para:
+                        </Typography>
+                        <br/>
+                       {
+                        listado.Negocio1?.map(x=> 
+                             <MenuItem key={x} value={x}>
+                         <div className='flex items-center gap-4' style={{padding: '5px'}}>
+                            <i className="tabler-check" content="tonal" color='secondary'
+                            style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
+                            <Typography>
+                                {x}
+                            </Typography>
+                         </div>
+                            </MenuItem>
+                        )
+                       }
+                       <br/>
+                       <div>
+                        <Button 
+                        variant={btn1.color} 
+                        onClick={ () =>  handlerOnclick(0)} fullWidth>
+                        Seleccionar
+                        </Button>
+                       </div>
+                    </CardContent>
+                </Card>
+                </Grid>
+                <Grid item xs={2} sm={4} md={4}>
+                <Card style={{border: btn2.border}}>
+                    <CardHeader title='Servicios Profesionales' conten color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
+                    <CardContent>
+                        <Typography variant="inherit">
+                        <p>Facilita la agenda de profesionales individuales,</p>
+                        <p>permitiendo la reserva eficiente de citas y </p>
+                        servicios personalizados.
+                        </Typography>
+                        <br/>
+                        <Typography>
+                            Ideal para:
+                        </Typography>
+                        <br/>
+                       {
+                        listado.Negocio2.map(x=> 
+                             <MenuItem key={x} value={x}>
+                         <div className='flex items-center gap-4' style={{padding: '5px'}}>
+                            <i className="tabler-check" content="tonal" color='secondary'
+                            style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
+                            <Typography>
+                                {x}
+                            </Typography>
+                         </div>
+                            </MenuItem>
+                        )
+                       }
+                       <br/>
+                       <div>
+                        <Button variant={btn2.color} onClick={()=> handlerOnclick(1)} fullWidth>
+                        Seleccionar
+                        </Button>
+                       </div>
+                    </CardContent>
+                </Card>
+                </Grid>
+                <Grid item xs={2} sm={4} md={4}>
+                <Card style={{border: btn3.border}}>
+                    <CardHeader 
+                    title='Empresa de Servicios'
+                    />
+                    <CardContent>
+                        <Typography variant="inherit">
+                       <p>Optimiza la programación de citas y servicios </p>
+                       <p>profesionales, facilitando la gestión eficiente del </p> 
+                        tiempo y mejorando la experiencia del cliente.
+
+                        </Typography>
+                        <br/>
+                        <Typography>
+                            Ideal para:
+                        </Typography>
+                        <br/>
+                       {
+                        listado.Negocio3.map(x=> 
+                            <MenuItem key={x} value={x}>
+                         <div className='flex items-center gap-4' style={{padding: '5px'}}>
+                            <i className="tabler-check" content="tonal" color='secondary'
+                            style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
+                            
+                            <Typography>
+                                {x}
+                            </Typography>
+                         </div>
+                            </MenuItem>
+                        )
+                       }
+                       <br/>
+                       <div>
+                        <Button variant={btn3.color ?? "tonal"} onClick={()=> handlerOnclick(2)} fullWidth>
+                        Seleccionar
+                        </Button>
+                       </div>
+                    </CardContent>
+                </Card>
+                </Grid>
+            </Grid>
+        </div>
+    )
+ }
+
+ export default ConfiguracionTipoNegocio

@@ -1,5 +1,6 @@
 'use client'
 
+import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/ConfiguracionTipoNegocio'
 import Articulos from '@/components/Reservaciones/Configuracion/TabArticulos'
 import TabServicios from '@/components/Reservaciones/Configuracion/TabServicios'
 import TabServiciosEmpresarial from '@/components/Reservaciones/Configuracion/TabServicosEmpresarial'
@@ -23,6 +24,7 @@ const ConfiguracionReservaciones = () => {
   const UserInfo = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const handlerTabs = () => {
+    if(UserInfo)
     switch (UserInfo) {
       case 0:
         return <Articulos></Articulos>
@@ -31,6 +33,9 @@ const ConfiguracionReservaciones = () => {
       case 2:
         return <TabServiciosEmpresarial></TabServiciosEmpresarial>
     }
+    else 
+    return <ConfiguracionTipoNegocio />
+
   }
 
   return handlerTabs()
