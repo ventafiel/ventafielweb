@@ -1,6 +1,6 @@
 'use client'
 import { InsertTipoNegocio } from "@/libs/ReservacionesApi/ReservacionesRequest"
-import {  Button, Card, CardContent, CardHeader, Grid, Typography } from "@mui/material"
+import {  Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography } from "@mui/material"
 import { useState } from "react"
 import swal from 'sweetalert2'
 
@@ -55,17 +55,16 @@ const ConfiguracionTipoNegocio = () => {
             confirmButtonText: "si, estoy seguro",
             icon: "warning",
             preConfirm: () => {
-                console.log(TypeBusiness)
-                // InsertTipoNegocio(TypeBusiness).then(() => {
-                //         swal.fire({
-                //             icon: "success",
-                //             text: "Tipo de Negocio Seleccionado con éxito",
-                //             preConfirm: () => {
-                //                 location.reload()
-                //             }
-                //         })
-                //     }
-                // )
+                InsertTipoNegocio(TypeBusiness).then(() => {
+                        swal.fire({
+                            icon: "success",
+                            text: "Tipo de Negocio Seleccionado con éxito",
+                            preConfirm: () => {
+                                location.reload()
+                            }
+                        })
+                    }
+                )
            
             }
         })
@@ -110,7 +109,9 @@ const ConfiguracionTipoNegocio = () => {
                         
                         
             }
+
          alertComponent()
+
     }
 
     
@@ -132,7 +133,8 @@ const ConfiguracionTipoNegocio = () => {
                         </Typography>
                         <br/>
                        {
-                        listado.Negocio1.map(x=> 
+                        listado.Negocio1?.map(x=> 
+                             <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
                             style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
@@ -140,6 +142,7 @@ const ConfiguracionTipoNegocio = () => {
                                 {x}
                             </Typography>
                          </div>
+                            </MenuItem>
                         )
                        }
                        <br/>
@@ -169,6 +172,7 @@ const ConfiguracionTipoNegocio = () => {
                         <br/>
                        {
                         listado.Negocio2.map(x=> 
+                             <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
                             style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
@@ -176,6 +180,7 @@ const ConfiguracionTipoNegocio = () => {
                                 {x}
                             </Typography>
                          </div>
+                            </MenuItem>
                         )
                        }
                        <br/>
@@ -206,13 +211,16 @@ const ConfiguracionTipoNegocio = () => {
                         <br/>
                        {
                         listado.Negocio3.map(x=> 
+                            <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
                             style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
+                            
                             <Typography>
                                 {x}
                             </Typography>
                          </div>
+                            </MenuItem>
                         )
                        }
                        <br/>
