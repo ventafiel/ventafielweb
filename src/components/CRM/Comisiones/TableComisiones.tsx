@@ -169,7 +169,7 @@ const TableVentas = () => {
     () => [
       columnHelper.accessor('action', {
         header: '',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center'>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'

@@ -2,20 +2,17 @@
 import { useEffect, useState } from 'react'
 
 // MUI Imports
-import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
-import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 
 // Component Imports
-import CustomTextField from '@core/components/mui/TextField'
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
-import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
-import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+/* import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation' */
+
+import { GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import { useTour } from '@reactour/tour'
 
 type Props = {
@@ -47,14 +44,14 @@ const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     }
   }, [open])
 
-  const params = useParams()
+  //const params = useParams()
 
-  const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
-  const modificar = TraduccionPages(params).Compras.CategoriaDrawer.tituloModificar
+  /* const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
+  const modificar = TraduccionPages(params).Compras.CategoriaDrawer.tituloModificar */
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [categorias, setCategorias] = useState<Array<FormDataType>>([])
+  const [, setCategorias] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
     id: data?.id || 0,
@@ -66,7 +63,7 @@ const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   }
 
   // States
-  const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [, setFormData] = useState<FormDataType>(initialData)
 
   const handleReset = () => {
     setOpen(false)
@@ -87,7 +84,7 @@ const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     })
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  /* const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     try {
@@ -121,7 +118,7 @@ const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     } catch (error) {
       console.error('Error al enviar el formulario:', error)
     }
-  }
+  } */
 
   useEffect(() => {
     GetAllPrincipalCategories(valor.empresaId).then(response => {
