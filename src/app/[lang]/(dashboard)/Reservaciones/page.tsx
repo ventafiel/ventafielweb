@@ -16,6 +16,7 @@ import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 import { useTour } from '@reactour/tour'
+import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/ConfiguracionTipoNegocio'
 
 function Calendario() {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -42,7 +43,6 @@ function Calendario() {
 
   const [Data, SetData] = useState([] as ReservacionesType[])
 
-  console.log(TipoNegocio.data)
 
   useEffect(() => {
     params.TipoNegocio = Number(TipoNegocio.data[0]?.NegocioId) ?? 0
@@ -73,11 +73,20 @@ function Calendario() {
   localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
 
   return (
-    <Card className='overflow-visible'>
+    <div>
+
+    {TipoNegocio.data?.length > 0
+      ? 
+      <Card className='overflow-visible'>
       <AppFullCalendar className='app-calendar step-1'>
-        <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
-      </AppFullCalendar>
+      <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
+    </AppFullCalendar>
     </Card>
+      : 
+      <ConfiguracionTipoNegocio />
+      }
+            
+    </div>
   )
 }
 
