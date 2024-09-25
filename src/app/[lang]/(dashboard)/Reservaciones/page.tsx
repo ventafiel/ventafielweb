@@ -72,19 +72,29 @@ function Calendario() {
   localStorage.setItem('Calendario', JSON.stringify(Datos))
   localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
 
-  return (
-    <div>
 
-    {TipoNegocio.data?.length > 0
-      ? 
-      <Card className='overflow-visible'>
+  const Validate = () => {
+    if(TipoNegocio.data?.length > 0)
+    {
+      return <Card className='overflow-visible'>
       <AppFullCalendar className='app-calendar step-1'>
       <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
     </AppFullCalendar>
     </Card>
-      : 
-      <ConfiguracionTipoNegocio />
-      }
+    }
+
+    if(TipoNegocio.data?.length == 0)
+    {
+       return <ConfiguracionTipoNegocio />
+    }
+
+      
+  }
+
+  return (
+    <div>
+
+    {Validate()}
             
     </div>
   )
