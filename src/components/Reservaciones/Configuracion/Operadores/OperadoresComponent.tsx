@@ -334,7 +334,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                         return selected.join(', ')
                       }}
                     >
-                      {DataServicios.map(x => (
+                      {DataServicios?.map(x => (
                         <MenuItem
                           key={x.Id}
                           value={x.Nombre}

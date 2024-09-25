@@ -36,8 +36,6 @@ type FormDataType = {
 const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const { setCurrentStep, currentStep } = useTour()
 
-  console.log(currentStep)
-
   useEffect(() => {
     if (open && currentStep < 17) {
       setCurrentStep(17)
