@@ -52,6 +52,8 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
+  handleAllCalendars(true)
+
   const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
   const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
 
@@ -193,6 +195,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
                   calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)
                 }
                 onChange={e => handleAllCalendars(e.target.checked)}
+                defaultChecked
               />
             }
           />
