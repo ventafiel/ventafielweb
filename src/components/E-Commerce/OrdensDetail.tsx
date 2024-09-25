@@ -62,7 +62,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
   useEffect(() => {
     GetOrdenesDetalles(orden)
       .then(result => {
-        setData(result)
+        setData(result.order_details)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
