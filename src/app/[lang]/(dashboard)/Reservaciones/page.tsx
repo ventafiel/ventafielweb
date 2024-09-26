@@ -74,7 +74,12 @@ function Calendario() {
 
 
   const Validate = () => {
-    if(TipoNegocio.data?.length > 0)
+
+
+    const {loading, data} = TipoNegocio
+
+
+  if(!loading && data.length > 0)
     {
       return <Card className='overflow-visible'>
       <AppFullCalendar className='app-calendar step-1'>
@@ -83,12 +88,12 @@ function Calendario() {
     </Card>
     }
 
-    if(TipoNegocio.data?.length == 0)
-    {
-       return <ConfiguracionTipoNegocio />
-    }
+    if(!loading && data.length == 0)
+      {
+         return <ConfiguracionTipoNegocio />
+      }  
 
-      
+
   }
 
   return (
