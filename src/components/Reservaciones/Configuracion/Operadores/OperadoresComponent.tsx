@@ -1,5 +1,5 @@
 'use client'
-import {  useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import MenuItem from '@mui/material/MenuItem'
@@ -17,17 +17,29 @@ import { useDropzone } from 'react-dropzone'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Button, Card, CardContent, CardHeader, Checkbox, FormControl, Grid, OutlinedInput, Select, useTheme } from '@mui/material'
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Checkbox,
+  FormControl,
+  Grid,
+  OutlinedInput,
+  Select,
+  Switch,
+  useTheme
+} from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useRouter } from 'next/navigation'
 import { getLocalizedUrl } from '@/utils/i18n'
 
 import type { Locale } from '@/configs/i18n'
-import type { OperadoresType, Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
-import  moment from 'moment'
+import type { OperadoresType, Disponibilidad, Horarios, Servicios } from '@/types/apps/Reservaciones/OperadoresTypes'
+import moment from 'moment'
 import { CreateOperador, UpdateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type FileProp = {
@@ -37,109 +49,121 @@ type FileProp = {
 }
 
 type OperariosData = {
-  data?: OperadoresType ,
-  Horarios: Horarios ,
-  disponibilidad: Disponibilidad 
+  data?: OperadoresType
+  Horarios: Horarios
+  disponibilidad: Disponibilidad
+  servicios?: Servicios[]
 }
 
+const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: OperariosData) => {
+  const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
 
+  //const datarequest = UseFidelizacionHook(GetServices, UserInfo.empresaId)
 
-const OperadoresComponent = ({data, Horarios, disponibilidad}: OperariosData) => {
+  const [DataForm, SetDataForm] = useState<OperadoresType>([] as any)
+  const [DataHorario, SetDataHorario] = useState<Horarios>([] as any)
+  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>([] as any)
+  const [DataServicios, SetDataServicios] = useState<Array<ServiciosTypes>>([])
 
-  const UserInfo:any = JSON.parse(localStorage.getItem('Values')!)
-
-
-
- const datarequest = UseFidelizacionHook(GetServices, UserInfo.empresaId) 
-
- const [DataForm, SetDataForm] = useState<OperadoresType>([] as any)
- const [DataHorario, SetDataHorario] = useState<Horarios>([] as any)
- const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>([] as any)
- const [DataServicios, SetDataServicios] = useState<ServiciosTypes []>([] as any)
-
-function getStyles(name:any, personName:any, theme:any) {
-  return {
-    fontWeight:
-      personName.indexOf(name) === -1
-        ? theme.typography.fontWeightRegular
-        : theme.typography.fontWeightMedium,
-  };
-}
-
- const [personName, setPersonName] = useState([]);
-
- const handleChange = (event:any) => {
-   const {
-     target: { value },
-   } = event;
-
-   setPersonName(
-
-     typeof value === 'string' ? value.split(',') : value,
-
-   );
- };
-
- 
- useEffect(()=>{
-
-  const initialData: OperadoresType = {
-    Nombre: data?.Nombre || '',
-    Telefono: data?.Telefono || '',
-    Correo:  data?.Correo|| '',
-    Cedula:  data?.Cedula|| '',
-    Titulo:  data?.Titulo|| '',
-    Id: data?.Id || 0,
-    empresaId: UserInfo.empresaId || 0,
-    isEnable: data?.isEnable || false,
-    FechaCreacion: '',
-    Image_Url: data?.Image_Url || '',
-    Servicio: []
+  function getStyles(name: any, personName: any, theme: any) {
+    return {
+      fontWeight:
+        personName.indexOf(name) === -1 ? theme.typography.fontWeightRegular : theme.typography.fontWeightMedium
+    }
   }
 
-  const initialData2: Horarios = {
-    HoraInicio_Lunes: moment(Horarios?.HoraInicio_Lunes || new Date()).format('h:mm a'),
-    HoraFin_Lunes: moment(Horarios?.HoraFin_Lunes || new Date()).format('h:mm a'),
-    HoraInicio_Martes: moment(Horarios?.HoraInicio_Martes || new Date()).format('h:mm a'),
-    HoraFin_Martes: moment(Horarios?.HoraFin_Martes || new Date()).format('h:mm a'),
-    HoraInicio_Miercoles: moment(Horarios?.HoraInicio_Miercoles || new Date()).format('h:mm a'),
-    HoraFin_Miercoles: moment(Horarios?.HoraFin_Miercoles || new Date()).format('h:mm a'),
-    HoraInicio_Jueves: moment(Horarios?.HoraInicio_Jueves || new Date()).format('h:mm a'),
-    HoraFin_Jueves: moment(Horarios?.HoraFin_Jueves || new Date()).format('h:mm a'),
-    HoraInicio_Viernes: moment(Horarios?.HoraInicio_Viernes || new Date()).format('h:mm a'),
-    HoraFin_Viernes: moment(Horarios?.HoraFin_Viernes || new Date()).format('h:mm a'),
-    HoraInicio_Sabado: moment(Horarios?.HoraInicio_Sabado || new Date()).format('h:mm a'),
-    HoraFin_Sabado: moment(Horarios?.HoraFin_Sabado || new Date()).format('h:mm a'),
-    HoraInicio_Domingo: moment(Horarios?.HoraInicio_Domingo || new Date()).format('h:mm a'),
-    HoraFin_Domingo: moment(Horarios?.HoraFin_Domingo || new Date()).format('h:mm a'),
+  const [personName, setPersonName] = useState<Array<string>>([])
+  const [serviceIds, setServiceId] = useState<Array<number>>([])
+
+  const handleChange = (event: any) => {
+    const {
+      target: { value }
+    } = event
+
+    setPersonName(typeof value === 'string' ? value.split(',') : value)
   }
 
-  const initialData3: Disponibilidad = {
-    Lunes: disponibilidad?.Lunes || false,
-    Martes: disponibilidad?.Martes,
-    Miercoles: disponibilidad?.Miercoles,
-    Jueves: disponibilidad?.Jueves,
-    Viernes: disponibilidad?.Viernes,
-    Sabado: disponibilidad?.Sabado,
-    Domingo: disponibilidad?.Domingo,
+  const CurrentServicesSelected = (id: number) => {
+    const index = serviceIds.indexOf(id)
+
+    if (index !== -1) {
+      serviceIds.splice(index, 1)
+
+      setServiceId(prev => [...prev])
+    } else {
+      setServiceId(prev => [...prev, id])
+    }
   }
 
-// Set Data
+  useEffect(() => {
+    const initialData: OperadoresType = {
+      Nombre: data?.Nombre || '',
+      Telefono: data?.Telefono || '',
+      Correo: data?.Correo || '',
+      Cedula: data?.Cedula || '',
+      Titulo: data?.Titulo || '',
+      Id: data?.Id || 0,
+      empresaId: UserInfo.empresaId || 0,
+      isEnable: data?.isEnable || false,
+      FechaCreacion: '',
+      Image_Url: data?.Image_Url || '',
+      Servicio: []
+    }
 
-  SetDataForm(initialData)
-  SetDataHorario(initialData2)
-  SetDataDisponibilidad(initialData3)
-  SetDataServicios(datarequest.data as any)
+    const initialData2: Horarios = {
+      HoraInicio_Lunes: moment(Horarios?.HoraInicio_Lunes || new Date()).format('h:mm a'),
+      HoraFin_Lunes: moment(Horarios?.HoraFin_Lunes || new Date()).format('h:mm a'),
+      HoraInicio_Martes: moment(Horarios?.HoraInicio_Martes || new Date()).format('h:mm a'),
+      HoraFin_Martes: moment(Horarios?.HoraFin_Martes || new Date()).format('h:mm a'),
+      HoraInicio_Miercoles: moment(Horarios?.HoraInicio_Miercoles || new Date()).format('h:mm a'),
+      HoraFin_Miercoles: moment(Horarios?.HoraFin_Miercoles || new Date()).format('h:mm a'),
+      HoraInicio_Jueves: moment(Horarios?.HoraInicio_Jueves || new Date()).format('h:mm a'),
+      HoraFin_Jueves: moment(Horarios?.HoraFin_Jueves || new Date()).format('h:mm a'),
+      HoraInicio_Viernes: moment(Horarios?.HoraInicio_Viernes || new Date()).format('h:mm a'),
+      HoraFin_Viernes: moment(Horarios?.HoraFin_Viernes || new Date()).format('h:mm a'),
+      HoraInicio_Sabado: moment(Horarios?.HoraInicio_Sabado || new Date()).format('h:mm a'),
+      HoraFin_Sabado: moment(Horarios?.HoraFin_Sabado || new Date()).format('h:mm a'),
+      HoraInicio_Domingo: moment(Horarios?.HoraInicio_Domingo || new Date()).format('h:mm a'),
+      HoraFin_Domingo: moment(Horarios?.HoraFin_Domingo || new Date()).format('h:mm a')
+    }
 
-},[data])
+    const initialData3: Disponibilidad = {
+      Lunes: disponibilidad?.Lunes || false,
+      Martes: disponibilidad?.Martes,
+      Miercoles: disponibilidad?.Miercoles,
+      Jueves: disponibilidad?.Jueves,
+      Viernes: disponibilidad?.Viernes,
+      Sabado: disponibilidad?.Sabado,
+      Domingo: disponibilidad?.Domingo
+    }
 
+    // Set Data
 
- console.log(DataDisponibilidad, disponibilidad)
+    SetDataForm(initialData)
+    SetDataHorario(initialData2)
+    SetDataDisponibilidad(initialData3)
+
+    GetServices(UserInfo.empresaId).then(response => {
+      if (Array.isArray(response.result)) {
+        SetDataServicios(response.result)
+      }
+    })
+
+    if (servicios !== undefined) {
+      if (Array.isArray(servicios)) {
+        servicios.map(item => {
+          setServiceId(prev => [...prev, item.ServicioId])
+        })
+        servicios.map(item => {
+          setPersonName(prev => [...prev, item.Nombre])
+        })
+      }
+    }
+  }, [data])
 
   const params = useParams()
   const { lang: locale } = useParams()
   const router = useRouter()
-
 
   const [files, setFiles] = useState<File[]>([])
 
@@ -170,8 +194,7 @@ function getStyles(name:any, personName:any, theme:any) {
     }
   }
 
-
-  const theme = useTheme();
+  const theme = useTheme()
 
   const handleRemoveFile = (file: FileProp) => {
     const uploadedFiles = files
@@ -180,10 +203,8 @@ function getStyles(name:any, personName:any, theme:any) {
     setFiles([...filtered])
   }
 
-
   const HandlerOperador = async () => {
-
-    const ImageData = new FormData()
+    /* const ImageData = new FormData()
 
     ImageData.append('file', files[0])
 
@@ -193,22 +214,21 @@ function getStyles(name:any, personName:any, theme:any) {
     })
 
     const res = await response.json()
-    
+
     const { url } = res
 
-    
-    DataForm.Image_Url = url
+    DataForm.Image_Url = url */
 
-    if(DataForm.Id > 0)
-    {
-      await UpdateOperador(DataForm,DataHorario, DataDisponibilidad)
-    }
-    else {
-      await CreateOperador(DataForm,DataHorario, DataDisponibilidad)
+    DataForm.Servicio = serviceIds
+
+    if (DataForm.Id > 0) {
+      await UpdateOperador(DataForm, DataHorario, DataDisponibilidad)
+    } else {
+      await CreateOperador(DataForm, DataHorario, DataDisponibilidad)
     }
 
     router.push(getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale))
-  } 
+  }
 
   const fileList = files.map((file: FileProp) => (
     <ListItem key={file.name}>
@@ -231,77 +251,151 @@ function getStyles(name:any, personName:any, theme:any) {
 
   return (
     <>
-    <Card>
-      <CardHeader title={'Informacion General'}/>
-      <CardContent>
-      <Grid container justifyContent={'center'} spacing={{xs:3, sm:8}}>
-
+      <Card>
+        <CardHeader title={'Informacion General'} />
+        <CardContent>
+          <Grid container justifyContent={'center'} spacing={{ xs: 3, sm: 8 }}>
             <Grid item xs={6} md={6} lg={7}>
-              <div className='grid grid-cols-2 gap-4'>
-                <div>
+              <Grid container spacing={4}>
+                <Grid item xs={12} sm={6}>
+                  <Typography>
+                   Nombre 
+                  </Typography>
                   <CustomTextField
                     required
+                    className='h-[38px]'
                     id='nombreOperador'
-                    value={DataForm.Nombre}
+                    value={DataForm?.Nombre}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.nombreOperador}
-                    onChange={e=> SetDataForm({...DataForm, Nombre: e.target.value})}
+                    onChange={e => SetDataForm({ ...DataForm, Nombre: e.target.value })}
                     margin='dense'
                     fullWidth
                   />
-                </div>
-                <div>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography>
+                    Cedula
+                  </Typography>
                   <CustomTextField
                     required
+                    className='h-[38px]'
                     id='Cedula'
-                    value={DataForm.Cedula}
+                    value={DataForm?.Cedula}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.cedula}
-                    onChange={e=> SetDataForm({...DataForm, Cedula: e.target.value})}
+                    onChange={e => SetDataForm({ ...DataForm, Cedula: e.target.value })}
                     margin='dense'
                     fullWidth
                   />
-                </div>
-                <div>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                <Typography>
+                    Email
+                  </Typography>
                   <CustomTextField
                     required
+                    className='h-[38px]'
                     id='email'
-                    value={DataForm.Correo}
+                    value={DataForm?.Correo}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.correo}
-                    onChange={e=> SetDataForm({...DataForm, Correo: e.target.value})}
+                    onChange={e => SetDataForm({ ...DataForm, Correo: e.target.value })}
                     margin='dense'
                     fullWidth
                   />
-                </div>
-                <div>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography>
+                    Telefono
+                  </Typography>
                   <CustomTextField
                     required
+                    className='h-[38px]'
                     id='whatsapp'
-                    value={DataForm.Telefono}
+                    value={DataForm?.Telefono}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp}
-                    onChange={e=> SetDataForm({...DataForm, Telefono: e.target.value})}
+                    onChange={e => SetDataForm({ ...DataForm, Telefono: e.target.value })}
                     margin='dense'
                     fullWidth
                   />
-                </div>
-                <div>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                <Typography>
+                    Titulo
+                  </Typography>
                   <CustomTextField
                     required
+                    className='h-[38px]'
                     id='puesto'
-                    value={DataForm.Titulo}
+                    value={DataForm?.Titulo}
                     label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.puesto}
-                    onChange={e=> SetDataForm({...DataForm, Titulo: e.target.value})}
+                    onChange={e => SetDataForm({ ...DataForm, Titulo: e.target.value })}
                     margin='dense'
                     fullWidth
                   />
-                </div>
-                <div>
-                <CustomTextField
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                <Typography>
+                    Servicios
+                  </Typography>
+                  <FormControl fullWidth className='mt-3'>
+                    <Select
+                      className='h-[38px]'
+                      multiple
+                      displayEmpty
+                      value={personName}
+                      onChange={handleChange}
+                      input={<OutlinedInput />}
+                      renderValue={selected => {
+                        if (selected.length === 0) {
+                          return <em>Servicios...</em>
+                        }
+
+                        return selected.join(', ')
+                      }}
+                    >
+                      {DataServicios?.map(x => (
+                        <MenuItem
+                          key={x.Id}
+                          value={x.Nombre}
+                          style={getStyles(x.Nombre, personName, theme)}
+                          onClick={() => {
+                            CurrentServicesSelected(x.Id)
+                          }}
+                        >
+                          {x.Nombre}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12}>
+                  <Typography>
+                    Status
+                  </Typography>
+                  <Switch  checked={DataForm.isEnable ?? true} onChange={(x) => SetDataForm({...DataForm, isEnable: x.target.checked})} inputProps={{ 'aria-label': 'controlled' }} />
+                </Grid>
+              </Grid>
+            </Grid>
+            {/* <CustomTextField
                     select
                     required
                     defaultValue='Activo'
                     label={'Servicios'}
                     id='disponibilidad'
-                    value={DataForm.isEnable == true ? TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.activo : TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo || TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo}
-                    onChange={e=> SetDataForm({...DataForm, isEnable: e.target.value == TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.activo ? true : false})}
+                    value={
+                      DataForm.isEnable == true
+                        ? TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.activo
+                        : TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo ||
+                          TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo
+                    }
+                    onChange={e =>
+                      SetDataForm({
+                        ...DataForm,
+                        isEnable:
+                          e.target.value == TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.activo
+                            ? true
+                            : false
+                      })
+                    }
                     margin='dense'
                     fullWidth
                   >
@@ -311,70 +405,31 @@ function getStyles(name:any, personName:any, theme:any) {
                     <MenuItem value={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo}>
                       {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.incativo}
                     </MenuItem>
-                  </CustomTextField>
-                </div>
-                <div>
-                  <FormControl sx={{m: 1, width: 370, mt: 3 }}>
-                    <Select
-                    multiple
-                    displayEmpty
-                    value={personName}
-                    onChange={handleChange}
-                    input={<OutlinedInput/>}
-                    renderValue={(selected) => {
+                  </CustomTextField> */}
 
-                      if(selected.length === 0){
+            <Grid
+              item
+              xs={3}
+              style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F', width: '293px', height: '274px' }}
+              display='flex'
+              justifyContent='center'
+              textAlign={'center'}
+              alignItems={'center'}
+              marginLeft={20}
+            >
+              <div {...getRootProps({ className: 'dropzone' })}>
+                <div className='flex items-center flex-col' style={{ alignItems: 'center', alignContent: 'center' }}>
+                  <input {...getInputProps()} />
 
-                        return <em>Servicios...</em>
-
-                      }
-
-                      return selected.join(', ');
-                      
-                    }}
-                    >
-                    {DataServicios?.map((x) => (
-                      <MenuItem
-                        key={x.Id}
-                        value={x.Id}
-                        style={getStyles(x.Nombre, personName, theme)}
-                      >
-                        {x.Nombre}
-                      </MenuItem>
-                      ))}
-                    </Select>
-
-                  </FormControl>
-               
-                </div>
-              </div>
-            </Grid>
-
-            <Grid item xs={3}  
-           style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F', width: '293px', height: '274px' }} 
-            display='flex'
-            justifyContent='center'
-            textAlign={'center'} 
-            alignItems={'center'} 
-            marginLeft={20}>
-              <div {...getRootProps({ className: 'dropzone' })} >
-                <div                       
-                  className='flex items-center flex-col'
-                  style={{ alignItems: 'center', alignContent: 'center' }}>
-                <input {...getInputProps()} />
-
-                {/* <Avatar variant='rounded'  className='bs-12 is-12 mbe-9 mr-4'>
+                  {/* <Avatar variant='rounded'  className='bs-12 is-12 mbe-9 mr-4'>
                   <i className='tabler-camera-plus' />
                 </Avatar> */}
-
                 </div>
                 <div>
                   <Typography variant='h4' className='mbe-2.5'>
                     {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.subirFoto}
                   </Typography>
-                  <Button
-                  color='primary'
-                  variant='tonal'>
+                  <Button color='primary' variant='tonal'>
                     Buscar Imagen
                   </Button>
                 </div>
@@ -386,307 +441,360 @@ function getStyles(name:any, personName:any, theme:any) {
               ) : null}
             </Grid>
 
-            <Grid 
-            container 
-            item xs={10.5} 
-            borderBottom={'1px'} 
-            style={{borderBottomStyle: 'inset', borderBlockColor : 'opacity:0.22 #2F2B3D1F'}} >
-            <Typography  variant={'h3'}>Disponibilidad</Typography>
+            <Grid
+              container
+              item
+              xs={10.5}
+              borderBottom={'1px'}
+              style={{ borderBottomStyle: 'inset', borderBlockColor: 'opacity:0.22 #2F2B3D1F' }}
+            >
+              <Typography variant={'h3'}>Disponibilidad</Typography>
             </Grid>
-            
-            <Grid item xs={12}  container justifyContent={'center'} marginLeft={7} >
-                <Grid xs={1.6}>
-                  <Checkbox checked={DataDisponibilidad.Lunes ?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Lunes: value})} />
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.lunes}</label>
-                  <br/>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    placeholderText='Desde'
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    value={DataHorario.HoraInicio_Lunes}
-                    dateFormat='h:mm aa'
-                    id='time-only-picker-desde-lunes'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Lunes:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraFin_Lunes}
-                    id='time-only-picker-hasta-lunes'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Lunes:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-                <Grid  xs={1.6} >
-                  <Checkbox checked={DataDisponibilidad.Martes ?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Martes: value})} />
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.martes}</label>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    id='time-only-picker-desde-martes'
-                    value={DataHorario.HoraInicio_Martes}
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Martes:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    id='time-only-picker-hasta-martes'
-                    value={DataHorario.HoraFin_Martes}
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Martes:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-                <Grid  xs={1.6} >
-                  <Checkbox checked={DataDisponibilidad.Miercoles ?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Miercoles: value})}/>
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.miercoles}</label>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    value={DataHorario.HoraInicio_Miercoles}
-                    dateFormat='h:mm aa'
-                    id='time-only-picker-desde-miercoles'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Miercoles:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    value={DataHorario.HoraFin_Miercoles}
-                    dateFormat='h:mm aa'
-                    id='time-only-picker-hasta-miercoles'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Miercoles:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-                <Grid  xs={1.6}>
-                  <Checkbox checked={DataDisponibilidad.Jueves?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Jueves: value})}/>
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.jueves}</label>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraInicio_Jueves}
-                    id='time-only-picker-desde-jueves'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Jueves:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  <AppReactDatepicker
-                    showTimeSelect
-                    className='is-[100px]'
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraFin_Jueves}
-                    id='time-only-picker-hasta-jueves'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Jueves:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-                <Grid  xs={1.6} >
-                  <Checkbox checked={DataDisponibilidad.Viernes ?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Viernes: value})}/>
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.viernes}</label>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraInicio_Viernes}
-                    id='time-only-picker-desde-viernes'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Viernes:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraFin_Viernes}
-                    id='time-only-picker-hasta-viernes'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Viernes:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-                <Grid xs={1.6}>
-                  <Checkbox checked={DataDisponibilidad.Sabado ?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Sabado: value})} />
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sabado}</label>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraInicio_Sabado}
-                    id='time-only-picker-desde-sabado'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Sabado:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraFin_Sabado}
-                    id='time-only-picker-hasta-sabado'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Sabado:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-                <Grid xs={1.6} >
-                  <Checkbox checked={DataDisponibilidad.Domingo ?? false} onChange={(e, value) => SetDataDisponibilidad({...DataDisponibilidad, Domingo: value})}/>
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.domingo}</label>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    value={DataHorario.HoraInicio_Domingo}
-                    dateFormat='h:mm aa'
-                    id='time-only-picker-desde-domingo'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraInicio_Domingo:date.toUTCString()})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br/>
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario.HoraFin_Domingo}
-                    id='time-only-picker-hasta-domingo'
-                    onChange={(date: Date) => SetDataHorario({...DataHorario, HoraFin_Domingo:moment(date).format('h:mm a')})}
-                    customInput={
-                      <CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-              </Grid>
 
+            <Grid item xs={12} container justifyContent={'center'} marginLeft={7}>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Lunes ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Lunes: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.lunes}</label>
+                <br />
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  placeholderText='Desde'
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  value={DataHorario?.HoraInicio_Lunes}
+                  dateFormat='h:mm aa'
+                  id='time-only-picker-desde-lunes'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Lunes: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario?.HoraFin_Lunes}
+                  id='time-only-picker-hasta-lunes'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Lunes: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Martes ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Martes: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.martes}</label>
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  id='time-only-picker-desde-martes'
+                  value={DataHorario?.HoraInicio_Martes}
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Martes: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  id='time-only-picker-hasta-martes'
+                  value={DataHorario?.HoraFin_Martes}
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Martes: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Miercoles ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Miercoles: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.miercoles}</label>
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  value={DataHorario?.HoraInicio_Miercoles}
+                  dateFormat='h:mm aa'
+                  id='time-only-picker-desde-miercoles'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Miercoles: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  value={DataHorario?.HoraFin_Miercoles}
+                  dateFormat='h:mm aa'
+                  id='time-only-picker-hasta-miercoles'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Miercoles: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Jueves ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Jueves: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.jueves}</label>
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraInicio_Jueves}
+                  id='time-only-picker-desde-jueves'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Jueves: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+                <AppReactDatepicker
+                  showTimeSelect
+                  className='is-[100px]'
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraFin_Jueves}
+                  id='time-only-picker-hasta-jueves'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Jueves: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Viernes ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Viernes: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.viernes}</label>
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraInicio_Viernes}
+                  id='time-only-picker-desde-viernes'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Viernes: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraFin_Viernes}
+                  id='time-only-picker-hasta-viernes'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Viernes: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Sabado ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Sabado: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sabado}</label>
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraInicio_Sabado}
+                  id='time-only-picker-desde-sabado'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Sabado: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraFin_Sabado}
+                  id='time-only-picker-hasta-sabado'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Sabado: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+              <Grid xs={1.6}>
+                <Checkbox
+                  checked={DataDisponibilidad.Domingo ?? false}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Domingo: value })}
+                />
+                <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.domingo}</label>
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  value={DataHorario.HoraInicio_Domingo}
+                  dateFormat='h:mm aa'
+                  id='time-only-picker-desde-domingo'
+                  onChange={(date: Date) => SetDataHorario({ ...DataHorario, HoraInicio_Domingo: date.toUTCString() })}
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
+                      fullWidth
+                    />
+                  }
+                />
+                <br />
+                <AppReactDatepicker
+                  className='is-[100px]'
+                  showTimeSelect
+                  selected={time}
+                  timeIntervals={15}
+                  showTimeSelectOnly
+                  dateFormat='h:mm aa'
+                  value={DataHorario.HoraFin_Domingo}
+                  id='time-only-picker-hasta-domingo'
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraFin_Domingo: moment(date).format('h:mm a') })
+                  }
+                  customInput={
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth
+                    />
+                  }
+                />
+              </Grid>
+            </Grid>
 
             <Grid item xs={12} marginLeft={125}>
               <div className='flex items-center gap-4'>
-                <Button variant='tonal' color='secondary' type='reset' href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}>
-                Cancelar
-              </Button>
-              <Button variant='contained' color='primary'  onClick={()=> HandlerOperador()}  >
-                Guardar
-              </Button>
+                <Button
+                  variant='tonal'
+                  color='secondary'
+                  type='reset'
+                  href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}
+                >
+                  Cancelar
+                </Button>
+                <Button variant='contained' color='primary' onClick={() => HandlerOperador()}>
+                  Guardar
+                </Button>
               </div>
             </Grid>
           </Grid>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
     </>
   )
 }

@@ -499,7 +499,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='Countrys'
                   onChange={e => handleInputChange('pais', String(e.target.value))}
                 >
-                  {countryOptions.map(option => (
+                  {countryOptions?.map(option => (
                     <MenuItem key={option.countryId} value={option.countryId}>
                       {option.country}
                     </MenuItem>
