@@ -21,14 +21,23 @@ import { useParams } from 'next/navigation'
 // Styled Component Imports
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
 
-const series = [{ data: [32, 52, 72, 94, 116, 94, 72] }]
+// const series = [{ data: [32, 52, 72, 94, 116, 94, 72] }]
 
-const BarChartRevenueGrowth = () => {
+
+type Props={
+
+  series: Array<{ data: number[] }>
+  total: string
+
+
+  }
+const BarChartRevenueGrowth = ({series,total}:Props) => {
   const params = useParams()
 
   // Hook
   const theme = useTheme()
 
+ 
   // Vars
 
   // Vars
@@ -76,7 +85,7 @@ const BarChartRevenueGrowth = () => {
       }
     },
     xaxis: {
-      categories: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      categories: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
       axisTicks: { show: false },
       axisBorder: { show: false },
       tickPlacement: 'on',
@@ -133,8 +142,7 @@ const BarChartRevenueGrowth = () => {
             <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.InformeSemanal}</Typography>
           </div>
           <div className='flex flex-col gap-y-2 items-start'>
-            <Typography variant='h3'>$4,673</Typography>
-            <Chip variant='tonal' size='small' color='success' label='+15.2%' />
+            <Typography variant='h3'>{total}</Typography>
           </div>
         </div>
         <AppReactApexCharts type='bar' width={190} height={172} series={series} options={options} />

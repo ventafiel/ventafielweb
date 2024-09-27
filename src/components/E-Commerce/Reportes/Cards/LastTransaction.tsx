@@ -62,12 +62,12 @@ const LastTransaction = ({ data }: LastTransactionProps) => {
     return cardImage
   }
 
-  data.forEach(dat => {
-    dat.imgName = getCardImage(dat.tarjetaid)
-  })
+  // data.forEach(dat => {
+  //   dat.imgName = getCardImage(dat.tarjetaid)
+  // })
 
   data.forEach(dat => {
-    dat.tarjetaid = dat.tarjetaid.slice(-4)
+    dat.tarjetaid = dat.tarjetaid
   })
 
   return (
@@ -81,7 +81,7 @@ const LastTransaction = ({ data }: LastTransactionProps) => {
           <thead className='uppercase'>
             <tr className='border-be'>
               <th className='leading-6 plb-4 pis-6 pli-2'>
-                {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Tarjeta}
+                {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.cliente}
               </th>
               <th className='leading-6 plb-4 pli-2'>
                 {TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Fecha}
@@ -103,16 +103,16 @@ const LastTransaction = ({ data }: LastTransactionProps) => {
                       <img width={30} alt={row.imgName} src={row.imgName} />
                     </Avatar>
                     <div className='flex flex-col'>
-                      <Typography color='text.primary'>*{row.tarjetaid}</Typography>
+                      <Typography color='text.primary'>{row.tarjetaid}</Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        {row.nombre_tarjeta}
+                        Numero de Orden: {row.nombre_tarjeta}
                       </Typography>
                     </div>
                   </div>
                 </td>
                 <td className='pli-2 plb-3'>
                   <div className='flex flex-col'>
-                    <Typography color='text.primary'>Enviado</Typography>
+                    <Typography color='text.primary'>Compra</Typography>
                     <Typography variant='body2' color='text.disabled'>
                       {row.fecha}
                     </Typography>
