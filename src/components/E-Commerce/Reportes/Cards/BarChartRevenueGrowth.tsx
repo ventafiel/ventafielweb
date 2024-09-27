@@ -7,7 +7,6 @@ import dynamic from 'next/dynamic'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
 import { useTheme } from '@mui/material/styles'
 
 // Third-party Imports
@@ -31,7 +30,9 @@ type Props={
 
 
   }
+  
 const BarChartRevenueGrowth = ({series,total}:Props) => {
+
   const params = useParams()
 
   // Hook

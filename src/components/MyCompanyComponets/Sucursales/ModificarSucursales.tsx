@@ -243,7 +243,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   value={Number(data?.estadoid)}
                   onChange={e => handleInputChange('estadoid', String(e.target.value))}
                 >
-                  {estadoOptions.map(option => (
+                  {estadoOptions?.map(option => (
                     <MenuItem key={option.regionId} value={option.regionId}>
                       {option.region}
                     </MenuItem>

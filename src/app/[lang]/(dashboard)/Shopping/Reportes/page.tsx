@@ -45,58 +45,21 @@ export default function Reportes() {
     { data: [0,0,0,0,0,0,0] }
   ]
 
-  const initialPorMes = [
-    {
-      enero: 0,
-      febrero: 0,
-      marzo: 0,
-      abril: 0,
-      mayo: 0,
-      junio: 0,
-      julio: 0,
-      agosto: 0,
-      septiembre: 0,
-      octubre: 0,
-      noviembre: 0,
-      diciembre: 0
-    }
-  ]
 
-  const initialTransaccionesAñoPasado = [
-    { data: [0,0,0,0,0,0,0,0,0,0,0,0] }
-    
-  ]
 
-  const InitialTotalTransaccionesSemanaPasada = [
-    {
-      totalTransaccionesSemanaPasada: 0
-    }
-  ]
 
-  const InitialUltimasTransacciones = [
-    {
-      monto: 0,
-      status: '',
-      fecha: '',
-      nombre_tarjeta: '',
-      tarjetaid: ''
-    }
-  ]
 
   const [ordenesSPasada, SetOrdenesSPasada] = useState(initialOrdenesSPasada)
   const [totalordenesbyweek, Settotalordenesbyweek] = useState(0)
-  const [ordenesPorMes, SetOrdenesPorMes] = useState(initialPorMes)
   const [ProfitPorSemana, SetProfitPorSemana] = useState([{ data: [0, 0, 0, 0, 0, 0, 0], total: 0 }]);
   const [totalTransaccionesAñoPasado, SetTotalTransaccionesAñoPasado] = useState([{ data: [0,0,0,0,0,0,0,0,0,0,0,0], total: 0 }])
-  const [transaccionesSemanaPasada, SetTransaccionesSemanaPasada] = useState(InitialTotalTransaccionesSemanaPasada)
-  const [transaccionesPorMes, SetTransaccionesPorMes] = useState(initialPorMes)
-  const [ultimasTransacciones, SetUltimasTransacciones] = useState(InitialUltimasTransacciones)
   const [Transaccionesbycountry, SetTransaccionesbycountry] = useState([])
   const [ProfitPorYear, SetProfitPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
   const [SalesPorYear, SetSalesPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
   const [OrderPorYear, SetOrderPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
   const [datosTarjeta, SetdatosTarjeta] = useState([])
   const [totalMonto, SetTotalMonto] = useState(0);
+
   useEffect(() => {
     GetReportsDataEcommerce(params.empresaId).then(resp=>{
 
@@ -114,9 +77,13 @@ export default function Reportes() {
       }];
   
       const formattedDataProfit = [{
+      
         data: resp.datosOrdensbyWeek.chartDataWeek.profitYears.data,
+       
         total: resp.datosOrdensbyWeek.chartDataWeek.profitYears.data.reduce((total: number, value: number) => total + value, 0)
+      
       }];
+
       Settotalordenesbyweek(sum)
       SetOrdenesSPasada(formattedData);
       SetTotalTransaccionesAñoPasado(formattedDatatransaction)
@@ -141,26 +108,24 @@ export default function Reportes() {
 
   const theme = useTheme()
 
-  const series = [
-    {
-      ordenesSPasada
-    }
-  ]
 
 
   
     const tabData: any[] = [
     {
+
       type: 'orders',
       avatarIcon: 'tabler-shopping-cart',
       series: OrderPorYear
     },
     {
+
       type: 'sales',
       avatarIcon: 'tabler-chart-bar',
       series: SalesPorYear
     },
     {
+
       type: 'profit',
       avatarIcon: 'tabler-currency-dollar',
       series: ProfitPorYear

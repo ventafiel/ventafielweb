@@ -181,9 +181,9 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
     countryes: [
       {
-        countryId: Number(data.countryes.map(x => x.countryId)),
-        country: String(data.countryes.map(x => x.country)),
-        countryCode: String(data.countryes.map(x => x.countryCode))
+        countryId: Number(data.countryes?.map(x => x.countryId)),
+        country: String(data.countryes?.map(x => x.country)),
+        countryCode: String(data.countryes?.map(x => x.countryCode))
       }
     ],
     contactoprincipal: [
@@ -318,7 +318,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
   const handleInputChange = (field: keyof any, value: any) => {
     setinfoEmpresa(prevState => ({
       ...prevState,
-      contactoprincipal: prevState.contactoprincipal.map(item => ({
+      contactoprincipal: prevState.contactoprincipal?.map(item => ({
         ...item,
         [field]: value
       })) as [any]
@@ -495,7 +495,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                     </MenuItem>
 
-                    {estadoOptionsPrincipal.map(option => (
+                    {estadoOptionsPrincipal?.map(option => (
                       <MenuItem key={option.regionId} value={option.regionId}>
                         {option.region}
                       </MenuItem>
@@ -626,7 +626,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                     </MenuItem>
 
-                    {estadoOptionsPago.map(option => (
+                    {estadoOptionsPago?.map(option => (
                       <MenuItem key={option.regionId} value={option.regionId}>
                         {option.region}
                       </MenuItem>
@@ -756,7 +756,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                     </MenuItem>
 
-                    {estadoOptionsSistema.map(option => (
+                    {estadoOptionsSistema?.map(option => (
                       <MenuItem key={option.regionId} value={option.regionId}>
                         {option.region}
                       </MenuItem>

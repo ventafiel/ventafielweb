@@ -5,7 +5,6 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 
 // Third-party Imports
-import classnames from 'classnames'
 
 // Components Imports
 import OptionMenu from '@core/components/option-menu'
