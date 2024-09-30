@@ -11,16 +11,12 @@ import LastTransaction from '@/components/E-Commerce/Reportes/Cards/LastTransact
 import LineAreaYearlySalesChart from '@/components/E-Commerce/Reportes/Cards/LineAreaYearlySalesChartForReportes'
 import { useEffect, useState } from 'react'
 import {
-  GetCantidadOrdenesSemanaPasada,
-  GetCantidadOrdenesPorMes,
-  GetTotalTransaccionesAñoPasado,
-  GetTotalTransaccionesSemanaPasada,
-  GetTransaccionesPorMes,
-  GetUltimasTransacciones
+  GetReportsDataEcommerce
 } from '@/libs/Ecommerce/ReportesRequestApi'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useTour } from '@reactour/tour'
+import { usDollarFormatter } from '@/utils/Formatter'
 
 export default function Reportes() {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -46,170 +42,106 @@ export default function Reportes() {
   }
 
   const initialOrdenesSPasada = [
-    {
-      cantidadOrdenesTotalUltimaSemana: 0,
-      domingo: 0,
-      lunes: 0,
-      martes: 0,
-      miercoles: 0,
-      jueves: 0,
-      viernes: 0,
-      sabado: 0
-    }
+    { data: [0,0,0,0,0,0,0] }
   ]
 
-  const initialPorMes = [
-    {
-      enero: 0,
-      febrero: 0,
-      marzo: 0,
-      abril: 0,
-      mayo: 0,
-      junio: 0,
-      julio: 0,
-      agosto: 0,
-      septiembre: 0,
-      octubre: 0,
-      noviembre: 0,
-      diciembre: 0
-    }
-  ]
 
-  const initialTransaccionesAñoPasado = [
-    {
-      totalTransaccionesAñoPasado: 0,
-      meses: {
-        enero: 0,
-        febrero: 0,
-        marzo: 0,
-        abril: 0,
-        mayo: 0,
-        junio: 0,
-        julio: 0,
-        agosto: 0,
-        septiembre: 0,
-        octubre: 0,
-        noviembre: 0,
-        diciembre: 0
-      }
-    }
-  ]
 
-  const InitialTotalTransaccionesSemanaPasada = [
-    {
-      totalTransaccionesSemanaPasada: 0
-    }
-  ]
 
-  const InitialUltimasTransacciones = [
-    {
-      monto: 0,
-      status: '',
-      fecha: '',
-      nombre_tarjeta: '',
-      tarjetaid: ''
-    }
-  ]
 
   const [ordenesSPasada, SetOrdenesSPasada] = useState(initialOrdenesSPasada)
-  const [ordenesPorMes, SetOrdenesPorMes] = useState(initialPorMes)
-  const [totalTransaccionesAñoPasado, SetTotalTransaccionesAñoPasado] = useState(initialTransaccionesAñoPasado)
-  const [transaccionesSemanaPasada, SetTransaccionesSemanaPasada] = useState(InitialTotalTransaccionesSemanaPasada)
-  const [transaccionesPorMes, SetTransaccionesPorMes] = useState(initialPorMes)
-  const [ultimasTransacciones, SetUltimasTransacciones] = useState(InitialUltimasTransacciones)
+  const [totalordenesbyweek, Settotalordenesbyweek] = useState(0)
+  const [ProfitPorSemana, SetProfitPorSemana] = useState([{ data: [0, 0, 0, 0, 0, 0, 0], total: 0 }]);
+  const [totalTransaccionesAñoPasado, SetTotalTransaccionesAñoPasado] = useState([{ data: [0,0,0,0,0,0,0,0,0,0,0,0], total: 0 }])
+  const [Transaccionesbycountry, SetTransaccionesbycountry] = useState([])
+  const [ProfitPorYear, SetProfitPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
+  const [SalesPorYear, SetSalesPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
+  const [OrderPorYear, SetOrderPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
+  const [datosTarjeta, SetdatosTarjeta] = useState([])
+  const [totalMonto, SetTotalMonto] = useState(0);
 
   useEffect(() => {
-    GetCantidadOrdenesSemanaPasada(params.empresaId).then(response => {
-      SetOrdenesSPasada(response)
+    GetReportsDataEcommerce(params.empresaId).then(resp=>{
+
+
+      const formattedData = [{ data: resp.datosOrdensbyWeek.chartDataWeek.orderByWeek.data }];
+      const fromatterDataProfitPorYear = [{ data: resp.datosOrdensbyYear.chartData.profitYears.data }];
+      const fromatterDataSalesPorYear = [{ data: resp.datosOrdensbyYear.chartData.salesByYears.data }];
+      const fromatterDataOrderPorYear = [{ data: resp.datosOrdensbyYear.chartData.orderByYear.data }];
+      const sum = resp.datosOrdensbyWeek.chartDataWeek.orderByWeek.data.reduce((total:any, value:any) => total + value, 0);
+
+
+      const formattedDatatransaction = [{
+        data: resp.datosOrdensbyYear.chartData.transationThisYerar.data,
+        total: resp.datosOrdensbyYear.chartData.transationThisYerar.data.reduce((total: number, value: number) => total + value, 0)
+      }];
+  
+      const formattedDataProfit = [{
+      
+        data: resp.datosOrdensbyWeek.chartDataWeek.profitYears.data,
+       
+        total: resp.datosOrdensbyWeek.chartDataWeek.profitYears.data.reduce((total: number, value: number) => total + value, 0)
+      
+      }];
+
+      Settotalordenesbyweek(sum)
+      SetOrdenesSPasada(formattedData);
+      SetTotalTransaccionesAñoPasado(formattedDatatransaction)
+      SetProfitPorSemana(formattedDataProfit)
+      SetTransaccionesbycountry(resp.datosOrdenbyCountries)
+      SetProfitPorYear(fromatterDataProfitPorYear)
+      SetSalesPorYear(fromatterDataSalesPorYear)
+      SetOrderPorYear(fromatterDataOrderPorYear)
+      SetdatosTarjeta(resp.transationReport)
+
+ 
+      const totalMontoCalculado = resp.transationReport.reduce((total: number, transaccion: any) => {
+        return total + (transaccion.monto || 0); 
+      }, 0);
+
+      SetTotalMonto(totalMontoCalculado); 
+      
+
     })
-    GetCantidadOrdenesPorMes(params.empresaId).then(response => {
-      SetOrdenesPorMes(response)
-    })
-    GetTotalTransaccionesAñoPasado(params.rnc).then(response => {
-      SetTotalTransaccionesAñoPasado(response)
-    })
-    GetTotalTransaccionesSemanaPasada(params.rnc).then(response => {
-      SetTransaccionesSemanaPasada(response)
-    })
-    GetTransaccionesPorMes(params.rnc).then(response => {
-      SetTransaccionesPorMes(response)
-    })
-    GetUltimasTransacciones(params.rnc).then(response => {
-      SetUltimasTransacciones(response)
-    })
+
   }, [])
 
   const theme = useTheme()
 
-  const series = [
+
+
+  
+    const tabData: any[] = [
     {
-      data: [
-        ordenesSPasada[0].lunes,
-        ordenesSPasada[0].martes,
-        ordenesSPasada[0].miercoles,
-        ordenesSPasada[0].jueves,
-        ordenesSPasada[0].viernes,
-        ordenesSPasada[0].sabado,
-        ordenesSPasada[0].domingo
-      ]
+
+      type: 'orders',
+      avatarIcon: 'tabler-shopping-cart',
+      series: OrderPorYear
+    },
+    {
+
+      type: 'sales',
+      avatarIcon: 'tabler-chart-bar',
+      series: SalesPorYear
+    },
+    {
+
+      type: 'profit',
+      avatarIcon: 'tabler-currency-dollar',
+      series: ProfitPorYear
     }
   ]
 
-  const SeriesOrdenes = [
-    ordenesPorMes[0].enero,
-    ordenesPorMes[0].febrero,
-    ordenesPorMes[0].marzo,
-    ordenesPorMes[0].abril,
-    ordenesPorMes[0].mayo,
-    ordenesPorMes[0].junio,
-    ordenesPorMes[0].julio,
-    ordenesPorMes[0].agosto,
-    ordenesPorMes[0].septiembre,
-    ordenesPorMes[0].octubre,
-    ordenesPorMes[0].noviembre,
-    ordenesPorMes[0].diciembre
-  ]
+  
 
-  const SeriesTransacciones = [
-    transaccionesPorMes[0].enero,
-    transaccionesPorMes[0].febrero,
-    transaccionesPorMes[0].marzo,
-    transaccionesPorMes[0].abril,
-    transaccionesPorMes[0].mayo,
-    transaccionesPorMes[0].junio,
-    transaccionesPorMes[0].julio,
-    transaccionesPorMes[0].agosto,
-    transaccionesPorMes[0].septiembre,
-    transaccionesPorMes[0].octubre,
-    transaccionesPorMes[0].noviembre,
-    transaccionesPorMes[0].diciembre
-  ]
-
-  const seriesTotalTransaccionesAño = [
-    {
-      data: [
-        totalTransaccionesAñoPasado[0].meses.enero,
-        totalTransaccionesAñoPasado[0].meses.febrero,
-        totalTransaccionesAñoPasado[0].meses.marzo,
-        totalTransaccionesAñoPasado[0].meses.abril,
-        totalTransaccionesAñoPasado[0].meses.mayo,
-        totalTransaccionesAñoPasado[0].meses.junio,
-        totalTransaccionesAñoPasado[0].meses.julio,
-        totalTransaccionesAñoPasado[0].meses.agosto,
-        totalTransaccionesAñoPasado[0].meses.septiembre,
-        totalTransaccionesAñoPasado[0].meses.octubre,
-        totalTransaccionesAñoPasado[0].meses.noviembre,
-        totalTransaccionesAñoPasado[0].meses.diciembre
-      ]
-    }
-  ]
-
-  const data: any = ultimasTransacciones.map((transaccion: any) => ({
+  const data: any = datosTarjeta.map((transaccion: any) => ({
     monto: transaccion.monto == null ? 0 : transaccion.monto,
     status: transaccion.status,
-    fecha: transaccion.fecha,
-    tarjetaid: transaccion.tarjetaid == null ? 'N/A' : transaccion.tarjetaid,
-    nombre_tarjeta: transaccion.nombre_tarjeta == null ? 'sin nombre' : transaccion.nombre_tarjeta
+    fecha: transaccion.purchaseDate,
+    tarjetaid: transaccion.nombreCliente == null ? 'N/A' : transaccion.nombreCliente,
+    nombre_tarjeta: transaccion.ordenId == null ? '0' : transaccion.ordenId,
+    imgName:transaccion.banderaUrl
+    
   }))
 
   return (
@@ -220,9 +152,9 @@ export default function Reportes() {
             <DistributedBarChartOrder
               title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Ordenes}
               subheader={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
-              Total={String(ordenesSPasada[0].cantidadOrdenesTotalUltimaSemana)}
-              Porcertanje='19.05%'
-              series={series}
+              Total={String(usDollarFormatter.format(totalordenesbyweek)) }
+              Porcertanje=''
+              series={ordenesSPasada}
               actionSelectedColor={theme.palette.action.selected}
               width='220px'
               height='240px'
@@ -232,9 +164,8 @@ export default function Reportes() {
             <LineAreaYearlySalesChart
               title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Transacciones}
               subheader={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.AñoPasado}
-              Total={totalTransaccionesAñoPasado[0].totalTransaccionesAñoPasado}
-              Porcertanje={10}
-              series={seriesTotalTransaccionesAño}
+              TotalString={String(usDollarFormatter.format(totalTransaccionesAñoPasado[0].total)) }
+              series={[{ data: totalTransaccionesAñoPasado[0].data }]} 
               width='220px'
               height='240px'
             />
@@ -243,13 +174,12 @@ export default function Reportes() {
             <CardStatVertical
               title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Beneficiototal}
               subtitle={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
-              stats={String(10)}
+              stats={String(usDollarFormatter.format(ProfitPorSemana[0].total)) }
               avatarColor='error'
               avatarIcon='tabler-users-group'
               avatarSkin='light'
               avatarSize={44}
               avatarIconSize={28}
-              chipText={String(10)}
               chipColor='error'
               chipVariant='tonal'
             />
@@ -258,26 +188,29 @@ export default function Reportes() {
             <CardStatVertical
               title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.TotalTransacciones}
               subtitle={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
-              stats={String(transaccionesSemanaPasada[0].totalTransaccionesSemanaPasada)}
+              stats={String(usDollarFormatter.format(totalMonto)) }
               avatarColor='error'
               avatarIcon='tabler-users-group'
               avatarSkin='light'
               avatarSize={44}
               avatarIconSize={28}
-              chipText={String(10)}
               chipColor='error'
               chipVariant='tonal'
             />
           </Grid>
           <Grid item>
-            <BarChartRevenueGrowth />
+          <BarChartRevenueGrowth 
+              total={String(usDollarFormatter.format(ProfitPorSemana[0].total)) }
+
+            series={[{ data: ProfitPorSemana[0].data }]} 
+            />
           </Grid>
           <Grid container spacing={4} className='ml-[2.3px] mt-2'>
             <Grid item xs={8}>
-              <EarningReportsWithTabs SeriesOrdenes={SeriesOrdenes} SeriesTransacciones={SeriesTransacciones} />
+              <EarningReportsWithTabs tabData={tabData} />
             </Grid>
             <Grid item>
-              <SalesByCountries />
+              <SalesByCountries data={Transaccionesbycountry} />
             </Grid>
           </Grid>
           <Grid container className='mt-4 ml-[14px]'>
