@@ -172,10 +172,21 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const { setValue, clearErrors, handleSubmit } = useForm({ defaultValues: { title: '' } })
 
   const resetToStoredValues = useCallback(() => {
+    SetOperador({...Operador, operadoresFiltro: []})
+
     if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
       const event = calendars.selectedEvent
 
       setValue('title', event?.title || '')
+
+      const Articulovalues = Servicio.servicios?.find(x => x.Id == event?.eventId)
+      
+      const Operadoress =  Operador.operadores?.filter(x=> x.ServicioId == event?.eventId)  
+
+      if(Operadoress != null) SetOperador({...Operador, operadoresFiltro: Operadoress})
+
+      console.log(event, Operador.operadoresFiltro)
+
 
       setFormData({
         title: event?.title || '',
@@ -188,7 +199,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         Operador: 0,
         allDay: false,
         QTY: 1,
-        price: 0,
+        price: Number(Articulovalues?.Precio),
         Total: 0
       })
     }
@@ -387,6 +398,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               select
               fullWidth
               id='country'
+              disabled={formData.EventType == 0}
               value={formData.articulo}
               onChange={e => {
                 setFormData({ ...formData, articulo: Number(e.target.value) })
