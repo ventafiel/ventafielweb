@@ -27,7 +27,8 @@ export default function Transferencias() {
             avatarColor={theme.palette.error.main}
             Porcertanje={80}
             coloricon='error'
-          ></LineAreaDailySalesChart>
+            height={300}
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
@@ -74,7 +75,7 @@ export default function Transferencias() {
             chipVariant='tonal'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3}>
           <LineAreaDailySalesChart2
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.PromedioDiario}
             Subtitulo={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Transacciones}
