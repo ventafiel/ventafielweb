@@ -249,9 +249,7 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
               value='add'
               label={
                 <div className='flex flex-col items-center justify-center is-[110px] bs-[100px] border border-dashed rounded-xl'>
-                  <CustomAvatar variant='rounded' size={34}>
-                    <i className='tabler-plus text-textSecondary' />
-                  </CustomAvatar>
+                
                 </div>
               }
             />
