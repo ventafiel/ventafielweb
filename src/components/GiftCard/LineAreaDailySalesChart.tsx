@@ -87,13 +87,13 @@ const LineAreaDailySalesChart2 = ({ title, series, Subtitulo, total }: Props) =>
   }
 
   return (
-    <Card style={{ padding: '20px', maxWidth: '400px' }}>
+    <Card style={{ padding: '20px', maxWidth: '400px', height: '300px' }}>
       <CardHeader title={title} style={{ paddingBottom: '4px' }} />
       <CardContent style={{ paddingBottom: '4px' }}>
         <Typography>{Subtitulo}</Typography>
         <Typography variant='h4'>{total}</Typography>
       </CardContent>
-      <AppReactApexCharts type='area' height={60} series={series} options={options} />
+      <AppReactApexCharts type='area' height={88} series={series} options={options} />
     </Card>
   )
 }

@@ -80,7 +80,7 @@ export default function Giftcard() {
   return (
     <div>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={2.25}>
           <LineAreaDailySalesChart
             series={datatransaccionesPormes!}
             avatarIcon='tabler-shopping-cart'
@@ -88,10 +88,11 @@ export default function Giftcard() {
             avatarColor={Theme.palette.error.main}
             Porcertanje={dataCards.consumoAnual ?? 0}
             coloricon='error'
-          ></LineAreaDailySalesChart>
+            height={300}
+          />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={2.5}>
           <CardStatsVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.VentasTotales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
@@ -107,7 +108,7 @@ export default function Giftcard() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={2.5}>
           <CardStatsVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.VentasLocales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
@@ -123,7 +124,7 @@ export default function Giftcard() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={2.5}>
           <CardStatsVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.VentasInternacionales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
@@ -139,15 +140,16 @@ export default function Giftcard() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={2.25}>
           <LineAreaDailySalesChart
             series={datatransaccionesPormes!}
-            avatarIcon='Percent'
+            avatarIcon='tabler-percentage'
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.PromedioDiario}
             avatarColor={Theme.palette.success.main}
             Porcertanje={dataCards.ventaPromedioCompra ?? 0}
             coloricon='success'
-          ></LineAreaDailySalesChart>
+            height={300}
+          />
         </Grid>
         <Grid item xs={12}>
           <TableVentas></TableVentas>
