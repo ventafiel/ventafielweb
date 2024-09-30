@@ -311,7 +311,7 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
                   value={data.estado}
                   onChange={e => handleInputChange('estado', String(e.target.value))}
                 >
-                  {estadoOptions.map(option => (
+                  {estadoOptions?.map(option => (
                     <MenuItem key={option.regionId} value={option.regionId}>
                       {option.region}
                     </MenuItem>

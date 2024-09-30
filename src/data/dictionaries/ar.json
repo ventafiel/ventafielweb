@@ -745,7 +745,11 @@
       "categoria": "الفئة",
       "totalProductos": "إجمالي المنتجات",
       "totalGanacias": "إجمالي الأرباح",
-      "acciones": "الإجراءات"
+      "acciones": "الإجراءات",
+      "Completados": "مكتمل",
+      "Fallido": "فشل",
+      "Pagos": "المدفوعات المعلقة",
+      "Reembolsados": "تم استردادها"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "إضافة فئة جديدة",
@@ -883,6 +887,7 @@
         "Contraseña": "كلمة المرور",
         "Repetir": "تكرار كلمة المرور",
         "Habilitar": "تفعيل",
+        "Deshabilitar": "تعطيل",
         "ListadoClientes": "قائمة العملاء",
         "Esunacategoriaprincipal": "هل هي فئة رئيسية؟"
       },
@@ -900,7 +905,7 @@
         "Beneficios": "الأرباح",
         "Ingreso": "الإيرادات",
         "UltimasTransacciones": "أحدث المعاملات",
-        "Tarjeta": "بطاقة",
+        "cliente": "عميل",
         "Fecha": "التاريخ",
         "Estado": "الحالة",
         "Monto": "المبلغ",

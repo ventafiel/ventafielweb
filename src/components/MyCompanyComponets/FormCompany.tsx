@@ -499,7 +499,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='Countrys'
                   onChange={e => handleInputChange('pais', String(e.target.value))}
                 >
-                  {countryOptions.map(option => (
+                  {countryOptions?.map(option => (
                     <MenuItem key={option.countryId} value={option.countryId}>
                       {option.country}
                     </MenuItem>
@@ -517,7 +517,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   value={infoEmpresa.infoEmpresa[0].ciudad}
                   onChange={e => handleInputChange('ciudad', String(e.target.value))}
                 >
-                  {ciudadOptions.map(option => (
+                  {ciudadOptions?.map(option => (
                     <MenuItem key={option.cityId} value={option.cityId}>
                       {option.city}
                     </MenuItem>
@@ -539,7 +539,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                   </MenuItem>
 
-                  {estadoOptions.map(option => (
+                  {estadoOptions?.map(option => (
                     <MenuItem key={option.regionId} value={option.regionId}>
                       {option.region}
                     </MenuItem>

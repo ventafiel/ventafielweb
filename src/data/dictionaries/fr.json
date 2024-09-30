@@ -745,7 +745,11 @@
       "categoria": "Catégorie",
       "totalProductos": "Total des produits",
       "totalGanacias": "Total des gains",
-      "acciones": "Actions"
+      "acciones": "Actions",
+      "Completados": "Terminés",
+      "Fallido": "Échoué",
+      "Pagos": "Paiements en attente",
+      "Reembolsados": "Remboursés"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Ajouter une nouvelle catégorie",
@@ -883,6 +887,7 @@
         "Contraseña": "Mot de Passe",
         "Repetir": "Répéter le Mot de Passe",
         "Habilitar": "Activer",
+        "Deshabilitar": "Désactiver",
         "ListadoClientes": "Liste des Clients",
         "Esunacategoriaprincipal": "Est-ce une catégorie principale ?"
       },
@@ -900,7 +905,7 @@
         "Beneficios": "Bénéfices",
         "Ingreso": "Revenu",
         "UltimasTransacciones": "Dernières Transactions",
-        "Tarjeta": "Carte",
+        "cliente": "Client",
         "Fecha": "Date",
         "Estado": "État",
         "Monto": "Montant",
