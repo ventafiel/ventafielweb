@@ -137,24 +137,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const { lang: locale } = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  // const tableData: OrdenType[] = [
-  //   {
-  //      ID : number,
-  //      ClienteID : number,
-  //      EmpresaID : number,
-  //      PaymentID : number,
-  //      Subtotal : number,
-  //      Total : number,
-  //      StatusID : number,
-  //      Fecha : Date,
-  //      review : number,
-  //      comment : string,
-  //      Cliente :  string ,
-  //      NombreEstado :  string ,
-  //      Pago :  string
-  //   }
-  // ]
-
   useEffect(() => {
     const params = {
       empresaid: valor.empresaId
@@ -208,10 +190,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         )
 
         // <Typography>{row.original.customer}</Typography>
-      }),
-      columnHelper.accessor('payment', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Pago,
-        cell: ({ row }) => <Typography>{row.original.Pago}</Typography>
       }),
       columnHelper.accessor('status', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
