@@ -185,8 +185,6 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
       if(Operadoress != null) SetOperador({...Operador, operadoresFiltro: Operadoress})
 
-      console.log(event, Operador.operadoresFiltro)
-
 
       setFormData({
         title: event?.title || '',
