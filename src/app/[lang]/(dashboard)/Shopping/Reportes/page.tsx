@@ -156,7 +156,6 @@ export default function Reportes() {
               Porcertanje=''
               series={ordenesSPasada}
               actionSelectedColor={theme.palette.action.selected}
-              width='220px'
               height='240px'
             />
           </Grid>
@@ -166,7 +165,6 @@ export default function Reportes() {
               subheader={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.AñoPasado}
               TotalString={String(usDollarFormatter.format(totalTransaccionesAñoPasado[0].total)) }
               series={[{ data: totalTransaccionesAñoPasado[0].data }]} 
-              width='220px'
               height='240px'
             />
           </Grid>
@@ -182,6 +180,7 @@ export default function Reportes() {
               avatarIconSize={28}
               chipColor='error'
               chipVariant='tonal'
+              size={`h-[240px]`}
             />
           </Grid>
           <Grid item xs={2}>
@@ -196,6 +195,8 @@ export default function Reportes() {
               avatarIconSize={28}
               chipColor='error'
               chipVariant='tonal'
+              size={` h-[240px]`}
+
             />
           </Grid>
           <Grid item>
