@@ -8,13 +8,40 @@ import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineAreaDailySalesChart2 from '@/components/GiftCard/LineAreaDailySalesChart'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { GetTransferenciaCard } from '@/libs/GiftCardApi/TransferenciasRequest'
+import { TransferenciaCard } from '@/types/apps/GiftCard/Transferencias'
 
 export default function Transferencias() {
   const theme = useTheme()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const series = [{ data: [0, 19, 7, 27, 15, 40] }]
+  const [cardsData, setCardsData] = useState<TransferenciaCard>()
 
-  const value: any = []
+  useEffect(() => {
+    GetTransferenciaCard(valor.empresaId).then(response => {
+      setCardsData(response)
+    })
+  }, [])
+
+  const series = [
+    {
+      data: [
+        cardsData?.transferenciasDelAño[1] ?? 0,
+        cardsData?.transferenciasDelAño[2] ?? 0,
+        cardsData?.transferenciasDelAño[3] ?? 0,
+        cardsData?.transferenciasDelAño[4] ?? 0,
+        cardsData?.transferenciasDelAño[5] ?? 0,
+        cardsData?.transferenciasDelAño[6] ?? 0,
+        cardsData?.transferenciasDelAño[7] ?? 0,
+        cardsData?.transferenciasDelAño[8] ?? 0,
+        cardsData?.transferenciasDelAño[9] ?? 0,
+        cardsData?.transferenciasDelAño[10] ?? 0,
+        cardsData?.transferenciasDelAño[11] ?? 0,
+        cardsData?.transferenciasDelAño[12] ?? 0
+      ]
+    }
+  ]
 
   return (
     <div>
@@ -22,25 +49,26 @@ export default function Transferencias() {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <LineAreaDailySalesChart
             avatarIcon='tabler-transfer'
-            series={series!}
+            series={series}
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasAnuales}
             avatarColor={theme.palette.error.main}
-            Porcertanje={80}
+            Porcertanje={cardsData?.transferenciasDelAño[0] ?? 0}
             coloricon='error'
             height={300}
+            noProcentaje={true}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasTotales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.UltimoMes}
-            stats={String(10)}
+            stats={String(cardsData?.transferenciasUltimoMes.total_transferencias ?? 0)}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={String(10)}
+            chipText={String(cardsData?.transferenciasUltimoMes.total_transferencias ?? 0)}
             chipColor='success'
             chipVariant='tonal'
           />
@@ -79,12 +107,12 @@ export default function Transferencias() {
           <LineAreaDailySalesChart2
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.PromedioDiario}
             Subtitulo={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Transacciones}
-            total={10}
+            total={cardsData?.transferenciasPromedioDiario.promedio_diario ?? 0}
             series={series}
           />
         </Grid>
         <Grid item xs={12}>
-          <TableTransferencias CustomersData={value} params={useParams()} />
+          <TableTransferencias params={useParams()} />
         </Grid>
       </Grid>
     </div>
