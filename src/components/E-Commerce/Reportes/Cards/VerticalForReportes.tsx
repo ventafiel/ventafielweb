@@ -30,7 +30,8 @@ const CardStatsVertical = (props: extraProps) => {
     avatarSkin,
     chipText,
     chipColor,
-    chipVariant
+    chipVariant, 
+    size
   } = props
 
   const validateIfChipExists = () => {
@@ -40,7 +41,7 @@ const CardStatsVertical = (props: extraProps) => {
   }
 
   return (
-    <Card className={`w-[220px] h-[240px]`}>
+    <Card className={size}>
       <CardContent className='flex flex-col gap-y-3 items-start '>
         <CustomAvatar variant='rounded' skin={avatarSkin} size={avatarSize} color={avatarColor}>
           <i className={classnames(avatarIcon, `text-[${avatarIconSize}px]`)} />
