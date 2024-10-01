@@ -2,12 +2,15 @@
 import CardDetails from '@/components/Comprobantes/CardDetails'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import TableProducts from '@components/E-Commerce/TableProducts'
+import { useState } from 'react';
 
 // import { FormControlLabel,Switch } from '@mui/material'
 import { Grid } from '@mui/material'
 import { useTour } from '@reactour/tour'
 import { useParams } from 'next/navigation'
 import { useEffect } from 'react'
+import {  GetProductsCards } from '@/libs/ShoppingApi/ProductosRequest'
+import { usDollarFormatter } from '@/utils/Formatter'
 
 // import Avatar from '@/@core/components/mui/Avatar'
 
@@ -34,6 +37,17 @@ import { useEffect } from 'react'
 //     status: 'Publicado'
 //   }
 // ]
+type SalesData = {
+  cantidad: number;
+  total: number;
+};
+
+type DataStructure = {
+  salesStore: SalesData[];
+  salesApp: SalesData[];
+  discount: SalesData[];
+  afiliados: SalesData[];
+};
 
 function Productos() {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -41,6 +55,14 @@ function Productos() {
   // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
   const currentStepFromStorage = localStorage.getItem('currentStep')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [dataCard, setDataCard] = useState<DataStructure>({
+    salesStore: [{ cantidad: 0, total: 0 }],
+    salesApp: [{ cantidad: 0, total: 0 }],
+    discount: [{ cantidad: 0, total: 0 }],
+    afiliados: [{ cantidad: 0, total: 0 }],
+  }); 
 
   useEffect(() => {
     if (isTourOpen) {
@@ -55,30 +77,39 @@ function Productos() {
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
+
+  useEffect(()=>{
+    GetProductsCards(valor.empresaId).then((resp)=>{
+      setDataCard(resp)
+
+    })
+
+  },[])
+  
   const data = [
     {
-      title: 0,
+      title: String(usDollarFormatter.format(dataCard.salesStore[0].total))   ,
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.VentasEnLaTienda,
-      subtitle: '0k' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: dataCard.salesStore[0].cantidad+ ' ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-smart-home'
     },
     {
-      title: 0,
+      title:   String(usDollarFormatter.format(dataCard.salesApp[0].total)) ,
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.VentasdeSitioWeb,
 
-      subtitle: '0k' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: dataCard.salesApp[0].cantidad + ' ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-device-laptop'
     },
     {
-      title: '$0',
+      title:  String(usDollarFormatter.format(dataCard.discount[0].total))  ,
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Descuento,
-      subtitle: '0k' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: dataCard.discount[0].cantidad + ' '+ TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-gift'
     },
     {
-      title: '$0',
+      title: String(usDollarFormatter.format(dataCard.afiliados[0].total))  ,
       subtitle1: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Afiliados,
-      subtitle: '0 ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
+      subtitle: dataCard.afiliados[0].cantidad+ ' ' + TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Ordenes,
       icon: 'tabler-wallet'
     }
   ]

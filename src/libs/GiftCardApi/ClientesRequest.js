@@ -4,7 +4,19 @@ import { GiftCardApi } from '../ApiConfi'
 
 export const GetAllClients = async params => {
   try {
-    const response = await fetch(`${GiftCardApi}/giftcard/getclients?empresaid=${params}`, {
+    const response = await fetch(`${GiftCardApi}/giftcard/GetBeneficiarioTarjetasByEmpresa?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}
+
+export const CountBeneficiarios = async params => {
+  try {
+    const response = await fetch(`${GiftCardApi}/giftcard/CountBeneficiarios?empresaid=${params}`, {
       method: 'GET'
     })
 
@@ -16,7 +28,7 @@ export const GetAllClients = async params => {
 
 export const GetAllCardsClients = async params => {
   try {
-    const response = await fetch(`${GiftCardApi}/giftcard/getclientscards?empresaid=${params}`, {
+    const response = await fetch(`${GiftCardApi}/giftcard/GetClientesActivos?empresaid=${params}`, {
       method: 'GET'
     })
 
