@@ -155,7 +155,6 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
     if (files.length > 0 && files.length === 1) {
       const file = files[0]
 
-      console.log('Selected file:', file)
 
       const formulario = new FormData()
 
