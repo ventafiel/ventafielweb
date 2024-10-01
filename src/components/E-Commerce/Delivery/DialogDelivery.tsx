@@ -96,6 +96,25 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
     }
   }, [open, dataupdate, valueslocal.empresaId])
 
+
+  useEffect(() => {
+    if (!open) {
+      SetData({
+        id: 0,
+        name: '',
+        phone: '',
+        sexo: '',
+        photo: '',
+        empresaid: valueslocal.empresaId,
+        status: '',
+        placa: '',
+        trackerId: ''
+      });
+      setImage(null); 
+      setFiles([]);
+    }
+  }, [open, valueslocal.empresaId]);
+
   const useStyles = makeStyles({
     avatar: {
       width: 150,
@@ -368,7 +387,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
                     </Grid>
                     <Grid item>
 
-                    <Button variant='tonal' onClick={ UploadFile}>
+                    <Button size='large' variant='contained' color='primary' onClick={ UploadFile}>
                       {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.publicar}
                     </Button>
                     </Grid>
