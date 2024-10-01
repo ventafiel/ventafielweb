@@ -24,7 +24,7 @@ const ConfiguracionReservaciones = () => {
   const UserInfo = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const handlerTabs = () => {
-    if(UserInfo)
+    if(UserInfo != undefined)
     switch (UserInfo) {
       case 0:
         return <Articulos></Articulos>
