@@ -739,6 +739,14 @@
     "Crear": "Créer",
     "Clientes": "Clients",
     "Categoria": "Catégorie",
+    "telefono": "Téléphone",
+    "sexo": "Sexe",
+    "Trackerid": "ID de traqueur",
+    "placa": "Plaque d'immatriculation",
+    "buscarDelivery": "Rechercher une livraison",
+    "tituloDialogCrear": "Créer une nouvelle livraison",
+    "tituloDialogActualizar": "Mettre à jour la livraison",
+    "fechaCreacion": "Date de création",
     "CategoriaTabla": {
       "buscarCategoria": "Rechercher une catégorie",
       "botonCrear": "Ajouter une catégorie",
@@ -783,6 +791,7 @@
     "Ordenes": "Commandes",
     "Reportes": "Rapports",
     "Satisfaccion": "Satisfaction",
+    "Delivery": "Livraison",
     "Referidos": "Parrainages",
     "Tutoriales": "Tutoriels",
     "ComprasSubMenu": {

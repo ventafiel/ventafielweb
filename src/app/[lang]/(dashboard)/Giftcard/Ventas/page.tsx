@@ -2,16 +2,14 @@
 import CardStatsVertical from '@/components/card-statistics/Vertical'
 import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChart'
 import { useTheme } from '@mui/material/styles'
-import { Checkbox, Grid, Typography } from '@mui/material'
-import { createColumnHelper } from '@tanstack/table-core'
-import type { SalesType, SalesCardsType } from '@/types/apps/GiftCard/Ventas'
-import type { ColumnDef } from '@tanstack/react-table'
-import { useEffect, useMemo, useState } from 'react'
+import { Grid } from '@mui/material'
+import type { SalesCardsType } from '@/types/apps/GiftCard/Ventas'
+import { useEffect, useState } from 'react'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetAllTrans, GetAllCardsTrans } from '@/libs/GiftCardApi/SalesRequest'
-import TableComponent from '@/components/TableComponents/TableRB1'
+import { GetAllCardsTrans } from '@/libs/GiftCardApi/SalesRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import TableVentas from '@/components/GiftCard/TableVentas'
 
 const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -28,11 +26,7 @@ const MonthMap: { [key: string]: number } = {
   December: 11
 }
 
-type Props = {
-  params: any
-}
-
-export default function Giftcard({ params }: Props) {
+export default function Giftcard() {
   const [datos] = useState({
     ventasOfYear: [],
     weekCardCount: [],
@@ -58,146 +52,8 @@ export default function Giftcard({ params }: Props) {
   }
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const datarequest = UseFidelizacionHook(GetAllTrans, valor.empresaId)
   const dataCardsRequest = UseFidelizacionHook(GetAllCardsTrans, valor.empresaId)
   const [dataCards, setDataCards] = useState<SalesCardsType>(initialgenearlData)
-
-  type TerminalsTypeWithAction = SalesType & {
-    action?: string
-  }
-
-  const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
-
-  const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
-    () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-
-      columnHelper.accessor('id', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas['#Trans'],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.id}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('fecha_creacion', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Fecha,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_creacion}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('monto', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Monto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.monto}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('cliente', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cliente,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.cliente}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('tarjetaid', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.TarjetaID,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.tarjetaid}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('estatus', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Estado,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.estatus}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('pais', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Pais,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.pais}
-              </Typography>
-            </div>
-          </div>
-        )
-      })
-
-      // columnHelper.accessor('monto_ultimo_consumo', {
-      //   header: 'MONTO ULTIMO CONSUMO',
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-3'>
-      //       <div className='flex flex-col'>
-      //         <Typography className='font-medium' color='text.primary'>
-      //           {row.original.monto_ultimo_consumo}
-      //         </Typography>
-      //       </div>
-      //     </div>
-      //   )
-      // })
-    ],
-    []
-  )
 
   useEffect(() => {
     if (dataCardsRequest.data && typeof dataCardsRequest.data === 'object') {
@@ -296,7 +152,7 @@ export default function Giftcard({ params }: Props) {
           />
         </Grid>
         <Grid item xs={12}>
-          <TableComponent Data={datarequest.data != null ? datarequest.data : []} columns={columns}></TableComponent>
+          <TableVentas></TableVentas>
         </Grid>
       </Grid>
     </div>

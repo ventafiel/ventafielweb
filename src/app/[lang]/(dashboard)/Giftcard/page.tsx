@@ -4,7 +4,7 @@ import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetAllClients, GetAllCardsClients } from '@/libs/GiftCardApi/ClientesRequest'
+import { GetAllClients, GetAllCardsClients, CountBeneficiarios } from '@/libs/GiftCardApi/ClientesRequest'
 import type { CustomersCardType } from '@/types/apps/GiftCard/Customers'
 import LineChartProfit from '@/components/LoyaltyComponents/Clientes/LineChartProfit'
 import TableCustomers from '@/components/GiftCard/TableCustomers'
@@ -66,6 +66,7 @@ export default function Giftcard() {
   }
 
   const [dataCards, setDataCards] = useState<CustomersCardType>(initialgenearlData)
+  const [totalBeneficiarios, setTotalBeneficiarios] = useState(0)
 
   useEffect(() => {
     GetAllClients(empresaId).then(result => {
@@ -74,6 +75,20 @@ export default function Giftcard() {
       }
     })
   }, [empresaId, updateTrigger])
+
+  useEffect(() => {
+    if (empresaId) {
+      CountBeneficiarios(empresaId)
+        .then(result => {
+          const total = typeof result === 'number' ? result : Number(result)
+
+          setTotalBeneficiarios(total)
+        })
+        .catch(error => {
+          console.error('Error al obtener los beneficiarios:', error)
+        })
+    }
+  }, [empresaId])
 
   // useEffect(() => {
   //   if (data && typeof data === 'object') {
@@ -118,8 +133,8 @@ export default function Giftcard() {
           <LineChartProfit
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Clientes}
             subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Alafecha}
-            Total={dataCards.estadosCard?.totalClientes ?? 0}
-            Porcertanje={dataCards.estadosCard?.totalClientes ?? 0}
+            Total={totalBeneficiarios}
+            Porcertanje={totalBeneficiarios}
             seriesData={series}
           />
         </Grid>

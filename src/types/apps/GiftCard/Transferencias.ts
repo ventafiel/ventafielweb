@@ -7,3 +7,13 @@ export type TransferenciasType = {
   metodo?: string
   pais?: string
 }
+
+export type TransferenciaCard = {
+  transferenciasDelAño: Array<number>
+  transferenciasUltimoMes: {
+    total_transferencias: number
+  }
+  transferenciasPromedioDiario: {
+    promedio_diario: number
+  }
+}
