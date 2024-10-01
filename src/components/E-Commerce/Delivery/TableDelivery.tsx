@@ -383,7 +383,7 @@ const TableDelivery = () => {
             <Button onClick={()=>{
                 SetViewModal(true)
 
-            }}>Crear Delivery</Button>
+            }} size='large' variant='contained' color='primary'  >{TraduccionPages(params).Compras.tituloDialogCrear}</Button>
             <div className='step-17'>
               
             </div>
