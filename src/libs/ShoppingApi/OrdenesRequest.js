@@ -113,3 +113,22 @@ export const CountOrdersByClient = async params => {
     throw new Error(error)
   }
 }
+
+export const UpdateStatusOrden = async params => {
+  try {
+    const response  = await fetch(`${Ecommerce}/Ecommerce/Ordenes/UpdateStatusOrder?Empresaid=${params.Empresaid}&StatusId=${params.StatusId}&usuarioID=${params.usuarioID}&Descripcion=${params.Descripcion}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(
+        params.orders
+      )
+    })
+
+    return response.json()
+
+  } catch (error) {
+    throw new Error(error)
+  }
+}
