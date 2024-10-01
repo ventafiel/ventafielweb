@@ -159,6 +159,17 @@ const TableDelivery = () => {
 
   const OncloseHandler = () => {
     SetViewModal(false)
+    Setdataupdate({
+      id: 0,
+      name: '',
+      phone: '',
+      sexo: '',
+      photo: '',
+      empresaid: valueslocal.empresaId,
+      status: '',
+      placa: '',
+      trackerId: ''
+    })
   }
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
