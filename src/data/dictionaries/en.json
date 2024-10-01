@@ -739,6 +739,14 @@
     "Crear": "Create",
     "Clientes": "Customers",
     "Categoria": "Category",
+    "telefono": "Phone",
+    "sexo": "Gender",
+    "Trackerid": "Tracker ID",
+    "placa": "License Plate",
+    "buscarDelivery": "Search Delivery",
+    "tituloDialogCrear": "Create New Delivery",
+    "tituloDialogActualizar": "Update Delivery",
+    "fechaCreacion": "Creation Date",
     "CategoriaTabla": {
       "buscarCategoria": "Search Category",
       "botonCrear": "Add Category",
@@ -783,6 +791,7 @@
     "Ordenes": "Orders",
     "Reportes": "Reports",
     "Satisfaccion": "Satisfaction",
+    "Delivery": "Delivery",
     "Referidos": "Referrals",
     "Tutoriales": "Tutorials",
     "ComprasSubMenu": {

@@ -78,6 +78,7 @@ export default function OrdenesDetail() {
     CountOrdersByClient(params)
       .then(result => {
         setDataCountOrders(result[0].Total_Ordenes_Cliente)
+        console.log(result[0].Total_Ordenes_Cliente)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
@@ -165,13 +166,13 @@ export default function OrdenesDetail() {
         dataActivityOrden.map((option:ActivityOption) => (
           <TimelineItem key={option.ID}> {/* Asegúrate de usar una clave única */}
             <TimelineSeparator>
-              <TimelineDot color='primary' />
+              <TimelineDot color={option?.Done === 1 ?  'primary' : 'secondary'} />
               <TimelineConnector />
             </TimelineSeparator>
             <TimelineContent>
               <div className='flex flex-wrap items-center justify-between gap-x-1 mbe-2.5'>
-                <Typography className='font-medium' color='text.primary'>
-                  {option.Nombre}
+                <Typography className='font-medium' color= 'text.primary'>
+                  {option.Nombre }
                 </Typography>
               </div>
               <Typography className='mbe-2'>
