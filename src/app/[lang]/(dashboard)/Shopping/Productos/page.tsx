@@ -85,6 +85,7 @@ function Productos() {
     })
 
   },[])
+  
   const data = [
     {
       title: String(usDollarFormatter.format(dataCard.salesStore[0].total))   ,

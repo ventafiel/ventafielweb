@@ -738,7 +738,15 @@
   "Compras": {
     "Crear": "Crear",
     "Clientes": "Clientes",
+    "telefono": "Telefrono",
+    "sexo": "Sexo",
+    "Trackerid": "Trackerid",
+    "placa": "Placa",
     "Categoria": "Categoria",
+    "buscarDelivery": "Buscar Delivery",
+    "tituloDialogCrear": "Crear Nuevo Delivery",
+    "tituloDialogActualizar": "Actualizar Delivery",
+    "fechaCreacion": "Fecha de Creacion",
     "CategoriaTabla": {
       "buscarCategoria": "Buscar Categoria",
       "botonCrear": "Agregar Categoria",
@@ -783,6 +791,7 @@
     "Ordenes": "Ordenes",
     "Reportes": "Reportes",
     "Satisfaccion": "Satisfaccion",
+    "Delivery": "Delivery",
     "Referidos": "Referidos",
     "Tutoriales": "Tutoriales",
     "ComprasSubMenu": {
