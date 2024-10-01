@@ -10,7 +10,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { GetTransferenciaCard } from '@/libs/GiftCardApi/TransferenciasRequest'
-import { TransferenciaCard } from '@/types/apps/GiftCard/Transferencias'
+import type { TransferenciaCard } from '@/types/apps/GiftCard/Transferencias'
 
 export default function Transferencias() {
   const theme = useTheme()
