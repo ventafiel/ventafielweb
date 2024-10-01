@@ -59,6 +59,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { GetTransferenciaCard } from '@/libs/GiftCardApi/TransferenciasRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -117,19 +118,25 @@ const DebouncedInput = ({
 
 type Props = {
   params: any
-  CustomersData: TransferenciasType[]
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-const TableTransferencias = ({ CustomersData, params }: Props) => {
+const TableTransferencias = ({ params }: Props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[CustomersData])
+  const [data, setData] = useState<Array<TransferenciasType>>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [año, setAño] = useState<string>('')
   const [mes, setMes] = useState<string>('')
+
+  useEffect(() => {
+    GetTransferenciaCard(valor.empresaId).then(response => {
+      setData(response)
+    })
+  }, [año, mes])
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -276,12 +283,6 @@ const TableTransferencias = ({ CustomersData, params }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  useEffect(() => {
-    const filteredData = CustomersData
-
-    setData(filteredData)
-  }, [CustomersData, setData])
-
   function getMonthsList() {
     const months = [
       { id: 1, name: 'Enero' },
@@ -336,7 +337,16 @@ const TableTransferencias = ({ CustomersData, params }: Props) => {
 
         </Grid> */}
         <Grid container spacing={6}>
-          <Grid item xs={2} sm={8} md={5} lg={3}>
+          <Grid item xs={4}>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.Buscar}
+              className='is-[250px]'
+            />
+          </Grid>
+
+          <Grid item xs={4}>
             <CustomTextField
               select
               id='select-year'
@@ -354,7 +364,7 @@ const TableTransferencias = ({ CustomersData, params }: Props) => {
               ))}
             </CustomTextField>
           </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
+          <Grid item xs={4}>
             <CustomTextField
               select
               id='select-month'
@@ -371,14 +381,6 @@ const TableTransferencias = ({ CustomersData, params }: Props) => {
                 </MenuItem>
               ))}
             </CustomTextField>
-          </Grid>
-          <Grid item xs={12}>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params).Giftcard.GiftCardMenu.Funciones.Buscar}
-              className='is-[250px]'
-            />
           </Grid>
         </Grid>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
