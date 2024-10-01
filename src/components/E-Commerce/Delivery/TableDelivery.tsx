@@ -159,6 +159,17 @@ const TableDelivery = () => {
 
   const OncloseHandler = () => {
     SetViewModal(false)
+    Setdataupdate({
+      id: 0,
+      name: '',
+      phone: '',
+      sexo: '',
+      photo: '',
+      empresaid: valueslocal.empresaId,
+      status: '',
+      placa: '',
+      trackerId: ''
+    })
   }
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
@@ -372,7 +383,7 @@ const TableDelivery = () => {
             <Button onClick={()=>{
                 SetViewModal(true)
 
-            }}>Crear Delivery</Button>
+            }} size='large' variant='contained' color='primary'  >{TraduccionPages(params).Compras.tituloDialogCrear}</Button>
             <div className='step-17'>
               
             </div>
