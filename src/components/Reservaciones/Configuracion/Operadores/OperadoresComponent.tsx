@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 // MUI Imports
 import MenuItem from '@mui/material/MenuItem'
 
-import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
@@ -205,7 +204,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   }
 
   const HandlerOperador = async () => {
-     const ImageData = new FormData()
+    const ImageData = new FormData()
 
     ImageData.append('file', files[0])
 
@@ -259,9 +258,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
             <Grid item xs={6} md={6} lg={7}>
               <Grid container spacing={4}>
                 <Grid item xs={12} sm={6}>
-                  <Typography>
-                   Nombre 
-                  </Typography>
+                  <Typography>Nombre</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -274,9 +271,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>
-                    Cedula
-                  </Typography>
+                  <Typography>Cedula</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -289,9 +284,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                <Typography>
-                    Email
-                  </Typography>
+                  <Typography>Email</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -304,9 +297,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>
-                    Telefono
-                  </Typography>
+                  <Typography>Telefono</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -319,9 +310,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                <Typography>
-                    Titulo
-                  </Typography>
+                  <Typography>Titulo</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -334,9 +323,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                <Typography>
-                    Servicios
-                  </Typography>
+                  <Typography>Servicios</Typography>
                   <FormControl fullWidth className='mt-3'>
                     <Select
                       className='h-[38px]'
@@ -369,10 +356,12 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   </FormControl>
                 </Grid>
                 <Grid item xs={12}>
-                  <Typography>
-                    Status
-                  </Typography>
-                  <Switch  checked={DataForm.isEnable ?? true} onChange={(x) => SetDataForm({...DataForm, isEnable: x.target.checked})} inputProps={{ 'aria-label': 'controlled' }} />
+                  <Typography>Status</Typography>
+                  <Switch
+                    checked={DataForm.isEnable ?? true}
+                    onChange={x => SetDataForm({ ...DataForm, isEnable: x.target.checked })}
+                    inputProps={{ 'aria-label': 'controlled' }}
+                  />
                 </Grid>
               </Grid>
             </Grid>
@@ -417,11 +406,20 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
               alignItems={'center'}
               marginLeft={20}
             >
-              <div {...getRootProps({ className: 'dropzone' })} style={{textAlign: 'center', justifyItems:'center', alignItems: 'center', alignContent:'center' }}>
+              <div
+                {...getRootProps({ className: 'dropzone' })}
+                style={{ textAlign: 'center', justifyItems: 'center', alignItems: 'center', alignContent: 'center' }}
+              >
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
                   {DataForm.Image_Url ? (
-                    <img src={String(DataForm.Image_Url)} alt='Uploaded' width={'250px'} height={'200px'} style={{borderRadius: '100px'}} />
+                    <img
+                      src={String(DataForm.Image_Url)}
+                      alt='Uploaded'
+                      width={'250px'}
+                      height={'200px'}
+                      style={{ borderRadius: '100px' }}
+                    />
                   ) : files.length ? (
                     fileList
                   ) : (
