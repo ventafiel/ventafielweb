@@ -55,7 +55,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 //import TableFilters from './TableFilters'
 //import AddUserDrawer from './AddUserDrawer'
 // import OptionMenu from '@core/components/option-menu'
-import TablePaginationComponent from '@components/TablePaginationComponent'
+// import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
@@ -184,18 +184,19 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [reviewFilter, setReviewFilter] = useState<string | ''>('') 
+  const [reviewFilter, setReviewFilter] = useState<string | ''>('')
   // const [status, setStatus] = useState<Ratings[]>()
+
   const filteredData = useMemo(() => {
-    if (!data) return []; 
-    
+    if (!data) return []
+
     if (reviewFilter !== '') {
-      return data.filter(item => item.review == reviewFilter);
+      return data.filter(item => item.review == reviewFilter)
     }
-  
-    return data;
-  }, [data, reviewFilter]);
-  
+
+    return data
+  }, [data, reviewFilter])
+
   // Hooks
   // const { lang: locale } = useParams()
 
@@ -347,14 +348,14 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   )
 
   const table = useReactTable({
-    data: filteredData as any[] ,
+    data: filteredData as any[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
     },
     state: {
       rowSelection,
-      globalFilter,
+      globalFilter
     },
     initialState: {
       pagination: {
@@ -391,8 +392,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
     } else return <CustomAvatar skin='light' size={34} />
   }
 
-
-  
   return (
     <>
       <Card>
@@ -421,7 +420,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
               className='is-[100px]'
               SelectProps={{ displayEmpty: true }}
               style={{ display: 'flex', alignItems: 'center' }}
-              onChange={e => setReviewFilter(e.target.value === '' ? '' : String(e.target.value))} 
+              onChange={e => setReviewFilter(e.target.value === '' ? '' : String(e.target.value))}
               value={reviewFilter}
             >
               <MenuItem value=''>Todos</MenuItem>
