@@ -370,13 +370,29 @@ const TableOffers = ({ tableData }: Props) => {
           // console.log('row, ', row.original.nombre)`
         )
       }),
-      columnHelper.accessor('empresaid', {
-        header: 'VISUALIZACIÓN' //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
-        // cell: ({ row }) => (
-        //   <Typography>
-        //     {row.original.Fecha ? format(new Date(row.original.Fecha), 'dd/MM/yyyy') : 'No disponible'}
-        //   </Typography>
-        // )
+      columnHelper.accessor('views', {
+        header: 'VISUALIZACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.views}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('likes', {
+        header: 'LIKES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.likes > 0 ? row.original.likes : 0}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('likes', {
+        header: 'DISLIKES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.likes < 0 ? Math.abs(row.original.likes) : 0}
+          </Typography>
+        )
       }),
       columnHelper.accessor('fecha_fin', {
         header: 'FECHA DE PUBLICACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
@@ -405,19 +421,20 @@ const TableOffers = ({ tableData }: Props) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('estado', {
-        header: 'COMENTARIO' //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
-        // cell: ({ row }) => {
-        //   const statusInfo = row.original.estado // statusMap[row.original.estado] || { label: 'Unknown', color: 'default' }
+      columnHelper.accessor('comments', {
+        header: 'COMENTARIO', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
+        cell: ({ row }) => {
+          //const statusInfo = row.original.estado // statusMap[row.original.estado] || { label: 'Unknown', color: 'default' }
 
-        //   return (
-        //     <div className='flex items-center gap-4'>
-        //       <Typography color='text.primary' className='font-medium'>
-        //         <Chip label={row.original.NombreEstado || statusInfo} color={statusInfo} size='small' variant='tonal' />
-        //       </Typography>
-        //     </div>
-        //   )
-        // }
+          return (
+            <div className='flex items-center gap-4'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.comments}
+                {/* /<Chip label={row.original.NombreEstado || statusInfo} color={statusInfo} size='small' variant='tonal' /> */}
+              </Typography>
+            </div>
+          )
+        }
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

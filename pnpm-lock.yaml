@@ -7,294 +7,299 @@ settings:
 overrides:
   immutable: 3.7.4
 
-dependencies:
-  '@aws-sdk/client-s3':
-    specifier: ^3.617.0
-    version: 3.651.1
-  '@emotion/cache':
-    specifier: 11.11.0
-    version: 11.11.0
-  '@emotion/react':
-    specifier: 11.11.4
-    version: 11.11.4(@types/react@18.3.7)(react@18.2.0)
-  '@emotion/styled':
-    specifier: 11.11.0
-    version: 11.11.0(@emotion/react@11.11.4)(@types/react@18.3.7)(react@18.2.0)
-  '@floating-ui/react':
-    specifier: 0.26.9
-    version: 0.26.9(react-dom@18.2.0)(react@18.2.0)
-  '@formatjs/intl-localematcher':
-    specifier: ^0.5.4
-    version: 0.5.4
-  '@fullcalendar/core':
-    specifier: ^6.1.14
-    version: 6.1.15
-  '@fullcalendar/daygrid':
-    specifier: ^6.1.14
-    version: 6.1.15(@fullcalendar/core@6.1.15)
-  '@fullcalendar/interaction':
-    specifier: ^6.1.14
-    version: 6.1.15(@fullcalendar/core@6.1.15)
-  '@fullcalendar/list':
-    specifier: ^6.1.14
-    version: 6.1.15(@fullcalendar/core@6.1.15)
-  '@fullcalendar/react':
-    specifier: ^6.1.14
-    version: 6.1.15(@fullcalendar/core@6.1.15)(react-dom@18.2.0)(react@18.2.0)
-  '@fullcalendar/timegrid':
-    specifier: ^6.1.14
-    version: 6.1.15(@fullcalendar/core@6.1.15)
-  '@iconify/json':
-    specifier: 2.2.190
-    version: 2.2.190
-  '@material-ui/icons':
-    specifier: ^4.11.3
-    version: 4.11.3(@material-ui/core@4.12.4)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)
-  '@mui/icons-material':
-    specifier: ^5.15.19
-    version: 5.16.7(@mui/material@5.15.12)(@types/react@18.3.7)(react@18.2.0)
-  '@mui/lab':
-    specifier: 5.0.0-alpha.167
-    version: 5.0.0-alpha.167(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@mui/material@5.15.12)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)
-  '@mui/material':
-    specifier: 5.15.12
-    version: 5.15.12(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)
-  '@mui/material-nextjs':
-    specifier: 5.15.11
-    version: 5.15.11(@emotion/cache@11.11.0)(@mui/material@5.15.12)(@types/react@18.3.7)(next@14.1.3)(react@18.2.0)
-  '@mui/styles':
-    specifier: ^5.16.6
-    version: 5.16.7(@types/react@18.3.7)(react@18.2.0)
-  '@mui/x-date-pickers':
-    specifier: ^7.7.1
-    version: 7.17.0(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@mui/material@5.15.12)(@mui/system@6.1.0)(@types/react@18.3.7)(moment@2.30.1)(react-dom@18.2.0)(react@18.2.0)
-  '@paypal/checkout-server-sdk':
-    specifier: ^1.0.3
-    version: 1.0.3
-  '@paypal/paypal-server-sdk':
-    specifier: 0.5.1
-    version: 0.5.1
-  '@paypal/react-paypal-js':
-    specifier: ^8.5.0
-    version: 8.7.0(react-dom@18.2.0)(react@18.2.0)
-  '@reactour/tour':
-    specifier: ^3.7.0
-    version: 3.7.0(react@18.2.0)
-  '@tanstack/match-sorter-utils':
-    specifier: ^8.15.1
-    version: 8.19.4
-  '@tanstack/react-table':
-    specifier: ^8.16.0
-    version: 8.20.5(react-dom@18.2.0)(react@18.2.0)
-  '@tanstack/table-core':
-    specifier: ^8.16.0
-    version: 8.20.5
-  '@types/moment':
-    specifier: '2'
-    version: 2.13.0
-  '@types/negotiator':
-    specifier: ^0.6.3
-    version: 0.6.3
-  '@types/react-dropzone':
-    specifier: ^5.1.0
-    version: 5.1.0(react@18.2.0)
-  apexcharts:
-    specifier: ^3.48.0
-    version: 3.53.0
-  bootstrap-icons:
-    specifier: ^1.11.3
-    version: 1.11.3
-  classnames:
-    specifier: 2.5.1
-    version: 2.5.1
-  draft-js:
-    specifier: ^0.11.7
-    version: 0.11.7(react-dom@18.2.0)(react@18.2.0)
-  draftjs-to-html:
-    specifier: 0.9.0
-    version: 0.9.0
-  firebase:
-    specifier: ^10.12.2
-    version: 10.12.2
-  html-to-draftjs:
-    specifier: ^1.4.0
-    version: 1.5.0(draft-js@0.11.7)(immutable@3.7.4)
-  immer:
-    specifier: ^10.1.1
-    version: 10.1.1
-  jotai:
-    specifier: ^2.9.3
-    version: 2.9.3(@types/react@18.3.3)(react@18.2.0)
-  moment:
-    specifier: ^2.30.1
-    version: 2.30.1
-  negotiator:
-    specifier: ^0.6.3
-    version: 0.6.3
-  next:
-    specifier: 14.1.3
-    version: 14.1.3(react-dom@18.2.0)(react@18.2.0)
-  next-auth:
-    specifier: ^4.24.7
-    version: 4.24.7(next@14.1.3)(react-dom@18.2.0)(react@18.2.0)
-  react:
-    specifier: 18.2.0
-    version: 18.2.0
-  react-apexcharts:
-    specifier: ^1.4.1
-    version: 1.4.1(apexcharts@3.53.0)(react@18.2.0)
-  react-colorful:
-    specifier: 5.6.1
-    version: 5.6.1(react-dom@18.2.0)(react@18.2.0)
-  react-datepicker:
-    specifier: ^6.9.0
-    version: 6.9.0(react-dom@18.2.0)(react@18.2.0)
-  react-dates:
-    specifier: ^21.8.0
-    version: 21.8.0(@babel/runtime@7.25.6)(moment@2.30.1)(react-dom@18.2.0)(react-with-direction@1.4.0)(react@18.2.0)
-  react-dom:
-    specifier: 18.2.0
-    version: 18.2.0(react@18.2.0)
-  react-draft-wysiwyg:
-    specifier: ^1.15.0
-    version: 1.15.0(draft-js@0.11.7)(immutable@3.7.4)(react-dom@18.2.0)(react@18.2.0)
-  react-dropzone:
-    specifier: ^14.2.3
-    version: 14.2.3(react@18.2.0)
-  react-hook-form:
-    specifier: ^7.52.0
-    version: 7.53.0(react@18.2.0)
-  react-perfect-scrollbar:
-    specifier: 1.5.8
-    version: 1.5.8(react-dom@18.2.0)(react@18.2.0)
-  react-qr-code:
-    specifier: ^2.0.15
-    version: 2.0.15(react@18.2.0)
-  react-router-dom:
-    specifier: ^6.24.1
-    version: 6.26.2(react-dom@18.2.0)(react@18.2.0)
-  react-to-print:
-    specifier: ^2.15.1
-    version: 2.15.1(react-dom@18.2.0)(react@18.2.0)
-  react-toastify:
-    specifier: 10.0.4
-    version: 10.0.4(react-dom@18.2.0)(react@18.2.0)
-  react-use:
-    specifier: 17.5.0
-    version: 17.5.0(react-dom@18.2.0)(react@18.2.0)
-  server-only:
-    specifier: 0.0.1
-    version: 0.0.1
-  stylis:
-    specifier: 4.3.1
-    version: 4.3.1
-  stylis-plugin-rtl:
-    specifier: 2.1.1
-    version: 2.1.1(stylis@4.3.1)
-  sweetalert2:
-    specifier: ^11.12.4
-    version: 11.14.0
-  tailwindcss:
-    specifier: 3.4.1
-    version: 3.4.1
-  tailwindcss-logical:
-    specifier: 3.0.1
-    version: 3.0.1(postcss@8.4.35)
-  tsx:
-    specifier: 4.7.1
-    version: 4.7.1
-  uuid:
-    specifier: ^10.0.0
-    version: 10.0.0
-  xlsx:
-    specifier: ^0.18.5
-    version: 0.18.5
-  zustand:
-    specifier: ^4.5.2
-    version: 4.5.5(@types/react@18.3.7)(immer@10.1.1)(react@18.2.0)
+importers:
 
-devDependencies:
-  '@iconify/tools':
-    specifier: 4.0.2
-    version: 4.0.2
-  '@iconify/types':
-    specifier: 2.0.0
-    version: 2.0.0
-  '@iconify/utils':
-    specifier: 2.1.22
-    version: 2.1.22
-  '@types/draftjs-to-html':
-    specifier: ^0.8.4
-    version: 0.8.4
-  '@types/html-to-draftjs':
-    specifier: ^1.4.3
-    version: 1.4.3
-  '@types/node':
-    specifier: ^20.11.25
-    version: 20.16.5
-  '@types/paypal__checkout-server-sdk':
-    specifier: ^1.0.8
-    version: 1.0.8
-  '@types/react':
-    specifier: ^18.2.64
-    version: 18.3.7
-  '@types/react-datepicker':
-    specifier: ^6.2.0
-    version: 6.2.0(react-dom@18.2.0)(react@18.2.0)
-  '@types/react-dates':
-    specifier: ^21.8.6
-    version: 21.8.6
-  '@types/react-dom':
-    specifier: ^18.2.21
-    version: 18.3.0
-  '@types/react-draft-wysiwyg':
-    specifier: ^1.13.8
-    version: 1.13.8
-  '@types/uuid':
-    specifier: ^10.0.0
-    version: 10.0.0
-  '@typescript-eslint/eslint-plugin':
-    specifier: 7.1.1
-    version: 7.1.1(@typescript-eslint/parser@7.1.1)(eslint@8.57.0)(typescript@5.4.2)
-  '@typescript-eslint/parser':
-    specifier: 7.1.1
-    version: 7.1.1(eslint@8.57.0)(typescript@5.4.2)
-  autoprefixer:
-    specifier: 10.4.18
-    version: 10.4.18(postcss@8.4.35)
-  eslint:
-    specifier: 8.57.0
-    version: 8.57.0
-  eslint-config-next:
-    specifier: 14.1.3
-    version: 14.1.3(eslint@8.57.0)(typescript@5.4.2)
-  eslint-config-prettier:
-    specifier: 9.1.0
-    version: 9.1.0(eslint@8.57.0)
-  eslint-import-resolver-typescript:
-    specifier: 3.6.1
-    version: 3.6.1(@typescript-eslint/parser@7.1.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0)
-  eslint-plugin-import:
-    specifier: 2.29.1
-    version: 2.29.1(@typescript-eslint/parser@7.1.1)(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0)
-  postcss:
-    specifier: 8.4.35
-    version: 8.4.35
-  postcss-styled-syntax:
-    specifier: 0.6.4
-    version: 0.6.4(postcss@8.4.35)
-  prettier:
-    specifier: 3.2.5
-    version: 3.2.5
-  stylelint:
-    specifier: 16.2.1
-    version: 16.2.1(typescript@5.4.2)
-  stylelint-use-logical-spec:
-    specifier: 5.0.1
-    version: 5.0.1(stylelint@16.2.1)
-  typescript:
-    specifier: 5.4.2
-    version: 5.4.2
+  .:
+    dependencies:
+      '@aws-sdk/client-s3':
+        specifier: ^3.617.0
+        version: 3.651.1
+      '@emotion/cache':
+        specifier: 11.11.0
+        version: 11.11.0
+      '@emotion/react':
+        specifier: 11.11.4
+        version: 11.11.4(@types/react@18.3.7)(react@18.2.0)
+      '@emotion/styled':
+        specifier: 11.11.0
+        version: 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
+      '@floating-ui/react':
+        specifier: 0.26.9
+        version: 0.26.9(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@formatjs/intl-localematcher':
+        specifier: ^0.5.4
+        version: 0.5.4
+      '@fullcalendar/core':
+        specifier: ^6.1.14
+        version: 6.1.15
+      '@fullcalendar/daygrid':
+        specifier: ^6.1.14
+        version: 6.1.15(@fullcalendar/core@6.1.15)
+      '@fullcalendar/interaction':
+        specifier: ^6.1.14
+        version: 6.1.15(@fullcalendar/core@6.1.15)
+      '@fullcalendar/list':
+        specifier: ^6.1.14
+        version: 6.1.15(@fullcalendar/core@6.1.15)
+      '@fullcalendar/react':
+        specifier: ^6.1.14
+        version: 6.1.15(@fullcalendar/core@6.1.15)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@fullcalendar/timegrid':
+        specifier: ^6.1.14
+        version: 6.1.15(@fullcalendar/core@6.1.15)
+      '@iconify/json':
+        specifier: 2.2.190
+        version: 2.2.190
+      '@material-ui/icons':
+        specifier: ^4.11.3
+        version: 4.11.3(@material-ui/core@4.12.4(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@mui/icons-material':
+        specifier: ^5.15.19
+        version: 5.16.7(@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
+      '@mui/lab':
+        specifier: 5.0.0-alpha.167
+        version: 5.0.0-alpha.167(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@mui/material':
+        specifier: 5.15.12
+        version: 5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@mui/material-nextjs':
+        specifier: 5.15.11
+        version: 5.15.11(@emotion/cache@11.11.0)(@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(next@14.1.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
+      '@mui/styles':
+        specifier: ^5.16.6
+        version: 5.16.7(@types/react@18.3.7)(react@18.2.0)
+      '@mui/x-date-pickers':
+        specifier: ^7.7.1
+        version: 7.17.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@mui/system@6.1.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(date-fns@3.6.0)(moment@2.30.1)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@paypal/checkout-server-sdk':
+        specifier: ^1.0.3
+        version: 1.0.3
+      '@paypal/paypal-server-sdk':
+        specifier: 0.5.1
+        version: 0.5.1
+      '@paypal/react-paypal-js':
+        specifier: ^8.5.0
+        version: 8.7.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@pnpm/exe':
+        specifier: ^9.10.0
+        version: 9.12.0
+      '@reactour/tour':
+        specifier: ^3.7.0
+        version: 3.7.0(react@18.2.0)
+      '@tanstack/match-sorter-utils':
+        specifier: ^8.15.1
+        version: 8.19.4
+      '@tanstack/react-table':
+        specifier: ^8.16.0
+        version: 8.20.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@tanstack/table-core':
+        specifier: ^8.16.0
+        version: 8.20.5
+      '@types/moment':
+        specifier: '2'
+        version: 2.13.0
+      '@types/negotiator':
+        specifier: ^0.6.3
+        version: 0.6.3
+      '@types/react-dropzone':
+        specifier: ^5.1.0
+        version: 5.1.0(react@18.2.0)
+      apexcharts:
+        specifier: ^3.48.0
+        version: 3.53.0
+      bootstrap-icons:
+        specifier: ^1.11.3
+        version: 1.11.3
+      classnames:
+        specifier: 2.5.1
+        version: 2.5.1
+      draft-js:
+        specifier: ^0.11.7
+        version: 0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      draftjs-to-html:
+        specifier: 0.9.0
+        version: 0.9.0
+      firebase:
+        specifier: ^10.12.2
+        version: 10.13.1
+      html-to-draftjs:
+        specifier: ^1.4.0
+        version: 1.5.0(draft-js@0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(immutable@3.7.4)
+      immer:
+        specifier: ^10.1.1
+        version: 10.1.1
+      jotai:
+        specifier: ^2.9.3
+        version: 2.10.0(@types/react@18.3.7)(react@18.2.0)
+      moment:
+        specifier: ^2.30.1
+        version: 2.30.1
+      negotiator:
+        specifier: ^0.6.3
+        version: 0.6.3
+      next:
+        specifier: 14.1.3
+        version: 14.1.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      next-auth:
+        specifier: ^4.24.7
+        version: 4.24.7(next@14.1.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react:
+        specifier: 18.2.0
+        version: 18.2.0
+      react-apexcharts:
+        specifier: ^1.4.1
+        version: 1.4.1(apexcharts@3.53.0)(react@18.2.0)
+      react-colorful:
+        specifier: 5.6.1
+        version: 5.6.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-datepicker:
+        specifier: ^6.9.0
+        version: 6.9.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-dates:
+        specifier: ^21.8.0
+        version: 21.8.0(@babel/runtime@7.25.6)(moment@2.30.1)(react-dom@18.2.0(react@18.2.0))(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
+      react-dom:
+        specifier: 18.2.0
+        version: 18.2.0(react@18.2.0)
+      react-draft-wysiwyg:
+        specifier: ^1.15.0
+        version: 1.15.0(draft-js@0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(immutable@3.7.4)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-dropzone:
+        specifier: ^14.2.3
+        version: 14.2.3(react@18.2.0)
+      react-hook-form:
+        specifier: ^7.52.0
+        version: 7.53.0(react@18.2.0)
+      react-perfect-scrollbar:
+        specifier: 1.5.8
+        version: 1.5.8(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-qr-code:
+        specifier: ^2.0.15
+        version: 2.0.15(react@18.2.0)
+      react-router-dom:
+        specifier: ^6.24.1
+        version: 6.26.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-to-print:
+        specifier: ^2.15.1
+        version: 2.15.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-toastify:
+        specifier: 10.0.4
+        version: 10.0.4(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-use:
+        specifier: 17.5.0
+        version: 17.5.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      server-only:
+        specifier: 0.0.1
+        version: 0.0.1
+      stylis:
+        specifier: 4.3.1
+        version: 4.3.1
+      stylis-plugin-rtl:
+        specifier: 2.1.1
+        version: 2.1.1(stylis@4.3.1)
+      sweetalert2:
+        specifier: ^11.12.4
+        version: 11.14.0
+      tailwindcss:
+        specifier: 3.4.1
+        version: 3.4.1
+      tailwindcss-logical:
+        specifier: 3.0.1
+        version: 3.0.1(postcss@8.4.35)
+      tsx:
+        specifier: 4.7.1
+        version: 4.7.1
+      uuid:
+        specifier: ^10.0.0
+        version: 10.0.0
+      xlsx:
+        specifier: ^0.18.5
+        version: 0.18.5
+      zustand:
+        specifier: ^4.5.2
+        version: 4.5.5(@types/react@18.3.7)(immer@10.1.1)(react@18.2.0)
+    devDependencies:
+      '@iconify/tools':
+        specifier: 4.0.2
+        version: 4.0.2
+      '@iconify/types':
+        specifier: 2.0.0
+        version: 2.0.0
+      '@iconify/utils':
+        specifier: 2.1.22
+        version: 2.1.22
+      '@types/draftjs-to-html':
+        specifier: ^0.8.4
+        version: 0.8.4
+      '@types/html-to-draftjs':
+        specifier: ^1.4.3
+        version: 1.4.3
+      '@types/node':
+        specifier: ^20.16.5
+        version: 20.16.5
+      '@types/paypal__checkout-server-sdk':
+        specifier: ^1.0.8
+        version: 1.0.8
+      '@types/react':
+        specifier: ^18.3.7
+        version: 18.3.7
+      '@types/react-datepicker':
+        specifier: ^6.2.0
+        version: 6.2.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      '@types/react-dates':
+        specifier: ^21.8.6
+        version: 21.8.6
+      '@types/react-dom':
+        specifier: ^18.2.21
+        version: 18.3.0
+      '@types/react-draft-wysiwyg':
+        specifier: ^1.13.8
+        version: 1.13.8
+      '@types/uuid':
+        specifier: ^10.0.0
+        version: 10.0.0
+      '@typescript-eslint/eslint-plugin':
+        specifier: 7.1.1
+        version: 7.1.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint@8.57.0)(typescript@5.4.2)
+      '@typescript-eslint/parser':
+        specifier: 7.1.1
+        version: 7.1.1(eslint@8.57.0)(typescript@5.4.2)
+      autoprefixer:
+        specifier: 10.4.18
+        version: 10.4.18(postcss@8.4.35)
+      eslint:
+        specifier: 8.57.0
+        version: 8.57.0
+      eslint-config-next:
+        specifier: 14.1.3
+        version: 14.1.3(eslint@8.57.0)(typescript@5.4.2)
+      eslint-config-prettier:
+        specifier: 9.1.0
+        version: 9.1.0(eslint@8.57.0)
+      eslint-import-resolver-typescript:
+        specifier: 3.6.1
+        version: 3.6.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-plugin-import@2.29.1)(eslint@8.57.0)
+      eslint-plugin-import:
+        specifier: 2.29.1
+        version: 2.29.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0)
+      postcss:
+        specifier: 8.4.35
+        version: 8.4.35
+      postcss-styled-syntax:
+        specifier: 0.6.4
+        version: 0.6.4(postcss@8.4.35)
+      prettier:
+        specifier: 3.2.5
+        version: 3.2.5
+      stylelint:
+        specifier: 16.2.1
+        version: 16.2.1(typescript@5.4.2)
+      stylelint-use-logical-spec:
+        specifier: 5.0.1
+        version: 5.0.1(stylelint@16.2.1(typescript@5.4.2))
+      typescript:
+        specifier: 5.4.2
+        version: 5.4.2
 
 packages:
 
@@ -1509,6 +1514,46 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
+
+  '@pnpm/exe@9.12.0':
+    resolution: {integrity: sha512-7CScBfKeYRldEOLLtxAuhO86vfpY32SmZrdGmXL2+kMsY1mLRTA3T8GKdTazFv/EmT2pyJrZdoZTkzK0LaV92g==}
+    hasBin: true
+
+  '@pnpm/linux-arm64@9.12.0':
+    resolution: {integrity: sha512-6QAXqXihfoeU8mbo4M60yIjLnK0GTwUSQ0X1PBMitPGRYRbtkHH96YIelw572/npXtjmu/doTSQryrsTrSGcZg==}
+    cpu: [arm64]
+    os: [linux]
+    hasBin: true
+
+  '@pnpm/linux-x64@9.12.0':
+    resolution: {integrity: sha512-GTJXL8CZ6T5fjj/UewgL0Cjqgz3QyonxiyszrItTO5by+bcr0OnWxoBYTRTX4kMAG3tj0i5c8xIc7ugb7MQdgA==}
+    cpu: [x64]
+    os: [linux]
+    hasBin: true
+
+  '@pnpm/macos-arm64@9.12.0':
+    resolution: {integrity: sha512-iqg/eryAFpkkO9V5RN3UwVtfxaEeqhoFxNxH5EjKIX3Cs1ZUVZyvrZ2GzMaAiyJLLpFF/cQfssQMKWzzXrbW5w==}
+    cpu: [arm64]
+    os: [darwin]
+    hasBin: true
+
+  '@pnpm/macos-x64@9.12.0':
+    resolution: {integrity: sha512-vu6u7u6bNenAXHVZ7oQ4BsC0+a3EheHJWVuZwqXzgCeoxFBwigOA59io7Q08UsHj4KvIpA/ETbgmAstyLd6cZw==}
+    cpu: [x64]
+    os: [darwin]
+    hasBin: true
+
+  '@pnpm/win-arm64@9.12.0':
+    resolution: {integrity: sha512-ZeXOJ/hllwr/ImK0WQo2AuTe67ZWZC+sqrYkbGWrVYQ20OqMvNbeUKVt2ilaXPmiBPce40UDzVXRGfd/eIhs+Q==}
+    cpu: [arm64]
+    os: [win32]
+    hasBin: true
+
+  '@pnpm/win-x64@9.12.0':
+    resolution: {integrity: sha512-ofwVX/YzmRlhMBbY3ViR1Pr9F+alvFfC/hi2p9GPkVwLsda5tBmuLwuJKKjVIwgtfL2ncETgIE1ymNsW19mQ/Q==}
+    cpu: [x64]
+    os: [win32]
+    hasBin: true
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -3148,8 +3193,8 @@ packages:
   jose@4.15.9:
     resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
 
-  jotai@2.9.3:
-    resolution: {integrity: sha512-IqMWKoXuEzWSShjd9UhalNsRGbdju5G2FrqNLQJT+Ih6p41VNYe2sav5hnwQx4HJr25jq9wRqvGSWGviGG6Gjw==}
+  jotai@2.10.0:
+    resolution: {integrity: sha512-8W4u0aRlOIwGlLQ0sqfl/c6+eExl5D8lZgAUolirZLktyaj4WnxO/8a0HEPmtriQAB6X5LMhXzZVmw02X0P0qQ==}
     engines: {node: '>=12.20.0'}
     peerDependencies:
       '@types/react': '>=17.0.0'
@@ -4897,7 +4942,7 @@ snapshots:
       '@smithy/util-stream': 3.1.6
       tslib: 2.7.0
 
-  '@aws-sdk/credential-provider-ini@3.651.1(@aws-sdk/client-sso-oidc@3.651.1)(@aws-sdk/client-sts@3.651.1)':
+  '@aws-sdk/credential-provider-ini@3.651.1(@aws-sdk/client-sso-oidc@3.651.1(@aws-sdk/client-sts@3.651.1))(@aws-sdk/client-sts@3.651.1)':
     dependencies:
       '@aws-sdk/client-sts': 3.651.1
       '@aws-sdk/credential-provider-env': 3.649.0
@@ -4915,7 +4960,7 @@ snapshots:
       - '@aws-sdk/client-sso-oidc'
       - aws-crt
 
-  '@aws-sdk/credential-provider-node@3.651.1(@aws-sdk/client-sso-oidc@3.651.1)(@aws-sdk/client-sts@3.651.1)':
+  '@aws-sdk/credential-provider-node@3.651.1(@aws-sdk/client-sso-oidc@3.651.1(@aws-sdk/client-sts@3.651.1))(@aws-sdk/client-sts@3.651.1)':
     dependencies:
       '@aws-sdk/credential-provider-env': 3.649.0
       '@aws-sdk/credential-provider-http': 3.649.0
@@ -4942,7 +4987,7 @@ snapshots:
       '@smithy/types': 3.4.2
       tslib: 2.7.0
 
-  '@aws-sdk/credential-provider-sso@3.651.1(@aws-sdk/client-sso-oidc@3.651.1)':
+  '@aws-sdk/credential-provider-sso@3.651.1(@aws-sdk/client-sso-oidc@3.651.1(@aws-sdk/client-sts@3.651.1))':
     dependencies:
       '@aws-sdk/client-sso': 3.651.1
       '@aws-sdk/token-providers': 3.649.0(@aws-sdk/client-sso-oidc@3.651.1(@aws-sdk/client-sts@3.651.1))
@@ -5068,7 +5113,7 @@ snapshots:
       '@smithy/types': 3.4.2
       tslib: 2.7.0
 
-  '@aws-sdk/token-providers@3.649.0(@aws-sdk/client-sso-oidc@3.651.1)':
+  '@aws-sdk/token-providers@3.649.0(@aws-sdk/client-sso-oidc@3.651.1(@aws-sdk/client-sts@3.651.1))':
     dependencies:
       '@aws-sdk/client-sso-oidc': 3.651.1(@aws-sdk/client-sts@3.651.1)
       '@aws-sdk/types': 3.649.0
@@ -5184,7 +5229,7 @@ snapshots:
 
   '@csstools/css-tokenizer@2.4.1': {}
 
-  '@csstools/media-query-list-parser@2.1.13(@csstools/css-parser-algorithms@2.7.1)(@csstools/css-tokenizer@2.4.1)':
+  '@csstools/media-query-list-parser@2.1.13(@csstools/css-parser-algorithms@2.7.1(@csstools/css-tokenizer@2.4.1))(@csstools/css-tokenizer@2.4.1)':
     dependencies:
       '@csstools/css-parser-algorithms': 2.7.1(@csstools/css-tokenizer@2.4.1)
       '@csstools/css-tokenizer': 2.4.1
@@ -5263,7 +5308,7 @@ snapshots:
 
   '@emotion/sheet@1.4.0': {}
 
-  '@emotion/styled@11.11.0(@emotion/react@11.11.4)(@types/react@18.3.7)(react@18.2.0)':
+  '@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@emotion/babel-plugin': 11.12.0
@@ -5704,13 +5749,13 @@ snapshots:
       '@floating-ui/core': 1.6.8
       '@floating-ui/utils': 0.2.8
 
-  '@floating-ui/react-dom@2.1.2(react-dom@18.2.0)(react@18.2.0)':
+  '@floating-ui/react-dom@2.1.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@floating-ui/dom': 1.6.11
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  '@floating-ui/react@0.26.9(react-dom@18.2.0)(react@18.2.0)':
+  '@floating-ui/react@0.26.9(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@floating-ui/react-dom': 2.1.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       '@floating-ui/utils': 0.2.8
@@ -5740,7 +5785,7 @@ snapshots:
     dependencies:
       '@fullcalendar/core': 6.1.15
 
-  '@fullcalendar/react@6.1.15(@fullcalendar/core@6.1.15)(react-dom@18.2.0)(react@18.2.0)':
+  '@fullcalendar/react@6.1.15(@fullcalendar/core@6.1.15)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@fullcalendar/core': 6.1.15
       react: 18.2.0
@@ -5836,7 +5881,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.0
 
-  '@material-ui/core@4.12.4(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@material-ui/core@4.12.4(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@material-ui/styles': 4.11.5(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -5851,16 +5896,20 @@ snapshots:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
       react-is: 17.0.2
-      react-transition-group: 4.4.5(react-dom@18.2.0)(react@18.2.0)
+      react-transition-group: 4.4.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+    optionalDependencies:
+      '@types/react': 18.3.7
 
-  '@material-ui/icons@4.11.3(@material-ui/core@4.12.4)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@material-ui/icons@4.11.3(@material-ui/core@4.12.4(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@material-ui/core': 4.12.4(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
+    optionalDependencies:
+      '@types/react': 18.3.7
 
-  '@material-ui/styles@4.11.5(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@material-ui/styles@4.11.5(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@emotion/hash': 0.8.0
@@ -5880,8 +5929,10 @@ snapshots:
       prop-types: 15.8.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
+    optionalDependencies:
+      '@types/react': 18.3.7
 
-  '@material-ui/system@4.12.2(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@material-ui/system@4.12.2(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@material-ui/utils': 4.11.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -5889,12 +5940,14 @@ snapshots:
       prop-types: 15.8.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
-
-  '@material-ui/types@5.1.0(@types/react@18.3.7)':
-    dependencies:
+    optionalDependencies:
       '@types/react': 18.3.7
 
-  '@material-ui/utils@4.11.3(react-dom@18.2.0)(react@18.2.0)':
+  '@material-ui/types@5.1.0(@types/react@18.3.7)':
+    optionalDependencies:
+      '@types/react': 18.3.7
+
+  '@material-ui/utils@4.11.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       prop-types: 15.8.1
@@ -5902,7 +5955,7 @@ snapshots:
       react-dom: 18.2.0(react@18.2.0)
       react-is: 17.0.2
 
-  '@mui/base@5.0.0-beta.38(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@mui/base@5.0.0-beta.38(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@floating-ui/react-dom': 2.1.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -5913,17 +5966,12 @@ snapshots:
       prop-types: 15.8.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
+    optionalDependencies:
+      '@types/react': 18.3.7
 
   '@mui/core-downloads-tracker@5.16.7': {}
 
-  '@mui/icons-material@5.16.7(@mui/material@5.15.12)(@types/react@18.3.7)(react@18.2.0)':
-    dependencies:
-      '@babel/runtime': 7.25.6
-      '@mui/material': 5.15.12(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)
-      '@types/react': 18.3.7
-      react: 18.2.0
-
-  '@mui/lab@5.0.0-alpha.167(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@mui/material@5.15.12)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@mui/icons-material@5.16.7(@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@mui/material': 5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -5943,8 +5991,12 @@ snapshots:
       prop-types: 15.8.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
+    optionalDependencies:
+      '@emotion/react': 11.11.4(@types/react@18.3.7)(react@18.2.0)
+      '@emotion/styled': 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
+      '@types/react': 18.3.7
 
-  '@mui/material-nextjs@5.15.11(@emotion/cache@11.11.0)(@mui/material@5.15.12)(@types/react@18.3.7)(next@14.1.3)(react@18.2.0)':
+  '@mui/material-nextjs@5.15.11(@emotion/cache@11.11.0)(@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.3.7)(next@14.1.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@mui/material': 5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -5953,10 +6005,8 @@ snapshots:
     optionalDependencies:
       '@emotion/cache': 11.11.0
       '@types/react': 18.3.7
-      next: 14.1.3(react-dom@18.2.0)(react@18.2.0)
-      react: 18.2.0
 
-  '@mui/material@5.15.12(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@types/react@18.3.7)(react-dom@18.2.0)(react@18.2.0)':
+  '@mui/material@5.15.12(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@mui/base': 5.0.0-beta.38(@types/react@18.3.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -5971,7 +6021,11 @@ snapshots:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
       react-is: 18.3.1
-      react-transition-group: 4.4.5(react-dom@18.2.0)(react@18.2.0)
+      react-transition-group: 4.4.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+    optionalDependencies:
+      '@emotion/react': 11.11.4(@types/react@18.3.7)(react@18.2.0)
+      '@emotion/styled': 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
+      '@types/react': 18.3.7
 
   '@mui/private-theming@5.16.6(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
@@ -5979,6 +6033,8 @@ snapshots:
       '@mui/utils': 5.16.6(@types/react@18.3.7)(react@18.2.0)
       prop-types: 15.8.1
       react: 18.2.0
+    optionalDependencies:
+      '@types/react': 18.3.7
 
   '@mui/private-theming@6.1.0(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
@@ -5986,16 +6042,21 @@ snapshots:
       '@mui/utils': 6.1.0(@types/react@18.3.7)(react@18.2.0)
       prop-types: 15.8.1
       react: 18.2.0
+    optionalDependencies:
+      '@types/react': 18.3.7
 
-  '@mui/styled-engine@5.16.6(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(react@18.2.0)':
+  '@mui/styled-engine@5.16.6(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@emotion/cache': 11.11.0
       csstype: 3.1.3
       prop-types: 15.8.1
       react: 18.2.0
+    optionalDependencies:
+      '@emotion/react': 11.11.4(@types/react@18.3.7)(react@18.2.0)
+      '@emotion/styled': 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
 
-  '@mui/styled-engine@6.1.0(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(react@18.2.0)':
+  '@mui/styled-engine@6.1.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@emotion/cache': 11.13.1
@@ -6003,6 +6064,9 @@ snapshots:
       csstype: 3.1.3
       prop-types: 15.8.1
       react: 18.2.0
+    optionalDependencies:
+      '@emotion/react': 11.11.4(@types/react@18.3.7)(react@18.2.0)
+      '@emotion/styled': 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
 
   '@mui/styles@5.16.7(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
@@ -6024,8 +6088,10 @@ snapshots:
       jss-plugin-vendor-prefixer: 10.10.0
       prop-types: 15.8.1
       react: 18.2.0
+    optionalDependencies:
+      '@types/react': 18.3.7
 
-  '@mui/system@5.16.7(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@types/react@18.3.7)(react@18.2.0)':
+  '@mui/system@5.16.7(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@mui/private-theming': 5.16.6(@types/react@18.3.7)(react@18.2.0)
@@ -6036,8 +6102,12 @@ snapshots:
       csstype: 3.1.3
       prop-types: 15.8.1
       react: 18.2.0
+    optionalDependencies:
+      '@emotion/react': 11.11.4(@types/react@18.3.7)(react@18.2.0)
+      '@emotion/styled': 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
+      '@types/react': 18.3.7
 
-  '@mui/system@6.1.0(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@types/react@18.3.7)(react@18.2.0)':
+  '@mui/system@6.1.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@emotion/styled@11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.25.6
       '@mui/private-theming': 6.1.0(@types/react@18.3.7)(react@18.2.0)
@@ -6048,36 +6118,7 @@ snapshots:
       csstype: 3.1.3
       prop-types: 15.8.1
       react: 18.2.0
-
-  '@mui/types@7.2.16(@types/react@18.3.7)':
-    dependencies:
-      '@types/react': 18.3.7
-
-  '@mui/utils@5.16.6(@types/react@18.3.7)(react@18.2.0)':
-    dependencies:
-      '@babel/runtime': 7.25.6
-      '@mui/types': 7.2.16(@types/react@18.3.7)
-      '@types/prop-types': 15.7.13
-      '@types/react': 18.3.7
-      clsx: 2.1.1
-      prop-types: 15.8.1
-      react: 18.2.0
-      react-is: 18.3.1
-
-  '@mui/utils@6.1.0(@types/react@18.3.7)(react@18.2.0)':
-    dependencies:
-      '@babel/runtime': 7.25.6
-      '@mui/types': 7.2.16(@types/react@18.3.7)
-      '@types/prop-types': 15.7.13
-      '@types/react': 18.3.7
-      clsx: 2.1.1
-      prop-types: 15.8.1
-      react: 18.2.0
-      react-is: 18.3.1
-
-  '@mui/x-date-pickers@7.17.0(@emotion/react@11.11.4)(@emotion/styled@11.11.0)(@mui/material@5.15.12)(@mui/system@6.1.0)(@types/react@18.3.7)(moment@2.30.1)(react-dom@18.2.0)(react@18.2.0)':
-    dependencies:
-      '@babel/runtime': 7.25.6
+    optionalDependencies:
       '@emotion/react': 11.11.4(@types/react@18.3.7)(react@18.2.0)
       '@emotion/styled': 11.11.0(@emotion/react@11.11.4(@types/react@18.3.7)(react@18.2.0))(@types/react@18.3.7)(react@18.2.0)
       '@types/react': 18.3.7
@@ -6206,7 +6247,7 @@ snapshots:
 
   '@paypal/paypalhttp@1.0.1': {}
 
-  '@paypal/react-paypal-js@8.7.0(react-dom@18.2.0)(react@18.2.0)':
+  '@paypal/react-paypal-js@8.7.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@paypal/paypal-js': 8.1.2
       '@paypal/sdk-constants': 1.0.149
@@ -6218,6 +6259,33 @@ snapshots:
       hi-base32: 0.5.1
 
   '@pkgjs/parseargs@0.11.0':
+    optional: true
+
+  '@pnpm/exe@9.12.0':
+    optionalDependencies:
+      '@pnpm/linux-arm64': 9.12.0
+      '@pnpm/linux-x64': 9.12.0
+      '@pnpm/macos-arm64': 9.12.0
+      '@pnpm/macos-x64': 9.12.0
+      '@pnpm/win-arm64': 9.12.0
+      '@pnpm/win-x64': 9.12.0
+
+  '@pnpm/linux-arm64@9.12.0':
+    optional: true
+
+  '@pnpm/linux-x64@9.12.0':
+    optional: true
+
+  '@pnpm/macos-arm64@9.12.0':
+    optional: true
+
+  '@pnpm/macos-x64@9.12.0':
+    optional: true
+
+  '@pnpm/win-arm64@9.12.0':
+    optional: true
+
+  '@pnpm/win-x64@9.12.0':
     optional: true
 
   '@popperjs/core@2.11.8': {}
@@ -6615,7 +6683,7 @@ snapshots:
     dependencies:
       remove-accents: 0.5.0
 
-  '@tanstack/react-table@8.20.5(react-dom@18.2.0)(react@18.2.0)':
+  '@tanstack/react-table@8.20.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@tanstack/table-core': 8.20.5
       react: 18.2.0
@@ -6666,7 +6734,7 @@ snapshots:
 
   '@types/prop-types@15.7.13': {}
 
-  '@types/react-datepicker@6.2.0(react-dom@18.2.0)(react@18.2.0)':
+  '@types/react-datepicker@6.2.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@floating-ui/react': 0.26.9(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       '@types/react': 18.3.7
@@ -6723,7 +6791,7 @@ snapshots:
       '@types/node': 20.16.5
     optional: true
 
-  '@typescript-eslint/eslint-plugin@7.1.1(@typescript-eslint/parser@7.1.1)(eslint@8.57.0)(typescript@5.4.2)':
+  '@typescript-eslint/eslint-plugin@7.1.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint@8.57.0)(typescript@5.4.2)':
     dependencies:
       '@eslint-community/regexpp': 4.11.1
       '@typescript-eslint/parser': 7.1.1(eslint@8.57.0)(typescript@5.4.2)
@@ -7400,7 +7468,7 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
 
-  draft-js@0.11.7(react-dom@18.2.0)(react@18.2.0):
+  draft-js@0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       fbjs: 2.0.0
       immutable: 3.7.4
@@ -7412,7 +7480,7 @@ snapshots:
 
   draftjs-to-html@0.9.0: {}
 
-  draftjs-utils@0.10.2(draft-js@0.11.7)(immutable@3.7.4):
+  draftjs-utils@0.10.2(draft-js@0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(immutable@3.7.4):
     dependencies:
       draft-js: 0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       immutable: 3.7.4
@@ -7617,7 +7685,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@6.21.0)(eslint-import-resolver-node@0.3.9)(eslint-plugin-import@2.29.1)(eslint@8.57.0):
+  eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@6.21.0(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint-plugin-import@2.29.1)(eslint@8.57.0):
     dependencies:
       debug: 4.3.7
       enhanced-resolve: 5.17.1
@@ -7634,7 +7702,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@7.1.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0):
+  eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-plugin-import@2.29.1)(eslint@8.57.0):
     dependencies:
       debug: 4.3.7
       enhanced-resolve: 5.17.1
@@ -7651,7 +7719,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-module-utils@2.11.0(@typescript-eslint/parser@6.21.0)(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
+  eslint-module-utils@2.11.0(@typescript-eslint/parser@6.21.0(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@6.21.0(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint-plugin-import@2.29.1)(eslint@8.57.0))(eslint@8.57.0):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
@@ -7662,7 +7730,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.11.0(@typescript-eslint/parser@7.1.1)(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
+  eslint-module-utils@2.11.0(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-plugin-import@2.29.1)(eslint@8.57.0))(eslint@8.57.0):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
@@ -7673,7 +7741,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.11.0(@typescript-eslint/parser@7.1.1)(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
+  eslint-module-utils@2.11.0(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-typescript@3.6.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-plugin-import@2.29.1)(eslint@8.57.0))(eslint@8.57.0):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
@@ -7683,7 +7751,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@6.21.0)(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@6.21.0(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -7710,7 +7778,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.1.1)(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.1.1(eslint@8.57.0)(typescript@5.4.2))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -8176,7 +8244,7 @@ snapshots:
 
   html-tags@3.3.1: {}
 
-  html-to-draftjs@1.5.0(draft-js@0.11.7)(immutable@3.7.4):
+  html-to-draftjs@1.5.0(draft-js@0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(immutable@3.7.4):
     dependencies:
       draft-js: 0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       immutable: 3.7.4
@@ -8365,28 +8433,13 @@ snapshots:
     optionalDependencies:
       '@pkgjs/parseargs': 0.11.0
 
-  /jiti@1.21.6:
-    resolution: {integrity: sha512-2yTgeWTWzMWkHu6Jp9NKgePDaYHbntiwvYuuJLbbN9vl7DC9DvXKOB2BC3ZZ92D3cvV/aflH0osDfwpHepQ53w==}
-    hasBin: true
-    dev: false
+  jiti@1.21.6: {}
 
-  /jose@4.15.9:
-    resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
-    dev: false
+  jose@4.15.9: {}
 
-  /jotai@2.9.3(@types/react@18.3.3)(react@18.2.0):
-    resolution: {integrity: sha512-IqMWKoXuEzWSShjd9UhalNsRGbdju5G2FrqNLQJT+Ih6p41VNYe2sav5hnwQx4HJr25jq9wRqvGSWGviGG6Gjw==}
-    engines: {node: '>=12.20.0'}
-    peerDependencies:
-      '@types/react': '>=17.0.0'
-      react: '>=17.0.0'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-      react:
-        optional: true
-    dependencies:
-      '@types/react': 18.3.3
+  jotai@2.10.0(@types/react@18.3.7)(react@18.2.0):
+    optionalDependencies:
+      '@types/react': 18.3.7
       react: 18.2.0
 
   js-cookie@2.2.1: {}
@@ -8607,7 +8660,7 @@ snapshots:
       object-assign: 4.1.1
       thenify-all: 1.6.0
 
-  nano-css@5.6.2(react-dom@18.2.0)(react@18.2.0):
+  nano-css@5.6.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.0
       css-tree: 1.1.3
@@ -8626,7 +8679,7 @@ snapshots:
 
   negotiator@0.6.3: {}
 
-  next-auth@4.24.7(next@14.1.3)(react-dom@18.2.0)(react@18.2.0):
+  next-auth@4.24.7(next@14.1.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@babel/runtime': 7.25.6
       '@panva/hkdf': 1.2.1
@@ -8641,7 +8694,7 @@ snapshots:
       react-dom: 18.2.0(react@18.2.0)
       uuid: 8.3.2
 
-  next@14.1.3(react-dom@18.2.0)(react@18.2.0):
+  next@14.1.3(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@next/env': 14.1.3
       '@swc/helpers': 0.5.2
@@ -8853,11 +8906,15 @@ snapshots:
     dependencies:
       lilconfig: 2.1.0
       yaml: 1.10.2
+    optionalDependencies:
+      postcss: 8.4.35
 
   postcss-load-config@4.0.2(postcss@8.4.35):
     dependencies:
       lilconfig: 3.1.2
       yaml: 2.5.1
+    optionalDependencies:
+      postcss: 8.4.35
 
   postcss-nested@6.0.0(postcss@8.4.35):
     dependencies:
@@ -8975,12 +9032,12 @@ snapshots:
       prop-types: 15.8.1
       react: 18.2.0
 
-  react-colorful@5.6.1(react-dom@18.2.0)(react@18.2.0):
+  react-colorful@5.6.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-datepicker@6.9.0(react-dom@18.2.0)(react@18.2.0):
+  react-datepicker@6.9.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@floating-ui/react': 0.26.9(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       clsx: 2.1.1
@@ -8988,9 +9045,9 @@ snapshots:
       prop-types: 15.8.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
-      react-onclickoutside: 6.13.1(react-dom@18.2.0)(react@18.2.0)
+      react-onclickoutside: 6.13.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
 
-  react-dates@21.8.0(@babel/runtime@7.25.6)(moment@2.30.1)(react-dom@18.2.0)(react-with-direction@1.4.0)(react@18.2.0):
+  react-dates@21.8.0(@babel/runtime@7.25.6)(moment@2.30.1)(react-dom@18.2.0(react@18.2.0))(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0):
     dependencies:
       '@babel/runtime': 7.25.6
       airbnb-prop-types: 2.16.0(react@18.2.0)
@@ -9006,11 +9063,11 @@ snapshots:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
       react-moment-proptypes: 1.8.1(moment@2.30.1)
-      react-outside-click-handler: 1.3.0(react-dom@18.2.0)(react@18.2.0)
-      react-portal: 4.2.2(react-dom@18.2.0)(react@18.2.0)
-      react-with-direction: 1.4.0(react-dom@18.2.0)(react@18.2.0)
-      react-with-styles: 4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0)(react@18.2.0)
-      react-with-styles-interface-css: 6.0.0(@babel/runtime@7.25.6)(react-with-styles@4.2.0)
+      react-outside-click-handler: 1.3.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-portal: 4.2.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-with-direction: 1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+      react-with-styles: 4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
+      react-with-styles-interface-css: 6.0.0(@babel/runtime@7.25.6)(react-with-styles@4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))
 
   react-dom@18.2.0(react@18.2.0):
     dependencies:
@@ -9018,7 +9075,7 @@ snapshots:
       react: 18.2.0
       scheduler: 0.23.2
 
-  react-draft-wysiwyg@1.15.0(draft-js@0.11.7)(immutable@3.7.4)(react-dom@18.2.0)(react@18.2.0):
+  react-draft-wysiwyg@1.15.0(draft-js@0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(immutable@3.7.4)(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       classnames: 2.5.1
       draft-js: 0.11.7(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -9051,12 +9108,12 @@ snapshots:
     dependencies:
       moment: 2.30.1
 
-  react-onclickoutside@6.13.1(react-dom@18.2.0)(react@18.2.0):
+  react-onclickoutside@6.13.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-outside-click-handler@1.3.0(react-dom@18.2.0)(react@18.2.0):
+  react-outside-click-handler@1.3.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       airbnb-prop-types: 2.16.0(react@18.2.0)
       consolidated-events: 2.0.2
@@ -9066,14 +9123,14 @@ snapshots:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-perfect-scrollbar@1.5.8(react-dom@18.2.0)(react@18.2.0):
+  react-perfect-scrollbar@1.5.8(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       perfect-scrollbar: 1.5.5
       prop-types: 15.8.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-portal@4.2.2(react-dom@18.2.0)(react@18.2.0):
+  react-portal@4.2.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       prop-types: 15.8.1
       react: 18.2.0
@@ -9085,7 +9142,7 @@ snapshots:
       qr.js: 0.0.0
       react: 18.2.0
 
-  react-router-dom@6.26.2(react-dom@18.2.0)(react@18.2.0):
+  react-router-dom@6.26.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@remix-run/router': 1.19.2
       react: 18.2.0
@@ -9097,18 +9154,18 @@ snapshots:
       '@remix-run/router': 1.19.2
       react: 18.2.0
 
-  react-to-print@2.15.1(react-dom@18.2.0)(react@18.2.0):
+  react-to-print@2.15.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-toastify@10.0.4(react-dom@18.2.0)(react@18.2.0):
+  react-toastify@10.0.4(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       clsx: 2.1.1
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-transition-group@4.4.5(react-dom@18.2.0)(react@18.2.0):
+  react-transition-group@4.4.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@babel/runtime': 7.25.6
       dom-helpers: 5.2.1
@@ -9122,7 +9179,7 @@ snapshots:
       react: 18.2.0
       tslib: 2.7.0
 
-  react-use@17.5.0(react-dom@18.2.0)(react@18.2.0):
+  react-use@17.5.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@types/js-cookie': 2.2.7
       '@xobotyi/scrollbar-width': 1.9.5
@@ -9141,7 +9198,7 @@ snapshots:
       ts-easing: 0.2.0
       tslib: 2.7.0
 
-  react-with-direction@1.4.0(react-dom@18.2.0)(react@18.2.0):
+  react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       airbnb-prop-types: 2.16.0(react@18.2.0)
       brcast: 2.0.2
@@ -9154,14 +9211,14 @@ snapshots:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  react-with-styles-interface-css@6.0.0(@babel/runtime@7.25.6)(react-with-styles@4.2.0):
+  react-with-styles-interface-css@6.0.0(@babel/runtime@7.25.6)(react-with-styles@4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)):
     dependencies:
       '@babel/runtime': 7.25.6
       array.prototype.flat: 1.3.2
       global-cache: 1.2.1
-      react-with-styles: 4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0)(react@18.2.0)
+      react-with-styles: 4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
 
-  react-with-styles@4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0)(react@18.2.0):
+  react-with-styles@4.2.0(@babel/runtime@7.25.6)(react-with-direction@1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0):
     dependencies:
       '@babel/runtime': 7.25.6
       airbnb-prop-types: 2.16.0(react@18.2.0)
@@ -9169,7 +9226,7 @@ snapshots:
       object.assign: 4.1.5
       prop-types: 15.8.1
       react: 18.2.0
-      react-with-direction: 1.4.0(react-dom@18.2.0)(react@18.2.0)
+      react-with-direction: 1.4.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
 
   react@18.2.0:
     dependencies:
@@ -9434,7 +9491,7 @@ snapshots:
       client-only: 0.0.1
       react: 18.2.0
 
-  stylelint-use-logical-spec@5.0.1(stylelint@16.2.1):
+  stylelint-use-logical-spec@5.0.1(stylelint@16.2.1(typescript@5.4.2)):
     dependencies:
       stylelint: 16.2.1(typescript@5.4.2)
 
@@ -9902,4 +9959,3 @@ snapshots:
       '@types/react': 18.3.7
       immer: 10.1.1
       react: 18.2.0
-      use-sync-external-store: 1.2.2(react@18.2.0)

@@ -138,7 +138,7 @@ function Listado() {
   }
 
   const handleCloseUpdate = (type: number) => {
-    ;`setUpdateTrigger(!updateTrigger)`
+    ; `setUpdateTrigger(!updateTrigger)`
     setOpenCreate(false)
 
     console.log('type', type)
@@ -577,8 +577,8 @@ function Listado() {
                                           placement='top'
                                         >
                                           <h3 style={{ width: '200px' }}>
-                                            {offer.nombre.length > 30
-                                              ? offer.nombre.slice(0, 30) + '...'
+                                            {offer.nombre.length > 20
+                                              ? offer.nombre.slice(0, 20) + '...'
                                               : offer.nombre}
                                           </h3>
                                         </HtmlTooltip>
@@ -591,8 +591,8 @@ function Listado() {
                                           placement='bottom'
                                         >
                                           <p style={{ width: '200px' }}>
-                                            {offer.descripcion.length > 35
-                                              ? offer.descripcion.slice(0, 35) + '...'
+                                            {offer.descripcion.length > 25
+                                              ? offer.descripcion.slice(0, 25) + '...'
                                               : offer.descripcion}
                                           </p>
                                         </HtmlTooltip>
@@ -646,13 +646,13 @@ function Listado() {
                                       }}
                                     >
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                        <i className='tabler-thumb-up' />0
+                                        <i className='tabler-thumb-up' />{offer.likes > 0 ? offer.likes : 0}
                                       </div>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                        <i className='tabler-thumb-down' /> 0
+                                        <i className='tabler-thumb-down' />{offer.likes < 0 ? Math.abs(offer.likes) : 0}
                                       </div>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                        <i className='tabler-brand-hipchat' />0
+                                        <i className='tabler-brand-hipchat' />{offer.comments}
                                       </div>
                                     </div>
                                   </div>
