@@ -7,124 +7,73 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 
-// Component Imports
-
-/* import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation' */
-
-import { GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
-import { useTour } from '@reactour/tour'
+import TableDetalleComision from './TableDetalleComision'
+import type { Sale } from '@/types/apps/CRM/ComisionesTableTypes'
 
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
-  data?: any
-}
-
-type FormDataType = {
-  id: number
-  nombre: string
-  descripcion: string
-  isEnable: any
-  isCategoria_principal: any
-  categoria_principal: number
+  data: Sale[]
+  total?: number
+  totalComision?: number
+  mes: number
 }
 
 // Vars
 
-const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
-  const { setCurrentStep, currentStep } = useTour()
-
-  useEffect(() => {
-    if (open && currentStep < 17) {
-      setCurrentStep(17)
-    }
-  }, [open])
-
-  //const params = useParams()
-
-  /* const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
-  const modificar = TraduccionPages(params).Compras.CategoriaDrawer.tituloModificar */
-
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const [, setCategorias] = useState<Array<FormDataType>>([])
-
-  const initialData: FormDataType = {
-    id: data?.id || 0,
-    nombre: data?.nombre || '',
-    descripcion: data?.descripcion || '',
-    isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
-    isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : data?.isCategoria_principal,
-    categoria_principal: data?.categoria_principal || 0
-  }
-
-  // States
-  const [, setFormData] = useState<FormDataType>(initialData)
-
+const DetalleComisionDrawer = ({ open, setOpen, titulo, data, total, totalComision, mes }: Props) => {
   const handleReset = () => {
     setOpen(false)
-
-    if (data == undefined || null) {
-      setCurrentStep(19)
-    } else {
-      setCurrentStep(22)
-    }
-
-    setFormData({
-      id: 0,
-      nombre: '',
-      descripcion: '',
-      isEnable: 1,
-      isCategoria_principal: 0,
-      categoria_principal: 0
-    })
   }
 
-  /* const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const [mesSeleccionado, setMesSeleccionado] = useState('')
 
-    try {
-      const params = {
-        id: formData?.id,
-        empresaId: valor.empresaId,
-        nombre: formData.nombre,
-        descripcion: formData.descripcion,
-        isEnable: formData.isEnable === 1,
-        isCategoria_principal: formData.isCategoria_principal === 1,
-        categoria_principal: formData.categoria_principal
-      }
-
-      if (titulo === agregar) {
-        await InsertCategory(params)
-      } else titulo === modificar
-
-      {
-        await UpdateCategory(params)
-      }
-
-      setOpen(false)
-
-      if (data == undefined || null) {
-        setCurrentStep(19)
-      } else {
-        setCurrentStep(22)
-      }
-
-      setFormData(initialData)
-    } catch (error) {
-      console.error('Error al enviar el formulario:', error)
+  const getMes = (mes: number) => {
+    switch (mes) {
+      case 1:
+        setMesSeleccionado('Enero')
+        break
+      case 2:
+        setMesSeleccionado('Febrero')
+        break
+      case 3:
+        setMesSeleccionado('Marzo')
+        break
+      case 4:
+        setMesSeleccionado('Abril')
+        break
+      case 5:
+        setMesSeleccionado('Mayo')
+        break
+      case 6:
+        setMesSeleccionado('Junio')
+        break
+      case 7:
+        setMesSeleccionado('Julio')
+        break
+      case 8:
+        setMesSeleccionado('Agosto')
+        break
+      case 9:
+        setMesSeleccionado('Septiembre')
+        break
+      case 10:
+        setMesSeleccionado('Octubre')
+        break
+      case 11:
+        setMesSeleccionado('Noviembre')
+        break
+      case 12:
+        setMesSeleccionado('Diciembre')
+        break
+      default:
+        setMesSeleccionado('')
     }
-  } */
+  }
 
   useEffect(() => {
-    GetAllPrincipalCategories(valor.empresaId).then(response => {
-      if (Array.isArray(response)) {
-        setCategorias(response)
-      }
-    })
-    setFormData(initialData)
+    getMes(mes)
   }, [open])
 
   return (
@@ -137,13 +86,13 @@ const DetalleComisionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       sx={{ '& .MuiDrawer-paper': { width: { xs: 1200 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
-        <Typography variant='h5'>{titulo}</Typography>
+        <Typography variant='h4'>{titulo}</Typography>
         <IconButton onClick={handleReset}>
           <i className='tabler-x text-textPrimary' />
         </IconButton>
       </div>
       <Divider />
-      <>a</>
+      <TableDetalleComision detalle={data} total={total} totalComision={totalComision} mes={mesSeleccionado} />
     </Drawer>
   )
 }

@@ -55,17 +55,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 //import TableFilters from './TableFilters'
 //import AddUserDrawer from './AddUserDrawer'
 // import OptionMenu from '@core/components/option-menu'
-//import TablePaginationComponent from '@components/TablePaginationComponent'
+// import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-// // Util Imports
-// import { getInitials } from '@/utils/getInitials'
-
-// import { getLocalizedUrl } from '@/utils/i18n'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
@@ -76,14 +68,6 @@ import Buttonexport from '@/components/utils/Buttonexport'
 // import { getInitials } from '@/utils/getInitials'
 import { GetSatisfaccion } from '@/libs/ShoppingApi/OrdenesRequest'
 
-// import { TraduccionPages } from '@/utils/TraduccionPages'
-// import Buttonexport from '../utils/Buttonexport'
-
-// import AddNewProductDialog from './AddNewProduct'
-
-// import CardsGanadoresSorteo from './cardsGanadoresSorteo'
-// import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
-// import Table from '@mui/material/Table'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
@@ -188,14 +172,14 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   // const [status, setStatus] = useState<Ratings[]>()
 
   const filteredData = useMemo(() => {
-    if (!data) return [];
+    if (!data) return []
 
     if (reviewFilter !== '') {
-      return data.filter(item => item.review == reviewFilter);
+      return data.filter(item => item.review == reviewFilter)
     }
 
-    return data;
-  }, [data, reviewFilter]);
+    return data
+  }, [data, reviewFilter])
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -355,7 +339,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
     },
     state: {
       rowSelection,
-      globalFilter,
+      globalFilter
     },
     initialState: {
       pagination: {
@@ -391,8 +375,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
       return <CustomAvatar src={imagenProducto} skin='light' size={34} />
     } else return <CustomAvatar skin='light' size={34} />
   }
-
-
 
   return (
     <>

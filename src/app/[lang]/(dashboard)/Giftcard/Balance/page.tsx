@@ -56,7 +56,8 @@ export default function Giftcard({ params }: Props) {
       porcentage: 0
     },
     consumoDelAnio: 0,
-    compraDelAnio: 0
+    compraDelAnio: 0,
+    transferencias: 0
   })
 
   type AddGeneralsDataProps = {
@@ -71,7 +72,8 @@ export default function Giftcard({ params }: Props) {
       porcentage: datos.balancePorcentage.porcentage
     },
     consumoDelAnio: datos.consumoDelAnio,
-    compraDelAnio: datos.compraDelAnio
+    compraDelAnio: datos.compraDelAnio,
+    transferencias: datos.transferencias
   }
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -261,6 +263,7 @@ export default function Giftcard({ params }: Props) {
             Porcertanje={dataCards.compraDelAnio ?? 0}
             coloricon='error'
             height={300}
+            noProcentaje={true}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -272,6 +275,7 @@ export default function Giftcard({ params }: Props) {
             Porcertanje={dataCards.consumoDelAnio ?? 0}
             coloricon='warning'
             height={300}
+            noProcentaje={true}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -285,9 +289,9 @@ export default function Giftcard({ params }: Props) {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DistributedBarChartOrder
-            title='0'
+            title={String(dataCards.transferencias ?? 0)}
             subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Transferencias}
-            Porcertanje=''
+            Porcertanje={String(dataCards.transferencias ?? 0)}
             actionSelectedColor={Theme.palette.warning.main}
             series={datatransaccionesPormes!}
             Total=''

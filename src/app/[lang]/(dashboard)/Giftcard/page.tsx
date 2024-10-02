@@ -162,6 +162,7 @@ export default function Giftcard() {
             Porcertanje={dataCards.estadosCard?.compraDelAnio ?? 0}
             coloricon='primary'
             height={300}
+            noProcentaje={true}
           ></LineAreaDailySalesChart>
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
@@ -173,6 +174,7 @@ export default function Giftcard() {
             Porcertanje={dataCards.estadosCard?.consumoDelAnio ?? 0}
             coloricon='error'
             height={300}
+            noProcentaje={true}
           ></LineAreaDailySalesChart>
         </Grid>
 
