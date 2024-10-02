@@ -75,7 +75,7 @@ import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
 import { ListadoUpdateTrigger } from '@/app/[lang]/(dashboard)/Offers/Listado/page'
 import { useAtom } from 'jotai'
-import { GetOfferta, inactivarOfferta, activarOfferta, RemoveOfferta } from '@/libs/OffersApi/ofertaRequest'
+import { /*GetOfferta,*/ inactivarOfferta /*, activarOfferta, RemoveOfferta*/ } from '@/libs/OffersApi/ofertaRequest'
 
 //import CustomAvatar from '@/@core/components/mui/Avatar'
 //import TableOffertStyles from './TableOffers.module.css'
@@ -481,7 +481,7 @@ const TableOffers = ({ tableData }: Props) => {
     setOpenCreate(false)
   }
 
-  const handleCloseUpdate = (type: number) => {
+  const handleCloseUpdate = (/*type: number*/) => {
     setUpdateTrigger(updateTrigger => !updateTrigger)
     setOpenCreate(false)
 
