@@ -51,18 +51,18 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 import DialogNuevoReferido from './DialogNuevoReferido'
-import ButtonCrear from './ButtonCrear'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetCodeReferimiento, GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetReferidos, InsertReferimiento } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { Button } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -121,7 +121,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
+const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -131,12 +131,6 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
   const [data, setData] = useState<Array<ReferidoType>>([])
   const [updated, setUpdateTable] = useState(false)
 
-  const [code, Setcode] = useState<string>('')
-
-  const updateTable = () => {
-    setUpdateTable(updated => !updated)
-    updateCards()
-  }
 
   useEffect(() => {
     GetReferidos(valor.empresaId).then(response => {
@@ -144,17 +138,34 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
         setData(response)
       }
     })
-    GetCodeReferimiento(valor.usuarioid).then(response => {
-      Setcode(response[0].codigo)
-    })
 
   }, [updated])
-
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
 
     return <CustomAvatar src={avatar} size={34} />
+  }
+
+  const handlerClikc = async () => {
+
+    if(code.length == 0){
+
+      const params = {
+        Empresa: valor.empresaId,
+        Usuario: valor.usuarioid
+      }
+  
+      const codigo = await InsertReferimiento(params)
+  
+      code = codigo;
+
+    }
+
+
+
+    setUpdateTable(true)
+
   }
 
 
@@ -224,9 +235,22 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.completado ? 'Yes' : 'No'}
+              {row.original.completado ? 
+                <Typography className='font-medium' color='text.primary'>
+                <CustomAvatar variant='circular' skin='light' color='success'>
+                  <i className={classnames('tabler-check', `text-[28px]`)} />
+                </CustomAvatar>
               </Typography>
+               
+               : 
+               <Typography className='font-medium' color='text.primary'>
+                <CustomAvatar variant='circular' skin='light' color='error'>
+                  <i className={classnames('tabler-x', `text-[28px]`)} />
+                </CustomAvatar>
+              </Typography>
+              
+              }
+              
             </div>
           </div>
         )
@@ -237,7 +261,7 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
+                {new Date(row.original.fecha).toLocaleDateString("es-DO")}
               </Typography>
             </div>
           </div>
@@ -320,12 +344,9 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
             <Buttonexport data={data} />
           </div>
           <div className='step-4'>
-            <ButtonCrear
-              buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
-              Dialog={DialogNuevoReferido}
-              updateTable={updateTable}
-              code={code ?? ''}
-            />
+          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={()=> handlerClikc()}>
+            Compartir Link
+          </Button>
           </div>
         </div>
       </CardContent>
@@ -383,6 +404,9 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
             </tbody>
           )}
         </table>
+
+        <DialogNuevoReferido open={updated} setOpen={setUpdateTable} code={code}></DialogNuevoReferido>
+
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
@@ -395,6 +419,8 @@ const TableReferimientos = ({ updateCards }: { updateCards: () => void }) => {
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
     </Card>
+
+
   )
 }
 

@@ -1,4 +1,4 @@
-export type ClientesTypes2 = {
+export type ClientesTypes = {
   acciones: string
 
   idProfile: number
@@ -13,4 +13,12 @@ export type ClientesTypes2 = {
   confirmPassword: string
   imageUrl: string
   cedula: string
+  pais?: number
+  estado?: number
 }
+
+export type CountryMap = {
+  countryId?: number
+  country?: string
+  countryCode?: string
+}[]

@@ -77,3 +77,15 @@ export const GetUltimasTransacciones = async params => {
     throw new Error(error)
   }
 }
+
+export const GetReportsDataEcommerce = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetReportsDataEcommerce?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

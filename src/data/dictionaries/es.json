@@ -738,14 +738,26 @@
   "Compras": {
     "Crear": "Crear",
     "Clientes": "Clientes",
+    "telefono": "Telefrono",
+    "sexo": "Sexo",
+    "Trackerid": "Trackerid",
+    "placa": "Placa",
     "Categoria": "Categoria",
+    "buscarDelivery": "Buscar Delivery",
+    "tituloDialogCrear": "Crear Nuevo Delivery",
+    "tituloDialogActualizar": "Actualizar Delivery",
+    "fechaCreacion": "Fecha de Creacion",
     "CategoriaTabla": {
       "buscarCategoria": "Buscar Categoria",
       "botonCrear": "Agregar Categoria",
       "categoria": "Categoria",
       "totalProductos": "Total de productos",
       "totalGanacias": "Total de Ganacias",
-      "acciones": "Acciones"
+      "acciones": "Acciones",
+      "Completados": "Completados",
+      "Fallido": "Fallido",
+      "Pagos": "Pagos Pendientes",
+      "Reembolsados": "Reembolsados"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Agregar nueva categoria",
@@ -779,6 +791,7 @@
     "Ordenes": "Ordenes",
     "Reportes": "Reportes",
     "Satisfaccion": "Satisfaccion",
+    "Delivery": "Delivery",
     "Referidos": "Referidos",
     "Tutoriales": "Tutoriales",
     "ComprasSubMenu": {
@@ -883,6 +896,7 @@
         "Contraseña": "Contraseña",
         "Repetir": "Repetir Contraseña",
         "Habilitar": "Habilitar",
+        "Deshabilitar": "Deshabilitar",
         "ListadoClientes": "Listado de Clientes",
         "Esunacategoriaprincipal": "Es una categoria principal?"
       },
@@ -900,7 +914,7 @@
         "Beneficios": "Beneficios",
         "Ingreso": "Ingreso",
         "UltimasTransacciones": "Ultimas Transacciones",
-        "Tarjeta": "Tarjeta",
+        "cliente": "Cliente",
         "Fecha": "Fecha",
         "Estado": "Estado",
         "Monto": "Monto",

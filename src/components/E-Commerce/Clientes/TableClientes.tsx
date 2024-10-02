@@ -75,10 +75,11 @@ import DialogCrearCliente from './DialogCrearCliente'
 import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import type { ClientesTypes2 } from '@/types/apps/Shopping/ClientesTypes'
+import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
 import OptionMenu from '@/@core/components/option-menu'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import Alert from '@mui/material/Alert'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
@@ -174,6 +175,10 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [updateTrigger, setUpdateTrigger] = useState(false)
+  
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const [open, setOpen] = useState<boolean>(false)
 
@@ -187,13 +192,12 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   }
 
   const [type, setType] = useState<number>(0)
-  const [dataCliente, setDataCliente] = useState<ClientesTypes2>()
+  const [dataCliente, setDataCliente] = useState<ClientesTypes>()
 
   const handleClickOpen = (rowdata: any, type: number) => {
     setType(type)
     setOpen(true)
     setDataCliente(rowdata)
-    console.log('DATOS A EDITAR', rowdata)
   }
 
   useEffect(() => {
@@ -210,22 +214,8 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
       })
   }, [empresaId, updateTrigger])
 
-  // useEffect(() => {
-  //   const fetchClientes = async () => {
-  //     try {
-  //       const params = { empresaid: valor.empresaId }
-  //       const result = await GetClientes(params)
 
-  //       setData(result)
-  //     } catch (error) {
-  //       console.error('Error fetching states:', error)
-  //     }
-  //   }
-
-  //   fetchClientes()
-  // }, [valor.empresaId])
-
-  const EditHabilitar = async (row: ClientesTypes2) => {
+  const EditHabilitar = async (row: ClientesTypes) => {
     try {
       const nuevoEstado = !row.isEnable
 
@@ -242,20 +232,21 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         Telefono: row.telefono,
         cedula: row.cedula,
         isEnable: nuevoEstado
+      }).then(resp=>{
+
+        setAlert({ severity: 'success', message: (resp) })
+        window.location.reload()
       })
 
-      // location.reload()
-
-      // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
+    
     } catch (error) {
       console.error('Error al actualizar el estado habilitado:', error)
     }
   }
 
-  // Hooks
-  // const { lang: locale } = useParams()
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, ClientesTypes2>[]>(
+
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, ClientesTypes>[]>(
     () => [
       columnHelper.accessor('acciones', {
         header: () => (
@@ -282,12 +273,18 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
                   }
                 },
                 {
-                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
-                  icon: 'tabler-upload text-[22px]',
+                  text: row.original.isEnable
+                    ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Deshabilitar
+                    : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
+                  icon: row.original.isEnable
+                    ? 'tabler-user-off text-[22px]' 
+                    : 'tabler-user-check text-[22px]',  
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      await EditHabilitar(row.original)
+       
+                        await EditHabilitar(row.original);
+                      
                     }
                   }
                 }
@@ -295,6 +292,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
             />
           </div>
         )
+        
       }),
 
       columnHelper.accessor('nombre', {
@@ -306,7 +304,6 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
               <Typography color='text.primary' className='font-medium'>
                 {row.original.nombre} {row.original.apellido}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
@@ -315,12 +312,10 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         header: 'Correo',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
                 {row.original.correo}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
@@ -329,12 +324,10 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         header: 'Telefono',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
                 {row.original.telefono}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
@@ -343,12 +336,14 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         header: 'Direccion',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                {/* {row.original.pais}
+                <br />
+                {row.original.estado}
+                <br /> */}
                 {row.original.direccion}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
@@ -357,7 +352,6 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitado,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.isEnable === true ? (
@@ -368,7 +362,6 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
                   <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
                 )}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
@@ -379,7 +372,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   )
 
   const table = useReactTable({
-    data: data as ClientesTypes2[],
+    data: data as ClientesTypes[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -407,7 +400,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<ClientesTypes2, 'imageUrl' | 'nombre'>) => {
+  const getAvatar = (params: Pick<ClientesTypes, 'imageUrl' | 'nombre'>) => {
     const { imageUrl } = params
 
     if (imageUrl) {
@@ -423,6 +416,25 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
 
   return (
     <>
+          {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Card>
         <DialogCrearCliente
           open={open}

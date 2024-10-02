@@ -221,8 +221,8 @@ export const getAllStates = async CountryID => {
       method: 'GET'
     })
 
-    return response.json()
+    return await response.json()
   } catch (error) {
-    throw new error(error)
+    console.log(error)
   }
 }

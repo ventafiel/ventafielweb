@@ -1,19 +1,17 @@
 export type ComisionesTableTypes = {
-  id?: number
-  name?: string
-  email?: string
-  imagenVendedor?: string
-  enero: string
-  febrero: string
-  marzo: string
-  abril: string
-  mayo: string
-  junio: string
-  julio: string
-  agosto: string
-  septiembre: string
-  octubre: string
-  noviembre: string
-  diciembre: string
-  total: string
+  abril: number
+  agosto: number
+  diciembre: number
+  enero: number
+  febrero: number
+  julio: number
+  junio: number
+  marzo: number
+  mayo: number
+  noviembre: number
+  octubre: number
+  septiembre: number
+  totals: number
+  sellerId: number
+  sellerName?: string
 }

@@ -739,13 +739,25 @@
     "Crear": "إنشاء",
     "Clientes": "العملاء",
     "Categoria": "فئة",
+    "telefono": "هاتف",
+    "sexo": "جنس",
+    "Trackerid": "معرف التتبع",
+    "placa": "رقم اللوحة",
+    "buscarDelivery": "البحث عن التوصيل",
+    "tituloDialogCrear": "إنشاء توصيل جديد",
+    "tituloDialogActualizar": "تحديث التوصيل",
+    "fechaCreacion": "تاريخ الإنشاء",
     "CategoriaTabla": {
       "buscarCategoria": "البحث عن الفئة",
       "botonCrear": "إضافة فئة",
       "categoria": "الفئة",
       "totalProductos": "إجمالي المنتجات",
       "totalGanacias": "إجمالي الأرباح",
-      "acciones": "الإجراءات"
+      "acciones": "الإجراءات",
+      "Completados": "مكتمل",
+      "Fallido": "فشل",
+      "Pagos": "المدفوعات المعلقة",
+      "Reembolsados": "تم استردادها"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "إضافة فئة جديدة",
@@ -779,6 +791,7 @@
     "Ordenes": "طلبات",
     "Reportes": "تقارير",
     "Satisfaccion": "رضا",
+    "Delivery": "التوصيل",
     "Referidos": "إحالات",
     "Tutoriales": "برامج تعليمية",
     "ComprasSubMenu": {
@@ -883,6 +896,7 @@
         "Contraseña": "كلمة المرور",
         "Repetir": "تكرار كلمة المرور",
         "Habilitar": "تفعيل",
+        "Deshabilitar": "تعطيل",
         "ListadoClientes": "قائمة العملاء",
         "Esunacategoriaprincipal": "هل هي فئة رئيسية؟"
       },
@@ -900,7 +914,7 @@
         "Beneficios": "الأرباح",
         "Ingreso": "الإيرادات",
         "UltimasTransacciones": "أحدث المعاملات",
-        "Tarjeta": "بطاقة",
+        "cliente": "عميل",
         "Fecha": "التاريخ",
         "Estado": "الحالة",
         "Monto": "المبلغ",

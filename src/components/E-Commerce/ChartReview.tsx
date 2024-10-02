@@ -94,7 +94,7 @@ const ChartReview = () => {
       }
     },
     xaxis: {
-      categories: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+      categories: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       axisTicks: { show: false },
       axisBorder: { show: false },
       tickPlacement: 'on',
@@ -151,15 +151,17 @@ const ChartReview = () => {
         setTotalOpinionesSemanal(result[0])
       })
       .catch(error => {
-        console.error('Error fetching states:', error)
+        console.error('Error fetching weekly reviews:', error)
       })
+
+    // Fetch reviews by day
     CountReviewsByDay(params)
       .then((result: ReviewByDay[]) => {
         const dailyReviews = [0, 0, 0, 0, 0, 0, 0]
 
         result.forEach(({ DayOfWeek, ReviewCount }) => {
-          if (DayOfWeek >= 0 && DayOfWeek < 7) {
-            dailyReviews[DayOfWeek] = ReviewCount
+          if (DayOfWeek >= 1 && DayOfWeek <= 7) {
+            dailyReviews[DayOfWeek - 1] = ReviewCount
           }
         })
 
@@ -186,18 +188,15 @@ const ChartReview = () => {
           0
         )
 
-        // Calcula el porcentaje de revisiones positivas
         const percentage = totalReviews ? ((positiveReviews / totalReviews) * 100).toFixed(1) : '0'
 
         setPositiveReviewPercentage(parseFloat(percentage))
       })
-      .catch(error => {
-        console.error('Error fetching reviews by stars:', error)
-      })
+      .catch(error => console.error('Error fetching reviews by stars:', error))
   }, [valor.empresaId])
 
   return (
-    <Card>
+    <Card style={{ height: '100%' }}>
       <CardContent className='flex justify-between gap-2'>
         <div className='flex flex-col justify-between'>
           <div className='flex flex-col gap-y-2'>

@@ -6,7 +6,7 @@ export type ReferidoType = {
   referido: string
   telefono: string
   correo: string
-  fecha?: string
+  fecha: Date
   UsuarioName: string
   UsuarioCorreo: string
   foto:string

@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import TableOrdenes from '@/components/E-Commerce/TableOrdenes'
 import { CountOrdersByStatus } from '@/libs/ShoppingApi/OrdenesRequest'
 import { useTour } from '@reactour/tour'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 interface StatusCount {
   StatusID: number
@@ -30,43 +31,25 @@ function Ordenes() {
 
   const [statusCounts, setStatusCounts] = useState<StatusCount[]>([])
 
-  // const dataCard = [
-  //   {
-  //     title: '56',
-  //     subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.PagosPendientes,
-  //     icon: 'tabler-calendar-time'
-  //   },
-  //   {
-  //     title: '12,689',
-  //     subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Completados,
-  //     icon: 'tabler-checks'
-  //   },
-  //   {
-  //     title: '124',
-  //     subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Reembolsados,
-  //     icon: 'tabler-wallet'
-  //   },
-  //   {
-  //     title: '32',
-  //     subtitle: TraduccionPages(useParams()).Compras.ComprasSubMenu.Labels.Fallido,
-  //     icon: 'tabler-alert-octagon'
-  //   }
-  // ]
+
   const statusMap: Record<number, StatusInfo> = {
     4: {
-      label: 'Pagos Pendientes',
+      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Pagos,
       icon: 'tabler-calendar-time'
     },
     2: {
-      label: 'Completados',
+      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Completados,
+
       icon: 'tabler-checks'
     },
     5: {
-      label: 'Reembolsados',
+      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Reembolsados,
+
       icon: 'tabler-wallet'
     },
     3: {
-      label: 'Fallido',
+      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Fallido,
+
       icon: 'tabler-alert-octagon'
     }
   }
@@ -144,8 +127,10 @@ function Ordenes() {
             })}
           </Grid>
         </CardContent>
-        <TableOrdenes tableData={[]} params={useParams()} />
       </Card>
+        <br/>
+
+        <TableOrdenes tableData={[]} params={useParams()} />
     </>
   )
 }

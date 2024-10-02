@@ -15,8 +15,6 @@ import { styled } from '@mui/material'
 
 // Type Imports
 
-// Component Imports
-import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
 import Link from 'next/link'
 
@@ -59,12 +57,10 @@ const DialogCloseButton = styled(Button)<ButtonProps>({
 })
 
 const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
-  const param = useParams()
 
-  console.log(param)
-
-  console.log(code, 'Hello word')
   const { setCurrentStep, currentStep } = useTour()
+
+  const url = `https://app.ventafiel.com/en/NewUserReferens?code=${code}`
 
   useEffect(() => {
     if (open && currentStep < 4) {
@@ -97,10 +93,6 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
     setOpen(false)
     setCurrentStep(5)
   }
-
-  const qrCode = () => {}
-
-  console.log(qrCode)
 
   // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   //   e.preventDefault()
@@ -146,29 +138,33 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
         <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>
           <Grid container spacing={6}>
             <Grid item xs={12} textAlign={'center'}>
-              <QRCode value={`https://app.ventafiel.com/es/SendEmailPass/${code}`} size={200} color='red'></QRCode>
-            </Grid>
-            <Grid item xs={12} textAlign={'center'}>
-              <Typography>Este es tu codigo QR</Typography>
+              <QRCode value={url} size={200} color='red'></QRCode>
             </Grid>
             <Grid item xs={12} textAlign={'center'}>
               <Typography>
-                {' '}
-                Mienstras mas lo compartas,
-                <br />
-                mas puedes ganar{' '}
-              </Typography>
-            </Grid>
-            <Grid item xs={12} textAlign={'center'}>
-              <Typography>
-                https://app.ventafiel.com/es/SendEmailPass/{code}
+              Este es tu codigo QR  
+              </Typography> 
+              </Grid>
+              <Grid item xs={12} textAlign={'center'}>
+              <Typography> Mienstras mas lo compartas, 
+                <br/>
+               mas puedes ganar </Typography>  
+              </Grid>
+              <Grid item xs={12} textAlign={'center'}>
+                <Typography>
+                {url}
                 <Link href={''}>
                   <i
                     className='tabler-copy'
                     style={{ marginBottom: '-8px', marginLeft: '20px' }}
-                    onClick={() => navigator.clipboard.writeText(`https://app.ventafiel.com/es/SendEmailPass/${code}`)}
+                    onClick={() => navigator.clipboard.writeText(url)}
                   />
                 </Link>
+              </Typography>
+            </Grid>
+          </Grid>
+        </DialogContent>
+        {/* <DialogActions className='justify-center pbs-0 p-6 sm:pbe-16 sm:pli-16'>
               </Typography>
             </Grid>
           </Grid>

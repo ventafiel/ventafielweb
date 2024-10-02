@@ -181,9 +181,9 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
     countryes: [
       {
-        countryId: Number(data.countryes.map(x => x.countryId)),
-        country: String(data.countryes.map(x => x.country)),
-        countryCode: String(data.countryes.map(x => x.countryCode))
+        countryId: Number(data.countryes?.map(x => x.countryId)),
+        country: String(data.countryes?.map(x => x.country)),
+        countryCode: String(data.countryes?.map(x => x.countryCode))
       }
     ],
     contactoprincipal: [
@@ -318,7 +318,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
   const handleInputChange = (field: keyof any, value: any) => {
     setinfoEmpresa(prevState => ({
       ...prevState,
-      contactoprincipal: prevState.contactoprincipal.map(item => ({
+      contactoprincipal: prevState.contactoprincipal?.map(item => ({
         ...item,
         [field]: value
       })) as [any]
@@ -390,7 +390,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChange('nombre', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-
+{/* 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
@@ -402,7 +402,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].id}
                     onChange={e => handleInputChange('id', e.target.value)}
                   ></CustomTextField>
-                </Grid>
+                </Grid> */}
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -495,7 +495,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                     </MenuItem>
 
-                    {estadoOptionsPrincipal.map(option => (
+                    {estadoOptionsPrincipal?.map(option => (
                       <MenuItem key={option.regionId} value={option.regionId}>
                         {option.region}
                       </MenuItem>
@@ -538,7 +538,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6} sm={6} md={4} lg={3}>
+                {/* <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -549,7 +549,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactopagos[0].id}
                     onChange={e => handleInputChangeContactoPago('id', String(e.target.value))}
                   ></CustomTextField>
-                </Grid>
+                </Grid> */}
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -626,7 +626,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                     </MenuItem>
 
-                    {estadoOptionsPago.map(option => (
+                    {estadoOptionsPago?.map(option => (
                       <MenuItem key={option.regionId} value={option.regionId}>
                         {option.region}
                       </MenuItem>
@@ -668,7 +668,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
 
-                <Grid item xs={6} sm={6} md={4} lg={3}>
+                {/* <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
                     label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.ID}
@@ -679,7 +679,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoSistema[0].id}
                     onChange={e => handleInputChangeContactoSistema('id', String(e.target.value))}
                   ></CustomTextField>
-                </Grid>
+                </Grid> */}
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
@@ -756,7 +756,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                       {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                     </MenuItem>
 
-                    {estadoOptionsSistema.map(option => (
+                    {estadoOptionsSistema?.map(option => (
                       <MenuItem key={option.regionId} value={option.regionId}>
                         {option.region}
                       </MenuItem>
