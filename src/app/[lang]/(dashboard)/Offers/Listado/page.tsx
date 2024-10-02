@@ -47,8 +47,10 @@ import { styled } from '@mui/system'
 import { InactivarCategory } from '@/libs/OffersApi/categoriaRequest'
 import { atom, useAtom } from 'jotai'
 import * as React from 'react'
-import type { TooltipProps } from '@mui/material/Tooltip'
-import Tooltip, { tooltipClasses } from '@mui/material/Tooltip'
+//import type { TooltipProps } from '@mui/material/Tooltip'
+//import Tooltip, { tooltipClasses } from '@mui/material/Tooltip'
+import { styled as stiledMaterial } from '@mui/material/styles';
+import Tooltip, { type TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
 //import { useParams } from 'next/navigation'
 
 // Estilos personalizados para ocultar el Radio tradicional
@@ -81,17 +83,17 @@ const StyledButton = styled(Button)<StyledButtonProps>(({ selected, theme }) => 
 //   })
 // }))
 
-const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => (
+const HtmlTooltip = stiledMaterial(({ className, ...props }: TooltipProps) => (
   <Tooltip {...props} classes={{ popper: className }} />
 ))(({ theme }) => ({
   [`& .${tooltipClasses.tooltip}`]: {
     backgroundColor: '#f5f5f9',
     color: 'rgba(0, 0, 0, 0.87)',
     maxWidth: 500,
-    fontSize: theme.typography.pxToRem(12),
-    border: '1px solid #dadde9'
-  }
-}))
+    fontSize: theme.typography.pxToRem(12),  // Aquí asegúrate de que theme esté bien tipado
+    border: '1px solid #dadde9',
+  },
+}));
 
 export const ListadoUpdateTrigger = atom(false)
 
@@ -516,7 +518,7 @@ function Listado() {
                                   id='outlined-basic'
                                   label='Buscar Contenido'
                                   variant='outlined'
-                                  onInput={event => filteringContenido(event, categoryData.id)}
+                                  onInput={(event: React.ChangeEvent<HTMLInputElement>) => filteringContenido(event, categoryData.id)}
                                 />
                               </Grid>
                             </Grid>
