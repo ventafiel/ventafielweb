@@ -43,6 +43,10 @@ export default function Transferencias() {
     }
   ]
 
+  const promedioCompleto = cardsData?.transferenciasPromedioDiario.promedio_diario.toFixed(2) ?? 0
+
+  const promedio = Number(promedioCompleto)
+
   return (
     <div>
       <Grid container spacing={6}>
@@ -77,13 +81,13 @@ export default function Transferencias() {
           <CardStatVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasLocales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}
-            stats={String(10)}
+            stats={String(cardsData?.totalTransferenciasLocales.cantidad_transacciones ?? 0)}
             avatarColor='info'
             avatarIcon='tabler-map-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={String(10)}
+            chipText={String(cardsData?.totalTransferenciasLocales.cantidad_transacciones ?? 0)}
             chipColor='info'
             chipVariant='tonal'
           />
@@ -92,13 +96,13 @@ export default function Transferencias() {
           <CardStatVertical
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.TransferenciasInternacionales}
             subtitle={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Año}
-            stats={String(10)}
+            stats={String(cardsData?.totalTransferenciasInternacionales.cantidad_transacciones ?? 0)}
             avatarColor='error'
             avatarIcon='tabler-world-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={String(10)}
+            chipText={String(cardsData?.totalTransferenciasInternacionales.cantidad_transacciones ?? 0)}
             chipColor='error'
             chipVariant='tonal'
           />
@@ -107,7 +111,7 @@ export default function Transferencias() {
           <LineAreaDailySalesChart2
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.PromedioDiario}
             Subtitulo={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Transacciones}
-            total={cardsData?.transferenciasPromedioDiario.promedio_diario ?? 0}
+            total={promedio}
             series={series}
           />
         </Grid>
