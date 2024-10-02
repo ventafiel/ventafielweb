@@ -65,6 +65,7 @@ export const CountReviewsByStars = async params => {
     throw new Error(error)
   }
 }
+
 export const CountReviewsByStarsFromCurrentWeek = async params => {
   try {
     const response = await fetch(

@@ -48,3 +48,30 @@ export type VentasTableTypes = {
   year: string
   email: string
 }
+
+export type ItemType = {
+  amount: number
+  amountFormat: string
+  contract: string
+  customerName: string
+  customerNo: string
+  date: string
+  goalMonth: number | null
+  invoiceNumber: string | null
+  montlyTarget: number | null
+  qty: number
+  sellerCode: string
+  sellerName: string
+  service: string
+  tiempo: string
+  tipoContrato: string
+  zona: string | null
+}
+
+export type DetalleVentaType = {
+  currentPage: number
+  itemCount: number
+  items: ItemType[]
+  skip: number
+  totalPages: number
+}
