@@ -45,13 +45,17 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
 import type { OrdenType } from '@/types/apps/Shopping/Ordenes'
-import { Link } from '@mui/material'
+import { Button, Checkbox, Link, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrders, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import OptionMenu from '@/@core/components/option-menu'
+import React from 'react'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import sweealert from 'sweetalert2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -110,7 +114,7 @@ const DebouncedInput = ({
 
 interface StatusInfo {
   label: string
-  color: 'success' | 'warning' | 'secondary' | 'error' // Ajusta los colores según sea necesario
+  color: string// Ajusta los colores según sea necesario
 }
 
 // Define el tipo para statusMap
@@ -123,37 +127,108 @@ type Props = {
   tableData: any
 }
 
+type OrdersStatusType = {
+  ID: number,
+  StatusID: number
+}
+
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const statusMap: StatusMap = {
-  2: { label: 'Success', color: 'success' },
-  3: { label: 'Warning', color: 'warning' },
-  4: { label: 'Secondary', color: 'secondary' },
-  5: { label: 'Error', color: 'error' }
+  15: { label: '#FF4C51', color: '#FEECEB' },
+  16: { label: '#00BAD1', color: '#00BAD129' },
+  17: { label: '#436CFF', color: '#436CFF3D' },
+  18: { label: '#FF9F43', color: '#FF9F4329' },
+  19: { label: '#28C76F', color: '#28C76F29' }
 }
+
+
 
 const TableOrdenes = ({ params, tableData }: Props) => {
   const { lang: locale } = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [orders] = useState<OrdersStatusType[]>([])
 
-  // const tableData: OrdenType[] = [
-  //   {
-  //      ID : number,
-  //      ClienteID : number,
-  //      EmpresaID : number,
-  //      PaymentID : number,
-  //      Subtotal : number,
-  //      Total : number,
-  //      StatusID : number,
-  //      Fecha : Date,
-  //      review : number,
-  //      comment : string,
-  //      Cliente :  string ,
-  //      NombreEstado :  string ,
-  //      Pago :  string
-  //   }
-  // ]
+  const handlerClickEvent =  (values:number [], StatusId: number, Descripcion: string) => {
+
+    const params = {
+      Empresaid: valor.empresaId,
+      StatusId: StatusId,
+      usuarioID: valor.usuarioid,
+      Descripcion: Descripcion,
+      orders: values
+    }
+
+    sweealert.fire({
+      title: 'Confirmacion de Cambio de Status',
+      text: 'Estas de acuerdo de cambiar de Status?',
+      icon: 'warning',
+      preConfirm: () => {
+        UpdateStatusOrden(params).then(x=> 
+        {
+          if(x){
+            sweealert.fire({
+              text: 'Status Actualizado correctamente',
+              icon: 'success',
+              preConfirm: () => location.reload()
+            })
+          }
+          else {
+            sweealert.fire({
+              text: 'Ha ocurrido un error Actualizando la Orden',
+              icon: 'error'
+            })
+          }
+        }
+        )
+      }
+    })
+    handleClose()
+  }
+
+  const handlerClickCheck = (order:OrdersStatusType, checked:boolean) => {
+    if(!orders.map(x => x.ID == order.ID).includes(true) && checked == false){
+      if(orders.length > 0 && !orders.map(x=> x.StatusID == order.StatusID).includes(true))
+      {
+
+        sweealert.fire({
+          title: 'Estado de Orden',
+          text: 'Debe de seleccionar ordenes del mismo Status',
+          icon: 'warning'
+        })
+      }
+      else {
+        orders.push(order)
+      }
+    }
+    else {
+      if(checked == true){
+
+        const index = orders.findIndex(x=> x.ID == order.ID)
+
+        if(index >= 0){
+          orders.splice(index, 1);
+        }
+      }
+    }
+  }
+
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const open = Boolean(anchorEl);
+
+  const handleClick =  (status:number, description:string) => {
+    handlerClickEvent(orders.map(x=> x.ID), status, description)
+  };
+
+  const handleClickEvent = (event:any) => { 
+    setAnchorEl(event.currentTarget);
+  }
+
+  const handleClose = () => {
+    setAnchorEl(null);
+
+  };
 
   useEffect(() => {
     const params = {
@@ -178,6 +253,30 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
     () => [
+      {
+        id: 'select',
+        header: ({ table }) => (
+          <Checkbox
+            {...{
+              checked: table.getIsAllRowsSelected(),
+              indeterminate: table.getIsSomeRowsSelected(),
+              onChange: table.getToggleAllRowsSelectedHandler()
+            }}
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            {...{
+              checked: row.getIsSelected(),
+              disabled: !row.getCanSelect(),
+              indeterminate: row.getIsSomeSelected(),
+              onChange: row.getToggleSelectedHandler(),
+              onClick: ()=> handlerClickCheck({ID: row.original.ID, StatusID: row.original.StatusID}, row.getIsSelected())
+            }}
+            
+          />
+        )
+      },
       columnHelper.accessor('Id', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
         cell: ({ row }) => (
@@ -190,7 +289,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
         cell: ({ row }) => (
           <Typography>
-            {row.original.Fecha ? format(new Date(row.original.Fecha), 'dd/MM/yyyy') : 'No disponible'}
+            {row.original.Fecha ? format(new Date(row.original.Fecha), 'MMM d, yyyy, h:mm a') : 'No disponible'}
           </Typography>
         )
       }),
@@ -209,10 +308,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
         // <Typography>{row.original.customer}</Typography>
       }),
-      columnHelper.accessor('payment', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Pago,
-        cell: ({ row }) => <Typography>{row.original.Pago}</Typography>
-      }),
       columnHelper.accessor('status', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
         cell: ({ row }) => {
@@ -223,7 +318,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               <Typography color='text.primary' className='font-medium'>
                 <Chip
                   label={row.original.NombreEstado || statusInfo.label}
-                  color={statusInfo.color}
+                  style={{backgroundColor: statusInfo.color, color: statusInfo.label}}
                   size='small'
                   variant='tonal'
                 />
@@ -232,36 +327,56 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           )
         }
       })
-      // ,
-      // columnHelper.accessor('action', {
-      //   header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
-      //   cell: () => (
-      //     <div className='flex items-center'>
-      //       <OptionMenu
-      //         iconClassName='text-[22px] text-textSecondary step-5'
-      //         tourProps={5}
-      //         tourClass='step-6'
-      //         options={[
-      //           {
-      //             text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Modificar,
-      //             icon: 'tabler-download text-[22px]',
-      //             menuItemProps: {
-      //               className: 'flex items-center gap-2 text-textSecondary'
-      //             }
-      //           },
-      //           {
-      //             text: TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Eliminar,
-      //             icon: 'tabler-edit text-[22px]',
-      //             menuItemProps: {
-      //               className: 'flex items-center gap-2 text-textSecondary'
-      //             }
-      //           }
-      //         ]}
-      //       />
-      //     </div>
-      //   ),
-      //   enableSorting: false
-      // })
+      ,
+      columnHelper.accessor('action', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
+        cell: ({row}) => (
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary step-5'
+              tourProps={5}
+              tourClass='step-6'
+              options={[
+                {
+                  text: 'Listo para Recoger',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    style: {backgroundColor: '#00BAD129', color: '#00BAD1'},
+                    onClick: () => handlerClickEvent([row.original.ID], 16, 'Listo para Recoger')
+                  },
+
+                },
+                {
+                  text: 'En salida para Entrega',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    style: {backgroundColor: '#436CFF3D', color: '#436CFF'},
+                    onClick: () => handlerClickEvent([row.original.ID], 17, 'En salida para Entrega')
+                  }
+                },
+                {
+                  text: 'Despachado',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    style: {backgroundColor: '#FF9F4329', color:'#FF9F43'},
+                    onClick: () => handlerClickEvent([row.original.ID], 18, 'Despachado')
+                  }
+                },
+                {
+                  text: 'Entregado',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    style: {backgroundColor: '#28C76F29', color: '#28C76F'},
+                    onClick: () => handlerClickEvent([row.original.ID], 19, 'Entregado')
+                  }
+                  
+                },
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
+      })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -329,7 +444,46 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             </CustomTextField>
 
             <div className='step-4'>
-              <Buttonexport data={data} />
+              <Buttonexport data={data}/>
+            </div>
+            <div>
+              <Button 
+                    id="basic-button"
+                    aria-controls={open ? 'basic-menu' : undefined}
+                    aria-haspopup="true"
+                    aria-expanded={open ? 'true' : undefined}
+                    variant={'contained'} 
+                    endIcon={<KeyboardArrowDownIcon/>}
+                    onClick={handleClickEvent}
+                      >
+                Acciones 
+              </Button>
+              <Menu
+               id="basic-menu"
+               anchorEl={anchorEl}
+               open={open}
+               onClose={handleClose}
+               MenuListProps={{
+                 'aria-labelledby': 'basic-button',
+               }}
+               >
+                <MenuItem 
+                onClick={() => {handleClick(16, 'Listo para Recoger') }} 
+                style={{backgroundColor: '#00BAD129', color: '#00BAD1'}}>Listo para Recoger</MenuItem>
+                <br></br>
+                <MenuItem 
+                onClick={() => {handleClick(17, 'En salida para Entrega') }} 
+                style={{backgroundColor: '#436CFF3D', 
+                color: '#436CFF'}}>En salida para Entrega</MenuItem>
+                <br></br>
+                <MenuItem 
+                onClick={() => {handleClick(18, 'Despachado') }} 
+                style={{backgroundColor: '#FF9F4329', color:'#FF9F43'}}>Despachado</MenuItem>
+                <br></br>
+                <MenuItem 
+                onClick={() => {handleClick(19, 'Entregado') }} 
+                style={{backgroundColor: '#28C76F29', color: '#28C76F'}}>Entregado</MenuItem>
+              </Menu>
             </div>
           </div>
         </div>

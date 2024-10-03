@@ -244,7 +244,7 @@ function AddProductos() {
       field: 'actions',
       headerName: 'Actions',
       width: 150,
-      renderCell: (params) => (
+      renderCell: (params:any) => (
         <>
           {/* <IconButton
             onClick={() => handleEditClick(params.row.config_id)}
