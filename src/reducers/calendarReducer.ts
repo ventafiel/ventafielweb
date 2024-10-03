@@ -50,6 +50,7 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
 
       const index = calendars.selectedCalendars.indexOf(action.calendar as string)
 
+
       if (index !== -1) {
         selected_calendars.splice(index, 1)
       } else {
@@ -61,9 +62,23 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         selected_calendars.includes(event.extendedProps.calendar as CalendarFiltersType)
       )
 
-
-
       return { ...calendars, events: selected_events, selectedCalendars: selected_calendars }
+    }
+
+    case 'selected_Operador': {
+
+      let selected_events:any = []
+
+      if(action.Operador == 0){
+        selected_events = events
+      }
+      else {
+        selected_events = events.filter(event =>
+          event.articulo == action.Operador
+        )
+      }
+
+      return { ...calendars, events: selected_events }
     }
 
     case 'selected_all_calendars': {

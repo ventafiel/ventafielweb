@@ -24,12 +24,20 @@ import { useEffect, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useTour } from '@reactour/tour'
+import { MenuItem, Select } from '@mui/material'
+import CustomTextField from '@/@core/components/mui/TextField'
+import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
 
 type ServicesFilresTypes = {
   result?: {
     Id: number
     Nombre: string
   }[]
+}
+
+type Operadores = {
+  operadores?: { OperadorId: number; Operador: string, ServicioId: number }[]
+  operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
 }
 
 const SidebarLeft = (props: SidebarLeftProps) => {
@@ -47,6 +55,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleCalendarsUpdate,
     handleLeftSidebarToggle,
     handleAddEventSidebarToggle,
+    handlerFilterOperador,
     handleLeftSidebarHoliday
   } = props
 
@@ -56,13 +65,16 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
   const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
+  const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ZonaType[])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
+  const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
 
   useEffect(() => {
     SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
+    SetOperador(OperadoresData.data as Operadores)
     handleAllCalendars(true)
   }, [DataLocalidades.data, RequestServicios.data])
 
@@ -115,6 +127,33 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const handleSidebarToggleSidebarHoliday = () => {
     handleSelectEvent(null)
     handleLeftSidebarHoliday()
+  }
+
+  const handlerOperarios = () => {
+    return (
+      <div>
+      <Typography variant='h5'>
+        Filtro de Operadores
+      </Typography>
+      <CustomTextField
+        fullWidth
+        select
+        onChange={(x)=> handlerFilterOperador(Number(x.target.value))}
+        defaultValue={0}
+        >
+        <MenuItem value={0}>
+            All Operadores
+        </MenuItem>
+        {Operador.operadores?.map(x=> 
+        (
+          <MenuItem key={x.OperadorId} value={x.OperadorId}>
+          {x.Operador}
+        </MenuItem>
+        )
+        )}
+        </CustomTextField>
+      </div>
+    )
   }
 
   if (renderFilters) {
@@ -201,6 +240,18 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           />
           {renderFilters}
         </div>
+        <Divider className='is-full' />
+        <div className='flex flex-col p-6 is-full'>
+
+        {TipoNegocio == 2 ? 
+        (
+          
+          handlerOperarios()
+        )
+          :null  
+        }
+        </div>
+        
       </Drawer>
     )
   } else {
