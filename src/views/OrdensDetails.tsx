@@ -29,7 +29,7 @@ export default function OrdenesDetail() {
 
   const orden = search.get('orden')
   const [data, setData] = useState<productosType>()
-  const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
+  // const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
   const [dataClient, setDataClient] = useState<OrdenType>()
   const [dataCountOrders, setDataCountOrders] = useState<number>(0)
   const router = useRouter()
@@ -60,7 +60,9 @@ export default function OrdenesDetail() {
     GetOrdenesDetalles(orden)
       .then(result => {
         setData(result.order_details[0])
-        setdataActivityOrden(result.orden_Activity)
+
+        //setdataActivityOrden(result.orden_Activity)
+        
       })
       .catch(error => {
         console.error('Error fetching states:', error)
