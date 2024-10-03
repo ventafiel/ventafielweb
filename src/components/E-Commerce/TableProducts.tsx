@@ -140,7 +140,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [DrawerData, SetDrawerData] = useState({} as ProductosTypes2)
+  const [DrawerData,] = useState({} as ProductosTypes2)
 
   // const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
   const [statusCategoria, setCategoria] = useState<string>('0')

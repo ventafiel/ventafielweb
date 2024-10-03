@@ -36,7 +36,7 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import type { CategoriaTypes, subCategoryTypes } from '@/types/apps/Shopping/CategoriaTypes'
+import type { CategoriaTypes/*, subCategoryTypes*/ } from '@/types/apps/Shopping/CategoriaTypes'
 
 // Component Imports
 //import AddUserDrawer from './AddUserDrawer'
@@ -48,7 +48,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { Checkbox, CircularProgress, Chip } from '@mui/material'
+import { /*Checkbox,*/ CircularProgress, Chip } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
@@ -57,8 +57,8 @@ import ButtonCrear from './ButtonCrear'
 import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
-import { Values } from '../../../types/apps/UserInfo'
-import Accesos from '../../LoyaltyComponents/MiEmpresa/RolesAccesos'
+//import { Values } from '../../../types/apps/UserInfo'
+//import Accesos from '../../LoyaltyComponents/MiEmpresa/RolesAccesos'
 import type { SnackbarCloseReason } from '@mui/material/Snackbar'
 import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
@@ -151,13 +151,13 @@ const TablaCategoria = () => {
   }
 
   const [deleteErroropen, setDeleteErrorOpen] = React.useState(false)
-  const [TypeMessage, setTypeMessage] = useState('')
+  const [TypeMessage, setTypeMessage] = useState<'error' | 'warning' | 'info' | 'success'>('info')
 
   const [ErrorMessage, setErrorMessage] = useState('')
 
-  const handleClick = () => {
-    setOpen(true)
-  }
+  // const handleClick = () => {
+  //   setOpen(true)
+  // }
 
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
     if (reason === 'clickaway') {

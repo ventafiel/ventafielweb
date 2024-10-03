@@ -60,7 +60,7 @@ import Paper from '@mui/material/Paper'
 import { ProductsDataAtom } from '@/components/E-Commerce/Products/ProductsAtoms'
 import { useAtom } from 'jotai'
 import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
+//import EditIcon from '@mui/icons-material/Edit';
 
 type FileProp = {
   name: string
@@ -159,7 +159,7 @@ function EditProductos() {
 
   const [variantCounter, setVariantCounter] = useState(0)
   const [, setVariantList] = useState<productConfg[]>([])
-  const [variantIdsToDelete, setvariantIdsToDelete] = useState<number[]>([])
+  //const [/*variantIdsToDelete,*/ setvariantIdsToDelete] = useState<number[]>([])
 
   const handleSizeChange = (event: SelectChangeEvent) => {
     console.log('sizeevent: ', event)
@@ -263,7 +263,7 @@ function EditProductos() {
       ...value,
       productConfg: value.productConfg.filter((row) => row.config_id !== id)
     })
-    setvariantIdsToDelete(prevValue => [...prevValue, id])
+    //setvariantIdsToDelete(prevValue => [...prevValue, id])
     DeleteVariants(id)
   };
 
