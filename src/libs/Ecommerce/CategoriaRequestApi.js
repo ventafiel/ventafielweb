@@ -101,7 +101,10 @@ export const UpdateCategory = async params => {
 }
 
 export const DeleteCategory = async params => {
+  var Respuesta = {};
+
   try {
+
     await fetch(`${Ecommerce}/Ecommerce/Categorias/DeleteCategory?EmpresaId=${params.empresaId}&id=${params.id}`, {
       method: 'DELETE',
 
@@ -109,7 +112,31 @@ export const DeleteCategory = async params => {
         'Content-Type': 'application/json'
       }
     })
+      .then(async (response) => {
+        if (!response.ok) {
+          // Captura del error
+          const errorMessage = await response.text(); // Obtener el mensaje de error del cuerpo
+
+          throw new Error(`${errorMessage}`);
+        }
+
+        return response.json();  // Si la solicitud es exitosa
+      })
+      .then((data) => {
+        console.log("Recurso eliminado:", data);
+        Respuesta = { error: "Categoria eliminada !", resp: data, from: 'success' }
+      })
+      .catch((error) => {
+
+        console.error("Se produjo un error:", error);
+
+        Respuesta = { error: error.message, from: 'error' }
+      });
+
+    return Respuesta
+
   } catch (error) {
+    console.log("error: ", error)
     throw new Error(error)
   }
 }

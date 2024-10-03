@@ -16,4 +16,10 @@ export type TransferenciaCard = {
   transferenciasPromedioDiario: {
     promedio_diario: number
   }
+  totalTransferenciasLocales: {
+    cantidad_transacciones: number
+  }
+  totalTransferenciasInternacionales: {
+    cantidad_transacciones: number
+  }
 }

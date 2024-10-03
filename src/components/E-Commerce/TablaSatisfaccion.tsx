@@ -2,21 +2,13 @@
 
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
-
+import * as React from 'react'
 // // Next Imports
-// import Link from 'next/link'
-// import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 
-// import CardHeader from '@mui/material/CardHeader'
-// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-
-// import Grid from
-// import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
 
 // import IconButton from '@mui/material/IconButton'
 
@@ -45,45 +37,19 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-// import type { ThemeColor } from '@core/types'
-// import type { UsersType } from '@/types/apps/userTypes'
-
-// import type { Locale } from '@configs/i18n'
-
 // Component Imports
-//import TableFilters from './TableFilters'
-//import AddUserDrawer from './AddUserDrawer'
-// import OptionMenu from '@core/components/option-menu'
-import TablePaginationComponent from '@components/TablePaginationComponent'
+
+//import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-// // Util Imports
-// import { getInitials } from '@/utils/getInitials'
-
-// import { getLocalizedUrl } from '@/utils/i18n'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
 import { Icon } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 
-// import CustomAvatar from '@/@core/components/mui/Avatar'
-// import { getInitials } from '@/utils/getInitials'
 import { GetSatisfaccion } from '@/libs/ShoppingApi/OrdenesRequest'
 
-// import { TraduccionPages } from '@/utils/TraduccionPages'
-// import Buttonexport from '../utils/Buttonexport'
-
-// import AddNewProductDialog from './AddNewProduct'
-
-// import CardsGanadoresSorteo from './cardsGanadoresSorteo'
-// import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
-// import Table from '@mui/material/Table'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
@@ -99,17 +65,6 @@ declare module '@tanstack/table-core' {
 type UsersTypeWithAction = any & {
   action?: string
 }
-
-// type UserRoleType = {
-//   [key: string]: { icon: string; color: string }
-// }
-
-// type UserStatusType = {
-//   [key: string]: ThemeColor
-// }
-
-// Styled Components
-// const Icon = styled('i')({})
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -184,18 +139,19 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [reviewFilter, setReviewFilter] = useState<string | ''>('') 
+  const [reviewFilter, setReviewFilter] = useState<string | ''>('')
   // const [status, setStatus] = useState<Ratings[]>()
+
   const filteredData = useMemo(() => {
-    if (!data) return []; 
-    
+    if (!data) return []
+
     if (reviewFilter !== '') {
-      return data.filter(item => item.review == reviewFilter);
+      return data.filter(item => item.review == reviewFilter)
     }
-  
-    return data;
-  }, [data, reviewFilter]);
-  
+
+    return data
+  }, [data, reviewFilter])
+
   // Hooks
   // const { lang: locale } = useParams()
 
@@ -215,28 +171,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, Ratings>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('nombreProducto', {
         header: 'Producto',
         cell: ({ row }) => (
@@ -347,14 +281,14 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   )
 
   const table = useReactTable({
-    data: filteredData as any[] ,
+    data: filteredData as any[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
     },
     state: {
       rowSelection,
-      globalFilter,
+      globalFilter
     },
     initialState: {
       pagination: {
@@ -391,10 +325,8 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
     } else return <CustomAvatar skin='light' size={34} />
   }
 
-
-  
   return (
-    <>
+    <React.Fragment>
       <Card>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -421,7 +353,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
               className='is-[100px]'
               SelectProps={{ displayEmpty: true }}
               style={{ display: 'flex', alignItems: 'center' }}
-              onChange={e => setReviewFilter(e.target.value === '' ? '' : String(e.target.value))} 
+              onChange={e => setReviewFilter(e.target.value === '' ? '' : String(e.target.value))}
               value={reviewFilter}
             >
               <MenuItem value=''>Todos</MenuItem>
@@ -509,7 +441,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
-    </>
+    </React.Fragment>
   )
 }
 

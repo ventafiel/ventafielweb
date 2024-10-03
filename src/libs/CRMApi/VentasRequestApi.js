@@ -14,3 +14,18 @@ export const GetVentasList = async params => {
     throw new Error(error)
   }
 }
+
+export const GetSalesDetailsByMoths = async params => {
+  try {
+    const response = await fetch(
+      `${CrmApi}/CRM/Vendedores/GetSalesDetailsByMoths?sellerCode=${params.sellerCode}&Month=${params.month}&year=${params.year}&CompanyId=${params.CompanyId}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
