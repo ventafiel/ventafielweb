@@ -33,6 +33,7 @@
     "@mui/material": "5.15.12",
     "@mui/material-nextjs": "5.15.11",
     "@mui/styles": "^5.16.6",
+    "@mui/x-data-grid": "^7.18.0",
     "@mui/x-date-pickers": "^7.7.1",
     "@paypal/checkout-server-sdk": "^1.0.3",
     "@paypal/paypal-server-sdk": "0.5.1",
