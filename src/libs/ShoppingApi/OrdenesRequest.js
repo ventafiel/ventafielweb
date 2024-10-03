@@ -66,6 +66,21 @@ export const CountReviewsByStars = async params => {
   }
 }
 
+export const CountReviewsByStarsFromCurrentWeek = async params => {
+  try {
+    const response = await fetch(
+      `${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStarsFromCurrentWeek?empresaid=${params.empresaid}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const CountReviewsByDay = async params => {
   try {
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByDay?empresaid=${params.empresaid}`, {

@@ -16,5 +16,11 @@ type OffertsIdDTO = {
   fecha_inicio: string
   fecha_fin: string
   img1: string
+  img2: string
+  img3: string
   estado: string
+  likes: number
+  views: number
+  comments: number
+  
 }

@@ -60,10 +60,10 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type { VentasTableTypes } from '@/types/apps/CRM/VentasTableTypes'
-import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
-import { GetVentasList } from '@/libs/CRMApi/VentasRequestApi'
+import type { VentasTableTypes, ItemType } from '@/types/apps/CRM/VentasTableTypes'
+import { GetSalesDetailsByMoths, GetVentasList } from '@/libs/CRMApi/VentasRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import DetalleVentaDrawer from './DetalleVentaDrawer'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -129,18 +129,13 @@ const TableVentas = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [year, setYear] = useState('2024')
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  //const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [open, setOpen] = useState(false)
 
   const [data, setData] = useState<Array<VentasTableTypes>>([])
 
-  //const [updated, setUpdateTable] = useState(false)
-
-  const [dataDetails /* setDataDatails */] = useState()
-
-  //const [updated, setUpdateTable] = useState(false)
-
-  const [openInfo, setOpenInfo] = useState<boolean>(false)
+  const [dataDatail, setDataDetail] = useState<Array<ItemType>>([])
+  const [total, setTotal] = useState(0)
+  const [mes, setMes] = useState(0)
 
   const param = {
     CompanyId: valor.companycode,
@@ -155,19 +150,21 @@ const TableVentas = () => {
     })
   }, [year])
 
-  /* const handleClickOpen = (rowdata: any, type: number) => {
-    if (type == 0) {
-      setOpenInfo(true)
-      setDataDatails(rowdata)
+  const handleClickOpen = (row: VentasTableTypes, month: number) => {
+    const parametros = {
+      year: row.year,
+      month: month,
+      sellerCode: row.sellerCode,
+      CompanyId: valor.companycode
     }
-  } */
 
-  const handleClose = () => {
-    setOpenInfo(false)
-  }
+    setTotal(row.totals)
+    setMes(month)
 
-  const handleCloseUpdate = () => {
-    setOpenInfo(false)
+    GetSalesDetailsByMoths(parametros).then(response => {
+      setDataDetail(response.items)
+    })
+    setOpen(prev => !prev)
   }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -176,16 +173,16 @@ const TableVentas = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-                  {getAvatar({ avatar: row.original.sellerCode })}
+            {getAvatar({ avatar: row.original.sellerCode })}
             <div className='flex flex-col'>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.sellerName}
-                    </Typography>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.email}
-                    </Typography>
-              </div>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.sellerName}
+              </Typography>
+              <Typography className='font-medium' color='text.secundary'>
+                {row.original.email}
+              </Typography>
             </div>
+          </div>
         )
       }),
       columnHelper.accessor('january', {
@@ -193,8 +190,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.january}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 1)
+                }}
+              >
+                {row.original.january != 0 ? row.original.january : ''}
               </Typography>
             </div>
           </div>
@@ -205,8 +207,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.february}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 2)
+                }}
+              >
+                {row.original.february != 0 ? row.original.february : ''}
               </Typography>
             </div>
           </div>
@@ -217,8 +224,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.march}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 3)
+                }}
+              >
+                {row.original.march != 0 ? row.original.march : ''}
               </Typography>
             </div>
           </div>
@@ -229,8 +241,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.april}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 4)
+                }}
+              >
+                {row.original.april != 0 ? row.original.april : ''}
               </Typography>
             </div>
           </div>
@@ -241,8 +258,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.may}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 5)
+                }}
+              >
+                {row.original.may != 0 ? row.original.may : ''}
               </Typography>
             </div>
           </div>
@@ -253,8 +275,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.june}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 6)
+                }}
+              >
+                {row.original.june != 0 ? row.original.june : ''}
               </Typography>
             </div>
           </div>
@@ -265,8 +292,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.july}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 7)
+                }}
+              >
+                {row.original.july != 0 ? row.original.july : ''}
               </Typography>
             </div>
           </div>
@@ -277,8 +309,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.august}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 8)
+                }}
+              >
+                {row.original.august != 0 ? row.original.august : ''}
               </Typography>
             </div>
           </div>
@@ -289,8 +326,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.september}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 9)
+                }}
+              >
+                {row.original.september != 0 ? row.original.september : ''}
               </Typography>
             </div>
           </div>
@@ -301,8 +343,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.october}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 10)
+                }}
+              >
+                {row.original.october != 0 ? row.original.october : ''}
               </Typography>
             </div>
           </div>
@@ -313,8 +360,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.november}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 11)
+                }}
+              >
+                {row.original.november != 0 ? row.original.november : ''}
               </Typography>
             </div>
           </div>
@@ -325,8 +377,13 @@ const TableVentas = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.december}
+              <Typography
+                className='font-medium text-blue-500 cursor-pointer'
+                onClick={() => {
+                  handleClickOpen(row.original, 12)
+                }}
+              >
+                {row.original.december != 0 ? row.original.december : ''}
               </Typography>
             </div>
           </div>
@@ -385,7 +442,14 @@ const TableVentas = () => {
 
   return (
     <div>
-      <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
+      <DetalleVentaDrawer
+        open={open}
+        data={dataDatail}
+        total={total}
+        titulo='Detalle de la Venta'
+        setOpen={setOpen}
+        mes={mes}
+      />
 
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>

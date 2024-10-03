@@ -27,8 +27,8 @@ type Props = {
   TotalString?: string
   Porcertanje?: number
   series: Array<{ data: number[] }>
-  width: string
-  height: string
+  width?: string
+  height?: string
 }
 
 const LineAreaYearlySalesChart = ({ title, subheader, Total, Porcertanje, series, height, width,TotalString }: Props) => {

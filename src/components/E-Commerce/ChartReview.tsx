@@ -19,7 +19,11 @@ import type { ApexOptions } from 'apexcharts'
 // Util Imports
 import { rgbaToHex } from '@/utils/rgbaToHex'
 import { useEffect, useState } from 'react'
-import { CountReviewsByWeek, CountReviewsByDay, CountReviewsByStars } from '@/libs/ShoppingApi/OrdenesRequest'
+import {
+  CountReviewsByWeek,
+  CountReviewsByDay,
+  CountReviewsByStarsFromCurrentWeek
+} from '@/libs/ShoppingApi/OrdenesRequest'
 
 // const serverMode = getServerMode()
 
@@ -170,7 +174,7 @@ const ChartReview = () => {
       .catch(error => {
         console.error('Error fetching daily reviews:', error)
       })
-    CountReviewsByStars(params)
+    CountReviewsByStarsFromCurrentWeek(params)
       .then((result: StarCount[]) => {
         const starCounts = result.reduce(
           (acc: { [key: number]: number }, item: StarCount) => {
