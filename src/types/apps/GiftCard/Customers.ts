@@ -18,8 +18,8 @@ export type CustomersCardType = {
     activos?: number
     inactivos?: number
     total?: number
-    consumoDelAnio?: number
-    compraDelAnio?: number
+    consumoDelAnio?: { total: number; mes: number }[]
+    compraDelAnio?: { total: number; mes: number }[]
     totalClientes?: number
   }
 }

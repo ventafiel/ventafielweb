@@ -14,10 +14,14 @@ export type BalanceCardsType = {
   consumesOfYear?: { months: number; total: number }[]
   weekCardCount?: never[]
   balancePorcentage?: {
-    balanceTotal?: number
+    balanceTotal: number
     porcentage?: number
   }
-  consumoDelAnio?: number
-  compraDelAnio?: number
-  transferencias?: number
+  consumoDelAnio?: { total: number; mes: number }[]
+  compraDelAnio?: { total: number; mes: number }[]
+  transferencias?: { total: number; dia: number }[]
+  balanceTotal?: {
+    balanceTotal: number
+    porcentaje?: number
+  }
 }
