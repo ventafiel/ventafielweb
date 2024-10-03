@@ -249,7 +249,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.monto_ultimo_consumo}
+                {row.original.monto_ultimo_consumo || 0}
               </Typography>
             </div>
           </div>
@@ -261,7 +261,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.balance}
+                ${row.original.balance}
               </Typography>
             </div>
           </div>

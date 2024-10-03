@@ -101,31 +101,16 @@ const renderTabPanels = (
   })
 }
 
-export const EarningReportsWithTabs = ({ SeriesOrdenes, SeriesTransacciones }: any) => {
+type props ={
+
+    tabData: TabType[]
+
+}
+
+export const EarningReportsWithTabs = ({ tabData }: props) => {
   const params = useParams()
 
-  const tabData: TabType[] = [
-    {
-      type: 'orders',
-      avatarIcon: 'tabler-shopping-cart',
-      series: [{ data: SeriesOrdenes }]
-    },
-    {
-      type: 'sales',
-      avatarIcon: 'tabler-chart-bar',
-      series: [{ data: SeriesTransacciones }]
-    },
-    {
-      type: 'profit',
-      avatarIcon: 'tabler-currency-dollar',
-      series: [{ data: [10, 22, 27, 33, 42, 32, 27, 22, 8] }]
-    },
-    {
-      type: 'income',
-      avatarIcon: 'tabler-chart-pie-2',
-      series: [{ data: [5, 9, 12, 18, 20, 25, 30, 36, 48] }]
-    }
-  ]
+
 
   // States
   const [value, setValue] = useState<TabCategory>('orders')
@@ -264,9 +249,7 @@ export const EarningReportsWithTabs = ({ SeriesOrdenes, SeriesTransacciones }: a
               value='add'
               label={
                 <div className='flex flex-col items-center justify-center is-[110px] bs-[100px] border border-dashed rounded-xl'>
-                  <CustomAvatar variant='rounded' size={34}>
-                    <i className='tabler-plus text-textSecondary' />
-                  </CustomAvatar>
+                
                 </div>
               }
             />

@@ -10,12 +10,11 @@ export const GetReservaciones = async (params) => {
             }
         )
 
-        return response.json()
+        return await response.json()
         
     }
     catch(error){
         console.log('Error: ', error)
-        throw new Error(error)
     }
 }
 
@@ -139,6 +138,22 @@ export const CreateReservaciones_Disponibles = async (params) => {
         throw new Error(error)
     }
 }
+
+export const InsertTipoNegocio = async (params) => {
+    try {
+     await fetch(`${ReservacionesApi}/Reservas/InsertTipoNegocio?empresaid=${params.empresaid}&TipoNegocio=${params.negocio}`, 
+            {
+                method: 'POST'
+            }
+        )
+    }
+    catch(error){
+        console.log('Error: ', error)
+        throw new Error(error)
+    }
+}
+
+
 
 export const CreateReservacion_Personal = async (params) => {
     try {

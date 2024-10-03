@@ -739,6 +739,14 @@
     "Crear": "Create",
     "Clientes": "Customers",
     "Categoria": "Category",
+    "telefono": "Phone",
+    "sexo": "Gender",
+    "Trackerid": "Tracker ID",
+    "placa": "License Plate",
+    "buscarDelivery": "Search Delivery",
+    "tituloDialogCrear": "Create New Delivery",
+    "tituloDialogActualizar": "Update Delivery",
+    "fechaCreacion": "Creation Date",
     "CategoriaTabla": {
       "buscarCategoria": "Search Category",
       "botonCrear": "Add Category",
@@ -746,7 +754,11 @@
       "totalProductos": "Total Products",
       "totalGanacias": "Total Profits",
       "estado": "State",
-      "acciones": "Actions"
+      "acciones": "Actions",
+      "Completados": "Completed",
+      "Fallido": "Failed",
+      "Pagos": "Pending Payments",
+      "Reembolsados": "Refunded"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Add New Category",
@@ -780,6 +792,7 @@
     "Ordenes": "Orders",
     "Reportes": "Reports",
     "Satisfaccion": "Satisfaction",
+    "Delivery": "Delivery",
     "Referidos": "Referrals",
     "Tutoriales": "Tutorials",
     "ComprasSubMenu": {
@@ -907,7 +920,7 @@
         "Beneficios": "Profits",
         "Ingreso": "Revenue",
         "UltimasTransacciones": "Latest Transactions",
-        "Tarjeta": "Card",
+        "cliente": "Client",
         "Fecha": "Date",
         "Estado": "Status",
         "Monto": "Amount",

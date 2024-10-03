@@ -31,24 +31,30 @@ export const InsertarCliente = async params => {
       estado: params.estado
     })
 
-    await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
       method: 'POST',
 
       headers: {
         'Content-Type': 'application/json'
       },
-      body: data
-    })
+      body: data 
+
+    
+    }
+  
+  )
+    
+    return response.json()
+
   } catch (error) {
     throw new Error(error)
   }
 }
 
 export const EditarCliente = async params => {
-  console.log('Estos son los parametros', params)
 
   try {
-    await fetch(`${Ecommerce}/Ecommerce/Clientes/EditarCliente`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditarCliente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -68,7 +74,11 @@ export const EditarCliente = async params => {
         pais: params.pais,
         estado: params.estado
       })
+    
     })
+
+    return response.json()
+
   } catch (error) {
     throw new Error(error)
   }
@@ -76,7 +86,7 @@ export const EditarCliente = async params => {
 
 export const EditIsEnable = async params => {
   try {
-    await fetch(`${Ecommerce}/Ecommerce/Clientes/EditIsEnable`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditIsEnable`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -95,6 +105,9 @@ export const EditIsEnable = async params => {
         imageUrl: params.imageUrl
       })
     })
+
+    return response.json()
+
   } catch (error) {
     throw new Error(error)
   }

@@ -19,4 +19,5 @@ export type BalanceCardsType = {
   }
   consumoDelAnio?: number
   compraDelAnio?: number
+  transferencias?: number
 }

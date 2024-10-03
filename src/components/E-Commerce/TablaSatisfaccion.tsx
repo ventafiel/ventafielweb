@@ -42,14 +42,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-// // Util Imports
-// import { getInitials } from '@/utils/getInitials'
-
-// import { getLocalizedUrl } from '@/utils/i18n'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
 //import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
@@ -147,6 +139,21 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [reviewFilter, setReviewFilter] = useState<string | ''>('')
+  // const [status, setStatus] = useState<Ratings[]>()
+
+  const filteredData = useMemo(() => {
+    if (!data) return []
+
+    if (reviewFilter !== '') {
+      return data.filter(item => item.review == reviewFilter)
+    }
+
+    return data
+  }, [data, reviewFilter])
+
+  // Hooks
+  // const { lang: locale } = useParams()
 
   useEffect(() => {
     const params = {
@@ -274,7 +281,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   )
 
   const table = useReactTable({
-    data: data as any[],
+    data: filteredData as any[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -346,21 +353,23 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
               className='is-[100px]'
               SelectProps={{ displayEmpty: true }}
               style={{ display: 'flex', alignItems: 'center' }}
+              onChange={e => setReviewFilter(e.target.value === '' ? '' : String(e.target.value))}
+              value={reviewFilter}
             >
               <MenuItem value=''>Todos</MenuItem>
-              <MenuItem value='5 Estrellas'>
+              <MenuItem value='5'>
                 5&nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
-              <MenuItem value='4 Estrellas'>
+              <MenuItem value='4'>
                 4 &nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
-              <MenuItem value='3 Estrellas'>
+              <MenuItem value='3'>
                 3 &nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
-              <MenuItem value='2 Estrellas'>
+              <MenuItem value='2'>
                 2 &nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
-              <MenuItem value='1 Estrella'>
+              <MenuItem value='1'>
                 1 &nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
             </CustomTextField>
@@ -423,13 +432,12 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
-          count={table.getFilteredRowModel().rows.length}
+          rowsPerPageOptions={[10, 25, 50]}
+          count={filteredData.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-          }}
+          onPageChange={(event, newPage) => table.setPageIndex(newPage)}
+          onRowsPerPageChange={event => table.setPageSize(parseInt(event.target.value, 10))}
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}

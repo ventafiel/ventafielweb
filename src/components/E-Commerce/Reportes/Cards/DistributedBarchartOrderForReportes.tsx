@@ -23,8 +23,8 @@ type Props = {
   Porcertanje: string
   series: Array<{ data: number[] }>
   actionSelectedColor: any,
-  height: string,
-  width: string
+  height?: string,
+  width?: string
 }
 
 // Vars

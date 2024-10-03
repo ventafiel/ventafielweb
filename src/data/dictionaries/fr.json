@@ -739,6 +739,14 @@
     "Crear": "Créer",
     "Clientes": "Clients",
     "Categoria": "Catégorie",
+    "telefono": "Téléphone",
+    "sexo": "Sexe",
+    "Trackerid": "ID de traqueur",
+    "placa": "Plaque d'immatriculation",
+    "buscarDelivery": "Rechercher une livraison",
+    "tituloDialogCrear": "Créer une nouvelle livraison",
+    "tituloDialogActualizar": "Mettre à jour la livraison",
+    "fechaCreacion": "Date de création",
     "CategoriaTabla": {
       "buscarCategoria": "Rechercher une catégorie",
       "botonCrear": "Ajouter une catégorie",
@@ -746,7 +754,11 @@
       "totalProductos": "Total des produits",
       "totalGanacias": "Total des gains",
       "estado": "État",
-      "acciones": "Actions"
+      "acciones": "Actions",
+      "Completados": "Terminés",
+      "Fallido": "Échoué",
+      "Pagos": "Paiements en attente",
+      "Reembolsados": "Remboursés"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Ajouter une nouvelle catégorie",
@@ -780,6 +792,7 @@
     "Ordenes": "Commandes",
     "Reportes": "Rapports",
     "Satisfaccion": "Satisfaction",
+    "Delivery": "Livraison",
     "Referidos": "Parrainages",
     "Tutoriales": "Tutoriels",
     "ComprasSubMenu": {
@@ -907,7 +920,7 @@
         "Beneficios": "Bénéfices",
         "Ingreso": "Revenu",
         "UltimasTransacciones": "Dernières Transactions",
-        "Tarjeta": "Carte",
+        "cliente": "Client",
         "Fecha": "Date",
         "Estado": "État",
         "Monto": "Montant",
