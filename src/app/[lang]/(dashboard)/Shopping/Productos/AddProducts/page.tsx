@@ -268,11 +268,22 @@ function AddProductos() {
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, imagenUrl: files[0].name })
+      // SetUpFile('none')
+    },
+    onDropRejected: () => {
+    //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+    //     autoClose: 3000
+    //   })
     }
   })
+
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
@@ -286,6 +297,7 @@ function AddProductos() {
     const uploadedFiles = files
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
+    console.log(filtered)
     setFiles([...filtered])
   }
 
