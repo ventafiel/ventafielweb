@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState, useMemo, Children } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -151,6 +151,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [orders] = useState<OrdersStatusType[]>([])
 
   const handlerClickEvent =  (values:number [], StatusId: number, Descripcion: string) => {
+
     const params = {
       Empresaid: valor.empresaId,
       StatusId: StatusId,
@@ -158,6 +159,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       Descripcion: Descripcion,
       orders: values
     }
+
     sweealert.fire({
       title: 'Confirmacion de Cambio de Status',
       text: 'Estas de acuerdo de cambiar de Status?',
@@ -189,6 +191,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     if(!orders.map(x => x.ID == order.ID).includes(true) && checked == false){
       if(orders.length > 0 && !orders.map(x=> x.StatusID == order.StatusID).includes(true))
       {
+
         sweealert.fire({
           title: 'Estado de Orden',
           text: 'Debe de seleccionar ordenes del mismo Status',
@@ -201,7 +204,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     }
     else {
       if(checked == true){
+
         const index = orders.findIndex(x=> x.ID == order.ID)
+
         if(index >= 0){
           orders.splice(index, 1);
         }

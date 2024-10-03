@@ -8,7 +8,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import classnames from 'classnames'
 
 import MuiTimeline from '@mui/lab/Timeline'
-import { TimelineProps } from '@mui/lab/Timeline'
+import type { TimelineProps } from '@mui/lab/Timeline'
 import TimelineItem from '@mui/lab/TimelineItem'
 import TimelineSeparator from '@mui/lab/TimelineSeparator'
 import TimelineDot from '@mui/lab/TimelineDot'

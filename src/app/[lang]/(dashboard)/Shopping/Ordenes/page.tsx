@@ -9,7 +9,6 @@ import { useEffect, useState } from 'react'
 import TableOrdenes from '@/components/E-Commerce/TableOrdenes'
 import { CountOrdersByStatus } from '@/libs/ShoppingApi/OrdenesRequest'
 import { useTour } from '@reactour/tour'
-import RestaurantIcon from '@mui/icons-material/Restaurant';
 
 interface StatusCount {
   StatusID: number
