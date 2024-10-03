@@ -9,7 +9,6 @@ import { useEffect, useState } from 'react'
 import TableOrdenes from '@/components/E-Commerce/TableOrdenes'
 import { CountOrdersByStatus } from '@/libs/ShoppingApi/OrdenesRequest'
 import { useTour } from '@reactour/tour'
-import { TraduccionPages } from '@/utils/TraduccionPages'
 
 interface StatusCount {
   StatusID: number
@@ -31,27 +30,28 @@ function Ordenes() {
 
   const [statusCounts, setStatusCounts] = useState<StatusCount[]>([])
 
+//TraduccionPages(useParams())?.Compras.CategoriaTabla.Pago
 
   const statusMap: Record<number, StatusInfo> = {
-    4: {
-      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Pagos,
+    15: {
+      label: 'Nuevos Pedidos',
       icon: 'tabler-calendar-time'
     },
-    2: {
-      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Completados,
-
-      icon: 'tabler-checks'
-    },
-    5: {
-      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Reembolsados,
+    16: {
+      label: 'Recogida',
 
       icon: 'tabler-wallet'
     },
-    3: {
-      label: TraduccionPages(useParams())?.Compras.CategoriaTabla.Fallido,
+    17: {
+      label: 'En Salida para Entrega',
 
-      icon: 'tabler-alert-octagon'
-    }
+      icon: 'tabler-truck-delivery'
+    },
+    19: {
+      label: 'Entregado',
+
+      icon: 'tabler-checks'
+    },
   }
 
   const isBelowMdScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'))
@@ -65,7 +65,6 @@ function Ordenes() {
     CountOrdersByStatus(params)
       .then(result => {
         setStatusCounts(result)
-        console.log('Datos a traer', result)
       })
       .catch(error => {
         console.error('Error fetching states:', error)

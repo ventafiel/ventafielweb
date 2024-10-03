@@ -3,6 +3,8 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 
+import * as React from 'react'
+
 // MUI Imports
 // import Card from '@mui/material/Card'
 
@@ -20,7 +22,7 @@ import OptionMenu from '@core/components/option-menu'
 
 import TablePagination from '@mui/material/TablePagination'
 
-// import type { TextFieldProps } from '@mui/material/TextField'
+import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
@@ -56,6 +58,8 @@ import {
   Box,
   Grid
 } from '@mui/material'
+import type { TooltipProps } from '@mui/material/Tooltip'
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip'
 
 //import Grid from '@mui/material/Grid2'
 import { styled } from '@mui/material/styles'
@@ -66,6 +70,12 @@ import { styled } from '@mui/material/styles'
 
 //import { GetOrders } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
+import DialogCreateOportunidad from '@/components/Offers/DialogCrearOportunidad'
+import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
+
+import { ListadoUpdateTrigger } from '@/app/[lang]/(dashboard)/Offers/Listado/page'
+import { useAtom } from 'jotai'
+import { /*GetOfferta,*/ inactivarOfferta /*, activarOfferta, RemoveOfferta*/ } from '@/libs/OffersApi/ofertaRequest'
 
 //import CustomAvatar from '@/@core/components/mui/Avatar'
 //import TableOffertStyles from './TableOffers.module.css'
@@ -94,6 +104,18 @@ const Item = styled(Paper)(({ theme }) => ({
   })
 }))
 
+const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => (
+  <Tooltip {...props} classes={{ popper: className }} />
+))(({ theme }) => ({
+  [`& .${tooltipClasses.tooltip}`]: {
+    backgroundColor: '#f5f5f9',
+    color: 'rgba(0, 0, 0, 0.87)',
+    maxWidth: 500,
+    fontSize: theme.typography.pxToRem(12),
+    border: '1px solid #dadde9'
+  }
+}))
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -107,34 +129,34 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-// const DebouncedInput = ({
-//   value: initialValue,
-//   onChange,
-//   debounce = 500,
-//   ...props
-// }: {
-//   value: string | number
-//   onChange: (value: string | number) => void
-//   debounce?: number
-// } & Omit<TextFieldProps, 'onChange'>) => {
-//   // States
-//   const [value, setValue] = useState(initialValue)
+const DebouncedInput = ({
+  value: initialValue,
+  onChange,
+  debounce = 500,
+  ...props
+}: {
+  value: string | number
+  onChange: (value: string | number) => void
+  debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+  // States
+  const [value, setValue] = useState(initialValue)
 
-//   useEffect(() => {
-//     setValue(initialValue)
-//   }, [initialValue])
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
 
-//   useEffect(() => {
-//     const timeout = setTimeout(() => {
-//       onChange(value)
-//     }, debounce)
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
 
-//     return () => clearTimeout(timeout)
-//     // eslint-disable-next-line react-hooks/exhaustive-deps
-//   }, [value])
+    return () => clearTimeout(timeout)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value])
 
-//   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-// }
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
 
 // interface StatusInfo {
 //   label: string
@@ -205,13 +227,23 @@ const TableOffers = ({ tableData }: Props) => {
   const [data, setData] = useState(...[tableData])
 
   const [globalFilter, setGlobalFilter] = useState('')
+  const [openCreate, setOpenCreate] = useState<boolean>(false)
+
+  const [dataOfertas, setDataOfertas] = useState<OfertaItemsType>()
+  const [type, setType] = useState(0)
+
+  const [updateTrigger, setUpdateTrigger] = useAtom(ListadoUpdateTrigger)
+
+  // const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+  //   null
+  // )
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
     () => [
       columnHelper.accessor('action', {
         header: 'ACCIONES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
 
-        cell: () => (
+        cell: ({ row }) => (
           <div className='flex items-center' style={{ width: '50px' }}>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary step-5'
@@ -224,6 +256,7 @@ const TableOffers = ({ tableData }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
+                      handleClickOpen(row.original, 1)
                       //handleClickOpen(row.original, 1)
                     }
                   }
@@ -234,8 +267,19 @@ const TableOffers = ({ tableData }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
+                      console.log(
+                        'updateTrigger: ',
+                        updateTrigger,
+                        'tableData:',
+                        tableData,
+                        'valor: ',
+                        valor,
+                        'row.original: ',
+                        row.original
+                      )
+                      await inactivarOfferta({ id: row.original.id, empresaId: row.original.empresaid })
                       //await RemoveOfferta({ id: row.original.id, empresaId })
-                      //setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+                      setUpdateTrigger(!updateTrigger)
                     }
                   }
                 }
@@ -251,33 +295,36 @@ const TableOffers = ({ tableData }: Props) => {
         // TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
         cell: ({ row }) => (
           <>
-            <Box sx={{ height: '70px' }}>
+            <Box sx={{ height: '70px', width: '300px' }}>
               <Grid container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-                <Grid item xs={4}>
-                  <Item style={{ display: 'flex', alignContent: 'center', justifyContent: 'center', height: '65px' }}>
-                    {/* <Item>size=8</Item> */}
-                    {row.original.img1.includes('youtube') ? (
-                      <iframe
-                        width='100px'
-                        height='50px'
-                        src={row.original.img1.replace('watch?v=', 'embed/')}
-                        title='YouTube video player'
-                        frameBorder='0'
-                        allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-                        referrerPolicy='strict-origin-when-cross-origin'
-                        allowFullScreen
-                        style={{ borderRadius: '6px' }}
-                      ></iframe>
-                    ) : (
-                      <img
-                        src={row.original.img1}
-                        alt={row.original.nombre}
-                        width={'100px'}
-                        height={'50px'}
-                        style={{ borderRadius: '6px' }}
-                      />
-                    )}
-                    {/* <img
+                <Grid
+                  item
+                  xs={4}
+                  style={{ display: 'flex', alignContent: 'center', justifyContent: 'center', height: '65px' }}
+                >
+                  {/* <Item>size=8</Item> */}
+                  {row.original.img1.includes('youtube') ? (
+                    <iframe
+                      width='100px'
+                      height='50px'
+                      src={row.original.img1.replace('watch?v=', 'embed/')}
+                      title='YouTube video player'
+                      frameBorder='0'
+                      allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+                      referrerPolicy='strict-origin-when-cross-origin'
+                      allowFullScreen
+                      style={{ borderRadius: '6px' }}
+                    ></iframe>
+                  ) : (
+                    <img
+                      src={row.original.img1}
+                      alt={row.original.nombre}
+                      width={'100px'}
+                      height={'50px'}
+                      style={{ borderRadius: '6px' }}
+                    />
+                  )}
+                  {/* <img
                       className={TableOffertStyles.contentImg}
                       style={{ width: '100px', height: '50px' }}
                       //srcSet={`${row.img}?w=164&h=164&fit=crop&auto=format&dpr=2 2x`}
@@ -285,13 +332,36 @@ const TableOffers = ({ tableData }: Props) => {
                       alt={row.original.nombre}
                       loading='lazy'
                     /> */}
-                  </Item>
                 </Grid>
-                <Grid item xs={8} style={{ height: '50px' }}>
-                  <Item style={{ height: '65px' }}>
-                    <h3>{row.original.nombre}</h3>
-                    <p>{row.original.descripcion}</p>
-                  </Item>
+                <Grid item xs={8} style={{ height: '65px', width: '200px' }}>
+                  <HtmlTooltip
+                    title={
+                      <React.Fragment>
+                        <Typography color='inherit'>
+                          <h3>{row.original.nombre}</h3>
+                        </Typography>
+                      </React.Fragment>
+                    }
+                    placement='top'
+                  >
+                    <h3 style={{ width: '200px' }}>
+                      {row.original.nombre.length > 30 ? row.original.nombre.slice(0, 30) + '...' : row.original.nombre}
+                    </h3>
+                  </HtmlTooltip>
+                  <HtmlTooltip
+                    title={
+                      <React.Fragment>
+                        <p style={{ fontWeight: 600, fontSize: 14 }}>{row.original.descripcion}</p>
+                      </React.Fragment>
+                    }
+                    placement='bottom'
+                  >
+                    <p style={{ width: '200px' }}>
+                      {row.original.descripcion.length > 35
+                        ? row.original.descripcion.slice(0, 35) + '...'
+                        : row.original.descripcion}
+                    </p>
+                  </HtmlTooltip>
                 </Grid>
               </Grid>
             </Box>
@@ -300,13 +370,29 @@ const TableOffers = ({ tableData }: Props) => {
           // console.log('row, ', row.original.nombre)`
         )
       }),
-      columnHelper.accessor('empresaid', {
-        header: 'VISUALIZACIÓN' //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
-        // cell: ({ row }) => (
-        //   <Typography>
-        //     {row.original.Fecha ? format(new Date(row.original.Fecha), 'dd/MM/yyyy') : 'No disponible'}
-        //   </Typography>
-        // )
+      columnHelper.accessor('views', {
+        header: 'VISUALIZACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.views}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('likes', {
+        header: 'LIKES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.likes > 0 ? row.original.likes : 0}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('likes', {
+        header: 'DISLIKES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.likes < 0 ? Math.abs(row.original.likes) : 0}
+          </Typography>
+        )
       }),
       columnHelper.accessor('fecha_fin', {
         header: 'FECHA DE PUBLICACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
@@ -335,19 +421,20 @@ const TableOffers = ({ tableData }: Props) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('estado', {
-        header: 'COMENTARIO' //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
-        // cell: ({ row }) => {
-        //   const statusInfo = row.original.estado // statusMap[row.original.estado] || { label: 'Unknown', color: 'default' }
+      columnHelper.accessor('comments', {
+        header: 'COMENTARIO', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
+        cell: ({ row }) => {
+          //const statusInfo = row.original.estado // statusMap[row.original.estado] || { label: 'Unknown', color: 'default' }
 
-        //   return (
-        //     <div className='flex items-center gap-4'>
-        //       <Typography color='text.primary' className='font-medium'>
-        //         <Chip label={row.original.NombreEstado || statusInfo} color={statusInfo} size='small' variant='tonal' />
-        //       </Typography>
-        //     </div>
-        //   )
-        // }
+          return (
+            <div className='flex items-center gap-4'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.comments}
+                {/* /<Chip label={row.original.NombreEstado || statusInfo} color={statusInfo} size='small' variant='tonal' /> */}
+              </Typography>
+            </div>
+          )
+        }
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -383,6 +470,27 @@ const TableOffers = ({ tableData }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const handleClickOpen = (rowdata: any, type: number) => {
+    console.log('rowdata: ', rowdata)
+    setType(type)
+    setDataOfertas(rowdata)
+    setOpenCreate(true)
+  }
+
+  const handleClose = () => {
+    setOpenCreate(false)
+  }
+
+  const handleCloseUpdate = (/*type: number*/) => {
+    setUpdateTrigger(updateTrigger => !updateTrigger)
+    setOpenCreate(false)
+
+    // setAlert({
+    //   message: type == 1 ? 'Se ha modificado el contenido' : 'Se ha agregado un nuevo contenido',
+    //   severity: 'success'
+    // })
+    //setOpen(true)
+  }
   // const getAvatar = (params: Pick<OrdenType, 'imagenCliente' | 'Cliente'>) => {
   //   const { imagenCliente } = params
 
@@ -395,14 +503,21 @@ const TableOffers = ({ tableData }: Props) => {
 
   return (
     <>
+      <DialogCreateOportunidad
+        open={openCreate}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        data={dataOfertas}
+        typeId={type}
+      />
       <Container maxWidth={false}>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          {/* <DebouncedInput
+          <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder={'Buscar' /*TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar*}
+            placeholder={'Buscar' /*TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar*/}
             className='is-full sm:is-auto step-3'
-          /> */}
+          />
         </div>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>

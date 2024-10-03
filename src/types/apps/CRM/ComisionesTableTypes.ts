@@ -14,4 +14,28 @@ export type ComisionesTableTypes = {
   totals: number
   sellerId: number
   sellerName?: string
+  year: string
+  sellerCode: string
+}
+
+export type Sale = {
+  id: number
+  invoice: string
+  description: string
+  closed: boolean
+  sellerId: number
+  amount: number
+  salesCompanyName: string
+  createdBy: number
+  createDate: string
+  pagadoAmount: number | null
+  porcentajePago: number | null
+  datePago: string | null
+}
+
+export type ComisionesDetalleTableTypes = {
+  sellerid: number
+  total_sales: number
+  total_sales_count: number
+  ventas: Sale[]
 }

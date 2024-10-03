@@ -44,7 +44,13 @@ import { useTour } from '@reactour/tour'
 import TableOffers from '@/components/Offers/TableOffers'
 import OptionMenu from '@core/components/option-menu'
 import { styled } from '@mui/system'
-
+import { InactivarCategory } from '@/libs/OffersApi/categoriaRequest'
+import { atom, useAtom } from 'jotai'
+import * as React from 'react'
+//import type { TooltipProps } from '@mui/material/Tooltip'
+//import Tooltip, { tooltipClasses } from '@mui/material/Tooltip'
+import { styled as stiledMaterial } from '@mui/material/styles';
+import Tooltip, { type TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
 //import { useParams } from 'next/navigation'
 
 // Estilos personalizados para ocultar el Radio tradicional
@@ -77,6 +83,20 @@ const StyledButton = styled(Button)<StyledButtonProps>(({ selected, theme }) => 
 //   })
 // }))
 
+const HtmlTooltip = stiledMaterial(({ className, ...props }: TooltipProps) => (
+  <Tooltip {...props} classes={{ popper: className }} />
+))(({ theme }) => ({
+  [`& .${tooltipClasses.tooltip}`]: {
+    backgroundColor: '#f5f5f9',
+    color: 'rgba(0, 0, 0, 0.87)',
+    maxWidth: 500,
+    fontSize: theme.typography.pxToRem(12),  // Aquí asegúrate de que theme esté bien tipado
+    border: '1px solid #dadde9',
+  },
+}));
+
+export const ListadoUpdateTrigger = atom(false)
+
 function Listado() {
   //const [selectedValue, setSelectedValue] = useState<string>('Cards')
   const { setIsOpen, setCurrentStep } = useTour()
@@ -98,7 +118,7 @@ function Listado() {
   const [openCreateOportunidad, setOpenCreateOportunidad] = useState<boolean>(false)
   const [dataOffer, setDataOffer] = useState<OfertasType>()
   const [contenido, setContenido] = useState<OfertaItemsType>()
-  const [updateTrigger, setUpdateTrigger] = useState(false)
+  const [updateTrigger, setUpdateTrigger] = useAtom(ListadoUpdateTrigger)
   const [type, setType] = useState(0)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -120,7 +140,7 @@ function Listado() {
   }
 
   const handleCloseUpdate = (type: number) => {
-    setUpdateTrigger(!updateTrigger)
+    ; `setUpdateTrigger(!updateTrigger)`
     setOpenCreate(false)
 
     console.log('type', type)
@@ -129,6 +149,7 @@ function Listado() {
       severity: 'success'
     })
     setOpen(true)
+    setUpdateTrigger(!updateTrigger)
   }
 
   const handleClickOpenOportunidad = (datarow: any, categoriaId: number) => {
@@ -174,11 +195,13 @@ function Listado() {
   }
 
   const [data, setData] = useState<categoriesWithOffersType[]>([])
+  const [filtereddata, setfilteredData] = useState<categoriesWithOffersType[]>([])
 
   useEffect(() => {
     GetcategoriesWithOffers(empresaId).then(data => {
       console.log('Category-Ofertas: ', data)
       setData(data)
+      setfilteredData(data)
     })
   }, [empresaId, updateTrigger])
 
@@ -201,6 +224,76 @@ function Listado() {
   const setSwitcher = (value: string) => {
     setViewFormat(value)
   }
+
+  const filteringCategory = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('category data: ', data, 'filter event: ', event.target.value)
+
+    const value = event.target.value
+    let filtered_data: categoriesWithOffersType[]
+
+    if (!value) {
+      filtered_data = data
+    } else {
+      filtered_data = data.filter(cat => cat.nombre.toLowerCase().includes(event.target.value.toLowerCase()))
+    }
+
+    setfilteredData(filtered_data)
+  }
+
+  const filteringContenido = (event: React.ChangeEvent<HTMLInputElement>, categoryId: number) => {
+    console.log('contenido data: ', data, 'categoryId: ', categoryId, 'filter event: ', event.target.value)
+
+    const value = event.target.value // Valor del campo de texto
+    let filtered_data: categoriesWithOffersType[] // Para almacenar el resultado filtrado
+    let index: number
+
+    // Si el valor está vacío, restaurar la lista original
+    if (!value) {
+      filtered_data = [...data]
+    } else {
+      // Buscar el índice de la categoría con el ID proporcionado
+      filtered_data = [...data]
+      index = filtered_data.findIndex(cat => cat.id === categoryId)
+
+      console.log('categoria selected: ', filtered_data[index], 'index: ', index)
+
+      // Crear una copia de las ofertas filtradas (evitar mutaciones directas)
+
+      filtered_data[index] = {
+        ...filtered_data[index],
+        offerts: filtered_data[index].offerts.filter(offer => offer.nombre.toLowerCase().includes(value.toLowerCase()))
+      }
+
+      console.log('categoria selected after: ', filtered_data[index])
+    }
+
+    // Actualizar el estado con los datos filtrados
+    setfilteredData(filtered_data)
+  }
+
+  // const filteringContenido = (event: React.ChangeEvent<HTMLInputElement>, categoryId: number) => {
+  //   console.log('contenido data: ', data, 'categoryId: ', categoryId, 'filter event: ', event.target.value)
+
+  //   const value = event.target.value
+  //   let filtered_data: categoriesWithOffersType[]
+  //   let index: number
+
+  //   if (!value) {
+  //     filtered_data = filtereddata
+  //   } else {
+  //     index = filtereddata.findIndex(cat => cat.id === categoryId)
+
+  //     console.log('categoria selected: ', filtereddata[index], 'index: ', index)
+  //     filtereddata[index].offerts = filtereddata[index].offerts.filter(offer =>
+  //       offer.nombre.toLowerCase().includes(value.toLowerCase())
+  //     )
+  //     filtered_data = filtereddata
+
+  //     console.log('categoria selected after: ', filtered_data[index])
+  //   }
+
+  //   setfilteredData(filtered_data)
+  // }
 
   return (
     <>
@@ -231,7 +324,13 @@ function Listado() {
       <div>
         <Grid container display='flex' justifyContent='end' alignContent={'end'}>
           <Grid item xs={6} display='flex' justifyContent='start'>
-            <TextField size='small' id='outlined-basic' label='Buscar' variant='outlined' />
+            <TextField
+              size='small'
+              id='outlined-basic'
+              label='Buscar Categoria'
+              variant='outlined'
+              onInput={filteringCategory}
+            />
           </Grid>
           <Grid item xs={6} display='flex' justifyContent='end'>
             <RadioGroup row value={viewFormat} onChange={handleChange}>
@@ -292,8 +391,8 @@ function Listado() {
           </RadioGroup> */}
         </Grid>
 
-        {data.length > 0 ? (
-          data.map(
+        {filtereddata.length > 0 ? (
+          filtereddata.map(
             categoryData =>
               categoryData.estado == 'ACT' && (
                 <Card key={categoryData.id} style={{ marginBottom: '20px' }}>
@@ -313,7 +412,7 @@ function Listado() {
                               tourClass='step-6'
                               options={[
                                 {
-                                  text: 'Crear Contenido',
+                                  text: 'Crear Contenido a esta Categoria',
                                   icon: 'tabler-circle-plus text-[22px]',
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
@@ -323,7 +422,7 @@ function Listado() {
                                   }
                                 },
                                 {
-                                  text: 'Editar Contenido',
+                                  text: 'Editar Categoria de Contenido',
                                   icon: 'tabler-edit text-[22px]',
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
@@ -333,11 +432,15 @@ function Listado() {
                                   }
                                 },
                                 {
-                                  text: 'Eliminar Contenido',
+                                  text: 'Eliminar Categoria de Contenido',
                                   icon: 'tabler-trash text-[22px]',
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: async () => {
+                                      const { id } = categoryData
+
+                                      await InactivarCategory({ id, empresaId })
+                                      setUpdateTrigger(!updateTrigger)
                                       //await RemoveOfferta({ id: row.original.id, empresaId })
                                       //setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
                                     }
@@ -365,10 +468,13 @@ function Listado() {
                         alignItems='center'
                         style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '16px', paddingTop: '16px' }}
                       >
-                        {
-                          viewFormat === 'Table' && <TableOffers tableData={categoryData.offerts} />
+                        <Grid item xs={12}>
+                          {
+                            // params={useParams()}
 
-                          /*(
+                            viewFormat === 'Table' && <TableOffers tableData={categoryData.offerts} />
+
+                            /*(
                             <TableContainer component={Paper} style={{ paddingTop: '15px' }}>
                               <Table sx={{ minWidth: 650 }} aria-label='Offers table'>
                                 <TableHead>
@@ -403,101 +509,160 @@ function Listado() {
                               </Table>
                             </TableContainer>
                           )*/
-                        }
-                        {viewFormat === 'Cards' &&
-                          categoryData.offerts.map(offer => (
-                            <Grid item key={offer.id}>
-                              <div
-                                className='card'
-                                style={{
-                                  width: '259px',
-                                  height: '409px',
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  alignItems: 'center',
-                                  backgroundColor: '#436CFF29',
-                                  borderRadius: '16px',
-                                  boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                                  padding: '40px',
-                                  marginLeft: '10px',
-                                  overflow: 'hidden'
-                                }}
-                              >
-                                <div
-                                  className='card-title'
-                                  style={{
-                                    width: '220px',
-                                    marginTop: '-25px',
-                                    textAlign: 'left',
-                                    fontSize: '18px',
-                                    fontWeight: 'bold',
-                                    boxSizing: 'border-box'
-                                  }}
-                                >
-                                  <Typography variant='h6'>
-                                    <strong>Te esperamos en @nocciolard 😋</strong>
-                                  </Typography>
-                                  <Typography variant='body2'>
-                                    Publicacion: &nbsp; &nbsp; &nbsp; <strong>9/08/2024</strong>{' '}
-                                  </Typography>
-                                  <Typography variant='body2'>
-                                    Creacion: &nbsp; &nbsp; &nbsp; <strong>10/08/2024</strong>{' '}
-                                  </Typography>
-                                </div>
-                                <div
-                                  className='card-body'
-                                  style={{
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    flex: '1 0 auto',
-                                    padding: '12px'
-                                  }}
-                                >
-                                  {offer.img1.includes('youtube') ? (
-                                    <iframe
-                                      width='239'
-                                      height='257'
-                                      src={offer.img1.replace('watch?v=', 'embed/')}
-                                      title='YouTube video player'
-                                      frameBorder='0'
-                                      allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-                                      referrerPolicy='strict-origin-when-cross-origin'
-                                      allowFullScreen
-                                      style={{ borderRadius: '16px' }}
-                                    ></iframe>
-                                  ) : (
-                                    <img
-                                      src={offer.img1}
-                                      alt={offer.nombre}
-                                      width={239}
-                                      height={257}
-                                      style={{ borderRadius: '16px' }}
-                                    />
-                                  )}
-                                </div>
-                                <div
-                                  className='icon-container'
-                                  style={{
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    gap: '10px'
-                                  }}
-                                >
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                    <i className='tabler-thumb-up' />0
-                                  </div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                    <i className='tabler-thumb-down' /> 0
-                                  </div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                    <i className='tabler-brand-hipchat' />0
-                                  </div>
-                                </div>
-                              </div>
+                          }
+                          {viewFormat === 'Cards' && (
+                            <Grid container xs={12} spacing={2}>
+                              <Grid item xs={6} display='flex' justifyContent='start' style={{ marginLeft: '10px' }}>
+                                <TextField
+                                  size='small'
+                                  id='outlined-basic'
+                                  label='Buscar Contenido'
+                                  variant='outlined'
+                                  onInput={(event: React.ChangeEvent<HTMLInputElement>) => filteringContenido(event, categoryData.id)}
+                                />
+                              </Grid>
                             </Grid>
-                          ))}
+                          )}
+
+                          {viewFormat === 'Cards' && (
+                            <Grid
+                              container
+                              xs={12}
+                              spacing={2}
+                              alignItems='center'
+                              style={{
+                                overflowX: 'auto',
+                                flexWrap: 'nowrap',
+                                paddingBottom: '16px',
+                                paddingTop: '16px'
+                              }}
+                            >
+                              {categoryData.offerts.map(offer => (
+                                <Grid item key={offer.id}>
+                                  <div
+                                    className='card'
+                                    style={{
+                                      width: '259px',
+                                      height: '409px',
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      alignItems: 'center',
+                                      backgroundColor: '#436CFF29',
+                                      borderRadius: '16px',
+                                      boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                                      padding: '40px',
+                                      marginLeft: '10px',
+                                      overflow: 'hidden'
+                                    }}
+                                  >
+                                    <div
+                                      className='card-title'
+                                      style={{
+                                        width: '220px',
+                                        marginTop: '-25px',
+                                        textAlign: 'left',
+                                        fontSize: '18px',
+                                        fontWeight: 'bold',
+                                        boxSizing: 'border-box'
+                                      }}
+                                    >
+                                      <Typography variant='h6'>
+                                        {/* <strong>{Te esperamos en @nocciolard 😋}</strong> */}
+                                        <HtmlTooltip
+                                          title={
+                                            <React.Fragment>
+                                              <Typography color='inherit'>
+                                                <h3>{offer.nombre}</h3>
+                                              </Typography>
+                                            </React.Fragment>
+                                          }
+                                          placement='top'
+                                        >
+                                          <h3 style={{ width: '200px' }}>
+                                            {offer.nombre.length > 20
+                                              ? offer.nombre.slice(0, 20) + '...'
+                                              : offer.nombre}
+                                          </h3>
+                                        </HtmlTooltip>
+                                        <HtmlTooltip
+                                          title={
+                                            <React.Fragment>
+                                              <p style={{ fontWeight: 600, fontSize: 14 }}>{offer.descripcion}</p>
+                                            </React.Fragment>
+                                          }
+                                          placement='bottom'
+                                        >
+                                          <p style={{ width: '200px' }}>
+                                            {offer.descripcion.length > 25
+                                              ? offer.descripcion.slice(0, 25) + '...'
+                                              : offer.descripcion}
+                                          </p>
+                                        </HtmlTooltip>
+                                      </Typography>
+                                      <Typography variant='body2'>
+                                        Publicacion: &nbsp; &nbsp; &nbsp; <strong>9/08/2024</strong>{' '}
+                                      </Typography>
+                                      <Typography variant='body2'>
+                                        Creacion: &nbsp; &nbsp; &nbsp; <strong>10/08/2024</strong>{' '}
+                                      </Typography>
+                                    </div>
+                                    <div
+                                      className='card-body'
+                                      style={{
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        flex: '1 0 auto',
+                                        padding: '12px'
+                                      }}
+                                    >
+                                      {offer.img1.includes('youtube') ? (
+                                        <iframe
+                                          width='239'
+                                          height='257'
+                                          src={offer.img1.replace('watch?v=', 'embed/')}
+                                          title='YouTube video player'
+                                          frameBorder='0'
+                                          allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+                                          referrerPolicy='strict-origin-when-cross-origin'
+                                          allowFullScreen
+                                          style={{ borderRadius: '16px' }}
+                                        ></iframe>
+                                      ) : (
+                                        <img
+                                          src={offer.img1}
+                                          alt={offer.nombre}
+                                          width={239}
+                                          height={257}
+                                          style={{ borderRadius: '16px' }}
+                                        />
+                                      )}
+                                    </div>
+                                    <div
+                                      className='icon-container'
+                                      style={{
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        gap: '10px'
+                                      }}
+                                    >
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                        <i className='tabler-thumb-up' />{offer.likes > 0 ? offer.likes : 0}
+                                      </div>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                        <i className='tabler-thumb-down' />{offer.likes < 0 ? Math.abs(offer.likes) : 0}
+                                      </div>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                        <i className='tabler-brand-hipchat' />{offer.comments}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </Grid>
+                              ))}
+                            </Grid>
+                          )}
+                        </Grid>
                       </Grid>
                     </Grid>
                   </CardContent>

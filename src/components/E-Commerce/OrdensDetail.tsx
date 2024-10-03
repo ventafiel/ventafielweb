@@ -28,6 +28,8 @@ import { useParams, useSearchParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
 import Typography from '@mui/material/Typography'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+import { Checkbox } from '@mui/material'
 
 type UsersTypeWithAction = any & {
   action?: string
@@ -47,6 +49,21 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 }
 
 export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
+
+  const getAvatar = (params: Pick<any, 'imageUrl' | 'nombre'>) => {
+    const { imageUrl } = params
+
+    if (imageUrl) {
+      return <CustomAvatar src={imageUrl} skin='light' size={34} />
+    } else {
+      return (
+        <CustomAvatar skin='light' size={34}>
+          {/* {getInitials(nombre as string)} */}
+        </CustomAvatar>
+      )
+    }
+  }
+
   const search = useSearchParams()
   const orden = search.get('orden')
   const params = useParams()
@@ -76,11 +93,34 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
+      {
+        id: 'select',
+        header: ({ table }) => (
+          <Checkbox
+            {...{
+              checked: table.getIsAllRowsSelected(),
+              indeterminate: table.getIsSomeRowsSelected(),
+              onChange: table.getToggleAllRowsSelectedHandler()
+            }}
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            {...{
+              checked: row.getIsSelected(),
+              disabled: !row.getCanSelect(),
+              indeterminate: row.getIsSomeSelected(),
+              onChange: row.getToggleSelectedHandler(),
+            }}
+            
+          />
+        )
+      },
       columnHelper.accessor('producto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
+             {getAvatar({ imageUrl: row.original.image, nombre: row.original.NombreProducto })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.NombreProducto}
@@ -97,7 +137,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
             {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Monto}
+                ${row.original.Monto}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -125,7 +165,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
             {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.Monto}
+                ${row.original.Monto}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
