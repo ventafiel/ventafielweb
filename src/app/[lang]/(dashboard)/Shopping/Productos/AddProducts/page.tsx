@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-// import InfoProductsCard from '@/components/E-Commerce/InfoProductsCard'
 import {
   Alert,
   AlertTitle,
@@ -11,13 +10,11 @@ import {
   CardHeader,
   Grid,
   InputLabel,
-  MenuItem,
-  Switch
+  MenuItem
+  //Switch
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
-// import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import Avatar from '@mui/material/Avatar'
 import Typography from '@mui/material/Typography'
 
@@ -32,13 +29,11 @@ import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { useDropzone } from 'react-dropzone'
-import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
+import type { ProductosTypes2, ProductSizes, ProductColors, productConfg } from '@/types/apps/Shopping/ProductosTypes'
 
-// import type { status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import { InsertProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { InsertProducts, GetProductsSizes, GetProductsColors } from '@/libs/ShoppingApi/ProductosRequest'
 
-// import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import { useParams, useRouter } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
@@ -49,6 +44,18 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import { useTour } from '@reactour/tour'
 import { convertToRaw, EditorState } from 'draft-js'
 
+import * as React from 'react'
+import FormControl from '@mui/material/FormControl'
+import type { SelectChangeEvent } from '@mui/material/Select'
+import Select from '@mui/material/Select'
+import TextField from '@mui/material/TextField'
+
+import type { GridColDef } from '@mui/x-data-grid'
+import { DataGrid } from '@mui/x-data-grid'
+import Paper from '@mui/material/Paper'
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+
 type FileProp = {
   name: string
   type: string
@@ -56,14 +63,8 @@ type FileProp = {
   data?: ProductosTypes2
 }
 
-// const InsertProducts = async (params: any) => {
-//   console.log(params)
-//   params.empresaid = 8
 
-//   const response = await InsertProducts(params)
-
-//   console.log(response)
-// }
+const paginationModel = { page: 0, pageSize: 5 }
 
 function AddProductos() {
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
@@ -79,6 +80,10 @@ function AddProductos() {
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
+  useEffect(() => {
+    GetDropDownsInfo()
+  }, [])
+
   const params = useParams()
   const { lang: locale } = useParams()
   const [files, setFiles] = useState<File[]>([])
@@ -88,15 +93,51 @@ function AddProductos() {
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
-  // const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
-
   const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
-  // const [valorStatus, setValorStatus] = useState<status[]>([] as any)
+  const [productSizes, setProductSizes] = useState<ProductSizes[]>([])
+  const [productColors, setProductColors] = useState<ProductColors[]>([])
+  const [, setVariantList] = useState<productConfg[]>([])
+
+  const [size, setsize] = React.useState('')
+  const [color, setcolor] = React.useState('')
+  const [quantity, setquantity] = React.useState('')
+
+  const [variantCounter, setVariantCounter] = useState(0)
+
+  const handleSizeChange = (event: SelectChangeEvent) => {
+    console.log('sizeevent: ', event)
+    setsize(event.target.value)
+  }
+
+  const handleColorChange = (event: SelectChangeEvent) => {
+    setcolor(event.target.value)
+  }
+
+  const handlequantityChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setquantity(event.target.value)
+  }
+
+  const AddVariantToList = (newVariant: productConfg) => {
+    setVariantList(prevValue => [...prevValue, newVariant])
+    setValue({
+      ...value,
+      productConfg: [...value.productConfg, newVariant]
+    })
+    setVariantCounter(variantCounter + 1)
+  }
+
+  const GetDropDownsInfo = async () => {
+    const sizes = await GetProductsSizes()
+    const colors = await GetProductsColors()
+
+    setProductSizes(sizes)
+    setProductColors(colors)
+  }
 
   useEffect(() => {
     if (DataRequest.data) {
@@ -104,13 +145,6 @@ function AddProductos() {
       setvalorCategory(DataRequest.data)
     }
   }, [DataRequest.data])
-
-  // useEffect(() => {
-  //   if (StatusRequest.data) {
-  //     console.log('StatusRequest.data: 333', StatusRequest.data)
-  //     setValorStatus(StatusRequest.data)
-  //   }
-  // }, [StatusRequest.data])
 
   const [data] = useState({
     id: 0,
@@ -139,7 +173,9 @@ function AddProductos() {
     unidad_medida: '',
     categorias: [{ id: 1, nombre: 'Utils' }],
     status: [{ ID: 0, nombre: 'Published' }],
-    imagenUrl: ''
+    imagenUrl: '',
+    purchasePrice: 0,
+    productConfg: []
   })
 
   const initialgeneralData: ProductosTypes2 = {
@@ -167,11 +203,68 @@ function AddProductos() {
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
     Nombre: data.Nombre,
-    imagenUrl: data.imagenUrl
+    imagenUrl: data.imagenUrl,
+    purchasePrice: data.purchasePrice,
+    productConfg: data.productConfg
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
+
+
+  //TODO: hacer funcionales los metodos de editar y eliminar variantes
+
+  // const handleEditClick = (id: any) => {
+  //   // Aquí podrías abrir un modal o un formulario para editar la fila
+  //   console.log('Edit row with id:', id);
+  // };
+
+  // Función para manejar la eliminación
+  const handleDeleteClick = (id: any) => {
+    console.log("rowParams: ", id)
+    setVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
+    setValue({
+      ...value,
+      productConfg: value.productConfg.filter((row) => row.config_id !== id)
+    })
+
+  };
+
+  const columns: GridColDef[] = [
+    { field: 'config_id', headerName: 'ID', width: 50 },
+    { field: 'size', headerName: 'Tamaño', minWidth: 150 },
+    { field: 'color', headerName: 'Color', minWidth: 100 },
+    {
+      field: 'quantity',
+      headerName: 'Cantidad',
+      type: 'number',
+      minWidth: 100
+    },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 150,
+      renderCell: (params) => (
+        <>
+          {/* <IconButton
+            onClick={() => handleEditClick(params.row.config_id)}
+            color="primary"
+            aria-label="edit"
+          >
+            <EditIcon />
+          </IconButton> */}
+          <IconButton
+            onClick={() => handleDeleteClick(params.row.config_id)}
+            color="secondary"
+            aria-label="delete"
+          >
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+    }
+
+  ]
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
@@ -197,8 +290,68 @@ function AddProductos() {
   }
 
   const GuardarProducto = async (params: ProductosTypes2) => {
+    if (!value?.nombre) {
+      setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
+    if (!value?.precio || value.precio === 0) {
+      setAlert({ severity: 'error', message: 'Por favor digite el precio del producto' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
+    if (!value?.quantity) {
+      setAlert({ severity: 'error', message: 'Por favor digite la cantidad del producto' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
     if (!value?.categoryId || value.categoryId === 0) {
       setAlert({ severity: 'error', message: 'Por favor seleccione una categoria' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
+    if (!value?.code) {
+      setAlert({ severity: 'error', message: 'Por favor digite el codigo de barra del producto' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
+    if (!value?.itbis || value.itbis === 0) {
+      setAlert({ severity: 'error', message: 'Por favor igite el ITBIS del producto' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 10000)
+
+      return
+    }
+
+    if (files.length == 0) {
+      setAlert({ severity: 'error', message: 'Por favor seleccione una imagen' })
 
       setTimeout(() => {
         setAlert(null)
@@ -227,7 +380,7 @@ function AddProductos() {
     params.code = value.code
     params.itbis = value.itbis
     params.imagenUrl = await UploadFile()
-
+    params.productConfg = value.productConfg
     await InsertProducts(params)
 
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
@@ -257,6 +410,7 @@ function AddProductos() {
       const { url } = res
 
       return url
+    } else {
     }
   }
 
@@ -308,8 +462,8 @@ function AddProductos() {
       </div>
       <p>{TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Pedidosrealizados}</p>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={9} className='step-27'>
-          <Card>
+        <Grid item xs={12} sm={8} md={7} lg={7} className='step-27'>
+          <Card style={{ height: '540px' }}>
             <CardHeader title='Product Information' />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
               <Grid container spacing={6}>
@@ -318,6 +472,7 @@ function AddProductos() {
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Nombre}
                   </InputLabel>
                   <CustomTextField
+                    required
                     fullWidth
                     multiline
                     className='border rounded'
@@ -326,36 +481,7 @@ function AddProductos() {
                     onChange={e => setValue({ ...value, nombre: e.target.value })}
                   />
                 </Grid>
-                {/* <Grid item xs={12} sm={8} md={8} lg={6}>
-                  <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                    <div className='flex flex-col gap-4'>
-                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                        {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.SKU}
-                      </InputLabel>
-                      <CustomTextField
-                        className='is-[480px]'
-                        placeholder='SKU'
-                        value={value?.sku}
-                        onChange={e => setValue({ ...value, sku: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                </Grid>
-                <Grid item xs={12} sm={8} md={8} lg={6}>
-                  <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                    <div className='flex flex-col gap-4'>
-                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                        {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Code}
-                      </InputLabel>
-                      <CustomTextField
-                        className='is-[480px]'
-                        placeholder='0123-4567'
-                        value={value?.code}
-                        onChange={e => setValue({ ...value, code: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                </Grid> */}
+
                 <Grid item xs={12} sm={8} md={8} lg={12}>
                   <div className='flex items-center justify-between'>
                     <div className='flex flex-col gap-2'>
@@ -369,17 +495,11 @@ function AddProductos() {
                     </div>
                   </div>
                 </Grid>
-                {/* <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField></CustomTextField>
-            </Grid>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField></CustomTextField>
-            </Grid> */}
               </Grid>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={4} md={2} lg={3} className='step-28'>
+        <Grid item xs={12} sm={4} md={5} lg={5} className='step-28'>
           <Card>
             <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Precios}></CardHeader>
             <CardContent>
@@ -387,11 +507,14 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
+                      required
                       className='is-[260px]'
                       placeholder='Price'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioBase}
                       value={value?.precio}
-                      onChange={e => setValue({ ...value, precio: Number(e.target.value) })}
+                      onChange={e =>
+                        setValue({ ...value, precio: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      }
                     />
                   </div>
                 </div>
@@ -400,11 +523,14 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
+                      required
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
                       value={value?.quantity}
-                      onChange={e => setValue({ ...value, quantity: Number(e.target.value) })}
+                      onChange={e =>
+                        setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      }
                     />
                   </div>
                 </div>
@@ -435,6 +561,7 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
+                      required
                       className='is-[260px]'
                       placeholder='0123-4567'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Code}
@@ -448,45 +575,42 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
+                      required
                       className='is-[260px]'
                       placeholder='0123-4567'
-                      label='ITBIS'
-                      value={value?.itbis}
-                      onChange={e => setValue({ ...value, itbis: Number(e.target.value) })}
+                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PurchasePrice}
+                      value={value?.purchasePrice}
+                      onChange={e =>
+                        setValue({
+                          ...value,
+                          purchasePrice: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value)
+                        })
+                      }
                     />
                   </div>
                 </div>
               </Grid>
-              {/* <div
-                className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'
-                style={{ marginBottom: '16px' }}
-              >
-                <div className='flex flex-col gap-4'>
-                  <FormControlLabel control={<Checkbox color='primary' />} label='Charge tax on this product' />
-                </div>
-              </div> */}
-              {/* <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-2'>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'></div>
-              </div> */}
-              <Grid item xs={12} sm={8} md={8} lg={6}>
-                <div className='flex items-center justify-between'>
-                  <FormControlLabel
-                    label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Enstock}
-                    control={
-                      <Switch
-                        checked={value?.isEnable}
-                        onChange={e => setValue({ ...value, isEnable: e.target.checked })}
-                        id='invoice-edit-client-notes'
-                      />
-                    }
-                  />
+              <Grid item xs={12} sm={8} md={8} lg={6} style={{ marginBottom: '16px' }}>
+                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                  <div className='flex flex-col gap-4'>
+                    <CustomTextField
+                      required
+                      className='is-[260px]'
+                      placeholder='0123-4567'
+                      label='ITBIS'
+                      value={value?.itbis}
+                      onChange={e =>
+                        setValue({ ...value, itbis: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      }
+                    />
+                  </div>
                 </div>
               </Grid>
             </CardContent>
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={9} className='step-29'>
+        <Grid item xs={12} sm={8} md={7} lg={7} className='step-29'>
           <Card className='' style={{ height: '100%', marginBottom: '16px' }}>
             <CardHeader
               title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
@@ -542,140 +666,103 @@ function AddProductos() {
             </div>
           </Grid>
         </Grid>
-        {/* <Grid item xs={12} sm={4} md={2} lg={3} className='step-30'>
-          <Card>
-            <CardHeader title='Organize'></CardHeader>
+        <Grid item xs={12} sm={4} md={5} lg={5}>
+          <Card style={{ height: '600px' }}>
+            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}></CardHeader>
             <CardContent>
-              <Grid item xs={12} sm={8} md={8} lg={6}>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-4'>
-                    <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Proveedor}
-                    </InputLabel>
-                    <CustomTextField
-                      className='is-[270px]'
-                      placeholder='SKU'
-                      SelectProps={{ displayEmpty: true }}
-                      select
-                    ></CustomTextField>
-                  </div>
-                </div>
-              </Grid>
-              {/* <Grid item xs={12}>
-                <div className='flex items-center justify-between'>
-                  <InputLabel htmlFor='invoice-edit-client-notes' className='cursor-pointer'>
-                    On Stock
-                  </InputLabel>
-                  <Switch id='invoice-edit-client-notes' />
-                </div>
-              </Grid>
-              <Grid item xs={12}>
-                <br />
-                <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                  {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
-                </InputLabel>
-              </Grid>
-              <Grid item xs={12}>
-                <div className='flex justify-between flex-col gap-10 flex-wrap'>
-                  <div className='flex items-center justify-between'>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      value={value?.categoryId ?? 0}
-                      onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
+              <Grid container spacing={1}>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
+                    <Select
+                      labelId='demo-select-small-label'
+                      id='demo-select-small'
+                      value={size /*value?.productConfg.size*/}
+                      label='Tamaño'
+                      onChange={handleSizeChange}
                     >
-                      {valorCategory.map(x => (
-                        <MenuItem key={x.id} value={x.id}>
-                          {x.nombre}
+                      <MenuItem value=''>
+                        <em>None</em>
+                      </MenuItem>
+                      {productSizes.map(ps => (
+                        <MenuItem key={ps.size_id} value={ps.size}>
+                          {ps.size}
                         </MenuItem>
                       ))}
-                    </CustomTextField>
-
-                    <Button startIcon={<i className='tabler-plus' />} variant='tonal' className='is-[10px]'></Button>
-                  </div>
-                </div>
-              </Grid>
-              <br />
-
-              <Grid item xs={12} sm={8} md={8} lg={6}>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-4'>
-                    <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Recopilación}
-                    </InputLabel>
-                    <CustomTextField
-                      className='is-[270px]'
-                      placeholder='SKU'
-                      SelectProps={{ displayEmpty: true }}
-                      select
-                    ></CustomTextField>
-                  </div>
-                </div>
-              </Grid>
-              <br />
-
-              <Grid item xs={12}>
-                <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
-                  {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Status}
-                </InputLabel>
-                <div className='flex justify-between flex-col gap-4 flex-wrap'>
-                  <div className='flex items-center justify-between'>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      value={value?.estadoId ?? 0}
-                      onChange={e => setValue({ ...value, estadoId: Number(e.target.value) })}
-                      inputProps={{ placeholder: 'Status 3' }}
-                      onClick={e => e.stopPropagation()}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <InputLabel id='demo-select-small-label'>Color</InputLabel>
+                    <Select
+                      labelId='demo-select-small-label'
+                      id='demo-select-small'
+                      value={color /*value?.productConfg.color*/}
+                      label='Color'
+                      onChange={handleColorChange}
                     >
-                      {valorStatus.map(x => (
-                        <MenuItem key={x.ID} value={x.ID}>
-                          {x.Nombre}
+                      <MenuItem value=''>
+                        <em>None</em>
+                      </MenuItem>
+                      {productColors.map(pc => (
+                        <MenuItem key={pc.color_id} value={pc.color}>
+                          {pc.color}
                         </MenuItem>
                       ))}
-                    </CustomTextField>
-                  </div>
-                </div>
-              </Grid>
-              <br />
+                    </Select>
+                  </FormControl>
+                </Grid>
 
-              <Grid item xs={12} sm={8} md={8} lg={6}>
-                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
-                  <div className='flex flex-col gap-4'>
-                    <CustomTextField className='is-[270px]' placeholder='Enter Tags'></CustomTextField>
-                  </div>
-                </div>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
+                    <TextField
+                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
+                      id='outlined-size-small'
+                      value={quantity /*value?.productConfg.quantity*/}
+                      onChange={handlequantityChange}
+                      size='small'
+                      style={{ width: '100px' }}
+                    />
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <Button
+                      variant='contained'
+                      size='small'
+                      onClick={() =>
+                        AddVariantToList({
+                          config_id: variantCounter,
+                          size: size,
+                          color: color,
+                          quantity: Number(quantity),
+                          eneable: true
+                        })
+                      }
+                    >
+                      <i className='tabler-plus' />
+                    </Button>
+                  </FormControl>
+                </Grid>
               </Grid>
+
+              <br></br>
+              <Paper sx={{ height: 400, width: '100%' }}>
+                <DataGrid
+                  rows={value?.productConfg}
+                  columns={columns}
+                  getRowId={row => row.config_id}
+                  initialState={{ pagination: { paginationModel } }}
+                  pageSizeOptions={[5, 10]}
+                  disableRowSelectionOnClick
+                  sx={{ border: 0 }}
+                />
+              </Paper>
             </CardContent>
           </Card>
-        </Grid> */}
-        {/* <Grid item xs={12} sm={6} md={4} lg={9}>
-          <Card>
-            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Variantes}></CardHeader>
-            <CardContent>
-              <Grid item xs={12} sm={6} md={4} lg={9}>
-                <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                  <CustomTextField
-                    className='is-[200px]'
-                    placeholder={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.SKU}
-                    SelectProps={{ displayEmpty: true }}
-                    select
-                  ></CustomTextField>
-                  <CustomTextField className='is-[400px]' placeholder='SKU' />
-                </div>{' '}
-              </Grid>
-              <br />
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                className='is-full sm:is-auto'
-                href='Productos/AddProducts'
-              >
-                {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.AddAnotherOption}
-              </Button>
-            </CardContent>
-          </Card>
-        </Grid> */}
+        </Grid>
       </Grid>
     </div>
   )

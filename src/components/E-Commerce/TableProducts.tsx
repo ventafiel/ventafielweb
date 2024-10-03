@@ -2,10 +2,8 @@
 
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
-
+import * as React from 'react'
 // // Next Imports
-// import Link from 'next/link'
-// import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -14,13 +12,6 @@ import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
-// import Grid from
-// import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
-
-// import IconButton from '@mui/material/IconButton'
-
-// import { styled } from '@mui/material/styles'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
@@ -45,25 +36,8 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-// import type { ThemeColor } from '@core/types'
-// import type { UsersType } from '@/types/apps/userTypes'
-
-// import type { Locale } from '@configs/i18n'
-
-// Component Imports
-//import TableFilters from './TableFilters'
-//import AddUserDrawer from './AddUserDrawer'
-// import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-// // Util Imports
-// import { getInitials } from '@/utils/getInitials'
-
-// import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -73,9 +47,6 @@ import { CardContent, Chip, FormControlLabel, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 
-// import CustomAvatar from '@/@core/components/mui/Avatar'
-// import { getInitials } from '@/utils/getInitials'
-// import type { ProductosTypes } from '@/types/apps/Shopping/ProductosTypes'
 import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
 
 // import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
@@ -85,12 +56,9 @@ import EditDrawer from './EditDrawer'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import { useTour } from '@reactour/tour'
-
-// import AddNewProductDialog from './AddNewProduct'
-
-// import CardsGanadoresSorteo from './cardsGanadoresSorteo'
-// import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
-// import Table from '@mui/material/Table'
+import { useRouter } from 'next/navigation'
+import { useAtom } from 'jotai'
+import { ProductsDataAtom } from './Products/ProductsAtoms'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -104,17 +72,6 @@ declare module '@tanstack/table-core' {
 type UsersTypeWithAction = ProductosTypes2 & {
   action?: string
 }
-
-// type UserRoleType = {
-//   [key: string]: { icon: string; color: string }
-// }
-
-// type UserStatusType = {
-//   [key: string]: ThemeColor
-// }
-
-// Styled Components
-// const Icon = styled('i')({})
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -158,32 +115,6 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Vars
-// const userRoleObj: UserRoleType = {
-//   admin: { icon: 'tabler-crown', color: 'error' },
-//   author: { icon: 'tabler-device-desktop', color: 'warning' },
-//   editor: { icon: 'tabler-edit', color: 'info' },
-//   maintainer: { icon: 'tabler-chart-pie', color: 'success' },
-//   subscriber: { icon: 'tabler-user', color: 'primary' }
-// }
-
-// const userStatusObj: UserStatusType = {
-//   active: 'success',
-//   pending: 'warning',
-//   inactive: 'secondary'
-// }
-
-//const tableData = [{}]
-
-// type DropStatus = {
-//   ID: string
-//   Nombre: string
-// }
-
-// type DropStock = {
-//   stock: string
-// }
-
 type Props = {
   params: any
   tableData?: ProductosTypes2[]
@@ -199,6 +130,7 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const TableProducts = ({ tableData, params }: Props) => {
   const { setCurrentStep } = useTour()
+  const router = useRouter()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -215,6 +147,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   // const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
   const [CategoriaSelected, setCategoriaSelected] = useState<CategorySeleted[]>([])
+  const [, setProductsData] = useAtom(ProductsDataAtom)
 
   useEffect(() => {
     GetAllCategories(valor.empresaId).then((result: any) => {
@@ -228,13 +161,6 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   // const [Stock, setStock] = useState<DropStock['stock']>('')
   const [open, setOpen] = useState<boolean>(false)
-
-  const handleClickOpen = (rowdata: ProductosTypes2) => {
-    setOpen(true)
-
-    SetDrawerData(rowdata)
-    console.log('DATOS A EDITAR', rowdata)
-  }
 
   useEffect(() => {
     const params = {
@@ -263,12 +189,13 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   const EditHabilitar = async (row: ProductosTypes2) => {
     try {
+      console.log('entre a EditHabilitar row: ', row)
       const nuevoEstado = !row.isEnable
 
       await EditIsEnable({
         id: row.id,
         categoryId: row.categoryId,
-        code: row.sku,
+        code: isNaN(Number(row.code)) ? 0 : Number(row.code),
         empresaid: row.empresaid,
         nombre: row.nombre,
         descripcion: row.descripcion,
@@ -293,28 +220,6 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('ID', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
         cell: ({ row }) => (
@@ -325,18 +230,38 @@ const TableProducts = ({ tableData, params }: Props) => {
               tourClass='step-34'
               options={[
                 {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.VerProducto,
+                  icon: 'tabler-file-description text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      setCurrentStep(34)
+                      console.log('row.original: ', row.original)
+                      setProductsData(row.original)
+
+                      router.push(`/Shopping/Productos/ViewProducts`)
+                      //handleClickOpen(row.original)
+                    }
+                  }
+                },
+                {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       setCurrentStep(34)
-                      handleClickOpen(row.original)
+                      setProductsData(row.original)
+
+                      router.push(`/Shopping/Productos/EditProducts`)
+                      //handleClickOpen(row.original)
                     }
                   }
                 },
                 {
-                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
+                  text: row.original.isEnable
+                    ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Deshabilitar
+                    : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
                   icon: 'tabler-upload text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -397,20 +322,6 @@ const TableProducts = ({ tableData, params }: Props) => {
         )
       }),
 
-      // columnHelper.accessor('sku', {
-      //   header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.SKU,
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-4'>
-      //       {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-      //       <div className='flex flex-col'>
-      //         <Typography color='text.primary' className='font-medium'>
-      //           {row.original.sku}
-      //         </Typography>
-      //         {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-      //       </div>
-      //     </div>
-      //   )
-      // }),
       columnHelper.accessor('precio', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Precio,
         cell: ({ row }) => (
@@ -440,26 +351,6 @@ const TableProducts = ({ tableData, params }: Props) => {
         )
       }),
 
-      // columnHelper.accessor('estadoId', {
-      //   header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
-      //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-4'>
-      //       {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-      //       <div className='flex flex-col'>
-      //         <Typography color='text.primary' className='font-medium'>
-      //           {row.original.estadoId === 2 ? (
-      //             <Chip label={row.original.nombreEstados} color='success' size='small' variant='tonal' />
-      //           ) : row.original.estadoId === 3 ? (
-      //             <Chip label={row.original.nombreEstados} color='warning' size='small' variant='tonal' />
-      //           ) : (
-      //             <Chip label={row.original.nombreEstados} color='error' size='small' variant='tonal' />
-      //           )}
-      //         </Typography>
-      //         {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-      //       </div>
-      //     </div>
-      //   )
-      // }),
       columnHelper.accessor('isEnable', {
         header: 'Habilitado',
         cell: ({ row }) => (
@@ -529,29 +420,12 @@ const TableProducts = ({ tableData, params }: Props) => {
   }
 
   return (
-    <>
+    <React.Fragment>
       <Card className='step-25'>
         <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={8}>
-            {/* <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField
-                select
-                id='select-status'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={ecommerceStatus}
-                onChange={e => setEcommerceStatus(e.target.value)}
-              >
-                <MenuItem value='0'>Select Status</MenuItem>
-                {ecommerceStatusSelected.map(x => (
-                  <MenuItem key={x.ID} value={x.ID}>
-                    {x.Nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid> */}
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
@@ -569,18 +443,6 @@ const TableProducts = ({ tableData, params }: Props) => {
                 ))}
               </CustomTextField>
             </Grid>
-            {/* <Grid item xs={15} sm={8} md={5} lg={3}>
-              <CustomTextField
-                select
-                id='select-stock'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={Stock}
-                onChange={e => setStock(e.target.value)}
-              >
-                <MenuItem value=''>Select Stock</MenuItem>
-              </CustomTextField>
-            </Grid> */}
           </Grid>
         </CardContent>
 
@@ -686,7 +548,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
         setOpen={value => setOpen(value)}
       />
-    </>
+    </React.Fragment>
   )
 }
 

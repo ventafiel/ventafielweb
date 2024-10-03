@@ -745,6 +745,7 @@
       "categoria": "Categoria",
       "totalProductos": "Total de productos",
       "totalGanacias": "Total de Ganacias",
+      "estado": "Estado",
       "acciones": "Acciones"
     },
     "CategoriaDrawer": {
@@ -829,6 +830,8 @@
       },
       "AñadirProducto": {
         "AñadirNuevoProducto": "Añadir Nuevo Producto",
+        "ModificarProducto": "Modificar Producto",
+        "VerProducto": "Ver Producto",
         "Descartar": "Descartar",
         "GuardarProducto": "Guardar Producto",
         "Pedidosrealizados": "Pedidos realizados en tus tiendas",
@@ -837,7 +840,10 @@
         "Code": "Codigo de Barra",
         "Descripcion": "Descripcion(Opcional)",
         "Precios": "Precios",
+        "ProductsDetails": "Detalles del producto",
+        "variants": "Variantes",
         "PrecioBase": "Precio Base",
+        "PurchasePrice": "Precio de compra",
         "QTY": "Cantidad",
         "Cobrarimpuestos": "Cobrar impuestos sobre este producto",
         "Enstock": "En stock",
@@ -883,6 +889,7 @@
         "Contraseña": "Contraseña",
         "Repetir": "Repetir Contraseña",
         "Habilitar": "Habilitar",
+        "Deshabilitar": "Deshabilitar",
         "ListadoClientes": "Listado de Clientes",
         "Esunacategoriaprincipal": "Es una categoria principal?"
       },

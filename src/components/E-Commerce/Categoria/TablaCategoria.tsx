@@ -18,10 +18,12 @@ import AddCategoryDrawer from '@/components/E-Commerce/Categoria/AddCategoryDraw
 
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
+import React from 'react'
 import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   useReactTable,
   getFilteredRowModel,
   getFacetedRowModel,
@@ -34,7 +36,7 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
+import type { CategoriaTypes, subCategoryTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
 // Component Imports
 //import AddUserDrawer from './AddUserDrawer'
@@ -46,7 +48,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { Checkbox, CircularProgress } from '@mui/material'
+import { Checkbox, CircularProgress, Chip } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
@@ -55,6 +57,11 @@ import ButtonCrear from './ButtonCrear'
 import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
+import { Values } from '../../../types/apps/UserInfo'
+import Accesos from '../../LoyaltyComponents/MiEmpresa/RolesAccesos'
+import type { SnackbarCloseReason } from '@mui/material/Snackbar'
+import Snackbar from '@mui/material/Snackbar'
+import Alert from '@mui/material/Alert'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -143,6 +150,23 @@ const TablaCategoria = () => {
     console.log('DATOS A EDITAR', rowdata)
   }
 
+  const [deleteErroropen, setDeleteErrorOpen] = React.useState(false)
+  const [TypeMessage, setTypeMessage] = useState('')
+
+  const [ErrorMessage, setErrorMessage] = useState('')
+
+  const handleClick = () => {
+    setOpen(true)
+  }
+
+  const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+    if (reason === 'clickaway') {
+      return
+    }
+
+    setDeleteErrorOpen(false)
+  }
+
   useEffect(() => {
     GetAllCategories(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
@@ -152,6 +176,8 @@ const TablaCategoria = () => {
           isCategoria_principal: item.isCategoria_principal ? 1 : 0
         }))
 
+        console.log('CategoryData: ', data)
+
         setData(data)
       }
     })
@@ -159,41 +185,23 @@ const TablaCategoria = () => {
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
-        cell: ({ row }) => (
-          <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
-              </Typography>
-              <Typography variant='body2'>{row.original.descripcion}</Typography>
+        cell: ({ row }) => {
+          return (
+            <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.nombre}
+                </Typography>
+                <Typography variant='body2'>{row.original.descripcion}</Typography>
+              </div>
             </div>
-          </div>
-        )
+          )
+        }
       }),
+
       columnHelper.accessor('cantidadProducto', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalProductos,
         cell: ({ row }) => (
@@ -210,6 +218,27 @@ const TablaCategoria = () => {
           </Typography>
         )
       }),
+      columnHelper.accessor('isEnable', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.isEnable === 1 ? (
+                  <Chip label='Acivada' color='success' size='small' variant='tonal' />
+                ) : row.original.isEnable === 0 ? (
+                  <Chip label='Desactivada' color='secondary' size='small' variant='tonal' />
+                ) : (
+                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
+                )}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+
       columnHelper.accessor('acciones', {
         header: TraduccionPages(params).Compras.CategoriaTabla.acciones,
         cell: ({ row }) => (
@@ -236,8 +265,28 @@ const TablaCategoria = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      DeleteCategory({ empresaId: valor.empresaId, id: row.original.id })
-                      location.reload()
+                      const respFromDeleting = DeleteCategory({ empresaId: valor.empresaId, id: row.original.id })
+
+                      let Respuesta: any
+
+                      respFromDeleting.then(resp => {
+                        console.log('resp: ', resp)
+                        Respuesta = resp
+                        console.log('Respuesta: ', Respuesta)
+
+                        if (Respuesta.from === 'success') {
+                          setTypeMessage(Respuesta.from)
+                          setErrorMessage(Respuesta.error)
+                          setDeleteErrorOpen(true)
+                          location.reload()
+                        } else if (Respuesta.from === 'error') {
+                          setTypeMessage(Respuesta.from)
+                          setErrorMessage(Respuesta.error)
+                          setDeleteErrorOpen(true)
+                        }
+                      })
+
+                      //location.reload()
                     }
                   }
                 }
@@ -246,18 +295,7 @@ const TablaCategoria = () => {
           </div>
         )
 
-        //   (
-        //   <div className='flex items-center gap-4'>
-        //     <div>
-        //       <EditDeleteDropdown
-        //         data={row.original}
-        //         titulo={TraduccionPages(params)?.Compras.CategoriaDrawer.tituloModificar}
-        //         deleteTable={deleteTable}
-        //         updateTable={updateTable}
-        //       />
-        //     </div>
-        //   </div>
-        // )
+
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -284,6 +322,7 @@ const TablaCategoria = () => {
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -295,6 +334,16 @@ const TablaCategoria = () => {
 
   return (
     <>
+      <Snackbar
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        open={deleteErroropen}
+        autoHideDuration={6000}
+        onClose={handleClose}
+      >
+        <Alert onClose={handleClose} severity={TypeMessage} variant='filled' sx={{ width: '100%' }}>
+          {ErrorMessage}
+        </Alert>
+      </Snackbar>
       <Card className='step-16'>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -370,11 +419,14 @@ const TablaCategoria = () => {
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => {
                     return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
+                      <React.Fragment key={row.id}>
+                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+
+                      </React.Fragment>
                     )
                   })}
               </tbody>
