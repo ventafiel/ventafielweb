@@ -63,10 +63,12 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
   }
 
   const handleEliminar =  () => {
+    
     const params = {
       ServicioId: data.Id,
       EmpresaId: infoUSer.empresaId
     }
+
     Swal.fire({
       title: 'Confirmacion',
       text: 'Estas seguro de eliminar este Servicio?',
