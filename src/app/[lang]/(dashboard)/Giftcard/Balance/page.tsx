@@ -14,6 +14,7 @@ import { createColumnHelper } from '@tanstack/table-core'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import { format } from 'date-fns'
 
 const MonthMap: { [key: string]: number } = {
   January: 0,
@@ -234,7 +235,9 @@ export default function Giftcard({ params }: Props) {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_ultima_recarga}
+                {row.original.fecha_ultima_recarga
+                  ? format(new Date(row.original.fecha_ultima_recarga), 'dd/MM/yyyy')
+                  : ''}
               </Typography>
             </div>
           </div>
@@ -259,7 +262,9 @@ export default function Giftcard({ params }: Props) {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_ultimo_consumo}
+                {row.original.fecha_ultimo_consumo
+                  ? format(new Date(row.original.fecha_ultimo_consumo), 'dd/MM/yyyy')
+                  : ''}
               </Typography>
             </div>
           </div>

@@ -130,11 +130,17 @@ const TableTransferencias = ({ params }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<Array<TransferenciasType>>([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [año, setAño] = useState<string>('')
-  const [mes, setMes] = useState<string>('')
+  const [año, setAño] = useState<string>('0')
+  const [mes, setMes] = useState<string>('0')
+
+  const param = {
+    empresaid: valor.empresaId,
+    month: mes,
+    year: año
+  }
 
   useEffect(() => {
-    GetTransferenciaByEmpresa(valor.empresaId).then(response => {
+    GetTransferenciaByEmpresa(param).then(response => {
       setData(response)
     })
   }, [año, mes])
@@ -358,7 +364,7 @@ const TableTransferencias = ({ params }: Props) => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>{TraduccionPages(params).Giftcard.GiftCardMenu.Labels.Año}</MenuItem>
+              <MenuItem value='0'>{TraduccionPages(params).Giftcard.GiftCardMenu.Labels.Año}</MenuItem>
               {/* Itera sobre los años para generar opciones */}
               {yearsList.map((year, index) => (
                 <MenuItem key={index} value={year}>
@@ -376,7 +382,7 @@ const TableTransferencias = ({ params }: Props) => {
               className='is-[250px]'
               SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>{TraduccionPages(params).Giftcard.GiftCardMenu.Labels.Mes}</MenuItem>
+              <MenuItem value='0'>{TraduccionPages(params).Giftcard.GiftCardMenu.Labels.Mes}</MenuItem>
               {/* Itera sobre los meses para generar opciones */}
               {monthsList.map((month, index) => (
                 <MenuItem key={index} value={month.id}>

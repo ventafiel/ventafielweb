@@ -16,9 +16,12 @@ export const GetTransferenciaCard = async params => {
 
 export const GetTransferenciaByEmpresa = async params => {
   try {
-    const response = await fetch(`${GiftCardApi}/giftcard/GetTransferenciaByEmpresa?empresaid=${params}`, {
-      method: 'GET'
-    })
+    const response = await fetch(
+      `${GiftCardApi}/giftcard/GetTransferenciaByEmpresa?empresaid=${params.empresaid}${params.month == '0' ? '' : `&month=${params.month}`}${params.year == '0' ? '' : `&year=${params.year}`}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {
