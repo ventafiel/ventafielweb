@@ -77,7 +77,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     nombreCategoria: data?.nombreCategoria || '',
     nombreEstados: data?.nombreEstados || '',
     Nombre: data?.Nombre || '',
-    imagenUrl: data?.imagenUrl || ''
+    imagenUrl: data?.imagenUrl || '',
+    purchasePrice: data?.purchasePrice || 0,
+    productConfg: data?.productConfg || []
   }
 
   useEffect(() => {
@@ -105,7 +107,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
         nombreCategoria: data.nombreCategoria || '',
         nombreEstados: data.nombreEstados || '',
         Nombre: data.Nombre || '',
-        imagenUrl: data.imagenUrl || ''
+        imagenUrl: data.imagenUrl || '',
+        purchasePrice: data?.purchasePrice || 0,
+        productConfg: data?.productConfg || []
       })
     }
   }, [data])
@@ -155,7 +159,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       nombreCategoria: data?.nombreCategoria || '',
       nombreEstados: data?.nombreEstados || '',
       Nombre: data?.Nombre || '',
-      imagenUrl: data?.imagenUrl || ''
+      imagenUrl: data?.imagenUrl || '',
+      purchasePrice: data?.purchasePrice || 0,
+      productConfg: data?.productConfg || []
     })
   }
 

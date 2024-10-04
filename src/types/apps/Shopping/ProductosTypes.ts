@@ -26,4 +26,29 @@ export type ProductosTypes2 = {
   nombreEstados: string
   Nombre: string
   imagenUrl: string
+
+  purchasePrice: number
+
+  productConfg: productConfg[]
+}
+
+export type productConfg = {
+  config_id?: number
+  product_id?: number
+  eneable?: boolean
+  color?: string
+  size?: string
+  quantity?: number
+}
+
+export type ProductSizes = {
+  size_id: number
+  size: string
+  eneable: boolean
+}
+
+export type ProductColors = {
+  color_id: number
+  color: string
+  eneable: boolean
 }

@@ -50,6 +50,7 @@ export type SidebarLeftProps = {
   handleSelectEvent: (event: EventType | null) => void
   handleCalendarsUpdate: (val: String) => void
   handleLeftSidebarHoliday: () => void
+  handlerFilterOperador: (Operador: number ) => void
 }
 
 export type AddEventSidebarType = {
@@ -64,9 +65,10 @@ export type AddEventSidebarType = {
 }
 
 export type CalendarActionType = {
-  type: 'added' | 'updated' | 'deleted' | 'selected_event' | 'selected_calendars' | 'selected_all_calendars'
+  type: 'added' | 'updated' | 'deleted' | 'selected_event' | 'selected_calendars' | 'selected_all_calendars' | 'selected_Operador'
   event?: EventType
   calendar?: CalendarFiltersType
   eventId?: number
   view_all?: boolean
+  Operador?: number
 }

@@ -237,6 +237,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   }
 
   const handleCloseUpdate = async () => {
+    const imgData = await UploadFile()
+
+    if (tipoContentido == 'youtube') {
+      setImg2(imgData!)
+    } else {
+      setImg(imgData!)
+    }
+
     const request = {
       id: data?.id,
       empresaid: empresaId,
@@ -245,8 +253,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       descripcion: descripcion,
       fecha_inicio: initDate,
       fecha_fin: endDate,
-      img1: img,
-      img2: img2,
+      img1: tipoContentido == 'youtube' ? img : imgData,
+      img2: tipoContentido == 'youtube' ? imgData : '',
       estado: 'INA'
     }
 
@@ -319,6 +327,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       setCurrentStep(22)
     }
   }
+
+  console.log('tipoContentido: ', tipoContentido, 'img2: ', img2, 'img:', img)
 
   return (
     <>

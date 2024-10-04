@@ -2,21 +2,13 @@
 
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
-
+import * as React from 'react'
 // // Next Imports
-// import Link from 'next/link'
-// import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 
-// import CardHeader from '@mui/material/CardHeader'
-// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-
-// import Grid from
-// import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
 
 // import IconButton from '@mui/material/IconButton'
 
@@ -45,17 +37,9 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-// import type { ThemeColor } from '@core/types'
-// import type { UsersType } from '@/types/apps/userTypes'
-
-// import type { Locale } from '@configs/i18n'
-
 // Component Imports
-//import TableFilters from './TableFilters'
-//import AddUserDrawer from './AddUserDrawer'
-// import OptionMenu from '@core/components/option-menu'
-// import TablePaginationComponent from '@components/TablePaginationComponent'
+
+//import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -64,8 +48,6 @@ import tableStyles from '@core/styles/table.module.css'
 import { Icon } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 
-// import CustomAvatar from '@/@core/components/mui/Avatar'
-// import { getInitials } from '@/utils/getInitials'
 import { GetSatisfaccion } from '@/libs/ShoppingApi/OrdenesRequest'
 
 import { format } from 'date-fns'
@@ -83,17 +65,6 @@ declare module '@tanstack/table-core' {
 type UsersTypeWithAction = any & {
   action?: string
 }
-
-// type UserRoleType = {
-//   [key: string]: { icon: string; color: string }
-// }
-
-// type UserStatusType = {
-//   [key: string]: ThemeColor
-// }
-
-// Styled Components
-// const Icon = styled('i')({})
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -200,28 +171,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, Ratings>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('nombreProducto', {
         header: 'Producto',
         cell: ({ row }) => (
@@ -377,7 +326,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   }
 
   return (
-    <>
+    <React.Fragment>
       <Card>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -492,7 +441,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
-    </>
+    </React.Fragment>
   )
 }
 

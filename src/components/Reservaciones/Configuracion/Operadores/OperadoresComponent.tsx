@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 // MUI Imports
 import MenuItem from '@mui/material/MenuItem'
 
-import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
@@ -28,7 +27,8 @@ import {
   OutlinedInput,
   Select,
   Switch,
-  useTheme
+  useTheme,
+  ListItem
 } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useRouter } from 'next/navigation'
@@ -204,20 +204,20 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   }
 
   const HandlerOperador = async () => {
-    const ImageData = new FormData()
+    // const ImageData = new FormData()
 
-    ImageData.append('file', files[0])
+    // ImageData.append('file', files[0])
 
-    const response = await fetch(`/api/Empresa`, {
-      body: ImageData,
-      method: 'POST'
-    })
+    // const response = await fetch(`/api/Empresa`, {
+    //   body: ImageData,
+    //   method: 'POST'
+    // })
 
-    const res = await response.json()
+    // const res = await response.json()
 
-    const { url } = res
+    // const { url } = res
 
-    DataForm.Image_Url = url
+    // DataForm.Image_Url = url
 
     DataForm.Servicio = serviceIds
 

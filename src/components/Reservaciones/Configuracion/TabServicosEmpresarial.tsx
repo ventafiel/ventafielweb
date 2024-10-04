@@ -44,7 +44,7 @@ const TabServiciosEmpresarial = () => {
                     indicatorColor="primary"
                     aria-label="primary tabs example"
                     >
-                        <Tab value="one" label="Servicios Profecionales" />
+                        <Tab value="one" label="Servicios Profesionales" />
                         <Tab value="two" label="Operadores" />
                         <Tab value="threes" label="Disponibilidad"/>
                     </Tabs>
