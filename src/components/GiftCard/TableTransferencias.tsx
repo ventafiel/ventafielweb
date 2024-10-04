@@ -59,7 +59,8 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { GetTransferenciaCard } from '@/libs/GiftCardApi/TransferenciasRequest'
+import { GetTransferenciaByEmpresa } from '@/libs/GiftCardApi/TransferenciasRequest'
+import { format } from 'date-fns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -133,7 +134,7 @@ const TableTransferencias = ({ params }: Props) => {
   const [mes, setMes] = useState<string>('')
 
   useEffect(() => {
-    GetTransferenciaCard(valor.empresaId).then(response => {
+    GetTransferenciaByEmpresa(valor.empresaId).then(response => {
       setData(response)
     })
   }, [año, mes])
@@ -166,26 +167,28 @@ const TableTransferencias = ({ params }: Props) => {
         )
       },
 
-      columnHelper.accessor('Transferenciasid', {
+      columnHelper.accessor('id', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas['#Trans'],
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Transferenciasid}
+                {row.original.id}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('fecha_creacion', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
+                {row.original.fecha_creacion
+                  ? format(new Date(row.original.fecha_creacion), 'dd/MM/yyyy')
+                  : 'No disponible'}
               </Typography>
             </div>
           </div>
@@ -203,13 +206,13 @@ const TableTransferencias = ({ params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('emisor', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+                {row.original.emisor}
               </Typography>
             </div>
           </div>
@@ -227,13 +230,13 @@ const TableTransferencias = ({ params }: Props) => {
           </div>
         )
       }),
-      columnHelper.accessor('metodo', {
+      columnHelper.accessor('receptor', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Metodo,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.metodo}
+                {row.original.receptor}
               </Typography>
             </div>
           </div>
