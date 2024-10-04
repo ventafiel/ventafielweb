@@ -124,7 +124,6 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVendedores = () => {
-  const infoValues = JSON.parse(localStorage.getItem('Values')!)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -233,7 +232,7 @@ const TableVendedores = () => {
       }),
       columnHelper.accessor('nombre', {
         header: 'supervisados',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3' style={{ justifyContent: 'center' }}>
             <Typography className='font-medium' color='text.primary'></Typography>
           </div>

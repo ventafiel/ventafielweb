@@ -1,6 +1,6 @@
 'use client'
 import Typography from '@mui/material/Typography'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 import { Avatar, Box, FormControlLabel, Grid, MenuItem, styled, Switch } from '@mui/material'
@@ -17,22 +17,10 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
+
 import { Controller, useForm } from 'react-hook-form'
-import {
-  GetFilterDeparments,
-  GetFilterDirections,
-  GetFilterEmployees,
-  GetFilterPosition,
-  InsertVendedor
-} from '@/libs/CRMApi/VendedoresRequest'
-import {
-  CargoFilterType,
-  DepartamentoFilterType,
-  GerenciaFilterType,
-  SupervisorFilterType,
-  VendedoresModel
-} from '@/types/apps/CRM/VendedoresTableTypes'
+import { InsertVendedor } from '@/libs/CRMApi/VendedoresRequest'
+import type { VendedoresModel } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -81,19 +69,19 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   }
 
   const [files, setFiles] = useState<File[]>([])
-  const [vendedores, setVendedores] = useState<Array<VendedoresModel>>([])
+  /* const [vendedores, setVendedores] = useState<Array<VendedoresModel>>([]) */
 
   // States
-  const [salesName, SetSalesName] = useState<any>('')
+  /* const [salesName, SetSalesName] = useState<any>('') */
 
   // FILTROS
 
-  const [gerencia, seGerencia] = useState<Array<GerenciaFilterType>>()
+  /* const [gerencia, seGerencia] = useState<Array<GerenciaFilterType>>()
   const [cargo, seCargo] = useState<Array<CargoFilterType>>()
   const [departamento, setDepartamento] = useState<Array<DepartamentoFilterType>>()
-  const [supervisor, setSupervisor] = useState<Array<SupervisorFilterType>>()
+  const [supervisor, setSupervisor] = useState<Array<SupervisorFilterType>>() */
 
-  useEffect(() => {
+  /* useEffect(() => {
     GetFilterDirections().then(response => {
       seGerencia(response)
     })
@@ -115,7 +103,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     GetFilterEmployees().then(response => {
       setSupervisor(response)
     })
-  }, [])
+  }, []) */
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -131,13 +119,13 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
   ))
 
-  useEffect(() => {
+  /* useEffect(() => {
     GetSellers(valor.companycode).then(response => {
       if (Array.isArray(response)) {
         setVendedores(response)
       }
     })
-  }, [open])
+  }, [open]) */
 
   const {
     control,
@@ -361,9 +349,11 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                             if (!value.trim()) {
                               return 'El nombre no puede estar vacío.'
                             }
+
                             if (/\s/.test(value)) {
                               return 'El nombre no debe contener espacios.'
                             }
+
                             return true
                           }
                         }}
@@ -387,9 +377,11 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                             if (!value.trim()) {
                               return 'El Apellido no puede estar vacío.'
                             }
+
                             if (/\s/.test(value)) {
                               return 'El apellido no debe contener espacios.'
                             }
+
                             return true
                           }
                         }}
