@@ -204,20 +204,20 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   }
 
   const HandlerOperador = async () => {
-    const ImageData = new FormData()
+    // const ImageData = new FormData()
 
-    ImageData.append('file', files[0])
+    // ImageData.append('file', files[0])
 
-    const response = await fetch(`/api/Empresa`, {
-      body: ImageData,
-      method: 'POST'
-    })
+    // const response = await fetch(`/api/Empresa`, {
+    //   body: ImageData,
+    //   method: 'POST'
+    // })
 
-    const res = await response.json()
+    // const res = await response.json()
 
-    const { url } = res
+    // const { url } = res
 
-    DataForm.Image_Url = url
+    // DataForm.Image_Url = url
 
     DataForm.Servicio = serviceIds
 
