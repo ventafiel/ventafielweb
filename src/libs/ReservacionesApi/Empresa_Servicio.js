@@ -170,3 +170,16 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad) =
     throw new Error(error)
   }
 }
+
+export const DeleteService = async (params) => {
+  try {
+    await fetch(`${ReservacionesApi}/Services/DeleteServices?EmpresaId=${params.EmpresaId}&ServicioId=${params.ServicioId}`, {
+      method: 'DELETE',
+    })
+
+    return true;
+
+  } catch (error) {
+    console.log('Error: ', error)
+  }
+}

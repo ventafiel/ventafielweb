@@ -63,7 +63,6 @@ type Servicios = {
 type Operadores = {
   operadores?: { OperadorId: number; Operador: string, ServicioId: number }[]
   operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
-
 }
 
 
