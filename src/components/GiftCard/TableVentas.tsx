@@ -49,6 +49,7 @@ import { useParams } from 'next/navigation'
 import type { SalesType } from '@/types/apps/GiftCard/Ventas'
 import { Grid } from '@mui/material'
 import { GetAllTrans } from '@/libs/GiftCardApi/SalesRequest'
+import { format } from 'date-fns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -176,7 +177,7 @@ const TableVentas = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_creacion}
+                {row.original.fecha_creacion ? format(new Date(row.original.fecha_creacion), 'dd/MM/yyyy') : ''}
               </Typography>
             </div>
           </div>
@@ -221,18 +222,18 @@ const TableVentas = () => {
           </div>
         )
       }),
-      columnHelper.accessor('estatus', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Estado,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.estatus}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('estatus', {
+      //   header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Estado,
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.estatus}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
 
       columnHelper.accessor('pais', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Pais,
