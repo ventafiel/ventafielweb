@@ -80,6 +80,13 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const params = useParams()
 
+  const HandlerClickEvent = (Nombre: string, Id: number) => {
+    handleCalendarsUpdate(Nombre)
+    const Operadoress =  Operador.operadores?.filter(x=> x.ServicioId == Id)  
+
+    if(Operadoress != null) SetOperador({...Operador, operadoresFiltro: Operadoress})
+  }
+
   localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data ?? []))
   localStorage.setItem('Servicios', JSON.stringify(DataServicios.result ?? []))
 
@@ -111,7 +118,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
                 <Checkbox
                   color={'primary'}
                   checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                  onChange={() => handleCalendarsUpdate(x.Nombre)}
+                  onChange={() => HandlerClickEvent(x.Nombre, x.Id)}
                 />
               }
             />
@@ -144,7 +151,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         <MenuItem value={0}>
             All Operadores
         </MenuItem>
-        {Operador.operadores?.map(x=> 
+        {Operador?.operadoresFiltro?.map(x=> 
         (
           <MenuItem key={x.OperadorId} value={x.OperadorId}>
           {x.Operador}
