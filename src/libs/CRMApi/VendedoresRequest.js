@@ -1,8 +1,139 @@
 import { CrmApi } from '../ApiConfi'
 
-export const GetVendedoresList = async params => {
+export const GetVendedoresList = async () => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedoresList?SellerId=${params}`, {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorNCFMovil`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const InsertVendedor = async params => {
+  let data = {
+    firstName: params.firstName,
+    lastName: params.lastName,
+    birthDate: new Date(params.birthDate),
+    username: params.username,
+    password: '@tennos2024',
+    email: params.email,
+    salesPersonCode: '0',
+    supportSellerCode: params.supportSellerCode,
+    customerServiceExec_: '',
+    paymentAgentExec: '',
+    employee: {
+      accountType: params.employee.accountType,
+      address: params.employee.address, // REQUERED
+      approaches: params.employee.approaches,
+      bankAccount: params.employee.bankAccount,
+      bloodType: params.employee.bloodType, // REQUERED
+      cVtUrl: params.employee.cVtUrl,
+      calculatedSalary: params.employee.calculatedSalary,
+      civilStatus: params.employee.civilStatus, // REQUERED
+      codEmployeer: params.employee.codEmployeer,
+      commentSupervisor: params.employee.commentSupervisor,
+      companySelected: params.employee.companySelected,
+      conductUrl: params.employee.conductUrl,
+      contractUrl: params.employee.contractUrl,
+      createdAt: params.employee.createdAt,
+      dateOfBirth: new Date(params.employee.dateOfBirth), // REQUERED
+      deparmentId: 32, // Requered
+      depurateDate: params.employee.depurateDate,
+      direcctionID: 41, // REQUERED
+      documentNumber: params.employee.documentNumber, // REQUERED
+      documentUrl: params.employee.documentUrl,
+      email: params.employee.email, // REQUERED
+      extension: params.employee.extension,
+      fleet: params.employee.fleet,
+      formPayment: params.employee.formPayment,
+      isContractor: true,
+      isForeigner: params.employee.isForeigner, // REQUERED
+      lastName: params.employee.lastName, // REQUERED
+      lastSalary: params.employee.lastSalary,
+      license: params.employee.license,
+      mapsUrl: params.employee.mapsUrl,
+      medicalAnalysisUrl: params.employee.medicalAnalysisUrl,
+      motiveForDeletion: params.employee.motiveForDeletion,
+      name: params.employee.name, // REQUERED
+      no_Pase: params.employee.no_Pase,
+      noteRRHH: params.employee.noteRRHH,
+      payrollType: params.employee.payrollType,
+      phoneNumber: params.employee.phoneNumber, // REQUERED
+      positionID: 37, // Requered
+      profession: params.employee.profession,
+      qtyChildren: params.employee.qtyChildren,
+      requirements: params.employee.requirements,
+      salary: params.employee.salary,
+      secondLastName: params.employee.secondLastName,
+      secondName: params.employee.secondName,
+      sex: params.employee.sex, // REQUERED
+      startDate: new Date(params.employee.startDate), // REQUERED
+      status: 'ACT', // Requered
+      superVisorID: params.employee.superVisorID, // Requered
+      turn: params.employee.turn, // Turno
+      imageUrl: params.employee.imageUrl,
+      pertainingCompany: params.employee.pertainingCompany, // Requered
+      urlimagen: params.employee.urlimagen
+    }
+  }
+
+  try {
+    await fetch(`${CrmApi}/CRM/Vendedores/InsertVendedor`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+// filtros
+
+export const GetFilterDirections = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetFilterDirections`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetFilterPosition = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetFilterPosition`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetFilterDeparments = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetFilterDeparments`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetFilterEmployees = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetFilterEmployees`, {
       method: 'GET'
     })
 

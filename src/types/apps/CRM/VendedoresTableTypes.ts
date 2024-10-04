@@ -1,12 +1,149 @@
 export type VendedoresTableTypes = {
-  id?: number
-  Name: string
-  Email: string
-  supervisados: number
-  ImageUrl: string
-  telefono: string
-  Direccion: string
-  nombreSupervisor: string
-  emailSupervisor: string
-  fotoSupervisor: string
+  usuarioid: number
+  nombre: string
+  correo: string
+  clave: string
+  foto: string | null
+  status: string
+  tipo: string
+  fecha: string
+  empresaid: number
+  clienteid: number
+  jtoken: string | null
+  DueDate: string | null
+  SellerId: number | null
+  SuperViserSellerId: number | null
+  SupervisorNombre: string | null
+  SupervisorCorreo: string | null
+  telefono: string | null
+  direccion: string | null
+}
+
+type Employee = {
+  accountType?: number
+  address: string
+  approaches: string
+  bankAccount: string
+  bloodType: number | null
+  cVtUrl: string
+  calculatedSalary?: number
+  civilStatus: number
+  codEmployeer: string
+  commentSupervisor: string
+  companySelected: string
+  conductUrl: string
+  contractUrl: string
+  createdAt: string
+  dateOfBirth: Date | null
+  deparmentId: number | null
+  depurateDate?: Date | null
+  direcctionID?: number | null
+  documentNumber: string
+  documentUrl: string
+  email: string
+  extension: string
+  fleet: string
+  formPayment: number
+  isContractor: boolean
+  isForeigner: boolean
+  lastName: string
+  lastSalary: string
+  license: string
+  mapsUrl: string
+  medicalAnalysisUrl: string
+  motiveForDeletion: string
+  name: string
+  no_Pase: string
+  noteRRHH: string
+  payrollType: number
+  phoneNumber: string
+  positionID: number | null
+  profession: string
+  qtyChildren: string
+  requirements: string
+  salary: number
+  secondLastName: string
+  secondName: string
+  sex: number
+  startDate: Date | null
+  status: string
+  superVisorID: number | null
+  turn: number
+  userID: string
+  imageUrl: string
+  pertainingCompany: string
+  urlimagen: string
+}
+
+export type VendedoresModel = {
+  id: number
+  firstName: string
+  lastName: string
+  birthDate: Date | null
+  username: string
+  password: string
+  email: string
+  salesPersonCode: string
+  supportSellerCode?: number
+  customerServiceExec_: string
+  paymentAgentExec: string
+  employee: Employee
+}
+
+// filtros
+
+export type GerenciaFilterType = {
+  color: string
+  companySelected: string
+  createdAt: string
+  createdBy: string | null
+  id: number
+  motiveForDeletion: string | null
+  name: string
+  isEneable: boolean
+}
+
+type DepartmentDTO = {
+  id: number
+  name: string
+  direcctionID: number
+}
+
+export type CargoFilterType = {
+  companySelected: string
+  createdAt: string
+  deparmento: DepartmentDTO
+  direcctionID: number
+  name: string
+  id: number
+  isSupervisor: boolean
+  supervisorName: string | null
+}
+
+type DireccionDTO = {
+  id: number
+  name: string
+  isEneable: boolean
+}
+
+type EncargadoDTO = {
+  id: number
+  name: string
+  imageUrl: string
+}
+
+export type DepartamentoFilterType = {
+  companySelected: string
+  createdAt: string
+  direccion: DireccionDTO
+  name: string
+  isEneable: boolean
+  encargado: EncargadoDTO
+  id: number
+  roleName: string | null
+}
+
+export type SupervisorFilterType = {
+  id: number
+  fullName: string
 }

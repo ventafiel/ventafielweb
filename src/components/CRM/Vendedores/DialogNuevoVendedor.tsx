@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Grid, MenuItem, styled } from '@mui/material'
+import { Avatar, Box, FormControlLabel, Grid, MenuItem, styled, Switch } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -19,28 +19,24 @@ import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
+import {
+  GetFilterDeparments,
+  GetFilterDirections,
+  GetFilterEmployees,
+  GetFilterPosition,
+  InsertVendedor
+} from '@/libs/CRMApi/VendedoresRequest'
+import {
+  CargoFilterType,
+  DepartamentoFilterType,
+  GerenciaFilterType,
+  SupervisorFilterType,
+  VendedoresModel
+} from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
-// import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
-
-type FormDataType = {
-  salesPersonName?: string
-  companyName: string
-  vatRegistrationNumber: string
-  address: string
-  city: string
-  firstName: string
-  middleName: string
-  surName: string
-  phoneNumber: string
-  email: string
-  sellerId: number
-  salesPersonCode: string
-  fullName: string
-  isEnabled: boolean
-  type?: number
-}
+// import { GetOffertas } from '@/libs/OffersApi/categoriaRequest
 
 type PropCreate = {
   open: boolean
@@ -85,10 +81,41 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   }
 
   const [files, setFiles] = useState<File[]>([])
-  const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
+  const [vendedores, setVendedores] = useState<Array<VendedoresModel>>([])
 
   // States
   const [salesName, SetSalesName] = useState<any>('')
+
+  // FILTROS
+
+  const [gerencia, seGerencia] = useState<Array<GerenciaFilterType>>()
+  const [cargo, seCargo] = useState<Array<CargoFilterType>>()
+  const [departamento, setDepartamento] = useState<Array<DepartamentoFilterType>>()
+  const [supervisor, setSupervisor] = useState<Array<SupervisorFilterType>>()
+
+  useEffect(() => {
+    GetFilterDirections().then(response => {
+      seGerencia(response)
+    })
+  }, [])
+
+  useEffect(() => {
+    GetFilterPosition().then(response => {
+      seCargo(response)
+    })
+  }, [])
+
+  useEffect(() => {
+    GetFilterDeparments().then(response => {
+      setDepartamento(response)
+    })
+  }, [])
+
+  useEffect(() => {
+    GetFilterEmployees().then(response => {
+      setSupervisor(response)
+    })
+  }, [])
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -118,46 +145,144 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     handleSubmit,
     trigger,
     formState: { errors }
-  } = useForm<FormDataType>({
+  } = useForm<VendedoresModel>({
     defaultValues: {
-      salesPersonName: '',
-      companyName: '',
-      vatRegistrationNumber: '',
-      address: '',
-      city: '',
       firstName: '',
-      middleName: '',
-      surName: '',
-      phoneNumber: '',
+      lastName: '',
+      birthDate: null,
+      username: '',
+      password: '',
       email: '',
-      sellerId: 0,
       salesPersonCode: '',
-      fullName: '',
-      isEnabled: false
+      supportSellerCode: 0,
+      employee: {
+        accountType: 0,
+        address: '', /// REQUERED
+        approaches: '',
+        bankAccount: '',
+        bloodType: null, /// REQUERED
+        cVtUrl: '',
+        calculatedSalary: 0,
+        civilStatus: 0, /// REQUERED
+        codEmployeer: '',
+        commentSupervisor: '',
+        companySelected: '',
+        conductUrl: '',
+        contractUrl: '',
+        createdAt: '',
+        dateOfBirth: null, /// REQUERED
+        deparmentId: null, /// Requered
+        depurateDate: null,
+        direcctionID: null, /// REQUERED
+        documentNumber: '', /// REQUERED
+        documentUrl: '',
+        email: '', /// REQUERED
+        extension: '',
+        fleet: '',
+        formPayment: 0,
+        isContractor: false, /// REQUERED
+        isForeigner: false, /// REQUERED
+        lastName: '', /// REQUERED
+        lastSalary: '',
+        license: '',
+        mapsUrl: '',
+        medicalAnalysisUrl: '',
+        motiveForDeletion: '',
+        name: '', /// REQUERED
+        no_Pase: '',
+        noteRRHH: '',
+        payrollType: 0,
+        phoneNumber: '', /// REQUERED
+        positionID: null, /// Requered
+        profession: '',
+        qtyChildren: '',
+        requirements: '',
+        salary: 0,
+        secondLastName: '',
+        secondName: '',
+        sex: 0, /// REQUERED
+        startDate: null, /// REQUERED
+        status: '', /// Requered
+        superVisorID: null, /// requered
+        turn: 0, /// Turno
+        imageUrl: '',
+        pertainingCompany: '', /// requered
+        urlimagen: '/static/images/avatar-2.jpg'
+      }
     }
   })
 
-  const onSubmit = async (data: FormDataType) => {
+  const onSubmit = async (data: VendedoresModel) => {
     const isValid = await trigger()
 
     if (isValid) {
       const params = {
         ...data,
-        companyName: data.companyName,
-        vatRegistrationNumber: data.vatRegistrationNumber,
-        address: data.address,
-        city: data.city,
-        firstName: data.firstName,
-        middleName: data.middleName,
-        surName: data.surName,
-        phoneNumber: data.phoneNumber,
-        email: data.email,
-        sellerId: data.sellerId,
-        salesPersonCode: data.salesPersonCode,
-        salesPersonName: salesName
+        firstName: data.employee.name,
+        lastName: data.employee.lastName,
+        birthDate: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'),
+        username: data.employee.name.charAt(0) + data.employee.lastName,
+        password: data.password,
+        email: data.employee.email,
+        salesPersonCode: '',
+        supportSellerCode: valor.sellerId,
+        employee: {
+          accountType: data.employee.accountType,
+          address: data.employee.address, // REQUERED
+          approaches: data.employee.approaches,
+          bankAccount: data.employee.bankAccount,
+          bloodType: data.employee.bloodType, // REQUERED
+          cVtUrl: data.employee.cVtUrl,
+          calculatedSalary: data.employee.calculatedSalary,
+          civilStatus: data.employee.civilStatus, // REQUERED
+          codEmployeer: data.employee.codEmployeer,
+          commentSupervisor: data.employee.commentSupervisor,
+          companySelected: data.employee.pertainingCompany,
+          conductUrl: data.employee.conductUrl,
+          contractUrl: data.employee.contractUrl,
+          createdAt: data.employee.createdAt,
+          dateOfBirth: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'), // REQUERED
+          deparmentId: data.employee.deparmentId, // Requered
+          depurateDate: data.employee.depurateDate,
+          direcctionID: data.employee.direcctionID, // REQUERED
+          documentNumber: data.employee.documentNumber, // REQUERED
+          documentUrl: data.employee.documentUrl,
+          email: data.employee.email, // REQUERED
+          extension: data.employee.extension,
+          fleet: data.employee.fleet,
+          formPayment: data.employee.formPayment,
+          isContractor: data.employee.isContractor,
+          isForeigner: data.employee.isForeigner, // REQUERED
+          lastName: data.employee.lastName, // REQUERED
+          lastSalary: data.employee.lastSalary,
+          license: data.employee.license,
+          mapsUrl: data.employee.mapsUrl,
+          medicalAnalysisUrl: data.employee.medicalAnalysisUrl,
+          motiveForDeletion: data.employee.motiveForDeletion,
+          name: data.employee.name, // REQUERED
+          no_Pase: data.employee.no_Pase,
+          noteRRHH: data.employee.noteRRHH,
+          payrollType: data.employee.payrollType,
+          phoneNumber: data.employee.phoneNumber, // REQUERED
+          positionID: data.employee.positionID, // Requered
+          profession: data.employee.profession,
+          qtyChildren: data.employee.qtyChildren,
+          requirements: data.employee.requirements,
+          salary: data.employee.salary,
+          secondLastName: data.employee.secondLastName,
+          secondName: data.employee.secondName,
+          sex: data.employee.sex, // REQUERED
+          startDate: new Date(data.employee.startDate ?? '2024-10-03T04:00:00.000Z'), // REQUERED
+          status: data.employee.status, // Requered
+          superVisorID: Number(valor.sellerId), // Requered
+          turn: data.employee.turn, // Turno
+          imageUrl: data.employee.imageUrl,
+          pertainingCompany: data.employee.pertainingCompany, // Requered
+          urlimagen: data.employee.urlimagen
+        }
       }
 
-      InsertProspecto(params)
+      InsertVendedor(params)
       onCloseUpdate()
       reset()
     }
@@ -226,16 +351,74 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                 <Grid item xs={9}>
                   <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Nombre</Typography>
+                      <Typography>Primer Nombre</Typography>
                       <Controller
-                        name='companyName'
+                        name='employee.name'
+                        control={control}
+                        rules={{
+                          required: 'Este campo es obligatorio.',
+                          validate: value => {
+                            if (!value.trim()) {
+                              return 'El nombre no puede estar vacío.'
+                            }
+                            if (/\s/.test(value)) {
+                              return 'El nombre no debe contener espacios.'
+                            }
+                            return true
+                          }
+                        }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.employee?.name && { error: true, helperText: errors.employee?.name.message })}
+                          />
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Primer Apellido</Typography>
+                      <Controller
+                        name='employee.lastName'
+                        control={control}
+                        rules={{
+                          required: 'Este campo es obligatorio.',
+                          validate: value => {
+                            if (!value.trim()) {
+                              return 'El Apellido no puede estar vacío.'
+                            }
+                            if (/\s/.test(value)) {
+                              return 'El apellido no debe contener espacios.'
+                            }
+                            return true
+                          }
+                        }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.employee?.lastName && {
+                              error: true,
+                              helperText: errors.employee?.lastName.message
+                            })}
+                          />
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Identificacion</Typography>
+                      <Controller
+                        name='employee.documentNumber'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
                             fullWidth
-                            {...(errors.companyName && { error: true, helperText: 'This field is required.' })}
+                            {...(errors.employee?.documentNumber && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
                           />
                         )}
                       />
@@ -243,14 +426,14 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Correo Electrónico</Typography>
                       <Controller
-                        name='email'
+                        name='employee.email'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
                             fullWidth
-                            {...(errors.email && {
+                            {...(errors.employee?.email && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
@@ -259,16 +442,16 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Telefono</Typography>
+                      <Typography>Contacto</Typography>
                       <Controller
-                        name='phoneNumber'
+                        name='employee.phoneNumber'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
                             fullWidth
-                            {...(errors.phoneNumber && {
+                            {...(errors.employee?.phoneNumber && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
@@ -277,63 +460,38 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Cedula/NIC/ID</Typography>
+                      <Typography>Direccion</Typography>
                       <Controller
-                        name='phoneNumber'
+                        name='employee.address'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
                             fullWidth
-                            {...(errors.phoneNumber && {
+                            {...(errors.employee?.address && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
                           />
-                        )}
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Sexo</Typography>
-                      <Controller
-                        name='salesPersonCode'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.salesPersonCode && { error: true, helperText: 'This field is required.' })}
-                          >
-                            {vendedores.map(option => (
-                              <MenuItem
-                                key={option.salesPersonCode}
-                                value={option.salesPersonCode}
-                                disabled={option.isEnabled ? true : false}
-                                onClick={() => {
-                                  SetSalesName(option.fullName)
-                                }}
-                              >
-                                {option.fullName}
-                              </MenuItem>
-                            ))}
-                          </CustomTextField>
                         )}
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de Nacimiento</Typography>
                       <Controller
-                        name='phoneNumber'
+                        name='employee.dateOfBirth'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
+                            type='date'
                             fullWidth
-                            {...(errors.phoneNumber && {
+                            InputLabelProps={{
+                              shrink: true
+                            }}
+                            {...(errors.employee?.dateOfBirth && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
@@ -342,9 +500,32 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Pais</Typography>
+                      <Typography>Fecha de ingreso</Typography>
                       <Controller
-                        name='salesPersonCode'
+                        name='employee.startDate'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            type='date'
+                            fullWidth
+                            InputLabelProps={{
+                              shrink: true
+                            }}
+                            {...(errors.employee?.startDate && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Tipo de Sangre</Typography>
+                      <Controller
+                        name='employee.bloodType'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
@@ -352,60 +533,283 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                             {...field}
                             fullWidth
                             select
-                            {...(errors.salesPersonCode && { error: true, helperText: 'This field is required.' })}
+                            {...(errors.employee?.bloodType && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
                           >
-                            {vendedores.map(option => (
-                              <MenuItem
-                                key={option.salesPersonCode}
-                                value={option.salesPersonCode}
-                                disabled={option.isEnabled ? true : false}
-                                onClick={() => {
-                                  SetSalesName(option.fullName)
-                                }}
-                              >
+                            <MenuItem value={0}>O-</MenuItem>
+                            <MenuItem value={1}>O+</MenuItem>
+                            <MenuItem value={2}>A-</MenuItem>
+                            <MenuItem value={3}>A+</MenuItem>
+                            <MenuItem value={4}>B-</MenuItem>
+                            <MenuItem value={5}>B+</MenuItem>
+                            <MenuItem value={6}>AB-</MenuItem>
+                            <MenuItem value={7}>AB+</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Estado civil</Typography>
+                      <Controller
+                        name='employee.civilStatus'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.civilStatus && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value={0}>Soltero/a</MenuItem>
+                            <MenuItem value={1}>Casado/a</MenuItem>
+                            <MenuItem value={3}>Divorciado/a</MenuItem>
+                            <MenuItem value={4}>Viudo/a</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Sexo</Typography>
+                      <Controller
+                        name='employee.sex'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.sex && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value={0}>Masculino</MenuItem>
+                            <MenuItem value={1}>Femenino</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Gerencia</Typography>
+                      <Controller
+                        name='employee.direcctionID'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.direcctionID && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {gerencia?.map(option => (
+                              <MenuItem key={option.id} value={option.id}>
+                                {option.name}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid> */}
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Cargo</Typography>
+                      <Controller
+                        name='employee.positionID'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.positionID && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {cargo?.map(option => (
+                              <MenuItem key={option.id} value={option.id}>
+                                {option.name}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid> */}
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Departamento</Typography>
+                      <Controller
+                        name='employee.deparmentId'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.deparmentId && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {departamento?.map(option => (
+                              <MenuItem key={option.id} value={option.id}>
+                                {option.name}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid> */}
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Supervisor</Typography>
+                      <Controller
+                        name='employee.superVisorID'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.superVisorID && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {supervisor?.map(option => (
+                              <MenuItem key={option.id} value={option.id}>
                                 {option.fullName}
                               </MenuItem>
                             ))}
                           </CustomTextField>
                         )}
                       />
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Estado</Typography>
+                    </Grid> */}
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Estatus</Typography>
                       <Controller
-                        name='phoneNumber'
+                        name='employee.status'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
                             fullWidth
-                            {...(errors.phoneNumber && {
+                            select
+                            {...(errors.employee?.status && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
-                          />
+                          >
+                            <MenuItem value='ACT'>ACTIVO</MenuItem>
+                            <MenuItem value='INA'>INACTIVO</MenuItem>
+                          </CustomTextField>
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Ciudad</Typography>
+                      <Typography>Empresa a la que pertenece</Typography>
                       <Controller
-                        name='phoneNumber'
+                        name='employee.pertainingCompany' ///// esto tengo que revisarlo
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
                             fullWidth
-                            {...(errors.phoneNumber && {
+                            select
+                            {...(errors.employee?.pertainingCompany && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
-                          />
+                          >
+                            <MenuItem value='TB'>Tennos Business</MenuItem>
+                            <MenuItem value='RB'>Rabbey Technology</MenuItem>
+                            <MenuItem value='MTR'>MagyTrack</MenuItem>
+                          </CustomTextField>
                         )}
                       />
                     </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Turno</Typography>
+                      <Controller
+                        name='employee.turn'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.turn && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value='0'>TURNO 1</MenuItem>
+                            <MenuItem value='1'>TURNO 2</MenuItem>
+                            <MenuItem value='2'>TURNO 3</MenuItem>
+                            <MenuItem value='3'>TURNO 4</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={2} lg={2}>
+                      <Typography>Es Extranjero?</Typography>
+                      <Controller
+                        name='employee.isForeigner'
+                        control={control}
+                        rules={{ required: false }}
+                        render={({ field }) => (
+                          <FormControlLabel
+                            control={
+                              <Switch
+                                {...field}
+                                checked={field.value || false} // Asegura que siempre sea booleano
+                                onChange={e => field.onChange(e.target.checked)} // Cambia el valor de `true` o `false`
+                                color='primary'
+                              />
+                            }
+                            label={field.value ? 'Sí' : 'No'} // Etiqueta de acuerdo al valor del switch
+                          />
+                        )}
+                      />
+                      {errors.employee?.isForeigner && <Typography color='error'>This field is required.</Typography>}
+                    </Grid>
+                    {/* <Grid item xs={12} sm={8} md={2} lg={2}>
+                      <Typography>Es Contratista?</Typography>
+                      <Controller
+                        name='employee.isContractor'
+                        control={control}
+                        rules={{ required: false }}
+                        render={({ field }) => (
+                          <FormControlLabel
+                            control={
+                              <Switch
+                                {...field}
+                                checked={field.value || false} // Asegura que siempre sea booleano
+                                onChange={e => field.onChange(e.target.checked)} // Cambia el valor de `true` o `false`
+                                color='primary'
+                              />
+                            }
+                            label={field.value ? 'Sí' : 'No'} // Etiqueta de acuerdo al valor del switch
+                          />
+                        )}
+                      />
+                      {errors.employee?.isContractor && <Typography color='error'>This field is required.</Typography>}
+                    </Grid> */}
                   </Grid>
                 </Grid>
                 <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center' className='mt-6'>
