@@ -1154,6 +1154,21 @@
       "Tutoriales": "Tutoriels"
     }
   },
+  "Tutorial": {
+    "botonAgregar": "Ajouter un tutoriel",
+    "botonEditar": "Éditer",
+    "botonEliminar": "Supprimer",
+    "formulario": {
+      "header": "Ajouter un tutoriel",
+      "titulo": "Titre",
+      "producto": "Produit",
+      "modulo": "Module",
+      "link": "Lien YouTube",
+      "botonValidar": "Valider le lien",
+      "acerca": "À propos du cours",
+      "descripcion": "Description"
+    }
+  },
   "botonExportar": "Exporter",
   "FrequentlyAskedQuestions": {
     "ID1": {

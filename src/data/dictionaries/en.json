@@ -1156,6 +1156,21 @@
       "Tutoriales": "Tutorials"
     }
   },
+  "Tutorial": {
+    "botonAgregar": "Add a tutorial",
+    "botonEditar": "Edit",
+    "botonEliminar": "Delete",
+    "formulario": {
+      "header": "Add Tutorial",
+      "titulo": "Title",
+      "producto": "Product",
+      "modulo": "Module",
+      "link": "YouTube Link",
+      "botonValidar": "Validate link",
+      "acerca": "About the Course",
+      "descripcion": "Description"
+    }
+  },
   "CreditLine": {
     "Panel": "Panel"
   },
