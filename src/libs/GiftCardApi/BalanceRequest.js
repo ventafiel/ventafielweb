@@ -19,7 +19,7 @@ export const GetAllCardsBalance = async params => {
 
 export const GetAllCardsBalanceCards = async params => {
   try {
-    const response = await fetch(`${GiftCardApi}/giftcard/getbalancescard?empresaid=${params}`, {
+    const response = await fetch(`${GiftCardApi}/giftcard/getbalancetarjetas?empresaid=${params}`, {
       method: 'GET'
     })
 

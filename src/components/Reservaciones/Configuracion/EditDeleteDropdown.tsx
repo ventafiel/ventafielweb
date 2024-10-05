@@ -2,7 +2,6 @@
 
 // React Imports
 import { useRef, useState } from 'react'
-
 // MUI Imports
 import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
@@ -27,11 +26,16 @@ import DialogLocalidades from './Localidades/DialogLocalidades'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import { DeleteService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import Swal from 'sweetalert2'
+
 
 const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string; data: any; title: string }) => {
   const { setCurrentStep } = useTour()
 
   const params = useParams()
+
+  const infoUSer = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [open, setOpen] = useState(false)
@@ -58,8 +62,39 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
     setModalOpen(true)
   }
 
-  const handleEliminar = () => {
-    handleClose()
+  const handleEliminar =  () => {
+    
+    const params = {
+      ServicioId: data.Id,
+      EmpresaId: infoUSer.empresaId
+    }
+
+    Swal.fire({
+      title: 'Confirmacion',
+      text: 'Estas seguro de eliminar este Servicio?',
+      icon: 'question',
+      preConfirm: async () => {
+        await DeleteService(params)
+        .then(resp=> {
+          if(resp)
+          {
+          Swal.fire({
+              text: 'Servicio Eliminado correctamente',
+              icon: 'success',
+          }).then(() => location.reload())
+          }
+          else
+          Swal.fire({
+            text: 'No se ha Podido Eliminar este Servicio',
+            icon: 'error'
+        })
+        })
+      }
+    })
+
+    
+
+
   }
 
   const getModeIcon = () => {

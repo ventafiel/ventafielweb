@@ -45,7 +45,7 @@ const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series
     tooltip: { enabled: false },
     legend: { show: false },
     dataLabels: { enabled: false },
-    colors: [theme.palette.primary.main],
+    colors: [theme.palette.warning.main],
     states: {
       hover: {
         filter: { type: 'none' }
@@ -77,11 +77,11 @@ const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series
         left: -3,
         right: 5,
         top: 15,
-        bottom: 18
+        bottom: 32
       }
     },
     xaxis: {
-      labels: { show: false },
+      labels: { show: true },
       axisTicks: { show: false },
       axisBorder: { show: false }
     },
@@ -91,7 +91,7 @@ const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series
         breakpoint: 1350,
         options: {
           plotOptions: {
-            bar: { columnWidth: '45%' }
+            bar: { columnWidth: '30%' }
           }
         }
       },
@@ -117,15 +117,9 @@ const DistributedBarChartOrder = ({ title, subheader, Total, Porcertanje, series
   return (
     <Card style={{ height: '300px' }}>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
-      <CardContent className='flex flex-col'>
-        <br />
-        <br />
-        <AppReactApexCharts type='bar' height={84} width='100%' options={options} series={series} />
+      <CardContent className='flex flex-col' style={{ height: '100px' }}>
+        <AppReactApexCharts type='bar' height={150} width='100%' options={options} series={series} />
         <div className='flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5'>
-          <br />
-          <br />
-          <br />
-
           <Typography variant='h5' color='text.primary'>
             {Total}
           </Typography>

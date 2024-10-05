@@ -51,8 +51,8 @@ export default function Giftcard() {
       activos: datos.estadosCard.activos,
       inactivos: datos.estadosCard.inactivos,
       total: datos.estadosCard.total,
-      consumoDelAnio: datos.estadosCard.consumoDelAnio,
-      compraDelAnio: datos.estadosCard.compraDelAnio,
+      consumoDelAnio: [],
+      compraDelAnio: [],
       totalClientes: datos.estadosCard.totalClientes
     }
   }
@@ -67,6 +67,8 @@ export default function Giftcard() {
 
   const [dataCards, setDataCards] = useState<CustomersCardType>(initialgenearlData)
   const [totalBeneficiarios, setTotalBeneficiarios] = useState(0)
+  const [seriesCompras, setSeriesCompras] = useState<number[]>(Array(12).fill(0))
+  const [seriesConsumo, setSeriesConsumo] = useState<number[]>(Array(12).fill(0))
 
   useEffect(() => {
     GetAllClients(empresaId).then(result => {
@@ -89,6 +91,26 @@ export default function Giftcard() {
         })
     }
   }, [empresaId])
+
+  useEffect(() => {
+    const compraDelAnio = dataCards.estadosCard?.compraDelAnio ?? []
+    const consumoDelAnio = dataCards.estadosCard?.consumoDelAnio ?? []
+
+    const mesesCompras = Array.from({ length: 12 }, (_, i) => {
+      const mesData = compraDelAnio.find(item => item.mes === i + 1)
+
+      return mesData ? mesData.total : 0
+    })
+
+    const mesesConsumo = Array.from({ length: 12 }, (_, i) => {
+      const mesData = consumoDelAnio.find(item => item.mes === i + 1)
+
+      return mesData ? mesData.total : 0
+    })
+
+    setSeriesCompras(mesesCompras)
+    setSeriesConsumo(mesesConsumo)
+  }, [dataCards])
 
   // useEffect(() => {
   //   if (data && typeof data === 'object') {
@@ -122,7 +144,7 @@ export default function Giftcard() {
 
   if (isNaN(Number(porcentajeInactivos))) porcentajeInactivos = '0'
 
-  const series = [{ data: [0, 19, 7, 27, 15, 40] }]
+  //const series = [{ data: [0, 19, 7, 27, 15, 40] }]
 
   // const value: any = []
 
@@ -135,7 +157,7 @@ export default function Giftcard() {
             subheader={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.Alafecha}
             Total={totalBeneficiarios}
             Porcertanje={totalBeneficiarios}
-            seriesData={series}
+            seriesData={[{ data: seriesCompras }]}
           />
         </Grid>
 
@@ -155,11 +177,11 @@ export default function Giftcard() {
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <LineAreaDailySalesChart
-            series={series!}
+            series={[{ data: seriesCompras }]}
             avatarIcon='tabler-users'
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual}
             avatarColor={theme.palette.Slider.primaryTrack}
-            Porcertanje={dataCards.estadosCard?.compraDelAnio ?? 0}
+            Porcertanje={dataCards.estadosCard?.compraDelAnio?.reduce((sum, item) => sum + item.total, 0) ?? 0}
             coloricon='primary'
             height={300}
             noProcentaje={true}
@@ -168,10 +190,10 @@ export default function Giftcard() {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <LineAreaDailySalesChart
             avatarIcon='tabler-user-plus'
-            series={series!}
+            series={[{ data: seriesConsumo }]}
             title={TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ConsumoAnual}
             avatarColor={theme.palette.error.main}
-            Porcertanje={dataCards.estadosCard?.consumoDelAnio ?? 0}
+            Porcertanje={dataCards.estadosCard?.consumoDelAnio?.reduce((sum, item) => sum + item.total, 0) ?? 0}
             coloricon='error'
             height={300}
             noProcentaje={true}

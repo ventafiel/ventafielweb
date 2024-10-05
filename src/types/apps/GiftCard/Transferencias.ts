@@ -1,10 +1,11 @@
 export type TransferenciasType = {
-  Transferenciasid?: string
-  fecha?: string
+  id?: string
+  fecha_creacion?: string
   monto?: string
   nombre?: string
   tarjetaid?: string
-  metodo?: string
+  emisor?: string
+  receptor?: string
   pais?: string
 }
 

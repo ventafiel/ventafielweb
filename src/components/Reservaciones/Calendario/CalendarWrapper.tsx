@@ -115,9 +115,14 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
     dispatch({ type: 'selected_event', event: event as EventType })
   }
 
+  const handlerFilterOperador = (Operador: number) => {
+    dispatch({ type: 'selected_Operador', Operador })
+  }
+
   const handleCalendarsUpdate = (calendar: String) => {
     dispatch({ type: 'selected_calendars', calendar })
   }
+
 
   const handleAllCalendars = (view_all: boolean) => {
     dispatch({ type: 'selected_all_calendars', view_all })
@@ -182,6 +187,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         handleLeftSidebarToggle={handleLeftSidebarToggle}
         handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         handleLeftSidebarHoliday={handleLeftSidebarHoliday}
+        handlerFilterOperador={handlerFilterOperador}
       />
 
       <div

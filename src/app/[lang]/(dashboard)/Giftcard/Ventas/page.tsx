@@ -102,7 +102,7 @@ export default function Giftcard() {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={'30'}
+            chipText={String(dataCards.ventaNacional ?? 0)}
             chipColor='success'
             chipVariant='tonal'
           />
@@ -118,7 +118,7 @@ export default function Giftcard() {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={'30'}
+            chipText={String(dataCards.ventaNacional ?? 0)}
             chipColor='info'
             chipVariant='tonal'
           />
@@ -134,7 +134,7 @@ export default function Giftcard() {
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={'30'}
+            chipText={String(dataCards.ventaInternacional ?? 0)}
             chipColor='error'
             chipVariant='tonal'
           />
