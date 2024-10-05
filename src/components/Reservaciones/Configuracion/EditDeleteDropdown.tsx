@@ -73,6 +73,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
       title: 'Confirmacion',
       text: 'Estas seguro de eliminar este Servicio?',
       icon: 'question',
+      showCancelButton:true,
       preConfirm: async () => {
         await DeleteService(params)
         .then(resp=> {

@@ -324,7 +324,7 @@
         "Año": "Année",
         "Mes": "Mois",
         "VentasTotales": "Ventes Totales",
-        "VentasLocales": "Ventes totales",
+        "VentasLocales": "Ventes locales",
         "UltimoMes": "Dernier mois",
         "VentasInternacionales": "Ventes internationales",
         "PromedioDiario": "Moyenne quotidienne",
@@ -1152,6 +1152,21 @@
       "estado_de_cuenta": "Relevé de Compte",
       "entrenamiento": "Formation",
       "Tutoriales": "Tutoriels"
+    }
+  },
+  "Tutorial": {
+    "botonAgregar": "Ajouter un tutoriel",
+    "botonEditar": "Éditer",
+    "botonEliminar": "Supprimer",
+    "formulario": {
+      "header": "Ajouter un tutoriel",
+      "titulo": "Titre",
+      "producto": "Produit",
+      "modulo": "Module",
+      "link": "Lien YouTube",
+      "botonValidar": "Valider le lien",
+      "acerca": "À propos du cours",
+      "descripcion": "Description"
     }
   },
   "botonExportar": "Exporter",

@@ -324,7 +324,7 @@
         "Año": "Year",
         "Mes": "Month",
         "VentasTotales": "Total Sales",
-        "VentasLocales": "Total Sales",
+        "VentasLocales": "Local Sales",
         "UltimoMes": "Last Month",
         "VentasInternacionales": "International Sales",
         "PromedioDiario": "Daily Average",
@@ -1154,6 +1154,21 @@
       "estado_de_cuenta": "Account Statement",
       "entrenamiento": "Training",
       "Tutoriales": "Tutorials"
+    }
+  },
+  "Tutorial": {
+    "botonAgregar": "Add a tutorial",
+    "botonEditar": "Edit",
+    "botonEliminar": "Delete",
+    "formulario": {
+      "header": "Add Tutorial",
+      "titulo": "Title",
+      "producto": "Product",
+      "modulo": "Module",
+      "link": "YouTube Link",
+      "botonValidar": "Validate link",
+      "acerca": "About the Course",
+      "descripcion": "Description"
     }
   },
   "CreditLine": {

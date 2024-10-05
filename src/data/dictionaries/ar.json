@@ -1154,6 +1154,21 @@
       "Tutoriales": "الدروس التعليمية"
     }
   },
+  "Tutorial": {
+    "botonAgregar": "إضافة درس",
+    "botonEditar": "تحرير",
+    "botonEliminar": "حذف",
+    "formulario": {
+      "header": "إضافة درس",
+      "titulo": "العنوان",
+      "producto": "المنتج",
+      "modulo": "الوحدة",
+      "link": "رابط يوتيوب",
+      "botonValidar": "تحقق من الرابط",
+      "acerca": "حول الدورة",
+      "descripcion": "الوصف"
+    }
+  },
   "botonExportar": "تصدير",
   "FrequentlyAskedQuestions": {
     "ID1": {
