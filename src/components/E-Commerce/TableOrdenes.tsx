@@ -49,13 +49,14 @@ import { Button, Checkbox, Link, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrders, UpdateStatusOrden,UpdateDeliveryOrder } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 import React from 'react'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import sweealert from 'sweetalert2'
+import DialogDeliveryAsing from './DialogDeliveryAsing'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -149,6 +150,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const { lang: locale } = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [orders] = useState<OrdersStatusType[]>([])
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [datosparams, setdatosparams] = useState({})
 
   const handlerClickEvent =  (values:number [], StatusId: number, Descripcion: string) => {
 
@@ -159,31 +162,32 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       Descripcion: Descripcion,
       orders: values
     }
-
     sweealert.fire({
-      title: 'Confirmacion de Cambio de Status',
-      text: 'Estas de acuerdo de cambiar de Status?',
+      title: 'Confirmación de Cambio de Status',
+      text: '¿Estás de acuerdo en cambiar el Status?',
       icon: 'warning',
+      showCancelButton: true,  
+      cancelButtonText: 'Cancelar',  
+      confirmButtonText: 'Sí, cambiar',  
       preConfirm: () => {
-        UpdateStatusOrden(params).then(x=> 
-        {
-          if(x){
+        return UpdateStatusOrden(params).then(x => {
+          if (x) {
             sweealert.fire({
-              text: 'Status Actualizado correctamente',
+              text: 'Status actualizado correctamente',
               icon: 'success',
-              preConfirm: () => location.reload()
-            })
-          }
-          else {
+              preConfirm: () => location.reload()  
+            });
+          } else {
             sweealert.fire({
-              text: 'Ha ocurrido un error Actualizando la Orden',
+              text: 'Ha ocurrido un error actualizando la orden',
               icon: 'error'
-            })
+            });
           }
-        }
-        )
+        });
       }
-    })
+    });
+    
+   
     handleClose()
   }
 
@@ -216,7 +220,27 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
+  const OpenDelivey=(values: any)=>{
+    setDialogOpen(true)
+    const params = {
+      Empresaid: valor.empresaId,
+      usuarioID: valor.usuarioid,
+      orders: values
+    }
+    setdatosparams(params)
+    
+  }
+  const OpenDeliveys=()=>{
+    setDialogOpen(true)
+    const params = {
+      Empresaid: valor.empresaId,
+      usuarioID: valor.usuarioid,
+      orders: orders.map(x=> x.ID)
+    }
+    setdatosparams(params)
 
+    
+  }
   const handleClick =  (status:number, description:string) => {
     handlerClickEvent(orders.map(x=> x.ID), status, description)
   };
@@ -244,6 +268,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       })
   }, [valor.empresaId])
 
+ 
+
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -256,13 +282,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       {
         id: 'select',
         header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
+          <Typography>adsfa</Typography>
         ),
         cell: ({ row }) => (
           <Checkbox
@@ -339,38 +359,54 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               options={[
                 {
                   text: 'Listo para Recoger',
+                  icon: 'tabler-package text-[22px]',
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    style: {backgroundColor: '#00BAD129', color: '#00BAD1'},
-                    onClick: () => handlerClickEvent([row.original.ID], 16, 'Listo para Recoger')
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: {backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px'},
+                    onClick: () => handlerClickEvent([row.original.ID], 16, 'Listo para Recoger'),
+             
                   },
 
                 },
                 {
                   text: 'En salida para Entrega',
+                  icon: 'tabler-truck-delivery text-[22px]',
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    style: {backgroundColor: '#436CFF3D', color: '#436CFF'},
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: {backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px'},
                     onClick: () => handlerClickEvent([row.original.ID], 17, 'En salida para Entrega')
                   }
                 },
                 {
                   text: 'Despachado',
+                  icon: 'tabler-check text-[22px]',
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    style: {backgroundColor: '#FF9F4329', color:'#FF9F43'},
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: {backgroundColor: '#FF9F4329', color:'#FF9F43', marginBottom: '10px'},
                     onClick: () => handlerClickEvent([row.original.ID], 18, 'Despachado')
                   }
                 },
                 {
-                  text: 'Entregado',
+                  text: 'Asignacion de Delivery',
+                  icon: 'tabler-user-check text-[22px]',
+
                   menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    style: {backgroundColor: '#28C76F29', color: '#28C76F'},
-                    onClick: () => handlerClickEvent([row.original.ID], 19, 'Entregado')
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#CBCED2',marginBottom: '10px'},
+                    onClick: () => OpenDelivey([row.original.ID])
                   }
                   
                 },
+                {
+                  text: 'Entregado',
+                  icon: 'tabler-home-check text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: {backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px'},
+                    onClick: () => handlerClickEvent([row.original.ID], 19, 'Entregado')
+                  }
+                  
+                }
               ]}
             />
           </div>
@@ -423,6 +459,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   return (
     <>
+
+    
+          <DialogDeliveryAsing
+        open={dialogOpen}
+        setOpen={setDialogOpen}
+        title='Deliverys'
+        description='Debe de sele'
+        datosparams={datosparams}
+      />
       <Card>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -469,20 +514,20 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                >
                 <MenuItem 
                 onClick={() => {handleClick(16, 'Listo para Recoger') }} 
-                style={{backgroundColor: '#00BAD129', color: '#00BAD1'}}>Listo para Recoger</MenuItem>
-                <br></br>
+                style={{backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px'}}><i className='tabler-package'></i>Listo para Recoger</MenuItem>
                 <MenuItem 
                 onClick={() => {handleClick(17, 'En salida para Entrega') }} 
                 style={{backgroundColor: '#436CFF3D', 
-                color: '#436CFF'}}>En salida para Entrega</MenuItem>
-                <br></br>
+                color: '#436CFF', marginBottom: '10px'}}><i className='tabler-truck-delivery'></i>En salida para Entrega</MenuItem>
                 <MenuItem 
                 onClick={() => {handleClick(18, 'Despachado') }} 
-                style={{backgroundColor: '#FF9F4329', color:'#FF9F43'}}>Despachado</MenuItem>
-                <br></br>
+                style={{backgroundColor: '#FF9F4329', color:'#FF9F43', marginBottom: '10px'}}><i className='tabler-check'></i>Despachado</MenuItem>
+              <MenuItem 
+                onClick={() => {OpenDeliveys() }} 
+                style={{ marginBottom: '10px',background:'#CBCED2'}}><i className='tabler-user-check'></i> Asignacion de Delivery</MenuItem>
                 <MenuItem 
                 onClick={() => {handleClick(19, 'Entregado') }} 
-                style={{backgroundColor: '#28C76F29', color: '#28C76F'}}>Entregado</MenuItem>
+                style={{backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px'}}> <i className='tabler-home-check '></i>Entregado</MenuItem>
               </Menu>
             </div>
           </div>

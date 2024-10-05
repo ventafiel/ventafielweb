@@ -12,6 +12,19 @@ export const GetDelivery = async params => {
   }
 }
 
+export const GetDeliveryDisponible = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDeliveryDisponible?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
 export const CreateNewDelivery = async params => {
 
     try {
