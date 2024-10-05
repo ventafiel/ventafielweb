@@ -66,11 +66,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   )
   const [rememberMe, setRememberMe] = useState(false)
 
-  const [Type, setType] = useState<string>('')
+  const [Type, setType] = useState<string>('p')
 
   // Vars
-  const darkImg = '/images/pages/auth-mask-dark.png'
-  const lightImg = '/images/pages/auth-mask-light.png'
   const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
   const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
   const borderedDarkIllustration = '/images/illustrations/auth/v2-login-dark-border.png'
@@ -231,6 +229,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 select
                 label='Type of User'
                 value={Type}
+                defaultValue={'p' ?? 'p'}
                 onChange={e => setType(e.target.value)}
               >
                 <MenuItem key={'p'} value={'p'}>
