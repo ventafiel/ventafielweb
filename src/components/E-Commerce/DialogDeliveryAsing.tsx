@@ -6,7 +6,6 @@
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
-import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { Box } from '@mui/material'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
@@ -29,10 +28,8 @@ const DialogDeliveryAsing = ({
   open,
   setOpen,
   title = 'Transacción Aprobada',
-  description = '¡Éxito! Tu transacción ha sido aprobada.',
-  confirmText = 'Aceptar',
+
   onConfirm,
-  img,
   datosparams
 }: DialogConfirmationProps) => {
   const handleConfirm = () => {

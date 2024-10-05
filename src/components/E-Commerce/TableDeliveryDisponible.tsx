@@ -116,6 +116,7 @@ const DebouncedInput = ({
 
 // Column Definitions
 const columnHelper = createColumnHelper<CategoriaTypeWithAction>()
+
 type types = {
 
     datosparams: any

@@ -49,7 +49,7 @@ import { Button, Checkbox, Link, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden,UpdateDeliveryOrder } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrders, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
@@ -162,6 +162,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       Descripcion: Descripcion,
       orders: values
     }
+    
     sweealert.fire({
       title: 'Confirmación de Cambio de Status',
       text: '¿Estás de acuerdo en cambiar el Status?',
@@ -220,29 +221,41 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
+  
   const OpenDelivey=(values: any)=>{
+    
     setDialogOpen(true)
+    
     const params = {
       Empresaid: valor.empresaId,
       usuarioID: valor.usuarioid,
       orders: values
+    
     }
+    
     setdatosparams(params)
     
   }
+
   const OpenDeliveys=()=>{
     setDialogOpen(true)
+    
     const params = {
       Empresaid: valor.empresaId,
       usuarioID: valor.usuarioid,
       orders: orders.map(x=> x.ID)
     }
+    
     setdatosparams(params)
 
     
   }
+  
+  
   const handleClick =  (status:number, description:string) => {
+  
     handlerClickEvent(orders.map(x=> x.ID), status, description)
+  
   };
 
   const handleClickEvent = (event:any) => { 
@@ -281,8 +294,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     () => [
       {
         id: 'select',
-        header: ({ table }) => (
-          <Typography>adsfa</Typography>
+        header: ({  }) => (
+          <Typography>Select</Typography>
         ),
         cell: ({ row }) => (
           <Checkbox
