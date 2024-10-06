@@ -15,7 +15,6 @@ import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
-import ClearIcon from '@mui/icons-material/Clear'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
@@ -175,8 +174,8 @@ const TableEstadoCuentaCRM = () => {
                     <i className={classnames('tabler-check', `text-[28px]`)} />
                   </CustomAvatar>
                 ) : (
-                  <CustomAvatar variant='circular' skin='light' color='error'>
-                    <ClearIcon></ClearIcon>
+                  <CustomAvatar variant='circular' skin='light' color='warning'>
+                    <i className={classnames('tabler-chart-pie-2', `text-[28px]`)} />
                   </CustomAvatar>
                 )}
               </Typography>
@@ -189,11 +188,23 @@ const TableEstadoCuentaCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                <CustomAvatar variant='circular' skin='light' color='warning'>
-                  {row.original.amount}
-                </CustomAvatar>
-              </Typography>
+              <Grid container>
+                <Grid item xs={1.6}>
+                  {getAvatar({ avatar: '' })}
+                </Grid>
+                <Grid container xs={8}>
+                  <Grid item xs={12}>
+                    <Typography className='font-medium' color='text.primary'>
+                      {row.original.name}
+                    </Typography>
+                  </Grid>
+                  <Grid item>
+                    <Typography className='font-medium' color='text.secundary'>
+                      {row.original.email}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </Grid>
             </div>
           </div>
         )
@@ -238,6 +249,12 @@ const TableEstadoCuentaCRM = () => {
     []
   )
 
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
   const table = useReactTable({
     data: data as estadoCuentaType[],
     columns,
@@ -276,6 +293,20 @@ const TableEstadoCuentaCRM = () => {
   if (open) {
     setCurrentStep(40)
   }
+
+  function getYearsList() {
+    const currentYear = new Date().getFullYear()
+
+    const yearsList = []
+
+    for (let i = 0; i < 11; i++) {
+      yearsList.push(currentYear - i)
+    }
+
+    return yearsList
+  }
+
+  const yearsList = getYearsList()
 
   return (
     <>
@@ -333,8 +364,8 @@ const TableEstadoCuentaCRM = () => {
             />
             <CustomTextField select value={estado} className='is-[150px]' onChange={e => setEStado(e.target.value)}>
               <MenuItem value='null'>Estado</MenuItem>
-              <MenuItem value='true'>Abierto</MenuItem>
-              <MenuItem value='false'>Cerrado</MenuItem>
+              <MenuItem value='true'>Pagado</MenuItem>
+              <MenuItem value='false'>Pendiente</MenuItem>
             </CustomTextField>
             <CustomTextField select value={month} className='is-[150px]' onChange={e => setMonth(e.target.value)}>
               <MenuItem value='0'>Mes</MenuItem>
@@ -354,17 +385,11 @@ const TableEstadoCuentaCRM = () => {
 
             <CustomTextField select value={year} className='is-[150px]' onChange={e => setYear(e.target.value)}>
               <MenuItem value='0'>Año</MenuItem>
-              <MenuItem value='2024'>2024</MenuItem>
-              <MenuItem value='2023'>2023</MenuItem>
-              <MenuItem value='2022'>2022</MenuItem>
-              <MenuItem value='2021'>2021</MenuItem>
-              <MenuItem value='2020'>2020</MenuItem>
-              <MenuItem value='2019'>2019</MenuItem>
-              <MenuItem value='2018'>2018</MenuItem>
-              <MenuItem value='2017'>2017</MenuItem>
-              <MenuItem value='2016'>2016</MenuItem>
-              <MenuItem value='2015'>2015</MenuItem>
-              <MenuItem value='2014'>2014</MenuItem>
+              {yearsList.map((year, index) => (
+                <MenuItem key={index} value={year}>
+                  {year}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </div>
         </CardContent>
