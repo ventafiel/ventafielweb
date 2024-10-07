@@ -354,7 +354,7 @@
         "TarjetaID": "Tarjeta ID",
         "Pais": "Pais",
         "Tarjeta": "Tarjeta",
-        "Metodo": "Metodo",
+        "Receptor": "Receptor",
         "UltimoConsumo": "Ultimo Consumo"
       }
     }

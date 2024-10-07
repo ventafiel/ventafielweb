@@ -354,7 +354,7 @@
         "TarjetaID": "Card ID",
         "Pais": "Country",
         "Tarjeta": "Card",
-        "Metodo": "Method",
+        "Receptor": "Receiver",
         "UltimoConsumo": "Last Consumption"
       }
     }

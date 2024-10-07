@@ -354,7 +354,7 @@
         "TarjetaID": "معرف البطاقة",
         "Pais": "البلد",
         "Tarjeta": "البطاقة",
-        "Metodo": "الطريقة",
+        "Receptor": "جهاز استقبال",
         "UltimoConsumo": "آخر استهلاك"
       }
     }

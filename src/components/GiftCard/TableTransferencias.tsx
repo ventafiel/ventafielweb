@@ -237,7 +237,7 @@ const TableTransferencias = ({ params }: Props) => {
         )
       }),
       columnHelper.accessor('receptor', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Metodo,
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Receptor,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
