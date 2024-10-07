@@ -441,6 +441,20 @@ const TableVentas = () => {
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  function getYearsList() {
+    const currentYear = new Date().getFullYear()
+
+    const yearsList = []
+
+    for (let i = 0; i < 11; i++) {
+      yearsList.push(currentYear - i)
+    }
+
+    return yearsList
+  }
+
+  const yearsList = getYearsList()
+
   return (
     <>
       <DetalleComisionDrawer
@@ -465,17 +479,11 @@ const TableVentas = () => {
                   className='is-[250px]'
                 />
                 <CustomTextField select value={year} className='is-[150px]' onChange={e => setYear(e.target.value)}>
-                  <MenuItem value='2024'>2024</MenuItem>
-                  <MenuItem value='2023'>2023</MenuItem>
-                  <MenuItem value='2022'>2022</MenuItem>
-                  <MenuItem value='2021'>2021</MenuItem>
-                  <MenuItem value='2020'>2020</MenuItem>
-                  <MenuItem value='2019'>2019</MenuItem>
-                  <MenuItem value='2018'>2018</MenuItem>
-                  <MenuItem value='2017'>2017</MenuItem>
-                  <MenuItem value='2016'>2016</MenuItem>
-                  <MenuItem value='2015'>2015</MenuItem>
-                  <MenuItem value='2014'>2014</MenuItem>
+                  {yearsList.map((year, index) => (
+                    <MenuItem key={index} value={year}>
+                      {year}
+                    </MenuItem>
+                  ))}
                 </CustomTextField>
               </div>
             </div>

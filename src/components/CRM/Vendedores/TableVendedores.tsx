@@ -59,7 +59,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import OptionMenu from '@/@core/components/option-menu'
+
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
@@ -139,7 +139,7 @@ const TableVendedores = () => {
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
   const [openEdit, setOpenEdit] = useState<boolean>(false)
 
-  const [dataEdit, setDataForEdit] = useState()
+  const [dataEdit] = useState()
   const [dialogType /* setDialogType */] = useState<number>(0)
 
   //const [page, setPage] = useState(0)
@@ -153,16 +153,6 @@ const TableVendedores = () => {
       }
     })
   }, [contador])
-
-  const handleClickOpen = (rowdata: any, type: number) => {
-    if (type == 0) {
-      setOpenEdit(true)
-      setDataForEdit(rowdata)
-    } else if (type == 1) {
-      setOpenGenerar(true)
-    } else if (type == 2) {
-    }
-  }
 
   const handleNuevoOpen = () => {
     setOpenNuevo(true)
@@ -182,7 +172,7 @@ const TableVendedores = () => {
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
-      columnHelper.accessor('action', {
+      /* columnHelper.accessor('action', {
         header: '',
         cell: ({ row }) => (
           <OptionMenu
@@ -212,7 +202,7 @@ const TableVendedores = () => {
           />
         ),
         enableSorting: false
-      }),
+      }), */
       columnHelper.accessor('nombre', {
         header: 'Vendedor',
         cell: ({ row }) => (
