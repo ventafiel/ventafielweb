@@ -59,7 +59,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import OptionMenu from '@/@core/components/option-menu'
+
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
@@ -124,7 +124,6 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVendedores = () => {
-  const infoValues = JSON.parse(localStorage.getItem('Values')!)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -140,31 +139,20 @@ const TableVendedores = () => {
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
   const [openEdit, setOpenEdit] = useState<boolean>(false)
 
-  const [dataEdit, setDataForEdit] = useState()
+  const [dataEdit] = useState()
   const [dialogType /* setDialogType */] = useState<number>(0)
 
   //const [page, setPage] = useState(0)
 
   const [contador, setContador] = useState(1)
 
-
   useEffect(() => {
-    GetVendedoresList(infoValues.sellerId).then(response => {
+    GetVendedoresList().then(response => {
       if (Array.isArray(response)) {
-        setData(prevData => [...prevData, ...response])
+        setData(response)
       }
     })
   }, [contador])
-
-  const handleClickOpen = (rowdata: any, type: number) => {
-    if (type == 0) {
-      setOpenEdit(true)
-      setDataForEdit(rowdata)
-    } else if (type == 1) {
-      setOpenGenerar(true)
-    } else if (type == 2) {
-    }
-  }
 
   const handleNuevoOpen = () => {
     setOpenNuevo(true)
@@ -184,7 +172,7 @@ const TableVendedores = () => {
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
-      columnHelper.accessor('action', {
+      /* columnHelper.accessor('action', {
         header: '',
         cell: ({ row }) => (
           <OptionMenu
@@ -214,51 +202,50 @@ const TableVendedores = () => {
           />
         ),
         enableSorting: false
-      }),
-      columnHelper.accessor('Name', {
+      }), */
+      columnHelper.accessor('nombre', {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.ImageUrl })}
+            {getAvatar({ avatar: row.original.foto })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.Name}
+                {row.original.nombre}
               </Typography>
 
               <Typography className='font-medium' color='text.secundary'>
-                {row.original.Email}
+                {row.original.correo}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('supervisados', {
+      columnHelper.accessor('nombre', {
         header: 'supervisados',
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className='flex items-center gap-3' style={{ justifyContent: 'center' }}>
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.supervisados}
-            </Typography>
+            <Typography className='font-medium' color='text.primary'></Typography>
           </div>
         )
       }),
-      columnHelper.accessor('nombreSupervisor', {
+      columnHelper.accessor('SupervisorNombre', {
         header: 'Supervisor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.fotoSupervisor })}
+            {getAvatar({ avatar: row.original })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombreSupervisor}
+                {row.original.SupervisorNombre}
               </Typography>
               <Typography className='font-medium' color='text.secundary'>
-                {row.original.emailSupervisor}
+                {row.original.SupervisorCorreo}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('telefono', {
+
+      columnHelper.accessor('nombre', {
         header: 'telefono',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -266,11 +253,11 @@ const TableVendedores = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('Direccion', {
+      columnHelper.accessor('nombre', {
         header: 'Direccion',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
-            {row.original.Direccion}
+            {row.original.direccion}
           </Typography>
         )
       })
