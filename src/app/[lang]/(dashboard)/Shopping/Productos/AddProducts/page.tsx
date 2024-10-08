@@ -111,7 +111,6 @@ function AddProductos() {
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
   const handleSizeChange = (event: SelectChangeEvent) => {
-    console.log('sizeevent: ', event)
     setsize(event.target.value)
   }
 
@@ -143,7 +142,6 @@ function AddProductos() {
 
   useEffect(() => {
     if (DataRequest.data) {
-      console.log('DataRequest.data:', DataRequest.data)
       setvalorCategory(DataRequest.data)
     }
   }, [DataRequest.data])
@@ -214,16 +212,8 @@ function AddProductos() {
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
 
-  //TODO: hacer funcionales los metodos de editar y eliminar variantes
 
-  // const handleEditClick = (id: any) => {
-  //   // Aquí podrías abrir un modal o un formulario para editar la fila
-  //   console.log('Edit row with id:', id);
-  // };
-
-  // Función para manejar la eliminación
   const handleDeleteClick = (id: any) => {
-    console.log("rowParams: ", id)
     setVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
     setValue({
       ...value,
@@ -300,7 +290,6 @@ function AddProductos() {
     const uploadedFiles = files
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
-    console.log(filtered)
     setFiles([...filtered])
   }
 
@@ -400,7 +389,6 @@ function AddProductos() {
 
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
 
-    // console.log(response)
   }
 
   const Descartar = async () => {
