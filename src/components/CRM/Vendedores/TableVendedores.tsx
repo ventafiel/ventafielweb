@@ -43,7 +43,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
+import type { Employee, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -62,7 +62,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
-import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
+import { DisableVendedor, GetEmpleadoByID, GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 
@@ -155,12 +155,30 @@ const TableVendedores = () => {
     })
   }, [contador])
 
+  const [moreInfo, setMoreInfo] = useState<Employee>()
+
   const handleClickOpen = (row: VendedoresTableTypes, type: number) => {
     if (type == 0) {
       setDataEdit(row)
       setOpenEdit(true)
+    } else if (type == 1) {
+      GetEmpleadoByID(row.empleadoid).then(response => {
+        setMoreInfo(response)
+      })
+      setDataEdit(row)
     }
   }
+
+  useEffect(() => {
+    if (moreInfo) {
+      const params = {
+        id: moreInfo?.id,
+        usuarioid: dataEdit?.usuarioid
+      }
+
+      DisableVendedor(params)
+    }
+  }, [moreInfo])
 
   const handleNuevoOpen = () => {
     setOpenNuevo(true)
@@ -202,7 +220,7 @@ const TableVendedores = () => {
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
                   onClick: async () => {
-                    handleClickOpen(row.original, 2)
+                    handleClickOpen(row.original, 1)
                   }
                 }
               }
