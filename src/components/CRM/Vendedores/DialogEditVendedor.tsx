@@ -307,8 +307,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         }
       }
 
-      console.log(params)
-
       EditVendedor(params)
       onCloseUpdate()
       reset()
