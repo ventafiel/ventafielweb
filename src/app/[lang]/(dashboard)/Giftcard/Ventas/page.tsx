@@ -149,6 +149,7 @@ export default function Giftcard() {
             Porcertanje={dataCards.ventaPromedioCompra ?? 0}
             coloricon='success'
             height={300}
+            noProcentaje={true}
           />
         </Grid>
         <Grid item xs={12}>

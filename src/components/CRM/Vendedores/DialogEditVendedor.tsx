@@ -16,11 +16,10 @@ import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 
 import { Controller, useForm } from 'react-hook-form'
-import { InsertVendedor } from '@/libs/CRMApi/VendedoresRequest'
-import type { VendedoresModel } from '@/types/apps/CRM/VendedoresTableTypes'
+import { GetEmpleadoByID, EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
+import type { Employee, VendedoresModel, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -31,7 +30,7 @@ type PropCreate = {
   onClose: () => void
   onCloseUpdate: () => void
   type: number
-  data?: ProspectosTableTypes
+  dataProp?: VendedoresTableTypes
 }
 
 type FileProp = {
@@ -61,53 +60,24 @@ const StyledBox = styled(Box)(() => ({
   }
 }))
 
-const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
-  useEffect(() => {
-    console.log('EDIT')
-    console.log(data)
-  }, [data])
+const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCreate) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [editData, setEditData] = useState<Employee>()
+
+  useEffect(() => {
+    if (open == true) {
+      GetEmpleadoByID(dataProp?.empleadoid).then(response => {
+        setEditData(response)
+      })
+    }
+  }, [open])
 
   const handleClose = () => {
     onClose()
   }
 
   const [files, setFiles] = useState<File[]>([])
-  /* const [vendedores, setVendedores] = useState<Array<VendedoresModel>>([]) */
-
-  // States
-  /* const [salesName, SetSalesName] = useState<any>('') */
-
-  // FILTROS
-
-  /* const [gerencia, seGerencia] = useState<Array<GerenciaFilterType>>()
-  const [cargo, seCargo] = useState<Array<CargoFilterType>>()
-  const [departamento, setDepartamento] = useState<Array<DepartamentoFilterType>>()
-  const [supervisor, setSupervisor] = useState<Array<SupervisorFilterType>>() */
-
-  /* useEffect(() => {
-    GetFilterDirections().then(response => {
-      seGerencia(response)
-    })
-  }, [])
-
-  useEffect(() => {
-    GetFilterPosition().then(response => {
-      seCargo(response)
-    })
-  }, [])
-
-  useEffect(() => {
-    GetFilterDeparments().then(response => {
-      setDepartamento(response)
-    })
-  }, [])
-
-  useEffect(() => {
-    GetFilterEmployees().then(response => {
-      setSupervisor(response)
-    })
-  }, []) */
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -122,14 +92,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
   const img = files.map((file: FileProp) => (
     <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
   ))
-
-  /* useEffect(() => {
-    GetSellers(valor.companycode).then(response => {
-      if (Array.isArray(response)) {
-        setVendedores(response)
-      }
-    })
-  }, [open]) */
 
   const {
     control,
@@ -204,12 +166,83 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
     }
   })
 
+  useEffect(() => {
+    if (open && editData) {
+      reset({
+        firstName: '',
+        lastName: '',
+        birthDate: null,
+        username: '',
+        password: '',
+        email: '',
+        salesPersonCode: '',
+        supportSellerCode: 0,
+        employee: {
+          accountType: editData?.accountType ?? 0,
+          address: editData?.address ?? '',
+          approaches: editData?.approaches ?? '',
+          bankAccount: editData?.bankAccount ?? '',
+          bloodType: editData?.bloodType ?? 0,
+          cVtUrl: editData?.cVtUrl ?? '',
+          calculatedSalary: editData?.calculatedSalary ?? 0,
+          civilStatus: editData?.civilStatus ?? '',
+          codEmployeer: editData?.codEmployeer ?? '',
+          commentSupervisor: editData?.commentSupervisor ?? '',
+          companySelected: editData?.companySelected ?? '',
+          conductUrl: editData?.conductUrl ?? '',
+          contractUrl: editData?.contractUrl ?? '',
+          createdAt: editData?.createdAt ?? new Date(),
+          dateOfBirth: editData?.dateOfBirth ?? new Date(),
+          deparmentId: editData?.deparmentId ?? 0,
+          depurateDate: editData?.depurateDate ?? null,
+          direcctionID: editData?.direcctionID ?? 0,
+          documentNumber: editData?.documentNumber ?? '',
+          documentUrl: editData?.documentUrl ?? '',
+          email: editData?.email ?? '',
+          extension: editData?.extension ?? '',
+          fleet: editData?.fleet ?? '',
+          formPayment: editData?.formPayment ?? '',
+          isContractor: editData?.isContractor ?? false,
+          isForeigner: editData?.isForeigner ?? false,
+          lastName: editData?.lastName ?? '',
+          lastSalary: editData?.lastSalary ?? 0,
+          license: editData?.license ?? '',
+          mapsUrl: editData?.mapsUrl ?? '',
+          medicalAnalysisUrl: editData?.medicalAnalysisUrl ?? '',
+          motiveForDeletion: editData?.motiveForDeletion ?? '',
+          name: editData?.name ?? '',
+          no_Pase: editData?.no_Pase ?? '',
+          noteRRHH: editData?.noteRRHH ?? '',
+          payrollType: editData?.payrollType ?? '',
+          phoneNumber: editData?.phoneNumber ?? '',
+          positionID: editData?.positionID ?? 0,
+          profession: editData?.profession ?? '',
+          qtyChildren: editData?.qtyChildren ?? 0,
+          requirements: editData?.requirements ?? '',
+          salary: editData?.salary ?? 0,
+          secondLastName: editData?.secondLastName ?? '',
+          secondName: editData?.secondName ?? '',
+          sex: editData?.sex ?? '',
+          startDate: editData?.startDate ?? new Date(),
+          status: editData?.status ?? '',
+          superVisorID: editData?.superVisorID ?? 0,
+          turn: editData?.turn ?? '',
+          imageUrl: editData?.imageUrl ?? '',
+          pertainingCompany: editData?.pertainingCompany ?? '',
+          urlimagen: editData?.urlimagen ?? ''
+        }
+      })
+    }
+  }, [open, editData, reset])
+
   const onSubmit = async (data: VendedoresModel) => {
     const isValid = await trigger()
 
     if (isValid) {
       const params = {
         ...data,
+        employeeid: dataProp?.empleadoid ?? 0,
+        usuarioid: dataProp?.usuarioid ?? 0,
         firstName: data.employee.name,
         lastName: data.employee.lastName,
         birthDate: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'),
@@ -274,7 +307,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
         }
       }
 
-      InsertVendedor(params)
+      console.log(params)
+
+      EditVendedor(params)
       onCloseUpdate()
       reset()
     }
@@ -326,8 +361,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
                 >
                   <StyledBox {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
-                    {data ? (
-                      <img src={String(data)} alt='Uploaded' />
+                    {dataProp?.foto ? (
+                      <img src={String(dataProp.foto)} alt='Uploaded' />
                     ) : files.length ? (
                       img
                     ) : (
@@ -479,20 +514,25 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
                         name='employee.dateOfBirth'
                         control={control}
                         rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            type='date'
-                            fullWidth
-                            InputLabelProps={{
-                              shrink: true
-                            }}
-                            {...(errors.employee?.dateOfBirth && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          />
-                        )}
+                        render={({ field }) => {
+                          const formattedDate = field.value ? new Date(field.value).toISOString().split('T')[0] : ''
+
+                          return (
+                            <CustomTextField
+                              {...field}
+                              value={formattedDate}
+                              type='date'
+                              fullWidth
+                              InputLabelProps={{
+                                shrink: true
+                              }}
+                              {...(errors.employee?.dateOfBirth && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )
+                        }}
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
@@ -501,20 +541,25 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) 
                         name='employee.startDate'
                         control={control}
                         rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            type='date'
-                            fullWidth
-                            InputLabelProps={{
-                              shrink: true
-                            }}
-                            {...(errors.employee?.startDate && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          />
-                        )}
+                        render={({ field }) => {
+                          const formattedDate = field.value ? new Date(field.value).toISOString().split('T')[0] : ''
+
+                          return (
+                            <CustomTextField
+                              {...field}
+                              value={formattedDate}
+                              type='date'
+                              fullWidth
+                              InputLabelProps={{
+                                shrink: true
+                              }}
+                              {...(errors.employee?.startDate && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )
+                        }}
                       />
                     </Grid>
 

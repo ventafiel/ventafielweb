@@ -50,6 +50,7 @@ import type { SalesType } from '@/types/apps/GiftCard/Ventas'
 import { Grid } from '@mui/material'
 import { GetAllTrans } from '@/libs/GiftCardApi/SalesRequest'
 import { format } from 'date-fns'
+import Buttonexport from '../utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -400,6 +401,7 @@ const TableVentas = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
+              <Buttonexport data={data} />
             </div>
           </Grid>
         </div>
