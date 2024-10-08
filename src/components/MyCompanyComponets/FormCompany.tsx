@@ -38,6 +38,7 @@ import type { Breakpoint, Direction } from '@mui/material'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { UpdateEmpresasContacsInfo } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
+import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
@@ -390,6 +391,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
       const { url } = res
 
       if (url) {
+        // localStorage.setItem('Values', url);
+
+
         setAlert({ message: 'El Logo se a subida correctamente', severity: 'success' })
       } else {
         setAlert({ message: 'ERROR', severity: 'error' })
@@ -725,14 +729,25 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     variant='contained'
                     className={classNames('min-is-[200px]')}
                     onClick={() => {
-                      // if (!infoEmpresa.infoEmpresa[0].ImagUrl) {
-                      //   handleInputChange('ImagUrl', valor.imageURL)
-                      //   console.log(infoEmpresa.infoEmpresa[0].ImagUrl)
-                      // }
-
+ 
                       UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
+  
+                            let values = localStorage.getItem('Values');
+
+                            if (values) {
+                                let valueRequest = JSON.parse(values);
+
+                                valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl; 
+
+                                localStorage.setItem('Values', JSON.stringify(valueRequest));
+                                window.location.reload()
+                            } else {
+                                console.error('El objeto Values no existe en localStorage.');
+                            }
+
+
                         })
                         .catch(error => {
                           setAlert({ message: error, severity: 'error' })

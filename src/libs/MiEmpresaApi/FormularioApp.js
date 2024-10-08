@@ -47,6 +47,7 @@ export const InsertForm = async params => {
         politicaPrivacidad: params.politicaPrivacidad,
         descripcionBreve: params.descripcionBreve,
         descripcionCompleta: params.descripcionCompleta,
+        LinkAppStore: params.linkAppStore,
         empresaid: params.empresaid
       })
     })
@@ -73,6 +74,7 @@ export const UpdateForm = async params => {
         politicaPrivacidad: params.politicaPrivacidad,
         descripcionBreve: params.descripcionBreve,
         descripcionCompleta: params.descripcionCompleta,
+        LinkAppStore: params.linkAppStore,
         empresaid: params.empresaid
       })
     })

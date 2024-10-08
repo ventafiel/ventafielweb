@@ -429,9 +429,9 @@ const TableEstadoCuenta = ({ param }: Props) => {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Box sx={{ fontSize: '16px', fontWeight: '500', color: '#000000' }}>Tarjeta de Crédito</Box>
                 <Box sx={{ display: 'flex', gap: '8px' }}>
-                  <img src='/images/visa.png' alt='Visa' style={{ width: 40, height: 30 }} />
-                  <img src='/images/mastercard.png' alt='MasterCard' style={{ width: 40, height: 30 }} />
-                  <img src='/images/amex.png' alt='American Express' style={{ width: 40, height: 30 }} />
+                  <img src='/images/Visa.png' alt='Visa' style={{ width: 40, height: 30 }} />
+                  <img src='/images/MasterCard.png' alt='MasterCard' style={{ width: 40, height: 30 }} />
+                  <img src='/images/Amex.png' alt='American Express' style={{ width: 40, height: 30 }} />
                 </Box>
               </Box>
             </Button>
