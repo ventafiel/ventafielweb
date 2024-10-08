@@ -17,7 +17,7 @@ type AddGeneralsData = {
   CardNeSupplierlientKey: string
   PayPalClientKey: string
   PayPalSupplierKey: string
-  empresaId: number
+  EmpresaId: number
 }
 
 const KeysCompany = ({ params }: { params: any }) => {
@@ -32,7 +32,7 @@ const KeysCompany = ({ params }: { params: any }) => {
     CardNeSupplierlientKey: '',
     PayPalClientKey: '',
     PayPalSupplierKey: '',
-    empresaId: valor.valor
+    EmpresaId: valor.empresaId
   }
 
   const [infoEmpresa, setinfoEmpresa] = useState<AddGeneralsData>(initialData)
@@ -46,7 +46,6 @@ const KeysCompany = ({ params }: { params: any }) => {
   useEffect(() => {
     if (DataRequest.data && typeof DataRequest.data === 'object') {
       const fetchedData = DataRequest.data[0] as AddGeneralsData
-
       // Validamos que todos los campos existan antes de hacer el setState
       if (fetchedData) {
         setinfoEmpresa({
@@ -56,7 +55,7 @@ const KeysCompany = ({ params }: { params: any }) => {
           CardNeSupplierlientKey: fetchedData.CardNeSupplierlientKey || '',
           PayPalClientKey: fetchedData.PayPalClientKey || '',
           PayPalSupplierKey: fetchedData.PayPalSupplierKey || '',
-          empresaId: valor.empresaId
+          EmpresaId: valor.empresaId
         })
       }
     }

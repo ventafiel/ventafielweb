@@ -148,6 +148,7 @@ export default function Giftcard() {
             avatarColor={Theme.palette.success.main}
             Porcertanje={dataCards.ventaPromedioCompra ?? 0}
             coloricon='success'
+            noProcentaje={true}
             height={300}
           />
         </Grid>
