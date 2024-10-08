@@ -18,7 +18,8 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 
 import { Controller, useForm } from 'react-hook-form'
-import { GetEmpleadoByID, EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
+import { GetEmpleadoByID } from '@/libs/CRMApi/VendedoresRequest'
+import { EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
 import type { Employee, VendedoresModel, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
@@ -161,7 +162,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         turn: 0, /// Turno
         imageUrl: '',
         pertainingCompany: '', /// requered
-        urlimagen: '/static/images/avatar-2.jpg'
+        urlimagen: '/static/images/avatar-2.jpg',
+        id: 0
       }
     }
   })
@@ -229,7 +231,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
           turn: editData?.turn ?? '',
           imageUrl: editData?.imageUrl ?? '',
           pertainingCompany: editData?.pertainingCompany ?? '',
-          urlimagen: editData?.urlimagen ?? ''
+          urlimagen: editData?.urlimagen ?? '',
+          UserID: dataProp?.empleadoid ?? 0,
+          id: editData?.id ?? 0
         }
       })
     }
@@ -303,7 +307,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
           turn: data.employee.turn, // Turno
           imageUrl: data.employee.imageUrl,
           pertainingCompany: data.employee.pertainingCompany, // Requered
-          urlimagen: data.employee.urlimagen
+          urlimagen: data.employee.urlimagen,
+          UserID: data.employee.UserID,
+          Id: data.employee.id
         }
       }
 
