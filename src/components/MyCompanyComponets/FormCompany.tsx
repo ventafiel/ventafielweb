@@ -38,7 +38,6 @@ import type { Breakpoint, Direction } from '@mui/material'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { UpdateEmpresasContacsInfo } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
-import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
@@ -734,10 +733,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
   
-                            let values = localStorage.getItem('Values');
+                            const values = localStorage.getItem('Values');
 
                             if (values) {
-                                let valueRequest = JSON.parse(values);
+                                const valueRequest = JSON.parse(values);
 
                                 valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl; 
 

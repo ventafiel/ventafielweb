@@ -72,6 +72,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
     GetCustomer(ParametrosClientes)
       .then(result => {
         if (result.response.paymentProfiles.length > 0) {
+          console.log(result)
           setCardtsNet(result.response.paymentProfiles)
           setNoCardsAvailable(false)
         } else {
@@ -85,7 +86,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
         console.error('Error fetching client info:', error)
         setCardtsNet([])
       })
-  }, [ParametrosClientes.usuarioid])
+  }, [ParametrosClientes])
 
   useEffect(() => {
     GetClientInfo(params).then(result => {
@@ -93,6 +94,26 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
         ...prevState,
         usuarioid: result.usuarioid
       }))
+
+      console.log(result)
+      GetCustomer(result.cardnetCustomerId)
+      .then(result => {
+        if (result.response.paymentProfiles.length > 0) {
+          console.log(result)
+          setCardtsNet(result.response.paymentProfiles)
+          setNoCardsAvailable(false)
+        } else {
+          setNoCardsAvailable(true)
+        }
+      })
+      .catch(error => {
+        setloading(false)
+
+        setNoCardsAvailable(true)
+        console.error('Error fetching client info:', error)
+        setCardtsNet([])
+      })
+
     })
   }, [])
 
