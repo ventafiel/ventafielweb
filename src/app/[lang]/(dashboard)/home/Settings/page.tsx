@@ -2,7 +2,20 @@
 import React, { useEffect, useState } from 'react'
 
 import type { SnackbarCloseReason } from '@mui/material'
-import { CardContent, Card, Grid, Tabs, Tab, Box, FormControlLabel, Switch, Alert, Snackbar } from '@mui/material'
+import {
+  CardContent,
+  Card,
+  Grid,
+  Tabs,
+  Tab,
+  Box,
+  FormControlLabel,
+  Switch,
+  Alert,
+  Snackbar,
+  Typography,
+  InputAdornment
+} from '@mui/material'
 
 // import{  Button} from '@mui/material'
 
@@ -234,55 +247,73 @@ const Page = () => {
                     </h2>
                   </Grid>
                   <br />
-                  <div className='flex flex-col gap-4 flex-wrap sm:flex-row'>
-                    <TextField
-                      label={
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .Montoparacalcularpuntos
                       }
+                    </Typography>
+                    <TextField
+                      className='is-[150px]'
                       type='Number'
-                      fullWidth
                       value={value?.monto_calcular_puntos || 0}
                       name='monto_calcular_puntos'
                       onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
+                      InputProps={{
+                        startAdornment: <InputAdornment position='start'>$</InputAdornment>
+                      }}
                     ></TextField>
+                  </div>
 
-                    <TextField
-                      label={
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .Cantidaddepuntosregalar
                       }
+                    </Typography>
+                    <TextField
+                      className='is-[150px]'
                       type='Number'
-                      fullWidth
                       value={value.cantidad_punto_regalar}
                       onChange={e => setValue({ ...value, cantidad_punto_regalar: Number(e.target.value) })}
+                      InputProps={{
+                        startAdornment: <InputAdornment position='start'>$</InputAdornment>
+                      }}
                     ></TextField>
+                  </div>
 
-                    <TextField
-                      label={
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .PuntosporReferimiento
                       }
+                    </Typography>
+                    <TextField
+                      className='is-[150px]'
                       type='Number'
-                      fullWidth
                       value={value?.puntos_referimiento || 0}
                       onChange={e => setValue({ ...value, puntos_referimiento: Number(e.target.value) })}
+                      InputProps={{
+                        startAdornment: <InputAdornment position='start'>$</InputAdornment>
+                      }}
                     ></TextField>
-
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          defaultChecked
-                          checked={value?.imprimir_Total_puntos}
-                          onChange={e => setValue({ ...value, imprimir_Total_puntos: e.target.checked })}
-                        />
-                      }
-                      label={
-                        TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                          .ImprimirTotaldePuntos
-                      }
-                    />
                   </div>
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        defaultChecked
+                        checked={value?.imprimir_Total_puntos}
+                        onChange={e => setValue({ ...value, imprimir_Total_puntos: e.target.checked })}
+                      />
+                    }
+                    label={
+                      TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                        .ImprimirTotaldePuntos
+                    }
+                  />
                 </CardContent>
               </Card>
             </Grid>
@@ -299,35 +330,45 @@ const Page = () => {
                     </h2>
                   </Grid>
                   <br />
-                  <div className='flex flex-col gap-4 flex-wrap sm:flex-row'>
-                    <TextField
-                      label={
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .ValordeCadaPunto
                       }
+                    </Typography>
+                    <TextField
+                      className='is-[150px]'
                       type='Number'
-                      fullWidth
                       value={value?.puntos_valor || 0}
                       onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
+                      InputProps={{
+                        startAdornment: <InputAdornment position='start'>$</InputAdornment>
+                      }}
                     ></TextField>
-
-                    <TextField
-                      label={
+                  </div>
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .FechaParaLimpiarPuntos
                       }
+                    </Typography>
+                    <TextField
+                      className='is-[150px]'
                       type='date'
-                      fullWidth
                       value={formatDate(value?.fecha_limpiar_puntos ?? '')}
                       onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
                     ></TextField>
+                  </div>
 
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer}
+                    </Typography>
                     <TextField
-                      label={
-                        TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer
-                      }
+                      className='is-[150px]'
                       type='Number'
-                      fullWidth
                       value={value?.dias_vencer_puntos || 0}
                       onChange={e => setValue({ ...value, dias_vencer_puntos: Number(e.target.value) })}
                     ></TextField>
