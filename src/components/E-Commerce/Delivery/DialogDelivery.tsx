@@ -239,8 +239,10 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       placa: Data.placa,
       trackerId: Data.trackerId
     }
-    console.log(Data);
+
+    
     if( dataupdate.id !=0){
+      
       UpdateDelivery(datos).then((resp) => {
         setAlert({ message: resp, severity: 'success' })
         handleClose()

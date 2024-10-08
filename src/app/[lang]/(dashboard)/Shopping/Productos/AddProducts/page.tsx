@@ -543,7 +543,7 @@ function AddProductos() {
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      value={value.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
+                      value={value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
                       onChange={e =>
                         setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
@@ -753,8 +753,14 @@ function AddProductos() {
 
 
 
+                        if(size =='' || color== ''|| Number(quantity) == 0){
 
- 
+                          setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+
+                          setTimeout(() => {
+                            setAlert(null)
+                          }, 8000)
+                        }else{ 
                         AddVariantToList({
                           config_id: variantCounter,
                           size: size,
@@ -762,6 +768,8 @@ function AddProductos() {
                           quantity: Number(quantity),
                           eneable: true
                         })
+                      }
+
                       }}
                     >
                       <i className='tabler-plus' />

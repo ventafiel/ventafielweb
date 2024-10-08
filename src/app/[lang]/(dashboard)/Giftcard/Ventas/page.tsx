@@ -150,7 +150,6 @@ export default function Giftcard() {
             coloricon='success'
             noProcentaje={true}
             height={300}
-            noProcentaje={true}
           />
         </Grid>
         <Grid item xs={12}>

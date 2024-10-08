@@ -41,7 +41,8 @@ export default function OrdenesDetail() {
       cantidadesordenes: 0
     }
   ])
-    const [dataActivity, setDataActivity] = useState<any>([
+    
+  const [dataActivity, setDataActivity] = useState<any>([
     {
       ID: 15,
       Nombre: "Nuevo Pedido",
@@ -104,21 +105,22 @@ export default function OrdenesDetail() {
     }
 ]
 )
-  // const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
+  
+// const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
   const [dataClient, setDataClient] = useState<OrdenType>()
-  const [dataCountOrders, setDataCountOrders] = useState<number>(0)
+  const [, setDataCountOrders] = useState<number>(0)
   const router = useRouter()
 
   const subtotal = data?.Monto || 0
   const impuesto = data?.ITBS || 0
   const tarifaenvio = data?.TarifaEnvio || 0
   const total = data?.Total || 0
-  const cliente = dataClient?.Cliente || ''
-  const clienteid = dataClient?.ClienteID || 0
+  // const cliente = dataClient?.Cliente || ''
+  // const clienteid = dataClient?.ClienteID || 0
   const dirEnvio = dataClient?.DireccionEntrega || 'No tiene direccion de envio'
-  const ttlOrdersclient = dataCountOrders || 0
+  // const ttlOrdersclient = dataCountOrders || 0
   // const tarjeta = dataClient?.Tarjeta
-  const correo = dataClient?.Correo
+  // const correo = dataClient?.Correo
 
   const Timeline = styled(MuiTimeline)<TimelineProps>({
     paddingLeft: 0,
