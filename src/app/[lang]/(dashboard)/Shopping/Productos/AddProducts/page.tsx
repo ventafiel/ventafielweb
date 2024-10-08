@@ -108,6 +108,7 @@ function AddProductos() {
   const [quantity, setquantity] = React.useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
+  // const [variantcantidad, setvariantcantidad] = useState(0)
 
   const handleSizeChange = (event: SelectChangeEvent) => {
     console.log('sizeevent: ', event)
@@ -129,6 +130,7 @@ function AddProductos() {
       productConfg: [...value.productConfg, newVariant]
     })
     setVariantCounter(variantCounter + 1)
+    // setvariantcantidad(newVariant.quantity + 1)
   }
 
   const GetDropDownsInfo = async () => {
@@ -263,6 +265,7 @@ function AddProductos() {
         </>
       ),
     }
+
 
   ]
 
@@ -536,10 +539,11 @@ function AddProductos() {
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
                       required
+                      disabled
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      value={value?.quantity}
+                      value={value.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
                       onChange={e =>
                         setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
@@ -744,7 +748,13 @@ function AddProductos() {
                     <Button
                       variant='contained'
                       size='small'
-                      onClick={() =>
+                      onClick={()=>{
+
+
+
+
+
+ 
                         AddVariantToList({
                           config_id: variantCounter,
                           size: size,
@@ -752,7 +762,7 @@ function AddProductos() {
                           quantity: Number(quantity),
                           eneable: true
                         })
-                      }
+                      }}
                     >
                       <i className='tabler-plus' />
                     </Button>

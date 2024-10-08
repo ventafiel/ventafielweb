@@ -57,6 +57,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import DialogDelivery from './DialogDelivery'
 import {formatDate} from '@/utils/Formatter'
 import Alert from '@mui/material/Alert'
+import Chip from '@mui/material/Chip'
 
 
 declare module '@tanstack/table-core' {
@@ -299,6 +300,28 @@ const TableDelivery = () => {
           <Typography className='capitalize' color='text.primary'>
             {formatDate(row.original.createdDate)}
           </Typography>
+        )
+      }),
+      
+      columnHelper.accessor('status', {
+        header: 'Estatus',
+        cell: ({ row }) => (
+        <Typography color='text.primary' className='font-medium'>
+        <Chip
+            label={row.original.status }
+            style={{
+                backgroundColor: row.original.status === 'Disponible' ? '#e8f5e9' : '#fdecea',
+                color: row.original.status === 'Disponible' ? '#4caf50' : '#f44336', 
+                borderRadius: '4px',
+            padding: '2px 8px', 
+            fontWeight: 'bold'
+            }}
+            size='small'
+            variant='filled'
+        />
+        </Typography>
+
+
         )
       })
     ],

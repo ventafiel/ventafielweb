@@ -79,6 +79,11 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   })
 
   useEffect(() => {
+    console.log(Data.photo)
+
+  }, [Data.photo])
+
+  useEffect(() => {
     if (open && dataupdate ) {
       if( dataupdate.id !=0){
         
@@ -194,7 +199,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
         if (url) {
           SetData({ ...Data, photo: url })
-          setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
+          // setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
+          await handleCreate(url)
         } else {
           console.error('URL not found in the response')
           
@@ -215,9 +221,27 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
   }
 
-  const handleCreate = async () => {
+
+
+  const handleCreate = async ( urlfoto: String ) => {
+
+
+    // await UploadFile()
+
+    const datos ={
+      id: Data.id,
+      name: Data.name,
+      phone: Data.phone,
+      sexo: Data.sexo,
+      photo: urlfoto,
+      empresaid: valueslocal.empresaId,
+      status: Data.status,
+      placa: Data.placa,
+      trackerId: Data.trackerId
+    }
+    console.log(Data);
     if( dataupdate.id !=0){
-      UpdateDelivery(Data).then((resp) => {
+      UpdateDelivery(datos).then((resp) => {
         setAlert({ message: resp, severity: 'success' })
         handleClose()
         Refrescardata()
@@ -231,7 +255,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
     }else{
       
-      CreateNewDelivery(Data).then((resp) => {
+      CreateNewDelivery(datos).then((resp) => {
         handleClose()
         setAlert({ message: resp, severity: 'success' })
         Refrescardata()
@@ -286,117 +310,111 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-            <Grid container spacing={2}>
-              <Grid
-                item
-                xs={12}
-                md={2}
-                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 30 }}
-              >
-                <div {...getRootProps()} style={{ display: 'inline-block' }} className='step-23'>
-                  <input {...getInputProps()} />
-                  <IconButton component='span' sx={{ marginRight: 10 }}>
-                  <Avatar variant='circular' className={classes.avatar}>
-                      {image ? (
-                        <img src={image} alt='Uploaded' className={classes.image} />
-                      ) : Data.photo ? (
-                        <img src={String(Data.photo)} alt='Uploaded' className={classes.image} />
-                      ) : (
-                        <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
-                      )}
-                    </Avatar>
-                  </IconButton>
-                </div>
-              </Grid>
-              <Grid item xs={12} md={10} className='step-24'>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
-                    <TextField
-                      label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
-                      value={Data.name}
-                      onChange={x => {
-                        SetData({ ...Data, name: x.target.value })
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
-                    <TextField
-                      type='phone'
-                      label={TraduccionPages(params)!.Compras.telefono}
-                      value={Data.phone}
-                      onChange={x => {
-                        SetData({ ...Data, phone: x.target.value })
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                      <TextField
-                      label={TraduccionPages(params)!.Compras.placa}
-                      value={Data.placa}
-                        onChange={x => {
-                          SetData({ ...Data, placa: x.target.value })
-                        }}
-                        fullWidth
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                      <TextField
-                      label={TraduccionPages(params)!.Compras.Trackerid}
-                      value={Data.trackerId}
-                        onChange={x => {
-                          SetData({ ...Data, trackerId: x.target.value })
-                        }}
-                        fullWidth
-                      />
-                    </Grid>
-                  </Grid>
-                  <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                    <TextField
-                      select
-                      label={TraduccionPages(params)!.Compras.sexo}
-                      onChange={x => {
-                        SetData({ ...Data, sexo: x.target.value })
-                      }}
-                      value={Data.sexo}
-                      fullWidth
-                    >
-                      {dataFiltro?.map(x => (
-                        <MenuItem value={x.value} key={x.key}>
-                          {x.nombre}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </Grid>
-                  <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
-                
-                  </Grid>
-                  <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
-                    <Grid item>
-                      <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
-                        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
-                      </Button>
-                    </Grid>
-                    <Grid item>
-                      <Button size='large' variant='contained' color='primary' onClick={handleCreate}>
-                        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
-                      </Button>
-                    </Grid>
-                    <Grid item>
+        <CardContent className='flex flex-col items-center gap-3'>
+  <Grid container justifyContent='center'>
+    <Grid
+      item
+      xs={12}
+      md={12}
+      sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}
+    >
+      <div {...getRootProps()} style={{ display: 'inline-block', textAlign: 'center' }} className='step-23'>
+        <input {...getInputProps()} />
+        <IconButton component='span' sx={{ marginRight: 10 }}>
+          <Avatar variant='circular' className={classes.avatar}>
+            {image ? (
+              <img src={image} alt='Uploaded' className={classes.image} />
+            ) : Data.photo ? (
+              <img src={String(Data.photo)} alt='Uploaded' className={classes.image} />
+            ) : (
+              <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
+            )}
+          </Avatar>
+        </IconButton>
+      </div>
+    </Grid>
+  </Grid>
+  
+  <Grid container spacing={2} justifyContent="center">
+    <Grid item xs={12} sm={6} style={{ marginTop: 10 }}>
+      <TextField
+        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
+        value={Data.name}
+        onChange={x => {
+          SetData({ ...Data, name: x.target.value })
+        }}
+        fullWidth
+      />
+    </Grid>
+    <Grid item xs={12} sm={6} style={{ marginTop: 10 }}>
+      <TextField
+        type='phone'
+        label={TraduccionPages(params)!.Compras.telefono}
+        value={Data.phone}
+        onChange={x => {
+          SetData({ ...Data, phone: x.target.value })
+        }}
+        fullWidth
+      />
+    </Grid>
+    <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+      <TextField
+        label={TraduccionPages(params)!.Compras.placa}
+        value={Data.placa}
+        onChange={x => {
+          SetData({ ...Data, placa: x.target.value })
+        }}
+        fullWidth
+      />
+    </Grid>
+    <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+      <TextField
+        label={TraduccionPages(params)!.Compras.Trackerid}
+        value={Data.trackerId}
+        onChange={x => {
+          SetData({ ...Data, trackerId: x.target.value })
+        }}
+        fullWidth
+      />
+    </Grid>
+    <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+      <TextField
+        select
+        label={TraduccionPages(params)!.Compras.sexo}
+        onChange={x => {
+          SetData({ ...Data, sexo: x.target.value })
+        }}
+        value={Data.sexo}
+        fullWidth
+      >
+        {dataFiltro?.map(x => (
+          <MenuItem value={x.value} key={x.key}>
+            {x.nombre}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Grid>
+  </Grid>
 
-                    <Button size='large' variant='contained' color='primary' onClick={ UploadFile}>
-                      {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.publicar}
-                    </Button>
-                    </Grid>
+  <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem' }}>
+    <Grid item>
+      <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
+        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
+      </Button>
+    </Grid>
+    <Grid item>
+      <Button size='large' variant='contained' color='primary' onClick={UploadFile}>
+        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
+      </Button>
+    </Grid>
+    {/* <Grid item>
+      <Button size='large' variant='contained' color='primary' onClick={UploadFile}>
+        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.publicar}
+      </Button>
+    </Grid> */}
+  </Grid>
+</CardContent>
 
-                  </Grid>
-                </Grid>
-              </Grid>
-            </Grid>
-          </CardContent>
         </DialogContent>
       </Dialog>
     </>
