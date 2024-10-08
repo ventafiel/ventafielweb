@@ -7,7 +7,6 @@ import { Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography } fro
 import classNames from 'classnames'
 import { useEffect, useState } from 'react'
 import { GetFormularios, InsertForm, UpdateForm } from '@/libs/MiEmpresaApi/FormularioApp'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 // type DropCategoria = {
 //   Negocios: string
@@ -140,7 +139,6 @@ function FormApp() {
   const GuardarFormulario = async () => {
     try {
       let formData = dataForm.formUser[0]
-      console.log(dataForm.formUser[0])
 
       if (formData.nombre.length > 0 && formData.empresaid > 0) {
         await UpdateForm(formData)

@@ -107,6 +107,7 @@ function MetodoPago() {
 
   const handleClickOpen = async () => {
     const values: string = await fetchUniqueId()
+    
     if(values!=''){
 
       await handleCheckoutClick(values)
