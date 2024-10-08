@@ -72,7 +72,7 @@
         "Año": "السنة",
         "Mes": "الشهر",
         "Sucursal": "فرع",
-        "Montoparacalcularpuntos": "المبلغ لحساب النقاط",
+        "Montoparacalcularpuntos": "الحد الأدنى للاستهلاك لإصدار النقاط ",
         "Cantidaddepuntosregalar": "كمية النقاط للهدية",
         "PuntosporReferimiento": "النقاط للإحالة",
         "ValordeCadaPunto": "قيمة كل نقطة",
@@ -1000,7 +1000,9 @@
       "tipoPlaceholderDos": "جميع المشتريات",
       "guardar": "حفظ",
       "cancelar": "إلغاء",
-      "mensaje": "توجد بالفعل إعدادات لهذه الشركة"
+      "mensaje": "توجد بالفعل إعدادات لهذه الشركة",
+      "Referidor": "مُرَشِّح",
+      "Referido": "مُرَشَّح"
     }
   },
   "Reseervaciones": {

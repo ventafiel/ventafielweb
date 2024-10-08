@@ -72,7 +72,7 @@
         "Año": "Año",
         "Mes": "Mes",
         "Sucursal": "Sucursal",
-        "Montoparacalcularpuntos": "Monto para calcular puntos",
+        "Montoparacalcularpuntos": "Monto Mínimo de Consumo para emisión de Puntos",
         "Cantidaddepuntosregalar": "Cantidad de puntos a regalar",
         "PuntosporReferimiento": "Puntos por referimiento",
         "ValordeCadaPunto": "Valor de cada punto",
@@ -1000,7 +1000,9 @@
       "tipoPlaceholderDos": "Todas las compras",
       "guardar": "Guardar",
       "cancelar": "Cancelar",
-      "mensaje": "Ya existe una configuracion para esta empresa"
+      "mensaje": "Ya existe una configuracion para esta empresa",
+      "Referidor": "Referidor",
+      "Referido": "Referido"
     }
   },
   "Reseervaciones": {

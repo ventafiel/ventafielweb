@@ -1,5 +1,5 @@
 'use client'
-import { Button, Card, CardContent, Grid, MenuItem, Typography } from '@mui/material'
+import { Button, Card, CardContent, Grid, InputAdornment, MenuItem, Typography } from '@mui/material'
 
 import type { ConfiguracionType } from '@/types/apps/Referimientos/ConfiguracionType'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -110,59 +110,89 @@ export default function Configuration() {
         <CardContent className='px-12 pb-12 pt-2'>
           <form onSubmit={handleSubmit} className='step-13'>
             <Grid container spacing={6}>
-              <Grid item xs={6} className='step-9'>
-                <CustomTextField
-                  fullWidth
-                  name='Porcentaje para Referidor'
-                  label={TraduccionPages(param).Referimiento.ConfiguracionFormulario.porcentajeReferidor}
-                  placeholder='5%'
-                  value={formData?.porcentaje_referidor == undefined ? 0 : formData.porcentaje_referidor}
-                  onChange={e => setFormData({ ...formData, porcentaje_referidor: Number(e.target.value) })}
-                />
+              <Grid item xs={6}>
+                <Typography variant='h4' className='font-medium mb-2' color='text.primary'>
+                  {TraduccionPages(param).Referimiento.ConfiguracionFormulario.Referidor}
+                </Typography>
+                <Grid container spacing={2} className='flex flex-wrap items-center justify-start'>
+                  <Grid item xs={12} className='flex flex-wrap items-center justify-between'>
+                    <Typography className='font-medium mr-2' color='text.primary'>
+                      {TraduccionPages(param).Referimiento.ConfiguracionFormulario.porcentajeReferidor}
+                    </Typography>
+                    <CustomTextField
+                      className='is-[180px]'
+                      name='Porcentaje para Referidor'
+                      placeholder='5%'
+                      value={formData?.porcentaje_referidor == undefined ? 0 : formData.porcentaje_referidor}
+                      onChange={e => setFormData({ ...formData, porcentaje_referidor: Number(e.target.value) })}
+                      InputProps={{
+                        startAdornment: <InputAdornment position='start'>%</InputAdornment>
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} className='flex flex-wrap items-center justify-between'>
+                    <Typography className='font-medium mr-2' color='text.primary'>
+                      {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoReferidor}
+                    </Typography>
+                    <CustomTextField
+                      select
+                      name='Tipo de Aplicación para Referidor'
+                      className='is-[180px]'
+                      value={formData?.aplicacion_para_referidor == undefined ? '' : formData.aplicacion_para_referidor}
+                      onChange={e => setFormData({ ...formData, aplicacion_para_referidor: e.target.value })}
+                    >
+                      <MenuItem value='Primera compra'>
+                        {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
+                      </MenuItem>
+                      <MenuItem value='Todas las compras'>
+                        {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
+                      </MenuItem>
+                    </CustomTextField>
+                  </Grid>
+                </Grid>
               </Grid>
-              <Grid item xs={6} className='step-11'>
-                <CustomTextField
-                  fullWidth
-                  name='Porcentaje para Referido'
-                  label={TraduccionPages(param).Referimiento.ConfiguracionFormulario.porcentajeReferido}
-                  placeholder='15%'
-                  value={formData?.porcentaje_referido == undefined ? 0 : formData.porcentaje_referido}
-                  onChange={e => setFormData({ ...formData, porcentaje_referido: Number(e.target.value) })}
-                />
-              </Grid>
-              <Grid item xs={6} className='step-10'>
-                <CustomTextField
-                  fullWidth
-                  select
-                  name=' Tipo de Aplicación para Referidor'
-                  label={TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoReferidor}
-                  value={formData?.aplicacion_para_referidor == undefined ? '' : formData.aplicacion_para_referidor}
-                  onChange={e => setFormData({ ...formData, aplicacion_para_referidor: e.target.value })}
-                >
-                  <MenuItem value='Primera compra'>
-                    {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
-                  </MenuItem>
-                  <MenuItem value='Todas las compras'>
-                    {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
-                  </MenuItem>
-                </CustomTextField>
-              </Grid>
-              <Grid item xs={6} className='step-12'>
-                <CustomTextField
-                  fullWidth
-                  select
-                  name=' Tipo de Aplicación para Referido'
-                  label={TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoReferido}
-                  value={formData?.aplicacion_para_referido == undefined ? '' : formData.aplicacion_para_referido}
-                  onChange={e => setFormData({ ...formData, aplicacion_para_referido: e.target.value })}
-                >
-                  <MenuItem value='Primera compra'>
-                    {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
-                  </MenuItem>
-                  <MenuItem value='Todas las compras'>
-                    {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
-                  </MenuItem>
-                </CustomTextField>
+
+              {/* Columna de Referido */}
+              <Grid item xs={6}>
+                <Typography variant='h4' className='font-medium mb-2' color='text.primary'>
+                  {TraduccionPages(param).Referimiento.ConfiguracionFormulario.Referido}
+                </Typography>
+                <Grid container spacing={2} className='flex flex-wrap items-center justify-start'>
+                  <Grid item xs={12} className='flex flex-wrap items-center justify-between'>
+                    <Typography className='font-medium mr-2' color='text.primary'>
+                      {TraduccionPages(param).Referimiento.ConfiguracionFormulario.porcentajeReferido}
+                    </Typography>
+                    <CustomTextField
+                      className='is-[180px]'
+                      name='Porcentaje para Referido'
+                      placeholder='15%'
+                      value={formData?.porcentaje_referido == undefined ? 0 : formData.porcentaje_referido}
+                      onChange={e => setFormData({ ...formData, porcentaje_referido: Number(e.target.value) })}
+                      InputProps={{
+                        startAdornment: <InputAdornment position='start'>%</InputAdornment>
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} className='flex flex-wrap items-center justify-between'>
+                    <Typography className='font-medium mr-2' color='text.primary'>
+                      {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoReferido}
+                    </Typography>
+                    <CustomTextField
+                      select
+                      name='Tipo de Aplicación para Referido'
+                      className='is-[180px]'
+                      value={formData?.aplicacion_para_referido == undefined ? '' : formData.aplicacion_para_referido}
+                      onChange={e => setFormData({ ...formData, aplicacion_para_referido: e.target.value })}
+                    >
+                      <MenuItem value='Primera compra'>
+                        {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
+                      </MenuItem>
+                      <MenuItem value='Todas las compras'>
+                        {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
+                      </MenuItem>
+                    </CustomTextField>
+                  </Grid>
+                </Grid>
               </Grid>
             </Grid>
 
