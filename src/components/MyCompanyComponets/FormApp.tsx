@@ -7,7 +7,6 @@ import { Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography } fro
 import classNames from 'classnames'
 import { useEffect, useState } from 'react'
 import { GetFormularios, InsertForm, UpdateForm } from '@/libs/MiEmpresaApi/FormularioApp'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 // type DropCategoria = {
 //   Negocios: string
@@ -25,6 +24,7 @@ type FormType = {
     politicaPrivacidad: string
     descripcionBreve: string
     descripcionCompleta: string
+    linkAppStore: string
     empresaid: number
   }[]
 }
@@ -33,7 +33,6 @@ function FormApp() {
   // const [status, setStatus] = useState<DropCategoria['categoria']>('')
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const DataRequest = UseFidelizacionHook(GetFormularios, valor.empresaId)
 
   const [data] = useState({
     nombre: '',
@@ -43,6 +42,7 @@ function FormApp() {
     politicaPrivacidad: '',
     descripcionBreve: '',
     descripcionCompleta: '',
+    linkAppStore: '',
     empresaid: valor.empresaId
   })
 
@@ -62,6 +62,7 @@ function FormApp() {
         politicaPrivacidad: data.politicaPrivacidad,
         descripcionBreve: data.descripcionBreve,
         descripcionCompleta: data.descripcionCompleta,
+        linkAppStore: data.linkAppStore,
         empresaid: data.empresaid
       }
     ]
@@ -70,10 +71,29 @@ function FormApp() {
   const [dataForm, setDataForm] = useState<FormType>(initialgeneraldata)
 
   useEffect(() => {
-    if (DataRequest.data && typeof DataRequest.data === 'object') {
-      setDataForm(prevState => ({ ...prevState, ...DataRequest.data }))
-    }
-  }, [DataRequest.data])
+     GetFormularios(valor.empresaId).then((result)=>{
+      if (result && typeof result === 'object') {
+        setDataForm(prevState => ({
+          ...prevState,
+          formUser: result
+        }));
+      }
+    })
+  
+
+  // console.log(DataRequest)
+
+    // if (DataRequest && typeof DataRequest === 'object') {
+    //   setDataForm(prevState => ({ ...prevState, ...DataRequest }))
+    // }
+  }, [])
+
+  
+  useEffect(() => {
+
+    console.log(dataForm)
+    }, [dataForm])
+  
 
   // useEffect(() => {
   //   GetFormularios(valor.EmpresaId)
@@ -134,7 +154,7 @@ function FormApp() {
       console.error('Error al guardar el formulario:', error)
     }
 
-    location.reload()
+    // location.reload()
   }
 
   return (
@@ -150,7 +170,7 @@ function FormApp() {
                   label={<Typography color={'black'}>Nombre de la aplicación</Typography>}
                   name='NameApp'
                   variant='outlined'
-                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].nombre : ''}
+                  value={ dataForm.formUser.length > 0 ? dataForm.formUser[0].nombre : ''}
                   onChange={e => handleInputChange('nombre', String(e.target.value))}
 
                   //className={'is-[650px]'}
@@ -218,6 +238,18 @@ function FormApp() {
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].descripcionBreve : ''}
                   onChange={e => handleInputChange('descripcionBreve', String(e.target.value))}
+                ></CustomTextField>
+                <p>(80 caracteres)</p>
+              </Grid>
+              <Grid item xs={12}>
+                <CustomTextField
+                  fullWidth
+                  multiline
+                  label={<Typography color={'black'}>Link de  App.</Typography>}
+                  name='descriptbreve'
+                  variant='outlined'
+                  value={dataForm.formUser.length > 0 ? dataForm.formUser[0].linkAppStore : ''}
+                  onChange={e => handleInputChange('linkAppStore', String(e.target.value))}
                 ></CustomTextField>
                 <p>(80 caracteres)</p>
               </Grid>

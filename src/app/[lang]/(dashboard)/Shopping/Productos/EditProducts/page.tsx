@@ -223,12 +223,32 @@ function EditProductos() {
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   // Hooks
+  // const { getRootProps, getInputProps } = useDropzone({
+  //   onDrop: (acceptedFiles: File[]) => {
+  //     setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+  //     setValue({ ...value, imagenUrl: files[0].name })
+  //   }
+  // })
+  
+
+
   const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, imagenUrl: files[0].name })
+      // SetUpFile('none')
+    },
+    onDropRejected: () => {
+    //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+    //     autoClose: 3000
+    //   })
     }
   })
+
 
   const AddVariantToList = (newVariant: productConfg) => {
     console.log("value: ", value)
@@ -317,6 +337,12 @@ function EditProductos() {
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
     setFiles([...filtered])
+    // setFiles([...filtered])
+  }
+  
+  const rem=()=>{
+    setValue({ ...value, imagenUrl: '' })
+
   }
 
   const Descartar = async () => {
@@ -662,8 +688,15 @@ function EditProductos() {
               <div {...getRootProps({ className: 'dropzone' })} style={{ display: 'flex', justifyContent: 'center' }}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
+                  
                   {value.imagenUrl ? (
+                    <div>
+
                     <img src={String(value.imagenUrl)} alt='Uploaded' height={400} width={500} />
+                    <IconButton onClick={() => rem()}>
+                    <i className='tabler-x text-xl' />
+                  </IconButton>
+                    </div>
                   ) : files.length ? (
                     fileList
                   ) : (
