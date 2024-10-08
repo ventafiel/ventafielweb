@@ -60,11 +60,11 @@ import { Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
-import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
 import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,6 +128,7 @@ const TableVendedores = () => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -135,11 +136,11 @@ const TableVendedores = () => {
 
   //const [updated, setUpdateTable] = useState(false)
 
-  const [openGenerar, setOpenGenerar] = useState<boolean>(false)
+  const [, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
   const [openEdit, setOpenEdit] = useState<boolean>(false)
 
-  const [dataEdit] = useState()
+  const [dataEdit, setDataEdit] = useState<VendedoresTableTypes>()
   const [dialogType /* setDialogType */] = useState<number>(0)
 
   //const [page, setPage] = useState(0)
@@ -147,12 +148,19 @@ const TableVendedores = () => {
   const [contador, setContador] = useState(1)
 
   useEffect(() => {
-    GetVendedoresList().then(response => {
+    GetVendedoresList(valor.sellerId).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
   }, [contador])
+
+  const handleClickOpen = (row: VendedoresTableTypes, type: number) => {
+    if (type == 0) {
+      setDataEdit(row)
+      setOpenEdit(true)
+    }
+  }
 
   const handleNuevoOpen = () => {
     setOpenNuevo(true)
@@ -172,7 +180,7 @@ const TableVendedores = () => {
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
-      /* columnHelper.accessor('action', {
+      columnHelper.accessor('action', {
         header: '',
         cell: ({ row }) => (
           <OptionMenu
@@ -202,7 +210,7 @@ const TableVendedores = () => {
           />
         ),
         enableSorting: false
-      }), */
+      }),
       columnHelper.accessor('nombre', {
         header: 'Vendedor',
         cell: ({ row }) => (
@@ -228,17 +236,17 @@ const TableVendedores = () => {
           </div>
         )
       }),
-      columnHelper.accessor('SupervisorNombre', {
+      columnHelper.accessor('nombre_supervisor', {
         header: 'Supervisor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {getAvatar({ avatar: row.original })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.SupervisorNombre}
+                {row.original.nombre_supervisor}
               </Typography>
               <Typography className='font-medium' color='text.secundary'>
-                {row.original.SupervisorCorreo}
+                {row.original.correo_supervisor}
               </Typography>
             </div>
           </div>
@@ -318,20 +326,13 @@ const TableVendedores = () => {
 
   return (
     <div>
-      <DialogGenerarLink
-        open={openGenerar}
-        onClose={handleClose}
-        onCloseUpdate={handleCloseUpdate}
-        type={dialogType}
-        data={dataEdit}
-      />
       <DialogNuevoVendedor open={openNuevo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} type={dialogType} />
       <DialogEditVendedor
         open={openEdit}
         onClose={handleClose}
         onCloseUpdate={handleCloseUpdate}
         type={dialogType}
-        data={dataEdit}
+        dataProp={dataEdit}
       />
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
