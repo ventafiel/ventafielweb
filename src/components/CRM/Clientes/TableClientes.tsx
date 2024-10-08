@@ -290,7 +290,7 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('clasification', {
+      /* columnHelper.accessor('clasification', {
         header: 'plan',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
@@ -301,7 +301,7 @@ const TableCRM = () => {
             </div>
           </div>
         )
-      }),
+      }), */
       columnHelper.accessor('apps', {
         header: 'apps',
         cell: ({ row }) => (

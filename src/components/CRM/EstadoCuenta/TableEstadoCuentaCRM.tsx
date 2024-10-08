@@ -39,7 +39,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
-import type { EstadoCuenta } from '@/types/apps/EstadoCuenta'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
@@ -53,6 +52,8 @@ import React from 'react'
 
 import PaymentsButtons from '@components/PaymentsButtons/page'
 import CustomAvatar from '@core/components/mui/Avatar'
+import { GetEstadoCuenta } from '@/libs/CRMApi/EstadoCuentaRequestApi'
+import type { estadoCuentaType } from '@/types/apps/CRM/EstadoCuentaTypes'
 
 import Box from '@mui/material/Box'
 import { useTour } from '@reactour/tour'
@@ -66,7 +67,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type EstadoCuentaWithAction = EstadoCuenta & {
+type EstadoCuentaWithAction = estadoCuentaType & {
   action?: string
 }
 
@@ -126,145 +127,119 @@ const Transition = React.forwardRef(function Transition(
 const TableEstadoCuentaCRM = () => {
   const { setCurrentStep } = useTour()
   const [rowSelection, setRowSelection] = useState({})
+  const [estado, setEStado] = useState('null')
+  const [year, setYear] = useState('0')
+  const [month, setMonth] = useState('0')
 
-  const dataSellers = [
-    {
-      invoiceNumber: '#4910',
-      status: 'Paid',
-      client: 'John Doe',
-      sales: 'RD$ 10,454.72',
-      date: '2024-09-15',
-      commission: 'RD$ 1,045.47'
-    },
-    {
-      invoiceNumber: '#4911',
-      status: 'Pending',
-      client: 'Jane Smith',
-      sales: 'RD$ 5,300.00',
-      date: '2024-09-14',
-      commission: 'RD$ 530.00'
-    },
-    {
-      invoiceNumber: '#4912',
-      status: 'Cancelled',
-      client: 'Michael Johnson',
-      sales: 'RD$ 8,700.00',
-      date: '2024-09-13',
-      commission: 'RD$ 870.00'
-    },
-    {
-      invoiceNumber: '#4913',
-      status: 'Paid',
-      client: 'Emily Davis',
-      sales: 'RD$ 2,450.00',
-      date: '2024-09-12',
-      commission: 'RD$ 245.00'
-    },
-    {
-      invoiceNumber: '#4914',
-      status: 'Pending',
-      client: 'David Brown',
-      sales: 'RD$ 9,600.00',
-      date: '2024-09-11',
-      commission: 'RD$ 960.00'
-    },
-    {
-      invoiceNumber: '#4915',
-      status: 'Paid',
-      client: 'Sophia Wilson',
-      sales: 'RD$ 12,340.00',
-      date: '2024-09-10',
-      commission: 'RD$ 1,234.00'
-    },
-    {
-      invoiceNumber: '#4916',
-      status: 'Cancelled',
-      client: 'James White',
-      sales: 'RD$ 7,500.00',
-      date: '2024-09-09',
-      commission: 'RD$ 750.00'
-    }
-  ]
-
-  const [data] = useState(dataSellers)
+  const [data, setData] = useState<Array<estadoCuentaType>>([])
   const [globalFilter, setGlobalFilter] = useState('')
 
   const [, setcardpay] = useState<boolean>(false)
   const [, setvisible] = useState<boolean>(true)
 
+  const params = {
+    closed: estado,
+    year: year,
+    month: month
+  }
+
+  useEffect(() => {
+    GetEstadoCuenta(params).then(response => {
+      setData(response)
+    })
+  }, [estado, year, month])
+
   const columns = useMemo<ColumnDef<EstadoCuentaWithAction, any>[]>(
     () => [
-      columnHelper.accessor('invoiceNumber', {
+      columnHelper.accessor('invoice', {
         header: ' # Factura',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                #4910
+                #{row.original.invoice}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('invoiceNumber', {
+      columnHelper.accessor('closed', {
         header: ' Estado ',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                <CustomAvatar variant='circular' skin='light' color='success'>
-                  <i className={classnames('tabler-check', `text-[28px]`)} />
-                </CustomAvatar>
+                {row.original.closed == true ? (
+                  <CustomAvatar variant='circular' skin='light' color='success'>
+                    <i className={classnames('tabler-check', `text-[28px]`)} />
+                  </CustomAvatar>
+                ) : (
+                  <CustomAvatar variant='circular' skin='light' color='warning'>
+                    <i className={classnames('tabler-chart-pie-2', `text-[28px]`)} />
+                  </CustomAvatar>
+                )}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('invoiceNumber', {
+      columnHelper.accessor('amount', {
         header: ' Cliente ',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                <CustomAvatar variant='circular' skin='light' color='warning'>
-                  <i className={classnames('tabler-chart-pie-2', `text-[28px]`)} />
-                </CustomAvatar>
-              </Typography>
+              <Grid container>
+                <Grid item xs={1.6}>
+                  {getAvatar({ avatar: '' })}
+                </Grid>
+                <Grid container xs={8}>
+                  <Grid item xs={12}>
+                    <Typography className='font-medium' color='text.primary'>
+                      {row.original.name}
+                    </Typography>
+                  </Grid>
+                  <Grid item>
+                    <Typography className='font-medium' color='text.secundary'>
+                      {row.original.email}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </Grid>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('invoiceNumber', {
+      columnHelper.accessor('amount', {
         header: ' Ventas ',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                #4910
+                {row.original.amount}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('invoiceNumber', {
+      columnHelper.accessor('createDate', {
         header: ' Fecha ',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                #4910
+                {row.original.createDate}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('invoiceNumber', {
+      columnHelper.accessor('commissionAmount', {
         header: ' Comision ',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                #4910
+                {row.original.commissionAmount}
               </Typography>
             </div>
           </div>
@@ -274,8 +249,14 @@ const TableEstadoCuentaCRM = () => {
     []
   )
 
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
   const table = useReactTable({
-    data: data as any[],
+    data: data as estadoCuentaType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -312,6 +293,20 @@ const TableEstadoCuentaCRM = () => {
   if (open) {
     setCurrentStep(40)
   }
+
+  function getYearsList() {
+    const currentYear = new Date().getFullYear()
+
+    const yearsList = []
+
+    for (let i = 0; i < 11; i++) {
+      yearsList.push(currentYear - i)
+    }
+
+    return yearsList
+  }
+
+  const yearsList = getYearsList()
 
   return (
     <>
@@ -367,28 +362,35 @@ const TableEstadoCuentaCRM = () => {
               placeholder={TraduccionPages(useParams()).Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
-            <CustomTextField
-              select
-              id='select-country'
-              className='is-[150px]'
-              SelectProps={{ displayEmpty: true }}
-              label='Estado'
-            ></CustomTextField>
-            <CustomTextField
-              select
-              id='select-country'
-              className='is-[150px]'
-              SelectProps={{ displayEmpty: true }}
-              label='Mes'
-            ></CustomTextField>
+            <CustomTextField select value={estado} className='is-[150px]' onChange={e => setEStado(e.target.value)}>
+              <MenuItem value='null'>Estado</MenuItem>
+              <MenuItem value='true'>Pagado</MenuItem>
+              <MenuItem value='false'>Pendiente</MenuItem>
+            </CustomTextField>
+            <CustomTextField select value={month} className='is-[150px]' onChange={e => setMonth(e.target.value)}>
+              <MenuItem value='0'>Mes</MenuItem>
+              <MenuItem value='1'>Enero</MenuItem>
+              <MenuItem value='2'>Febrero</MenuItem>
+              <MenuItem value='3'>Marzo</MenuItem>
+              <MenuItem value='4'>Abril</MenuItem>
+              <MenuItem value='5'>Mayo</MenuItem>
+              <MenuItem value='6'>Junio</MenuItem>
+              <MenuItem value='7'>Julio</MenuItem>
+              <MenuItem value='8'>Agosto</MenuItem>
+              <MenuItem value='9'>Septiembre</MenuItem>
+              <MenuItem value='10'>Octubre</MenuItem>
+              <MenuItem value='11'>Noviembre</MenuItem>
+              <MenuItem value='12'>Diciembre</MenuItem>
+            </CustomTextField>
 
-            <CustomTextField
-              select
-              id='select-country'
-              className='is-[150px]'
-              SelectProps={{ displayEmpty: true }}
-              label='Año'
-            ></CustomTextField>
+            <CustomTextField select value={year} className='is-[150px]' onChange={e => setYear(e.target.value)}>
+              <MenuItem value='0'>Año</MenuItem>
+              {yearsList.map((year, index) => (
+                <MenuItem key={index} value={year}>
+                  {year}
+                </MenuItem>
+              ))}
+            </CustomTextField>
           </div>
         </CardContent>
         <Dialog

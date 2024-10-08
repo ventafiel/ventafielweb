@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetUserBycode, InsertReferido } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useSearchParam } from 'react-use'
+import { InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
 
 type Referidor = {
     colorWeb: string
@@ -48,7 +49,20 @@ const LoginPage = () => {
     SetUserRefere(dataRequest.data as Referidor)
   })
 
+  const randomString = (length = 6) => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()'
+    let password = ''
+
+    for (let i = 0; i < length; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length))
+    }
+
+    return password
+  }
+
   const handleOnclick = async () => {
+
+    const password = randomString()
 
     const params = {
       nombre: datos.usuario,
@@ -57,7 +71,14 @@ const LoginPage = () => {
       empresaid: userRefer.empresaid,
       usuarioid: userRefer.userid,
       completado: 0,
-      codigo: codeParath
+      codigo: codeParath,
+      contraseña: password,
+      cedula: "",
+      empresaId: userRefer.empresaid,
+      direccion: "",
+      password: password,
+      apellido: "",
+      Empresa: userRefer.nombreEmpresa
     }
 
  await InsertReferido(params)
@@ -65,7 +86,9 @@ const LoginPage = () => {
       if(isSuccessStatusCode)
       {
         setAlert({ message: 'Referido creado', severity: 'success' })
-        setOpen(false)
+
+         InsertarCliente(params)
+         setOpen(false)
       }
       else {
         setAlert({message: 'Existe un referido con este correo', severity: 'warning'}) 
@@ -74,6 +97,7 @@ const LoginPage = () => {
     .catch(error => {
       setAlert({ message: error, severity: 'error' })
     })
+
 
 
   }
