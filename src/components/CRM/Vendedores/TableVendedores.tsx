@@ -56,7 +56,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { Button } from '@mui/material'
+import { Alert, Button } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
@@ -65,6 +65,8 @@ import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
 import { DisableVendedor, GetEmpleadoByID, GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
+import { crearVendedorResponse, updateVendedor } from '@/components/Tutorial/atom'
+import { useAtom } from 'jotai'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -142,10 +144,22 @@ const TableVendedores = () => {
 
   const [dataEdit, setDataEdit] = useState<VendedoresTableTypes>()
   const [dialogType /* setDialogType */] = useState<number>(0)
+  const [responseVendedor] = useAtom(crearVendedorResponse)
+  const [update, setUpdate] = useAtom(updateVendedor)
 
-  //const [page, setPage] = useState(0)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
-  const [contador, setContador] = useState(1)
+  useEffect(() => {
+    if (responseVendedor) {
+      setAlert({ message: 'Vendedor creado correctamente', severity: 'success' })
+      setUpdate(prev => !prev)
+      setTimeout(() => {
+        setAlert(null)
+      }, 12000)
+    }
+  }, [responseVendedor])
 
   useEffect(() => {
     GetVendedoresList(valor.sellerId).then(response => {
@@ -153,7 +167,7 @@ const TableVendedores = () => {
         setData(response)
       }
     })
-  }, [contador])
+  }, [update])
 
   const [moreInfo, setMoreInfo] = useState<Employee>()
 
@@ -176,7 +190,9 @@ const TableVendedores = () => {
         usuarioid: dataEdit?.usuarioid
       }
 
-      DisableVendedor(params)
+      DisableVendedor(params).then(() => {
+        setUpdate(prev => !prev)
+      })
     }
   }, [moreInfo])
 
@@ -271,7 +287,7 @@ const TableVendedores = () => {
         )
       }),
 
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('telefono', {
         header: 'telefono',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -279,11 +295,27 @@ const TableVendedores = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('direccion', {
         header: 'Direccion',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.direccion}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('pais', {
+        header: 'Pais',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.pais}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('ciudad', {
+        header: 'Ciudad',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.ciudad}
           </Typography>
         )
       })
@@ -320,22 +352,6 @@ const TableVendedores = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  useEffect(() => {
-    const handlePageChange = () => {
-      const pagina = table.getState().pagination.pageIndex + 1
-
-      const resultado = pagina / 10
-
-      const entero = Number.isInteger(resultado)
-
-      if (entero && resultado >= contador) {
-        setContador(resultado + 1)
-      }
-    }
-
-    handlePageChange()
-  }, [table.getState().pagination.pageIndex])
-
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
 
@@ -344,6 +360,25 @@ const TableVendedores = () => {
 
   return (
     <div>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <DialogNuevoVendedor open={openNuevo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} type={dialogType} />
       <DialogEditVendedor
         open={openEdit}

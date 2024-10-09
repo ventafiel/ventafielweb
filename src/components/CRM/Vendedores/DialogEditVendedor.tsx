@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, FormControlLabel, Grid, MenuItem, styled, Switch } from '@mui/material'
+import { Avatar, Box, Grid, MenuItem, styled } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -12,19 +12,21 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 
-// import MenuItem from '@mi/material/MenuItem'
-
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 
 import { Controller, useForm } from 'react-hook-form'
-import { GetEmpleadoByID } from '@/libs/CRMApi/VendedoresRequest'
+import { GetCiudad, GetEmpleadoByID, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import { EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
-import type { Employee, VendedoresModel, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
-
-// import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
-
-// import { GetOffertas } from '@/libs/OffersApi/categoriaRequest
+import type {
+  Ciudad,
+  Employee,
+  Pais,
+  VendedoresModel,
+  VendedoresTableTypes
+} from '@/types/apps/CRM/VendedoresTableTypes'
+import { updateVendedor } from '@/components/Tutorial/atom'
+import { useAtom } from 'jotai'
 
 type PropCreate = {
   open: boolean
@@ -65,6 +67,14 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [editData, setEditData] = useState<Employee>()
+  const [pais, setPais] = useState<Array<Pais>>([])
+  const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
+  const [paisid, setPaisId] = useState(0)
+  const [, setUpdate] = useAtom(updateVendedor)
+
+  useEffect(() => {
+    setPaisId(Number(dataProp?.paisid))
+  }, [dataProp])
 
   useEffect(() => {
     if (open == true) {
@@ -73,6 +83,22 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       })
     }
   }, [open])
+
+  useEffect(() => {
+    if (open == true) {
+      GetPais().then(response => {
+        setPais(response)
+      })
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (open == true) {
+      GetCiudad(paisid).then(response => {
+        setCiudad(response)
+      })
+    }
+  }, [paisid, open])
 
   const handleClose = () => {
     onClose()
@@ -110,6 +136,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       email: '',
       salesPersonCode: '',
       supportSellerCode: 0,
+      paisid: dataProp?.paisid ?? 0,
+      ciudadid: dataProp?.ciudadid ?? 0,
       employee: {
         accountType: 0,
         address: '', /// REQUERED
@@ -179,6 +207,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         email: '',
         salesPersonCode: '',
         supportSellerCode: 0,
+        paisid: dataProp?.paisid ?? 0,
+        ciudadid: dataProp?.ciudadid ?? 0,
         employee: {
           accountType: editData?.accountType ?? 0,
           address: editData?.address ?? '',
@@ -255,6 +285,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         email: data.employee.email,
         salesPersonCode: '',
         supportSellerCode: valor.sellerId,
+        paisid: data?.paisid ?? 0,
+        ciudadid: data?.ciudadid ?? 0,
         employee: {
           accountType: data.employee.accountType,
           address: data.employee.address, // REQUERED
@@ -313,7 +345,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         }
       }
 
-      EditVendedor(params)
+      EditVendedor(params).then(() => {
+        setUpdate(prev => !prev)
+      })
       onCloseUpdate()
       reset()
     }
@@ -328,8 +362,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         sx={{
           '& .MuiDialog-paper': {
             overflow: 'visible',
-            width: '85%', // Cambia este valor para ajustar el ancho
-            maxWidth: 'none', // Evita que el ancho esté limitado
+            width: '85%',
+            maxWidth: 'none',
             maxHeight: 'none'
           }
         }}
@@ -359,8 +393,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                   xs={3}
                   style={{
                     display: 'flex',
-                    justifyContent: 'center', // Centra horizontalmente (opcional)
-                    alignItems: 'center' // Centra verticalmente // Ajusta la altura del contenedor
+                    justifyContent: 'center',
+                    alignItems: 'center'
                   }}
                 >
                   <StyledBox {...getRootProps({ className: 'dropzone' })}>
@@ -512,7 +546,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de Nacimiento</Typography>
                       <Controller
                         name='employee.dateOfBirth'
@@ -538,7 +572,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                           )
                         }}
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de ingreso</Typography>
                       <Controller
@@ -567,7 +601,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                       />
                     </Grid>
 
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Tipo de Sangre</Typography>
                       <Controller
                         name='employee.bloodType'
@@ -594,8 +628,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                           </CustomTextField>
                         )}
                       />
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    </Grid> */}
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Estado civil</Typography>
                       <Controller
                         name='employee.civilStatus'
@@ -618,7 +652,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                           </CustomTextField>
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Sexo</Typography>
                       <Controller
@@ -641,129 +675,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                         )}
                       />
                     </Grid>
-
-                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Gerencia</Typography>
-                      <Controller
-                        name='employee.direcctionID'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.direcctionID && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            {gerencia?.map(option => (
-                              <MenuItem key={option.id} value={option.id}>
-                                {option.name}
-                              </MenuItem>
-                            ))}
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid> */}
-                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Cargo</Typography>
-                      <Controller
-                        name='employee.positionID'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.positionID && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            {cargo?.map(option => (
-                              <MenuItem key={option.id} value={option.id}>
-                                {option.name}
-                              </MenuItem>
-                            ))}
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid> */}
-                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Departamento</Typography>
-                      <Controller
-                        name='employee.deparmentId'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.deparmentId && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            {departamento?.map(option => (
-                              <MenuItem key={option.id} value={option.id}>
-                                {option.name}
-                              </MenuItem>
-                            ))}
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid> */}
-                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Supervisor</Typography>
-                      <Controller
-                        name='employee.superVisorID'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.superVisorID && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            {supervisor?.map(option => (
-                              <MenuItem key={option.id} value={option.id}>
-                                {option.fullName}
-                              </MenuItem>
-                            ))}
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid> */}
-                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Estatus</Typography>
-                      <Controller
-                        name='employee.status'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.status && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            <MenuItem value='ACT'>ACTIVO</MenuItem>
-                            <MenuItem value='INA'>INACTIVO</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Empresa a la que pertenece</Typography>
                       <Controller
@@ -788,9 +699,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Turno</Typography>
+                      <Typography>Pais</Typography>
                       <Controller
-                        name='employee.turn'
+                        name='paisid'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
@@ -798,63 +709,51 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                             {...field}
                             fullWidth
                             select
-                            {...(errors.employee?.turn && {
+                            {...(errors?.paisid && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
                           >
-                            <MenuItem value='0'>TURNO 1</MenuItem>
-                            <MenuItem value='1'>TURNO 2</MenuItem>
-                            <MenuItem value='2'>TURNO 3</MenuItem>
-                            <MenuItem value='3'>TURNO 4</MenuItem>
+                            {pais?.map(option => (
+                              <MenuItem
+                                key={option.paisid}
+                                value={option.paisid}
+                                onClick={() => {
+                                  setPaisId(option.paisid)
+                                }}
+                              >
+                                {option.nombre}
+                              </MenuItem>
+                            ))}
                           </CustomTextField>
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={2} lg={2}>
-                      <Typography>Es Extranjero?</Typography>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Ciudad</Typography>
                       <Controller
-                        name='employee.isForeigner'
+                        name='ciudadid'
                         control={control}
-                        rules={{ required: false }}
+                        rules={{ required: true }}
                         render={({ field }) => (
-                          <FormControlLabel
-                            control={
-                              <Switch
-                                {...field}
-                                checked={field.value || false} // Asegura que siempre sea booleano
-                                onChange={e => field.onChange(e.target.checked)} // Cambia el valor de `true` o `false`
-                                color='primary'
-                              />
-                            }
-                            label={field.value ? 'Sí' : 'No'} // Etiqueta de acuerdo al valor del switch
-                          />
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.ciudadid && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {ciudad?.map(option => (
+                              <MenuItem key={option.ciudadid} value={option.ciudadid}>
+                                {option.nombre}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
                         )}
                       />
-                      {errors.employee?.isForeigner && <Typography color='error'>This field is required.</Typography>}
                     </Grid>
-                    {/* <Grid item xs={12} sm={8} md={2} lg={2}>
-                      <Typography>Es Contratista?</Typography>
-                      <Controller
-                        name='employee.isContractor'
-                        control={control}
-                        rules={{ required: false }}
-                        render={({ field }) => (
-                          <FormControlLabel
-                            control={
-                              <Switch
-                                {...field}
-                                checked={field.value || false} // Asegura que siempre sea booleano
-                                onChange={e => field.onChange(e.target.checked)} // Cambia el valor de `true` o `false`
-                                color='primary'
-                              />
-                            }
-                            label={field.value ? 'Sí' : 'No'} // Etiqueta de acuerdo al valor del switch
-                          />
-                        )}
-                      />
-                      {errors.employee?.isContractor && <Typography color='error'>This field is required.</Typography>}
-                    </Grid> */}
                   </Grid>
                 </Grid>
                 <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center' className='mt-6'>
