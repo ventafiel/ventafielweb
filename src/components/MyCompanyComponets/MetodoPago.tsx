@@ -73,7 +73,7 @@ function MetodoPago() {
   const fetchUniqueId = async () => {
     try {
       // Obtener nuevo uniqueID
-      const result: any = await GetCustomer({ cardnetClienteID: customerId.toString() })
+      const result: any = await GetCustomer(customerId)
 
       console.log(result.response.uniqueID, 'Asdasdjkanhdjkashdjklas')
 
@@ -151,11 +151,11 @@ function MetodoPago() {
   useEffect(() => {
     if (customerId === 0) return
 
-    const params = {
-      cardnetClienteID: customerId
-    }
+    // const params = {
+    //   cardnetClienteID: customerId
+    // }
 
-    GetCustomer(params)
+    GetCustomer(customerId)
       .then(result => {
         if (Array.isArray(result.response.paymentProfiles)) {
           // console.log('API result:', result.response.paymentProfiles)
