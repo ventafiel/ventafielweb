@@ -298,13 +298,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [data, setData] = useState(...[tableData])
 
   const [globalFilter, setGlobalFilter] = useState('')
+  
   useEffect(()=>{
     if(orders.length==0){
       setverboton(false)
 
     }
 
+  
   },[orders.length])
+  
   const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
     () => [
       {

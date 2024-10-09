@@ -151,9 +151,9 @@ function MetodoPago() {
   useEffect(() => {
     if (customerId === 0) return
 
-    const params = {
-      cardnetClienteID: customerId
-    }
+    // const params = {
+    //   cardnetClienteID: customerId
+    // }
 
     GetCustomer(customerId)
       .then(result => {
