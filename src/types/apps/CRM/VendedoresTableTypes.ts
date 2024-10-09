@@ -21,6 +21,7 @@ export type VendedoresTableTypes = {
 }
 
 export type Employee = {
+  id?: number | null
   accountType?: number
   address: string
   approaches: string
@@ -74,6 +75,7 @@ export type Employee = {
   imageUrl: string
   pertainingCompany: string
   urlimagen: string
+  UserID: number
 }
 
 export type VendedoresModel = {

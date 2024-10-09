@@ -95,7 +95,7 @@ export const InsertVendedor = async params => {
 
 export const GetEmpleadoByID = async params => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetEmpleadoByID?usuarioid=${params}`, {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetEmpleadoByID?empleadoid=${params}`, {
       method: 'GET'
     })
 
@@ -169,17 +169,34 @@ export const EditVendedor = async params => {
       turn: params.employee.turn, // Turno
       imageUrl: params.employee.imageUrl,
       pertainingCompany: params.employee.pertainingCompany, // Requered
-      urlimagen: params.employee.urlimagen
+      urlimagen: params.employee.urlimagen,
+      UserID: params.employee.UserID,
+      Id: params.employee.Id,
+      Approaches: '',
+      Requirements: ''
     }
   }
 
   try {
-    await fetch(`${CrmApi}/CRM/Vendedores/EditVendedor?employeeId=${params.employeeid}&usuarioid=${params.usuarioid}`, {
+    await fetch(`${CrmApi}/CRM/Vendedores/EditVendedor?id=${data.employee.Id}&usuarioid=${params.usuarioid}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(data)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const DisableVendedor = async params => {
+  try {
+    await fetch(`${CrmApi}/CRM/Vendedores/DisableVendedor?id=${params.id}&usuarioid=${params.usuarioid}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
     })
   } catch (error) {
     throw new Error(error)
