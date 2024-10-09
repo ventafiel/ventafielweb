@@ -64,6 +64,7 @@ import type { VentasTableTypes, ItemType } from '@/types/apps/CRM/VentasTableTyp
 import { GetSalesDetailsByMoths, GetVentasList } from '@/libs/CRMApi/VentasRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import DetalleVentaDrawer from './DetalleVentaDrawer'
+import CircularProgress from '@mui/material/CircularProgress'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,6 +129,7 @@ const TableVentas = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [year, setYear] = useState('2024')
+  const [CodeProductSales, setCodeProductSales] = useState('41020805')
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [open, setOpen] = useState(false)
 
@@ -136,19 +138,24 @@ const TableVentas = () => {
   const [dataDatail, setDataDetail] = useState<Array<ItemType>>([])
   const [total, setTotal] = useState(0)
   const [mes, setMes] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
 
   const param = {
     CompanyId: valor.companycode,
-    year: year
+    year: year,
+    CodeProductSales:CodeProductSales
   }
 
   useEffect(() => {
+
     GetVentasList(param).then(response => {
       if (Array.isArray(response)) {
         setData(response)
+      setIsLoading(false)
+
       }
     })
-  }, [year])
+  }, [year,CodeProductSales])
 
   const handleClickOpen = (row: VentasTableTypes, month: number) => {
     const parametros = {
@@ -163,6 +170,7 @@ const TableVentas = () => {
 
     GetSalesDetailsByMoths(parametros).then(response => {
       setDataDetail(response.items)
+      
     })
     setOpen(prev => !prev)
   }
@@ -482,6 +490,21 @@ const TableVentas = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
+
+              <CustomTextField
+              select
+              value={CodeProductSales}
+              onChange={(e) => {
+                setIsLoading(true)
+                setData([])
+
+                setCodeProductSales(e.target.value)}}
+              className='is-[300px]'
+            >
+              <MenuItem value='41020805'>Licencias de App</MenuItem>
+              <MenuItem value='41060000'>Ingresos App Ventafiel</MenuItem>
+              <MenuItem value='41063003'>Transacciones Ventafiel</MenuItem>
+            </CustomTextField>
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -532,30 +555,38 @@ const TableVentas = () => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
-              <tbody>
-                <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
-                  </td>
-                </tr>
-              </tbody>
-            ) : (
-              <tbody>
-                {table
-                  .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
-                    )
-                  })}
-              </tbody>
-            )}
+            {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
+    <tbody>
+      <tr>
+        <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+          <CircularProgress disableShrink />
+                    </td>
+                  </tr>
+                </tbody>
+              ) : (
+                <tbody>
+                  <tr>
+                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                      No hay datos
+                    </td>
+                  </tr>
+                </tbody>
+              ) : (
+                <tbody>
+                  {table
+                    .getRowModel()
+                    .rows.slice(0, table.getState().pagination.pageSize)
+                    .map(row => {
+                      return (
+                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              )}
           </table>
         </div>
         <TablePagination
