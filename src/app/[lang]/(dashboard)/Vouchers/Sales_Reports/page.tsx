@@ -125,20 +125,19 @@ export default function Giftcard() {
   const FacturasPerMonths = GetValuSeriesMonth()
 
   return (
-    <div style={{ display: 'flex' }}>
-      <Grid container spacing={6}>
-        <Grid item xs={8} sm={6} md={4} lg={2.4}>
+    <div style={{ display: 'flex ' }}>
+      <Grid container spacing={6} justifyContent='space-between'>
+        <Grid item xs={8} sm={6} md={4} lg={2.25}>
           <LineAreaYearlySalesChart
             title='Total'
             subheader='Mes Actual'
             Total={20}
             Porcertanje={10}
             series={FacturasPerMonths}
-            height='250px'
-            width='220px'
+            height='300px'
           />
         </Grid>
-        <Grid item xs={8} sm={6} md={4} lg={2.4}>
+        <Grid item xs={8} sm={6} md={4} lg={2.5}>
           <CardStatsVertical
             title='Productos'
             subtitle='Last Week'
@@ -168,7 +167,7 @@ export default function Giftcard() {
             chipVariant='tonal'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2.6}>
+        <Grid item xs={12} sm={6} md={4} lg={2.5}>
           <CardStatsVertical
             title='Total Propina'
             subtitle='Last Week'
@@ -183,7 +182,7 @@ export default function Giftcard() {
             chipVariant='tonal'
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} sm={6} md={4} lg={2.25}>
           <CardStatsVertical
             title='Total General'
             subtitle='Last Week'

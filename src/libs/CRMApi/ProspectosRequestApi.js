@@ -17,7 +17,7 @@ export const GetProspectosList = async params => {
 
 export const GetSellers = async params => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/GetSellers?companyCode=${params}`, {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorNCFMovil?SuperViserSellerId=${params}`, {
       method: 'GET'
     })
 
@@ -38,7 +38,7 @@ export const InsertProspecto = async params => {
     phoneNumber: params.phoneNumber,
     email: params.email,
     vatRegistrationNumber: params.vatRegistrationNumber,
-    salesPersonCode: params.salesPersonCode,
+    salesPersonCode: String(params.salesPersonCode),
     salesPersonName: params.salesPersonName
   }
 

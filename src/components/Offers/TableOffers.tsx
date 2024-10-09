@@ -76,6 +76,7 @@ import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { ListadoUpdateTrigger } from '@/app/[lang]/(dashboard)/Offers/Listado/page'
 import { useAtom } from 'jotai'
 import { /*GetOfferta,*/ inactivarOfferta /*, activarOfferta, RemoveOfferta*/ } from '@/libs/OffersApi/ofertaRequest'
+import Buttonexport from '../utils/Buttonexport'
 
 //import CustomAvatar from '@/@core/components/mui/Avatar'
 //import TableOffertStyles from './TableOffers.module.css'
@@ -372,27 +373,15 @@ const TableOffers = ({ tableData }: Props) => {
       }),
       columnHelper.accessor('views', {
         header: 'VISUALIZACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
-        cell: ({ row }) => (
-          <Typography>
-            {row.original.views}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography>{row.original.views}</Typography>
       }),
       columnHelper.accessor('likes', {
         header: 'LIKES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
-        cell: ({ row }) => (
-          <Typography>
-            {row.original.likes > 0 ? row.original.likes : 0}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography>{row.original.likes > 0 ? row.original.likes : 0}</Typography>
       }),
       columnHelper.accessor('likes', {
         header: 'DISLIKES', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
-        cell: ({ row }) => (
-          <Typography>
-            {row.original.likes < 0 ? Math.abs(row.original.likes) : 0}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography>{row.original.likes < 0 ? Math.abs(row.original.likes) : 0}</Typography>
       }),
       columnHelper.accessor('fecha_fin', {
         header: 'FECHA DE PUBLICACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
@@ -518,7 +507,9 @@ const TableOffers = ({ tableData }: Props) => {
             placeholder={'Buscar' /*TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar*/}
             className='is-full sm:is-auto step-3'
           />
+          <Buttonexport data={data} />
         </div>
+
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>
