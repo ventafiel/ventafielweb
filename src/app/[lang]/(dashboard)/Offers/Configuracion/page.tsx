@@ -51,6 +51,7 @@ import tableStyles from '@core/styles/table.module.css'
 import type { SnackbarCloseReason } from '@mui/material'
 import { Alert, Snackbar } from '@mui/material'
 import { useTour } from '@reactour/tour'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -347,14 +348,7 @@ const UserListTable = () => {
               placeholder='Buscar Nombre'
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              Export
-            </Button>
+            <Buttonexport data={data} />
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}

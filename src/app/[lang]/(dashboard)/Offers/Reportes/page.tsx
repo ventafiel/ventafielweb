@@ -47,6 +47,7 @@ import type { SnackbarCloseReason } from '@mui/material'
 import { Alert, CardContent, Snackbar } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
+import Buttonexport from '@/components/utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -350,14 +351,7 @@ const UserListTable = () => {
                   <MenuItem value='25'>25</MenuItem>
                   <MenuItem value='50'>50</MenuItem>
                 </CustomTextField>
-                <Button
-                  color='secondary'
-                  variant='tonal'
-                  startIcon={<i className='tabler-upload' />}
-                  className='is-full sm:is-auto step-15'
-                >
-                  Export
-                </Button>
+                <Buttonexport data={data} />
                 <Button
                   variant='contained'
                   startIcon={<i className='tabler-plus' />}
