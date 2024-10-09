@@ -18,7 +18,7 @@ export const GetCustomer = async params => {
   try {
     console.log('Params', params)
 
-    const response = await fetch(`${CardNetApi}/cardnet/GetCustomer/${params.toString()}`, {
+    const response = await fetch(`${CardNetApi}/cardnet/GetCustomer/${params}`, {
       method: 'GET'
     })
 
