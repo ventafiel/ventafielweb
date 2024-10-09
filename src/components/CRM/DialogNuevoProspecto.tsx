@@ -19,7 +19,7 @@ import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
 
 type FormDataType = {
-  salesPersonName?: string
+  nombre?: string
   companyName: string
   vatRegistrationNumber: string
   address: string
@@ -30,7 +30,6 @@ type FormDataType = {
   phoneNumber: string
   email: string
   sellerId: number
-  salesPersonCode: string
   fullName: string
   isEnabled: boolean
   type?: number
@@ -99,8 +98,9 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   ))
 
   useEffect(() => {
-    GetSellers(valor.companycode).then(response => {
+    GetSellers(valor.sellerId).then(response => {
       if (Array.isArray(response)) {
+        console.log(response)
         setVendedores(response)
       }
     })
@@ -114,7 +114,6 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     formState: { errors }
   } = useForm<FormDataType>({
     defaultValues: {
-      salesPersonName: '',
       companyName: '',
       vatRegistrationNumber: '',
       address: '',
@@ -125,7 +124,6 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       phoneNumber: '',
       email: '',
       sellerId: 0,
-      salesPersonCode: '',
       fullName: '',
       isEnabled: false
     }
@@ -147,7 +145,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
         phoneNumber: data.phoneNumber,
         email: data.email,
         sellerId: data.sellerId,
-        salesPersonCode: data.salesPersonCode,
+        salesPersonCode: data.sellerId,
         salesPersonName: salesName
       }
 
@@ -262,7 +260,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Vendedor</Typography>
                       <Controller
-                        name='salesPersonCode'
+                        name='sellerId'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
@@ -270,18 +268,18 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                             {...field}
                             fullWidth
                             select
-                            {...(errors.salesPersonCode && { error: true, helperText: 'This field is required.' })}
+                            {...(errors.sellerId && { error: true, helperText: 'This field is required.' })}
                           >
                             {vendedores.map(option => (
                               <MenuItem
-                                key={option.salesPersonCode}
-                                value={option.salesPersonCode}
+                                key={option.sellerId}
+                                value={option.sellerId}
                                 disabled={option.isEnabled ? true : false}
                                 onClick={() => {
-                                  SetSalesName(option.fullName)
+                                  SetSalesName(option.nombre)
                                 }}
                               >
-                                {option.fullName}
+                                {option.nombre}
                               </MenuItem>
                             ))}
                           </CustomTextField>
