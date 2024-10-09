@@ -150,8 +150,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       }
 
       InsertProspecto(params)
-      //onCloseUpdate()
-      //reset()
+      onCloseUpdate()
+      reset()
     }
   }
 
