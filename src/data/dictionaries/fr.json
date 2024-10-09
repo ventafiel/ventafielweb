@@ -72,7 +72,7 @@
         "Año": "Année",
         "Mes": "Mois",
         "Sucursal": "Succursale",
-        "Montoparacalcularpuntos": "Montant pour calculer les points",
+        "Montoparacalcularpuntos": "Minimum de Consommation pour l'Émission de Points",
         "Cantidaddepuntosregalar": "Quantité de points à offrir",
         "PuntosporReferimiento": "Points par recommandation",
         "ValordeCadaPunto": "Valeur de chaque point",
@@ -354,7 +354,7 @@
         "TarjetaID": "ID de la carte",
         "Pais": "Pays",
         "Tarjeta": "Carte",
-        "Metodo": "Méthode",
+        "Receptor": "Récepteur",
         "UltimoConsumo": "Dernier achat"
       }
     }
@@ -751,6 +751,7 @@
       "buscarCategoria": "Rechercher une catégorie",
       "botonCrear": "Ajouter une catégorie",
       "categoria": "Catégorie",
+      "tabladelivery": "Attribuer",
       "totalProductos": "Total des produits",
       "totalGanacias": "Total des gains",
       "estado": "État",
@@ -1000,7 +1001,9 @@
       "tipoPlaceholderDos": "Tous les Achats",
       "guardar": "Enregistrer",
       "cancelar": "Annuler",
-      "mensaje": "Une configuration pour cette entreprise existe déjà"
+      "mensaje": "Une configuration pour cette entreprise existe déjà",
+      "Referidor": "Référent",
+      "Referido": "Référé"
     }
   },
   "Reseervaciones": {

@@ -72,7 +72,7 @@
         "Año": "Year",
         "Mes": "Month",
         "Sucursal": "Branch",
-        "Montoparacalcularpuntos": "Amount to calculate points",
+        "Montoparacalcularpuntos": "Minimum Consumption Amount for Point Issuance",
         "Cantidaddepuntosregalar": "Amount of points to give away",
         "PuntosporReferimiento": "Points per referral",
         "ValordeCadaPunto": "Value of each point",
@@ -354,7 +354,7 @@
         "TarjetaID": "Card ID",
         "Pais": "Country",
         "Tarjeta": "Card",
-        "Metodo": "Method",
+        "Receptor": "Receiver",
         "UltimoConsumo": "Last Consumption"
       }
     }
@@ -751,6 +751,7 @@
       "buscarCategoria": "Search Category",
       "botonCrear": "Add Category",
       "categoria": "Category",
+      "tabladelivery": "Assign",
       "totalProductos": "Total Products",
       "totalGanacias": "Total Profits",
       "estado": "State",
@@ -1000,7 +1001,9 @@
       "tipoPlaceholderDos": "All Purchases",
       "guardar": "Save",
       "cancelar": "Cancel",
-      "mensaje": "A configuration for this company already exists"
+      "mensaje": "A configuration for this company already exists",
+      "Referidor": "Referrer",
+      "Referido": "Referee"
     }
   },
   "Reseervaciones": {

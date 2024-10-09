@@ -13,13 +13,15 @@ export type VendedoresTableTypes = {
   DueDate: string | null
   SellerId: number | null
   SuperViserSellerId: number | null
-  SupervisorNombre: string | null
-  SupervisorCorreo: string | null
+  nombre_supervisor: string | null
+  correo_supervisor: string | null
   telefono: string | null
   direccion: string | null
+  empleadoid: number | null
 }
 
-type Employee = {
+export type Employee = {
+  id?: number | null
   accountType?: number
   address: string
   approaches: string
@@ -73,6 +75,7 @@ type Employee = {
   imageUrl: string
   pertainingCompany: string
   urlimagen: string
+  UserID: number
 }
 
 export type VendedoresModel = {

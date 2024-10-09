@@ -108,9 +108,9 @@ function AddProductos() {
   const [quantity, setquantity] = React.useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
+  // const [variantcantidad, setvariantcantidad] = useState(0)
 
   const handleSizeChange = (event: SelectChangeEvent) => {
-    console.log('sizeevent: ', event)
     setsize(event.target.value)
   }
 
@@ -129,6 +129,7 @@ function AddProductos() {
       productConfg: [...value.productConfg, newVariant]
     })
     setVariantCounter(variantCounter + 1)
+    // setvariantcantidad(newVariant.quantity + 1)
   }
 
   const GetDropDownsInfo = async () => {
@@ -141,7 +142,6 @@ function AddProductos() {
 
   useEffect(() => {
     if (DataRequest.data) {
-      console.log('DataRequest.data:', DataRequest.data)
       setvalorCategory(DataRequest.data)
     }
   }, [DataRequest.data])
@@ -212,16 +212,8 @@ function AddProductos() {
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
 
-  //TODO: hacer funcionales los metodos de editar y eliminar variantes
 
-  // const handleEditClick = (id: any) => {
-  //   // Aquí podrías abrir un modal o un formulario para editar la fila
-  //   console.log('Edit row with id:', id);
-  // };
-
-  // Función para manejar la eliminación
   const handleDeleteClick = (id: any) => {
-    console.log("rowParams: ", id)
     setVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
     setValue({
       ...value,
@@ -264,15 +256,27 @@ function AddProductos() {
       ),
     }
 
+
   ]
 
   // Hooks
   const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, imagenUrl: files[0].name })
+      // SetUpFile('none')
+    },
+    onDropRejected: () => {
+    //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+    //     autoClose: 3000
+    //   })
     }
   })
+
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
@@ -385,7 +389,6 @@ function AddProductos() {
 
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
 
-    // console.log(response)
   }
 
   const Descartar = async () => {
@@ -524,10 +527,11 @@ function AddProductos() {
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
                       required
+                      disabled
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      value={value?.quantity}
+                      value={value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
                       onChange={e =>
                         setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
@@ -732,7 +736,19 @@ function AddProductos() {
                     <Button
                       variant='contained'
                       size='small'
-                      onClick={() =>
+                      onClick={()=>{
+
+
+
+
+                        if(size =='' || color== ''|| Number(quantity) == 0){
+
+                          setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+
+                          setTimeout(() => {
+                            setAlert(null)
+                          }, 8000)
+                        }else{ 
                         AddVariantToList({
                           config_id: variantCounter,
                           size: size,
@@ -741,6 +757,8 @@ function AddProductos() {
                           eneable: true
                         })
                       }
+
+                      }}
                     >
                       <i className='tabler-plus' />
                     </Button>

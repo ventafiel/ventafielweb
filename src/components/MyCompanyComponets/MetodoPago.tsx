@@ -94,7 +94,8 @@ function MetodoPago() {
     }
   }
 
-  const handleCheckoutClick = async (values: any) => {
+  const handleCheckoutClick = async (values: string) => {
+    console.log(values)
     const captureUrl = 'https://lab.cardnet.com.do/servicios/tokens/v1/Capture'
 
     // const UniqueId = paymentProfile.uniqueID
@@ -105,13 +106,17 @@ function MetodoPago() {
   }
 
   const handleClickOpen = async () => {
-    if (customerId) {
-      const values: any = await fetchUniqueId()
+    const values: string = await fetchUniqueId()
+    
+    if(values!=''){
 
       await handleCheckoutClick(values)
-    } else {
-      //setOpen(true)
     }
+    // if (customerId) {
+
+    // } else {
+    //   //setOpen(true)
+    // }
   }
 
   const handleClickOpenActivar = () => {
@@ -141,7 +146,7 @@ function MetodoPago() {
       .catch(error => {
         console.error('Error fetching client info:', error)
       })
-  }, [valor.empresaId])
+  }, [])
 
   useEffect(() => {
     if (customerId === 0) return

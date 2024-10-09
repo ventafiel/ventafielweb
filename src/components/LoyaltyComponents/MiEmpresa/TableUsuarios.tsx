@@ -209,7 +209,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
 
   setTimeout(() => {
     setAlert(null)
-  }, 5000)
+  }, 10000)
 
   useEffect(() => {
     setData(UserTerminalesData)

@@ -29,21 +29,98 @@ export default function OrdenesDetail() {
 
   const orden = search.get('orden')
   const [data, setData] = useState<productosType>()
-  // const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
+
+
+  const [dataCliente, setDataCliente] = useState<any>([
+    {
+      empresaId: 0,
+      nombre: " ",
+      Correo: "",
+      Telefono: "",
+      Imageurl: null,
+      cantidadesordenes: 0
+    }
+  ])
+    
+  const [dataActivity, setDataActivity] = useState<any>([
+    {
+      ID: 15,
+      Nombre: "Nuevo Pedido",
+      Descripcion: "",
+      IsEnable: false,
+      id: 0, 
+      ordenid: 0,
+      StatusID: 0,
+      Fecha: "",
+      Usuario: 0,
+      Done: 0
+    },
+    {
+      ID: 16,
+      Nombre: "Recogida",
+      Descripcion: "",
+      IsEnable: false,
+      id: 0,
+      ordenid: 0,
+      StatusID: 0,
+      Fecha: "",
+      Usuario: 0,
+      Done: 0
+    },
+    {
+      ID: 17,
+      Nombre: "Preparando",
+      Descripcion: "",
+      IsEnable: false,
+      id: 0,
+      ordenid: 0,
+      StatusID: 0,
+      Fecha: "",
+      Usuario: 0,
+      Done: 0
+    },
+    {
+      ID: 18,
+      Nombre: "Despachado para entrega",
+      Descripcion: "",
+      IsEnable: false,
+      id: 0,
+      ordenid: 0,
+      StatusID: 0,
+      Fecha: "",
+      Usuario: 0,
+      Done: 0
+    },
+    {
+      "ID": 19,
+      "Nombre": "Entregado",
+      "Descripcion": "",
+      "IsEnable": false,
+      "id": 0,
+      "ordenid": 0,
+      "StatusID": 0,
+      "Fecha": "",
+      "Usuario": 0,
+      "Done": 0
+    }
+]
+)
+  
+// const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
   const [dataClient, setDataClient] = useState<OrdenType>()
-  const [dataCountOrders, setDataCountOrders] = useState<number>(0)
+  const [, setDataCountOrders] = useState<number>(0)
   const router = useRouter()
 
   const subtotal = data?.Monto || 0
   const impuesto = data?.ITBS || 0
   const tarifaenvio = data?.TarifaEnvio || 0
   const total = data?.Total || 0
-  const cliente = dataClient?.Cliente || ''
-  const clienteid = dataClient?.ClienteID || 0
+  // const cliente = dataClient?.Cliente || ''
+  // const clienteid = dataClient?.ClienteID || 0
   const dirEnvio = dataClient?.DireccionEntrega || 'No tiene direccion de envio'
-  const ttlOrdersclient = dataCountOrders || 0
+  // const ttlOrdersclient = dataCountOrders || 0
   // const tarjeta = dataClient?.Tarjeta
-  const correo = dataClient?.Correo
+  // const correo = dataClient?.Correo
 
   const Timeline = styled(MuiTimeline)<TimelineProps>({
     paddingLeft: 0,
@@ -60,8 +137,9 @@ export default function OrdenesDetail() {
     GetOrdenesDetalles(orden)
       .then(result => {
         setData(result.order_details[0])
+        setDataActivity(result.orden_Activity)
+        setDataCliente(result.clientInfo)
 
-        //setdataActivityOrden(result.orden_Activity)
         
       })
       .catch(error => {
@@ -98,6 +176,42 @@ export default function OrdenesDetail() {
         console.error('Error fetching states:', error)
       })
   }, [valor.empresaId])
+
+
+  function getTimeElapsed(startTimeString: any) {
+    if (!startTimeString) {
+        return ""; 
+    }
+
+    const startTime = new Date(startTimeString);
+    const currentTime = new Date();
+
+    if (isNaN(startTime.getTime())) {
+        return ""; 
+    }
+
+    const timeDifference = currentTime.getTime() - startTime.getTime();
+    const days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+
+    if (days >= 365 * 50) { 
+        return "";
+    }
+
+    const hours = Math.floor((timeDifference / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((timeDifference / (1000 * 60)) % 60);
+
+    if (days >= 1) {
+        return `${days} day${days > 1 ? 's' : ''} ago`;
+    } else if (hours >= 1) {
+        return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    } else if (minutes >= 0) {
+        return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+    }
+
+    return ""; 
+}
+
+
 
   return (
 <div>
@@ -172,8 +286,8 @@ export default function OrdenesDetail() {
   <Timeline>
     <TimelineItem>
       <TimelineSeparator>
-        <TimelineDot color={'error'} />
-        <TimelineConnector />
+      <TimelineDot color={'error'} />
+      <TimelineConnector />
       </TimelineSeparator>
       <TimelineContent>
       <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
@@ -181,7 +295,7 @@ export default function OrdenesDetail() {
             Orden fue Tomada (ID del pedido: #{orden})
           </Typography>
           <Typography className='caption'>
-          12 min ago
+          {dataActivity[0].Fecha}
         </Typography>
         </div>
       </TimelineContent>
@@ -189,7 +303,7 @@ export default function OrdenesDetail() {
 
     <TimelineItem>
       <TimelineSeparator>
-        <TimelineDot color={'info'} />
+        <TimelineDot color={dataActivity[1].Done === 1 ?'info':'grey'} />
         <TimelineConnector />
       </TimelineSeparator>
       <TimelineContent>
@@ -198,7 +312,7 @@ export default function OrdenesDetail() {
             Listo para Recoger
           </Typography>
           <Typography className='caption'>
-          12 min ago
+          {getTimeElapsed(dataActivity[1].Fecha)}
         </Typography>
         </div>
       </TimelineContent>
@@ -206,7 +320,7 @@ export default function OrdenesDetail() {
 
     <TimelineItem>
       <TimelineSeparator>
-        <TimelineDot color={'primary'} />
+        <TimelineDot color={dataActivity[2].Done === 1 ? 'primary':'grey'} />
         <TimelineConnector />
       </TimelineSeparator>
       <TimelineContent>
@@ -215,7 +329,7 @@ export default function OrdenesDetail() {
           En salida para Entrega
         </Typography>
           <Typography className='caption'>
-          12 min ago
+          {getTimeElapsed(dataActivity[2].Fecha)}
           </Typography>
         </div>
       </TimelineContent>
@@ -223,7 +337,7 @@ export default function OrdenesDetail() {
 
     <TimelineItem>
       <TimelineSeparator>
-        <TimelineDot color={'warning'} />
+        <TimelineDot color={dataActivity[3].Done === 1 ?'warning': 'grey'} />
         <TimelineConnector />
       </TimelineSeparator>
       <TimelineContent>
@@ -232,7 +346,8 @@ export default function OrdenesDetail() {
           Despachado
         </Typography>
           <Typography className='caption'>
-          12 min ago
+          {getTimeElapsed(dataActivity[3].Fecha)}
+
           </Typography>
         </div>
       </TimelineContent>
@@ -240,7 +355,7 @@ export default function OrdenesDetail() {
 
     <TimelineItem>
       <TimelineSeparator>
-        <TimelineDot color={'success'} />
+        <TimelineDot color={dataActivity[4].Done === 1 ?'success':'grey'} />
       </TimelineSeparator>
       <TimelineContent>
       <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
@@ -248,7 +363,8 @@ export default function OrdenesDetail() {
           Entregado
         </Typography>
           <Typography className='caption'>
-          12 min ago
+          {getTimeElapsed(dataActivity[4].Fecha)}
+
           </Typography>
         </div>
       </TimelineContent>
@@ -270,8 +386,8 @@ export default function OrdenesDetail() {
                 <div className='flex items-center gap-2.5'>
                   <CustomAvatar src='/images/avatars/1.png' size={32} />
                   <div className='flex flex-col flex-wrap'>
-                    <Typography variant='h5'>{`${cliente}`}</Typography>
-                    <Typography>Custumer ID: {`#${clienteid}`}</Typography>
+                    <Typography variant='h5'>{`${dataCliente[0].nombre}`}</Typography>
+                    <Typography>Custumer</Typography>
                   </div>
                 </div>
                 <br />
@@ -282,7 +398,7 @@ export default function OrdenesDetail() {
                   </CustomAvatar>
                   <div className='flex flex-col flex-wrap'>
                     <Typography className='font-medium' color='text.primary'>
-                      {`${ttlOrdersclient} Orders`}
+                      {`${dataCliente[0].cantidadesordenes} Orders`}
                     </Typography>
                   </div>
                 </div>
@@ -295,10 +411,17 @@ export default function OrdenesDetail() {
                   </div>
                   <Typography>
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Email}
-                    {':  '}
-                    {`${correo}`}{' '}
+                  {':  '}
+
+                    {dataCliente[0].Correo}
+
+
                   </Typography>
-                  <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Movil}</Typography>
+                  <Typography>{TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Movil} 
+                  {':  '}
+                  {dataCliente[0].Telefono}
+
+                  </Typography>
                 </div>
               </CardContent>
             </Card>

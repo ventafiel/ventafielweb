@@ -63,7 +63,7 @@ import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 import tableStyles from '@core/styles/table.module.css'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import TextField from '@mui/material/TextField'
+
 import { useTour } from '@reactour/tour'
 
 declare module '@tanstack/table-core' {
@@ -397,6 +397,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                 <CustomTextField
                   select
                   id='select-anio'
+                  label='Año'
                   value={anio}
                   onChange={e => setAnio(e.target.value)}
                   className='min-is-[300px]'
@@ -422,6 +423,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                 /> */}
                 <CustomTextField
                   select
+                  label='Mes'
                   id='select-month'
                   value={mes}
                   onChange={e => setMes(e.target.value)}
@@ -439,11 +441,12 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
               </div>
 
               <div className='flex items-center gap-2'>
-                <TextField
+                <CustomTextField
                   select
-                  label='Surucales'
+                  label='Sucursales'
                   variant='outlined'
                   className='min-is-[300px]'
+                  inputProps={{ 'aria-label': 'Without label' }}
                   onChange={e => {
                     ValoresFiltro.sucursales[0].rnc = ''
                     ValoresFiltro.sucursales[0].rnc = e.target.value
@@ -454,10 +457,10 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                       {x.nombre}
                     </MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
               </div>
               <div className='flex items-center gap-2'>
-                <TextField
+                <CustomTextField
                   select
                   label='Terminales'
                   variant='outlined'
@@ -472,7 +475,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                       {x.terminal}
                     </MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
               </div>
             </div>
             <div></div>
@@ -480,7 +483,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <div className='flex items-center justify-between gap-4'>
               <div className='flex items-center gap-2'>
-                <TextField
+                <CustomTextField
                   select
                   label='Productos'
                   variant='outlined'
@@ -495,10 +498,10 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                       {x.nombre}
                     </MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
               </div>
               <div className='flex items-center gap-2'>
-                <TextField
+                <CustomTextField
                   select
                   label='Operarios'
                   variant='outlined'
@@ -513,10 +516,10 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                       {x.usuario}
                     </MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
               </div>
               <div className='flex items-center gap-2'>
-                <TextField
+                <CustomTextField
                   select
                   label='Clientes'
                   variant='outlined'
@@ -531,10 +534,10 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                       {x.nombre}
                     </MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
               </div>
               <div className='flex items-center gap-2'>
-                <TextField
+                <CustomTextField
                   select
                   label='Tipos de Facturas'
                   variant='outlined'
@@ -549,7 +552,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                       {x.nombre}
                     </MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
               </div>
             </div>
             <div></div>

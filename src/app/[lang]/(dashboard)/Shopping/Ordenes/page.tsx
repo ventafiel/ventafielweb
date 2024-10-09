@@ -37,17 +37,17 @@ function Ordenes() {
       label: 'Nuevos Pedidos',
       icon: 'tabler-calendar-time'
     },
-    16: {
+    20: {
       label: 'Recogida',
 
       icon: 'tabler-wallet'
     },
-    17: {
+    19: {
       label: 'En Salida para Entrega',
 
       icon: 'tabler-truck-delivery'
     },
-    19: {
+    21: {
       label: 'Entregado',
 
       icon: 'tabler-checks'

@@ -132,6 +132,7 @@ const SucursalesListTable = ({ params }: Props) => {
 
   const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
   const [empresa, setEmpresa] = useState(Values.empresaId)
+  const [isLoading, setIsLoading] = useState(true)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -168,6 +169,8 @@ const SucursalesListTable = ({ params }: Props) => {
   useEffect(() => {
     if (SucursalesData.data) {
       setData(SucursalesData.data)
+      setIsLoading(false)
+
     }
   }, [SucursalesData.data])
 
@@ -505,30 +508,38 @@ const SucursalesListTable = ({ params }: Props) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
-              <tbody>
-                <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress />
-                  </td>
-                </tr>
-              </tbody>
-            ) : (
-              <tbody>
-                {table
-                  .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
-                    )
-                  })}
-              </tbody>
-            )}
+            {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
+    <tbody>
+      <tr>
+        <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+          <CircularProgress disableShrink />
+                    </td>
+                  </tr>
+                </tbody>
+              ) : (
+                <tbody>
+                  <tr>
+                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                      No hay datos
+                    </td>
+                  </tr>
+                </tbody>
+              ) : (
+                <tbody>
+                  {table
+                    .getRowModel()
+                    .rows.slice(0, table.getState().pagination.pageSize)
+                    .map(row => {
+                      return (
+                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              )}
           </table>
         </div>
         <TablePagination

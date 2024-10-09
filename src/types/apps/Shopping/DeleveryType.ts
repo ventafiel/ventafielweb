@@ -5,6 +5,7 @@ export type DeliveryType = {
     sexo: string
     photo: string
     empresaid: number
+    cantidadorder?: number
     status: string
     placa: string
     createdDate?: string

@@ -66,6 +66,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { GetAllCardsBalance } from '@/libs/GiftCardApi/BalanceRequest'
+import Buttonexport from '../utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -287,6 +288,7 @@ const TableComponent = ({ Data, columns }: { Data?: any; columns: any }) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
+              <Buttonexport data={data} />
             </div>
           </Grid>
         </div>
