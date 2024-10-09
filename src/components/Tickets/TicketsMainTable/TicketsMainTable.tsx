@@ -70,7 +70,7 @@ import tableStyles from '@core/styles/table.module.css'
 // import fil
 import { CardContent } from '@mui/material'
 import FiltersTicketsMain from './TicketsMainFilters/filtersTicketsMain'
-import CircularProgress from '@mui/material/CircularProgress'
+// import CircularProgress from '@mui/material/CircularProgress'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -662,14 +662,14 @@ const TicketsMainTable = ({
             </Button> */}
           </div>
         </div>
-        {tableData.length === 0 && (
+        {/* {tableData.length === 0 && (
           <Card>
             <CardContent className='flex justify-center flex-col items-start md:items-center md:flex-row gap-4'>
               <CircularProgress />
             </CardContent>
           </Card>
-        )}
-        {tableData.length > 0 && (
+        )} */}
+        {tableData.length >= 0 && (
           <>
             <div className='overflow-x-auto'>
               <table className={tableStyles.table}>

@@ -295,7 +295,7 @@ export default function Tickets() {
           <Grid item xs={12} sm={6} md={4} lg={3}>
             <ChartsStatus data={data} title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} />
           </Grid>
-          <Grid item xs={12} sm={6} md={4} lg={2}>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
             <DistributedBarChartOrder
               title={TraduccionPages(params)?.Tickets.TicketsCards.ventasTitulo}
               subheader=''
@@ -305,7 +305,7 @@ export default function Tickets() {
               actionSelectedColor={theme.palette.action.selected}
             />
           </Grid>
-          <Grid item xs={12} sm={6} md={4} lg={2}>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
             <CardStatVertical
               title={TraduccionPages(params)?.Tickets.TicketsCards.totalTitulo}
               subtitle={TraduccionPages(params)?.Tickets.TicketsCards.totalSemana}
