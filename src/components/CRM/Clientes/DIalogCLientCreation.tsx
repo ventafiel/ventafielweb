@@ -1,7 +1,7 @@
 import * as React from 'react'
 // React Imports
-import { useState, useEffect, useRef, FormEvent } from 'react'
-import { useParams } from 'next/navigation'
+import { useState, useEffect, useRef/*, FormEvent*/ } from 'react'
+//import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -9,7 +9,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import DialogContentText from '@mui/material/DialogContentText'
+//import DialogContentText from '@mui/material/DialogContentText'
 import Grid from '@mui/material/Grid';
 import Countries from '@/components/CRM/Clientes/ClientInformationData/CountriesList.js'
 
@@ -17,16 +17,16 @@ import Countries from '@/components/CRM/Clientes/ClientInformationData/Countries
 import Box from '@mui/material/Box'
 import CustomTextField from '@core/components/mui/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import { Row, Col, Form, FormGroup, FormLabel, FormControl } from "react-bootstrap";
-import ClientInformationStyle from "./ClientInformationStyle.module.css"
+// import { Row, Col, Form, FormGroup, FormLabel, FormControl } from "react-bootstrap";
+// import ClientInformationStyle from "./ClientInformationStyle.module.css"
 import { atom, useAtom } from 'jotai'
-import { useResetAtom } from 'jotai/utils'
+//import { useResetAtom } from 'jotai/utils'
 import { CreateClient, UpdateClient } from '@/libs/CRMApi/ClientesRequestApi'
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
 
 export const RunSubmitFormAtom = atom<boolean>(false)
 
-const ClientInformationFormValidationAtom = atom<boolean>(false)
+//const ClientInformationFormValidationAtom = atom<boolean>(false)
 
 type ClientInformation = {
     ClientType: number,
@@ -77,9 +77,9 @@ const ValidationErrorsAtom = atom({
 
 
 
-interface formValidation {
+// interface formValidation {
 
-}
+// }
 
 interface props {
     openClientCreationModal: boolean
@@ -102,14 +102,14 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
         setOpen(false)
     }
 
-    const params = useParams()
+    //const params = useParams()
 
     //const resetClientInformationForm = useResetAtom(ClientInformationForm)
-    const [FormValidated, setFormValidated] = useAtom(ClientInformationFormValidationAtom)
+    //const [FormValidated, setFormValidated] = useAtom(ClientInformationFormValidationAtom)
     //const resetFormValidated = useResetAtom(ClientInformationFormValidationAtom)
     const ClientInformationFormRef = useRef<HTMLFormElement>(null)
     //const [actualBuyingState, setActualBuyingState] = useAtom(ActualBuyingState);
-    const [RunSubmitForm, setRunSubmitFormAtom] = useAtom(RunSubmitFormAtom)
+    const [RunSubmitForm/*, setRunSubmitFormAtom*/] = useAtom(RunSubmitFormAtom)
 
     const [validationErros, setValidationErrors] = useAtom(ValidationErrorsAtom)
 
@@ -125,8 +125,8 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
 
     useEffect(() => {
 
-        console.log("RowDataToEdit: ", RowDataToEdit)
         if (ClientFormType === 1) {
+
             if (RowDataToEdit) {
                 setclientInformationForm({
                     ClientType: 1,
@@ -164,7 +164,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             })
         }
 
-        const FormType = ClientFormType
+        // const FormType = ClientFormType
         // if{FormType == 1 }{
 
         // }
@@ -174,7 +174,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             handleClickOpen();
 
         }
-    }, [openClientCreationModal])
+    }, [openClientCreationModal, ClientFormType, RowDataToEdit, setclientInformationForm])
 
     // Functions Form
 
@@ -191,7 +191,8 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
 
     const ValidateForm = () => {
         let isValid = true
-        let newErrors = {
+
+        const newErrors = {
             ClientType: '',
             BusinessName: '',
             BusinessRNC: '',
@@ -210,34 +211,42 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             newErrors.ClientType = 'El Tipo de Cliente es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessName) {
             newErrors.BusinessName = 'El Nombre de la Empresa es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessRNC) {
             newErrors.BusinessRNC = 'El RNC de la Empresa es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessAdress) {
             newErrors.BusinessAdress = 'La Dirección de la Empresa es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessCountry) {
             newErrors.BusinessCountry = 'El País es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessCity) {
             newErrors.BusinessCity = 'La Ciudad es Requerida'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessState) {
             newErrors.BusinessState = 'El Estado o Sector es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessPhone) {
             newErrors.BusinessPhone = 'El Telefono es Requerido'
             isValid = false
         }
+
         if (!clientInformationForm.BusinessEmail) {
             newErrors.BusinessEmail = 'El Correo es Requerido'
             isValid = false
@@ -245,13 +254,15 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
 
 
         setValidationErrors(newErrors)
+
         return isValid
     }
 
     const SubmmitForm = () => {
-        let isValid = ValidateForm();
+        const isValid = ValidateForm();
+
         if (isValid) {
-            let params = {
+            const params = {
                 ClientType: clientInformationForm.ClientType,
                 BusinessName: clientInformationForm.BusinessName,
                 BusinessRNC: clientInformationForm.BusinessRNC,
@@ -265,15 +276,19 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                 ContactPhone: clientInformationForm.ContactPhone,
                 ContactEmail: clientInformationForm.ContactEmail
             }
+
             CreateClient(params)
+
             closeClientCreationModal(false);
         }
     }
 
     const SubmmitEditForm = () => {
-        let isValid = ValidateForm();
+
+        const isValid = ValidateForm();
+
         if (isValid) {
-            let params = {
+            const params = {
                 ClientType: clientInformationForm.ClientType,
                 ClientCode: clientInformationForm.ClientCode,
                 BusinessName: clientInformationForm.BusinessName,
@@ -288,30 +303,22 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                 ContactPhone: clientInformationForm.ContactPhone,
                 ContactEmail: clientInformationForm.ContactEmail
             }
+
             UpdateClient(params)
+
             closeClientCreationModal(false);
         }
 
     }
 
-    const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
-        const form = event.currentTarget;
-        if (form.checkValidity() === false) {
-            event.preventDefault();
-            event.stopPropagation();
-            setRunSubmitFormAtom(false)
-        }
-        else {
-            //setActualBuyingState(4)
-            setRunSubmitFormAtom(false)
-        }
-        setFormValidated(true);
-    }
-
     const submitClientInformationForm = () => {
+
         const formElement = ClientInformationFormRef.current
+
         if (formElement) {
+
             const sumitEvent = new Event('submit', { bubbles: true, cancelable: true });
+
             formElement.dispatchEvent(sumitEvent);
         }
     }
