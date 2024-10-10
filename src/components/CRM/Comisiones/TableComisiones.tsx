@@ -52,7 +52,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { Grid } from '@mui/material'
+//import { Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { ComisionesTableTypes, Sale } from '@/types/apps/CRM/ComisionesTableTypes'
@@ -165,23 +165,14 @@ const TableVentas = () => {
       columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: '' })}
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={1.6}>
-                  {getAvatar({ avatar: '' })}
-                </Grid>
-                <Grid container xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.sellerName}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'></Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.sellerName}
+              </Typography>
+
+              {/* <Typography className='font-medium' color='text.secundary'></Typography> */}
             </div>
           </div>
         )
