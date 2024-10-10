@@ -501,49 +501,8 @@ const TableReports = ({ params }: Props) => {
         </Grid>
       </Grid>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <Grid container spacing={8}>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
-              select
-              id='select-year'
-              value={año}
-              onChange={e => setAño(e.target.value)}
-              className='is-[250px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>
-                {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Año}
-              </MenuItem>
-              {/* Itera sobre los años para generar opciones */}
-              {yearsList.map((year, index) => (
-                <MenuItem key={index} value={year}>
-                  {year}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            <CustomTextField
-              select
-              id='select-month'
-              value={mes}
-              onChange={e => setMes(e.target.value)}
-              className='is-[250px]'
-              SelectProps={{ displayEmpty: true }}
-            >
-              <MenuItem value=''>
-                {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Mes}
-              </MenuItem>
-              {/* Itera sobre los meses para generar opciones */}
-              {monthsList.map((month, index) => (
-                <MenuItem key={index} value={month.id}>
-                  {month.name}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            {/* <CustomTextField
+        <Grid item xs={15} sm={8} md={5} lg={3}>
+          {/* <CustomTextField
               select
               id='select-country'
               value={company}
@@ -559,9 +518,9 @@ const TableReports = ({ params }: Props) => {
                 </MenuItem>
               ))}
             </CustomTextField> */}
-          </Grid>
-          <Grid item xs={15} sm={8} md={5} lg={3}>
-            {/* <CustomTextField
+        </Grid>
+        <Grid item xs={15} sm={8} md={5} lg={3}>
+          {/* <CustomTextField
               select
               id='select-country'
               value={tipo}
@@ -577,9 +536,9 @@ const TableReports = ({ params }: Props) => {
                 </MenuItem>
               ))}
             </CustomTextField> */}
-          </Grid>
+        </Grid>
 
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -597,7 +556,7 @@ const TableReports = ({ params }: Props) => {
               ))}
             </CustomTextField>
           </Grid> */}
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -615,7 +574,7 @@ const TableReports = ({ params }: Props) => {
               ))}
             </CustomTextField>
           </Grid> */}
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -652,7 +611,7 @@ const TableReports = ({ params }: Props) => {
             </CustomTextField>
           </Grid> */}
 
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -670,7 +629,7 @@ const TableReports = ({ params }: Props) => {
               ))}
             </CustomTextField>
           </Grid> */}
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -688,7 +647,7 @@ const TableReports = ({ params }: Props) => {
               ))}
             </CustomTextField>
           </Grid> */}
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -706,7 +665,7 @@ const TableReports = ({ params }: Props) => {
               ))}
             </CustomTextField>
           </Grid> */}
-          {/* <Grid item xs={15} sm={8} md={5} lg={3}>
+        {/* <Grid item xs={15} sm={8} md={5} lg={3}>
             <CustomTextField
               select
               id='select-country'
@@ -724,11 +683,48 @@ const TableReports = ({ params }: Props) => {
               ))}
             </CustomTextField>
           </Grid> */}
-        </Grid>
       </CardContent>
 
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
+          <CustomTextField
+            select
+            id='select-year'
+            value={año}
+            onChange={e => setAño(e.target.value)}
+            className='is-[150px]'
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value=''>
+              {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Año}
+            </MenuItem>
+            {/* Itera sobre los años para generar opciones */}
+            {yearsList.map((year, index) => (
+              <MenuItem key={index} value={year}>
+                {year}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+
+          <CustomTextField
+            select
+            id='select-month'
+            value={mes}
+            onChange={e => setMes(e.target.value)}
+            className='is-[150px]'
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value=''>
+              {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Mes}
+            </MenuItem>
+            {/* Itera sobre los meses para generar opciones */}
+            {monthsList.map((month, index) => (
+              <MenuItem key={index} value={month.id}>
+                {month.name}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+
           <div className='flex items-center gap-2'>
             <CustomTextField
               select

@@ -241,7 +241,7 @@ const TableDetalleComision = ({
               <Typography variant='h4'>{mes}</Typography>
 
               <Typography variant='h4' className='ml-12'>
-                Total de Ventas del Mes: {total}
+                Monto Total de Ventas: {total}
               </Typography>
               <Typography variant='h4' className='ml-12'>
                 Comision total del Mes: {totalComision}
