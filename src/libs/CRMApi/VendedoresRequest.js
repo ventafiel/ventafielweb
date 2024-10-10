@@ -12,6 +12,18 @@ export const GetVendedoresList = async params => {
   }
 }
 
+export const GetPermisosVendedor = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetPermisosVendedor?usuarioid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertVendedor = async params => {
   let data = {
     firstName: params.firstName,
@@ -26,6 +38,8 @@ export const InsertVendedor = async params => {
     paymentAgentExec: '',
     paisid: params.paisid,
     ciudadid: params.ciudadid,
+    cantidadVendedores: params.cantidadVendedores,
+    puedeCrearVendedor: params.puedeCrearVendedor == false ? 0 : 1,
     employee: {
       accountType: params.employee.accountType,
       address: params.employee.address, // REQUERED
@@ -115,7 +129,6 @@ export const EditVendedor = async params => {
     lastName: params.lastName,
     birthDate: new Date(2000, 8, 1),
     username: params.username,
-    password: '@tennos2024',
     email: params.email,
     salesPersonCode: '0',
     supportSellerCode: params.supportSellerCode,
@@ -123,6 +136,8 @@ export const EditVendedor = async params => {
     paymentAgentExec: '',
     paisid: params.paisid,
     ciudadid: params.ciudadid,
+    cantidadVendedores: params.cantidadVendedores,
+    puedeCrearVendedor: params.puedeCrearVendedor == false ? 0 : 1,
     employee: {
       accountType: params.employee.accountType,
       address: params.employee.address, // REQUERED
