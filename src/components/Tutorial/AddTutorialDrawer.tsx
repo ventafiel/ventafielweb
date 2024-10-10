@@ -238,6 +238,7 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
   useEffect(() => {
     if (readyToSubmit) {
       console.log(productName)
+
       const params = {
         titulo: formData.titulo,
         descripcion_principal: formData.descripcion_principal,
