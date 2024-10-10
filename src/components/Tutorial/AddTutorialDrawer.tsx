@@ -55,7 +55,7 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const pathname = usePathname()
 
-  let productName = ''
+  const [productName, setProductName] = useState('')
 
   const [url, setUrl] = useState<RouteItem[]>([])
   const [ready, setReady] = useState(false)
@@ -67,59 +67,59 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
     const fetchMenuItems = async () => {
       switch (true) {
         case pathname.includes('/Giftcard'):
-          productName = 'Giftcard'
+          setProductName('Giftcard')
           submodulo = await getGiftcard('es')
           break
         case pathname.includes('/MyCompany'):
-          productName = 'MyCompany'
+          setProductName('MyCompany')
           submodulo = await MyCompany('es')
           break
         case pathname.includes('/Support'):
-          productName = 'Support'
+          setProductName('Support')
           submodulo = await Support('es')
           break
         case pathname.includes('/home'):
-          productName = 'Fidelizacion'
+          setProductName('Fidelizacion')
           submodulo = await getHome('es')
           break
         case pathname.includes('/Tickets'):
-          productName = 'Tickets'
+          setProductName('Tickets')
           submodulo = await Tickets('es')
           break
         case pathname.includes('/Vouchers'):
-          productName = 'Vouchers'
+          setProductName('Vouchers')
           submodulo = await Vouchers('es')
           break
         case pathname.includes('/Sorteo'):
-          productName = 'Sorteo'
+          setProductName('Sorteo')
           submodulo = await Sorteo('es')
           break
         case pathname.includes('/Shopping'):
-          productName = 'Shopping'
+          setProductName('Shopping')
           submodulo = await Compras('es')
           break
         case pathname.includes('/Referral'):
-          productName = 'Referral'
+          setProductName('Referral')
           submodulo = await Referimientos('es')
           break
         case pathname.includes('/Reservaciones'):
-          productName = 'Reservaciones'
+          setProductName('Reservaciones')
           submodulo = await Reservaciones('es')
           break
         case pathname.includes('/Offers'):
-          productName = 'Offers'
+          setProductName('Offers')
           submodulo = await Offers('es')
           break
         case pathname.includes('/CreditLine'):
-          productName = 'CreditLine'
+          setProductName('CreditLine')
           submodulo = await CreditLine('es')
           break
         case pathname.includes('/CRM'):
-          productName = 'CRM'
+          setProductName('CRM')
           submodulo = await CRM('es')
           break
         default:
-          productName = ''
+          setProductName('')
           break
       }
 
@@ -198,6 +198,7 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const handleReset = () => {
     setOpen(false)
+    setModulo([])
     setVideoExist('')
     set_descripcion_principal_value(EditorState.createEmpty())
     set_descripcion_secundaria_value(EditorState.createEmpty())
@@ -236,11 +237,12 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   useEffect(() => {
     if (readyToSubmit) {
+      console.log(productName)
       const params = {
         titulo: formData.titulo,
         descripcion_principal: formData.descripcion_principal,
         descripcion_secundaria: formData.descripcion_secundaria,
-        producto: formData.producto,
+        producto: productName,
         modulo: formData.modulo,
         link: formData.link,
         duracion: formData.duracion
