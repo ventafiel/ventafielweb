@@ -226,6 +226,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setverboton(true)
   }
 
+
+
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
   
@@ -296,7 +298,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [data, setData] = useState(...[tableData])
 
   const [globalFilter, setGlobalFilter] = useState('')
+  
+  useEffect(()=>{
+    if(orders.length==0){
+      setverboton(false)
 
+    }
+
+  
+  },[orders.length])
+  
   const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
     () => [
       {
@@ -426,7 +437,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: {backgroundColor: '#FF9F4329', color:'#FF9F43', marginBottom: '10px'},
                     onClick: () => {
-                      console.log(row.original.StatusID); 
 
                       if (row.original.StatusID == 17) {
                         handlerClickEvent([row.original.ID], 18, 'Despachado');

@@ -18,6 +18,10 @@ export type VendedoresTableTypes = {
   telefono: string | null
   direccion: string | null
   empleadoid: number | null
+  pais: string | null
+  paisid: number | null
+  ciudad: number | null
+  ciudadid: number | null
 }
 
 export type Employee = {
@@ -76,6 +80,19 @@ export type Employee = {
   pertainingCompany: string
   urlimagen: string
   UserID: number
+  paisid: number
+  ciudadid: number
+}
+
+export type Pais = {
+  paisid: number
+  nombre: string
+}
+
+export type Ciudad = {
+  paisid: number
+  ciudadid: number
+  nombre: string
 }
 
 export type VendedoresModel = {
@@ -90,6 +107,8 @@ export type VendedoresModel = {
   supportSellerCode?: number
   customerServiceExec_: string
   paymentAgentExec: string
+  paisid: number
+  ciudadid: number
   employee: Employee
 }
 

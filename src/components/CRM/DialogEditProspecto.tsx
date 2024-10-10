@@ -180,7 +180,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   }
 
   useEffect(() => {
-    GetSellers(valor.companycode).then(response => {
+    GetSellers(valor.sellerId).then(response => {
       if (Array.isArray(response)) {
         setVendedores(response)
       }
