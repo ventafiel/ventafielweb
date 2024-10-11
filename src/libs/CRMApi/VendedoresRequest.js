@@ -51,7 +51,7 @@ export const InsertVendedor = async params => {
       civilStatus: 0, // REQUERED
       codEmployeer: params.employee.codEmployeer,
       commentSupervisor: params.employee.commentSupervisor,
-      companySelected: params.employee.companySelected,
+      companySelected: 'TB',
       conductUrl: params.employee.conductUrl,
       contractUrl: params.employee.contractUrl,
       createdAt: params.employee.createdAt,
@@ -149,7 +149,7 @@ export const EditVendedor = async params => {
       civilStatus: 0, // REQUERED
       codEmployeer: params.employee.codEmployeer,
       commentSupervisor: params.employee.commentSupervisor,
-      companySelected: params.employee.companySelected,
+      companySelected: 'TB',
       conductUrl: params.employee.conductUrl,
       contractUrl: params.employee.contractUrl,
       createdAt: params.employee.createdAt,
