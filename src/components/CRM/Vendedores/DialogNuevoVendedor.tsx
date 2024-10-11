@@ -19,8 +19,7 @@ import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes
 import { Controller, useForm } from 'react-hook-form'
 import { GetCiudad, GetPais, InsertVendedor } from '@/libs/CRMApi/VendedoresRequest'
 import type { Ciudad, Pais, VendedoresModel } from '@/types/apps/CRM/VendedoresTableTypes'
-import { crearVendedorResponse } from '@/components/Tutorial/atom'
-import { useAtom } from 'jotai'
+import Swal from 'sweetalert2'
 
 type PropCreate = {
   open: boolean
@@ -70,7 +69,6 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
   const [paisid, setPaisId] = useState(0)
   const [puedeCrear, setPuedeCrear] = useState(false)
-  const [, setResponse] = useAtom(crearVendedorResponse)
 
   useEffect(() => {
     GetPais().then(response => {
@@ -185,8 +183,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         ...data,
         firstName: data.employee.name,
         lastName: data.employee.lastName,
-        birthDate: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'),
-        username: data.employee.name.charAt(0) + data.employee.lastName,
+        birthDate: new Date(),
+        username: data.employee.email,
         password: data.password,
         email: data.employee.email,
         salesPersonCode: '',
@@ -206,11 +204,11 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           civilStatus: data.employee.civilStatus, // REQUERED
           codEmployeer: data.employee.codEmployeer,
           commentSupervisor: data.employee.commentSupervisor,
-          companySelected: data.employee.pertainingCompany,
+          companySelected: 'TB',
           conductUrl: data.employee.conductUrl,
           contractUrl: data.employee.contractUrl,
           createdAt: data.employee.createdAt,
-          dateOfBirth: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'), // REQUERED
+          dateOfBirth: new Date(), // REQUERED
           deparmentId: data.employee.deparmentId, // Requered
           depurateDate: data.employee.depurateDate,
           direcctionID: data.employee.direcctionID, // REQUERED
@@ -241,24 +239,35 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           secondLastName: data.employee.secondLastName,
           secondName: data.employee.secondName,
           sex: data.employee.sex, // REQUERED
-          startDate: new Date(data.employee.startDate ?? '2024-10-03T04:00:00.000Z'), // REQUERED
+          startDate: new Date(), // REQUERED
           status: data.employee.status, // Requered
           superVisorID: Number(valor.sellerId), // Requered
           turn: data.employee.turn, // Turno
           imageUrl: data.employee.imageUrl,
-          pertainingCompany: data.employee.pertainingCompany, // Requered
+          pertainingCompany: 'TB', // Requered
           urlimagen: data.employee.urlimagen
         }
       }
 
       InsertVendedor(params).then(response => {
-        console.log('Respuesta')
-        console.log(response)
 
         if (String(response) == 'true') {
-          setResponse(true)
+          Swal.fire({
+            icon: 'success',
+            title: 'Vendedor',
+            preConfirm: () => location.reload(),
+            text: 'Vendedor Creado con exito'
+          })
         }
-      })
+        else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Vendedor',
+            text: 'El correo digitado ya esta siendo ocupado por otro vendedor, Favor de digitar otro correo'
+          })
+        }
+      }
+    )
       onCloseUpdate()
       reset()
     }
@@ -422,7 +431,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Contacto</Typography>
+                      <Typography>Celular</Typography>
                       <Controller
                         name='employee.phoneNumber'
                         control={control}
@@ -436,6 +445,28 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                               helperText: 'This field is required.'
                             })}
                           />
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Sexo</Typography>
+                      <Controller
+                        name='employee.sex'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.sex && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value={0}>Masculino</MenuItem>
+                            <MenuItem value={1}>Femenino</MenuItem>
+                          </CustomTextField>
                         )}
                       />
                     </Grid>
@@ -479,7 +510,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         )}
                       />
                     </Grid> */}
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de ingreso</Typography>
                       <Controller
                         name='employee.startDate'
@@ -500,7 +531,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                           />
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
 
                     {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Tipo de Sangre</Typography>
@@ -554,30 +585,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         )}
                       />
                     </Grid> */}
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Sexo</Typography>
-                      <Controller
-                        name='employee.sex'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.sex && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            <MenuItem value={0}>Masculino</MenuItem>
-                            <MenuItem value={1}>Femenino</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid>
 
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Empresa a la que pertenece</Typography>
                       <Controller
                         name='employee.pertainingCompany'
@@ -599,7 +608,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                           </CustomTextField>
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Pais</Typography>
                       <Controller

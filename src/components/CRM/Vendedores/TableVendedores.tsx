@@ -141,6 +141,7 @@ const TableVendedores = () => {
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
   const [permisos, setPermisos] = useState<Permisos>({ puedeCrearVendedor: false, cantidadVendedores: 0 })
+  const [stopCreate, setStopCreate] = useState<boolean>(false)
 
   //const [updated, setUpdateTable] = useState(false)
 
@@ -156,6 +157,23 @@ const TableVendedores = () => {
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  const validatePermisos = () => {
+    const cantidadVendedores = data.length
+    if (permisos.cantidadVendedores == null || permisos.cantidadVendedores == undefined) {
+      setStopCreate(false)
+    } else if (permisos.cantidadVendedores == cantidadVendedores) {
+      setStopCreate(true)
+    } else if (cantidadVendedores < permisos.cantidadVendedores) {
+      setStopCreate(false)
+    } else if (cantidadVendedores > permisos.cantidadVendedores) {
+      setStopCreate(true)
+    }
+  }
+
+  useEffect(() => {
+    validatePermisos()
+  }, [update, data, permisos])
 
   useEffect(() => {
     GetPermisosVendedor(valor.usuarioid).then(response => {
@@ -213,7 +231,14 @@ const TableVendedores = () => {
   }, [moreInfo])
 
   const handleNuevoOpen = () => {
-    setOpenNuevo(true)
+    if (!stopCreate) {
+      setOpenNuevo(true)
+    } else {
+      setAlert({ message: 'Ya alcanzaste el limite de vendedores que puedes crear', severity: 'warning' })
+      setTimeout(() => {
+        setAlert(null)
+      }, 12000)
+    }
   }
 
   const handleClose = () => {
@@ -232,37 +257,37 @@ const TableVendedores = () => {
     () => [
       columnHelper.accessor('action', {
         header: '',
-        cell: ({ row }) => {
-          permisos.puedeCrearVendedor ? (
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Modificar',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 0)
+        cell: ({ row }) => (
+          <OptionMenu
+            iconClassName='text-[22px] text-textSecondary'
+            options={
+              permisos.puedeCrearVendedor
+                ? [
+                    {
+                      text: 'Modificar',
+                      icon: 'tabler-edit text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-2 text-textSecondary',
+                        onClick: async () => {
+                          handleClickOpen(row.original, 0)
+                        }
+                      }
+                    },
+                    {
+                      text: 'Eliminar',
+                      icon: 'tabler-trash text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-2 text-textSecondary',
+                        onClick: async () => {
+                          handleClickOpen(row.original, 1)
+                        }
+                      }
                     }
-                  }
-                },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 1)
-                    }
-                  }
-                }
-              ]}
-            />
-          ) : (
-            <div></div>
-          )
-        },
+                  ]
+                : []
+            }
+          />
+        ),
         enableSorting: false
       }),
       columnHelper.accessor('nombre', {
@@ -282,11 +307,13 @@ const TableVendedores = () => {
           </div>
         )
       }),
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('supervisados', {
         header: 'supervisados',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3' style={{ justifyContent: 'center' }}>
-            <Typography className='font-medium' color='text.primary'></Typography>
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.supervisados}
+            </Typography>
           </div>
         )
       }),
@@ -340,7 +367,7 @@ const TableVendedores = () => {
         )
       })
     ],
-    []
+    [permisos.puedeCrearVendedor]
   )
 
   const table = useReactTable({
