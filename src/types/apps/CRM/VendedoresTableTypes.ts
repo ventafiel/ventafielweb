@@ -24,6 +24,7 @@ export type VendedoresTableTypes = {
   ciudadid: number | null
   cantidadVendedores: number
   puedeCrearVendedor: boolean
+  supervisados: number
 }
 
 export type Permisos = {

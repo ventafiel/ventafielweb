@@ -422,7 +422,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Contacto</Typography>
+                      <Typography>Celular</Typography>
                       <Controller
                         name='employee.phoneNumber'
                         control={control}
@@ -436,6 +436,28 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                               helperText: 'This field is required.'
                             })}
                           />
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Sexo</Typography>
+                      <Controller
+                        name='employee.sex'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.sex && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value={0}>Masculino</MenuItem>
+                            <MenuItem value={1}>Femenino</MenuItem>
+                          </CustomTextField>
                         )}
                       />
                     </Grid>
@@ -479,7 +501,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         )}
                       />
                     </Grid> */}
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de ingreso</Typography>
                       <Controller
                         name='employee.startDate'
@@ -500,7 +522,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                           />
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
 
                     {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Tipo de Sangre</Typography>
@@ -554,30 +576,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         )}
                       />
                     </Grid> */}
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Sexo</Typography>
-                      <Controller
-                        name='employee.sex'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.sex && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            <MenuItem value={0}>Masculino</MenuItem>
-                            <MenuItem value={1}>Femenino</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid>
 
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Empresa a la que pertenece</Typography>
                       <Controller
                         name='employee.pertainingCompany'
@@ -599,7 +599,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                           </CustomTextField>
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Pais</Typography>
                       <Controller
