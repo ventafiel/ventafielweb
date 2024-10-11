@@ -56,5 +56,8 @@
   "errorLens.editorHoverPartsEnabled": {
     "messageEnabled": true
   },
-  "errorLens.enableOnDiffView": true
+  "errorLens.enableOnDiffView": true,
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  }
 }
