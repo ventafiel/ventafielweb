@@ -183,7 +183,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         ...data,
         firstName: data.employee.name,
         lastName: data.employee.lastName,
-        birthDate: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'),
+        birthDate: new Date(),
         username: data.employee.email,
         password: data.password,
         email: data.employee.email,
@@ -208,7 +208,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           conductUrl: data.employee.conductUrl,
           contractUrl: data.employee.contractUrl,
           createdAt: data.employee.createdAt,
-          dateOfBirth: new Date(data.employee.dateOfBirth ?? '2024-10-03T04:00:00.000Z'), // REQUERED
+          dateOfBirth: new Date(), // REQUERED
           deparmentId: data.employee.deparmentId, // Requered
           depurateDate: data.employee.depurateDate,
           direcctionID: data.employee.direcctionID, // REQUERED
