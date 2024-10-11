@@ -1156,6 +1156,20 @@
       "estado_de_cuenta": "كشف الحساب",
       "entrenamiento": "التدريب",
       "Tutoriales": "الدروس التعليمية"
+    },
+    "FormClientes": {
+      "Title": "إنشاء العميل",
+      "BusinessName": "اسم العمل",
+      "BusinessRNC": "الأعمال التجارية RNC",
+      "BusinessAdress": "عنوان",
+      "BusinessCountry": "دولة",
+      "BusinessCity": "مدينة",
+      "BusinessState": "القطاع/الولاية",
+      "BusinessPhone": "هاتف",
+      "BusinessEmail": "بريد إلكتروني",
+      "ClientType": "نوع العميل",
+      "Create": "يخلق",
+      "Edit": "يحرر"
     }
   },
   "Tutorial": {
