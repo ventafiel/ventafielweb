@@ -173,7 +173,6 @@ const TableVendedores = () => {
 
   useEffect(() => {
     validatePermisos()
-    console.log('entre')
   }, [update, data, permisos])
 
   useEffect(() => {
