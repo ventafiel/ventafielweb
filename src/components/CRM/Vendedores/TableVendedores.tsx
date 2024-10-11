@@ -141,6 +141,7 @@ const TableVendedores = () => {
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
   const [permisos, setPermisos] = useState<Permisos>({ puedeCrearVendedor: false, cantidadVendedores: 0 })
+  const [stopCreate, setStopCreate] = useState<boolean>(false)
 
   //const [updated, setUpdateTable] = useState(false)
 
@@ -156,6 +157,23 @@ const TableVendedores = () => {
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  const validatePermisos = () => {
+    const cantidadVendedores = data.length
+    if (permisos.cantidadVendedores == null || permisos.cantidadVendedores == undefined) {
+      setStopCreate(false)
+    } else if (permisos.cantidadVendedores == cantidadVendedores) {
+      setStopCreate(true)
+    } else if (cantidadVendedores < permisos.cantidadVendedores) {
+      setStopCreate(false)
+    } else if (cantidadVendedores > permisos.cantidadVendedores) {
+      setStopCreate(true)
+    }
+  }
+
+  useEffect(() => {
+    validatePermisos()
+  }, [update, data, permisos])
 
   useEffect(() => {
     GetPermisosVendedor(valor.usuarioid).then(response => {
@@ -213,7 +231,14 @@ const TableVendedores = () => {
   }, [moreInfo])
 
   const handleNuevoOpen = () => {
-    setOpenNuevo(true)
+    if (!stopCreate) {
+      setOpenNuevo(true)
+    } else {
+      setAlert({ message: 'Ya alcanzaste el limite de vendedores que puedes crear', severity: 'warning' })
+      setTimeout(() => {
+        setAlert(null)
+      }, 12000)
+    }
   }
 
   const handleClose = () => {
