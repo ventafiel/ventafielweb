@@ -49,28 +49,28 @@ export type NotificationsType = {
   idNotification: number
   isRead: boolean
 } & (
-  | {
+    | {
       avatarImage?: string
       avatarIcon?: never
       avatarText?: never
       avatarColor?: never
       avatarSkin?: never
     }
-  | {
+    | {
       avatarIcon?: string
       avatarColor?: ThemeColor
       avatarSkin?: CustomAvatarProps['skin']
       avatarImage?: never
       avatarText?: never
     }
-  | {
+    | {
       avatarText?: string
       avatarColor?: ThemeColor
       avatarSkin?: CustomAvatarProps['skin']
       avatarImage?: never
       avatarIcon?: never
     }
-)
+  )
 
 const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
   if (hidden) {
@@ -107,7 +107,7 @@ const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: bool
 // }
 
 const NotificationDropdown = ({ notifications }: { notifications: NotificationsType[] }) => {
-  console.log(notifications, 'estas son las notificaciones')
+  // console.log(notifications, 'estas son las notificaciones')
 
   // States
   const [open, setOpen] = useState(false)
@@ -202,16 +202,16 @@ const NotificationDropdown = ({ notifications }: { notifications: NotificationsT
         anchorEl={anchorRef.current}
         {...(isSmallScreen
           ? {
-              className: 'is-full !mbs-3 z-[1]',
-              modifiers: [
-                {
-                  name: 'preventOverflow',
-                  options: {
-                    padding: themeConfig.layoutPadding
-                  }
+            className: 'is-full !mbs-3 z-[1]',
+            modifiers: [
+              {
+                name: 'preventOverflow',
+                options: {
+                  padding: themeConfig.layoutPadding
                 }
-              ]
-            }
+              }
+            ]
+          }
           : { className: 'is-96 !mbs-3 z-[1]' })}
       >
         {({ TransitionProps, placement }) => (

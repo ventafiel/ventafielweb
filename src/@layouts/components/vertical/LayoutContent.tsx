@@ -40,6 +40,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
   const pathname = usePathname()
 
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
+  const datos = JSON.parse(window.localStorage.getItem('Values')!)
 
   const VerificarMenu = (Path: string) => {
     return modulos.some((item: any) => Path.includes(item.link))
@@ -70,14 +71,26 @@ const LayoutContent = ({ children }: ChildrenType) => {
   }
 
   if (!VerificarMenu(pathname.substring(3))) {
-    redirect('/home')
+    if (datos.tipoUsuariO == 'v') {
+      redirect('/CRM')
+
+    } else {
+
+      redirect('/MyCompany')
+    }
   }
 
   const path = pathname.split('/').filter(segment => segment.length > 0)
 
   if (path.length == 3) {
     if (!verificacionSubmodulo(pathname.substring(3))) {
-      redirect('/home')
+      if (datos.tipoUsuariO == 'v') {
+        redirect('/CRM')
+
+      } else {
+
+        redirect('/MyCompany')
+      }
     }
   }
 

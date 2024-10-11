@@ -113,7 +113,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
       if (Type == 'p') {
         router.push('/MyCompany')
       } else {
-        router.push('/CRM/EstadoCuenta')
+        router.push('/CRM')
       }
     } else {
       setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })

@@ -107,11 +107,24 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
 
     if (href) {
       // Check if the current url matches any of the children urls
-      if (pathname === href) {
+      let ruta = pathname;
+
+      if (ruta.split('/').length > 2) {
+
+        ruta = '/' + ruta.split('/')[1] + '/' + ruta.split('/')[2];
+
+      }
+
+      if (ruta === href) {
         setActive(true)
       } else {
-        setActive(false)
+        if (pathname === href) {
+          setActive(true)
+        } else {
+          setActive(false)
+        }
       }
+
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
