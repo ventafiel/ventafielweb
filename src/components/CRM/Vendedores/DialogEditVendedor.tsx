@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Grid, MenuItem, styled } from '@mui/material'
+import { Avatar, Box, FormControlLabel, Grid, MenuItem, styled, Switch } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -70,10 +70,12 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [pais, setPais] = useState<Array<Pais>>([])
   const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
   const [paisid, setPaisId] = useState(0)
+  const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setUpdate] = useAtom(updateVendedor)
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
+    setPuedeCrear(Boolean(dataProp?.puedeCrearVendedor))
   }, [dataProp])
 
   useEffect(() => {
@@ -138,6 +140,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       supportSellerCode: 0,
       paisid: dataProp?.paisid ?? 0,
       ciudadid: dataProp?.ciudadid ?? 0,
+      cantidadVendedores: 0,
+      puedeCrearVendedor: false,
       employee: {
         accountType: 0,
         address: '', /// REQUERED
@@ -209,6 +213,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         supportSellerCode: 0,
         paisid: dataProp?.paisid ?? 0,
         ciudadid: dataProp?.ciudadid ?? 0,
+        cantidadVendedores: dataProp?.cantidadVendedores,
+        puedeCrearVendedor: dataProp?.puedeCrearVendedor,
         employee: {
           accountType: editData?.accountType ?? 0,
           address: editData?.address ?? '',
@@ -287,6 +293,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         supportSellerCode: valor.sellerId,
         paisid: data?.paisid ?? 0,
         ciudadid: data?.ciudadid ?? 0,
+        cantidadVendedores: data?.cantidadVendedores ?? 0,
+        puedeCrearVendedor: data?.puedeCrearVendedor ?? false,
         employee: {
           accountType: data.employee.accountType,
           address: data.employee.address, // REQUERED
@@ -511,7 +519,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Contacto</Typography>
+                      <Typography>Celular</Typography>
                       <Controller
                         name='employee.phoneNumber'
                         control={control}
@@ -525,6 +533,28 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                               helperText: 'This field is required.'
                             })}
                           />
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Sexo</Typography>
+                      <Controller
+                        name='employee.sex'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.sex && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value={0}>Masculino</MenuItem>
+                            <MenuItem value={1}>Femenino</MenuItem>
+                          </CustomTextField>
                         )}
                       />
                     </Grid>
@@ -573,7 +603,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                         }}
                       />
                     </Grid> */}
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Fecha de ingreso</Typography>
                       <Controller
                         name='employee.startDate'
@@ -599,7 +629,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                           )
                         }}
                       />
-                    </Grid>
+                    </Grid> */}
 
                     {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Tipo de Sangre</Typography>
@@ -653,29 +683,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                         )}
                       />
                     </Grid> */}
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Sexo</Typography>
-                      <Controller
-                        name='employee.sex'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.employee?.sex && {
-                              error: true,
-                              helperText: 'This field is required.'
-                            })}
-                          >
-                            <MenuItem value={0}>Masculino</MenuItem>
-                            <MenuItem value={1}>Femenino</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+
+                    {/* <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Empresa a la que pertenece</Typography>
                       <Controller
                         name='employee.pertainingCompany' ///// esto tengo que revisarlo
@@ -697,7 +706,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                           </CustomTextField>
                         )}
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Pais</Typography>
                       <Controller
@@ -751,6 +760,63 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                               </MenuItem>
                             ))}
                           </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={2} lg={2}>
+                      <Typography>Puede crear mas vendedores?</Typography>
+                      <Controller
+                        name='puedeCrearVendedor'
+                        control={control}
+                        rules={{ required: false }}
+                        render={({ field }) => (
+                          <FormControlLabel
+                            control={
+                              <Switch
+                                {...field}
+                                checked={field.value || false}
+                                onChange={e => {
+                                  field.onChange(e.target.checked)
+                                  setPuedeCrear(prev => !prev)
+                                  reset(formValues => ({
+                                    ...formValues,
+                                    cantidadVendedores: 0
+                                  }))
+                                }}
+                                color='primary'
+                              />
+                            }
+                            label={field.value ? 'Sí' : 'No'}
+                          />
+                        )}
+                      />
+                      {errors.puedeCrearVendedor && <Typography color='error'>This field is required.</Typography>}
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={2} lg={2}>
+                      <Typography>Cantidad de vendedores</Typography>
+                      <Controller
+                        name='cantidadVendedores'
+                        control={control}
+                        rules={{
+                          required: puedeCrear ? true : false,
+                          validate: value => {
+                            if (puedeCrear && value === 0) {
+                              return 'La cantidad de vendedores debe ser al menos 1.'
+                            }
+
+                            return true
+                          }
+                        }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            type='number'
+                            inputProps={{ min: 0 }}
+                            disabled={puedeCrear ? false : true}
+                            error={!!errors.cantidadVendedores}
+                            helperText={errors.cantidadVendedores ? errors.cantidadVendedores.message : ''}
+                          />
                         )}
                       />
                     </Grid>

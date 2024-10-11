@@ -12,6 +12,18 @@ export const GetVendedoresList = async params => {
   }
 }
 
+export const GetPermisosVendedor = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetPermisosVendedor?usuarioid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertVendedor = async params => {
   let data = {
     firstName: params.firstName,
@@ -26,6 +38,8 @@ export const InsertVendedor = async params => {
     paymentAgentExec: '',
     paisid: params.paisid,
     ciudadid: params.ciudadid,
+    cantidadVendedores: params.cantidadVendedores,
+    puedeCrearVendedor: params.puedeCrearVendedor == false ? 0 : 1,
     employee: {
       accountType: params.employee.accountType,
       address: params.employee.address, // REQUERED
@@ -37,7 +51,7 @@ export const InsertVendedor = async params => {
       civilStatus: 0, // REQUERED
       codEmployeer: params.employee.codEmployeer,
       commentSupervisor: params.employee.commentSupervisor,
-      companySelected: params.employee.companySelected,
+      companySelected: 'TB',
       conductUrl: params.employee.conductUrl,
       contractUrl: params.employee.contractUrl,
       createdAt: params.employee.createdAt,
@@ -72,12 +86,12 @@ export const InsertVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
-      startDate: new Date(params.employee.startDate), // REQUERED
+      startDate: new Date(2020, 8, 1), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
       turn: '0', // Turno
       imageUrl: params.employee.imageUrl,
-      pertainingCompany: params.employee.pertainingCompany, // Requered
+      pertainingCompany: 'TB', // Requered
       urlimagen: params.employee.urlimagen
     }
   }
@@ -115,7 +129,6 @@ export const EditVendedor = async params => {
     lastName: params.lastName,
     birthDate: new Date(2000, 8, 1),
     username: params.username,
-    password: '@tennos2024',
     email: params.email,
     salesPersonCode: '0',
     supportSellerCode: params.supportSellerCode,
@@ -123,6 +136,8 @@ export const EditVendedor = async params => {
     paymentAgentExec: '',
     paisid: params.paisid,
     ciudadid: params.ciudadid,
+    cantidadVendedores: params.cantidadVendedores,
+    puedeCrearVendedor: params.puedeCrearVendedor == false ? 0 : 1,
     employee: {
       accountType: params.employee.accountType,
       address: params.employee.address, // REQUERED
@@ -134,7 +149,7 @@ export const EditVendedor = async params => {
       civilStatus: 0, // REQUERED
       codEmployeer: params.employee.codEmployeer,
       commentSupervisor: params.employee.commentSupervisor,
-      companySelected: params.employee.companySelected,
+      companySelected: 'TB',
       conductUrl: params.employee.conductUrl,
       contractUrl: params.employee.contractUrl,
       createdAt: params.employee.createdAt,
@@ -169,12 +184,12 @@ export const EditVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
-      startDate: new Date(params.employee.startDate), // REQUERED
+      startDate: new Date(2020, 8, 1), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
       turn: '0', // Turno
       imageUrl: params.employee.imageUrl,
-      pertainingCompany: params.employee.pertainingCompany, // Requered
+      pertainingCompany: 'TB', // Requered
       urlimagen: params.employee.urlimagen,
       UserID: params.employee.UserID,
       Id: params.employee.Id,
