@@ -86,12 +86,12 @@ export const InsertVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
-      startDate: new Date(params.employee.startDate), // REQUERED
+      startDate: new Date(2020, 8, 1), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
       turn: '0', // Turno
       imageUrl: params.employee.imageUrl,
-      pertainingCompany: params.employee.pertainingCompany, // Requered
+      pertainingCompany: 'TB', // Requered
       urlimagen: params.employee.urlimagen
     }
   }
@@ -184,12 +184,12 @@ export const EditVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
-      startDate: new Date(params.employee.startDate), // REQUERED
+      startDate: new Date(2020, 8, 1), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
       turn: '0', // Turno
       imageUrl: params.employee.imageUrl,
-      pertainingCompany: params.employee.pertainingCompany, // Requered
+      pertainingCompany: 'TB', // Requered
       urlimagen: params.employee.urlimagen,
       UserID: params.employee.UserID,
       Id: params.employee.Id,
