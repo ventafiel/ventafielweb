@@ -66,6 +66,9 @@ import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
 import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import Button from '@mui/material/Button';
+import ClientCreationForm from '@/components/CRM/Clientes/DIalogCLientCreation'
+import { atom, useAtom } from 'jotai'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -124,6 +127,8 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
+const ClientCreationFormTypeAtom = atom<number>(0)
+
 const TableCRM = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
@@ -143,6 +148,12 @@ const TableCRM = () => {
 
   const [openInfo, setOpenInfo] = useState<boolean>(false)
 
+  const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
+
+  const [ClientCreationFormType, setClientCreationFormType] = useAtom(ClientCreationFormTypeAtom)
+
+  //const [FormType, setFormType] = useAtom(ClientCreationFormTypeAtom)
+
   useEffect(() => {
     GetClientesList(valor.companycode).then(response => {
       if (Array.isArray(response)) {
@@ -156,6 +167,15 @@ const TableCRM = () => {
       setOpenInfo(true)
       setDataDatails(rowdata)
     }
+
+  }
+
+  const OpenClientEditForm = (rowdata: any, typeOfForm: number) => {
+    if (typeOfForm = 1) {
+      setOpenClientCreation(true);
+      setClientCreationFormType(typeOfForm);
+      setDataDatails(rowdata)
+    }
   }
 
   const handleClose = () => {
@@ -164,6 +184,11 @@ const TableCRM = () => {
 
   const handleCloseUpdate = () => {
     setOpenInfo(false)
+  }
+
+  const openClientCreationModal = () => {
+    setOpenClientCreation(true);
+    setClientCreationFormType(0);
   }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -182,6 +207,16 @@ const TableCRM = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       handleClickOpen(row.original, 0)
+                    }
+                  }
+                },
+                {
+                  text: 'Editar Cliente',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      OpenClientEditForm(row.original, 1)
                     }
                   }
                 }
@@ -316,7 +351,7 @@ const TableCRM = () => {
       }),
       columnHelper.accessor('verProductos', {
         header: 'Ver Productos',
-        cell: ({}) => (
+        cell: ({ }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -370,6 +405,7 @@ const TableCRM = () => {
     },
     initialState: {
       pagination: {
+        pageIndex: 0,
         pageSize: 10
       }
     },
@@ -396,7 +432,7 @@ const TableCRM = () => {
   return (
     <div>
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
-
+      <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} />
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
@@ -410,6 +446,9 @@ const TableCRM = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Button variant="contained" size="medium" onClick={openClientCreationModal}>
+              <i className='tabler-plus' />  Agregar Cliente
+            </Button>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}

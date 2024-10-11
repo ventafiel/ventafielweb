@@ -22,6 +22,14 @@ export type VendedoresTableTypes = {
   paisid: number | null
   ciudad: number | null
   ciudadid: number | null
+  cantidadVendedores: number
+  puedeCrearVendedor: boolean
+  supervisados: number
+}
+
+export type Permisos = {
+  cantidadVendedores: number
+  puedeCrearVendedor: boolean
 }
 
 export type Employee = {
@@ -109,6 +117,8 @@ export type VendedoresModel = {
   paymentAgentExec: string
   paisid: number
   ciudadid: number
+  cantidadVendedores: number
+  puedeCrearVendedor: boolean
   employee: Employee
 }
 

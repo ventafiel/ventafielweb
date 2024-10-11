@@ -855,6 +855,7 @@
         "Descripcion": "Descripcion(Opcional)",
         "Precios": "Precios",
         "ProductsDetails": "Detalles del producto",
+        "Inventory": "Inventario",
         "variants": "Variantes",
         "PrecioBase": "Precio Base",
         "PurchasePrice": "Precio de compra",

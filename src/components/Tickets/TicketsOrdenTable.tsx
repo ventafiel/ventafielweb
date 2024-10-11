@@ -9,7 +9,7 @@ import Card from '@mui/material/Card'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import OptionMenu from '@/@core/components/option-menu'
-import CircularProgress from '@mui/material/CircularProgress'
+// import CircularProgress from '@mui/material/CircularProgress'
 import Buttonexport from '@/components/utils/Buttonexport'
 import Button from '@mui/material/Button'
 
@@ -658,7 +658,8 @@ const TicketsOrdenTable = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress disableShrink />
+                    No data available
+                    {/* <CircularProgress disableShrink /> */}
                   </td>
                 </tr>
               </tbody>
