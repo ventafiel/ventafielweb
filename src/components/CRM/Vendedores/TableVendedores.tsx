@@ -160,6 +160,7 @@ const TableVendedores = () => {
 
   const validatePermisos = () => {
     const cantidadVendedores = data.length
+
     if (permisos.cantidadVendedores == null || permisos.cantidadVendedores == undefined) {
       setStopCreate(false)
     } else if (permisos.cantidadVendedores == cantidadVendedores) {
