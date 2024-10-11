@@ -204,7 +204,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           civilStatus: data.employee.civilStatus, // REQUERED
           codEmployeer: data.employee.codEmployeer,
           commentSupervisor: data.employee.commentSupervisor,
-          companySelected: data.employee.pertainingCompany,
+          companySelected: 'TB',
           conductUrl: data.employee.conductUrl,
           contractUrl: data.employee.contractUrl,
           createdAt: data.employee.createdAt,
@@ -244,7 +244,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           superVisorID: Number(valor.sellerId), // Requered
           turn: data.employee.turn, // Turno
           imageUrl: data.employee.imageUrl,
-          pertainingCompany: data.employee.pertainingCompany, // Requered
+          pertainingCompany: 'TB', // Requered
           urlimagen: data.employee.urlimagen
         }
       }
