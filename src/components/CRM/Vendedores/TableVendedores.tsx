@@ -43,7 +43,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Employee, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
+import type { Employee, Permisos, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -62,7 +62,12 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import DialogNuevoVendedor from '@/components/CRM/Vendedores/DialogNuevoVendedor'
 import DialogEditVendedor from '@/components/CRM/Vendedores/DialogEditVendedor'
-import { DisableVendedor, GetEmpleadoByID, GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
+import {
+  DisableVendedor,
+  GetEmpleadoByID,
+  GetPermisosVendedor,
+  GetVendedoresList
+} from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 import { crearVendedorResponse, updateVendedor } from '@/components/Tutorial/atom'
@@ -136,6 +141,8 @@ const TableVendedores = () => {
   // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
+  const [permisos, setPermisos] = useState<Permisos>({ puedeCrearVendedor: false, cantidadVendedores: 0 })
+  const [stopCreate, setStopCreate] = useState<boolean>(false)
 
   //const [updated, setUpdateTable] = useState(false)
   const getIdVendedor = (data: string) => {
@@ -155,6 +162,33 @@ const TableVendedores = () => {
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  const validatePermisos = () => {
+    const cantidadVendedores = data.length
+    if (permisos.cantidadVendedores == null || permisos.cantidadVendedores == undefined) {
+      setStopCreate(false)
+    } else if (permisos.cantidadVendedores == cantidadVendedores) {
+      setStopCreate(true)
+    } else if (cantidadVendedores < permisos.cantidadVendedores) {
+      setStopCreate(false)
+    } else if (cantidadVendedores > permisos.cantidadVendedores) {
+      setStopCreate(true)
+    }
+  }
+
+  useEffect(() => {
+    validatePermisos()
+  }, [update, data, permisos])
+
+  useEffect(() => {
+    GetPermisosVendedor(valor.usuarioid).then(response => {
+      setPermisos({
+        ...permisos,
+        puedeCrearVendedor: response.PuedeCrearVendedor,
+        cantidadVendedores: response.CantidadVendedores
+      })
+    })
+  }, [])
 
   useEffect(() => {
     if (responseVendedor) {
@@ -202,7 +236,14 @@ const TableVendedores = () => {
   }, [moreInfo])
 
   const handleNuevoOpen = () => {
-    setOpenNuevo(true)
+    if (!stopCreate) {
+      setOpenNuevo(true)
+    } else {
+      setAlert({ message: 'Ya alcanzaste el limite de vendedores que puedes crear', severity: 'warning' })
+      setTimeout(() => {
+        setAlert(null)
+      }, 12000)
+    }
   }
 
   const handleClose = () => {
@@ -224,28 +265,32 @@ const TableVendedores = () => {
         cell: ({ row }) => (
           <OptionMenu
             iconClassName='text-[22px] text-textSecondary'
-            options={[
-              {
-                text: 'Modificar',
-                icon: 'tabler-edit text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: async () => {
-                    handleClickOpen(row.original, 0)
-                  }
-                }
-              },
-              {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: async () => {
-                    handleClickOpen(row.original, 1)
-                  }
-                }
-              }
-            ]}
+            options={
+              permisos.puedeCrearVendedor
+                ? [
+                    {
+                      text: 'Modificar',
+                      icon: 'tabler-edit text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-2 text-textSecondary',
+                        onClick: async () => {
+                          handleClickOpen(row.original, 0)
+                        }
+                      }
+                    },
+                    {
+                      text: 'Eliminar',
+                      icon: 'tabler-trash text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-2 text-textSecondary',
+                        onClick: async () => {
+                          handleClickOpen(row.original, 1)
+                        }
+                      }
+                    }
+                  ]
+                : []
+            }
           />
         ),
         enableSorting: false
@@ -267,11 +312,13 @@ const TableVendedores = () => {
           </div>
         )
       }),
-      columnHelper.accessor('nombre', {
+      columnHelper.accessor('supervisados', {
         header: 'supervisados',
-        cell: ({}) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3' style={{ justifyContent: 'center' }}>
-            <Typography className='font-medium' color='text.primary'></Typography>
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.supervisados}
+            </Typography>
           </div>
         )
       }),
@@ -325,7 +372,7 @@ const TableVendedores = () => {
         )
       })
     ],
-    []
+    [permisos.puedeCrearVendedor]
   )
 
   const table = useReactTable({
@@ -417,7 +464,12 @@ const TableVendedores = () => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
-            <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+            <Button
+              variant='contained'
+              color='primary'
+              disabled={!permisos.puedeCrearVendedor}
+              onClick={handleNuevoOpen}
+            >
               <i className='tabler-plus text-[24px]'></i>Nuevo
             </Button>
             {/* <ButtonCrear

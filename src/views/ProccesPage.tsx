@@ -28,10 +28,11 @@ const MaskImg = styled('img')({
   zIndex: -1
 })
 
-const Progress = ({ mode }: { mode: SystemMode }) => {
+const NotFound = ({ mode }: { mode: SystemMode }) => {
   // Vars
   const darkImg = '/images/pages/misc-mask-dark.png'
   const lightImg = '/images/pages/misc-mask-light.png'
+  const datos = JSON.parse(window.localStorage.getItem('Values')!)
 
   // Hooks
   const theme = useTheme()
@@ -48,7 +49,7 @@ const Progress = ({ mode }: { mode: SystemMode }) => {
           <Typography variant='h4'>Page In Progress ⚠️</Typography>
           <Typography>we couldn&#39;t find the page you are looking for.</Typography>
         </div>
-        <Button href='/' component={Link} variant='contained'>
+        <Button href={datos.tipoUsuariO == 'v' ? '/CRM' : '/MyCompany'} component={Link} variant='contained'>
           Back To Home
         </Button>
         <img
@@ -68,4 +69,4 @@ const Progress = ({ mode }: { mode: SystemMode }) => {
   )
 }
 
-export default Progress
+export default NotFound
