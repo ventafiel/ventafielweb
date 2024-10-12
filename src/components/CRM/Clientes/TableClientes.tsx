@@ -66,6 +66,7 @@ import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
 import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import CustomSelectVendedores from '../CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -136,10 +137,14 @@ const TableCRM = () => {
   const [data, setData] = useState<Array<ClientesTableTypes>>([])
 
   //const [updated, setUpdateTable] = useState(false)
+  const getIdVendedor = (data: string) => {
+    setSeller(data)
+  }
 
   const [dataDetails, setDataDatails] = useState()
 
   //const [updated, setUpdateTable] = useState(false)
+  const [, setSeller] = useState('0')
 
   const [openInfo, setOpenInfo] = useState<boolean>(false)
 
@@ -407,6 +412,7 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
+              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

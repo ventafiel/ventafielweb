@@ -64,6 +64,7 @@ import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
 import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto'
 import DialogEditProspecto from '@/components/CRM/DialogEditProspecto'
 import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi'
+import CustomSelectVendedores from './CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -134,6 +135,7 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
   const [openEdit, setOpenEdit] = useState<boolean>(false)
+  const [, setSeller] = useState('0')
 
   const [dataEdit, setDataForEdit] = useState()
   const [dialogType /* setDialogType */] = useState<number>(0)
@@ -142,6 +144,10 @@ const TableCRM = () => {
   const param = {
     companycode: valor.companycode,
     page: contador
+  }
+
+  const getIdVendedor = (data: string) => {
+    setSeller(data)
   }
 
   useEffect(() => {
@@ -374,6 +380,7 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
+              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

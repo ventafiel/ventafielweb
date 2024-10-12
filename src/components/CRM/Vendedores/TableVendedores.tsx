@@ -67,6 +67,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 import { crearVendedorResponse, updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
+import CustomSelectVendedores from '../CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -137,6 +138,9 @@ const TableVendedores = () => {
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
 
   //const [updated, setUpdateTable] = useState(false)
+  const getIdVendedor = (data: string) => {
+    setSeller(data)
+  }
 
   const [, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
@@ -146,6 +150,7 @@ const TableVendedores = () => {
   const [dialogType /* setDialogType */] = useState<number>(0)
   const [responseVendedor] = useAtom(crearVendedorResponse)
   const [update, setUpdate] = useAtom(updateVendedor)
+  const [, setSeller] = useState('0')
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -397,6 +402,7 @@ const TableVendedores = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
+              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

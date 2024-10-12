@@ -169,3 +169,7 @@ export type SupervisorFilterType = {
   id: number
   fullName: string
 }
+export type SellerType = {
+  sellerId: number
+  nombre: string
+}
