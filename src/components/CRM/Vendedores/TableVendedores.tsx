@@ -165,6 +165,7 @@ const TableVendedores = () => {
 
   const validatePermisos = () => {
     const cantidadVendedores = data.length
+
     if (permisos.cantidadVendedores == null || permisos.cantidadVendedores == undefined) {
       setStopCreate(false)
     } else if (permisos.cantidadVendedores == cantidadVendedores) {
@@ -268,27 +269,27 @@ const TableVendedores = () => {
             options={
               permisos.puedeCrearVendedor
                 ? [
-                    {
-                      text: 'Modificar',
-                      icon: 'tabler-edit text-[22px]',
-                      menuItemProps: {
-                        className: 'flex items-center gap-2 text-textSecondary',
-                        onClick: async () => {
-                          handleClickOpen(row.original, 0)
-                        }
-                      }
-                    },
-                    {
-                      text: 'Eliminar',
-                      icon: 'tabler-trash text-[22px]',
-                      menuItemProps: {
-                        className: 'flex items-center gap-2 text-textSecondary',
-                        onClick: async () => {
-                          handleClickOpen(row.original, 1)
-                        }
+                  {
+                    text: 'Modificar',
+                    icon: 'tabler-edit text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        handleClickOpen(row.original, 0)
                       }
                     }
-                  ]
+                  },
+                  {
+                    text: 'Eliminar',
+                    icon: 'tabler-trash text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        handleClickOpen(row.original, 1)
+                      }
+                    }
+                  }
+                ]
                 : []
             }
           />
