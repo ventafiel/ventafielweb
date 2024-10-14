@@ -39,6 +39,7 @@ export const InsertProspecto = async params => {
     email: params.email,
     vatRegistrationNumber: params.vatRegistrationNumber,
     salesPersonCode: String(params.salesPersonCode),
+    TypePlan: String(params.TypePlan),
     salesPersonName: params.salesPersonName
   }
 
@@ -73,6 +74,7 @@ export const EditProspecto = async params => {
     contactCode: params.contactCode,
     sellerId: params.sellerId,
     companyId: params.companyId,
+    TypePlan: String(params.TypePlan),
     type: params.type
   }
 

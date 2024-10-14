@@ -46,4 +46,6 @@ export type CustomerType = {
   equipo_bateria: string
   equipo_memoria: string
   vencimiento: Date | null
+  typePlan: string
+
 }
