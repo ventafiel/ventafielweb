@@ -35,6 +35,11 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props)
             nombre: 'Plan Avanzado {}',
             value: 'Plan Avanzado {}',
             key: 3
+        },
+        {
+            nombre: 'Todos',
+            value: '',
+            key: 3
         }
     ]
 

@@ -57,7 +57,6 @@ import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>;
-    includes: FilterFn<unknown>; // Añadir la nueva función de filtro aquí
   }
   interface FilterMeta {
     itemRank: RankingInfo;
@@ -80,14 +79,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed;
 };
 
-// Función de filtro includes
-const includesFilter: FilterFn<any> = (row, columnId, filterValue) => {
-  const cellValue = row.getValue(columnId);
 
-  if (cellValue === undefined || cellValue === null) return false;
-
-  return cellValue.toString().toLowerCase().includes(filterValue.toLowerCase());
-};
 
 // Componente de entrada con debounce
 const DebouncedInput = ({
@@ -141,7 +133,7 @@ const TableCRM = () => {
   const param = useMemo(() => ({
     companycode: valor.companycode,
     page: contador,
-    typePlan: typePlanFilter, // Añadir el filtro a los parámetros
+    typeplan: typePlanFilter, // Añadir el filtro a los parámetros
   }), [valor.companycode, contador, typePlanFilter]);
 
   // Obtener los datos de la API
@@ -166,6 +158,22 @@ const TableCRM = () => {
   useEffect(() => {
     setData([]);
     setContador(1);
+    console.log(typePlanFilter)
+
+    GetProspectosList(param).then(response => {
+      console.log('Datos recibidos:', response); // Para depuración
+
+      if (Array.isArray(response)) {
+        setData(prevData => {
+          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
+          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
+
+          return [...prevData, ...uniqueData];
+        });
+      }
+    }).catch(error => {
+      console.error('Error al obtener los prospectos:', error);
+    });
   }, [typePlanFilter]);
 
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
@@ -346,8 +354,7 @@ const TableCRM = () => {
               </Typography>
             </div>
           </div>
-        ),
-        filterFn: 'includes', // Especificar la función de filtro
+        )
       }),
     ],
     []
@@ -358,7 +365,6 @@ const TableCRM = () => {
     columns,
     filterFns: {
       fuzzy: fuzzyFilter,
-      includes: includesFilter, // Añadir la nueva función de filtro
     },
     state: {
       rowSelection,
