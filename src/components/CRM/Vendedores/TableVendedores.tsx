@@ -72,6 +72,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 import { crearVendedorResponse, updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
+import CustomSelectVendedores from '../CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -144,6 +145,9 @@ const TableVendedores = () => {
   const [stopCreate, setStopCreate] = useState<boolean>(false)
 
   //const [updated, setUpdateTable] = useState(false)
+  const getIdVendedor = (data: string) => {
+    setSeller(data)
+  }
 
   const [, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
@@ -153,6 +157,7 @@ const TableVendedores = () => {
   const [dialogType /* setDialogType */] = useState<number>(0)
   const [responseVendedor] = useAtom(crearVendedorResponse)
   const [update, setUpdate] = useAtom(updateVendedor)
+  const [, setSeller] = useState('0')
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -160,6 +165,7 @@ const TableVendedores = () => {
 
   const validatePermisos = () => {
     const cantidadVendedores = data.length
+
     if (permisos.cantidadVendedores == null || permisos.cantidadVendedores == undefined) {
       setStopCreate(false)
     } else if (permisos.cantidadVendedores == cantidadVendedores) {
@@ -263,27 +269,27 @@ const TableVendedores = () => {
             options={
               permisos.puedeCrearVendedor
                 ? [
-                    {
-                      text: 'Modificar',
-                      icon: 'tabler-edit text-[22px]',
-                      menuItemProps: {
-                        className: 'flex items-center gap-2 text-textSecondary',
-                        onClick: async () => {
-                          handleClickOpen(row.original, 0)
-                        }
-                      }
-                    },
-                    {
-                      text: 'Eliminar',
-                      icon: 'tabler-trash text-[22px]',
-                      menuItemProps: {
-                        className: 'flex items-center gap-2 text-textSecondary',
-                        onClick: async () => {
-                          handleClickOpen(row.original, 1)
-                        }
+                  {
+                    text: 'Modificar',
+                    icon: 'tabler-edit text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        handleClickOpen(row.original, 0)
                       }
                     }
-                  ]
+                  },
+                  {
+                    text: 'Eliminar',
+                    icon: 'tabler-trash text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        handleClickOpen(row.original, 1)
+                      }
+                    }
+                  }
+                ]
                 : []
             }
           />
@@ -444,6 +450,7 @@ const TableVendedores = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
+              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
