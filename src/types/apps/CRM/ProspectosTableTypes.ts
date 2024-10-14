@@ -23,4 +23,5 @@ export type ProspectosTableTypes = {
   isEnabled?: boolean
   contactCode?: string
   companyId?: string
+  typePlan?: string
 }

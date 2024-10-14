@@ -254,6 +254,7 @@ const UserListTable = () => {
     []
   )
 
+
   const table = useReactTable({
     data: data as OfertasType[],
     columns,
