@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Divider, Grid, MenuItem, styled } from '@mui/material'
+import { Avatar, Box, Divider, Grid, styled } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -15,7 +15,7 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-import { InsertProspecto, GetSellers, GetVendedorById } from '@/libs/CRMApi/ProspectosRequestApi'
+import { InsertProspecto, GetVendedorById } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
 
 type FormDataType = {
@@ -82,7 +82,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   //const [value, setValue] = useState<FormDataType>()
 
   // States
-  const [salesName, SetSalesName] = useState<any>('')
+  //const [salesName, SetSalesName] = useState<any>('')
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,

@@ -17,7 +17,7 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-import { EditProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
+import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -81,7 +81,6 @@ const StyledBox = styled(Box)(() => ({
 }))
 
 const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
 
 
   const handleClose = () => {
@@ -89,7 +88,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   }
 
   const [files, setFiles] = useState<File[]>([])
-  const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
+
+  //const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
     salesPersonName: '',
@@ -180,13 +180,13 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     //updateTable()
   }
 
-  useEffect(() => {
+  /* useEffect(() => {
     GetSellers(valor.sellerId).then(response => {
       if (Array.isArray(response)) {
         setVendedores(response)
       }
     })
-  }, [open])
+  }, [open]) */
 
   return (
     <>

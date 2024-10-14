@@ -208,12 +208,18 @@ const TableVendedores = () => {
 
   useEffect(() => {
     if (estado == 'TODOS') {
+
       setFilterData(data)
+
     } else if (estado == 'ACT') {
+
       const filteredData = data.filter(item => item.status === 'ACT');
+
       setFilterData(filteredData)
     } else if (estado == 'INA') {
+
       const filteredData = data.filter(item => item.status === 'INA');
+
       setFilterData(filteredData)
     }
   }, [estado, data])
