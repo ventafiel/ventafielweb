@@ -131,7 +131,9 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
+
 const TableVendedores = () => {
+
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -141,8 +143,10 @@ const TableVendedores = () => {
   // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<VendedoresTableTypes>>([])
+  const [filterData, setFilterData] = useState<Array<VendedoresTableTypes>>([])
   const [permisos, setPermisos] = useState<Permisos>({ puedeCrearVendedor: false, cantidadVendedores: 0 })
   const [stopCreate, setStopCreate] = useState<boolean>(false)
+  const [estado, setEstado] = useState<string>('TODOS')
 
   //const [updated, setUpdateTable] = useState(false)
   const getIdVendedor = (vendorCode: string) => {
@@ -217,6 +221,24 @@ const TableVendedores = () => {
     })
   }, [update, seller])
 
+  useEffect(() => {
+    if (estado == 'TODOS') {
+
+      setFilterData(data)
+
+    } else if (estado == 'ACT') {
+
+      const filteredData = data.filter(item => item.status === 'ACT');
+
+      setFilterData(filteredData)
+    } else if (estado == 'INA') {
+
+      const filteredData = data.filter(item => item.status === 'INA');
+
+      setFilterData(filteredData)
+    }
+  }, [estado, data])
+
   const [moreInfo, setMoreInfo] = useState<Employee>()
 
   const handleClickOpen = (row: VendedoresTableTypes, type: number) => {
@@ -235,7 +257,8 @@ const TableVendedores = () => {
     if (moreInfo) {
       const params = {
         id: moreInfo?.id,
-        usuarioid: dataEdit?.usuarioid
+        usuarioid: dataEdit?.usuarioid,
+        currentState: moreInfo?.status
       }
 
       DisableVendedor(params).then(() => {
@@ -288,8 +311,8 @@ const TableVendedores = () => {
                     }
                   },
                   {
-                    text: 'Eliminar',
-                    icon: 'tabler-trash text-[22px]',
+                    text: row.original.status == 'ACT' ? 'Inactivar' : 'Activar',
+                    icon: 'tabler-eye text-[22px]',
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',
                       onClick: async () => {
@@ -347,6 +370,14 @@ const TableVendedores = () => {
           </div>
         )
       }),
+      columnHelper.accessor('status', {
+        header: 'Estado',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.status}
+          </Typography>
+        )
+      }),
 
       columnHelper.accessor('telefono', {
         header: 'telefono',
@@ -385,7 +416,7 @@ const TableVendedores = () => {
   )
 
   const table = useReactTable({
-    data: data as VendedoresTableTypes[],
+    data: filterData as VendedoresTableTypes[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -459,6 +490,16 @@ const TableVendedores = () => {
                 className='is-[250px]'
               />
               <CustomSelectVendedores getIdVendedor={getIdVendedor} />
+              <CustomTextField
+                select
+                value={estado}
+                className='is-[150px]'
+                onChange={e => setEstado(e.target.value)}
+              >
+                <MenuItem value='TODOS'>Todos</MenuItem>
+                <MenuItem value='ACT'>Activos</MenuItem>
+                <MenuItem value='INA'>Inactivos</MenuItem>
+              </CustomTextField>
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

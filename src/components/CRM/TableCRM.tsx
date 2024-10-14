@@ -1,27 +1,22 @@
-'use client'
+'use client';
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react';
 
 // Next Imports
-// import Link from 'next/link'
-// import { useParams } from 'next/navigation'
+import { useParams } from 'next/navigation';
 
 // MUI Imports
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-
-// import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import MenuItem from '@mui/material/MenuItem'
-
-import TablePagination from '@mui/material/TablePagination'
-
-import type { TextFieldProps } from '@mui/material/TextField'
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Typography from '@mui/material/Typography';
+import MenuItem from '@mui/material/MenuItem';
+import TablePagination from '@mui/material/TablePagination';
+import { Button, Grid } from '@mui/material';
 
 // Third-party Imports
-import classnames from 'classnames'
-import { rankItem } from '@tanstack/match-sorter-utils'
+import classnames from 'classnames';
+import { rankItem } from '@tanstack/match-sorter-utils';
 import {
   createColumnHelper,
   flexRender,
@@ -33,130 +28,157 @@ import {
   getFacetedMinMaxValues,
   getPaginationRowModel,
   getSortedRowModel
-} from '@tanstack/react-table'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-
-import Buttonexport from '@/components/utils/Buttonexport'
-
-// Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// import type { ThemeColor } from '@core/types'
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-
-// import type { Locale } from '@configs/i18n'
+} from '@tanstack/react-table';
+import type { ColumnDef, FilterFn, ColumnFiltersState } from '@tanstack/react-table';
+import type { RankingInfo } from '@tanstack/match-sorter-utils';
 
 // Component Imports
+import Buttonexport from '@/components/utils/Buttonexport';
+import TablePaginationComponent from '@components/TablePaginationComponent';
+import CustomTextField from '@core/components/mui/TextField';
+import OptionMenu from '@/@core/components/option-menu';
+import DialogGenerarLink from '@/components/CRM/DialogGenerarLink';
+import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto';
+import DialogEditProspecto from '@/components/CRM/DialogEditProspecto';
+import FiltroTipoPlan from './FiltroTipoPlan';
+import type { TextFieldProps } from '@mui/material/TextField'
 
-import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
+import { TraduccionPages } from '@/utils/TraduccionPages';
+import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
 
 // Style Imports
-import tableStyles from '@core/styles/table.module.css'
-import { Button, Grid } from '@mui/material'
-import { useParams } from 'next/navigation'
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import OptionMenu from '@/@core/components/option-menu'
-import DialogGenerarLink from '@/components/CRM/DialogGenerarLink'
-import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto'
-import DialogEditProspecto from '@/components/CRM/DialogEditProspecto'
-import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi'
+import tableStyles from '@core/styles/table.module.css';
+
+// Type Imports
+import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
 import CustomSelectVendedores from './CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
-    fuzzy: FilterFn<unknown>
+    fuzzy: FilterFn<unknown>;
   }
   interface FilterMeta {
-    itemRank: RankingInfo
+    itemRank: RankingInfo;
   }
 }
 
 type ProductsTypesWithAction = ProspectosTableTypes & {
-  action?: string
-}
+  action?: string;
+};
 
+// Función de filtro fuzzy
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
-  const itemRank = rankItem(row.getValue(columnId), value)
+  const itemRank = rankItem(row.getValue(columnId), value);
 
-  // Store the itemRank info
   addMeta({
+
     itemRank
-  })
+  });
 
-  // Return if the item should be filtered in/out
-  return itemRank.passed
-}
+  return itemRank.passed;
+};
 
+
+
+// Componente de entrada con debounce
 const DebouncedInput = ({
   value: initialValue,
   onChange,
   debounce = 500,
   ...props
 }: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
+  value: string | number;
+  onChange: (value: string | number) => void;
+  debounce?: number;
 } & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
+  const [value, setValue] = useState(initialValue);
 
   useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
+    setValue(initialValue);
+  }, [initialValue]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
+      onChange(value);
+    }, debounce);
 
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+    return () => clearTimeout(timeout);
+  }, [value, debounce, onChange]);
 
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />;
+};
 
-const columnHelper = createColumnHelper<ProductsTypesWithAction>()
+const columnHelper = createColumnHelper<ProductsTypesWithAction>();
 
 const TableCRM = () => {
-  const params = useParams()
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [globalFilter, setGlobalFilter] = useState('')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const params = useParams();
+  const [rowSelection, setRowSelection] = useState({});
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [typePlanFilter, setTypePlanFilter] = useState<string>('');
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const valor = JSON.parse(localStorage.getItem('Values')!);
 
-  const [data, setData] = useState<Array<ProspectosTableTypes>>([])
+  const [data, setData] = useState<Array<ProspectosTableTypes>>([]);
 
-  const [openGenerar, setOpenGenerar] = useState<boolean>(false)
-  const [openNuevo, setOpenNuevo] = useState<boolean>(false)
-  const [openEdit, setOpenEdit] = useState<boolean>(false)
+  const [openGenerar, setOpenGenerar] = useState<boolean>(false);
+  const [openNuevo, setOpenNuevo] = useState<boolean>(false);
+  const [openEdit, setOpenEdit] = useState<boolean>(false);
   const [seller, setSeller] = useState('0')
   const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
-  const [dataEdit, setDataForEdit] = useState()
-  const [dialogType /* setDialogType */] = useState<number>(0)
-  const [contador, setContador] = useState(1)
+  const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
+  const [dialogType /* setDialogType */] = useState<number>(0);
+  const [contador, setContador] = useState(1);
 
-  const param = {
+  // Definir los parámetros de la solicitud, incluyendo el filtro si está aplicado
+  const param = useMemo(() => ({
     companycode: valor.companycode,
     sellerId: seller,
-    page: contador
-  }
+    page: contador,
+    typeplan: typePlanFilter, // Añadir el filtro a los parámetros
+  }), [valor.companycode, contador, typePlanFilter]);
 
   const getIdVendedor = (vendorCode: string) => {
 
     setSeller(vendorCode);
   }
 
+  // Obtener los datos de la API
   useEffect(() => {
     GetProspectosList(param).then(response => {
+      console.log('Datos recibidos:', response); // Para depuración
+
       if (Array.isArray(response)) {
-        setData(prevData => [...prevData, ...response])
+        setData(prevData => {
+          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
+          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
+
+          return [...prevData, ...uniqueData];
+        });
+      }
+    }).catch(error => {
+      console.error('Error al obtener los prospectos:', error);
+    });
+  }, [param]);
+
+  // Resetear los datos y el contador cuando el filtro cambia
+  useEffect(() => {
+    setData([]);
+    setContador(1);
+    console.log(typePlanFilter)
+
+    GetProspectosList(param).then(response => {
+      console.log('Datos recibidos:', response); // Para depuración
+
+      if (Array.isArray(response)) {
+        setData(prevData => {
+          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
+          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
+
+          return [...prevData, ...uniqueData];
+        });
 
         if (firstData.length === 0) {
           setFirstData(response)
@@ -164,33 +186,60 @@ const TableCRM = () => {
 
       }
     })
-  }, [contador, seller])
+  }, [contador, typePlanFilter, seller])
 
-  const handleClickOpen = (rowdata: any, type: number) => {
-    if (type == 0) {
-      setOpenEdit(true)
-      setDataForEdit(rowdata)
-    } else if (type == 1) {
-      setOpenGenerar(true)
-    } else if (type == 2) {
+  const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
+    if (type === 0) {
+      setOpenEdit(true);
+      setDataForEdit(rowdata);
+    } else if (type === 1) {
+      setOpenGenerar(true);
+      setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
+    } else if (type === 2) {
+      // Implementar la lógica de eliminación si es necesario
     }
-  }
+  };
 
   const handleNuevoOpen = () => {
-    setOpenNuevo(true)
-  }
+    setOpenNuevo(true);
+  };
 
   const handleClose = () => {
-    setOpenGenerar(false)
-    setOpenNuevo(false)
-    setOpenEdit(false)
-  }
+    setOpenGenerar(false);
+    setOpenNuevo(false);
+    setOpenEdit(false);
+  };
 
   const handleCloseUpdate = () => {
-    setOpenGenerar(false)
-    setOpenNuevo(false)
-    setOpenEdit(false)
+    setOpenGenerar(false);
+    setOpenNuevo(false);
+    setOpenEdit(false);
+  };
+
+  // const ValorData = (datos: string) => {
+  //   setTypePlanFilter(datos);
+  // };
+
+
+  const ValorData = (datos: String) => {
+    setTypePlanFilter(String(datos));
+
   }
+
+  // Actualizar columnFilters cuando cambia typePlanFilter
+  useEffect(() => {
+    if (typePlanFilter) {
+      setColumnFilters((old) => [
+        ...old.filter((f) => f.id !== 'typePlan'),
+        { id: 'typePlan', value: typePlanFilter },
+      ]);
+    } else {
+      setColumnFilters((old) => old.filter((f) => f.id !== 'typePlan'));
+    }
+
+    // Depuración: Verificar los filtros de columna
+    console.log('Column Filters:', columnFilters);
+  }, [typePlanFilter]);
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -207,7 +256,7 @@ const TableCRM = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      handleClickOpen(row.original, 0)
+                      handleClickOpen(row.original, 0);
                     }
                   }
                 },
@@ -217,7 +266,7 @@ const TableCRM = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      handleClickOpen(row.original, 1)
+                      handleClickOpen(row.original, 1);
                     }
                   }
                 },
@@ -227,7 +276,7 @@ const TableCRM = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      handleClickOpen(row.original, 2)
+                      handleClickOpen(row.original, 2);
                     }
                   }
                 }
@@ -284,7 +333,7 @@ const TableCRM = () => {
         )
       }),
       columnHelper.accessor('city', {
-        header: 'ciudad',
+        header: 'Ciudad',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -296,7 +345,7 @@ const TableCRM = () => {
         )
       }),
       columnHelper.accessor('type', {
-        header: 'tipo',
+        header: 'Tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -306,58 +355,70 @@ const TableCRM = () => {
             </div>
           </div>
         )
-      })
+      }),
+      columnHelper.accessor('typePlan', {
+        header: 'Tipo de Plan',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.typePlan}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
     ],
     []
-  )
+  );
 
   const table = useReactTable({
     data: data as ProspectosTableTypes[],
     columns,
     filterFns: {
-      fuzzy: fuzzyFilter
+      fuzzy: fuzzyFilter,
     },
     state: {
       rowSelection,
-      globalFilter
+      globalFilter,
+      columnFilters, // Incluir columnFilters en el estado
     },
-    initialState: {
-      pagination: {
-        pageSize: 10
-      }
-    },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters, // Manejar cambios en columnFilters
+    getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
-  })
+    getFacetedMinMaxValues: getFacetedMinMaxValues(),
+    initialState: {
+      pagination: {
+        pageSize: 10,
+      },
+    },
+    enableRowSelection: true,
+    globalFilterFn: fuzzyFilter,
+  });
 
   useEffect(() => {
     const handlePageChange = () => {
-      const pagina = table.getState().pagination.pageIndex + 1
-
-      const resultado = pagina / 10
-
-      const entero = Number.isInteger(resultado)
+      const pagina = table.getState().pagination.pageIndex + 1;
+      const resultado = pagina / 10;
+      const entero = Number.isInteger(resultado);
 
       if (entero && resultado >= contador) {
-        setContador(resultado + 1)
+        setContador(resultado + 1);
       }
-    }
+    };
 
-    handlePageChange()
-  }, [table.getState().pagination.pageIndex])
+    handlePageChange();
+  }, [table.getState().pagination.pageIndex, contador]);
 
   return (
     <div>
+      {/* Diálogos */}
       <DialogGenerarLink
         open={openGenerar}
         onClose={handleClose}
@@ -378,6 +439,8 @@ const TableCRM = () => {
         type={dialogType}
         data={dataEdit}
       />
+
+      {/* Contenido de la Tabla */}
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
@@ -389,6 +452,9 @@ const TableCRM = () => {
                 className='is-[250px]'
               />
               <CustomSelectVendedores getIdVendedor={getIdVendedor} />
+
+
+              <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -398,19 +464,14 @@ const TableCRM = () => {
               onChange={e => table.setPageSize(Number(e.target.value))}
               className='is-[70px]'
             >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
+              <MenuItem value={10}>10</MenuItem>
+              <MenuItem value={25}>25</MenuItem>
+              <MenuItem value={50}>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
             <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
               <i className='tabler-plus text-[24px]'></i>Nuevo
             </Button>
-            {/* <ButtonCrear
-            buttonTitle={TraduccionPages(params).Referimiento.ReferidosTabla.nuevoReferido}
-            Dialog={DialogNuevoReferido}
-            updateTable={updateTable}
-          /> */}
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
@@ -425,14 +486,14 @@ const TableCRM = () => {
                           <div
                             className={classnames({
                               'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
+                              'cursor-pointer select-none': header.column.getCanSort(),
                             })}
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {{
                               asc: <i className='tabler-chevron-up text-xl' />,
-                              desc: <i className='tabler-chevron-down text-xl' />
+                              desc: <i className='tabler-chevron-down text-xl' />,
                             }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
                           </div>
                         </>
@@ -462,7 +523,7 @@ const TableCRM = () => {
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
-                    )
+                    );
                   })}
               </tbody>
             )}
@@ -474,13 +535,13 @@ const TableCRM = () => {
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
-            table.setPageIndex(page)
+            table.setPageIndex(page);
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
     </div>
-  )
-}
+  );
+};
 
-export default TableCRM
+export default TableCRM;

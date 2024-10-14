@@ -3,7 +3,7 @@ import { CrmApi } from '../ApiConfi'
 export const GetProspectosList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}`,
+      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}&typeplan=${params.typeplan}`,
       {
         method: 'GET'
       }
@@ -27,6 +27,18 @@ export const GetSellers = async params => {
   }
 }
 
+export const GetVendedorById = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorById?SellerId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertProspecto = async params => {
   let data = {
     companyName: params.companyName,
@@ -39,6 +51,7 @@ export const InsertProspecto = async params => {
     email: params.email,
     vatRegistrationNumber: params.vatRegistrationNumber,
     salesPersonCode: String(params.salesPersonCode),
+    TypePlan: String(params.TypePlan),
     salesPersonName: params.salesPersonName
   }
 
@@ -56,7 +69,6 @@ export const InsertProspecto = async params => {
 }
 
 export const EditProspecto = async params => {
-  debugger
   let data = {
     id: params.id,
     companyName: params.companyName,
@@ -73,6 +85,7 @@ export const EditProspecto = async params => {
     contactCode: params.contactCode,
     sellerId: params.sellerId,
     companyId: params.companyId,
+    TypePlan: String(params.TypePlan),
     type: params.type
   }
 

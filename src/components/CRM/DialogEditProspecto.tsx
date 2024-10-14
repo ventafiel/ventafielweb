@@ -17,7 +17,8 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-import { EditProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
+import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
+import FiltroTipoPlan from './FiltroTipoPlan'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -43,6 +44,7 @@ type FormDataType = {
   contactCode?: string
   companyId?: string
   type?: number
+  typePlan?: string
 }
 
 type PropCreate = {
@@ -80,15 +82,22 @@ const StyledBox = styled(Box)(() => ({
   }
 }))
 
-const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
+
 
   const handleClose = () => {
     onClose()
   }
 
+  const ValorData = (datos: String) => {
+    setFormData({ ...formData, typePlan: String(datos) })
+
+  }
+
+
   const [files, setFiles] = useState<File[]>([])
-  const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
+
+  //const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
     salesPersonName: '',
@@ -105,7 +114,9 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     salesPersonCode: '',
     fullName: '',
     isEnabled: false,
-    type: 0
+    type: 0,
+    typePlan: ''
+
   }
 
   // States
@@ -115,7 +126,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     if (data) {
       setFormData({
         id: data.id,
-        salesPersonName: data.salesPersonName || '',
+        salesPersonName: data.sellerName || '',
         companyName: data.companyName || '',
         vatRegistrationNumber: data.vatRegistrationNumber || '',
         address: data.contactAddress || '',
@@ -131,7 +142,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
         isEnabled: data.isEnabled || false,
         contactCode: data.contactCode || '',
         companyId: data.companyId || '',
-        type: data.type || 0
+        type: data.type || 0,
+        typePlan: data.typePlan
       })
     }
   }, [data])
@@ -168,7 +180,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       salesPersonCode: formData.salesPersonCode,
       salesPersonName: formData.salesPersonName,
       contactCode: formData.contactCode,
-      companyId: formData.companyId,
+      companyId: 'TB',
       type: formData.type
     }
 
@@ -179,13 +191,13 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     //updateTable()
   }
 
-  useEffect(() => {
+  /* useEffect(() => {
     GetSellers(valor.sellerId).then(response => {
       if (Array.isArray(response)) {
         setVendedores(response)
       }
     })
-  }, [open])
+  }, [open]) */
 
   return (
     <>
@@ -207,7 +219,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            Nuevo Prospecto
+            Modificar Prospecto
           </Typography>
           <DialogCloseButton
             onClick={handleClose}
@@ -255,7 +267,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Nombre de la compañia</Typography>
                       <CustomTextField
                         name='companyName'
@@ -264,7 +276,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         fullWidth
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>RNC</Typography>
                       <CustomTextField
                         name='rnc'
@@ -274,7 +286,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       />
                     </Grid>
 
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
                       <Typography>Tipo</Typography>
                       <CustomTextField
                         select
@@ -285,34 +297,6 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       >
                         <MenuItem value={1}>1</MenuItem>
                         <MenuItem value={2}>2</MenuItem>
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={3} lg={3}>
-                      <Typography>Vendedor</Typography>
-                      <CustomTextField
-                        select
-                        name='vendedor'
-                        value={formData.salesPersonCode}
-                        onChange={e => {
-                          const selectedOption = vendedores.find(option => option.salesPersonCode === e.target.value)
-
-                          setFormData({
-                            ...formData,
-                            salesPersonCode: e.target.value,
-                            salesPersonName: selectedOption?.fullName
-                          })
-                        }}
-                        fullWidth
-                      >
-                        {vendedores.map(option => (
-                          <MenuItem
-                            key={option.salesPersonCode}
-                            value={option.salesPersonCode}
-                            disabled={option.isEnabled ? true : false}
-                          >
-                            {option.fullName}
-                          </MenuItem>
-                        ))}
                       </CustomTextField>
                     </Grid>
                     <Grid item xs={12} sm={8} md={6} lg={6}>
@@ -334,6 +318,12 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       >
                         <MenuItem value='Santo Domingo'>Santo Domingo</MenuItem>
                       </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                      <Typography>Tipo de Plan</Typography>
+
+                      <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={formData.typePlan} />
+
                     </Grid>
                   </Grid>
 
@@ -422,4 +412,4 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   )
 }
 
-export default DialogNuevoProspecto
+export default DialogEditProspecto
