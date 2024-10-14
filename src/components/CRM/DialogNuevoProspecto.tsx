@@ -17,6 +17,7 @@ import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { InsertProspecto, GetVendedorById } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
+import FiltroTipoPlan from './FiltroTipoPlan'
 
 type FormDataType = {
   nombre?: string
@@ -83,6 +84,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
 
   // States
   //const [salesName, SetSalesName] = useState<any>('')
+  const [TypePlan, SetTypePlan] = useState<String>('')
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -153,13 +155,21 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
         email: data.email,
         sellerId: valor.sellerId,
         salesPersonCode: valor.sellerId,
-        salesPersonName: vendedores[0]?.nombre ?? ''
+        salesPersonName: vendedores[0]?.nombre ?? '',
+        TypePlan: TypePlan
       }
 
       InsertProspecto(params)
       onCloseUpdate()
       reset()
     }
+  }
+
+
+  const ValorData = (datos: String) => {
+    SetTypePlan(datos)
+    console.log(datos, 'desde datos')
+
   }
 
   return (
@@ -281,7 +291,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={8} md={6} lg={4}>
                       <Typography>Ciudad</Typography>
                       <Controller
                         name='city'
@@ -298,6 +308,13 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                           />
                         )}
                       />
+
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                      <Typography>Tipo de Plan</Typography>
+
+                      <FiltroTipoPlan size='' ValorData={ValorData} />
+
                     </Grid>
                   </Grid>
 

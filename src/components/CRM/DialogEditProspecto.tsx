@@ -18,6 +18,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
+import FiltroTipoPlan from './FiltroTipoPlan'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -43,6 +44,7 @@ type FormDataType = {
   contactCode?: string
   companyId?: string
   type?: number
+  typePlan?: string
 }
 
 type PropCreate = {
@@ -87,6 +89,12 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     onClose()
   }
 
+  const ValorData = (datos: String) => {
+    setFormData({ ...formData, typePlan: String(datos) })
+
+  }
+
+
   const [files, setFiles] = useState<File[]>([])
 
   //const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
@@ -106,7 +114,9 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     salesPersonCode: '',
     fullName: '',
     isEnabled: false,
-    type: 0
+    type: 0,
+    typePlan: ''
+
   }
 
   // States
@@ -132,7 +142,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         isEnabled: data.isEnabled || false,
         contactCode: data.contactCode || '',
         companyId: data.companyId || '',
-        type: data.type || 0
+        type: data.type || 0,
+        typePlan: data.typePlan
       })
     }
   }, [data])
@@ -169,7 +180,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       salesPersonCode: formData.salesPersonCode,
       salesPersonName: formData.salesPersonName,
       contactCode: formData.contactCode,
-      companyId: formData.companyId,
+      companyId: 'TB',
       type: formData.type
     }
 
@@ -307,6 +318,12 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       >
                         <MenuItem value='Santo Domingo'>Santo Domingo</MenuItem>
                       </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                      <Typography>Tipo de Plan</Typography>
+
+                      <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={formData.typePlan} />
+
                     </Grid>
                   </Grid>
 
