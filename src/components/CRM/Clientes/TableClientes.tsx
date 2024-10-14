@@ -69,6 +69,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import Button from '@mui/material/Button';
 import ClientCreationForm from '@/components/CRM/Clientes/DIalogCLientCreation'
 import { atom, useAtom } from 'jotai'
+import DialogClientDisable from './DialogClientDisable'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -154,6 +155,8 @@ const TableCRM = () => {
 
   //const [FormType, setFormType] = useAtom(ClientCreationFormTypeAtom)
 
+  const [DisableClient, setDisableClient] = useState<boolean>(false)
+
   useEffect(() => {
     GetClientesList(valor.companycode).then(response => {
       if (Array.isArray(response)) {
@@ -176,6 +179,17 @@ const TableCRM = () => {
       setClientCreationFormType(typeOfForm);
       setDataDatails(rowdata)
     }
+  }
+
+  const handleClientDisable = (rowdata: any) => {
+    console.log("Data: ", rowdata)
+    setDataDatails(rowdata)
+    setDisableClient(true)
+
+  }
+
+  const OnCloseDisableDialog = (val: boolean) => {
+    setDisableClient(val)
   }
 
   const handleClose = () => {
@@ -217,6 +231,16 @@ const TableCRM = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       OpenClientEditForm(row.original, 1)
+                    }
+                  }
+                },
+                {
+                  text: 'Deshabilitar Cliente',
+                  icon: 'tabler-accessible-off text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClientDisable(row.original)
                     }
                   }
                 }
@@ -431,6 +455,7 @@ const TableCRM = () => {
 
   return (
     <div>
+      <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
       <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} />
       <Card>

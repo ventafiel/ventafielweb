@@ -24,6 +24,8 @@ import { atom, useAtom } from 'jotai'
 //import { useResetAtom } from 'jotai/utils'
 import { CreateClient, UpdateClient } from '@/libs/CRMApi/ClientesRequestApi'
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
+import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
+import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes'
 
 export const RunSubmitFormAtom = atom<boolean>(false)
 
@@ -115,6 +117,9 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
     const [validationErros, setValidationErrors] = useAtom(ValidationErrorsAtom)
 
 
+    const [pais, setPais] = useState<Array<Pais>>([])
+    const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
+    const [paisid, setPaisId] = useState(0)
 
     const [clientInformationForm, setclientInformationForm] = useAtom(ClientInformationForm)
 
@@ -125,6 +130,10 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
     }, [RowDataToEdit])
 
     useEffect(() => {
+
+        GetPais().then(response => {
+            setPais(response)
+        })
 
         if (ClientFormType === 1) {
 
@@ -177,6 +186,13 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
         }
     }, [openClientCreationModal, ClientFormType, RowDataToEdit, setclientInformationForm])
 
+    useEffect(() => {
+        if (paisid !== 0) {
+            GetCiudad(paisid).then(response => {
+                setCiudad(response)
+            })
+        }
+    }, [paisid])
     // Functions Form
 
     useEffect(() => {
@@ -281,6 +297,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             CreateClient(params)
 
             closeClientCreationModal(false);
+            setOpen(false)
         }
     }
 
@@ -308,6 +325,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             UpdateClient(params)
 
             closeClientCreationModal(false);
+            setOpen(false)
         }
 
     }
@@ -391,17 +409,24 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                                 }))}
                             >
 
-                                {
-                                    Countries.map((country) => (
-                                        <MenuItem key={country.code} value={country.code}>{country.name}</MenuItem>
-                                    ))
-                                }
+                                {pais?.map(option => (
+                                    <MenuItem
+                                        key={option.paisid}
+                                        value={option.nombre}
+                                        onClick={() => {
+                                            setPaisId(option.paisid)
+                                        }}
+                                    >
+                                        {option.nombre}
+                                    </MenuItem>
+                                ))}
 
                             </CustomTextField>
                         </Grid>
                         <Grid item xs={4}>
                             <CustomTextField
                                 error={!!validationErros.BusinessCity}
+                                select
                                 fullWidth
                                 label={TraduccionPages(params).CRM.FormClientes.BusinessCity}
                                 defaultValue={clientInformationForm.BusinessCity}
@@ -412,7 +437,15 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                                     ...prevForm,
                                     BusinessCity: e.target.value
                                 }))}
-                            />
+                            >
+                                {ciudad?.map(option => (
+                                    <MenuItem key={option.ciudadid} value={option.nombre}>
+                                        {option.nombre}
+                                    </MenuItem>
+                                ))}
+
+                            </CustomTextField>
+
                         </Grid>
                         <Grid item xs={4}>
                             <CustomTextField
@@ -486,7 +519,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             <DialogActions className='dialog-actions-dense'>
                 <Button onClick={handleClose}>Descartar</Button>
                 {ClientFormType === 0 && <Button onClick={SubmmitForm}>{TraduccionPages(params).CRM.FormClientes.Create}</Button>}
-                {ClientFormType === 1 && <Button onClick={SubmmitEditForm}>{TraduccionPages(params).CRM.FormClientes.Edit}Editar</Button>}
+                {ClientFormType === 1 && <Button onClick={SubmmitEditForm}>{TraduccionPages(params).CRM.FormClientes.Edit}</Button>}
             </DialogActions>
         </Dialog>
     )
