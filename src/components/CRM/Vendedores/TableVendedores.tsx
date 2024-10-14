@@ -145,8 +145,9 @@ const TableVendedores = () => {
   const [stopCreate, setStopCreate] = useState<boolean>(false)
 
   //const [updated, setUpdateTable] = useState(false)
-  const getIdVendedor = (data: string) => {
-    setSeller(data)
+  const getIdVendedor = (vendorCode: string) => {
+
+    setSeller(vendorCode);
   }
 
   const [, setOpenGenerar] = useState<boolean>(false)
@@ -157,7 +158,8 @@ const TableVendedores = () => {
   const [dialogType /* setDialogType */] = useState<number>(0)
   const [responseVendedor] = useAtom(crearVendedorResponse)
   const [update, setUpdate] = useAtom(updateVendedor)
-  const [, setSeller] = useState('0')
+  const [seller, setSeller] = useState('0')
+  const [firstData, setFirstData] = useState<Array<VendedoresTableTypes>>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -202,12 +204,18 @@ const TableVendedores = () => {
   }, [responseVendedor])
 
   useEffect(() => {
-    GetVendedoresList(valor.sellerId).then(response => {
+    GetVendedoresList(seller).then(response => {
       if (Array.isArray(response)) {
         setData(response)
+
+        if (firstData.length == 0) {
+          setFirstData(response)
+        }
       }
+
+
     })
-  }, [update])
+  }, [update, seller])
 
   const [moreInfo, setMoreInfo] = useState<Employee>()
 

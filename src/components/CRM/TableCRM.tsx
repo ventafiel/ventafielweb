@@ -135,7 +135,8 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false)
   const [openNuevo, setOpenNuevo] = useState<boolean>(false)
   const [openEdit, setOpenEdit] = useState<boolean>(false)
-  const [, setSeller] = useState('0')
+  const [seller, setSeller] = useState('0')
+  const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
   const [dataEdit, setDataForEdit] = useState()
   const [dialogType /* setDialogType */] = useState<number>(0)
@@ -143,20 +144,27 @@ const TableCRM = () => {
 
   const param = {
     companycode: valor.companycode,
+    sellerId: seller,
     page: contador
   }
 
-  const getIdVendedor = (data: string) => {
-    setSeller(data)
+  const getIdVendedor = (vendorCode: string) => {
+
+    setSeller(vendorCode);
   }
 
   useEffect(() => {
     GetProspectosList(param).then(response => {
       if (Array.isArray(response)) {
         setData(prevData => [...prevData, ...response])
+
+        if (firstData.length === 0) {
+          setFirstData(response)
+        }
+
       }
     })
-  }, [contador])
+  }, [contador, seller])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
