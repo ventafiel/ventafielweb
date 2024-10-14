@@ -126,6 +126,7 @@ const Transition = React.forwardRef(function Transition(
 
 const TableEstadoCuentaCRM = () => {
   const { setCurrentStep } = useTour()
+  const valor = JSON.parse(localStorage.getItem('Values')!)
   const [rowSelection, setRowSelection] = useState({})
   const [estado, setEStado] = useState('null')
   const [year, setYear] = useState('0')
@@ -140,7 +141,8 @@ const TableEstadoCuentaCRM = () => {
   const params = {
     closed: estado,
     year: year,
-    month: month
+    month: month,
+    sellerId: valor.sellerId
   }
 
   useEffect(() => {
