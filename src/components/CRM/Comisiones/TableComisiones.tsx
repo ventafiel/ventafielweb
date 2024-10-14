@@ -61,6 +61,7 @@ import { GetComisionesReportList, GetDetalleComisionPorMes } from '@/libs/CRMApi
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 import DetalleComisionDrawer from './DetalleComisionDrawer'
+import CustomSelectVendedores from '../CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -130,16 +131,45 @@ const TableVentas = () => {
   const [totalComision, setTotalComision] = useState(0)
   const [mes, setMes] = useState(0)
 
+  const [seller, setSeller] = useState('0')
+
   const [data, setData] = useState<Array<ComisionesTableTypes>>([])
+  const [firstData, setFirstData] = useState<Array<ComisionesTableTypes>>([])
+
+  const getIdVendedor = (data: string) => {
+    setSeller(data)
+  }
+
   const [dataDatail, setDataDetail] = useState<Array<Sale>>([])
 
   useEffect(() => {
-    GetComisionesReportList(year).then(response => {
+    const params = {
+      year: year,
+      seller: seller
+    }
+
+    GetComisionesReportList(params).then(response => {
       if (Array.isArray(response)) {
         setData(response)
+
+        if (firstData.length == 0) {
+          setFirstData(response)
+        }
       }
     })
-  }, [year])
+  }, [year, seller])
+
+  // useEffect(() => {
+  //   try {
+  //     const parmas = { seller: seller }
+
+  //     GetComisionesReportList(parmas).then(result => {
+  //       setData(result)
+  //     })
+  //   } catch (error) {
+  //     console.error('Error fetching customers:', error)
+  //   }
+  // }, [seller])
 
   const handleClickOpen = (row: ComisionesTableTypes, month: number) => {
     const sellerId = String(row.sellerId).padStart(2, '0')
@@ -476,6 +506,17 @@ const TableVentas = () => {
                     </MenuItem>
                   ))}
                 </CustomTextField>
+                {/* <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[250px]'>
+                  <MenuItem key={'0'} value={'0'}>
+                    Vendedores
+                  </MenuItem>
+                  {firstData.map(option => (
+                    <MenuItem key={option.sellerId} value={String(option.sellerId)}>
+                      {option.sellerName}
+                    </MenuItem>
+                  ))}
+                </CustomTextField> */}
+                <CustomSelectVendedores getIdVendedor={getIdVendedor} />
               </div>
             </div>
             <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
