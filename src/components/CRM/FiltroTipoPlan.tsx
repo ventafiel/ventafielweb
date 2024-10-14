@@ -17,23 +17,23 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props)
 
     const dataFiltro = [
         {
-            nombre: 'Plan Personal {}',
-            value: 'Plan Personal {}',
+            nombre: 'Plan Personal {2,000}',
+            value: 'Plan Personal {2,000}',
             key: 0
         },
         {
-            nombre: 'Plan Basico {}',
-            value: 'Plan Basico {}',
+            nombre: 'Plan Basico {4,000}',
+            value: 'Plan Basico {4,000}',
             key: 1
         },
         {
-            nombre: 'Plan Superior {}',
-            value: 'Plan Superrior {}',
+            nombre: 'Plan Superior {7,000}',
+            value: 'Plan Superrior {7,000}',
             key: 2
         },
         {
-            nombre: 'Plan Avanzado {}',
-            value: 'Plan Avanzado {}',
+            nombre: 'Plan Avanzado {10,000}',
+            value: 'Plan Avanzado {10,000}',
             key: 3
         },
         {
