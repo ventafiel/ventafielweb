@@ -69,6 +69,7 @@ import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetEmpresasByEmpresaid } from '@/libs/UserData'
+import Buttonexport from '../utils/Buttonexport'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -787,6 +788,7 @@ const TableClientes = ({ param }: Props) => {
               placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
               className='is-[250px]'
             />
+            <Buttonexport data={data} />
             <Button
               size='medium'
               variant='contained'

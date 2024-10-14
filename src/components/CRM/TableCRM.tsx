@@ -53,6 +53,7 @@ import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+import CustomSelectVendedores from './CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -124,6 +125,7 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
+  const [, setSeller] = useState('0')
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
@@ -135,6 +137,10 @@ const TableCRM = () => {
     page: contador,
     typeplan: typePlanFilter, // Añadir el filtro a los parámetros
   }), [valor.companycode, contador, typePlanFilter]);
+
+  const getIdVendedor = (data: string) => {
+    setSeller(data)
+  }
 
   // Obtener los datos de la API
   useEffect(() => {
@@ -439,6 +445,7 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
+              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
 
 
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
