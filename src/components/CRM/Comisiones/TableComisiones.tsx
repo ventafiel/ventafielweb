@@ -55,9 +55,9 @@ import tableStyles from '@core/styles/table.module.css'
 //import { Grid } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type { ComisionesTableTypes, Sale } from '@/types/apps/CRM/ComisionesTableTypes'
+import type { ComisionesTableTypes, Sale, filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 
-import { GetComisionesReportList, GetDetalleComisionPorMes } from '@/libs/CRMApi/ComisionesRequestApi'
+import { GetAllSupervisor, GetComisionesReportList, GetDetalleComisionPorMes } from '@/libs/CRMApi/ComisionesRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 import DetalleComisionDrawer from './DetalleComisionDrawer'
@@ -125,6 +125,7 @@ const TableVentas = () => {
   const [rowSelection, setRowSelection] = useState({})
 
   const [globalFilter, setGlobalFilter] = useState('')
+  const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [year, setYear] = useState('2024')
   const [open, setOpen] = useState(false)
   const [total, setTotal] = useState(0)
@@ -141,6 +142,12 @@ const TableVentas = () => {
   }
 
   const [dataDatail, setDataDetail] = useState<Array<Sale>>([])
+
+  useEffect(() => {
+    GetAllSupervisor().then(response => {
+      setSupervisores(response)
+    })
+  }, [])
 
   useEffect(() => {
     const params = {

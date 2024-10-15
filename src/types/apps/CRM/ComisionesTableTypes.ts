@@ -39,3 +39,15 @@ export type ComisionesDetalleTableTypes = {
   total_sales_count: number
   ventas: Sale[]
 }
+
+export type filtroSupervisores = {
+  supervisorData: {
+    usuarioid: number
+    nombre: string
+    foto: string | undefined
+    correo: string
+    sellerId: number
+    superViserSellerId: number
+  }
+  sellerIdSupervisados: number[]
+}
