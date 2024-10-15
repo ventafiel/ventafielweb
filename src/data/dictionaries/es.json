@@ -1162,6 +1162,20 @@
       "estado_de_cuenta": "Estado de Cuenta",
       "entrenamiento": "Entrenamiento",
       "Tutoriales": "Tutoriales"
+    },
+    "FormClientes": {
+      "Title": "Creación de  Cliente",
+      "BusinessName": "Nombre de la Empresa",
+      "BusinessRNC": "RNC de la Empresa",
+      "BusinessAdress": "Dirección",
+      "BusinessCountry": "País",
+      "BusinessCity": "Ciudad",
+      "BusinessState": "Sector/Estado",
+      "BusinessPhone": "Teléfono",
+      "BusinessEmail": "Correo Electronico",
+      "ClientType": "Tipo de Cliente",
+      "Create": "Crear",
+      "Edit": "Editar"
     }
   },
   "Tutorial": {

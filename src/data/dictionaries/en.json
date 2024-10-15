@@ -1164,6 +1164,20 @@
       "estado_de_cuenta": "Account Statement",
       "entrenamiento": "Training",
       "Tutoriales": "Tutorials"
+    },
+    "FormClientes": {
+      "Title": "Client Creation",
+      "BusinessName": "Business Name",
+      "BusinessRNC": "Business RNC",
+      "BusinessAdress": "Address",
+      "BusinessCountry": "Country",
+      "BusinessCity": "City",
+      "BusinessState": "Sector/State",
+      "BusinessPhone": "Phone",
+      "BusinessEmail": "Email",
+      "ClientType": "Type of Client",
+      "Create": "Create",
+      "Edit": "Edit"
     }
   },
   "Tutorial": {

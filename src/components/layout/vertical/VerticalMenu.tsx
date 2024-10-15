@@ -127,20 +127,29 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             >
               CRM
             </MenuItem>
-            <MenuItem href={`/${locale}/Entrenamiento`} icon={<i className='tabler-chart-candle' />}
+            <MenuItem href={`/${locale}/EntrenamientosCrm/VentasProducto`} icon={<i className='tabler-chart-candle' />}
               style={{ display: !VerificarMenVendedor('/Entrenamiento') ? 'none' : 'flex' }}
             >
               Entrenamientos
             </MenuItem>
-            <MenuItem href={`/${locale}/Tutoriales`} icon={<i className='tabler-player-play' />}
-              style={{ display: !VerificarMenVendedor('/Tutoriales') ? 'none' : 'flex' }}
+            <MenuItem href={`/${locale}/TutorialesCrm/Tutoriales`} icon={<i className='tabler-player-play' />}
+              style={{ display: !VerificarMenVendedor('/TutorialesCrm/Tutoriales') ? 'none' : 'flex' }}
             >
               Tutoriales
             </MenuItem>
-            <MenuItem href={`/${locale}/Soporte`} icon={<i className={`tabler-headset`} />}
+            <MenuItem href={`/${locale}/TerminosCondicionesCrm`} icon={<i className={`tabler-license`} />}
               style={{ display: !VerificarMenVendedor('/Soporte') ? 'none' : 'flex' }}
             >
-              Soporte
+              Terminos y Condiciones
+            </MenuItem>
+            <MenuItem
+              href={`/${locale}/Support`}
+              icon={<i className='tabler-headset' />}
+            >
+              {dictionary['navigation'].Soporte}
+            </MenuItem>
+            <MenuItem href={`/${locale}/login`} icon={<i className='tabler-logout' />}>
+              {dictionary['navigation'].Salir}
             </MenuItem>
           </MenuSection>
         ) : (

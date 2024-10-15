@@ -26,9 +26,11 @@ import { Vouchers } from '@/app/AppSubMenus/Comprobantes'
 import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
+import { TutorialesCrm } from '@/app/AppSubMenus/TutorialesCrm'
 import { Suscripciones } from '@/app/AppSubMenus/Suscripciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
+import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
 import { CRM } from '@/app/AppSubMenus/CRM'
 import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
@@ -117,6 +119,12 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/CRM'):
           data = await CRM(locale)
+          break
+        case pathname.includes('/TutorialesCrm'):
+          data = await TutorialesCrm(locale)
+          break
+        case pathname.includes('/EntrenamientosCrm'):
+          data = await EntrenamientosCrm(locale)
           break
         case pathname.includes('/Suscripciones'):
           data = await Suscripciones(locale)
@@ -264,22 +272,22 @@ const NavbarContent: React.FC = () => {
       <div className={classnames('flex items-center justify-between w-full')}>
         <MenuList
           className={`${'flex flex-row gap-4'} ${productName == 'home'
-              ? 'step-7'
-              : productName == 'Offers'
-                ? 'step-11'
-                : productName == 'Giftcard'
+            ? 'step-7'
+            : productName == 'Offers'
+              ? 'step-11'
+              : productName == 'Giftcard'
+                ? 'step-7'
+                : productName == 'Shopping'
                   ? 'step-7'
-                  : productName == 'Shopping'
-                    ? 'step-7'
-                    : productName == 'Sorteo'
-                      ? 'step-3'
-                      : productName == 'Vouchers'
-                        ? 'step-8'
-                        : productName == 'Tickets'
-                          ? 'step-4'
-                          : productName == 'MyCompany'
-                            ? 'step-11'
-                            : ''
+                  : productName == 'Sorteo'
+                    ? 'step-3'
+                    : productName == 'Vouchers'
+                      ? 'step-8'
+                      : productName == 'Tickets'
+                        ? 'step-4'
+                        : productName == 'MyCompany'
+                          ? 'step-11'
+                          : ''
             }`}
         >
           {' '}

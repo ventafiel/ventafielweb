@@ -1162,6 +1162,20 @@
       "estado_de_cuenta": "Relevé de Compte",
       "entrenamiento": "Formation",
       "Tutoriales": "Tutoriels"
+    },
+    "FormClientes": {
+      "Title": "Création de clients",
+      "BusinessName": "Nom de l'entreprise",
+      "BusinessRNC": "Entreprise RNC",
+      "BusinessAdress": "Adresse",
+      "BusinessCountry": "Pays",
+      "BusinessCity": "Ville",
+      "BusinessState": "Secteur/État",
+      "BusinessPhone": "Téléphone",
+      "BusinessEmail": "E-mail",
+      "ClientType": "Type de client",
+      "Create": "Créer",
+      "Edit": "Modifier"
     }
   },
   "Tutorial": {

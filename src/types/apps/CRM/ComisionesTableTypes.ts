@@ -12,7 +12,7 @@ export type ComisionesTableTypes = {
   octubre: number
   septiembre: number
   totals: number
-  sellerId: number
+  sellerId: string
   sellerName?: string
   year: string
   sellerCode: string
@@ -38,4 +38,16 @@ export type ComisionesDetalleTableTypes = {
   total_sales: number
   total_sales_count: number
   ventas: Sale[]
+}
+
+export type filtroSupervisores = {
+  supervisorData: {
+    usuarioid: number
+    nombre: string
+    foto: string | undefined
+    correo: string
+    sellerId: number
+    superViserSellerId: number
+  }
+  sellerIdSupervisados: number[]
 }
