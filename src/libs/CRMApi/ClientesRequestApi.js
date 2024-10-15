@@ -1,6 +1,6 @@
 
-import { CrmApi } from '../ApiConfi'
-import { MagyNetApi } from '../ApiConfi'
+import { CrmApi, MagyNetApi } from '../ApiConfi'
+
 
 export const GetClientesList = async params => {
   try {
@@ -22,6 +22,7 @@ export const CreateClient = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        ClientType: params.ClientType,
         Rnc_cedula: params.BusinessRNC,
         NombreDeEmpresa: params.BusinessName,
         Direccion: params.BusinessAdress,
@@ -73,6 +74,25 @@ export const UpdateClient = async params => {
           Telefono: params.ContactPhone,
           Correo: params.ContactEmail
         }
+      })
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const DisableClient = async params => {
+  try {
+    const response = await fetch(`${MagyNetApi}/customers/DisableCustomerInNavision`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        ClientCode: params.ClientCode,
+        Blocked: params.Blocked
       })
     })
 

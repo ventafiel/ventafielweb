@@ -1,7 +1,8 @@
 import * as React from 'react'
 // React Imports
 import { useState, useEffect, useRef/*, FormEvent*/ } from 'react'
-//import { useParams } from 'next/navigation'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -11,7 +12,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 //import DialogContentText from '@mui/material/DialogContentText'
 import Grid from '@mui/material/Grid';
-import Countries from '@/components/CRM/Clientes/ClientInformationData/CountriesList.js'
+// import Countries from '@/components/CRM/Clientes/ClientInformationData/CountriesList.js'
 
 // Component Imports
 import Box from '@mui/material/Box'
@@ -23,6 +24,8 @@ import { atom, useAtom } from 'jotai'
 //import { useResetAtom } from 'jotai/utils'
 import { CreateClient, UpdateClient } from '@/libs/CRMApi/ClientesRequestApi'
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
+import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
+import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes'
 
 export const RunSubmitFormAtom = atom<boolean>(false)
 
@@ -102,7 +105,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
         setOpen(false)
     }
 
-    //const params = useParams()
+    const params = useParams()
 
     //const resetClientInformationForm = useResetAtom(ClientInformationForm)
     //const [FormValidated, setFormValidated] = useAtom(ClientInformationFormValidationAtom)
@@ -114,6 +117,9 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
     const [validationErros, setValidationErrors] = useAtom(ValidationErrorsAtom)
 
 
+    const [pais, setPais] = useState<Array<Pais>>([])
+    const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
+    const [paisid, setPaisId] = useState(0)
 
     const [clientInformationForm, setclientInformationForm] = useAtom(ClientInformationForm)
 
@@ -124,6 +130,10 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
     }, [RowDataToEdit])
 
     useEffect(() => {
+
+        GetPais().then(response => {
+            setPais(response)
+        })
 
         if (ClientFormType === 1) {
 
@@ -176,6 +186,13 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
         }
     }, [openClientCreationModal, ClientFormType, RowDataToEdit, setclientInformationForm])
 
+    useEffect(() => {
+        if (paisid !== 0) {
+            GetCiudad(paisid).then(response => {
+                setCiudad(response)
+            })
+        }
+    }, [paisid])
     // Functions Form
 
     useEffect(() => {
@@ -280,6 +297,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             CreateClient(params)
 
             closeClientCreationModal(false);
+            setOpen(false)
         }
     }
 
@@ -307,6 +325,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             UpdateClient(params)
 
             closeClientCreationModal(false);
+            setOpen(false)
         }
 
     }
@@ -325,7 +344,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
 
     return (
         <Dialog open={open} onClose={handleClose} aria-labelledby='form-dialog-title' maxWidth={'lg'} fullWidth={true}>
-            <DialogTitle id='form-dialog-title'>Creación de  Cliente</DialogTitle>
+            <DialogTitle id='form-dialog-title'>{TraduccionPages(params).CRM.FormClientes.Title}</DialogTitle>
             <DialogContent>
                 <Box component='form' noValidate autoComplete='off' className='flex gap-10'>
                     <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
@@ -333,7 +352,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                             <CustomTextField
                                 error={!!validationErros.BusinessName}
                                 fullWidth
-                                label='Nombre de la Empresa'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessName}
                                 defaultValue={clientInformationForm.BusinessName}
                                 helperText={validationErros.BusinessName || ''}
                                 id='validation-error-helper-text'
@@ -348,7 +367,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                             <CustomTextField
                                 error={!!validationErros.BusinessRNC}
                                 fullWidth
-                                label='RNC de la Empresa'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessRNC}
                                 defaultValue={clientInformationForm.BusinessRNC}
                                 helperText={validationErros.BusinessRNC || ''}
                                 id='validation-error-helper-text'
@@ -363,7 +382,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                             <CustomTextField
                                 error={!!validationErros.BusinessAdress}
                                 fullWidth
-                                label='Dirección'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessAdress}
                                 defaultValue={clientInformationForm.BusinessAdress}
                                 helperText={validationErros.BusinessAdress || ''}
                                 id='validation-error-helper-text'
@@ -379,7 +398,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                                 error={!!validationErros.BusinessCountry}
                                 select
                                 fullWidth
-                                label='País'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessCountry}
                                 defaultValue={clientInformationForm.BusinessCountry}
                                 helperText={validationErros.BusinessCountry || ''}
                                 id='validation-error-helper-text'
@@ -390,19 +409,26 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                                 }))}
                             >
 
-                                {
-                                    Countries.map((country) => (
-                                        <MenuItem key={country.code} value={country.code}>{country.name}</MenuItem>
-                                    ))
-                                }
+                                {pais?.map(option => (
+                                    <MenuItem
+                                        key={option.paisid}
+                                        value={option.nombre}
+                                        onClick={() => {
+                                            setPaisId(option.paisid)
+                                        }}
+                                    >
+                                        {option.nombre}
+                                    </MenuItem>
+                                ))}
 
                             </CustomTextField>
                         </Grid>
                         <Grid item xs={4}>
                             <CustomTextField
                                 error={!!validationErros.BusinessCity}
+                                select
                                 fullWidth
-                                label='Ciudad'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessCity}
                                 defaultValue={clientInformationForm.BusinessCity}
                                 helperText={validationErros.BusinessCity || ''}
                                 id='validation-error-helper-text'
@@ -411,13 +437,21 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                                     ...prevForm,
                                     BusinessCity: e.target.value
                                 }))}
-                            />
+                            >
+                                {ciudad?.map(option => (
+                                    <MenuItem key={option.ciudadid} value={option.nombre}>
+                                        {option.nombre}
+                                    </MenuItem>
+                                ))}
+
+                            </CustomTextField>
+
                         </Grid>
                         <Grid item xs={4}>
                             <CustomTextField
                                 error={!!validationErros.BusinessState}
                                 fullWidth
-                                label='Sector/Estado'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessState}
                                 defaultValue={clientInformationForm.BusinessState}
                                 helperText={validationErros.BusinessState || ''}
                                 id='validation-error-helper-text'
@@ -432,8 +466,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                             <CustomTextField
                                 error={!!validationErros.BusinessPhone}
                                 fullWidth
-                                label='Teléfono'
-                                defaultValue={clientInformationForm.BusinessPhone}
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessPhone}
                                 helperText={validationErros.BusinessPhone || ''}
                                 id='validation-error-helper-text'
                                 value={clientInformationForm.BusinessPhone}
@@ -447,7 +480,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                             <CustomTextField
                                 error={!!validationErros.BusinessEmail}
                                 fullWidth
-                                label='Email'
+                                label={TraduccionPages(params).CRM.FormClientes.BusinessEmail}
                                 defaultValue={clientInformationForm.BusinessEmail}
                                 helperText={validationErros.BusinessEmail || ''}
                                 id='validation-error-helper-text'
@@ -463,7 +496,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
                                 error={!!validationErros.ClientType}
                                 select
                                 fullWidth
-                                label='Tipo de Cliente'
+                                label={TraduccionPages(params).CRM.FormClientes.ClientType}
                                 defaultValue={clientInformationForm.ClientType}
                                 helperText={validationErros.ClientType || ''}
                                 id='validation-error-helper-text'
@@ -485,8 +518,8 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             </DialogContent>
             <DialogActions className='dialog-actions-dense'>
                 <Button onClick={handleClose}>Descartar</Button>
-                {ClientFormType === 0 && <Button onClick={SubmmitForm}>Crear</Button>}
-                {ClientFormType === 1 && <Button onClick={SubmmitEditForm}>Editar</Button>}
+                {ClientFormType === 0 && <Button onClick={SubmmitForm}>{TraduccionPages(params).CRM.FormClientes.Create}</Button>}
+                {ClientFormType === 1 && <Button onClick={SubmmitEditForm}>{TraduccionPages(params).CRM.FormClientes.Edit}</Button>}
             </DialogActions>
         </Dialog>
     )
