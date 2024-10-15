@@ -16,7 +16,8 @@
     "Salir": "Exit",
     "Reservaciones": "Reservations",
     "Calendario": "Calendar",
-    "CRM": "Ventas"
+    "CRM": "Ventas",
+    "Suscripciones": "Subscriptions"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Customers",
@@ -1141,6 +1142,11 @@
       "botonCancelar": "Cancel",
       "fotoError": "You can only upload 2 files with a maximum size of 2 MB each."
     }
+  },
+  "Suscripciones": {
+    "Clientes": "Clients",
+    "Configuracion": "Configuration",
+    "Tutoriales": "Tutorials"
   },
   "Ofertas": {
     "Listado": "Listing",

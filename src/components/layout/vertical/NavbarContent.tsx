@@ -26,6 +26,7 @@ import { Vouchers } from '@/app/AppSubMenus/Comprobantes'
 import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
+import { Suscripciones } from '@/app/AppSubMenus/Suscripciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { CRM } from '@/app/AppSubMenus/CRM'
@@ -34,6 +35,7 @@ import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+
 
 // Importaciones de utilidades
 
@@ -115,6 +117,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/CRM'):
           data = await CRM(locale)
+          break
+        case pathname.includes('/Suscripciones'):
+          data = await Suscripciones(locale)
           break
         default:
           data = await getHome(locale)
@@ -233,7 +238,7 @@ const NavbarContent: React.FC = () => {
         color: index === selectedIndex ? '#ffffff' : 'inherit',
         padding: '8px 16px' // Adjust padding for horizontal spacing
       }}
-      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'} 
+      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
       ${setStepClass(item.name)}`}
     >
       {item.name}
@@ -258,8 +263,7 @@ const NavbarContent: React.FC = () => {
     <>
       <div className={classnames('flex items-center justify-between w-full')}>
         <MenuList
-          className={`${'flex flex-row gap-4'} ${
-            productName == 'home'
+          className={`${'flex flex-row gap-4'} ${productName == 'home'
               ? 'step-7'
               : productName == 'Offers'
                 ? 'step-11'
@@ -276,7 +280,7 @@ const NavbarContent: React.FC = () => {
                           : productName == 'MyCompany'
                             ? 'step-11'
                             : ''
-          }`}
+            }`}
         >
           {' '}
           {/* Adjusted for horizontal layout */}

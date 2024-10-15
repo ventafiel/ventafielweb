@@ -16,7 +16,8 @@
     "Salir": "الخروج",
     "Reservaciones": "الحجوزات",
     "Calendario": "التقويم",
-    "CRM": "Prospectos"
+    "CRM": "Prospectos",
+    "Suscripciones": "اشتراكات "
   },
   "FidelizacionSubmenu": {
     "Clientes": "الزبائن",
@@ -1136,6 +1137,11 @@
       "botonCancelar": "إلغاء",
       "fotoError": "يمكنك فقط تحميل 2 ملفات بحد أقصى 2 ميغابايت."
     }
+  },
+  "Suscripciones": {
+    "Clientes": "عملاء",
+    "Configuracion": "إعدادات",
+    "Tutoriales": "دروس"
   },
   "Ofertas": {
     "Listado": "قائمة",
