@@ -57,7 +57,7 @@ export const InsertProspecto = async params => {
 }
 
 export const EditProspecto = async params => {
-  debugger
+  // debugger
   let data = {
     id: params.id,
     companyName: params.companyName,
@@ -74,10 +74,11 @@ export const EditProspecto = async params => {
     contactCode: params.contactCode,
     sellerId: params.sellerId,
     companyId: params.companyId,
-    TypePlan: String(params.TypePlan),
+    TypePlan: String(params.typePlan),
     type: params.type
   }
 
+  
   try {
     await fetch(
       `${CrmApi}/CRM/EditProspecto?Id=${data.id}&SalesPersonCode=${data.salesPersonCode}&ContactCode=${data.contactCode}`,
