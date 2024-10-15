@@ -90,8 +90,7 @@ const TableDetalleComision = ({
   totalComision?: number
   mes: string
 }) => {
-  console.log('detalle')
-  console.log(detalle)
+
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -123,7 +122,7 @@ const TableDetalleComision = ({
       }),
       columnHelper.accessor('id', {
         header: 'Vendedor',
-        cell: ({}) => (
+        cell: ({ }) => (
           <div className='flex items-center gap-3'>
             <div className='flex'>
               <div className='mr-2'>{getAvatar({ avatar: '' })}</div>

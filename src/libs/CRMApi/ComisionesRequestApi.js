@@ -3,7 +3,7 @@ import { CrmApi } from '../ApiConfi'
 export const GetComisionesReportList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/Comisiones/GetComisionesReportList?YEAR=${params.year}&SellerCode=${String(params.seller)}`,
+      `${CrmApi}/CRM/Comisiones/GetComisionesReportList?Year=${params.year}&SellerCode=${String(params.seller)}`,
       {
         method: 'GET'
       }
@@ -23,6 +23,18 @@ export const GetDetalleComisionPorMes = async params => {
         method: 'GET'
       }
     )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAllSupervisor = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetAllSupervisor`, {
+      method: 'GET'
+    })
 
     return response.json()
   } catch (error) {

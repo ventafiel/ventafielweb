@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Divider, Grid, MenuItem, styled } from '@mui/material'
+import { Avatar, Box, Divider, Grid, styled } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -15,7 +15,7 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
-import { InsertProspecto, GetSellers } from '@/libs/CRMApi/ProspectosRequestApi'
+import { InsertProspecto, GetVendedorById } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
 import FiltroTipoPlan from './FiltroTipoPlan'
 
@@ -80,9 +80,10 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
 
   const [files, setFiles] = useState<File[]>([])
   const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
+  //const [value, setValue] = useState<FormDataType>()
 
   // States
-  const [salesName, SetSalesName] = useState<any>('')
+  //const [salesName, SetSalesName] = useState<any>('')
   const [TypePlan, SetTypePlan] = useState<String>('')
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -99,14 +100,20 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
   ))
 
-  useEffect(() => {
+  /* useEffect(() => {
     GetSellers(valor.sellerId).then(response => {
       if (Array.isArray(response)) {
         console.log(response)
         setVendedores(response)
       }
     })
-  }, [open])
+  }, [open]) */
+
+  useEffect(() => {
+    GetVendedorById(valor.sellerId).then(response => {
+      setVendedores([response])
+    })
+  }, [valor.sellerId])
 
   const {
     control,
@@ -125,7 +132,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       surName: '',
       phoneNumber: '',
       email: '',
-      sellerId: 0,
+      sellerId: valor.SellerId,
       fullName: '',
       isEnabled: false
     }
@@ -146,9 +153,9 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
         surName: data.surName,
         phoneNumber: data.phoneNumber,
         email: data.email,
-        sellerId: data.sellerId,
-        salesPersonCode: data.sellerId,
-        salesPersonName: salesName,
+        sellerId: valor.sellerId,
+        salesPersonCode: valor.sellerId,
+        salesPersonName: vendedores[0]?.nombre ?? '',
         TypePlan: TypePlan
       }
 
@@ -233,7 +240,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Nombre de la compañia</Typography>
                       <Controller
                         name='companyName'
@@ -248,7 +255,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>RNC</Typography>
                       <Controller
                         name='vatRegistrationNumber'
@@ -266,37 +273,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-
-                    <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Vendedor</Typography>
-                      <Controller
-                        name='sellerId'
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            fullWidth
-                            select
-                            {...(errors.sellerId && { error: true, helperText: 'This field is required.' })}
-                          >
-                            {vendedores.map(option => (
-                              <MenuItem
-                                key={option.sellerId}
-                                value={option.sellerId}
-                                disabled={option.isEnabled ? true : false}
-                                onClick={() => {
-                                  SetSalesName(option.nombre)
-                                }}
-                              >
-                                {option.nombre}
-                              </MenuItem>
-                            ))}
-                          </CustomTextField>
-                        )}
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Direccion</Typography>
                       <Controller
                         name='address'
