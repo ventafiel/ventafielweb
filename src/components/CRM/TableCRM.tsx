@@ -125,7 +125,8 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
-  const [, setSeller] = useState('0')
+  const [seller, setSeller] = useState('0')
+  const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
@@ -134,12 +135,14 @@ const TableCRM = () => {
   // Definir los parámetros de la solicitud, incluyendo el filtro si está aplicado
   const param = useMemo(() => ({
     companycode: valor.companycode,
+    sellerId: seller,
     page: contador,
     typeplan: typePlanFilter, // Añadir el filtro a los parámetros
   }), [valor.companycode, contador, typePlanFilter]);
 
-  const getIdVendedor = (data: string) => {
-    setSeller(data)
+  const getIdVendedor = (vendorCode: string) => {
+
+    setSeller(vendorCode);
   }
 
   // Obtener los datos de la API
@@ -176,11 +179,14 @@ const TableCRM = () => {
 
           return [...prevData, ...uniqueData];
         });
+
+        if (firstData.length === 0) {
+          setFirstData(response)
+        }
+
       }
-    }).catch(error => {
-      console.error('Error al obtener los prospectos:', error);
-    });
-  }, [typePlanFilter]);
+    })
+  }, [contador, typePlanFilter, seller])
 
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
     if (type === 0) {
