@@ -136,8 +136,10 @@ const TableVentas = () => {
 
   const [data, setData] = useState<Array<VentasTableTypes>>([])
 
-  const getIdVendedor = (data: string) => {
-    setSeller(data)
+  const getIdVendedor = (vendorCode: string) => {
+    //    setSeller(data)
+    console.log(vendorCode, 'VendorCode')
+    setSeller(vendorCode);
   }
 
   const [dataDatail, setDataDetail] = useState<Array<ItemType>>([])
@@ -513,7 +515,7 @@ const TableVentas = () => {
 
                   setCodeProductSales(e.target.value)
                 }}
-                className='is-[300px]'
+                className='is-[200px]'
               >
                 <MenuItem value='41020805'>Licencias de App</MenuItem>
                 <MenuItem value='41060000'>Ingresos App Ventafiel</MenuItem>

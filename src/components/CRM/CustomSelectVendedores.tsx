@@ -11,34 +11,9 @@ type Props = {
 function CustomSelectVendedores({ getIdVendedor }: Props) {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  // const vendedorEjemplo: VendedoresTableTypes = {
-  //   usuarioid: 0,
-  //   nombre: '',
-  //   correo: '',
-  //   clave: '',
-  //   foto: null,
-  //   status: 'ACT', // o "INACT" según tus necesidades
-  //   tipo: '',
-  //   fecha: new Date().toISOString(), // O una cadena vacía "" si prefieres
-  //   empresaid: 0,
-  //   clienteid: 0,
-  //   jtoken: null,
-  //   DueDate: null,
-  //   sellerId: null,
-  //   SuperViserSellerId: null,
-  //   nombre_supervisor: null,
-  //   correo_supervisor: null,
-  //   telefono: null,
-  //   direccion: null,
-  //   empleadoid: null,
-  //   pais: null,
-  //   paisid: null,
-  //   ciudad: null,
-  //   ciudadid: null
-  // }
 
   const [firstData, setfirstData] = useState<SellerType[]>([])
-  const [seller, setSeller] = useState('0')
+  const [seller, setSeller] = useState(valor.sellerId)
 
   useEffect(() => {
     GetVendedoresList(valor.sellerId).then(response => {
@@ -52,14 +27,18 @@ function CustomSelectVendedores({ getIdVendedor }: Props) {
     getIdVendedor(seller)
   }, [seller])
 
+  const formatSellerId = (id: number) => {
+    return id < 10 ? `0${id}` : String(id);
+  }
+
   return (
     <>
-      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[250px]'>
-        <MenuItem key={'0'} value={'0'}>
+      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[200px]'>
+        <MenuItem key={'0'} value={valor.sellerId}>
           Vendedores
         </MenuItem>
-        {firstData.map(option => (
-          <MenuItem key={option.sellerId} value={String(option.sellerId)}>
+        {firstData.map((option, index) => (
+          <MenuItem key={`${option.sellerId}-${index}`} value={formatSellerId(option.sellerId)}>
             {option.nombre}
           </MenuItem>
         ))}
