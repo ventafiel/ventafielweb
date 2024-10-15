@@ -156,9 +156,9 @@ const TableVentas = () => {
     })
   }, [])
 
-  useEffect(() => {
-    setSupervisorId(0)
 
+
+  useEffect(() => {
     const params = {
       year: year,
       seller: seller,
