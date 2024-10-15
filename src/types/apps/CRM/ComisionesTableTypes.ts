@@ -12,7 +12,7 @@ export type ComisionesTableTypes = {
   octubre: number
   septiembre: number
   totals: number
-  sellerId: number
+  sellerId: string
   sellerName?: string
   year: string
   sellerCode: string

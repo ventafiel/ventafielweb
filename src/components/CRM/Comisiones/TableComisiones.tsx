@@ -66,6 +66,7 @@ import CustomSelectVendedores from '../CustomSelectVendedores'
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
+
   }
   interface FilterMeta {
     itemRank: RankingInfo
@@ -121,20 +122,26 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableVentas = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
+  const [CodeProductSales, setCodeProductSales] = useState('41020805')
+
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+  const [supervisorId, setSupervisorId] = useState<number>(0)
   const [year, setYear] = useState('2024')
   const [open, setOpen] = useState(false)
   const [total, setTotal] = useState(0)
   const [totalComision, setTotalComision] = useState(0)
   const [mes, setMes] = useState(0)
 
-  const [seller, setSeller] = useState('0')
+  const [seller, setSeller] = useState(defaultSellerId)
 
   const [data, setData] = useState<Array<ComisionesTableTypes>>([])
+  const [dataFiltered, setDataFiltered] = useState<Array<ComisionesTableTypes>>([])
   const [firstData, setFirstData] = useState<Array<ComisionesTableTypes>>([])
 
   const getIdVendedor = (data: string) => {
@@ -150,9 +157,12 @@ const TableVentas = () => {
   }, [])
 
   useEffect(() => {
+    setSupervisorId(0)
+
     const params = {
       year: year,
-      seller: seller
+      seller: seller,
+      CodeProductSales: CodeProductSales
     }
 
     GetComisionesReportList(params).then(response => {
@@ -164,19 +174,32 @@ const TableVentas = () => {
         }
       }
     })
-  }, [year, seller])
+  }, [year, seller, CodeProductSales])
 
-  // useEffect(() => {
-  //   try {
-  //     const parmas = { seller: seller }
 
-  //     GetComisionesReportList(parmas).then(result => {
-  //       setData(result)
-  //     })
-  //   } catch (error) {
-  //     console.error('Error fetching customers:', error)
-  //   }
-  // }, [seller])
+  // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
+  useEffect(() => {
+    if (supervisorId != 0) {
+      const comisionesFiltradas: ComisionesTableTypes[] = []
+
+      data.forEach(item => {
+
+        const supervisorDataSelected = supervisores.find(item => item.supervisorData.sellerId == supervisorId)
+
+        supervisorDataSelected?.sellerIdSupervisados.map(s => {
+          if (s == Number(item.sellerId)) {
+            comisionesFiltradas.push(item);
+          }
+        })
+
+      })
+
+      setDataFiltered(comisionesFiltradas)
+    } else {
+      setDataFiltered(data)
+    }
+
+  }, [supervisorId, data])
 
   const handleClickOpen = (row: ComisionesTableTypes, month: number) => {
     const sellerId = String(row.sellerId).padStart(2, '0')
@@ -435,7 +458,7 @@ const TableVentas = () => {
   )
 
   const table = useReactTable({
-    data: data as ComisionesTableTypes[],
+    data: dataFiltered as ComisionesTableTypes[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -523,6 +546,30 @@ const TableVentas = () => {
                     </MenuItem>
                   ))}
                 </CustomTextField> */}
+                <CustomTextField
+                  select
+                  value={CodeProductSales}
+                  onChange={e => {
+                    setData([])
+                    setCodeProductSales(e.target.value)
+                  }}
+                  className='is-[200px]'
+                >
+                  <MenuItem value='41020805'>Licencias de App</MenuItem>
+                  <MenuItem value='41060000'>Ingresos App Ventafiel</MenuItem>
+                  <MenuItem value='41063003'>Transacciones Ventafiel</MenuItem>
+                </CustomTextField>
+
+                <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                  <MenuItem value={0} >
+                    Supervisor
+                  </MenuItem>
+                  {supervisores.map(option => (
+                    <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                      {option.supervisorData.nombre}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
                 <CustomSelectVendedores getIdVendedor={getIdVendedor} />
               </div>
             </div>
