@@ -16,7 +16,8 @@
     "Salir": "Quitter",
     "Reservaciones": "Réservations",
     "Calendario": "Calendrier",
-    "CRM": "Ventas"
+    "CRM": "Ventas",
+    "Suscripciones": "Abonnements"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clients",
@@ -1136,6 +1137,11 @@
       "botonCancelar": "Annuler",
       "fotoError": "Vous ne pouvez télécharger que 2 fichiers et la taille maximale est de 2 Mo."
     }
+  },
+  "Suscripciones": {
+    "Clientes": "Clients",
+    "Configuracion": "Configuration",
+    "Tutoriales": "Tutoriels"
   },
   "Ofertas": {
     "Listado": "Listage",

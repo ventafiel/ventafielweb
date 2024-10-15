@@ -138,7 +138,7 @@ const TableCRM = () => {
     sellerId: seller,
     page: contador,
     typeplan: typePlanFilter, // Añadir el filtro a los parámetros
-  }), [valor.companycode, contador, typePlanFilter]);
+  }), [valor.companycode, contador, typePlanFilter, seller]);
 
   const getIdVendedor = (vendorCode: string) => {
 
@@ -148,12 +148,17 @@ const TableCRM = () => {
   // Obtener los datos de la API
   useEffect(() => {
     GetProspectosList(param).then(response => {
-      console.log('Datos recibidos:', response); // Para depuración
+      console.log('Datos recibidos:', response);
 
       if (Array.isArray(response)) {
         setData(prevData => {
           // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
           const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
+
+          if (firstData.length === 0 && uniqueData.length > 0) {
+            setFirstData(uniqueData);
+          }
+
 
           return [...prevData, ...uniqueData];
         });

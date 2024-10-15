@@ -27,6 +27,7 @@ import { Sorteo } from '@/app/AppSubMenus/Sorteo'
 import { Compras } from '@/app/AppSubMenus/Compras'
 import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { TutorialesCrm } from '@/app/AppSubMenus/TutorialesCrm'
+import { Suscripciones } from '@/app/AppSubMenus/Suscripciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
@@ -36,6 +37,7 @@ import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+
 
 // Importaciones de utilidades
 
@@ -123,6 +125,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/EntrenamientosCrm'):
           data = await EntrenamientosCrm(locale)
+          break
+        case pathname.includes('/Suscripciones'):
+          data = await Suscripciones(locale)
           break
         default:
           data = await getHome(locale)
@@ -241,7 +246,7 @@ const NavbarContent: React.FC = () => {
         color: index === selectedIndex ? '#ffffff' : 'inherit',
         padding: '8px 16px' // Adjust padding for horizontal spacing
       }}
-      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'} 
+      className={`${index === selectedIndex ? 'nav-link selected-link' : 'nav-link'}
       ${setStepClass(item.name)}`}
     >
       {item.name}

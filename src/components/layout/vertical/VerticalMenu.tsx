@@ -213,6 +213,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 {dictionary['navigation'].Reservaciones}
               </MenuItem>{' '}
               <MenuItem
+                href={`/${locale}/Suscripciones`}
+                icon={<i className='tabler-refresh-dot' />}
+                style={{ display: !VerificarMen('/Suscripciones') ? 'none' : 'flex' }}
+              >
+                {dictionary['navigation'].Suscripciones}
+              </MenuItem>
+              <MenuItem
                 href={`/${locale}/CreditLine`}
                 icon={<i className='tabler-chart-line' />}
                 style={{ display: !VerificarMen('/CreditLine') ? 'none' : 'flex' }}

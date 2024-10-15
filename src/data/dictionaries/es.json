@@ -16,7 +16,8 @@
     "Salir": "Salir",
     "Reservaciones": "Reservaciones",
     "Calendario": "Calendario",
-    "CRM": "Prospectos"
+    "CRM": "Prospectos",
+    "Suscripciones": "Suscripciones"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clientes",
@@ -1136,6 +1137,11 @@
       "botonCancelar": "Cancelar",
       "fotoError": "Solo puedes cargar 2 archivos y un tamaño máximo de 2 MB."
     }
+  },
+  "Suscripciones": {
+    "Clientes": "Clientes",
+    "Configuracion": "Configuración",
+    "Tutoriales": "Tutoriales"
   },
   "Ofertas": {
     "Listado": "Listado",
