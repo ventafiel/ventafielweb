@@ -27,6 +27,18 @@ export const GetSellers = async params => {
   }
 }
 
+export const GetVendedorById = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorById?SellerId=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertProspecto = async params => {
   let data = {
     companyName: params.companyName,
@@ -57,7 +69,6 @@ export const InsertProspecto = async params => {
 }
 
 export const EditProspecto = async params => {
-  debugger
   let data = {
     id: params.id,
     companyName: params.companyName,
