@@ -89,10 +89,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     onClose()
   }
 
-  const ValorData = (datos: String) => {
-    setFormData({ ...formData, typePlan: String(datos) })
 
-  }
 
 
   const [files, setFiles] = useState<File[]>([])
@@ -181,7 +178,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       salesPersonName: formData.salesPersonName,
       contactCode: formData.contactCode,
       companyId: 'TB',
-      type: formData.type
+      type: formData.type,
+      typePlan: formData.typePlan
     }
 
     EditProspecto(params)
@@ -198,6 +196,18 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       }
     })
   }, [open]) */
+
+  const ValorData = (datos: String) => {
+
+    setFormData({ ...formData, typePlan: String(datos) })
+
+    console.log(formData)
+  }
+
+  useEffect(() => {
+    console.log(formData)
+
+  }, [formData.typePlan])
 
   return (
     <>
