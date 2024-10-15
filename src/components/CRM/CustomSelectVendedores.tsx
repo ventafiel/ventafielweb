@@ -10,10 +10,11 @@ type Props = {
 
 function CustomSelectVendedores({ getIdVendedor }: Props) {
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
 
 
   const [firstData, setfirstData] = useState<SellerType[]>([])
-  const [seller, setSeller] = useState(valor.sellerId)
+  const [seller, setSeller] = useState(defaultSellerId)
 
   useEffect(() => {
     GetVendedoresList(valor.sellerId).then(response => {
@@ -33,9 +34,9 @@ function CustomSelectVendedores({ getIdVendedor }: Props) {
 
   return (
     <>
-      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[200px]'>
-        <MenuItem key={'0'} value={valor.sellerId}>
-          Vendedores
+      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
+        <MenuItem key={'0'} value="0">
+          Todos los Vendedores
         </MenuItem>
         {firstData.map((option, index) => (
           <MenuItem key={`${option.sellerId}-${index}`} value={formatSellerId(option.sellerId)}>
