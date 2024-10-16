@@ -14,3 +14,12 @@ export type ConfiguracionType = {
   estado: string
   descripcion: string
 }
+
+export type CrearType={
+  nombre:string
+  tipo_pago:string
+  precio:number
+  cantidad_subs:number
+  descripcion:string
+  terms_conds:string
+}
