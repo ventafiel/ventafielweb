@@ -63,6 +63,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import type { ConfiguracionType } from '@/types/apps/Suscripciones/SuscripcionesType'
 import { Button } from '@mui/material'
+import DialogCrearSubs from './DialogCrearSubs'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -132,6 +133,20 @@ const TableConfiguracion = ({ params }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<Array<ConfiguracionType>>([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [open, setOpen] = useState<boolean>(false)
+  const [type, setType] = useState<number>(0)
+
+
+  const handleClickOpen = (rowdata: any, type: number) => {
+    setType(type)
+    setOpen(true)
+
+  }
+
+
+  const handleClose = () => {
+    setOpen(false)
+  }
 
 
 
@@ -248,6 +263,7 @@ const TableConfiguracion = ({ params }: Props) => {
 
   return (
     <Card>
+      <DialogCrearSubs open={open} type={type} onClose={handleClose} />
       <Grid container spacing={6}>
         <Grid item xs={15} sm={6} md={4} lg={2}>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -302,6 +318,7 @@ const TableConfiguracion = ({ params }: Props) => {
 
             variant='contained'
             startIcon={<i className='tabler-plus' />}
+            onClick={() => handleClickOpen(null, 0)}
           >
             Crear
           </Button>
