@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
+import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
@@ -20,7 +20,7 @@ function CustomSelectVendedores({ getIdVendedor, idSupVendedor }: Props) {
   useEffect(() => {
     GetVendedoresList(idSupVendedor).then(response => {
       if (Array.isArray(response)) {
-        setfirstData(response)
+        setData(response)
       }
     })
   }, [idSupVendedor])
@@ -35,13 +35,18 @@ function CustomSelectVendedores({ getIdVendedor, idSupVendedor }: Props) {
 
   return (
     <>
-      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
-        <MenuItem key={'0'} value="0">
+      <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]'>
+        <MenuItem value="todos">
           Todos los Vendedores
         </MenuItem>
-        {firstData.map((option, index) => (
-          <MenuItem key={`${option.sellerId}-${index}`} value={formatSellerId(option.sellerId)}>
-            {option.nombre}
+        {data.map(option => (
+          <MenuItem key={option.usuarioid} value={option.sellerId}>
+            <div className='flex items-center'>
+              <div className='mr-2'>
+                {getFilterAvatar({ avatar: option.foto })}
+              </div>
+              <span>{option.nombre}</span>
+            </div>
           </MenuItem>
         ))}
       </CustomTextField>
