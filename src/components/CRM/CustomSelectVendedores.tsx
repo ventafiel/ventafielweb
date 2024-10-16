@@ -1,46 +1,63 @@
 import React, { useEffect, useState } from 'react'
-import { GetVendedoresList } from '@/libs/CRMApi/VendedoresRequest'
+import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
-
-type Props = {
-  getIdVendedor: (Sellerid: string) => void
-}
-
-function CustomSelectVendedores({ getIdVendedor }: Props) {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-  const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
-  const [firstData, setfirstData] = useState<SellerType[]>([])
-  const [seller, setSeller] = useState(defaultSellerId)
+
+function CustomSelectVendedores({ supervisorSellerId, onSellerSelect }: { supervisorSellerId: number, onSellerSelect: (sellerId: string) => void }) {
+  const [data, setData] = useState<Array<SellerType>>([])
+  const [sellerId, setSellerId] = useState<string>("todos")
+
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
 
   useEffect(() => {
-    GetVendedoresList(valor.sellerId).then(response => {
+    setSellerId("todos")
+    GetFilterVendedorBySupervisorId(supervisorSellerId).then(response => {
       if (Array.isArray(response)) {
-        setfirstData(response)
+        setData(response)
       }
     })
-  }, [valor.sellerId])
+  }, [supervisorSellerId])
 
-  useEffect(() => {
-    getIdVendedor(seller)
-  }, [seller])
+  const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedSellerId = e.target.value
 
-  const formatSellerId = (id: number) => {
-    return id < 10 ? `0${id}` : String(id);
+    setSellerId(selectedSellerId)
+    const sellerId = String(selectedSellerId).length == 1 ? `0${selectedSellerId}` : String(selectedSellerId)
+
+    if (sellerId != "todos") {
+
+      onSellerSelect(sellerId)
+
+    } else {
+
+      onSellerSelect("")
+
+    }
   }
+
 
   return (
     <>
-      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
-        <MenuItem key={'0'} value="0">
+      <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]'>
+        <MenuItem value="todos">
           Todos los Vendedores
         </MenuItem>
-        {firstData.map((option, index) => (
-          <MenuItem key={`${option.sellerId}-${index}`} value={formatSellerId(option.sellerId)}>
-            {option.nombre}
+        {data.map(option => (
+          <MenuItem key={option.usuarioid} value={option.sellerId}>
+            <div className='flex items-center'>
+              <div className='mr-2'>
+                {getFilterAvatar({ avatar: option.foto })}
+              </div>
+              <span>{option.nombre}</span>
+            </div>
           </MenuItem>
         ))}
       </CustomTextField>
