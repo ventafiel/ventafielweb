@@ -116,8 +116,8 @@ export type VendedoresModel = {
   supportSellerCode?: number
   customerServiceExec_: string
   paymentAgentExec: string
-  paisid: number
-  ciudadid: number
+  paisid: number | null
+  ciudadid: number | null
   cantidadVendedores: number
   puedeCrearVendedor: boolean
   employee: Employee
