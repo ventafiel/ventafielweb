@@ -142,6 +142,8 @@ const TableConfiguracion = ({ params }: Props) => {
     setOpen(true)
 
   }
+
+
   const handleClose = () => {
     setOpen(false)
   }

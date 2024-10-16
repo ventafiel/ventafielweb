@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
-import { Alert, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
+import { Alert, Grid, MenuItem } from '@mui/material'
 // import {  Avatar, Box,  styled} from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -23,9 +23,9 @@ import { useParams } from 'next/navigation'
 
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import type { ClientesTypes, CountryMap } from '@/types/apps/Shopping/ClientesTypes'
+import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
 import { useTour } from '@reactour/tour'
-import { CrearType } from '@/types/apps/Suscripciones/SuscripcionesType'
+// import { CrearType } from '@/types/apps/Suscripciones/SuscripcionesType'
 
 
 // import type { Secuencia } from '@/types/apps/Comprobantes/Secuencias'
@@ -78,7 +78,7 @@ type PropCreate = {
   type: number
 }
 
-const DialogCrearSubs = ({ open, onClose, type, data }: PropCreate) => {
+const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
   // TOUR
 
   const { setCurrentStep, currentStep } = useTour()
@@ -97,15 +97,15 @@ const DialogCrearSubs = ({ open, onClose, type, data }: PropCreate) => {
   }, [open])
 
   const params = useParams()
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+  // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // const [pais, setPais] = useState<number>(68)
 
 
-  const [value, setValue] = useState<CrearType>()
+  // const [value, setValue] = useState<CrearType>()
   // const [originalImageUrl, setOriginalImageUrl] = useState<string | undefined>(data?.imageUrl)
 
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+  const [alert,] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
