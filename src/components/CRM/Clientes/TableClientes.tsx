@@ -175,6 +175,9 @@ const TableCRM = () => {
     }
 
     GetClientesList(params).then(response => {
+      if (response == "Clientes no encontrados") {
+        setData([])
+      }
       if (Array.isArray(response)) {
         setData(response)
       }
@@ -311,23 +314,19 @@ const TableCRM = () => {
         header: 'Cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: '' })}
+            </div>
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={1.6}>
-                  {getAvatar({ avatar: '' })}
-                </Grid>
-                <Grid container xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.name}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.email}
-                    </Typography>
-                  </Grid>
-                </Grid>
+              <Grid item xs={12}>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.name}
+                </Typography>
+              </Grid>
+              <Grid item>
+                <Typography className='font-medium' color='text.secondary'>
+                  {row.original.email}
+                </Typography>
               </Grid>
             </div>
           </div>
