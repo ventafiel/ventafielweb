@@ -15,6 +15,7 @@ export type VendedoresTableTypes = {
   SuperViserSellerId: number | null
   nombre_supervisor: string | null
   correo_supervisor: string | null
+  foto_supervisor: string | null
   telefono: string | null
   direccion: string | null
   empleadoid: number | null
@@ -180,6 +181,8 @@ export type SupervisorFilterType = {
   fullName: string
 }
 export type SellerType = {
+  usuarioid: number
   sellerId: number
   nombre: string
+  foto: string
 }

@@ -1,12 +1,13 @@
-
 import { CrmApi, MagyNetApi } from '../ApiConfi'
-
 
 export const GetClientesList = async params => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Clientes/GetClientesList?companyId=${params}`, {
-      method: 'GET'
-    })
+    const response = await fetch(
+      `${CrmApi}/CRM/Clientes/GetClientesList?companyId=${params.companyId}&salesperson=${params.salesperson}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {
@@ -47,7 +48,6 @@ export const CreateClient = async params => {
     throw new Error(error)
   }
 }
-
 
 export const UpdateClient = async params => {
   try {
@@ -101,4 +101,3 @@ export const DisableClient = async params => {
     throw new Error(error)
   }
 }
-

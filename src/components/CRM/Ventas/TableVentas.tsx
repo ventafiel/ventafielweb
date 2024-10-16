@@ -66,6 +66,8 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import DetalleVentaDrawer from './DetalleVentaDrawer'
 import CircularProgress from '@mui/material/CircularProgress'
 import CustomSelectVendedores from '../CustomSelectVendedores'
+import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
+import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -131,16 +133,14 @@ const TableVentas = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [year, setYear] = useState('2024')
   const [CodeProductSales, setCodeProductSales] = useState('41020805')
+  const [supervisorId, setSupervisorId] = useState<number>(0)
+  const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [open, setOpen] = useState(false)
 
   const [data, setData] = useState<Array<VentasTableTypes>>([])
 
-  const getIdVendedor = (vendorCode: string) => {
-    //    setSeller(data)
-    console.log(vendorCode, 'VendorCode')
-    setSeller(vendorCode);
-  }
+  //const [dataFiltered, setDataFiltered] = useState<Array<VentasTableTypes>>([])
 
   const [dataDatail, setDataDetail] = useState<Array<ItemType>>([])
   const [total, setTotal] = useState(0)
@@ -149,29 +149,59 @@ const TableVentas = () => {
   const [firstData, setFirstData] = useState<Array<VentasTableTypes>>([])
   const [seller, setSeller] = useState('0')
 
-  const param = {
-    CompanyId: valor.companycode,
-    year: year,
-    CodeProductSales: CodeProductSales
-  }
 
   useEffect(() => {
+    const param = {
+      CompanyId: valor.companycode,
+      year: year,
+      CodeProductSales: CodeProductSales,
+      sellerId: seller
+    }
+
     GetVentasList(param).then(response => {
-      const params = {
-        year: year,
-        seller: seller
+      setData(response)
+      setIsLoading(false)
+
+      if (firstData.length == 0) {
+        setFirstData(response)
       }
 
-      if (Array.isArray(params)) {
-        setData(response)
-        setIsLoading(false)
-
-        if (firstData.length == 0) {
-          setFirstData(response)
-        }
-      }
     })
   }, [year, CodeProductSales, seller])
+
+  useEffect(() => {
+    GetAllSupervisor().then(response => {
+      setSupervisores(response)
+    })
+  }, [])
+
+  // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
+  /* useEffect(() => {
+    if (supervisorId != 0) {
+      const comisionesFiltradas: VentasTableTypes[] = []
+
+      data.forEach(item => {
+
+        const supervisorDataSelected = supervisores.find(item => item.supervisorData.sellerId == supervisorId)
+
+        supervisorDataSelected?.sellerIdSupervisados.map(s => {
+          if (s == Number(item.sellerCode)) {
+            comisionesFiltradas.push(item);
+          }
+        })
+
+      })
+
+      setDataFiltered(comisionesFiltradas)
+    } else {
+      setDataFiltered(data)
+    }
+
+  }, [supervisorId, data]) */
+
+  useEffect(() => {
+    setSeller("")
+  }, [supervisorId])
 
   const handleClickOpen = (row: VentasTableTypes, month: number) => {
     const parametros = {
@@ -463,6 +493,12 @@ const TableVentas = () => {
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
+
   function getYearsList() {
     const currentYear = new Date().getFullYear()
 
@@ -476,6 +512,11 @@ const TableVentas = () => {
   }
 
   const yearsList = getYearsList()
+
+  const handleSellerSelect = (selectedSellerId: string) => {
+
+    setSeller(selectedSellerId)
+  }
 
   return (
     <div>
@@ -521,7 +562,23 @@ const TableVentas = () => {
                 <MenuItem value='41060000'>Ingresos App Ventafiel</MenuItem>
                 <MenuItem value='41063003'>Transacciones Ventafiel</MenuItem>
               </CustomTextField>
-              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
+
+              <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                <MenuItem value={0} >
+                  Supervisor
+                </MenuItem>
+                {supervisores.map(option => (
+                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                    <div className='flex items-center'>
+                      <div className='mr-2'>
+                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                      </div>
+                      <span>{option.supervisorData.nombre}</span>
+                    </div>
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+              <CustomSelectVendedores supervisorSellerId={supervisorId} onSellerSelect={handleSellerSelect} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
