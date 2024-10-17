@@ -183,3 +183,17 @@ export type SellerType = {
   sellerId: number
   nombre: string
 }
+
+export type SupervisorData= {
+  usuarioid: number;
+  nombre: string;
+  foto: string;
+  correo: string;
+  sellerId: number;
+  superViserSellerId: number;
+}
+
+export type SupervisorInfo= {
+  supervisorData: SupervisorData;
+  sellerIdSupervisados: number[];
+}

@@ -9,9 +9,9 @@ export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
-//export const AuthApI = 'https://localhost:7018/api'
+export const AuthApI = 'https://localhost:7018/api'
 
-export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
+// export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 //export const GiftCardApi = 'http://localhost:5241/api'
 export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
@@ -48,9 +48,9 @@ export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
-export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
+// export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
-// export const CrmApi = 'https://localhost:7161/api'
+export const CrmApi = 'https://localhost:7161/api'
 
 // local
 // export const SorteoApI = 'https://localhost:7015/api'

@@ -54,6 +54,7 @@ import tableStyles from '@core/styles/table.module.css';
 // Type Imports
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
 import CustomSelectVendedores from './CustomSelectVendedores'
+import CustomSelectSupVendedores from './CustomSelectSupVendedores';
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -131,6 +132,7 @@ const TableCRM = () => {
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [contador, setContador] = useState(1);
+  const [SupV, setSupVe] = useState('');
 
   // Definir los parámetros de la solicitud, incluyendo el filtro si está aplicado
   const param = useMemo(() => ({
@@ -143,6 +145,12 @@ const TableCRM = () => {
   const getIdVendedor = (vendorCode: string) => {
 
     setSeller(vendorCode);
+  }
+
+
+  const getIdSupVendedores = (vendorCode: string) => {
+
+    setSupVe(vendorCode);
   }
 
   // Obtener los datos de la API
@@ -456,7 +464,8 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
+              <CustomSelectVendedores getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
+              <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} />
 
 
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
