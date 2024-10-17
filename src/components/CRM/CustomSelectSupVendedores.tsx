@@ -3,6 +3,7 @@ import CustomTextField from '@/@core/components/mui/TextField';
 import { MenuItem } from '@mui/material';
 import { GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
 import type { SupervisorInfo } from '@/types/apps/CRM/VendedoresTableTypes';
+import CustomAvatar from '@/@core/components/mui/Avatar';
 
 type Props = {
   getIdVendedor: (Sellerid: string) => void;
@@ -50,6 +51,13 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
     return null;
   }
 
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
+
+
   return (
     <>
       <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
@@ -58,7 +66,12 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
         </MenuItem> */}
         {firstData.map((option, index) => (
           <MenuItem key={`${option.supervisorData.sellerId}-${index}`} value={formatSellerId(option.supervisorData.sellerId)}>
-            {option.supervisorData.nombre}
+            <div className='flex items-center'>
+              <div className='mr-2'>
+                {getFilterAvatar({ avatar: option.supervisorData.foto })}
+              </div>
+              <span>{option.supervisorData.nombre}</span>
+            </div>
           </MenuItem>
         ))}
       </CustomTextField>
