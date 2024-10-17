@@ -3,7 +3,7 @@ import { CrmApi } from '../ApiConfi'
 export const GetVentasList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/Ventas/GetSalesReportList?year=${params.year}&CompanyId=${params.CompanyId}&CodeProductSales=${params.CodeProductSales}&SellerCode=${params.seller}`,
+      `${CrmApi}/CRM/Ventas/GetSalesReportList?year=${params.year}&CompanyId=${params.CompanyId}&CodeProductSales=${params.CodeProductSales}&SellerCode=${params.seller == '' ? '0' : params.seller}`,
       {
         method: 'GET'
       }

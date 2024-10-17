@@ -125,7 +125,7 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 const TableVentas = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
-  const [CodeProductSales, setCodeProductSales] = useState('41020805')
+  const [CodeProductSales, setCodeProductSales] = useState('0')
 
 
   const [globalFilter, setGlobalFilter] = useState('')
@@ -567,9 +567,10 @@ const TableVentas = () => {
                   }}
                   className='is-[200px]'
                 >
+                  <MenuItem value='0'>Todos</MenuItem>
                   <MenuItem value='41020805'>Licencias de App</MenuItem>
                   <MenuItem value='41060000'>Ingresos App Ventafiel</MenuItem>
-                  <MenuItem value='41063003'>Transacciones Ventafiel</MenuItem>
+                  <MenuItem value='41063000'>Transacciones Ventafiel</MenuItem>
                 </CustomTextField>
 
                 <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
