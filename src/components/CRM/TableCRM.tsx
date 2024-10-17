@@ -349,18 +349,14 @@ const TableCRM = () => {
                     {row.original.typePlan}
                   </Typography>
                 </Grid>
-                <Grid item>
-                  <Typography className='font-medium' color='text.secundary'>
-                    {row.original.email}
-                  </Typography>
-                </Grid>
+
               </Grid>
             </div>
           </div>
         )
       }),
       columnHelper.accessor('sucursalesAmount', {
-        header: 'Cantidad Sucursales',
+        header: 'Sucursales',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -378,6 +374,18 @@ const TableCRM = () => {
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sellerName}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('city', {
+        header: 'Pais',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+
               </Typography>
             </div>
           </div>
