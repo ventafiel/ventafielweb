@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { MenuItem } from '@mui/material';
 import { GetSellers } from '@/libs/CRMApi/ProspectosRequestApi';
+import CustomAvatar from '@/@core/components/mui/Avatar';
 
 type Props = {
     getIdVendedor: (Sellerid: string) => void;
@@ -35,6 +36,12 @@ function ListVendedorsBySuperVis({ getIdVendedor, idSupVendedor }: Props) {
         getIdVendedor(seller)
     }, [seller])
 
+    const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={22} />
+    }
+
     return (
         <>
             <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
@@ -43,7 +50,12 @@ function ListVendedorsBySuperVis({ getIdVendedor, idSupVendedor }: Props) {
                 </MenuItem> */}
                 {firstData.map((option, index) => (
                     <MenuItem key={`${option.sellerId}-${index}`} value={option.sellerId}>
-                        {option.nombre}
+                        <div className='flex items-center'>
+                            <div className='mr-2'>
+                                {getFilterAvatar({ avatar: option.foto })}
+                            </div>
+                            <span>{option.nombre}</span>
+                        </div>
                     </MenuItem>
                 ))}
             </CustomTextField>

@@ -490,11 +490,11 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
               <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
-
-
+              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
+
+
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
