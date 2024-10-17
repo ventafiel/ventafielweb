@@ -15,6 +15,7 @@ export type VendedoresTableTypes = {
   SuperViserSellerId: number | null
   nombre_supervisor: string | null
   correo_supervisor: string | null
+  foto_supervisor: string | null
   telefono: string | null
   direccion: string | null
   empleadoid: number | null
@@ -115,8 +116,8 @@ export type VendedoresModel = {
   supportSellerCode?: number
   customerServiceExec_: string
   paymentAgentExec: string
-  paisid: number
-  ciudadid: number
+  paisid: number | null
+  ciudadid: number | null
   cantidadVendedores: number
   puedeCrearVendedor: boolean
   employee: Employee
@@ -180,8 +181,10 @@ export type SupervisorFilterType = {
   fullName: string
 }
 export type SellerType = {
+  usuarioid: number
   sellerId: number
   nombre: string
+  foto: string
 }
 
 export type SupervisorData= {

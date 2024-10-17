@@ -71,6 +71,8 @@ import ClientCreationForm from '@/components/CRM/Clientes/DIalogCLientCreation'
 import { atom, useAtom } from 'jotai'
 import DialogClientDisable from './DialogClientDisable'
 import CustomSelectVendedores from '../CustomSelectVendedores'
+import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
+import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -137,20 +139,24 @@ const TableCRM = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [supervisorId, setSupervisorId] = useState<number>(0)
+  const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<ClientesTableTypes>>([])
 
-  //const [updated, setUpdateTable] = useState(false)
-  const getIdVendedor = (data: string) => {
-    setSeller(data)
-  }
+  useEffect(() => {
+    GetAllSupervisor().then(response => {
+      setSupervisores(response)
+    })
+  }, [])
 
   const [dataDetails, setDataDatails] = useState()
 
   //const [updated, setUpdateTable] = useState(false)
-  const [, setSeller] = useState('0')
+  const [seller, setSeller] = useState("")
 
   const [openInfo, setOpenInfo] = useState<boolean>(false)
 
@@ -163,12 +169,48 @@ const TableCRM = () => {
   const [DisableClient, setDisableClient] = useState<boolean>(false)
 
   useEffect(() => {
-    GetClientesList(valor.companycode).then(response => {
+    const params = {
+      companyId: valor.companycode,
+      salesperson: seller
+    }
+
+    GetClientesList(params).then(response => {
+      if (response == "Clientes no encontrados") {
+        setData([])
+      }
       if (Array.isArray(response)) {
         setData(response)
       }
     })
-  }, [])
+  }, [seller])
+
+  // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
+  /*  useEffect(() => {
+     if (supervisorId != 0) {
+       const comisionesFiltradas: ComisionesTableTypes[] = []
+ 
+       data.forEach(item => {
+ 
+         const supervisorDataSelected = supervisores.find(item => item.supervisorData.sellerId == supervisorId)
+ 
+         supervisorDataSelected?.sellerIdSupervisados.map(s => {
+           if (s == Number(item.sellerId)) {
+             comisionesFiltradas.push(item);
+           }
+         })
+ 
+       })
+ 
+       setDataFiltered(comisionesFiltradas)
+     } else {
+       setDataFiltered(data)
+     }
+ 
+   }, [supervisorId, data]) */
+
+  useEffect(() => {
+    setSeller("")
+  }, [supervisorId])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     if (type == 0) {
@@ -272,23 +314,19 @@ const TableCRM = () => {
         header: 'Cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: '' })}
+            </div>
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={1.6}>
-                  {getAvatar({ avatar: '' })}
-                </Grid>
-                <Grid container xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.name}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.email}
-                    </Typography>
-                  </Grid>
-                </Grid>
+              <Grid item xs={12}>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.name}
+                </Typography>
+              </Grid>
+              <Grid item>
+                <Typography className='font-medium' color='text.secondary'>
+                  {row.original.email}
+                </Typography>
               </Grid>
             </div>
           </div>
@@ -458,6 +496,17 @@ const TableCRM = () => {
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
+
+  const handleSellerSelect = (selectedSellerId: string) => {
+
+    setSeller(selectedSellerId)
+  }
+
   return (
     <div>
       <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
@@ -473,7 +522,22 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
+              <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                <MenuItem value={0} >
+                  Todos los Supervisores
+                </MenuItem>
+                {supervisores.map(option => (
+                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                    <div className='flex items-center'>
+                      <div className='mr-2'>
+                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                      </div>
+                      <span>{option.supervisorData.nombre}</span>
+                    </div>
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+              <CustomSelectVendedores supervisorSellerId={supervisorId} onSellerSelect={handleSellerSelect} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
