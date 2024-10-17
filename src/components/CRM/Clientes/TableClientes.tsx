@@ -178,6 +178,7 @@ const TableCRM = () => {
       if (response == "Clientes no encontrados") {
         setData([])
       }
+
       if (Array.isArray(response)) {
         setData(response)
       }
