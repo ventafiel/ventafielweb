@@ -1,27 +1,63 @@
 export type ProspectosTableTypes = {
-  id?: number // id
-  phoneNumber?: string // phoneNumber
-  fullName?: string //fullName
-  email?: string //email
-  contactAddress?: string
-  city?: string // city
-  nombreContacto?: string //sellerName ?
-  correoContacto?: string
-  type?: number // type
-  acciones?: string
-  companyName?: string
-  vatRegistrationNumber?: string
-  address?: string
-  firstName?: string
-  middleName?: string
-  surName?: string
-  sellerId?: number
-  sellerName?: string
-  supportSellerImageUrl?: string
-  salesPersonName?: string
-  salesPersonCode?: string
-  isEnabled?: boolean
-  contactCode?: string
-  companyId?: string
-  typePlan?: string
-}
+  id?: number; 
+  name?: string; 
+  phoneNumber?: string; 
+  fullName?: string; 
+  email?: string; 
+  contactAddress?: string; 
+  city?: string; 
+  nombreContacto?: string; 
+  correoContacto?: string; 
+  type?: number; 
+  acciones?: string; 
+  companyName?: string; 
+  vatRegistrationNumber?: string; 
+  address?: string; 
+  firstName?: string; 
+  middleName?: string; 
+  surName?: string; 
+  sellerId?: number; 
+  sellerName?: string; 
+  supportSellerImageUrl?: string; 
+  salesPersonName?: string; 
+  salesPersonCode?: string; 
+  isEnabled?: boolean; 
+  companyId?: string; 
+  typePlan?: string; 
+
+  statusProcpects?: number; 
+  customerCode?: string; 
+  contactCode?: string; 
+  contactAddressTwo?: string; 
+  zone?: string; 
+  mobilePhoneNumber?: string; 
+  lastDateModified?: Date; 
+  extensionNumber?: string;
+  jobTitle?: string; 
+  blocked?: number; 
+  pictureDirectory?: string; 
+  birthday?: Date; 
+  contactTypeEnum?: number; 
+  contactTypeDesc?: string; 
+  hasPortal?: boolean;
+  createdAt?: Date; 
+  createdBy?: number; 
+  instagram?: string; 
+  faceBook?: string; 
+  linkedin?: string; 
+  whatsApp?: string; 
+  employeesAmount?: number; 
+  computersAmount?: number; 
+  clientsAmount?: number; 
+  vehiculesAmount?: number; 
+  createdName?: string; 
+  createdImageUrl?: string; 
+  supportSellerId?: string; 
+  supportSellerName?: string; 
+  customerServiceEmployerId?: string; 
+  customerServiceId?: string; 
+  customerServiceName?: string; 
+  customerServiceImageUrl?: string; 
+  sucursalesAmount?: number; 
+  isNull?: boolean; 
+};

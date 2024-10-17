@@ -12,7 +12,7 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
-import { Button, Grid } from '@mui/material';
+import { Button, CircularProgress, Grid } from '@mui/material';
 
 // Third-party Imports
 import classnames from 'classnames';
@@ -53,7 +53,8 @@ import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
-import CustomSelectVendedores from './CustomSelectVendedores'
+import CustomSelectSupVendedores from './CustomSelectSupVendedores';
+import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -125,32 +126,58 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
-  const [seller, setSeller] = useState('0')
+  const [seller,] = useState('0')
   const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [contador, setContador] = useState(1);
+  const [SupV, setSupVe] = useState('');
+  const [sellers, setSellers] = useState([valor.sellerId]);
+  const [isLoading, setIsLoading] = useState(true)
 
-  // Definir los parámetros de la solicitud, incluyendo el filtro si está aplicado
+
   const param = useMemo(() => ({
     companycode: valor.companycode,
-    sellerId: seller,
+    sellerId: sellers,
     page: contador,
-    typeplan: typePlanFilter, // Añadir el filtro a los parámetros
-  }), [valor.companycode, contador, typePlanFilter, seller]);
+    typeplan: typePlanFilter
+  }), [valor.companycode, contador, typePlanFilter, sellers]);
 
-  const getIdVendedor = (vendorCode: string) => {
 
-    setSeller(vendorCode);
+  const getIdVendedor = (vendorCode: any) => {
+    setIsLoading(true)
+
+    setSellers([vendorCode]);
   }
+
+
+  const getIdSupVendedores = (vendorCode: string) => {
+    setIsLoading(true)
+
+    setSupVe(vendorCode);
+  }
+
+  const setVendedores = (vendorCode: Number[]) => {
+
+    if (vendorCode.length != 0) {
+      setIsLoading(true)
+
+      setSellers(vendorCode);
+
+    }
+
+  }
+
 
   // Obtener los datos de la API
   useEffect(() => {
+    setIsLoading(true)
+
     GetProspectosList(param).then(response => {
       console.log('Datos recibidos:', response);
 
-      if (Array.isArray(response)) {
+      if (Array.isArray(response) && response.length > 0) {
         setData(prevData => {
           // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
           const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
@@ -159,13 +186,20 @@ const TableCRM = () => {
             setFirstData(uniqueData);
           }
 
-
           return [...prevData, ...uniqueData];
         });
+        setIsLoading(false)
+
+      } else {
+        // Si no hay datos, establece data como null o un array vacío
+        setData([]); // o setData(null);
+        setIsLoading(false)
+
       }
     }).catch(error => {
       console.error('Error al obtener los prospectos:', error);
     });
+
   }, [param]);
 
   // Resetear los datos y el contador cuando el filtro cambia
@@ -292,27 +326,27 @@ const TableCRM = () => {
         enableSorting: false
       }),
 
-      columnHelper.accessor('phoneNumber', {
-        header: 'Telefono',
+      columnHelper.accessor('name', {
+        header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.phoneNumber}
+                {row.original.name}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('fullName', {
-        header: 'Prospecto',
+      columnHelper.accessor('typePlan', {
+        header: 'Tipo de plan',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Grid container>
                 <Grid item xs={12}>
                   <Typography className='font-medium' color='text.primary'>
-                    {row.original.fullName}
+                    {row.original.typePlan}
                   </Typography>
                 </Grid>
                 <Grid item>
@@ -325,13 +359,25 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('contactAddress', {
-        header: 'Direccion',
+      columnHelper.accessor('sucursalesAmount', {
+        header: 'Cantidad Sucursales',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.contactAddress}
+                {row.original.sucursalesAmount}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('sellerName', {
+        header: 'Vendedor',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.sellerName}
               </Typography>
             </div>
           </div>
@@ -349,25 +395,13 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('type', {
-        header: 'Tipo',
+      columnHelper.accessor('email', {
+        header: 'Correo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.type}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('typePlan', {
-        header: 'Tipo de Plan',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.typePlan}
+                {row.original.email}
               </Typography>
             </div>
           </div>
@@ -456,7 +490,8 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomSelectVendedores getIdVendedor={getIdVendedor} />
+              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
+              <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
 
 
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
@@ -491,14 +526,14 @@ const TableCRM = () => {
                           <div
                             className={classnames({
                               'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort(),
+                              'cursor-pointer select-none': header.column.getCanSort()
                             })}
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {{
-                              asc: <i className='tabler-chevron-up text-xl' />,
-                              desc: <i className='tabler-chevron-down text-xl' />,
+                              asc: <i className="tabler-chevron-up text-xl" />,
+                              desc: <i className="tabler-chevron-down text-xl" />
                             }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
                           </div>
                         </>
@@ -508,11 +543,19 @@ const TableCRM = () => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
               <tbody>
                 <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    <CircularProgress disableShrink />
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    No hay datos
                   </td>
                 </tr>
               </tbody>

@@ -309,7 +309,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         <MenuItem value={2}>2</MenuItem>
                       </CustomTextField>
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Direccion</Typography>
                       <CustomTextField
                         name='Adress'
@@ -318,7 +318,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         fullWidth
                       ></CustomTextField>
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Ciudad</Typography>
                       <CustomTextField
                         name='ciudad'
@@ -329,7 +329,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         <MenuItem value='Santo Domingo'>Santo Domingo</MenuItem>
                       </CustomTextField>
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Tipo de Plan</Typography>
 
                       <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={formData.typePlan} />

@@ -1,19 +1,30 @@
 import { CrmApi } from '../ApiConfi'
 
-export const GetProspectosList = async params => {
+export const GetProspectosList = async (params) => {
   try {
-    const response = await fetch(
-      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}&typeplan=${params.typeplan}`,
-      {
-        method: 'GET'
-      }
-    )
+    const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        companyCode: params.companycode,
+        pageNumber: params.page,
+        typePlan: params.typeplan,
+        sellerId: params.sellerId,
+      }),
+    })
 
-    return response.json()
+    if (!response.ok) {
+      throw new Error('Error fetching prospectos list')
+    }
+
+    return await response.json()
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error.message)
   }
 }
+
 
 export const GetSellers = async params => {
   try {
@@ -101,6 +112,20 @@ export const EditProspecto = async params => {
         body: JSON.stringify(data)
       }
     )
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
+export const GetAllSupervisor = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetAllSupervisor`, {
+      method: 'GET'
+    })
+
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }
