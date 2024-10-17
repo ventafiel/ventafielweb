@@ -3,35 +3,46 @@ import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
-
-type Props = {
-  getIdVendedor: (Sellerid: string) => void
-  idSupVendedor: String
-}
-
-function CustomSelectVendedores({ getIdVendedor, idSupVendedor }: Props) {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-  const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
-  const [firstData, setfirstData] = useState<SellerType[]>([])
-  const [seller, setSeller] = useState(defaultSellerId)
+
+function CustomSelectVendedores({ supervisorSellerId, onSellerSelect }: { supervisorSellerId: number, onSellerSelect: (sellerId: string) => void }) {
+  const [data, setData] = useState<Array<SellerType>>([])
+  const [sellerId, setSellerId] = useState<string>("todos")
+
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
 
   useEffect(() => {
-    GetVendedoresList(idSupVendedor).then(response => {
+    setSellerId("todos")
+    GetFilterVendedorBySupervisorId(supervisorSellerId).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
-  }, [idSupVendedor])
+  }, [supervisorSellerId])
 
-  useEffect(() => {
-    getIdVendedor(seller)
-  }, [seller])
+  const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedSellerId = e.target.value
 
-  const formatSellerId = (id: number) => {
-    return id < 10 ? `0${id}` : String(id);
+    setSellerId(selectedSellerId)
+    const sellerId = String(selectedSellerId).length == 1 ? `0${selectedSellerId}` : String(selectedSellerId)
+
+    if (sellerId != "todos") {
+
+      onSellerSelect(sellerId)
+
+    } else {
+
+      onSellerSelect("")
+
+    }
   }
+
 
   return (
     <>
