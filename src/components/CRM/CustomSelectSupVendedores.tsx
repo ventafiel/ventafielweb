@@ -34,7 +34,9 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
 
     if (selectedSupervisor) {
       const supervisorAndVendedores = [selectedSupervisor.supervisorData.sellerId, ...selectedSupervisor.sellerIdSupervisados];
+
       setVendedores(supervisorAndVendedores);
+
     } else {
       setVendedores([0]);
     }
