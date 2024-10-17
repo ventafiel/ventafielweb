@@ -114,8 +114,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       email: '',
       salesPersonCode: '',
       supportSellerCode: 0,
-      paisid: 0,
-      ciudadid: 0,
+      paisid: null,
+      ciudadid: null,
       cantidadVendedores: 0,
       puedeCrearVendedor: false,
       employee: {
@@ -267,7 +267,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           })
         }
       }
-    )
+      )
       onCloseUpdate()
       reset()
     }
