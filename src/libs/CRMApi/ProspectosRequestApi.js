@@ -3,7 +3,7 @@ import { CrmApi } from '../ApiConfi'
 export const GetProspectosList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}&typeplan=${params.typeplan}`,
+      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}&typeplan=${params.typeplan}&sellerid=${params.sellerId}`,
       {
         method: 'GET'
       }
@@ -101,6 +101,20 @@ export const EditProspecto = async params => {
         body: JSON.stringify(data)
       }
     )
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
+export const GetAllSupervisor = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetAllSupervisor`, {
+      method: 'GET'
+    })
+
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }

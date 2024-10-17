@@ -6,9 +6,10 @@ import { MenuItem } from '@mui/material'
 
 type Props = {
   getIdVendedor: (Sellerid: string) => void
+  idSupVendedor: String
 }
 
-function CustomSelectVendedores({ getIdVendedor }: Props) {
+function CustomSelectVendedores({ getIdVendedor, idSupVendedor }: Props) {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
 
@@ -17,12 +18,12 @@ function CustomSelectVendedores({ getIdVendedor }: Props) {
   const [seller, setSeller] = useState(defaultSellerId)
 
   useEffect(() => {
-    GetVendedoresList(valor.sellerId).then(response => {
+    GetVendedoresList(idSupVendedor).then(response => {
       if (Array.isArray(response)) {
         setfirstData(response)
       }
     })
-  }, [valor.sellerId])
+  }, [idSupVendedor])
 
   useEffect(() => {
     getIdVendedor(seller)
