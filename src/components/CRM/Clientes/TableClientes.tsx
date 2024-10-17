@@ -171,7 +171,7 @@ const TableCRM = () => {
   useEffect(() => {
     const params = {
       companyId: valor.companycode,
-      salesperson: seller
+      seller: seller
     }
 
     GetClientesList(params).then(response => {
@@ -297,19 +297,6 @@ const TableCRM = () => {
         ),
         enableSorting: false
       }),
-
-      columnHelper.accessor('phoneNumber', {
-        header: 'telefono',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.phoneNumber}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('name', {
         header: 'Cliente',
         cell: ({ row }) => (
@@ -332,6 +319,57 @@ const TableCRM = () => {
           </div>
         )
       }),
+      columnHelper.accessor('salesPersonName', {
+        header: 'Vendedor',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Grid container>
+                <Grid item xs={4}>
+                  {getAvatar({ avatar: row.original.salesPersonPhoto })}
+                </Grid>
+                <Grid item xs={8}>
+                  <Grid item xs={12}>
+                    <Typography className='font-medium' color='text.primary'>
+                      {row.original.salesPersonName}
+                    </Typography>
+                  </Grid>
+                  <Grid item>
+                    <Typography className='font-medium' color='text.secundary'>
+                      {row.original.correoVendedor}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </Grid>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('apps', {
+        header: 'apps',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.apps}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('city', {
+        header: 'ciudad',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.city}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
       columnHelper.accessor('address', {
         header: 'Direccion',
         cell: ({ row }) => (
@@ -356,18 +394,7 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('city', {
-        header: 'ciudad',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.city}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+
       columnHelper.accessor('clientType', {
         header: 'tipo',
         cell: ({ row }) => (
@@ -404,18 +431,7 @@ const TableCRM = () => {
           </div>
         )
       }), */
-      columnHelper.accessor('apps', {
-        header: 'apps',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.apps}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+
       columnHelper.accessor('verProductos', {
         header: 'Ver Productos',
         cell: ({ }) => (
@@ -430,32 +446,19 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('salesPersonName', {
-        header: 'Vendedor',
+      columnHelper.accessor('phoneNumber', {
+        header: 'telefono',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={4}>
-                  {getAvatar({ avatar: row.original.salesPersonPhoto })}
-                </Grid>
-                <Grid item xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.salesPersonName}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.correoVendedor}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.phoneNumber}
+              </Typography>
             </div>
           </div>
         )
-      })
+      }),
+
     ],
     []
   )

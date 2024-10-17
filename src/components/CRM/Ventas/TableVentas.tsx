@@ -155,7 +155,7 @@ const TableVentas = () => {
       CompanyId: valor.companycode,
       year: year,
       CodeProductSales: CodeProductSales,
-      sellerId: seller
+      seller: seller
     }
 
     GetVentasList(param).then(response => {

@@ -3,7 +3,7 @@ import { CrmApi } from '../ApiConfi'
 export const GetProspectosList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}&typeplan=${params.typeplan}`,
+      `${CrmApi}/CRM/GetProspectosList?companyCode=${params.companycode}&pageNumber=${params.page}&typeplan=${params.typeplan}&SellerCode=${params.seller}`,
       {
         method: 'GET'
       }
@@ -89,7 +89,6 @@ export const EditProspecto = async params => {
     type: params.type
   }
 
-  
   try {
     await fetch(
       `${CrmApi}/CRM/EditProspecto?Id=${data.id}&SalesPersonCode=${data.salesPersonCode}&ContactCode=${data.contactCode}`,
