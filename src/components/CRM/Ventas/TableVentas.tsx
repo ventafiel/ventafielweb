@@ -226,13 +226,13 @@ const TableVentas = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.sellerCode })}
+            {getAvatar({ avatar: row.original.fotoVendedor })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sellerName}
               </Typography>
               <Typography className='font-medium' color='text.secundary'>
-                {row.original.email}
+                {row.original.correoVendedor}
               </Typography>
             </div>
           </div>
