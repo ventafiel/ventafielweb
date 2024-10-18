@@ -224,6 +224,8 @@ const TableCRM = () => {
         }
 
       }
+
+      //console.log('Datos recibidos:', response);
     })
   }, [contador, typePlanFilter, seller])
 
