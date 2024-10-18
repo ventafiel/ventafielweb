@@ -10,6 +10,8 @@ function CardsCrm() {
 
   const series = { data: [0, 5, 9, 6, 7, 8, 10] }
   const seriesP = { data: [7, 5, 2, 3, 8, 5, 9] }
+
+
   return (
     <div>
       <Grid container spacing={6}>

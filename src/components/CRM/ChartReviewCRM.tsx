@@ -32,7 +32,7 @@ const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart
 
 
 const ChartReviewCRM = () => {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+  // const valor = JSON.parse(localStorage.getItem('Values')!)
 
 
 
