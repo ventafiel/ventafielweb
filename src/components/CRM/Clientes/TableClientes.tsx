@@ -189,24 +189,24 @@ const TableCRM = () => {
   /*  useEffect(() => {
      if (supervisorId != 0) {
        const comisionesFiltradas: ComisionesTableTypes[] = []
- 
+
        data.forEach(item => {
- 
+
          const supervisorDataSelected = supervisores.find(item => item.supervisorData.sellerId == supervisorId)
- 
+
          supervisorDataSelected?.sellerIdSupervisados.map(s => {
            if (s == Number(item.sellerId)) {
              comisionesFiltradas.push(item);
            }
          })
- 
+
        })
- 
+
        setDataFiltered(comisionesFiltradas)
      } else {
        setDataFiltered(data)
      }
- 
+
    }, [supervisorId, data]) */
 
   useEffect(() => {
@@ -324,6 +324,9 @@ const TableCRM = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: '' })}
+            </div>
             <div className='flex flex-col'>
               <Grid container>
                 <Grid item xs={4}>
