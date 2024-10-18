@@ -21,6 +21,7 @@ import type { Locale } from '@configs/i18n'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
+import Cookies from 'js-cookie'
 
 type LanguageDataType = {
   langCode: Locale
@@ -91,6 +92,7 @@ const LanguageDropdown = () => {
 
   const handleSelectLanguage = (locale: LanguageDataType) => {
     setSelectedLang(locale)
+    Cookies.set('language-selected', locale.langCode, { expires: 7 });
     handleClose()
   }
 
