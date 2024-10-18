@@ -13,7 +13,6 @@ import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
 import { Button, CircularProgress, Grid } from '@mui/material';
-import { Button, CircularProgress, Grid } from '@mui/material';
 
 // Third-party Imports
 import classnames from 'classnames';
@@ -54,8 +53,6 @@ import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
-import CustomSelectSupVendedores from './CustomSelectSupVendedores';
-import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
 import CustomSelectSupVendedores from './CustomSelectSupVendedores';
 import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
 
@@ -130,7 +127,6 @@ const TableCRM = () => {
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
   const [seller,] = useState('0')
-  const [seller,] = useState('0')
   const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
@@ -140,32 +136,15 @@ const TableCRM = () => {
   const [sellers, setSellers] = useState([valor.sellerId]);
   const [isLoading, setIsLoading] = useState(true)
 
-  const [SupV, setSupVe] = useState('');
-  const [sellers, setSellers] = useState([valor.sellerId]);
-  const [isLoading, setIsLoading] = useState(true)
-
 
   const param = useMemo(() => ({
     companycode: valor.companycode,
-    sellerId: sellers,
     sellerId: sellers,
     page: contador,
     typeplan: typePlanFilter
   }), [valor.companycode, contador, typePlanFilter, sellers]);
 
-  typeplan: typePlanFilter
-}), [valor.companycode, contador, typePlanFilter, sellers]);
 
-
-const getIdVendedor = (vendorCode: any) => {
-  setIsLoading(true)
-
-  setSellers([vendorCode]);
-}
-
-
-const getIdSupVendedores = (vendorCode: string) => {
-  setIsLoading(true)
   const getIdVendedor = (vendorCode: any) => {
     setIsLoading(true)
 
@@ -190,31 +169,14 @@ const getIdSupVendedores = (vendorCode: string) => {
 
   }
 
-  setSupVe(vendorCode);
-}
 
-const setVendedores = (vendorCode: Number[]) => {
-
-  if (vendorCode.length != 0) {
+  // Obtener los datos de la API
+  useEffect(() => {
     setIsLoading(true)
 
-    setSellers(vendorCode);
+    GetProspectosList(param).then(response => {
+      console.log('Datos recibidos:', response);
 
-  }
-
-}
-
-
-// Obtener los datos de la API
-useEffect(() => {
-  setIsLoading(true)
-
-  setIsLoading(true)
-
-  GetProspectosList(param).then(response => {
-    console.log('Datos recibidos:', response);
-
-    if (Array.isArray(response) && response.length > 0) {
       if (Array.isArray(response) && response.length > 0) {
         setData(prevData => {
           // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
@@ -233,154 +195,143 @@ useEffect(() => {
         setData([]); // o setData(null);
         setIsLoading(false)
 
-        setIsLoading(false)
-
-      } else {
-        // Si no hay datos, establece data como null o un array vacío
-        setData([]); // o setData(null);
-        setIsLoading(false)
-
       }
     }).catch(error => {
       console.error('Error al obtener los prospectos:', error);
     });
 
+  }, [param]);
 
-}, [param]);
+  // Resetear los datos y el contador cuando el filtro cambia
+  useEffect(() => {
+    setData([]);
+    setContador(1);
+    console.log(typePlanFilter)
 
-// Resetear los datos y el contador cuando el filtro cambia
-useEffect(() => {
-  setData([]);
-  setContador(1);
-  console.log(typePlanFilter)
+    GetProspectosList(param).then(response => {
+      console.log('Datos recibidos:', response); // Para depuración
 
-  GetProspectosList(param).then(response => {
-    console.log('Datos recibidos:', response); // Para depuración
+      if (Array.isArray(response)) {
+        setData(prevData => {
+          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
+          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
 
-    if (Array.isArray(response)) {
-      setData(prevData => {
-        // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
-        const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
+          return [...prevData, ...uniqueData];
+        });
 
-        return [...prevData, ...uniqueData];
-      });
+        if (firstData.length === 0) {
+          setFirstData(response)
+        }
 
-      if (firstData.length === 0) {
-        setFirstData(response)
       }
+    })
+  }, [contador, typePlanFilter, seller])
 
+  const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
+    if (type === 0) {
+      setOpenEdit(true);
+      setDataForEdit(rowdata);
+    } else if (type === 1) {
+      setOpenGenerar(true);
+      setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
+    } else if (type === 2) {
+      // Implementar la lógica de eliminación si es necesario
     }
-  })
-}, [contador, typePlanFilter, seller])
+  };
 
-const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
-  if (type === 0) {
-    setOpenEdit(true);
-    setDataForEdit(rowdata);
-  } else if (type === 1) {
-    setOpenGenerar(true);
-    setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
-  } else if (type === 2) {
-    // Implementar la lógica de eliminación si es necesario
-  }
-};
+  const handleNuevoOpen = () => {
+    setOpenNuevo(true);
+  };
 
-const handleNuevoOpen = () => {
-  setOpenNuevo(true);
-};
+  const handleClose = () => {
+    setOpenGenerar(false);
+    setOpenNuevo(false);
+    setOpenEdit(false);
+  };
 
-const handleClose = () => {
-  setOpenGenerar(false);
-  setOpenNuevo(false);
-  setOpenEdit(false);
-};
+  const handleCloseUpdate = () => {
+    setOpenGenerar(false);
+    setOpenNuevo(false);
+    setOpenEdit(false);
+  };
 
-const handleCloseUpdate = () => {
-  setOpenGenerar(false);
-  setOpenNuevo(false);
-  setOpenEdit(false);
-};
-
-// const ValorData = (datos: string) => {
-//   setTypePlanFilter(datos);
-// };
+  // const ValorData = (datos: string) => {
+  //   setTypePlanFilter(datos);
+  // };
 
 
-const ValorData = (datos: String) => {
-  setTypePlanFilter(String(datos));
+  const ValorData = (datos: String) => {
+    setTypePlanFilter(String(datos));
 
-}
-
-// Actualizar columnFilters cuando cambia typePlanFilter
-useEffect(() => {
-  if (typePlanFilter) {
-    setColumnFilters((old) => [
-      ...old.filter((f) => f.id !== 'typePlan'),
-      { id: 'typePlan', value: typePlanFilter },
-    ]);
-  } else {
-    setColumnFilters((old) => old.filter((f) => f.id !== 'typePlan'));
   }
 
-  // Depuración: Verificar los filtros de columna
-  console.log('Column Filters:', columnFilters);
-}, [typePlanFilter]);
+  // Actualizar columnFilters cuando cambia typePlanFilter
+  useEffect(() => {
+    if (typePlanFilter) {
+      setColumnFilters((old) => [
+        ...old.filter((f) => f.id !== 'typePlan'),
+        { id: 'typePlan', value: typePlanFilter },
+      ]);
+    } else {
+      setColumnFilters((old) => old.filter((f) => f.id !== 'typePlan'));
+    }
 
-const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
-  () => [
-    columnHelper.accessor('acciones', {
-      header: '',
-      cell: ({ row }) => (
-        <div className='flex items-center'>
-          <OptionMenu
-            iconClassName='text-[22px] text-textSecondary'
-            options={[
-              {
-                text: 'Modificar',
-                icon: 'tabler-edit text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: async () => {
-                    handleClickOpen(row.original, 0);
-                  }
-                }
-              },
-              {
-                text: 'Generar Link de Venta',
-                icon: 'tabler-external-link text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: async () => {
-                    handleClickOpen(row.original, 1);
-                  }
-                }
-              },
-              {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: async () => {
-                    handleClickOpen(row.original, 2);
-                  }
-                }
-              }
-            ]}
-          />
-        </div>
-      ),
-      enableSorting: false
-    }),
+    // Depuración: Verificar los filtros de columna
+    console.log('Column Filters:', columnFilters);
+  }, [typePlanFilter]);
 
-    columnHelper.accessor('name', {
-      header: 'Nombre',
+  const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
+    () => [
+      columnHelper.accessor('acciones', {
+        header: '',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Modificar',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 0);
+                    }
+                  }
+                },
+                {
+                  text: 'Generar Link de Venta',
+                  icon: 'tabler-external-link text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 1);
+                    }
+                  }
+                },
+                {
+                  text: 'Eliminar',
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpen(row.original, 2);
+                    }
+                  }
+                }
+              ]}
+            />
+          </div>
+        ),
+        enableSorting: false
+      }),
+
       columnHelper.accessor('name', {
         header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.name}
                 {row.original.name}
               </Typography>
             </div>
@@ -389,288 +340,256 @@ const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
       }),
       columnHelper.accessor('typePlan', {
         header: 'Tipo de plan',
-        columnHelper.accessor('typePlan', {
-          header: 'Tipo de plan',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Grid container>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.typePlan}
-                      {row.original.typePlan}
-                    </Typography>
-                  </Grid>
-
-                </Grid>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('sucursalesAmount', {
-          header: 'Sucursales',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.sucursalesAmount}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('sellerName', {
-          header: 'Vendedor',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.sellerName}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('city', {
-          header: 'Pais',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('city', {
-          header: 'Ciudad',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.city}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('email', {
-          header: 'Correo',
-          columnHelper.accessor('email', {
-            header: 'Correo',
-            cell: ({ row }) => (
-              <div className='flex items-center gap-3'>
-                <div className='flex flex-col'>
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Grid container>
+                <Grid item xs={12}>
                   <Typography className='font-medium' color='text.primary'>
-                    {row.original.email}
+                    {row.original.typePlan}
+                  </Typography>
+                </Grid>
+                <Grid item>
+                  <Typography className='font-medium' color='text.secundary'>
                     {row.original.email}
                   </Typography>
-                </div>
-              </div>
-            )
-          }),
-    ],
-  []
-);
-
-const table = useReactTable({
-  data: data as ProspectosTableTypes[],
-  columns,
-  filterFns: {
-    fuzzy: fuzzyFilter,
-  },
-  state: {
-    rowSelection,
-    globalFilter,
-    columnFilters, // Incluir columnFilters en el estado
-  },
-  onRowSelectionChange: setRowSelection,
-  onGlobalFilterChange: setGlobalFilter,
-  onColumnFiltersChange: setColumnFilters, // Manejar cambios en columnFilters
-  getCoreRowModel: getCoreRowModel(),
-  getFilteredRowModel: getFilteredRowModel(),
-  getSortedRowModel: getSortedRowModel(),
-  getPaginationRowModel: getPaginationRowModel(),
-  getFacetedRowModel: getFacetedRowModel(),
-  getFacetedUniqueValues: getFacetedUniqueValues(),
-  getFacetedMinMaxValues: getFacetedMinMaxValues(),
-  initialState: {
-    pagination: {
-      pageSize: 10,
-    },
-  },
-  enableRowSelection: true,
-  globalFilterFn: fuzzyFilter,
-});
-
-useEffect(() => {
-  const handlePageChange = () => {
-    const pagina = table.getState().pagination.pageIndex + 1;
-    const resultado = pagina / 10;
-    const entero = Number.isInteger(resultado);
-
-    if (entero && resultado >= contador) {
-      setContador(resultado + 1);
-    }
-  };
-
-  handlePageChange();
-}, [table.getState().pagination.pageIndex, contador]);
-
-return (
-  <div>
-    {/* Diálogos */}
-    <DialogGenerarLink
-      open={openGenerar}
-      onClose={handleClose}
-      onCloseUpdate={handleCloseUpdate}
-      type={dialogType}
-      data={dataEdit}
-    />
-    <DialogNuevoProspecto
-      open={openNuevo}
-      onClose={handleClose}
-      onCloseUpdate={handleCloseUpdate}
-      type={dialogType}
-    />
-    <DialogEditProspecto
-      open={openEdit}
-      onClose={handleClose}
-      onCloseUpdate={handleCloseUpdate}
-      type={dialogType}
-      data={dataEdit}
-    />
-
-    {/* Contenido de la Tabla */}
-    <Card>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-              className='is-[250px]'
-            />
-            <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
-            <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
-
-
-            <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
-
-
+                </Grid>
+              </Grid>
+            </div>
           </div>
-        </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <CustomTextField
-            select
-            value={table.getState().pagination.pageSize}
-            onChange={e => table.setPageSize(Number(e.target.value))}
-            className='is-[70px]'
-          >
-            <MenuItem value={10}>10</MenuItem>
-            <MenuItem value={25}>25</MenuItem>
-            <MenuItem value={50}>50</MenuItem>
-          </CustomTextField>
-          <Buttonexport data={data} />
-          <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
-            <i className='tabler-plus text-[24px]'></i>Nuevo
-          </Button>
-        </div>
-      </CardContent>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                              'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className="tabler-chevron-up text-xl" />,
-                            desc: <i className="tabler-chevron-down text-xl" />
-                              asc: <i className="tabler-chevron-up text-xl" />,
-                            desc: <i className="tabler-chevron-down text-xl" />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                  <CircularProgress disableShrink />
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            {
-              table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
-                <tbody>
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                      <CircularProgress disableShrink />
-                    </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                      No hay datos
-                      <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                        No hay datos
-                      </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  {table
-                    .getRowModel()
-                    .rows.slice(0, table.getState().pagination.pageSize)
-                    .map(row => {
-                      return (
-                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                          {row.getVisibleCells().map(cell => (
-                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                          ))}
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              )
-            }
-          </table>
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page);
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        )
+      }),
+      columnHelper.accessor('sucursalesAmount', {
+        header: 'Cantidad Sucursales',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.sucursalesAmount}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('sellerName', {
+        header: 'Vendedor',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.sellerName}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('city', {
+        header: 'Ciudad',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.city}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('email', {
+        header: 'Correo',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.email}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+    ],
+    []
+  );
+
+  const table = useReactTable({
+    data: data as ProspectosTableTypes[],
+    columns,
+    filterFns: {
+      fuzzy: fuzzyFilter,
+    },
+    state: {
+      rowSelection,
+      globalFilter,
+      columnFilters, // Incluir columnFilters en el estado
+    },
+    onRowSelectionChange: setRowSelection,
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters, // Manejar cambios en columnFilters
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues(),
+    initialState: {
+      pagination: {
+        pageSize: 10,
+      },
+    },
+    enableRowSelection: true,
+    globalFilterFn: fuzzyFilter,
+  });
+
+  useEffect(() => {
+    const handlePageChange = () => {
+      const pagina = table.getState().pagination.pageIndex + 1;
+      const resultado = pagina / 10;
+      const entero = Number.isInteger(resultado);
+
+      if (entero && resultado >= contador) {
+        setContador(resultado + 1);
+      }
+    };
+
+    handlePageChange();
+  }, [table.getState().pagination.pageIndex, contador]);
+
+  return (
+    <div>
+      {/* Diálogos */}
+      <DialogGenerarLink
+        open={openGenerar}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataEdit}
       />
-    </Card>
-  </div>
-);
+      <DialogNuevoProspecto
+        open={openNuevo}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+      />
+      <DialogEditProspecto
+        open={openEdit}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataEdit}
+      />
+
+      {/* Contenido de la Tabla */}
+      <Card>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
+                className='is-[250px]'
+              />
+              <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
+              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
+              <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
+
+
+            </div>
+          </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <CustomTextField
+              select
+              value={table.getState().pagination.pageSize}
+              onChange={e => table.setPageSize(Number(e.target.value))}
+              className='is-[70px]'
+            >
+              <MenuItem value={10}>10</MenuItem>
+              <MenuItem value={25}>25</MenuItem>
+              <MenuItem value={50}>50</MenuItem>
+            </CustomTextField>
+            <Buttonexport data={data} />
+            <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+              <i className='tabler-plus text-[24px]'></i>Nuevo
+            </Button>
+          </div>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className="tabler-chevron-up text-xl" />,
+                              desc: <i className="tabler-chevron-down text-xl" />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    <CircularProgress disableShrink />
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    No hay datos
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page);
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </div>
+  );
 };
 
 export default TableCRM;
