@@ -372,7 +372,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Nombre</Typography>
                       <Controller
                         name='firstName'
@@ -390,7 +390,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    {/* <Grid item xs={12} sm={4} md={4} lg={4}>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Segundo Nombre</Typography>
                       <Controller
                         name='middleName'
@@ -407,8 +407,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                           />
                         )}
                       />
-                    </Grid> */}
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    </Grid>
+                    <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Apellido</Typography>
                       <Controller
                         name='surName'

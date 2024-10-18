@@ -189,24 +189,24 @@ const TableCRM = () => {
   /*  useEffect(() => {
      if (supervisorId != 0) {
        const comisionesFiltradas: ComisionesTableTypes[] = []
-
+ 
        data.forEach(item => {
-
+ 
          const supervisorDataSelected = supervisores.find(item => item.supervisorData.sellerId == supervisorId)
-
+ 
          supervisorDataSelected?.sellerIdSupervisados.map(s => {
            if (s == Number(item.sellerId)) {
              comisionesFiltradas.push(item);
            }
          })
-
+ 
        })
-
+ 
        setDataFiltered(comisionesFiltradas)
      } else {
        setDataFiltered(data)
      }
-
+ 
    }, [supervisorId, data]) */
 
   useEffect(() => {
@@ -324,31 +324,44 @@ const TableCRM = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            {/* Foto del vendedor */}
             <div>
-              {getAvatar({ avatar: '' })}
+              {getAvatar({ avatar: row.original.salesPersonPhoto })}
             </div>
+            {/* Nombre y correo del vendedor */}
             <div className='flex flex-col'>
-              <Grid container>
-                <Grid item xs={4}>
-                  {getAvatar({ avatar: row.original.salesPersonPhoto })}
-                </Grid>
-                <Grid item xs={8}>
-                  <Grid item xs={12}>
-                    <Typography className='font-medium' color='text.primary'>
-                      {row.original.salesPersonName}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography className='font-medium' color='text.secundary'>
-                      {row.original.correoVendedor}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.salesPersonName}
+              </Typography>
+              <Typography className='font-medium' color='text.secondary'>
+                {row.original.correoVendedor}
+              </Typography>
             </div>
           </div>
         )
       }),
+
+      columnHelper.accessor('nombreSupervisor', {
+        header: 'Supervisor',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            {/* Foto del vendedor */}
+            <div>
+              {getAvatar({ avatar: row.original.fotoSupervisor })}
+            </div>
+            {/* Nombre y correo del vendedor */}
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombreSupervisor}
+              </Typography>
+              <Typography className='font-medium' color='text.secondary'>
+                {row.original.correoSupervisor}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
       columnHelper.accessor('apps', {
         header: 'apps',
         cell: ({ row }) => (
@@ -361,6 +374,22 @@ const TableCRM = () => {
           </div>
         )
       }),
+      columnHelper.accessor('nombrePais', {
+        header: 'Pais',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.fotoPais })}
+            </div>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombrePais}
+              </Typography>
+
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('city', {
         header: 'ciudad',
         cell: ({ row }) => (
@@ -368,6 +397,19 @@ const TableCRM = () => {
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.city}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('phoneNumber', {
+        header: 'telefono',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.phoneNumber}
               </Typography>
             </div>
           </div>
@@ -423,18 +465,6 @@ const TableCRM = () => {
           </div>
         )
       }),
-      /* columnHelper.accessor('clasification', {
-        header: 'plan',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.clasification}
-              </Typography>
-            </div>
-          </div>
-        )
-      }), */
 
       columnHelper.accessor('verProductos', {
         header: 'Ver Productos',
@@ -450,19 +480,6 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('phoneNumber', {
-        header: 'telefono',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.phoneNumber}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
     ],
     []
   )

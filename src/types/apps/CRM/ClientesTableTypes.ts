@@ -18,6 +18,11 @@ export type ClientesTableTypes = {
   correoVendedor: string
   salesPersonPhoto?: string // salesPersonPhoto
   acciones?: string
+  nombreSupervisor?: string
+  correoSupervisor?: string
+  fotoSupervisor?: string
+  fotoPais?: string
+  nombrePais?: string
 }
 
 export type ClientesInfo = {

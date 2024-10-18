@@ -89,6 +89,7 @@
     "@iconify/tools": "4.0.2",
     "@iconify/types": "2.0.0",
     "@iconify/utils": "2.1.22",
+    "@types/cookie": "^0.6.0",
     "@types/draftjs-to-html": "^0.8.4",
     "@types/html-to-draftjs": "^1.4.3",
     "@types/node": "^20.16.5",
