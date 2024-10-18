@@ -24,6 +24,7 @@ type FormDataType = {
   companyName: string
   vatRegistrationNumber: string
   address: string
+  pais: string
   city: string
   firstName: string
   middleName: string
@@ -34,6 +35,7 @@ type FormDataType = {
   fullName: string
   isEnabled: boolean
   type?: number
+  daily_transactions: number
 }
 
 type PropCreate = {
@@ -233,14 +235,14 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                   </StyledBox>
                 </Grid>
                 <Grid item xs={9}>
-                  <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
+                  <Grid container spacing={2} display='flex'>
                     <Grid item xs={12}>
                       <div className='pb-5'>
                         <Typography>Información de la empresa</Typography>
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>Nombre de la compañia</Typography>
                       <Controller
                         name='companyName'
@@ -255,7 +257,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>RNC</Typography>
                       <Controller
                         name='vatRegistrationNumber'
@@ -273,7 +275,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>Direccion</Typography>
                       <Controller
                         name='address'
@@ -291,7 +293,25 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                    <Grid item xs={12} sm={6} md={4} lg={4}>
+                      <Typography>Pais</Typography>
+                      <Controller
+                        name='pais'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            {...(errors.address && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>Ciudad</Typography>
                       <Controller
                         name='city'
@@ -310,17 +330,37 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       />
 
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6} lg={4}>
+                    <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>Tipo de Plan</Typography>
 
                       <FiltroTipoPlan size='' ValorData={ValorData} />
+
+                    </Grid>
+                    <Grid item xs={12} sm={4} md={2} lg={2}>
+                      <Typography>Transacciones Diarias</Typography>
+                      <Controller
+                        name='daily_transactions'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            type='number'
+                            {...field}
+                            fullWidth
+                            {...(errors.city && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
+                      />
 
                     </Grid>
                   </Grid>
 
                   <Grid
                     container
-                    spacing={3}
+                    spacing={2}
                     display='flex'
                     justifyContent='center'
                     alignItems='center'
@@ -332,7 +372,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Nombre</Typography>
                       <Controller
                         name='firstName'
@@ -350,7 +390,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                         )}
                       />
                     </Grid>
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Segundo Nombre</Typography>
                       <Controller
                         name='middleName'
@@ -367,8 +407,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                           />
                         )}
                       />
-                    </Grid>
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                    </Grid> */}
+                    <Grid item xs={12} sm={8} md={6} lg={6}>
                       <Typography>Apellido</Typography>
                       <Controller
                         name='surName'
