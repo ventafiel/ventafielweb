@@ -238,7 +238,7 @@ const TableVentas = () => {
           </div>
         )
       }),
-      columnHelper.accessor('sellerName', {
+      columnHelper.accessor('nombreSupervisor', {
         header: 'Supervisor',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>

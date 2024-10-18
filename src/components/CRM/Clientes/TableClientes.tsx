@@ -374,7 +374,7 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('nombreSupervisor', {
+      columnHelper.accessor('nombrePais', {
         header: 'Pais',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
