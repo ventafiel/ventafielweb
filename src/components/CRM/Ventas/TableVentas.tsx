@@ -238,6 +238,22 @@ const TableVentas = () => {
           </div>
         )
       }),
+      columnHelper.accessor('sellerName', {
+        header: 'Supervisor',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {getAvatar({ avatar: row.original.fotoSupervisor })}
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombreSupervisor}
+              </Typography>
+              <Typography className='font-medium' color='text.secundary'>
+                {row.original.correoSupervisor}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('january', {
         header: 'Enero',
         cell: ({ row }) => (
