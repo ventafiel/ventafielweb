@@ -3,35 +3,64 @@ import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
-
-type Props = {
-  getIdVendedor: (Sellerid: string) => void
-  idSupVendedor: String
-}
-
-function CustomSelectVendedores({ getIdVendedor, idSupVendedor }: Props) {
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-  const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
-  const [firstData, setfirstData] = useState<SellerType[]>([])
-  const [seller, setSeller] = useState(defaultSellerId)
+
+function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: SellerType, onSellerSelect: (sellerId: string) => void }) {
+  const [data, setData] = useState<Array<SellerType>>([])
+  const [sellerId, setSellerId] = useState<string>("todos")
+  const [ready, setReady] = useState<boolean>(false)
+
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
 
   useEffect(() => {
-    GetVendedoresList(idSupVendedor).then(response => {
+    setSellerId("todos")
+    GetFilterVendedorBySupervisorId(supervisor.sellerId).then(response => {
       if (Array.isArray(response)) {
         setData(response)
+        setReady(prev => !prev)
       }
     })
-  }, [idSupVendedor])
+  }, [supervisor.sellerId])
 
   useEffect(() => {
-    getIdVendedor(seller)
-  }, [seller])
+    if (!data.find(f => f.sellerId == supervisor.sellerId) && supervisor.sellerId != 0) {
+      const supervisorAsVendedor: SellerType = {
+        nombre: supervisor.nombre,
+        foto: supervisor.foto,
+        sellerId: supervisor.sellerId,
+        usuarioid: -1
+      }
 
-  const formatSellerId = (id: number) => {
-    return id < 10 ? `0${id}` : String(id);
+      setData(data => [
+        ...data,
+        supervisorAsVendedor
+      ]);
+    }
+  }, [ready])
+
+  const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedSellerId = e.target.value
+
+    setSellerId(selectedSellerId)
+    const sellerId = String(selectedSellerId).length == 1 ? `0${selectedSellerId}` : String(selectedSellerId)
+
+    if (sellerId != "todos") {
+
+      onSellerSelect(sellerId)
+
+    } else {
+
+      onSellerSelect("")
+
+    }
   }
+
 
   return (
     <>

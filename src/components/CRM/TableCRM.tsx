@@ -225,6 +225,8 @@ const TableCRM = () => {
         }
 
       }
+
+      //console.log('Datos recibidos:', response);
     })
   }, [contador, typePlanFilter, seller])
 
@@ -333,7 +335,7 @@ const TableCRM = () => {
       }),
 
       columnHelper.accessor('name', {
-        header: 'Nombre',
+        header: 'Prospecto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -345,7 +347,7 @@ const TableCRM = () => {
         )
       }),
       columnHelper.accessor('typePlan', {
-        header: 'Tipo de plan',
+        header: 'Plan',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -466,6 +468,18 @@ const TableCRM = () => {
           </div>
         )
       }),
+      columnHelper.accessor('sucursalesAmount', {
+        header: 'Transacciones Diarias',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
@@ -478,6 +492,30 @@ const TableCRM = () => {
           </div>
         )
       }),
+      columnHelper.accessor('sellerName', {
+        header: 'Supervisor',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('sellerName', {
+        header: 'Pais',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('city', {
         header: 'Ciudad',
         cell: ({ row }) => (
@@ -485,6 +523,18 @@ const TableCRM = () => {
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.city}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('city', {
+        header: 'Celular',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.phoneNumber}
               </Typography>
             </div>
           </div>
@@ -585,11 +635,11 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
               <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
-
-
+              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
+
+
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

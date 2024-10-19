@@ -47,6 +47,11 @@ export type VentasTableTypes = {
   totals: number
   year: string
   email: string
+  correoVendedor?: string
+  fotoVendedor?: string
+  nombreSupervisor?: string
+  correoSupervisor?: string
+  fotoSupervisor?: string
 }
 
 export type ItemType = {

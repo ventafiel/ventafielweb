@@ -14,6 +14,7 @@ import { ensurePrefix } from '@/utils/string'
 
 // Zustand Store Import
 import { useDataEmpresa } from '@/store/dataStore'
+import cookie from 'cookie'
 
 // Constants
 // const HOME_PAGE_URL = '/home'
@@ -36,6 +37,13 @@ const getEmpresaid = () => {
 }
 
 const getLocale = (request: NextRequest): string | undefined => {
+  const cookies = cookie.parse(request.headers.get('cookie') || '')
+  const cookieLocale = cookies['language-selected']
+
+  if (cookieLocale) {
+    return cookieLocale // Si la cookie existe, retorna el idioma guardado
+  }
+
   // Try to get locale from URL
   const urlLocale = i18n.locales.find(locale => request.nextUrl.pathname.startsWith(`/${locale}`))
 

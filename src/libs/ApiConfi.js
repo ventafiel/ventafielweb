@@ -30,9 +30,8 @@ export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/ap
 
 //export const ReservacionesApi = 'http://localhost:5082/api'
 
-export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
-
 export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
+export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 
 // export const TicketsApi = 'https://localhost:7247/api'
 
@@ -50,7 +49,7 @@ export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
 export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
-// export const CrmApi = 'https://localhost:7161/api'
+//export const CrmApi = 'https://localhost:7161/api'
 
 // local
 // export const SorteoApI = 'https://localhost:7015/api'

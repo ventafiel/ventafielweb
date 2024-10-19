@@ -13,10 +13,8 @@ export default function CRM() {
         </Grid>
         <Grid item xs={12}>
           <TableVendedores />
-
         </Grid>
-
       </Grid>
-    </div >
+    </div>
   )
 }

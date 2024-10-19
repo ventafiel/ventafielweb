@@ -10,6 +10,7 @@ function CardsCrm() {
 
   const series = { data: [0, 5, 9, 6, 7, 8, 10] }
   const seriesP = { data: [7, 5, 2, 3, 8, 5, 9] }
+
   return (
     <div>
       <Grid container spacing={6}>
@@ -35,7 +36,7 @@ function CardsCrm() {
 
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatsVertical
-            stats={'1.28K'}
+            stats={'1.28k'}
             avatarColor='error'
             avatarIcon='tabler-credit-card'
             title={'Comisiones Cobradas'}
