@@ -22,6 +22,7 @@ export type VendedoresTableTypes = {
   pais: string | null
   paisid: number | null
   ciudad: number | null
+  bandera: string | null
   ciudadid: number | null
   cantidadVendedores: number
   puedeCrearVendedor: boolean
@@ -181,22 +182,22 @@ export type SupervisorFilterType = {
   fullName: string
 }
 export type SellerType = {
-  usuarioid: number
+  usuarioid?: number
   sellerId: number
   nombre: string
+  foto?: string
+}
+
+export type SupervisorData = {
+  usuarioid: number
+  nombre: string
   foto: string
+  correo: string
+  sellerId: number
+  superViserSellerId: number
 }
 
-export type SupervisorData= {
-  usuarioid: number;
-  nombre: string;
-  foto: string;
-  correo: string;
-  sellerId: number;
-  superViserSellerId: number;
-}
-
-export type SupervisorInfo= {
-  supervisorData: SupervisorData;
-  sellerIdSupervisados: number[];
+export type SupervisorInfo = {
+  supervisorData: SupervisorData
+  sellerIdSupervisados: number[]
 }

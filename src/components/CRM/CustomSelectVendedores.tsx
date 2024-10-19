@@ -7,9 +7,10 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
 
-function CustomSelectVendedores({ supervisorSellerId, onSellerSelect }: { supervisorSellerId: number, onSellerSelect: (sellerId: string) => void }) {
+function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: SellerType, onSellerSelect: (sellerId: string) => void }) {
   const [data, setData] = useState<Array<SellerType>>([])
   const [sellerId, setSellerId] = useState<string>("todos")
+  const [ready, setReady] = useState<boolean>(false)
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -19,12 +20,29 @@ function CustomSelectVendedores({ supervisorSellerId, onSellerSelect }: { superv
 
   useEffect(() => {
     setSellerId("todos")
-    GetFilterVendedorBySupervisorId(supervisorSellerId).then(response => {
+    GetFilterVendedorBySupervisorId(supervisor.sellerId).then(response => {
       if (Array.isArray(response)) {
         setData(response)
+        setReady(prev => !prev)
       }
     })
-  }, [supervisorSellerId])
+  }, [supervisor.sellerId])
+
+  useEffect(() => {
+    if (!data.find(f => f.sellerId == supervisor.sellerId) && supervisor.sellerId != 0) {
+      const supervisorAsVendedor: SellerType = {
+        nombre: supervisor.nombre,
+        foto: supervisor.foto,
+        sellerId: supervisor.sellerId,
+        usuarioid: -1
+      }
+
+      setData(data => [
+        ...data,
+        supervisorAsVendedor
+      ]);
+    }
+  }, [ready])
 
   const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedSellerId = e.target.value

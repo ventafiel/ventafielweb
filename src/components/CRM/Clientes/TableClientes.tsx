@@ -58,7 +58,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { Grid, IconButton } from '@mui/material'
+import { CircularProgress, Grid, IconButton } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
@@ -73,6 +73,8 @@ import DialogClientDisable from './DialogClientDisable'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
+import { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
+import { flightRouterStateSchema } from 'next/dist/server/app-render/types'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -139,8 +141,10 @@ const TableCRM = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [loading, setLoading] = useState<boolean>(true)
   const [supervisorId, setSupervisorId] = useState<number>(0)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+  const [supervisorSelected, setSupervisorSelected] = useState<SellerType>({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
 
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -169,6 +173,9 @@ const TableCRM = () => {
   const [DisableClient, setDisableClient] = useState<boolean>(false)
 
   useEffect(() => {
+
+    setLoading(true)
+
     const params = {
       companyId: valor.companycode,
       seller: seller
@@ -177,11 +184,16 @@ const TableCRM = () => {
     GetClientesList(params).then(response => {
       if (response == "Clientes no encontrados") {
         setData([])
+        setLoading(false)
       }
 
       if (Array.isArray(response)) {
         setData(response)
+        setLoading(false)
       }
+
+    }).catch(() => {
+      setLoading(false)
     })
   }, [seller])
 
@@ -551,7 +563,14 @@ const TableCRM = () => {
                   Todos los Supervisores
                 </MenuItem>
                 {supervisores.map(option => (
-                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}
+                    onClick={() => {
+                      setSupervisorSelected({
+                        nombre: option.supervisorData.nombre,
+                        foto: option.supervisorData.foto,
+                        sellerId: option.supervisorData.sellerId
+                      })
+                    }}>
                     <div className='flex items-center'>
                       <div className='mr-2'>
                         {getFilterAvatar({ avatar: option.supervisorData.foto })}
@@ -561,7 +580,7 @@ const TableCRM = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-              <CustomSelectVendedores supervisorSellerId={supervisorId} onSellerSelect={handleSellerSelect} />
+              <CustomSelectVendedores supervisor={supervisorSelected} onSellerSelect={handleSellerSelect} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -619,7 +638,10 @@ const TableCRM = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    {loading == true ?
+                      (<CircularProgress></CircularProgress>) : ("No data available")
+                    }
+
                   </td>
                 </tr>
               </tbody>
