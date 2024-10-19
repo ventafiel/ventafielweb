@@ -63,6 +63,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import DetalleComisionDrawer from './DetalleComisionDrawer'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
+import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -146,6 +147,7 @@ const TableVentas = () => {
   const [firstData, setFirstData] = useState<Array<ComisionesTableTypes>>([])
 
   const [dataDatail, setDataDetail] = useState<Array<Sale>>([])
+  const [supervisorSelected, setSupervisorSelected] = useState<SellerType>({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
 
   useEffect(() => {
     GetAllSupervisor().then(response => {
@@ -575,10 +577,17 @@ const TableVentas = () => {
 
                 <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
                   <MenuItem value={0} >
-                    Todos los Supervisores
+                    Supervisor
                   </MenuItem>
                   {supervisores.map(option => (
-                    <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                    <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}
+                      onClick={() => {
+                        setSupervisorSelected({
+                          nombre: option.supervisorData.nombre,
+                          foto: option.supervisorData.foto,
+                          sellerId: option.supervisorData.sellerId
+                        })
+                      }}>
                       <div className='flex items-center'>
                         <div className='mr-2'>
                           {getFilterAvatar({ avatar: option.supervisorData.foto })}
@@ -588,7 +597,7 @@ const TableVentas = () => {
                     </MenuItem>
                   ))}
                 </CustomTextField>
-                <CustomSelectVendedores supervisorSellerId={supervisorId} onSellerSelect={handleSellerSelect} />
+                <CustomSelectVendedores supervisor={supervisorSelected} onSellerSelect={handleSellerSelect} />
               </div>
             </div>
             <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
