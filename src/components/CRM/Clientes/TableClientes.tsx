@@ -73,8 +73,7 @@ import DialogClientDisable from './DialogClientDisable'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
-import { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
-import { flightRouterStateSchema } from 'next/dist/server/app-render/types'
+import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {

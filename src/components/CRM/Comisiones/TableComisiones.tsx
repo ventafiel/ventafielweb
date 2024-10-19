@@ -63,7 +63,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import DetalleComisionDrawer from './DetalleComisionDrawer'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
-import { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
+import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {

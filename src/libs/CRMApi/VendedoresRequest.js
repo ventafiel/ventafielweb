@@ -11,6 +11,7 @@ export const GetVendedoresList = async params => {
     throw new Error(error)
   }
 }
+
 export const GetVendedorBySellerId = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorBySellerIdNCFMovil?sellerid=${params}`, {

@@ -68,7 +68,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
-import { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
+import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
