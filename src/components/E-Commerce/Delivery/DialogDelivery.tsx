@@ -18,7 +18,8 @@ import { makeStyles } from '@mui/styles'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
-import { CreateNewDelivery,UpdateDelivery } from '@/libs/Ecommerce/DeleveryRequestApi'
+import { CreateNewDelivery, UpdateDelivery } from '@/libs/Ecommerce/DeleveryRequestApi'
+
 // import type { DeliveryType } from '@/types/apps/Shopping/DeliveryType'
 
 type Delivery = {
@@ -39,7 +40,7 @@ type Prop = {
   params: any
   Refrescardata: () => void
   dataupdate: Delivery
-  
+
 }
 
 export default function DialogDelivery({ open, onClose, params, Refrescardata, dataupdate }: Prop) {
@@ -58,8 +59,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       key: 1
     }
   ]
-  
-  const [titulo,settitulo]=useState<String>('')
+
+  const [titulo, settitulo] = useState<String>('')
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -84,11 +85,11 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   }, [Data.photo])
 
   useEffect(() => {
-    if (open && dataupdate ) {
-      if( dataupdate.id !=0){
-        
+    if (open && dataupdate) {
+      if (dataupdate.id != 0) {
+
         settitulo(TraduccionPages(params).Compras.tituloDialogActualizar)
-      }else{
+      } else {
         settitulo(TraduccionPages(params).Compras.tituloDialogCrear)
 
 
@@ -96,7 +97,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
       SetData({
         ...dataupdate,
-        empresaid: valueslocal.empresaId 
+        empresaid: valueslocal.empresaId
       })
     }
   }, [open, dataupdate, valueslocal.empresaId])
@@ -115,7 +116,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         placa: '',
         trackerId: ''
       });
-      setImage(null); 
+      setImage(null);
       setFiles([]);
     }
   }, [open, valueslocal.empresaId]);
@@ -199,23 +200,24 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
         if (url) {
           SetData({ ...Data, photo: url })
+
           // setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
           await handleCreate(url)
         } else {
           console.error('URL not found in the response')
-          
+
           return null
         }
       } catch (error) {
-        
+
         console.error('Error uploading file:', error)
-        
+
         return null
-      
+
       }
     } else {
       console.log('No file selected or multiple files selected')
-      
+
       return null
     }
 
@@ -223,12 +225,12 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
 
 
-  const handleCreate = async ( urlfoto: String ) => {
+  const handleCreate = async (urlfoto: String) => {
 
 
     // await UploadFile()
 
-    const datos ={
+    const datos = {
       id: Data.id,
       name: Data.name,
       phone: Data.phone,
@@ -240,40 +242,40 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       trackerId: Data.trackerId
     }
 
-    
-    if( dataupdate.id !=0){
-      
+
+    if (dataupdate.id != 0) {
+
       UpdateDelivery(datos).then((resp) => {
         setAlert({ message: resp, severity: 'success' })
         handleClose()
         Refrescardata()
 
-      }).catch((error)=>{
+      }).catch((error) => {
 
         setAlert({ message: error, severity: 'error' })
         handleClose()
 
       })
 
-    }else{
-      
+    } else {
+
       CreateNewDelivery(datos).then((resp) => {
         handleClose()
         setAlert({ message: resp, severity: 'success' })
         Refrescardata()
 
-      }).catch((error)=>{
+      }).catch((error) => {
         handleClose()
         setAlert({ message: error, severity: 'error' })
 
       })
     }
   }
-  
+
   setTimeout(() => {
     setAlert(null)
   }, 5000)
-  
+
   return (
     <>
       {alert && (
@@ -312,110 +314,110 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-        <CardContent className='flex flex-col items-center gap-3'>
-  <Grid container justifyContent='center'>
-    <Grid
-      item
-      xs={12}
-      md={12}
-      sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}
-    >
-      <div {...getRootProps()} style={{ display: 'inline-block', textAlign: 'center' }} className='step-23'>
-        <input {...getInputProps()} />
-        <IconButton component='span' sx={{ marginRight: 10 }}>
-          <Avatar variant='circular' className={classes.avatar}>
-            {image ? (
-              <img src={image} alt='Uploaded' className={classes.image} />
-            ) : Data.photo ? (
-              <img src={String(Data.photo)} alt='Uploaded' className={classes.image} />
-            ) : (
-              <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
-            )}
-          </Avatar>
-        </IconButton>
-      </div>
-    </Grid>
-  </Grid>
-  
-  <Grid container spacing={2} justifyContent="center">
-    <Grid item xs={12} sm={6} style={{ marginTop: 10 }}>
-      <TextField
-        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
-        value={Data.name}
-        onChange={x => {
-          SetData({ ...Data, name: x.target.value })
-        }}
-        fullWidth
-      />
-    </Grid>
-    <Grid item xs={12} sm={6} style={{ marginTop: 10 }}>
-      <TextField
-        type='phone'
-        label={TraduccionPages(params)!.Compras.telefono}
-        value={Data.phone}
-        onChange={x => {
-          SetData({ ...Data, phone: x.target.value })
-        }}
-        fullWidth
-      />
-    </Grid>
-    <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
-      <TextField
-        label={TraduccionPages(params)!.Compras.placa}
-        value={Data.placa}
-        onChange={x => {
-          SetData({ ...Data, placa: x.target.value })
-        }}
-        fullWidth
-      />
-    </Grid>
-    <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
-      <TextField
-        label={TraduccionPages(params)!.Compras.Trackerid}
-        value={Data.trackerId}
-        onChange={x => {
-          SetData({ ...Data, trackerId: x.target.value })
-        }}
-        fullWidth
-      />
-    </Grid>
-    <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
-      <TextField
-        select
-        label={TraduccionPages(params)!.Compras.sexo}
-        onChange={x => {
-          SetData({ ...Data, sexo: x.target.value })
-        }}
-        value={Data.sexo}
-        fullWidth
-      >
-        {dataFiltro?.map(x => (
-          <MenuItem value={x.value} key={x.key}>
-            {x.nombre}
-          </MenuItem>
-        ))}
-      </TextField>
-    </Grid>
-  </Grid>
+          <CardContent className='flex flex-col items-center gap-3'>
+            <Grid container justifyContent='center'>
+              <Grid
+                item
+                xs={12}
+                md={12}
+                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}
+              >
+                <div {...getRootProps()} style={{ display: 'inline-block', textAlign: 'center' }} className='step-23'>
+                  <input {...getInputProps()} />
+                  <IconButton component='span' sx={{ marginRight: 10 }}>
+                    <Avatar variant='circular' className={classes.avatar}>
+                      {image ? (
+                        <img src={image} alt='Uploaded' className={classes.image} />
+                      ) : Data.photo ? (
+                        <img src={String(Data.photo)} alt='Uploaded' className={classes.image} />
+                      ) : (
+                        <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
+                      )}
+                    </Avatar>
+                  </IconButton>
+                </div>
+              </Grid>
+            </Grid>
 
-  <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem' }}>
-    <Grid item>
-      <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
-        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
-      </Button>
-    </Grid>
-    <Grid item>
-      <Button size='large' variant='contained' color='primary' onClick={UploadFile}>
-        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
-      </Button>
-    </Grid>
-    {/* <Grid item>
+            <Grid container spacing={2} justifyContent="center">
+              <Grid item xs={12} sm={6} style={{ marginTop: 10 }}>
+                <TextField
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
+                  value={Data.name}
+                  onChange={x => {
+                    SetData({ ...Data, name: x.target.value })
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} style={{ marginTop: 10 }}>
+                <TextField
+                  type='phone'
+                  label={TraduccionPages(params)!.Compras.telefono}
+                  value={Data.phone}
+                  onChange={x => {
+                    SetData({ ...Data, phone: x.target.value })
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+                <TextField
+                  label={TraduccionPages(params)!.Compras.placa}
+                  value={Data.placa}
+                  onChange={x => {
+                    SetData({ ...Data, placa: x.target.value })
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+                <TextField
+                  label={TraduccionPages(params)!.Compras.Trackerid}
+                  value={Data.trackerId}
+                  onChange={x => {
+                    SetData({ ...Data, trackerId: x.target.value })
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+                <TextField
+                  select
+                  label={TraduccionPages(params)!.Compras.sexo}
+                  onChange={x => {
+                    SetData({ ...Data, sexo: x.target.value })
+                  }}
+                  value={Data.sexo}
+                  fullWidth
+                >
+                  {dataFiltro?.map(x => (
+                    <MenuItem value={x.value} key={x.key}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+            </Grid>
+
+            <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem' }}>
+              <Grid item>
+                <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
+                </Button>
+              </Grid>
+              <Grid item>
+                <Button size='large' variant='contained' color='primary' onClick={UploadFile}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
+                </Button>
+              </Grid>
+              {/* <Grid item>
       <Button size='large' variant='contained' color='primary' onClick={UploadFile}>
         {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.publicar}
       </Button>
     </Grid> */}
-  </Grid>
-</CardContent>
+            </Grid>
+          </CardContent>
 
         </DialogContent>
       </Dialog>

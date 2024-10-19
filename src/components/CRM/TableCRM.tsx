@@ -138,6 +138,8 @@ const TableCRM = () => {
   const [isLoading, setIsLoading] = useState(true)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
+  //console.log("userInfo: ", userInfo)
+
   const param = useMemo(() => ({
     companycode: valor.companycode,
     sellerId: sellers,
@@ -313,7 +315,7 @@ const TableCRM = () => {
                   }
                 },
                 ...(
-                  userInfo.sellerId == "4" ? [
+                  userInfo.correo == "abalaguer@tennosbusiness.com" ? [
                     {
                       text: 'Eliminar',
                       icon: 'tabler-trash text-[22px]',

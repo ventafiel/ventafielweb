@@ -12,6 +12,7 @@ import {
   Grid,
   InputLabel,
   MenuItem
+
   //Switch
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -56,10 +57,12 @@ import TextField from '@mui/material/TextField'
 import type { GridColDef } from '@mui/x-data-grid'
 import { DataGrid } from '@mui/x-data-grid'
 import Paper from '@mui/material/Paper'
+
 //import { useSearchParams } from 'next/navigation'
 import { ProductsDataAtom } from '@/components/E-Commerce/Products/ProductsAtoms'
 import { useAtom } from 'jotai'
 import DeleteIcon from '@mui/icons-material/Delete';
+
 //import EditIcon from '@mui/icons-material/Edit';
 
 type FileProp = {
@@ -80,6 +83,7 @@ function EditProductos() {
   //console.log('uriparams: ', data)
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
   const [data] = useAtom(ProductsDataAtom)
+
   // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
 
@@ -159,6 +163,7 @@ function EditProductos() {
 
   const [variantCounter, setVariantCounter] = useState(0)
   const [, setVariantList] = useState<productConfg[]>([])
+
   //const [/*variantIdsToDelete,*/ setvariantIdsToDelete] = useState<number[]>([])
 
   const handleSizeChange = (event: SelectChangeEvent) => {
@@ -229,7 +234,7 @@ function EditProductos() {
   //     setValue({ ...value, imagenUrl: files[0].name })
   //   }
   // })
-  
+
 
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -240,12 +245,13 @@ function EditProductos() {
     },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+
       // SetUpFile('none')
     },
     onDropRejected: () => {
-    //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-    //     autoClose: 3000
-    //   })
+      //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+      //     autoClose: 3000
+      //   })
     }
   })
 
@@ -283,6 +289,7 @@ function EditProductos() {
       ...value,
       productConfg: value.productConfg.filter((row) => row.config_id !== id)
     })
+
     //setvariantIdsToDelete(prevValue => [...prevValue, id])
     DeleteVariants(id)
   };
@@ -337,10 +344,11 @@ function EditProductos() {
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
     setFiles([...filtered])
+
     // setFiles([...filtered])
   }
-  
-  const rem=()=>{
+
+  const rem = () => {
     setValue({ ...value, imagenUrl: '' })
 
   }
@@ -688,14 +696,14 @@ function EditProductos() {
               <div {...getRootProps({ className: 'dropzone' })} style={{ display: 'flex', justifyContent: 'center' }}>
                 <input {...getInputProps()} />
                 <div className='flex items-center flex-col'>
-                  
+
                   {value.imagenUrl ? (
                     <div>
 
-                    <img src={String(value.imagenUrl)} alt='Uploaded' height={400} width={500} />
-                    <IconButton onClick={() => rem()}>
-                    <i className='tabler-x text-xl' />
-                  </IconButton>
+                      <img src={String(value.imagenUrl)} alt='Uploaded' height={400} width={500} />
+                      <IconButton onClick={() => rem()}>
+                        <i className='tabler-x text-xl' />
+                      </IconButton>
                     </div>
                   ) : files.length ? (
                     fileList

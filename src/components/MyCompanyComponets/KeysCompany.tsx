@@ -46,8 +46,9 @@ const KeysCompany = ({ params }: { params: any }) => {
   useEffect(() => {
     if (DataRequest.data && typeof DataRequest.data === 'object') {
       const fetchedData = DataRequest.data[0] as AddGeneralsData
+
       // Validamos que todos los campos existan antes de hacer el setState
-      
+
       if (fetchedData) {
         setinfoEmpresa({
           UberClientKey: fetchedData.UberClientKey || '',

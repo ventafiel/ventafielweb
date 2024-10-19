@@ -223,6 +223,7 @@ const TableVentas = () => {
           </div>
         )
       }),
+
       // columnHelper.accessor('estatus', {
       //   header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Estado,
       //   cell: ({ row }) => (

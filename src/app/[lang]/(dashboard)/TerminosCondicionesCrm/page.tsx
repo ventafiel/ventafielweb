@@ -1,6 +1,7 @@
 'use client'
 
 import { Card, CardContent, Typography, Grid } from '@mui/material'
+
 //import { fontWeight, styled } from '@mui/system'
 
 // const CenteredCardContent = styled(CardContent)({

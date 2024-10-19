@@ -3,6 +3,7 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 import * as React from 'react'
+
 // // Next Imports
 
 // MUI Imports
@@ -240,6 +241,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                       setProductsData(row.original)
 
                       router.push(`/Shopping/Productos/ViewProducts`)
+
                       //handleClickOpen(row.original)
                     }
                   }
@@ -254,6 +256,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                       setProductsData(row.original)
 
                       router.push(`/Shopping/Productos/EditProducts`)
+
                       //handleClickOpen(row.original)
                     }
                   }

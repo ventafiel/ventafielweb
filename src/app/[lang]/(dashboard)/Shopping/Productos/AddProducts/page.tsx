@@ -11,6 +11,7 @@ import {
   Grid,
   InputLabel,
   MenuItem
+
   //Switch
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -54,6 +55,7 @@ import type { GridColDef } from '@mui/x-data-grid'
 import { DataGrid } from '@mui/x-data-grid'
 import Paper from '@mui/material/Paper'
 import DeleteIcon from '@mui/icons-material/Delete';
+
 //import EditIcon from '@mui/icons-material/Edit';
 
 type FileProp = {
@@ -108,6 +110,7 @@ function AddProductos() {
   const [quantity, setquantity] = React.useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
+
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
   const handleSizeChange = (event: SelectChangeEvent) => {
@@ -129,6 +132,7 @@ function AddProductos() {
       productConfg: [...value.productConfg, newVariant]
     })
     setVariantCounter(variantCounter + 1)
+
     // setvariantcantidad(newVariant.quantity + 1)
   }
 
@@ -236,7 +240,7 @@ function AddProductos() {
       field: 'actions',
       headerName: 'Actions',
       width: 150,
-      renderCell: (params:any) => (
+      renderCell: (params: any) => (
         <>
           {/* <IconButton
             onClick={() => handleEditClick(params.row.config_id)}
@@ -268,12 +272,13 @@ function AddProductos() {
     },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+
       // SetUpFile('none')
     },
     onDropRejected: () => {
-    //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-    //     autoClose: 3000
-    //   })
+      //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+      //     autoClose: 3000
+      //   })
     }
   })
 
@@ -736,27 +741,27 @@ function AddProductos() {
                     <Button
                       variant='contained'
                       size='small'
-                      onClick={()=>{
+                      onClick={() => {
 
 
 
 
-                        if(size =='' || color== ''|| Number(quantity) == 0){
+                        if (size == '' || color == '' || Number(quantity) == 0) {
 
                           setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
 
                           setTimeout(() => {
                             setAlert(null)
                           }, 8000)
-                        }else{ 
-                        AddVariantToList({
-                          config_id: variantCounter,
-                          size: size,
-                          color: color,
-                          quantity: Number(quantity),
-                          eneable: true
-                        })
-                      }
+                        } else {
+                          AddVariantToList({
+                            config_id: variantCounter,
+                            size: size,
+                            color: color,
+                            quantity: Number(quantity),
+                            eneable: true
+                          })
+                        }
 
                       }}
                     >
