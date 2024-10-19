@@ -49,13 +49,14 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { Button, CircularProgress } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+
 // import ButtonCrear from './ButtonCrear'
 
 // api
-import { GetDelivery ,DeleteDelivery} from '@/libs/Ecommerce/DeleveryRequestApi'
+import { GetDelivery, DeleteDelivery } from '@/libs/Ecommerce/DeleveryRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import DialogDelivery from './DialogDelivery'
-import {formatDate} from '@/utils/Formatter'
+import { formatDate } from '@/utils/Formatter'
 import Alert from '@mui/material/Alert'
 import Chip from '@mui/material/Chip'
 
@@ -122,11 +123,11 @@ const columnHelper = createColumnHelper<CategoriaTypeWithAction>()
 
 
 const TableDelivery = () => {
-  
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
-  
+
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [ViewModal, SetViewModal] = useState(false)
@@ -154,7 +155,7 @@ const TableDelivery = () => {
 
   useEffect(() => {
     GetDelivery(valor.empresaId).then(response => {
-      setData(response) 
+      setData(response)
       setIsLoading(false)
     })
   }, [])
@@ -180,26 +181,26 @@ const TableDelivery = () => {
 
     return <CustomAvatar src={avatar} size={34} />
   }
-  
+
   const Refrescardata = () => {
     GetDelivery(valor.empresaId).then(response => {
-        setData([]) 
+      setData([])
       setIsLoading(true)
 
-        setTimeout(() => {
-            setData(response)
-            setIsLoading(false)
-            setAlert(null)
-          }, 300)
-      })
+      setTimeout(() => {
+        setData(response)
+        setIsLoading(false)
+        setAlert(null)
+      }, 300)
+    })
 
 
   }
-  
+
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
 
-    columnHelper.accessor('name', {
+      columnHelper.accessor('name', {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
         cell: ({ row }) => (
           <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
@@ -216,32 +217,32 @@ const TableDelivery = () => {
                   },
                   menuItemProps: {
                     onClick: () => {
-                        SetViewModal(true)
+                      SetViewModal(true)
 
-                        Setdataupdate(row.original)
+                      Setdataupdate(row.original)
                     }
                   }
                 },
                 {
-                    text: 'Eliminar Delivery',
-                    icon: 'tabler-edit text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      onClick: () => {
-                        DeleteDelivery(row.original.id).then(resp=>{
-                          setAlert({ message: resp, severity: 'success' })
-                          Refrescardata()
-                        }).catch(error=>{
-                          setAlert({ message: error, severity: 'error' })
+                  text: 'Eliminar Delivery',
+                  icon: 'tabler-edit text-[22px]',
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    onClick: () => {
+                      DeleteDelivery(row.original.id).then(resp => {
+                        setAlert({ message: resp, severity: 'success' })
+                        Refrescardata()
+                      }).catch(error => {
+                        setAlert({ message: error, severity: 'error' })
 
-                        })
-  
-                        console.log(row.original, 'tabla')
-                      }
+                      })
+
+                      console.log(row.original, 'tabla')
                     }
                   }
+                }
               ]}
             />
           </div>
@@ -251,7 +252,7 @@ const TableDelivery = () => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.AñadirProducto.Nombre,
         cell: ({ row }) => (
 
-            <div className='flex items-center gap-4'>
+          <div className='flex items-center gap-4'>
             {getAvatar({ avatar: row.original.photo })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -259,7 +260,7 @@ const TableDelivery = () => {
               </Typography>
             </div>
           </div>
-   
+
         )
       }),
       columnHelper.accessor('phone', {
@@ -302,24 +303,24 @@ const TableDelivery = () => {
           </Typography>
         )
       }),
-      
+
       columnHelper.accessor('status', {
         header: 'Estatus',
         cell: ({ row }) => (
-        <Typography color='text.primary' className='font-medium'>
-        <Chip
-            label={row.original.status }
-            style={{
+          <Typography color='text.primary' className='font-medium'>
+            <Chip
+              label={row.original.status}
+              style={{
                 backgroundColor: row.original.status === 'Disponible' ? '#e8f5e9' : '#fdecea',
-                color: row.original.status === 'Disponible' ? '#4caf50' : '#f44336', 
+                color: row.original.status === 'Disponible' ? '#4caf50' : '#f44336',
                 borderRadius: '4px',
-            padding: '2px 8px', 
-            fontWeight: 'bold'
-            }}
-            size='small'
-            variant='filled'
-        />
-        </Typography>
+                padding: '2px 8px',
+                fontWeight: 'bold'
+              }}
+              size='small'
+              variant='filled'
+            />
+          </Typography>
 
 
         )
@@ -360,7 +361,7 @@ const TableDelivery = () => {
 
   return (
     <>
-          {alert && (
+      {alert && (
         <div
           style={{
             position: 'fixed',
@@ -380,13 +381,13 @@ const TableDelivery = () => {
         </div>
       )}
 
-        <DialogDelivery
-            Refrescardata={Refrescardata}
-            open={ViewModal}
-            onClose={OncloseHandler}
-            params={useParams()}
-            dataupdate={dataupdate }
-          />
+      <DialogDelivery
+        Refrescardata={Refrescardata}
+        open={ViewModal}
+        onClose={OncloseHandler}
+        params={useParams()}
+        dataupdate={dataupdate}
+      />
       <Card className='step-16'>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
@@ -409,77 +410,77 @@ const TableDelivery = () => {
             </CustomTextField>
 
             <Buttonexport data={data} />
-            <Button onClick={()=>{
-                SetViewModal(true)
+            <Button onClick={() => {
+              SetViewModal(true)
 
             }} size='large' variant='contained' color='primary'  >{TraduccionPages(params).Compras.tituloDialogCrear}</Button>
             <div className='step-17'>
-              
+
             </div>
           </div>
         </div>
         <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-  <thead>
-    {table.getHeaderGroups().map(headerGroup => (
-      <tr key={headerGroup.id}>
-        {headerGroup.headers.map(header => (
-          <th key={header.id}>
-            {header.isPlaceholder ? null : (
-              <>
-                <div
-                  className={classnames({
-                    'flex items-center': header.column.getIsSorted(),
-                    'cursor-pointer select-none': header.column.getCanSort()
-                  })}
-                  onClick={header.column.getToggleSortingHandler()}
-                >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
-                  {{
-                    asc: <i className="tabler-chevron-up text-xl" />,
-                    desc: <i className="tabler-chevron-down text-xl" />
-                  }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                </div>
-              </>
-            )}
-          </th>
-        ))}
-      </tr>
-    ))}
-  </thead>
-  {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
-    <tbody>
-      <tr>
-        <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-          <CircularProgress disableShrink />
-        </td>
-      </tr>
-    </tbody>
-  ) : (
-    <tbody>
-      <tr>
-        <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-          No hay datos
-        </td>
-      </tr>
-    </tbody>
-  ) : (
-    <tbody>
-      {table
-        .getRowModel()
-        .rows.slice(0, table.getState().pagination.pageSize)
-        .map(row => {
-          return (
-            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-              {row.getVisibleCells().map(cell => (
-                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className="tabler-chevron-up text-xl" />,
+                              desc: <i className="tabler-chevron-down text-xl" />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          );
-        })}
-    </tbody>
-  )}
-</table>
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    <CircularProgress disableShrink />
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    No hay datos
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            )}
+          </table>
 
         </div>
         <TablePagination

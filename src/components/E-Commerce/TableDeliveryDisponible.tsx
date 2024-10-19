@@ -47,6 +47,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button, CircularProgress } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+
 // import ButtonCrear from './ButtonCrear'
 
 // api
@@ -119,11 +120,11 @@ const columnHelper = createColumnHelper<CategoriaTypeWithAction>()
 
 type types = {
 
-    datosparams: any
-  }
-  
+  datosparams: any
+}
 
-const TableDeliveryDisponible = ({datosparams}:types) => {
+
+const TableDeliveryDisponible = ({ datosparams }: types) => {
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -139,7 +140,7 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
   const [data, setData] = useState<DeliveryType[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
- 
+
 
 
   useEffect(() => {
@@ -150,7 +151,7 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
   }, [])
 
 
- 
+
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -162,24 +163,24 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
 
-    columnHelper.accessor('name', {
+      columnHelper.accessor('name', {
         header: TraduccionPages(params).Compras.CategoriaTabla.tabladelivery,
         cell: ({ row }) => (
           <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
-            <Button onClick={()=>{
-            UpdateDeliveryOrder(datosparams, row.original.id).then(()=>{
+            <Button onClick={() => {
+              UpdateDeliveryOrder(datosparams, row.original.id).then(() => {
                 setAlert({ severity: 'success', message: 'Delivery asignado correctamente' })
                 window.location.reload()
                 setTimeout(() => {
-          
-                    setAlert(null)
-                  }, 5000)
-            })
+
+                  setAlert(null)
+                }, 5000)
+              })
 
             }}>
-            <i className="tabler-user-check"></i>
+              <i className="tabler-user-check"></i>
             </Button>
-           
+
           </div>
         )
       }),
@@ -187,7 +188,7 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.AñadirProducto.Nombre,
         cell: ({ row }) => (
 
-            <div className='flex items-center gap-4'>
+          <div className='flex items-center gap-4'>
             {getAvatar({ avatar: row.original.photo })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -233,20 +234,20 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
       columnHelper.accessor('status', {
         header: 'Estatus',
         cell: ({ row }) => (
-        <Typography color='text.primary' className='font-medium'>
-        <Chip
-            label={row.original.status }
-            style={{
+          <Typography color='text.primary' className='font-medium'>
+            <Chip
+              label={row.original.status}
+              style={{
                 backgroundColor: row.original.status === 'Disponible' ? '#e8f5e9' : '#fdecea',
-                color: row.original.status === 'Disponible' ? '#4caf50' : '#f44336', 
+                color: row.original.status === 'Disponible' ? '#4caf50' : '#f44336',
                 borderRadius: '4px',
-            padding: '2px 8px', 
-            fontWeight: 'bold'
-            }}
-            size='small'
-            variant='filled'
-        />
-        </Typography>
+                padding: '2px 8px',
+                fontWeight: 'bold'
+              }}
+              size='small'
+              variant='filled'
+            />
+          </Typography>
 
 
         )
@@ -295,7 +296,7 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
 
   return (
     <>
-          {alert && (
+      {alert && (
         <div
           style={{
             position: 'fixed',
@@ -348,70 +349,70 @@ const TableDeliveryDisponible = ({datosparams}:types) => {
           </div>
         </div>
         <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-  <thead>
-  {table.getHeaderGroups().map(headerGroup => (
-  <tr key={headerGroup.id}>
-    {headerGroup.headers.map(header => (
-      <th key={header.id}>
-        {header.isPlaceholder ? null : (
-          <div
-            className={classnames({
-              'flex items-center': header.column.getIsSorted(),
-              'cursor-pointer select-none': header.column.getCanSort(),
-            })}
-            onClick={header.column.getToggleSortingHandler()}
-          >
-            {flexRender(header.column.columnDef.header, header.getContext())}
-            {{
-              asc: <i className="tabler-chevron-up text-xl" />,
-              desc: <i className="tabler-chevron-down text-xl" />,
-            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-          </div>
-        )}
-      </th>
-    ))}
-  </tr>
-))}
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort(),
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className="tabler-chevron-up text-xl" />,
+                            desc: <i className="tabler-chevron-down text-xl" />,
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
 
-</thead>
+            </thead>
 
-{isLoading ? (
-  <tbody>
-    <tr>
-      <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-        <CircularProgress disableShrink />
-      </td>
-    </tr>
-  </tbody>
-) : table.getFilteredRowModel().rows.length === 0 ? (
-  <tbody>
-    <tr>
-      <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-        No hay datos
-      </td>
-    </tr>
-  </tbody>
-) : (
-  <tbody>
-    {table
-      .getRowModel()
-      .rows.slice(0, table.getState().pagination.pageSize)
-      .map(row => {
-        return (
-          <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-            {row.getVisibleCells().map(cell => (
-              <td key={cell.id}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </td>
-            ))}
-          </tr>
-        );
-      })}
-  </tbody>
-)}
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    <CircularProgress disableShrink />
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    No hay datos
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            )}
 
-</table>
+          </table>
 
         </div>
         <TablePagination

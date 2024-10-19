@@ -76,6 +76,7 @@ export const ChangePasswordUserPlataforma = async (params, empresaid = null) => 
     if (!response.ok) {
       throw new Error('Network response was not ok')
     }
+    
     return await response.json()
   } catch (error) {
     console.error('Error changing password:', error)

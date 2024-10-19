@@ -12,6 +12,7 @@ import {
   Grid,
   InputLabel,
   MenuItem
+
   //Switch
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -56,6 +57,7 @@ import TextField from '@mui/material/TextField'
 import type { GridColDef } from '@mui/x-data-grid'
 import { DataGrid } from '@mui/x-data-grid'
 import Paper from '@mui/material/Paper'
+
 //import { useSearchParams } from 'next/navigation'
 import { ProductsDataAtom } from '@/components/E-Commerce/Products/ProductsAtoms'
 import { useAtom } from 'jotai'
@@ -84,6 +86,7 @@ const paginationModel = { page: 0, pageSize: 5 }
 function ViewProducts() {
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
   const [data] = useAtom(ProductsDataAtom)
+
   // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
 

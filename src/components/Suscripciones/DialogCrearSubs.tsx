@@ -4,6 +4,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
 import { Alert, Grid, MenuItem } from '@mui/material'
+
 // import {  Avatar, Box,  styled} from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -19,12 +20,14 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+
 // import { useDropzone } from 'react-dropzone'
 
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
 import { useTour } from '@reactour/tour'
+
 // import { CrearType } from '@/types/apps/Suscripciones/SuscripcionesType'
 
 
@@ -73,6 +76,7 @@ import { useTour } from '@reactour/tour'
 type PropCreate = {
   open: boolean
   onClose: () => void
+
   // onCloseUpdate: () => void
   data?: ClientesTypes
   type: number
@@ -97,6 +101,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
   }, [open])
 
   const params = useParams()
+
   // const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // const [pais, setPais] = useState<number>(68)
@@ -243,6 +248,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
                     <Grid item xs={12} md={6}>
                       <Typography>Nombre</Typography>
                       <CustomTextField
+
                         //value={value?.nombre || ''}
                         //onChange={e => setValue({ ...value, nombre: e.target.value })}
                         placeholder=''
@@ -253,6 +259,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
                       <Typography>Tipo de pago</Typography>
                       <CustomTextField
                         select
+
                         // value={value.apellido}
                         // onChange={e => setValue({ ...value, apellido: e.target.value })}
                         placeholder=''
@@ -264,6 +271,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
                     <Grid item xs={12} md={6}>
                       <Typography>Precio</Typography>
                       <CustomTextField
+
                         // value={value.cedula}
                         // onChange={e => setValue({ ...value, cedula: e.target.value })}
                         placeholder=''
@@ -273,6 +281,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
                     <Grid item xs={12} md={6}>
                       <Typography>Cantidad Maxima de Suscripciones</Typography>
                       <CustomTextField
+
                         // value={value?.correo}
                         // onChange={e => setValue({ ...value, correo: e.target.value })}
                         placeholder=''
@@ -284,6 +293,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
                       <CustomTextField
                         multiline
                         rows={8}
+
                         // value={value.telefono}
                         // onChange={e => setValue({ ...value, telefono: e.target.value })}
                         placeholder=''
@@ -296,6 +306,7 @@ const DialogCrearSubs = ({ open, onClose, type }: PropCreate) => {
                       <CustomTextField
                         multiline
                         rows={8}
+
                         // value={value.pais ?? 0}
                         // onChange={handleCountryChange}
                         placeholder=''
