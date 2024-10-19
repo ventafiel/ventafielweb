@@ -28,11 +28,18 @@ const LoginPage = () => {
 
     ChangePasswordUserPlataforma(params)
       .then(resp => {
-        setAlert({ message: resp, severity: 'warning' })
-        setTimeout(() => {
-          setAlert(null)
-        }, 5000)
-
+        if (resp === 'Este Correo es Incorrecto') {
+          setAlert({ message: resp, severity: 'warning' })
+          setTimeout(() => {
+            setAlert(null)
+          }, 5000)
+        } else {
+          setAlert({ message: resp, severity: 'success' })
+          setTimeout(() => {
+            setAlert(null)
+            router.push('/')
+          }, 5000)
+        }
       })
   }
 
