@@ -100,13 +100,11 @@ const LoginPage = () => {
             <br />
 
             <div className='flex justify-end  items-center gap-x-3 gap-y-1 flex-wrap'>
-              <a href=''>
+              <a href='/'>
                 <Typography
                   className='text-end'
                   color='seagreen'
-                  onClick={() => {
-                    router.push('/SendEmailPass')
-                  }}
+
                 >
                   Volver a login
                 </Typography>
