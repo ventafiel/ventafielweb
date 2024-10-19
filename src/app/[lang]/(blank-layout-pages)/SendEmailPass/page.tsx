@@ -26,14 +26,16 @@ const LoginPage = () => {
       correo: email
     }
 
-    ChangePasswordUserPlataforma(params).then(resp => {
-      setAlert({ message: resp, severity: 'warning' })
-    })
+    ChangePasswordUserPlataforma(params)
+      .then(resp => {
+        setAlert({ message: resp, severity: 'warning' })
+        setTimeout(() => {
+          setAlert(null)
+        }, 5000)
+
+      })
   }
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
 
   const router = useRouter()
 
