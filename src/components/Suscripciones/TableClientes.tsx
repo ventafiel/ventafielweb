@@ -358,6 +358,7 @@ const TableClientes = ({ params }: Props) => {
             select
             id='select-subs'
             value={''}
+
             // onChange={}
             className='is-[150px]'
             SelectProps={{ displayEmpty: true }}
@@ -375,6 +376,7 @@ const TableClientes = ({ params }: Props) => {
             select
             id='select-status'
             value={''}
+
             // onChange={e => setMes(e.target.value)}
             className='is-[150px]'
             SelectProps={{ displayEmpty: true }}

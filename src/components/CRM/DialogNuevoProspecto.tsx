@@ -82,6 +82,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
 
   const [files, setFiles] = useState<File[]>([])
   const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
+
   //const [value, setValue] = useState<FormDataType>()
 
   // States

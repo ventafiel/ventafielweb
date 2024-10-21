@@ -4,6 +4,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // import MenuItem from '@mui/material/MenuItem'
 import { Alert, FormControlLabel, Grid, MenuItem, Switch } from '@mui/material'
+
 // import {  Avatar, Box,  styled} from '@mui/material'
 
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -19,6 +20,7 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+
 // import { useDropzone } from 'react-dropzone'
 
 import { EditarCliente, InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
@@ -147,6 +149,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
   }
 
   const [value, setValue] = useState<ClientesTypes>(initialgeneralData)
+
   // const [originalImageUrl, setOriginalImageUrl] = useState<string | undefined>(data?.imageUrl)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -155,6 +158,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
   useEffect(() => {
     setValue(initialgeneralData)
+
     // setOriginalImageUrl(data?.imageUrl)
     // console.log('Data:', data?.correo)
   }, [data])
@@ -197,31 +201,31 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
     try {
       if (params.idProfile > 0) {
-        await EditarCliente(params).then((rep)=>{
+        await EditarCliente(params).then((rep) => {
           setAlert({ severity: 'success', message: (rep) })
-          
+
         }
-      
-      ).catch((error)=>{
 
-        setAlert({ severity: 'error', message: String(error) })
+        ).catch((error) => {
 
-      })
+          setAlert({ severity: 'error', message: String(error) })
+
+        })
       } else {
-        await InsertarCliente(params).then((rep)=>{
+        await InsertarCliente(params).then((rep) => {
 
           setAlert({ severity: 'success', message: String(rep) })
 
-        }).catch((error)=>{
+        }).catch((error) => {
 
           setAlert({ severity: 'error', message: String(error) })
-  
+
         })
       }
 
       onCloseUpdate()
     } catch (error) {
-      
+
       console.error('Error al guardar el cliente:', error)
 
     }
@@ -229,6 +233,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     setTimeout(() => {
       setAlert(null)
     }, 10000)
+
     // location.reload()
   }
 

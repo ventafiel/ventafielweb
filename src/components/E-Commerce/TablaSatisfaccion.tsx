@@ -3,6 +3,7 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 import * as React from 'react'
+
 // // Next Imports
 
 // MUI Imports
@@ -140,6 +141,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [reviewFilter, setReviewFilter] = useState<string | ''>('')
+
   // const [status, setStatus] = useState<Ratings[]>()
 
   const filteredData = useMemo(() => {

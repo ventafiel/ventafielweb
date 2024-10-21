@@ -258,6 +258,7 @@ const TableOffers = ({ tableData }: Props) => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       handleClickOpen(row.original, 1)
+
                       //handleClickOpen(row.original, 1)
                     }
                   }
@@ -279,6 +280,7 @@ const TableOffers = ({ tableData }: Props) => {
                         row.original
                       )
                       await inactivarOfferta({ id: row.original.id, empresaId: row.original.empresaid })
+
                       //await RemoveOfferta({ id: row.original.id, empresaId })
                       setUpdateTrigger(!updateTrigger)
                     }
@@ -480,6 +482,7 @@ const TableOffers = ({ tableData }: Props) => {
     // })
     //setOpen(true)
   }
+
   // const getAvatar = (params: Pick<OrdenType, 'imagenCliente' | 'Cliente'>) => {
   //   const { imagenCliente } = params
 
