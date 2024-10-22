@@ -249,7 +249,7 @@ export const EditVendedor = async params => {
 
 export const DisableVendedor = async params => {
   try {
-    await fetch(
+    const response = await fetch(
       `${CrmApi}/CRM/Vendedores/DisableVendedor?id=${params.id}&usuarioid=${params.usuarioid}&currentState=${params.currentState}`,
       {
         method: 'POST',
@@ -258,6 +258,10 @@ export const DisableVendedor = async params => {
         }
       }
     )
+
+    if (!response.ok) {
+      return response.json()
+    }
   } catch (error) {
     throw new Error(error)
   }
