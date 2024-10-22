@@ -134,6 +134,11 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
+type statusType = {
+  mensaje: string
+  statusColor: 'success' | 'error' | 'info' | 'warning'
+}
+
 
 const TableVendedores = () => {
 
@@ -162,6 +167,7 @@ const TableVendedores = () => {
 
   const [dialogType /* setDialogType */] = useState<number>(0)
   const [responseVendedor] = useAtom(crearVendedorResponse)
+  const [statusResponse, setStatusResponse] = useState<statusType>({ mensaje: "", statusColor: "info" })
   const [update, setUpdate] = useAtom(updateVendedor)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [seller, setSeller] = useState(valor.sellerId)
@@ -215,6 +221,26 @@ const TableVendedores = () => {
       }, 12000)
     }
   }, [responseVendedor])
+
+  useEffect(() => {
+    if (statusResponse.mensaje !== "") {
+
+      if (statusResponse.mensaje == '') {
+        setAlert({ message: `${statusResponse.mensaje}`, severity: `${statusResponse.statusColor}` })
+      }
+      else {
+        setAlert({ message: `${statusResponse.mensaje}`, severity: `${statusResponse.statusColor}` })
+      }
+
+      setUpdate(prev => !prev)
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 12000)
+
+      setStatusResponse({ statusColor: "info", mensaje: "" })
+    }
+  }, [statusResponse])
 
   const handleSellerSelect = (selectedSellerId: string) => {
 
@@ -322,8 +348,20 @@ const TableVendedores = () => {
         currentState: moreInfo?.status
       }
 
-      DisableVendedor(params).then(() => {
+      DisableVendedor(params).then((response: string) => {
+
         setUpdate(prev => !prev)
+
+        if (response == "Error") {
+          const mensaje = params.currentState == 'ACT' ? 'inactivar' : 'activar'
+
+          setStatusResponse({ mensaje: `error al ${mensaje} el vendedor`, statusColor: "error" })
+        }
+        else {
+          const mensaje = params.currentState == 'ACT' ? 'inactivo' : 'activo'
+
+          setStatusResponse({ mensaje: `El vendedor se ${mensaje} correctamente`, statusColor: 'success' })
+        }
       })
     }
   }, [moreInfo])
@@ -405,6 +443,18 @@ const TableVendedores = () => {
           </div>
         )
       }),
+      columnHelper.accessor('status', {
+        header: 'Estado',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.status == 'ACT' ? (
+              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
+            ) : (
+              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
+            )}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('supervisados', {
         header: 'supervisados',
         cell: ({ row }) => (
@@ -431,32 +481,11 @@ const TableVendedores = () => {
           </div>
         )
       }),
-      columnHelper.accessor('status', {
-        header: 'Estado',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.status == 'ACT' ? (
-              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
-            ) : (
-              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
-            )}
-          </Typography>
-        )
-      }),
-
       columnHelper.accessor('telefono', {
         header: 'telefono',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.telefono}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('direccion', {
-        header: 'Direccion',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.direccion}
           </Typography>
         )
       }),
@@ -474,6 +503,14 @@ const TableVendedores = () => {
 
             </div>
           </div>
+        )
+      }),
+      columnHelper.accessor('direccion', {
+        header: 'Direccion',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.direccion}
+          </Typography>
         )
       }),
       columnHelper.accessor('ciudad', {
