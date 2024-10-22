@@ -209,6 +209,7 @@ const TableCRM = () => {
   useEffect(() => {
     setData([]);
     setContador(1);
+
     // console.log(typePlanFilter)
 
     GetProspectosList(param).then(response => {

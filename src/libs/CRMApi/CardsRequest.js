@@ -35,7 +35,6 @@ export const GetCards = async params => {
     // const token = GetMagynetToken()
 
     const response = await fetch(
-      // `${MagyNetApi}/ventafiel/CRM/Clientes/cardgeneralCrm?vendorCode=${params.vendorCode}&year=${params.year}`
       `${CrmApi}/CRM/Cards/CardsGeneralesVentaFiel?vendorCode=${params.vendorCode}&year=${params.year}`,
       {
         method: 'GET'
