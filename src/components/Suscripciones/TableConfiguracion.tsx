@@ -271,6 +271,7 @@ const TableConfiguracion = ({ params }: Props) => {
               select
               id='select-subs'
               value={''}
+
               // onChange={}
               className='is-[300px]'
               SelectProps={{ displayEmpty: true }}

@@ -1,4 +1,5 @@
 import * as React from 'react'
+
 // React Imports
 import { useState, useEffect, useRef/*, FormEvent*/ } from 'react'
 import { useParams } from 'next/navigation'
@@ -10,17 +11,21 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
+
 //import DialogContentText from '@mui/material/DialogContentText'
 import Grid from '@mui/material/Grid';
+
 // import Countries from '@/components/CRM/Clientes/ClientInformationData/CountriesList.js'
 
 // Component Imports
 import Box from '@mui/material/Box'
 import CustomTextField from '@core/components/mui/TextField'
 import MenuItem from '@mui/material/MenuItem'
+
 // import { Row, Col, Form, FormGroup, FormLabel, FormControl } from "react-bootstrap";
 // import ClientInformationStyle from "./ClientInformationStyle.module.css"
 import { atom, useAtom } from 'jotai'
+
 //import { useResetAtom } from 'jotai/utils'
 import { CreateClient, UpdateClient } from '@/libs/CRMApi/ClientesRequestApi'
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
@@ -111,6 +116,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
     //const [FormValidated, setFormValidated] = useAtom(ClientInformationFormValidationAtom)
     //const resetFormValidated = useResetAtom(ClientInformationFormValidationAtom)
     const ClientInformationFormRef = useRef<HTMLFormElement>(null)
+
     //const [actualBuyingState, setActualBuyingState] = useAtom(ActualBuyingState);
     const [RunSubmitForm/*, setRunSubmitFormAtom*/] = useAtom(RunSubmitFormAtom)
 
@@ -193,6 +199,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
             })
         }
     }, [paisid])
+
     // Functions Form
 
     useEffect(() => {

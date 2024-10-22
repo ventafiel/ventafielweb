@@ -70,6 +70,7 @@ import tableStyles from '@core/styles/table.module.css'
 // import fil
 import { CardContent } from '@mui/material'
 import FiltersTicketsMain from './TicketsMainFilters/filtersTicketsMain'
+
 // import CircularProgress from '@mui/material/CircularProgress'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'

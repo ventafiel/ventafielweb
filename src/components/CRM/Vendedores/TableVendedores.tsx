@@ -43,7 +43,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Employee, Permisos, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
+import type { Employee, Permisos, SellerType, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -67,6 +67,7 @@ import {
   GetAllSupervisor,
   GetEmpleadoByID,
   GetPermisosVendedor,
+  GetVendedorBySellerId,
   GetVendedoresList
 } from '@/libs/CRMApi/VendedoresRequest'
 import CustomAvatar from '@/@core/components/mui/Avatar'
@@ -133,6 +134,11 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
+type statusType = {
+  mensaje: string
+  statusColor: 'success' | 'error' | 'info' | 'warning'
+}
+
 
 const TableVendedores = () => {
 
@@ -161,10 +167,12 @@ const TableVendedores = () => {
 
   const [dialogType /* setDialogType */] = useState<number>(0)
   const [responseVendedor] = useAtom(crearVendedorResponse)
+  const [statusResponse, setStatusResponse] = useState<statusType>({ mensaje: "", statusColor: "info" })
   const [update, setUpdate] = useAtom(updateVendedor)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [seller, setSeller] = useState(valor.sellerId)
   const [firstData, setFirstData] = useState<Array<VendedoresTableTypes>>([])
+  const [supervisorSelected, setSupervisorSelected] = useState<SellerType>({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -215,18 +223,64 @@ const TableVendedores = () => {
   }, [responseVendedor])
 
   useEffect(() => {
-    const param = seller == "" ? valor.sellerId : seller
+    if (statusResponse.mensaje !== "") {
 
-    GetVendedoresList(param).then(response => {
-      if (Array.isArray(response)) {
-        setData(response)
-
-        if (firstData.length == 0) {
-          setFirstData(response)
-        }
+      if (statusResponse.mensaje == '') {
+        setAlert({ message: `${statusResponse.mensaje}`, severity: `${statusResponse.statusColor}` })
       }
-    })
+      else {
+        setAlert({ message: `${statusResponse.mensaje}`, severity: `${statusResponse.statusColor}` })
+      }
+
+      setUpdate(prev => !prev)
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 12000)
+
+      setStatusResponse({ statusColor: "info", mensaje: "" })
+    }
+  }, [statusResponse])
+
+  const handleSellerSelect = (selectedSellerId: string) => {
+
+    setSeller(selectedSellerId)
+
+  }
+
+  useEffect(() => {
+    if (seller == valor.sellerId || seller == "") {
+      GetVendedoresList(valor.sellerId).then(response => {
+        if (Array.isArray(response)) {
+          setData(response)
+
+          if (firstData.length == 0) {
+            setFirstData(response)
+          }
+        }
+      })
+    } else {
+
+      GetVendedorBySellerId(seller).then(response => {
+        if (Array.isArray(response)) {
+          setData(response)
+
+          if (firstData.length == 0) {
+            setFirstData(response)
+          }
+        }
+      })
+    }
   }, [update, seller])
+
+  useEffect(() => {
+    if (supervisorId == 0) {
+      setSeller(valor.sellerId)
+      setSupervisorSelected({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
+    } else {
+      setSeller(valor.sellerId)
+    }
+  }, [supervisorId])
 
   // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
   /* useEffect(() => {
@@ -251,10 +305,6 @@ const TableVendedores = () => {
     }
 
   }, [supervisorId, data]) */
-
-  useEffect(() => {
-    setSeller("")
-  }, [supervisorId])
 
   useEffect(() => {
     if (estado == 'TODOS') {
@@ -296,8 +346,20 @@ const TableVendedores = () => {
         currentState: moreInfo?.status
       }
 
-      DisableVendedor(params).then(() => {
+      DisableVendedor(params).then((response: string) => {
+
         setUpdate(prev => !prev)
+
+        if (response == "Error") {
+          const mensaje = params.currentState == 'ACT' ? 'inactivar' : 'activar'
+
+          setStatusResponse({ mensaje: `error al ${mensaje} el vendedor`, statusColor: "error" })
+        }
+        else {
+          const mensaje = params.currentState == 'ACT' ? 'inactivo' : 'activo'
+
+          setStatusResponse({ mensaje: `El vendedor se ${mensaje} correctamente`, statusColor: 'success' })
+        }
       })
     }
   }, [moreInfo])
@@ -379,6 +441,18 @@ const TableVendedores = () => {
           </div>
         )
       }),
+      columnHelper.accessor('status', {
+        header: 'Estado',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.status == 'ACT' ? (
+              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
+            ) : (
+              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
+            )}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('supervisados', {
         header: 'supervisados',
         cell: ({ row }) => (
@@ -405,19 +479,6 @@ const TableVendedores = () => {
           </div>
         )
       }),
-      columnHelper.accessor('status', {
-        header: 'Estado',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.status == 'ACT' ? (
-              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
-            ) : (
-              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
-            )}
-          </Typography>
-        )
-      }),
-
       columnHelper.accessor('telefono', {
         header: 'telefono',
         cell: ({ row }) => (
@@ -426,19 +487,27 @@ const TableVendedores = () => {
           </Typography>
         )
       }),
+      columnHelper.accessor('pais', {
+        header: 'Pais',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.bandera })}
+            </div>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.pais}
+              </Typography>
+
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('direccion', {
         header: 'Direccion',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.direccion}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('pais', {
-        header: 'Pais',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.pais}
           </Typography>
         )
       }),
@@ -495,17 +564,6 @@ const TableVendedores = () => {
     return <CustomAvatar src={avatar} size={22} />
   }
 
-  const handleSellerSelect = (selectedSellerId: string) => {
-    if (selectedSellerId == "") {
-
-      setSeller(valor.sellerId)
-
-    } else {
-
-      setSeller(selectedSellerId)
-    }
-  }
-
   return (
     <div>
       {alert && (
@@ -551,7 +609,14 @@ const TableVendedores = () => {
                   Todos los Supervisores
                 </MenuItem>
                 {supervisores.map(option => (
-                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}
+                    onClick={() => {
+                      setSupervisorSelected({
+                        nombre: option.supervisorData.nombre,
+                        foto: option.supervisorData.foto,
+                        sellerId: option.supervisorData.sellerId
+                      })
+                    }}>
                     <div className='flex items-center'>
                       <div className='mr-2'>
                         {getFilterAvatar({ avatar: option.supervisorData.foto })}
@@ -561,7 +626,7 @@ const TableVendedores = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-              <CustomSelectVendedores supervisorSellerId={supervisorId} onSellerSelect={handleSellerSelect} />
+              <CustomSelectVendedores supervisor={supervisorSelected} onSellerSelect={handleSellerSelect} />
               <CustomTextField
                 select
                 value={estado}

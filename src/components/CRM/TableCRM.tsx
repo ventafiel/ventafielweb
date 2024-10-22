@@ -12,7 +12,8 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
-import { Button, CircularProgress, Grid } from '@mui/material';
+import { Button, CircularProgress/*, Grid*/ } from '@mui/material';
+import Chip from '@mui/material/Chip'
 
 // Third-party Imports
 import classnames from 'classnames';
@@ -135,7 +136,9 @@ const TableCRM = () => {
   const [SupV, setSupVe] = useState('');
   const [sellers, setSellers] = useState([valor.sellerId]);
   const [isLoading, setIsLoading] = useState(true)
+  const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
+  //console.log("userInfo: ", userInfo)
 
   const param = useMemo(() => ({
     companycode: valor.companycode,
@@ -311,16 +314,21 @@ const TableCRM = () => {
                     }
                   }
                 },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 2);
+                ...(
+                  userInfo.correo == "abalaguer@tennosbusiness.com" ? [
+                    {
+                      text: 'Eliminar',
+                      icon: 'tabler-trash text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-2 text-textSecondary',
+                        onClick: async () => {
+                          handleClickOpen(row.original, 2);
+                        }
+                      }
                     }
-                  }
-                }
+
+                  ] : []
+                )
               ]}
             />
           </div>
@@ -345,14 +353,107 @@ const TableCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Grid container>
+              {
+                row.original.typePlan == "Plan Personal USD 2,000$" &&
+                (
+                  <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'Plan Personal'} color='info' variant='tonal' />
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={' USD 2,000'} color='info' variant='tonal' />
+                    {/* <Grid item>
+                      <Typography className='font-medium' color='text.secundary'>
+                        {'USD 2,000'}
+                      </Typography>
+                    </Grid> */}
+                  </>
+                )
+              }
+              {
+                row.original.typePlan == "Plan Basico USD 4,000$" &&
+                (
+                  <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'Plan Basico'} color='warning' variant='tonal' />
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'USD 4,000'} color='warning' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.typePlan == "Plan Superior USD 7,000$" &&
+                (
+                  <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'Plan Superior'} color='success' variant='tonal' />
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'USD 7,000'} color='success' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.typePlan == "Plan Avanzado USD 10,000$" &&
+                (
+                  <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'Plan Avanzado'} color='primary' variant='tonal' />
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={'USD 10,000'} color='primary' variant='tonal' />
+                  </>
+                )
+              }
+              {/* <Grid container>
                 <Grid item xs={12}>
                   <Typography className='font-medium' color='text.primary'>
                     {row.original.typePlan}
                   </Typography>
                 </Grid>
-
-              </Grid>
+                <Grid item>
+                  <Typography className='font-medium' color='text.secundary'>
+                    {row.original.email}
+                  </Typography>
+                </Grid>
+              </Grid> */}
             </div>
           </div>
         )

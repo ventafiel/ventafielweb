@@ -57,6 +57,7 @@ import ButtonCrear from './ButtonCrear'
 import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
+
 //import { Values } from '../../../types/apps/UserInfo'
 //import Accesos from '../../LoyaltyComponents/MiEmpresa/RolesAccesos'
 import type { SnackbarCloseReason } from '@mui/material/Snackbar'

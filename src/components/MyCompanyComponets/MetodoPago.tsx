@@ -107,11 +107,12 @@ function MetodoPago() {
 
   const handleClickOpen = async () => {
     const values: string = await fetchUniqueId()
-    
-    if(values!=''){
+
+    if (values != '') {
 
       await handleCheckoutClick(values)
     }
+
     // if (customerId) {
 
     // } else {
@@ -258,7 +259,7 @@ function MetodoPago() {
             sm={8}
             style={{ display: 'flex', flexDirection: 'column', padding: '16px' }}
 
-            // className='border-r'
+          // className='border-r'
           >
             <Grid container spacing={4}>
               {data.map((item, index) => (

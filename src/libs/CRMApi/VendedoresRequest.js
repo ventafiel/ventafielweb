@@ -12,6 +12,18 @@ export const GetVendedoresList = async params => {
   }
 }
 
+export const GetVendedorBySellerId = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorBySellerIdNCFMovil?sellerid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetPermisosVendedor = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Vendedores/GetPermisosVendedor?usuarioid=${params}`, {
@@ -237,7 +249,7 @@ export const EditVendedor = async params => {
 
 export const DisableVendedor = async params => {
   try {
-    await fetch(
+    const response = await fetch(
       `${CrmApi}/CRM/Vendedores/DisableVendedor?id=${params.id}&usuarioid=${params.usuarioid}&currentState=${params.currentState}`,
       {
         method: 'POST',
@@ -246,6 +258,10 @@ export const DisableVendedor = async params => {
         }
       }
     )
+
+    if (!response.ok) {
+      return response.json()
+    }
   } catch (error) {
     throw new Error(error)
   }

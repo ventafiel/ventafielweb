@@ -47,10 +47,14 @@ import { styled } from '@mui/system'
 import { InactivarCategory } from '@/libs/OffersApi/categoriaRequest'
 import { atom, useAtom } from 'jotai'
 import * as React from 'react'
+
 //import type { TooltipProps } from '@mui/material/Tooltip'
 //import Tooltip, { tooltipClasses } from '@mui/material/Tooltip'
+
 import { styled as stiledMaterial } from '@mui/material/styles';
+
 import Tooltip, { type TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
+
 //import { useParams } from 'next/navigation'
 
 // Estilos personalizados para ocultar el Radio tradicional
@@ -439,8 +443,10 @@ function Listado() {
                                     onClick: async () => {
                                       const { id } = categoryData
 
+
                                       await InactivarCategory({ id, empresaId })
                                       setUpdateTrigger(!updateTrigger)
+
                                       //await RemoveOfferta({ id: row.original.id, empresaId })
                                       //setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
                                     }
@@ -470,6 +476,7 @@ function Listado() {
                       >
                         <Grid item xs={12}>
                           {
+
                             // params={useParams()}
 
                             viewFormat === 'Table' && <TableOffers tableData={categoryData.offerts} />

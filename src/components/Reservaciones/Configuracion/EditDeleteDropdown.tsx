@@ -2,6 +2,7 @@
 
 // React Imports
 import { useRef, useState } from 'react'
+
 // MUI Imports
 import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
@@ -62,8 +63,8 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
     setModalOpen(true)
   }
 
-  const handleEliminar =  () => {
-    
+  const handleEliminar = () => {
+
     const params = {
       ServicioId: data.Id,
       EmpresaId: infoUSer.empresaId
@@ -73,27 +74,26 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
       title: 'Confirmacion',
       text: 'Estas seguro de eliminar este Servicio?',
       icon: 'question',
-      showCancelButton:true,
+      showCancelButton: true,
       preConfirm: async () => {
         await DeleteService(params)
-        .then(resp=> {
-          if(resp)
-          {
-          Swal.fire({
-              text: 'Servicio Eliminado correctamente',
-              icon: 'success',
-          }).then(() => location.reload())
-          }
-          else
-          Swal.fire({
-            text: 'No se ha Podido Eliminar este Servicio',
-            icon: 'error'
-        })
-        })
+          .then(resp => {
+            if (resp) {
+              Swal.fire({
+                text: 'Servicio Eliminado correctamente',
+                icon: 'success',
+              }).then(() => location.reload())
+            }
+            else
+              Swal.fire({
+                text: 'No se ha Podido Eliminar este Servicio',
+                icon: 'error'
+              })
+          })
       }
     })
 
-    
+
 
 
   }

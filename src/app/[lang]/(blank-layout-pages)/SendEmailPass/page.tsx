@@ -26,14 +26,23 @@ const LoginPage = () => {
       correo: email
     }
 
-    ChangePasswordUserPlataforma(params).then(resp => {
-      setAlert({ message: resp, severity: 'warning' })
-    })
+    ChangePasswordUserPlataforma(params)
+      .then(resp => {
+        if (resp === 'Este Correo es Incorrecto') {
+          setAlert({ message: resp, severity: 'warning' })
+          setTimeout(() => {
+            setAlert(null)
+          }, 5000)
+        } else {
+          setAlert({ message: resp, severity: 'success' })
+          setTimeout(() => {
+            setAlert(null)
+            router.push('/')
+          }, 5000)
+        }
+      })
   }
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
 
   const router = useRouter()
 
@@ -74,7 +83,7 @@ const LoginPage = () => {
         <Card style={{ width: '400px', padding: '20px', boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)' }}>
           <CardContent>
             <Box display='flex' justifyContent='center' mb={2}>
-              <Image src='/images/logo/1.png' width={150} height={50} alt='Logo' />{' '}
+              <Image src='/images/Logo/1.png' width={150} height={50} alt='Logo' />{' '}
               {/* Reemplaza con la ruta de tu logo */}
             </Box>
             <Typography variant='h5' component='h2' align='center' gutterBottom>
@@ -98,13 +107,11 @@ const LoginPage = () => {
             <br />
 
             <div className='flex justify-end  items-center gap-x-3 gap-y-1 flex-wrap'>
-              <a href=''>
+              <a href='/'>
                 <Typography
                   className='text-end'
                   color='seagreen'
-                  onClick={() => {
-                    router.push('/SendEmailPass')
-                  }}
+
                 >
                   Volver a login
                 </Typography>
