@@ -97,6 +97,7 @@ export type Employee = {
 export type Pais = {
   paisid: number
   nombre: string
+  bandera: string
 }
 
 export type Ciudad = {

@@ -24,7 +24,9 @@ export type ProspectosTableTypes = {
   isEnabled?: boolean
   companyId?: string
   typePlan?: string
-
+  Country: string
+  countryName: string
+  bandera: string
   statusProcpects?: number
   customerCode?: string
   contactCode?: string

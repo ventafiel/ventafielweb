@@ -251,6 +251,7 @@ const TableVendedores = () => {
   useEffect(() => {
     if (seller == valor.sellerId || seller == "") {
       GetVendedoresList(valor.sellerId).then(response => {
+
         if (Array.isArray(response)) {
           setData(response)
 
@@ -262,6 +263,7 @@ const TableVendedores = () => {
     } else {
 
       GetVendedorBySellerId(seller).then(response => {
+
         if (Array.isArray(response)) {
           setData(response)
 
