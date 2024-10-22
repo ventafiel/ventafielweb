@@ -31,7 +31,11 @@ export const GetSellers = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    if (response.ok) {
+      return response.json()
+    } else {
+      return []
+    }
   } catch (error) {
     throw new Error(error)
   }
