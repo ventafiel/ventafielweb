@@ -175,7 +175,7 @@ const TableCRM = () => {
     setIsLoading(true)
 
     GetProspectosList(param).then(response => {
-      console.log('Datos recibidos:', response);
+      // console.log('Datos recibidos:', response);
 
       if (Array.isArray(response) && response.length > 0) {
         setData(prevData => {
@@ -206,10 +206,10 @@ const TableCRM = () => {
   useEffect(() => {
     setData([]);
     setContador(1);
-    console.log(typePlanFilter)
+    // console.log(typePlanFilter)
 
     GetProspectosList(param).then(response => {
-      console.log('Datos recibidos:', response); // Para depuración
+      // console.log('Datos recibidos:', response); // Para depuración
 
       if (Array.isArray(response)) {
         setData(prevData => {
