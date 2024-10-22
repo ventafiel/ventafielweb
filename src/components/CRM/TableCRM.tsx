@@ -56,6 +56,7 @@ import tableStyles from '@core/styles/table.module.css';
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
 import CustomSelectSupVendedores from './CustomSelectSupVendedores';
 import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -170,6 +171,12 @@ const TableCRM = () => {
 
     }
 
+  }
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
   }
 
 
@@ -296,7 +303,7 @@ const TableCRM = () => {
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Modificar',
+                  text: 'Editar',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -337,13 +344,13 @@ const TableCRM = () => {
         enableSorting: false
       }),
 
-      columnHelper.accessor('name', {
+      columnHelper.accessor('companyName', {
         header: 'Prospecto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.name}
+                {row.original.companyName}
               </Typography>
             </div>
           </div>
@@ -352,10 +359,10 @@ const TableCRM = () => {
       columnHelper.accessor('typePlan', {
         header: 'Plan',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-3' style={{ width: 100 }}>
             <div className='flex flex-col'>
               {
-                row.original.typePlan == "Plan Personal USD 2,000$" &&
+                row.original.typePlan?.includes("2,000") &&
                 (
                   <>
                     <Chip sx={{
@@ -381,7 +388,7 @@ const TableCRM = () => {
                 )
               }
               {
-                row.original.typePlan == "Plan Basico USD 4,000$" &&
+                row.original.typePlan?.includes("4,000") &&
                 (
                   <>
                     <Chip sx={{
@@ -402,7 +409,7 @@ const TableCRM = () => {
                 )
               }
               {
-                row.original.typePlan == "Plan Superior USD 7,000$" &&
+                row.original.typePlan?.includes("7,000") &&
                 (
                   <>
                     <Chip sx={{
@@ -423,7 +430,7 @@ const TableCRM = () => {
                 )
               }
               {
-                row.original.typePlan == "Plan Avanzado USD 10,000$" &&
+                row.original.typePlan?.includes("10,000") &&
                 (
                   <>
                     <Chip sx={{
@@ -507,14 +514,18 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('sellerName', {
+      columnHelper.accessor('countryName', {
         header: 'Pais',
-        cell: ({ }) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.bandera })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
+                {row.original.countryName}
               </Typography>
+
             </div>
           </div>
         )
@@ -526,6 +537,18 @@ const TableCRM = () => {
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.city}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('contactAddress', {
+        header: 'Direccion',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.contactAddress}
               </Typography>
             </div>
           </div>

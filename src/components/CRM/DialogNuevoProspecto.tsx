@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, Divider, Grid, styled } from '@mui/material'
+import { Avatar, Box, Divider, Grid, styled, MenuItem } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -18,6 +18,9 @@ import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes
 import { InsertProspecto, GetVendedorById } from '@/libs/CRMApi/ProspectosRequestApi'
 import { Controller, useForm } from 'react-hook-form'
 import FiltroTipoPlan from './FiltroTipoPlan'
+import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
+import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type FormDataType = {
   nombre?: string
@@ -25,7 +28,10 @@ type FormDataType = {
   vatRegistrationNumber: string
   address: string
   pais: string
-  city: string
+
+  // city: string
+  CountryId: string
+  CityId: string
   firstName: string
   middleName: string
   surName: string
@@ -36,6 +42,8 @@ type FormDataType = {
   isEnabled: boolean
   type?: number
   daily_transactions: number
+  paisid: number
+  ciudadid: number
 }
 
 type PropCreate = {
@@ -88,6 +96,9 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   // States
   //const [salesName, SetSalesName] = useState<any>('')
   const [TypePlan, SetTypePlan] = useState<String>('')
+  const [pais, setPais] = useState<Array<Pais>>([])
+  const [paisid, setPaisId] = useState(0)
+  const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
 
   const { getRootProps, getInputProps } = useDropzone({
     multiple: false,
@@ -113,6 +124,20 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
   }, [open]) */
 
   useEffect(() => {
+    GetPais().then(response => {
+      setPais(response)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (paisid !== 0) {
+      GetCiudad(paisid).then(response => {
+        setCiudad(response)
+      })
+    }
+  }, [paisid])
+
+  useEffect(() => {
     GetVendedorById(valor.sellerId).then(response => {
       setVendedores([response])
     })
@@ -129,7 +154,10 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       companyName: '',
       vatRegistrationNumber: '',
       address: '',
-      city: '',
+
+      // city: '',
+      CountryId: '',
+      CityId: '',
       firstName: '',
       middleName: '',
       surName: '',
@@ -137,7 +165,9 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       email: '',
       sellerId: valor.SellerId,
       fullName: '',
-      isEnabled: false
+      isEnabled: false,
+      paisid: 0,
+      ciudadid: 0
     }
   })
 
@@ -145,12 +175,16 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     const isValid = await trigger()
 
     if (isValid) {
+
       const params = {
         ...data,
         companyName: data.companyName,
         vatRegistrationNumber: data.vatRegistrationNumber,
         address: data.address,
-        city: data.city,
+        CountryId: data.paisid,
+        CityId: data.ciudadid,
+
+        // city: data.city,
         firstName: data.firstName,
         middleName: data.middleName,
         surName: data.surName,
@@ -159,7 +193,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
         sellerId: valor.sellerId,
         salesPersonCode: valor.sellerId,
         salesPersonName: vendedores[0]?.nombre ?? '',
-        TypePlan: TypePlan
+        TypePlan: TypePlan,
+        daily_transactions: data.daily_transactions
       }
 
       InsertProspecto(params)
@@ -173,6 +208,12 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
     SetTypePlan(datos)
     console.log(datos, 'desde datos')
 
+  }
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
   }
 
   return (
@@ -297,6 +338,44 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                     <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>Pais</Typography>
                       <Controller
+                        name='paisid'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors?.paisid && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {pais?.map(option => (
+                              <MenuItem
+                                key={option.paisid}
+                                value={option.paisid}
+                                onClick={() => {
+                                  setPaisId(option.paisid)
+                                }}
+                              >
+                                <div>
+                                  {getAvatar({ avatar: option.bandera })}
+                                </div>
+                                <div className='flex flex-col'>
+                                  <Typography className='font-medium' color='text.primary'>
+                                    {option.nombre}
+                                  </Typography>
+
+                                </div>
+
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
+                        )}
+                      />
+                      {/* <Typography>Pais</Typography>
+                      <Controller
                         name='pais'
                         control={control}
                         rules={{ required: true }}
@@ -310,10 +389,34 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                             })}
                           />
                         )}
-                      />
+                      /> */}
                     </Grid>
                     <Grid item xs={12} sm={6} md={4} lg={4}>
                       <Typography>Ciudad</Typography>
+                      <Controller
+                        name='ciudadid'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            disabled={paisid == 0 ? true : false}
+                            {...(errors.ciudadid && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            {ciudad?.map(option => (
+                              <MenuItem key={option.ciudadid} value={option.ciudadid}>
+                                {option.nombre}
+                              </MenuItem>
+                            ))}
+                          </CustomTextField>
+                        )}
+                      />
+                      {/* <Typography>Ciudad</Typography>
                       <Controller
                         name='city'
                         control={control}
@@ -328,7 +431,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                             })}
                           />
                         )}
-                      />
+                      /> */}
 
                     </Grid>
                     <Grid item xs={12} sm={6} md={4} lg={4}>
@@ -348,7 +451,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                             type='number'
                             {...field}
                             fullWidth
-                            {...(errors.city && {
+                            {...(errors.daily_transactions && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
