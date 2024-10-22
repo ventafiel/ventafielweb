@@ -7,7 +7,9 @@ import LineAreaDailySalesChart2 from '../GiftCard/LineAreaDailySalesChart'
 import ChartReviewCRM from './ChartReviewCRM'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
 
-
+interface Prospect {
+  prospectosqty: number;
+}
 
 function CardsCrm() {
 
@@ -33,6 +35,7 @@ function CardsCrm() {
         if (sales) {
           // console.info(sales)
           Setsales(sales)
+
           //Setsales(prev => { return { ...prev, data: sales } });
           //console.info('local value', localsales)
 
@@ -57,7 +60,7 @@ function CardsCrm() {
         // console.log(result)
 
         if (prospects) {
-          setSeriesProspectos(prospects.map(_c => (
+          setSeriesProspectos(prospects.map((_c: Prospect) => (
             _c.prospectosqty
           )))
         }
