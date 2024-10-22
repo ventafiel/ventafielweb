@@ -97,7 +97,7 @@ function CardsCrm() {
           <DistributedBarChartOrder
             title={'Prospectos'}
             subheader={'Ultima Semana'}
-            Porcertanje={String(avgPros)}
+            Porcertanje={String(avgPros) + '%'}
             actionSelectedColor={'#B0BEC5'}
             series={[{ data: seriesProspectos }]}
             Total=''

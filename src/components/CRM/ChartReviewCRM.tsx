@@ -185,7 +185,7 @@ const ChartReviewCRM = () => {
                 ${totalDisplay}
               </Typography>
             </div>
-            <Chip label={avgComm} color='success' variant='tonal' />
+            <Chip label={avgComm + '%'} color='success' variant='tonal' />
           </div>
         </div>
         <AppReactApexCharts type='bar' width={170} height={220} series={[{ data: commisionByUsers }]} options={options} />
