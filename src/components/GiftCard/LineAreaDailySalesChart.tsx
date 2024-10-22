@@ -91,7 +91,7 @@ const LineAreaDailySalesChart2 = ({ title, series, Subtitulo, total }: Props) =>
       <CardHeader title={title} style={{ paddingBottom: '4px' }} />
       <CardContent style={{ paddingBottom: '4px' }}>
         <Typography>{Subtitulo}</Typography>
-        <Typography variant='h5'>$ {total}</Typography>
+        <Typography variant='h5'>${total}</Typography>
       </CardContent>
       <AppReactApexCharts type='area' height={88} series={series} options={options} />
     </Card>

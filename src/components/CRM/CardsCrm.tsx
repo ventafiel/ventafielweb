@@ -44,8 +44,12 @@ function CardsCrm() {
             return prev + current;
           })
 
-          SetTotalDisplay(Number(_totalDisplay.toFixed(2) ?? 0))
+          const formattedTotalDisplay = _totalDisplay.toLocaleString('es-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
 
+          SetTotalDisplay(formattedTotalDisplay);
 
 
         }
@@ -128,13 +132,19 @@ function CardsCrm() {
           <CardStatsVertical
             title={'Proyeccion Comisiones'}
             subtitle={'Ultima Semana'}
-            stats={'$ ' + commision?.balanceTotal.toString()}
+            stats={'$' + (commision.balanceTotal ? commision.balanceTotal.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) : '0.00')}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={'$ ' + commision?.porcentage.toFixed(2)}
+            chipText={'$' + (commision.porcentage.toFixed(2) ? commision.porcentage.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) : '0.00')}
             chipColor='success'
             chipVariant='tonal'
           />
