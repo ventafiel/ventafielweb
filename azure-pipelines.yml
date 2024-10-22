@@ -1,13 +1,17 @@
-# Node.js
+  # Node.js
 # Build a general Node.js project with npm.
 # Add steps that analyze code, save build artifacts, deploy, and more:
 # https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
-
+ 
 trigger:
 - master
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
+
+variables:
+  # Ruta de la caché de pnpm
+  pnpm_config_cache: '$(Pipeline.Workspace)/.pnpm-store'
 
 steps:
 - task: NodeTool@0
@@ -15,7 +19,15 @@ steps:
     versionSpec: '20.x'
   displayName: 'Install Node.js'
 
+
+- script: |
+    npm install -g pnpm
+  displayName: 'Instalar pnpm'
+
 - script: |
     pnpm install
+  displayName: 'Instalar dependencias'
+
+- script: |
     pnpm run build
-  displayName: 'npm install and build on Server Test'
+  displayName: 'Construir proyecto'
