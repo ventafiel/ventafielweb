@@ -42,6 +42,7 @@ type FormDataType = {
   isEnabled: boolean
   type?: number
   daily_transactions: number
+  SucursalesAmount: number
   paisid: number
   ciudadid: number
 }
@@ -167,7 +168,9 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
       fullName: '',
       isEnabled: false,
       paisid: 0,
-      ciudadid: 0
+      ciudadid: 0,
+      daily_transactions: 0,
+      SucursalesAmount: 0
     }
   })
 
@@ -194,7 +197,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
         salesPersonCode: valor.sellerId,
         salesPersonName: vendedores[0]?.nombre ?? '',
         TypePlan: TypePlan,
-        daily_transactions: data.daily_transactions
+        daily_transactions: data.daily_transactions,
+        SucursalesAmount: data.SucursalesAmount
       }
 
       InsertProspecto(params)
@@ -452,6 +456,26 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate
                             {...field}
                             fullWidth
                             {...(errors.daily_transactions && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          />
+                        )}
+                      />
+
+                    </Grid>
+                    <Grid item xs={12} sm={4} md={2} lg={2}>
+                      <Typography>Cantidad de Sucursales</Typography>
+                      <Controller
+                        name='SucursalesAmount'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            type='number'
+                            {...field}
+                            fullWidth
+                            {...(errors.SucursalesAmount && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
