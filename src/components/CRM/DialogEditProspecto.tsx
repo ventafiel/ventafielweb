@@ -45,6 +45,7 @@ type FormDataType = {
   companyId?: string
   type?: number
   typePlan?: string
+  daily_transactions?: string
 }
 
 type PropCreate = {
@@ -179,7 +180,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       contactCode: formData.contactCode,
       companyId: 'TB',
       type: formData.type,
-      typePlan: formData.typePlan
+      typePlan: formData.typePlan,
+      daily_transactions: formData.daily_transactions
     }
 
     EditProspecto(params)
@@ -335,6 +337,18 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={formData.typePlan} />
 
                     </Grid>
+                    <Grid item xs={12} sm={4} md={2} lg={2}>
+                      <Typography>Transacciones Diarias</Typography>
+
+                      <CustomTextField
+                        type='number'
+                        name='daily_transactions'
+                        value={formData.daily_transactions}
+                        fullWidth
+                        onChange={e => setFormData({ ...formData, daily_transactions: e.target.value })}
+                      />
+
+                    </Grid>
                   </Grid>
 
                   <Grid
@@ -351,7 +365,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       </div>
                       <Divider className='mb-3' />
                     </Grid>
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                    <Grid item xs={12} sm={6} md={6} lg={6}>
                       <Typography>Nombre</Typography>
                       <CustomTextField
                         name='nombre'
@@ -360,7 +374,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         fullWidth
                       />
                     </Grid>
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                    {/* <Grid item xs={12} sm={4} md={4} lg={4}>
                       <Typography>Segundo Nombre</Typography>
                       <CustomTextField
                         name='segundoNombre'
@@ -368,8 +382,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         onChange={e => setFormData({ ...formData, middleName: e.target.value })}
                         fullWidth
                       />
-                    </Grid>
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                    </Grid> */}
+                    <Grid item xs={12} sm={6} md={6} lg={6}>
                       <Typography>Apellido</Typography>
                       <CustomTextField
                         name='Apellido'

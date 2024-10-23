@@ -31,7 +31,11 @@ export const GetSellers = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    if (response.ok) {
+      return response.json()
+    } else {
+      return []
+    }
   } catch (error) {
     throw new Error(error)
   }
@@ -54,6 +58,8 @@ export const InsertProspecto = async params => {
     companyName: params.companyName,
     address: params.address,
     city: params.city,
+    CountryId: params.CountryId,
+    CityId: params.CityId,
     firstName: params.firstName,
     middleName: params.middleName,
     surName: params.surName,
@@ -62,8 +68,12 @@ export const InsertProspecto = async params => {
     vatRegistrationNumber: params.vatRegistrationNumber,
     salesPersonCode: String(params.salesPersonCode),
     TypePlan: String(params.TypePlan),
-    salesPersonName: params.salesPersonName
+    salesPersonName: params.salesPersonName,
+    daily_transactions: params.daily_transactions
   }
+
+  // console.log("params in insert prospect: ", params)
+  // console.log("data in insert prospect: ", data)
 
   try {
     await fetch(`${CrmApi}/CRM/InsertProspecto`, {
@@ -96,7 +106,8 @@ export const EditProspecto = async params => {
     sellerId: params.sellerId,
     companyId: params.companyId,
     TypePlan: String(params.typePlan),
-    type: params.type
+    type: params.type,
+    daily_transactions: params.daily_transactions
   }
 
   try {

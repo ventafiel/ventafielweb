@@ -1,15 +1,94 @@
+'use client'
 import { Grid } from '@mui/material'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
 import CardStatsVertical from '../card-statistics/Vertical'
 import DistributedBarChartOrder from '../LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import LineAreaDailySalesChart2 from '../GiftCard/LineAreaDailySalesChart'
 import ChartReviewCRM from './ChartReviewCRM'
+import { GetCards } from '@/libs/CRMApi/CardsRequest'
+
+interface Prospect {
+  prospectosqty: number;
+}
 
 function CardsCrm() {
 
-  const series = { data: [0, 5, 9, 6, 7, 8, 10] }
-  const seriesP = { data: [7, 5, 2, 3, 8, 5, 9] }
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+
+  // const series = { data: [300, 150, 120, 400, 250, 200, 180, 130, 110, 160, 170, 140, 190, 210, 220, 230, 240, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380] };
+  // const seriesP = { data: [104, 75, 95, 37] }
+  const [seriesProspectos, setSeriesProspectos] = useState<number[]>(Array(4).fill(0))
+  const [localsales, Setsales] = useState<number[]>(Array(12).fill(0))
+  const [commision, SetCommision] = useState({ balanceTotal: 0, porcentage: 0 })
+  const [, SetcommisionByUsers] = useState([])
+  const [totalDisplay, SetTotalDisplay] = useState(0)
+  const [avgPros, SetAvgProsp] = useState(0)
+
+  useEffect(() => {
+
+    GetCards({ vendorCode: valor.sellerId, year: 2024 })
+      .then((result: any) => {
+        const { prospects, sales, commisionProjected, commisionByUsers
+        } = result;
+
+        if (sales) {
+          // console.info(sales)
+          Setsales(sales)
+
+          //Setsales(prev => { return { ...prev, data: sales } });
+          //console.info('local value', localsales)
+
+          const _totalDisplay = sales.reduce((prev: number, current: number) => {
+            return prev + current;
+          })
+
+          const formattedTotalDisplay = _totalDisplay.toLocaleString('es-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+
+          SetTotalDisplay(formattedTotalDisplay);
+
+
+        }
+
+        if (commisionProjected) {
+          SetCommision(commisionProjected)
+        }
+
+        if (commisionByUsers) {
+          SetcommisionByUsers(commisionByUsers);
+        }
+
+        // console.log(result)
+
+        if (prospects) {
+          setSeriesProspectos(prospects.map((_c: Prospect) => (
+            _c.prospectosqty
+          )))
+        }
+
+        const _totalDisplay = prospects.reduce((prev: number, current: { prospectosqty: number }) => {
+          return prev + current.prospectosqty;
+        }, 0)
+
+        const average = prospects.length > 0 ? _totalDisplay / prospects.length : 0;
+
+
+        SetAvgProsp(Number(average.toFixed(2) ?? 0));
+
+
+      })
+      .catch(error => {
+        console.info('Error al obtener los prospectos:', error)
+      })
+  }, [valor.sellerId])
+
+
+
+
 
   return (
     <div>
@@ -18,19 +97,20 @@ function CardsCrm() {
           <DistributedBarChartOrder
             title={'Prospectos'}
             subheader={'Ultima Semana'}
-            Porcertanje={'10%'}
+            Porcertanje={String(avgPros) + '%'}
             actionSelectedColor={'#B0BEC5'}
-            series={[seriesP]}
+            series={[{ data: seriesProspectos }]}
             Total=''
           ></DistributedBarChartOrder>
 
         </Grid>
+
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <LineAreaDailySalesChart2
             title={'Ventas'}
             Subtitulo={'Ultimo Mes'}
-            total={Number('175')}
-            series={[series]}
+            total={totalDisplay}
+            series={[{ data: localsales }]}
           />
         </Grid>
 
@@ -52,13 +132,19 @@ function CardsCrm() {
           <CardStatsVertical
             title={'Proyeccion Comisiones'}
             subtitle={'Ultima Semana'}
-            stats={'24.67K'}
+            stats={'$' + (commision.balanceTotal ? commision.balanceTotal.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) : '0.00')}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
-            chipText={'24.5%'}
+            chipText={'$' + (commision.porcentage.toFixed(2) ? commision.porcentage.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) : '0.00')}
             chipColor='success'
             chipVariant='tonal'
           />
