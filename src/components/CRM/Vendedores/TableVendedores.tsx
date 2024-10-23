@@ -43,7 +43,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Employee, Permisos, SellerType, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
+import type { Employee, Permisos, VendedoresTableTypes } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -172,7 +172,6 @@ const TableVendedores = () => {
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [seller, setSeller] = useState(valor.sellerId)
   const [firstData, setFirstData] = useState<Array<VendedoresTableTypes>>([])
-  const [supervisorSelected, setSupervisorSelected] = useState<SellerType>({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -183,6 +182,13 @@ const TableVendedores = () => {
       setSupervisores(response)
     })
   }, [])
+
+  useEffect(() => {
+    if (valor.sellerId !== '4') {
+      console.log("Entre")
+      setSupervisorId(valor.sellerId)
+    }
+  }, [valor.sellerId, supervisorId])
 
   const validatePermisos = () => {
     const cantidadVendedores = data.length
@@ -249,7 +255,7 @@ const TableVendedores = () => {
   }
 
   useEffect(() => {
-    if (seller == valor.sellerId || seller == "") {
+    if ((seller == valor.sellerId || seller == "") && valor.sellerId == '4') {
       GetVendedoresList(valor.sellerId).then(response => {
 
         if (Array.isArray(response)) {
@@ -260,7 +266,19 @@ const TableVendedores = () => {
           }
         }
       })
-    } else {
+    } else if (seller == "" && valor.sellerId !== '4') {
+      GetVendedoresList(valor.sellerId).then(response => {
+
+        if (Array.isArray(response)) {
+          setData(response)
+
+          if (firstData.length == 0) {
+            setFirstData(response)
+          }
+        }
+      })
+    }
+    else {
 
       GetVendedorBySellerId(seller).then(response => {
 
@@ -276,12 +294,19 @@ const TableVendedores = () => {
   }, [update, seller])
 
   useEffect(() => {
-    if (supervisorId == 0) {
+    if (supervisorId == 0 && valor.sellerId == '4') {
       setSeller(valor.sellerId)
-      setSupervisorSelected({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
+    }
+    else {
+      setSeller(valor.sellerId)
+    }
+
+    if (supervisorId == 0 && valor.sellerId !== '4') {
+      setSeller("")
     } else {
       setSeller(valor.sellerId)
     }
+
   }, [supervisorId])
 
   // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
@@ -606,29 +631,25 @@ const TableVendedores = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
-                <MenuItem value={0} >
-                  Todos los Supervisores
-                </MenuItem>
-                {supervisores.map(option => (
-                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}
-                    onClick={() => {
-                      setSupervisorSelected({
-                        nombre: option.supervisorData.nombre,
-                        foto: option.supervisorData.foto,
-                        sellerId: option.supervisorData.sellerId
-                      })
-                    }}>
-                    <div className='flex items-center'>
-                      <div className='mr-2'>
-                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                      </div>
-                      <span>{option.supervisorData.nombre}</span>
-                    </div>
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomSelectVendedores supervisor={supervisorSelected} onSellerSelect={handleSellerSelect} />
+              {
+                valor.sellerId == '4' ? (
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                    <MenuItem value={0} >
+                      Supervisor
+                    </MenuItem>
+                    {supervisores.map(option => (
+                      <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                        <div className='flex items-center'>
+                          <div className='mr-2'>
+                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                          </div>
+                          <span>{option.supervisorData.nombre}</span>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>) : (<div></div>)
+              }
+              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
               <CustomTextField
                 select
                 value={estado}

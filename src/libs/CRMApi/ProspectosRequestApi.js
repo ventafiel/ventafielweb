@@ -126,6 +126,16 @@ export const EditProspecto = async params => {
   }
 }
 
+export const DeleteProspecto = async params => {
+  try {
+    await fetch(`${CrmApi}/CRM/DeleteProspecto?Id=${params}`, {
+      method: 'POST'
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetAllSupervisor = async () => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Vendedores/GetAllSupervisor`, {
