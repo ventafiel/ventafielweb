@@ -360,7 +360,7 @@ const TableVendedores = () => {
               permisos.puedeCrearVendedor
                 ? [
                   {
-                    text: 'Modificar',
+                    text: 'Editar',
                     icon: 'tabler-edit text-[22px]',
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',

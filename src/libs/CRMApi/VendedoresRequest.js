@@ -66,7 +66,7 @@ export const InsertVendedor = async params => {
     lastName: params.lastName,
     birthDate: new Date(2000, 8, 1),
     username: params.username,
-    password: '@tennos2024',
+    password: params.employee.documentNumber,
     email: params.email,
     salesPersonCode: '0',
     supportSellerCode: params.supportSellerCode,
@@ -122,7 +122,7 @@ export const InsertVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
-      startDate: new Date(2020, 8, 1), // REQUERED
+      startDate: new Date(), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
       turn: '0', // Turno
@@ -163,7 +163,6 @@ export const EditVendedor = async params => {
   let data = {
     firstName: params.firstName,
     lastName: params.lastName,
-    birthDate: new Date(2000, 8, 1),
     username: params.username,
     email: params.email,
     salesPersonCode: '0',
@@ -172,7 +171,7 @@ export const EditVendedor = async params => {
     paymentAgentExec: '',
     paisid: params.paisid,
     ciudadid: params.ciudadid,
-    cantidadVendedores: params.cantidadVendedores,
+    cantidadVendedores: Number(params.cantidadVendedores),
     puedeCrearVendedor: params.puedeCrearVendedor == false ? 0 : 1,
     employee: {
       accountType: params.employee.accountType,
@@ -189,7 +188,7 @@ export const EditVendedor = async params => {
       conductUrl: params.employee.conductUrl,
       contractUrl: params.employee.contractUrl,
       createdAt: params.employee.createdAt,
-      dateOfBirth: new Date(2000, 8, 1), // REQUERED
+      dateOfBirth: new Date(params.employee.dateOfBirth), // REQUERED
       deparmentId: 32, // Requered
       depurateDate: params.employee.depurateDate,
       direcctionID: 41, // REQUERED
@@ -202,7 +201,7 @@ export const EditVendedor = async params => {
       isContractor: true,
       isForeigner: false, // REQUERED
       lastName: params.employee.lastName, // REQUERED
-      lastSalary: params.employee.lastSalary,
+      lastSalary: String(params.employee.lastSalary),
       license: params.employee.license,
       mapsUrl: params.employee.mapsUrl,
       medicalAnalysisUrl: params.employee.medicalAnalysisUrl,
@@ -220,17 +219,15 @@ export const EditVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
-      startDate: new Date(2020, 8, 1), // REQUERED
+      startDate: new Date(params.employee.startDate), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
       turn: '0', // Turno
       imageUrl: params.employee.imageUrl,
       pertainingCompany: 'TB', // Requered
       urlimagen: params.employee.urlimagen,
-      UserID: params.employee.UserID,
       Id: params.employee.Id,
-      Approaches: '',
-      Requirements: ''
+      UserID: params.employee.UserID
     }
   }
 
@@ -249,7 +246,7 @@ export const EditVendedor = async params => {
 
 export const DisableVendedor = async params => {
   try {
-    await fetch(
+    const response = await fetch(
       `${CrmApi}/CRM/Vendedores/DisableVendedor?id=${params.id}&usuarioid=${params.usuarioid}&currentState=${params.currentState}`,
       {
         method: 'POST',
@@ -258,6 +255,10 @@ export const DisableVendedor = async params => {
         }
       }
     )
+
+    if (!response.ok) {
+      return response.json()
+    }
   } catch (error) {
     throw new Error(error)
   }
