@@ -185,7 +185,6 @@ const TableCRM = () => {
   // Obtener los datos de la API
   useEffect(() => {
     setIsLoading(true)
-
     GetProspectosList(param).then(response => {
       // console.log('Datos recibidos:', response);
 
@@ -193,12 +192,10 @@ const TableCRM = () => {
         setData(response);
 
         setIsLoading(false)
-
       } else {
         // Si no hay datos, establece data como null o un array vacío
         setData([]); // o setData(null);
         setIsLoading(false)
-
       }
     }).catch(error => {
       console.error('Error al obtener los prospectos:', error);
@@ -210,8 +207,6 @@ const TableCRM = () => {
   useEffect(() => {
     setData([]);
     setContador(1);
-
-    // console.log(typePlanFilter)
 
     GetProspectosList(param).then(response => {
       // console.log('Datos recibidos:', response); // Para depuración
@@ -236,6 +231,7 @@ const TableCRM = () => {
   }, [contador, typePlanFilter, seller])
 
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
+
     if (type === 0) {
       setOpenEdit(true);
       setDataForEdit(rowdata);
@@ -280,10 +276,21 @@ const TableCRM = () => {
     setOpenEdit(false);
   };
 
+  // const handleCloseUpdate = () => {
+  //   setOpenGenerar(false);
+  //   setOpenNuevo(false);
+  //   setOpenEdit(false);
+
+  //   //revalidatePath('/')
+  //   setUpdate(prev => !prev)
+  //   GetDataProspectos();
+  // };
+
   const handleCloseUpdate = () => {
     setOpenGenerar(false);
     setOpenNuevo(false);
     setOpenEdit(false);
+    setUpdate(prev => !prev)
     setUpdate(prev => !prev)
   };
 
@@ -309,7 +316,6 @@ const TableCRM = () => {
     }
 
     // Depuración: Verificar los filtros de columna
-    console.log('Column Filters:', columnFilters);
   }, [typePlanFilter]);
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -367,30 +373,28 @@ const TableCRM = () => {
         header: 'Prospecto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.prospectPhoto })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.companyName}
               </Typography>
             </div>
           </div>
+
         )
       }),
       columnHelper.accessor('typePlan', {
         header: 'Plan',
         cell: ({ row }) => (
           <div className='flex items-center gap-3' style={{ width: 100 }}>
-            <div className='flex flex-col'>
+            <div className='flex flex-col m2'>
               {
                 row.original.typePlan?.includes("2,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Personal'} color='info' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -410,13 +414,7 @@ const TableCRM = () => {
                 row.original.typePlan?.includes("4,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Basico'} color='warning' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -431,13 +429,7 @@ const TableCRM = () => {
                 row.original.typePlan?.includes("7,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Superior'} color='success' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -452,13 +444,7 @@ const TableCRM = () => {
                 row.original.typePlan?.includes("10,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Avanzado'} color='primary' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -488,7 +474,7 @@ const TableCRM = () => {
       columnHelper.accessor('sucursalesAmount', {
         header: 'Sucursales',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sucursalesAmount}
@@ -497,13 +483,13 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('sucursalesAmount', {
+      columnHelper.accessor('transacciones_diarias', {
         header: 'Transacciones Diarias',
-        cell: ({ }) => (
-          <div className='flex items-center gap-3'>
+        cell: ({ row }) => (
+          <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
+                {row.original.transacciones_diarias}
               </Typography>
             </div>
           </div>
@@ -513,6 +499,9 @@ const TableCRM = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.prospectPhoto })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sellerName}
