@@ -295,16 +295,24 @@ const TableVendedores = () => {
 
   useEffect(() => {
     if (supervisorId == 0 && valor.sellerId == '4') {
+
       setSeller(valor.sellerId)
+
     }
     else {
+
       setSeller(valor.sellerId)
+
     }
 
     if (supervisorId == 0 && valor.sellerId !== '4') {
+
       setSeller("")
+
     } else {
-      setSeller(valor.sellerId)
+
+      setSeller("")
+
     }
 
   }, [supervisorId])
