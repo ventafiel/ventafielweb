@@ -140,7 +140,6 @@ const TableCRM = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [update, setUpdate] = useState(false)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
-  const [update, setUpdate] = useState(false)
 
   //console.log("userInfo: ", userInfo)
 
