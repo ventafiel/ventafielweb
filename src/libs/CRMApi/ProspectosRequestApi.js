@@ -65,11 +65,10 @@ export const InsertProspecto = async params => {
     salesPersonCode: String(params.salesPersonCode),
     TypePlan: String(params.TypePlan),
     salesPersonName: params.salesPersonName,
-    daily_transactions: params.daily_transactions
+    daily_transactions: params.daily_transactions,
+    SucursalesAmount: params.SucursalesAmount
   }
 
-  // console.log("params in insert prospect: ", params)
-  // console.log("data in insert prospect: ", data)
 
   try {
     await fetch(`${CrmApi}/CRM/InsertProspecto`, {
@@ -101,9 +100,12 @@ export const EditProspecto = async params => {
     contactCode: params.contactCode,
     sellerId: params.sellerId,
     companyId: params.companyId,
-    TypePlan: String(params.typePlan),
+    TypePlan: params.typePlan,
     type: params.type,
-    daily_transactions: params.daily_transactions
+    daily_transactions: params.daily_transactions,
+    SucursalesAmount: params.SucursalesAmount,
+    CountryId: params.CountryId,
+    CityId: params.CityId
   }
 
   try {
