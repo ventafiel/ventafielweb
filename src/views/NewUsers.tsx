@@ -13,18 +13,18 @@ import { useSearchParam } from 'react-use'
 import { InsertarCliente } from '@/libs/ShoppingApi/ClientesRequest'
 
 type Referidor = {
-    colorWeb: string
-    image: string
-    nombreEmpresa : string
-    nombreReferidor : string
-    empresaid: number
-    userid: number
+  colorWeb: string
+  image: string
+  nombreEmpresa: string
+  nombreReferidor: string
+  empresaid: number
+  userid: number
 }
 
 type Usuario = {
   usuario: string
   correo: string
-  telefono : string
+  telefono: string
 }
 
 const LoginPage = () => {
@@ -37,7 +37,7 @@ const LoginPage = () => {
 
   const codeParath = useSearchParam('code')
 
-  const dataRequest:any = UseFidelizacionHook(GetUserBycode, codeParath)
+  const dataRequest: any = UseFidelizacionHook(GetUserBycode, codeParath)
 
   const [userRefer, SetUserRefere] = useState({} as Referidor)
 
@@ -81,22 +81,21 @@ const LoginPage = () => {
       Empresa: userRefer.nombreEmpresa
     }
 
- await InsertReferido(params)
-    .then(({isSuccessStatusCode}) => {
-      if(isSuccessStatusCode)
-      {
-        setAlert({ message: 'Referido creado', severity: 'success' })
+    await InsertReferido(params)
+      .then(({ isSuccessStatusCode }) => {
+        if (isSuccessStatusCode) {
+          setAlert({ message: 'Referido creado', severity: 'success' })
 
-         InsertarCliente(params)
-         setOpen(false)
-      }
-      else {
-        setAlert({message: 'Existe un referido con este correo', severity: 'warning'}) 
-      }
-    })
-    .catch(error => {
-      setAlert({ message: error, severity: 'error' })
-    })
+          InsertarCliente(params)
+          setOpen(false)
+        }
+        else {
+          setAlert({ message: 'Existe un referido con este correo', severity: 'warning' })
+        }
+      })
+      .catch(error => {
+        setAlert({ message: error, severity: 'error' })
+      })
 
 
 
@@ -107,52 +106,54 @@ const LoginPage = () => {
   }, 5000)
 
   const Formulary = () => {
-    return             <form className='flex flex-col gap-5' onSubmit={handleOnclick}>
+    return <form className='flex flex-col gap-5' onSubmit={handleOnclick}>
 
-    <TextField
-    label='Nombre Usuario'
-    value={datos.usuario}
-    type='text'
-    onChange={x => {
-      setDatos({...datos, usuario: x.target.value})
-    }}
-    fullWidth
-    required={true}
-  />
+      <TextField
+        label='Nombre Usuario'
+        value={datos.usuario}
+        type='text'
+        onChange={x => {
+          setDatos({ ...datos, usuario: x.target.value })
+        }}
+        fullWidth
+        required={true}
+      />
 
-  <TextField
-    label='Correo electronico'
-    value={datos.correo}
-    type='email'
-    onChange={x => {
-      setDatos({...datos, correo: x.target.value})
-    }}
-    fullWidth
-    required={true}
-  />
+      <TextField
+        label='Correo electronico'
+        value={datos.correo}
+        type='email'
+        onChange={x => {
 
-  
-  <TextField
-    label='Telefono'
-    value={datos.telefono}
-    type='tel'
-    onChange={x => {
-      setDatos({...datos, telefono: x.target.value})
-    }}
-    required={true}
-    fullWidth
-  />
-  <Button variant='contained' color='primary' fullWidth type='button' onClick={handleOnclick}>
-    Unirme
-  </Button>
-  </form>
+          setDatos({ ...datos, correo: x.target.value })
+
+        }}
+        fullWidth
+        required={true}
+      />
+
+
+      <TextField
+        label='Telefono'
+        value={datos.telefono}
+        type='tel'
+        onChange={x => {
+          setDatos({ ...datos, telefono: x.target.value })
+        }}
+        required={true}
+        fullWidth
+      />
+      <Button variant='contained' color='primary' fullWidth type='button' onClick={handleOnclick}>
+        Unirme
+      </Button>
+    </form>
   }
 
   const Confirmacion = () => {
-    return     <Typography>
-    ¡ Biemvenido a {userRefer.nombreEmpresa}, puedes Verificar tus 
-     credenciales en tu correo {datos.correo}!
-   </Typography>
+    return <Typography>
+      ¡ Biemvenido a {userRefer.nombreEmpresa}, puedes Verificar tus
+      credenciales en tu correo {datos.correo}!
+    </Typography>
   }
 
 
@@ -211,12 +212,12 @@ const LoginPage = () => {
             </Typography>
             <br />
 
-            {open ?             
-            
-            Formulary()
-              
-            :
-            Confirmacion()
+            {open ?
+
+              Formulary()
+
+              :
+              Confirmacion()
             }
 
 
