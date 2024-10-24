@@ -84,7 +84,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     { id: 37, value: TraduccionPages(params).navigation.Reservaciones },
     { id: 38, value: TraduccionPages(params).navigation.Tickets },
     { id: 39, value: TraduccionPages(params).navigation.Referimientos },
-    { id: 40, value: TraduccionPages(params).navigation.Linesacredito }
+    { id: 40, value: TraduccionPages(params).navigation.Linesacredito },
+    { id: 41, value: TraduccionPages(params).navigation.CRMModule },
   ])
 
   /* const { getRootProps, getInputProps } = useDropzone({

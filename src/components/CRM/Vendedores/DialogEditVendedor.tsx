@@ -381,7 +381,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            Nuevo Vendedor
+            Editar Vendedor
           </Typography>
           <DialogCloseButton
             onClick={handleClose}

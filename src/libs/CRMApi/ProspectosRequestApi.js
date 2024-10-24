@@ -31,7 +31,11 @@ export const GetSellers = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    if (response.ok) {
+      return response.json()
+    } else {
+      return []
+    }
   } catch (error) {
     throw new Error(error)
   }
@@ -119,6 +123,16 @@ export const EditProspecto = async params => {
         body: JSON.stringify(data)
       }
     )
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const DeleteProspecto = async params => {
+  try {
+    await fetch(`${CrmApi}/CRM/DeleteProspecto?Id=${params}`, {
+      method: 'POST'
+    })
   } catch (error) {
     throw new Error(error)
   }

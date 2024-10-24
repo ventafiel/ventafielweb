@@ -47,7 +47,7 @@ import type { TextFieldProps } from '@mui/material/TextField'
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
-import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
+import { GetProspectosList, DeleteProspecto } from '@/libs/CRMApi/ProspectosRequestApi';
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
@@ -56,9 +56,8 @@ import tableStyles from '@core/styles/table.module.css';
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
 import CustomSelectSupVendedores from './CustomSelectSupVendedores';
 import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
-import CustomAvatar from '@/@core/components/mui/Avatar'
-
-//import { revalidatePath } from 'next/cache';
+import CustomAvatar from '@/@core/components/mui/Avatar';
+import Swal from 'sweetalert2';
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -139,6 +138,7 @@ const TableCRM = () => {
   const [SupV, setSupVe] = useState('');
   const [sellers, setSellers] = useState([valor.sellerId]);
   const [isLoading, setIsLoading] = useState(true)
+  const [update, setUpdate] = useState(false)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
   const [update, setUpdate] = useState(false)
 
@@ -188,8 +188,10 @@ const TableCRM = () => {
     setIsLoading(true)
     GetProspectosList(param).then(response => {
       // console.log('Datos recibidos:', response);
+
       if (Array.isArray(response) && response.length > 0) {
         setData(response);
+
         setIsLoading(false)
       } else {
         // Si no hay datos, establece data como null o un array vacío
@@ -199,43 +201,8 @@ const TableCRM = () => {
     }).catch(error => {
       console.error('Error al obtener los prospectos:', error);
     });
+
   }, [param, update]);
-
-  // useEffect(() => {
-  //   console.log("Entre al Update")
-  //   GetDataProspectos();
-
-  // }, [update]);
-
-
-  // const GetDataProspectos = () => {
-  //   setIsLoading(true)
-  //   GetProspectosList(param).then(response => {
-  //     //console.log('Datos recibidos:', response);
-
-  //     if (Array.isArray(response) && response.length > 0) {
-  //       setData(prevData => {
-  //         // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
-  //         const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
-
-  //         if (firstData.length === 0 && uniqueData.length > 0) {
-  //           setFirstData(uniqueData);
-  //         }
-
-  //         return [...prevData, ...uniqueData];
-  //       });
-  //       setIsLoading(false)
-
-  //     } else {
-  //       // Si no hay datos, establece data como null o un array vacío
-  //       setData([]); // o setData(null);
-  //       setIsLoading(false)
-
-  //     }
-  //   }).catch(error => {
-  //     console.error('Error al obtener los prospectos:', error);
-  //   });
-  // }
 
   // Resetear los datos y el contador cuando el filtro cambia
   useEffect(() => {
@@ -243,7 +210,7 @@ const TableCRM = () => {
     setContador(1);
 
     GetProspectosList(param).then(response => {
-      //console.log('Datos recibidos:', response); // Para depuración
+      // console.log('Datos recibidos:', response); // Para depuración
 
       if (Array.isArray(response)) {
         setData(prevData => {
@@ -252,6 +219,7 @@ const TableCRM = () => {
 
           return [...prevData, ...uniqueData];
         });
+
 
         if (firstData.length === 0) {
           setFirstData(response)
@@ -272,7 +240,30 @@ const TableCRM = () => {
       setOpenGenerar(true);
       setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
     } else if (type === 2) {
-      // Implementar la lógica de eliminación si es necesario
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: "No podrás revertir esta acción",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sí, eliminar!',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Si el usuario confirma, ejecuta la función de eliminar
+          DeleteProspecto(rowdata.id).then(() => {
+            setUpdate(prev => !prev)
+          });
+          Swal.fire(
+            'Eliminado!',
+            'El prospecto ha sido eliminado.',
+            'success'
+          );
+
+        }
+      });
     }
   };
 
@@ -300,6 +291,7 @@ const TableCRM = () => {
     setOpenGenerar(false);
     setOpenNuevo(false);
     setOpenEdit(false);
+    setUpdate(prev => !prev)
     setUpdate(prev => !prev)
   };
 
@@ -678,7 +670,11 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
+              {
+                valor.sellerId == '4' ? (
+                  <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
+                ) : (<div></div>)
+              }
               <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
 

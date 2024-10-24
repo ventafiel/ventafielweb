@@ -21,7 +21,8 @@ import { rgbaToHex } from '@/utils/rgbaToHex'
 
 
 import { Chip } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { GetCards } from '@/libs/CRMApi/CardsRequest'
 
 // const serverMode = getServerMode()
 
@@ -88,7 +89,7 @@ const ChartReviewCRM = () => {
       }
     },
     xaxis: {
-      categories: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      categories: [],
       axisTicks: { show: false },
       axisBorder: { show: false },
       tickPlacement: 'on',
@@ -135,7 +136,39 @@ const ChartReviewCRM = () => {
     ]
   }
 
-  const [seriesData] = useState<number[]>([2, 4, 6, 8, 10, 8, 6])
+  // const [seriesData] = useState<number[]>([2, 4, 6, 8, 10, 8, 6])
+  const [commisionByUsers, SetcommisionByUsers] = useState([])
+  const [totalDisplay, SetTotalDisplay] = useState(0)
+  const [avgComm, SetAvgComm] = useState(0)
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  useEffect(() => {
+
+    GetCards({ vendorCode: valor.sellerId, year: 2024 })
+      .then((result: any) => {
+        const { commisionByUsers
+        } = result;
+
+        if (commisionByUsers) {
+          // console.info('jefnhienvfierv', commisionByUsers)
+
+          SetcommisionByUsers(commisionByUsers)
+
+          const _totalDisplay = commisionByUsers.reduce((prev: number, current: number) => {
+            return prev + current;
+          })
+
+          SetTotalDisplay(Number(_totalDisplay.toFixed(2) ?? 0))
+          const average = commisionByUsers.length > 0 ? _totalDisplay / commisionByUsers.length : 0;
+
+          SetAvgComm(Number(average.toFixed(2) ?? 0));
+        }
+      })
+      .catch(error => {
+        console.info('Error al obtener los prospectos:', error)
+      })
+  }, [valor.sellerId])
 
   return (
     <Card style={{ height: '100%' }}>
@@ -149,13 +182,13 @@ const ChartReviewCRM = () => {
             {/* <Typography variant='h3'>$4,673</Typography> */}
             <div style={{ display: 'flex' }}>
               <Typography variant='h4' >
-                $4,673
+                ${totalDisplay}
               </Typography>
             </div>
-            <Chip label='+15.2' color='success' variant='tonal' />
+            <Chip label={avgComm + '%'} color='success' variant='tonal' />
           </div>
         </div>
-        <AppReactApexCharts type='bar' width={170} height={220} series={[{ data: seriesData }]} options={options} />
+        <AppReactApexCharts type='bar' width={170} height={220} series={[{ data: commisionByUsers }]} options={options} />
       </CardContent>
     </Card>
   )
