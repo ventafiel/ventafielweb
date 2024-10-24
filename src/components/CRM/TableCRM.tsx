@@ -190,16 +190,8 @@ const TableCRM = () => {
       // console.log('Datos recibidos:', response);
 
       if (Array.isArray(response) && response.length > 0) {
-        setData(prevData => {
-          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
-          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
+        setData(response);
 
-          if (firstData.length === 0 && uniqueData.length > 0) {
-            setFirstData(uniqueData);
-          }
-
-          return [...prevData, ...uniqueData];
-        });
         setIsLoading(false)
 
       } else {
@@ -231,6 +223,7 @@ const TableCRM = () => {
 
           return [...prevData, ...uniqueData];
         });
+
 
         if (firstData.length === 0) {
           setFirstData(response)
@@ -291,6 +284,7 @@ const TableCRM = () => {
     setOpenGenerar(false);
     setOpenNuevo(false);
     setOpenEdit(false);
+    setUpdate(prev => !prev)
   };
 
   // const ValorData = (datos: string) => {
