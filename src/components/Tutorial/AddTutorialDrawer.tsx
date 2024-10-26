@@ -41,6 +41,7 @@ import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { CRM } from '@/app/AppSubMenus/CRM'
+import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 
 type Props = {
@@ -62,74 +63,93 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const [modulo, setModulo] = useState<RouteItem[]>([])
 
   useEffect(() => {
-    let submodulo: RouteItem[] = []
 
-    const fetchMenuItems = async () => {
-      switch (true) {
-        case pathname.includes('/Giftcard'):
-          setProductName('Giftcard')
-          submodulo = await getGiftcard('es')
-          break
-        case pathname.includes('/MyCompany'):
-          setProductName('MyCompany')
-          submodulo = await MyCompany('es')
-          break
-        case pathname.includes('/Support'):
-          setProductName('Support')
-          submodulo = await Support('es')
-          break
-        case pathname.includes('/home'):
-          setProductName('Fidelizacion')
-          submodulo = await getHome('es')
-          break
-        case pathname.includes('/Tickets'):
-          setProductName('Tickets')
-          submodulo = await Tickets('es')
-          break
-        case pathname.includes('/Vouchers'):
-          setProductName('Vouchers')
-          submodulo = await Vouchers('es')
-          break
-        case pathname.includes('/Sorteo'):
-          setProductName('Sorteo')
-          submodulo = await Sorteo('es')
-          break
-        case pathname.includes('/Shopping'):
-          setProductName('Shopping')
-          submodulo = await Compras('es')
-          break
-        case pathname.includes('/Referral'):
-          setProductName('Referral')
-          submodulo = await Referimientos('es')
-          break
-        case pathname.includes('/Reservaciones'):
-          setProductName('Reservaciones')
-          submodulo = await Reservaciones('es')
-          break
-        case pathname.includes('/Offers'):
-          setProductName('Offers')
-          submodulo = await Offers('es')
-          break
-        case pathname.includes('/CreditLine'):
-          setProductName('CreditLine')
-          submodulo = await CreditLine('es')
-          break
-        case pathname.includes('/CRM'):
-          setProductName('CRM')
-          submodulo = await CRM('es')
-          break
-        default:
-          setProductName('')
-          break
+    if (open) {
+
+      const fetchMenuItems = async () => {
+
+        setModulo([])
+
+        let submodulo: RouteItem[] = []
+
+        switch (true) {
+          case pathname.includes('/Giftcard'):
+            setProductName('Giftcard')
+            submodulo = await getGiftcard('es')
+            break
+          case pathname.includes('/MyCompany'):
+            setProductName('MyCompany')
+            submodulo = await MyCompany('es')
+            break
+          case pathname.includes('/Support'):
+            setProductName('Support')
+            submodulo = await Support('es')
+            break
+          case pathname.includes('/home'):
+            setProductName('Fidelizacion')
+            submodulo = await getHome('es')
+            break
+          case pathname.includes('/Tickets'):
+            setProductName('Tickets')
+            submodulo = await Tickets('es')
+            break
+          case pathname.includes('/Vouchers'):
+            setProductName('Vouchers')
+            submodulo = await Vouchers('es')
+            break
+          case pathname.includes('/Sorteo'):
+            setProductName('Sorteo')
+            submodulo = await Sorteo('es')
+            break
+          case pathname.includes('/Shopping'):
+            setProductName('Shopping')
+            submodulo = await Compras('es')
+            break
+          case pathname.includes('/Referral'):
+            setProductName('Referral')
+            submodulo = await Referimientos('es')
+            break
+          case pathname.includes('/Reservaciones'):
+            setProductName('Reservaciones')
+            submodulo = await Reservaciones('es')
+            break
+          case pathname.includes('/Offers'):
+            setProductName('Offers')
+            submodulo = await Offers('es')
+            break
+          case pathname.includes('/CreditLine'):
+            setProductName('CreditLine')
+            submodulo = await CreditLine('es')
+            break
+          case pathname.includes('/CRM'):
+            setProductName('CRM')
+            submodulo = await CRM('es')
+            break
+          case pathname.includes('/TutorialesCrm'):
+            setProductName('TutorialesCrm')
+            submodulo = await CRM('es')
+            break
+          case pathname.includes('/VentasProducto'):
+            setProductName('VentasProducto')
+            submodulo = await EntrenamientosCrm('es')
+            break
+          case pathname.includes('/VideosVentafiel'):
+            setProductName('VideosVentafiel')
+            submodulo = await EntrenamientosCrm('es')
+            break
+          default:
+            setProductName('')
+            break
+        }
+
+        setUrl(submodulo)
       }
 
-      setUrl(submodulo)
+      fetchMenuItems().then(() => {
+        setReady(prev => !prev)
+      })
     }
-
-    fetchMenuItems().then(() => {
-      setReady(prev => !prev)
-    })
-  }, [pathname])
+  }, [open, pathname])
 
   useEffect(() => {
     url.map(item => {
@@ -235,9 +255,20 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
     }
   }
 
+  function cleanYouTubeURL(url: string = '') {
+    const videoURL = new URL(url);
+
+    // Elimina el parámetro de duración si existe
+    videoURL.searchParams.delete("t");
+
+    // Devuelve la URL limpia sin la duración
+    return videoURL.toString();
+  }
+
   useEffect(() => {
     if (readyToSubmit) {
-      console.log(productName)
+
+      const link = cleanYouTubeURL(formData.link)
 
       const params = {
         titulo: formData.titulo,
@@ -245,7 +276,7 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
         descripcion_secundaria: formData.descripcion_secundaria,
         producto: productName,
         modulo: formData.modulo,
-        link: formData.link,
+        link: link,
         duracion: formData.duracion
       }
 
