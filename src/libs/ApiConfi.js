@@ -51,6 +51,8 @@ export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
 export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
+//export const Suscripciones = 'https://localhost:7012/api'
+
 //export const CrmApi = 'https://localhost:7161/api'
 
 // local
