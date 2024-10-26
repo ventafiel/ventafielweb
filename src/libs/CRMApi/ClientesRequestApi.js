@@ -3,7 +3,7 @@ import { CrmApi, MagyNetApi } from '../ApiConfi'
 export const GetClientesList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/Clientes/GetClientesList?companyId=${params.companyId}&SellerCode=${params.seller}`,
+      `${CrmApi}/CRM/Clientes/GetClientesList?companyId=${params.companyId}&SellerCode=${params.seller}&Email=${params.emial}`,
       {
         method: 'GET'
       }
