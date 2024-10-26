@@ -180,9 +180,16 @@ const TableCRM = () => {
 
     setLoading(true)
 
+
+    const getEmail = () => {
+      const userinfo = JSON.parse(localStorage.getItem('Values')!)
+      return userinfo.correo;
+    }
+
     const params = {
       companyId: valor.companycode,
-      seller: seller
+      seller: seller,
+      emial: getEmail()
     }
 
     GetClientesList(params).then(response => {
@@ -244,7 +251,7 @@ const TableCRM = () => {
       setDataDatails(rowdata)
     }
   }
-
+  
   const handleClientDisable = (rowdata: any) => {
     console.log("Data: ", rowdata)
     setDataDatails(rowdata)
