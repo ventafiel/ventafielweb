@@ -374,7 +374,7 @@ const TableCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div>
-              {getAvatar({ avatar: row.original.prospectPhoto })}
+              {getAvatar({ avatar: 'person' })}
             </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>

@@ -183,6 +183,7 @@ const TableCRM = () => {
 
     const getEmail = () => {
       const userinfo = JSON.parse(localStorage.getItem('Values')!)
+
       return userinfo.correo;
     }
 
@@ -251,7 +252,7 @@ const TableCRM = () => {
       setDataDatails(rowdata)
     }
   }
-  
+
   const handleClientDisable = (rowdata: any) => {
     console.log("Data: ", rowdata)
     setDataDatails(rowdata)
