@@ -106,7 +106,7 @@ export const InactivarSuscripcion = async params => {
 export const ReporteSuscripcionesUsuarioEmpresa = async params => {
   try {
     const response = await fetch(
-      `${Suscripciones}/suscripciones/usuarios/ReporteSuscripcionesUsuarioEmpresa?empresaid=${params}`,
+      `${Suscripciones}/suscripciones/usuarios/ReporteSuscripcionesUsuarioEmpresa?empresaid=${params.empresaId}&suscripcionid=${params.suscripcionId}`,
       {
         method: 'GET'
       }

@@ -140,7 +140,12 @@ const TableSuscripcionesCliente = () => {
 
 
   useEffect(() => {
-    ReporteSuscripcionesUsuarioEmpresa(valor.empresaId).then((response) => {
+    const params = {
+      empresaId: valor.empresaId,
+      suscripcionId: suscripcionID
+    }
+
+    ReporteSuscripcionesUsuarioEmpresa(params).then((response) => {
       setData(response)
     })
   }, [update, suscripcionID])
