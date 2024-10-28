@@ -4,30 +4,10 @@ import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChar
 import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
 
-// import { useParams } from 'next/navigation'
-// import { TraduccionPages } from '@/utils/TraduccionPages'
-
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import RadialBarChart from '@/components/LoyaltyComponents/Clientes/RadialBarChart'
 import TableClientes from '@/components/Suscripciones/TableClientes'
-import { useParams } from 'next/navigation'
-
-// const MonthMap: { [key: string]: number } = {
-//   January: 0,
-//   February: 1,
-//   March: 2,
-//   April: 3,
-//   May: 4,
-//   June: 5,
-//   July: 6,
-//   August: 7,
-//   September: 8,
-//   October: 9,
-//   November: 10,
-//   December: 11
-// }
-
 
 export default function Suscripciones() {
 
@@ -48,6 +28,7 @@ export default function Suscripciones() {
             title={'Total'}
             avatarColor={Theme.palette.error.main}
             Porcertanje={0}
+            noProcentaje={true}
             coloricon='error'
             height={300}
           />
@@ -66,8 +47,8 @@ export default function Suscripciones() {
 
         <Grid item xs={12} sm={6} md={4} lg={2.5}>
           <CardStatsVertical
-            title={'Subs INactivas'}
-            subtitle={'Ultimo mes'}
+            title={'Subs Inactivas'}
+            subtitle={'Last Week'}
             stats={'1234'}
             avatarColor='error'
             avatarIcon='tabler-credit-card'
@@ -82,7 +63,7 @@ export default function Suscripciones() {
 
         <Grid item xs={12} sm={6} md={4} lg={2.5}>
           <SalesOverview
-            Total={'+18.2%'}
+            Total={'$42.5k'}
             title={'Monto total del mes'}
             title1v={'Activas'}
             title2v={'Inactivas'}
@@ -105,7 +86,7 @@ export default function Suscripciones() {
           />
         </Grid>
         <Grid item xs={12}>
-          <TableClientes params={useParams()} />
+          <TableClientes />
         </Grid>
       </Grid>
     </div>
