@@ -1,9 +1,9 @@
 export type ClientesType = {
   id: number
   usuarioid: number
-  nombreUsuario: string
-  correoUsuario: string
-  fotoUsuario: string
+  nombre: string
+  correo: string
+  foto: string
   empresaid: number
   suscripcionid: number
   fechacreacion: string

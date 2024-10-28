@@ -265,17 +265,17 @@ const TableSuscripcionesCliente = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('nombreUsuario', {
+      columnHelper.accessor('nombre', {
         header: 'Client',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.fotoUsuario })}
+            {getAvatar({ avatar: row.original.foto })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombreUsuario}
+                {row.original.nombre}
               </Typography>
               <Typography className='font-medium' color='text.secundary'>
-                {row.original.correoUsuario}
+                {row.original.correo}
               </Typography>
             </div>
           </div>
