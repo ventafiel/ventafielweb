@@ -101,3 +101,61 @@ export const InactivarSuscripcion = async params => {
     throw new Error(error)
   }
 }
+
+//// usuarios
+export const ReporteSuscripcionesUsuarioEmpresa = async params => {
+  try {
+    const response = await fetch(
+      `${Suscripciones}/suscripciones/usuarios/ReporteSuscripcionesUsuarioEmpresa?empresaid=${params}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ActivarSuscripcionUsuario = async params => {
+  let data = {
+    usuarioid: params.usuarioid,
+    empresaid: params.empresaid,
+    suscripcionid: params.suscripcionid,
+    suscripcionUsuarioid: params.suscripcionUsuarioid
+  }
+
+  try {
+    await fetch(`${Suscripciones}/suscripciones/usuarios/ActivarSuscripcionUsuario`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const InactivarSuscripcionUsuario = async params => {
+  let data = {
+    usuarioid: params.usuarioid,
+    empresaid: params.empresaid,
+    suscripcionid: params.suscripcionid,
+    suscripcionUsuarioid: params.suscripcionUsuarioid
+  }
+
+  try {
+    await fetch(`${Suscripciones}/suscripciones/usuarios/InactivarSuscripcionUsuario`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}

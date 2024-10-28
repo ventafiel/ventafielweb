@@ -8,7 +8,7 @@ export type ClientesType = {
   suscripcionid: number
   fechacreacion: string
   fechaproximopago: string
-  status: 'ACT' | 'INA' | null
+  status: string
 }
 
 export type ConfiguracionType = {

@@ -52,7 +52,12 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
-import type { ClientesType } from '@/types/apps/Suscripciones/SuscripcionesType'
+import type { ClientesType, ConfiguracionType } from '@/types/apps/Suscripciones/SuscripcionesType'
+import { ActivarSuscripcionUsuario, InactivarSuscripcionUsuario, ReporteSuscripciones, ReporteSuscripcionesUsuarioEmpresa } from '@/libs/Suscripciones/SuscripcionesRequestApi'
+import { updateTable } from '../Tutorial/atom'
+import { useAtom } from 'jotai'
+import { format } from 'date-fns'
+import Swal from 'sweetalert2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,57 +123,27 @@ const TableSuscripcionesCliente = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // const valor = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [update, setUpdate] = useAtom(updateTable)
 
-  const dataMoCup: ClientesType[] = [
-    {
-      id: 1,
-      usuarioid: 101,
-      empresaid: 501,
-      suscripcionid: 3,
-      fechacreacion: '2024-10-25T08:30:00',
-      fechaproximopago: '2024-11-25T08:30:00',
-      status: 'ACT',
-      nombreUsuario: 'Juan Pérez',
-      correoUsuario: 'juan.perez@example.com',
-      fotoUsuario: 'https://example.com/fotos/juan_perez.jpg'
-    },
-    {
-      id: 2,
-      usuarioid: 102,
-      empresaid: 502,
-      suscripcionid: 1,
-      fechacreacion: '2024-10-10T10:15:00',
-      fechaproximopago: '2024-11-10T10:15:00',
-      status: 'INA',
-      nombreUsuario: 'Ana López',
-      correoUsuario: 'ana.lopez@example.com',
-      fotoUsuario: 'https://example.com/fotos/ana_lopez.jpg'
-    },
-    {
-      id: 3,
-      usuarioid: 103,
-      empresaid: 503,
-      suscripcionid: 2,
-      fechacreacion: '2024-09-20T12:00:00',
-      fechaproximopago: '2024-10-20T12:00:00',
-      status: 'ACT',
-      nombreUsuario: 'Carlos García',
-      correoUsuario: 'carlos.garcia@example.com',
-      fotoUsuario: 'https://example.com/fotos/carlos_garcia.jpg'
-    }
-  ];
-
-  const [data] = useState<Array<ClientesType>>(dataMoCup)
+  const [data, setData] = useState<Array<ClientesType>>([])
+  const [tipoSuscripcion, setTipoSuscripcion] = useState<Array<ConfiguracionType>>([])
+  const [suscripcionID, setSuscripcionID] = useState(0)
   const [filterData, setFilterData] = useState<Array<ClientesType>>([])
   const [estado, setEstado] = useState<string>('TODOS')
 
+  useEffect(() => {
+    ReporteSuscripciones(valor.empresaId).then(response => {
+      setTipoSuscripcion(response)
+    })
+  }, [])
 
-  const [tipoSuscripcion, setTipoSuscripcion] = useState<string>("Todos")
 
-  const handleChangeStatus = () => {
-
-  }
+  useEffect(() => {
+    ReporteSuscripcionesUsuarioEmpresa(valor.empresaId).then((response) => {
+      setData(response)
+    })
+  }, [update, suscripcionID])
 
   useEffect(() => {
     if (estado == 'TODOS') {
@@ -187,6 +162,53 @@ const TableSuscripcionesCliente = () => {
       setFilterData(filteredData)
     }
   }, [estado, data])
+
+  const handleChangeStatus = (currentStatus: string, usuarioId: number, suscripcionid: number, empresaid: number, suscripcionUsuarioid: number) => {
+    const params = {
+      usuarioid: usuarioId,
+      suscripcionid: suscripcionid,
+      empresaid: empresaid,
+      suscripcionUsuarioid: suscripcionUsuarioid
+    }
+
+    if (currentStatus === 'act' || currentStatus === 'ACT') {
+
+      InactivarSuscripcionUsuario(params).then(() => {
+        setUpdate(prev => !prev)
+      })
+
+    } else {
+
+      ActivarSuscripcionUsuario(params).then(() => {
+        setUpdate(prev => !prev)
+      })
+    }
+  }
+
+  const handleDeleteUsuario = () => {
+    Swal.fire({
+      title: '¿Estás seguro?',
+      text: "No podrás revertir esta acción",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Sí, eliminar!',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+
+        /*  DeleteProspecto(rowdata.id) */
+        setUpdate(prev => !prev)
+        Swal.fire(
+          'Eliminado!',
+          'La suscripcion del usuario ha sido eliminada.',
+          'success'
+        );
+
+      }
+    });
+  }
 
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -265,9 +287,15 @@ const TableSuscripcionesCliente = () => {
       columnHelper.accessor('fechacreacion', {
         header: 'Issued Date',
         cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.fechacreacion}
-          </Typography>
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.fechacreacion
+                  ? format(new Date(row.original.fechacreacion), 'dd/MM/yyyy')
+                  : ''}
+              </Typography>
+            </div>
+          </div>
         )
       }),
       columnHelper.accessor('status', {
@@ -275,9 +303,9 @@ const TableSuscripcionesCliente = () => {
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.status == 'ACT' ? (
-              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
+              <Chip label={`${'Pago'}`} color='success' size='small' variant='tonal' />
             ) : (
-              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
+              <Chip label={`${'800'}`} color='error' size='small' variant='tonal' />
             )}
           </Typography>
         )
@@ -286,11 +314,11 @@ const TableSuscripcionesCliente = () => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex justify-start'>
-            <IconButton color='secondary'>
+            <IconButton color='secondary' onClick={() => { handleDeleteUsuario() }}>
               <i className='tabler-trash text-[23px]'></i>
             </IconButton>
-            <IconButton color='secondary' onClick={handleChangeStatus}>
-              {row.original.status == 'ACT' ? (
+            <IconButton color='secondary' onClick={() => { handleChangeStatus(row.original.status, row.original.usuarioid, row.original.suscripcionid, row.original.empresaid, row.original.id) }}>
+              {row.original.status == 'ACT' || row.original.status == 'act' ? (
                 <i className='tabler-eye text-[23px]'></i>
               ) : (<i className='tabler-eye-off text-[23px]'></i>)}
             </IconButton>
@@ -369,19 +397,16 @@ const TableSuscripcionesCliente = () => {
             />
             <CustomTextField
               select
-              value={tipoSuscripcion}
-              onChange={(e) => setTipoSuscripcion(e.target.value)}
+              value={suscripcionID}
+              onChange={(e) => setSuscripcionID(Number(e.target.value))}
               className="is-[250px]"
             >
-              <MenuItem value="Todos">Tipo de Suscripcion</MenuItem>
-              <MenuItem value="Uni">Único Pago</MenuItem>
-              <MenuItem value="Dia">Diario</MenuItem>
-              <MenuItem value="Wek">Semanal</MenuItem>
-              <MenuItem value="Qui">Quincenal</MenuItem>
-              <MenuItem value="Men">Mensual</MenuItem>
-              <MenuItem value="Tri">Trimestral</MenuItem>
-              <MenuItem value="Sem">Semestral</MenuItem>
-              <MenuItem value="Anu">Anual</MenuItem>
+              <MenuItem value={0}>Tipo de Suscripcion</MenuItem>
+              {
+                tipoSuscripcion.map(option => (
+                  <MenuItem key={option.id} value={option.id}>{option.nombre}</MenuItem>
+                ))
+              }
 
             </CustomTextField>
             <CustomTextField
