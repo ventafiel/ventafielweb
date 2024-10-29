@@ -291,7 +291,6 @@ const TableCRM = () => {
     setOpenNuevo(false);
     setOpenEdit(false);
     setUpdate(prev => !prev)
-    setUpdate(prev => !prev)
   };
 
   // const ValorData = (datos: string) => {
@@ -374,7 +373,7 @@ const TableCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div>
-              {getAvatar({ avatar: row.original.prospectPhoto })}
+              {getAvatar({ avatar: null })}
             </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -510,13 +509,16 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('sellerName', {
+      columnHelper.accessor('superviorName', {
         header: 'Supervisor',
-        cell: ({ }) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.supervisorFoto })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
+                {row.original.superviorName}
               </Typography>
             </div>
           </div>

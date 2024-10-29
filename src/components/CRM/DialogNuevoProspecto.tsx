@@ -23,6 +23,7 @@ import { InsertProspecto/*, GetVendedorById */ } from '@/libs/CRMApi/ProspectosR
 // import { Controller, useForm } from 'react-hook-form'
 // import FiltroTipoPlan from './FiltroTipoPlan'
 import ProspectoForm from './components/prospectoForms'
+import Swal from 'sweetalert2'
 
 
 type PropCreate = {
@@ -62,8 +63,22 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCr
 
   const handlerSubmit = async (_newProspecto: any) => {
     InsertProspecto(_newProspecto).then(() => {
-      onCloseUpdate();
+      Swal.fire({
+        icon: 'success',
+        title: 'Prospecto',
+        preConfirm: () => onCloseUpdate(),
+        text: 'Prospecto creado con exito'
+      })
+
     })
+      .catch((error) => {
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Prospecto',
+          text: 'Ocurrio un error al editar Prospecto ' + '\n' + error
+        })
+      })
 
   }
 

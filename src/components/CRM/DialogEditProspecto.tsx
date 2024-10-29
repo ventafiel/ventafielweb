@@ -24,6 +24,7 @@ import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
 
 // import FiltroTipoPlan from './FiltroTipoPlan'
 import ProspectoForm from './components/prospectoForms'
+import Swal from 'sweetalert2'
 
 // import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 
@@ -226,16 +227,31 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       SucursalesAmount: e.SucursalesAmount
     }
 
-    EditProspecto(params).then(() => {
-      onCloseUpdate()
+    EditProspecto(params).then((resp) => {
+      console.log("resp de edicion: ", resp)
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Prospecto',
+        preConfirm: () => onCloseUpdate(),
+        text: 'Prospecto editado con exito'
+      })
 
     })
+      .catch((error) => {
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Prospecto',
+          text: 'Ocurrio un error al editar Prospecto ' + '\n' + error
+        })
+      })
     setFormData(initialData)
 
   }
 
   /* useEffect(() => {
-    GetSellers(valor.sellerId).then(response => {
+    GetSellers(valor.sellerId).then(resp => {
       if (Array.isArray(response)) {
         setVendedores(response)
       }
