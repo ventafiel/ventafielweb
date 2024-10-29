@@ -1147,7 +1147,72 @@
   "Suscripciones": {
     "Clientes": "Clients",
     "Configuracion": "Configuration",
-    "Tutoriales": "Tutorials"
+    "Tutoriales": "Tutorials",
+    "Cards": {
+      "total": "total",
+      "cantidad_de_clientes": "Number of Clients",
+      "ultima_semana": "Last Week",
+      "suscripciones_inactivas": "Inactive Subscriptions",
+      "semana_pasada": "Last Week",
+      "monto_total_del_mes": "Total Amount of the Month",
+      "activas": "Active",
+      "inactivas": "Inactive",
+      "indice_de_renovacion": "Renewal Rate",
+      "gasto": "Expenses More Than Last Month"
+    },
+    "TablaClientes": {
+      "tipo_de_suscripcion": "Subscription Type",
+      "todos": "All",
+      "buscar": "Search",
+      "estado": "Status",
+      "cliente": "Client",
+      "total": "Total",
+      "fecha_de_asunto": "Subject Date",
+      "balance": "Balance",
+      "acciones": "Actions",
+      "activo": "active",
+      "inactivo": "inactive",
+      "pago": "payment",
+      "eliminarMesage1": "Are you sure?",
+      "eliminarMesage2": "You won’t be able to revert this action",
+      "eliminarMesage3": "Deleted!",
+      "eliminarMesage4": "The user's subscription has been deleted.",
+      "btnEliminar": "Yes, delete!",
+      "btnCancelar": "Cancel"
+    },
+    "ConfiguracionPage": {
+      "lista_de_suscripciones": "Subscription List",
+      "todos": "All",
+      "activos": "Active",
+      "inactivos": "Inactive",
+      "buscar": "Search",
+      "btnCrear": "Create",
+      "editar": "Edit",
+      "eliminar": "Delete",
+      "nombre": "Name",
+      "tipo_de_pago": "Payment Type",
+      "estado": "Status",
+      "descripcion": "Description",
+      "Modal": {
+        "tipo_de_pago": {
+          "unico": "One-time Payment",
+          "diario": "Daily",
+          "semanal": "Weekly",
+          "quincenal": "Biweekly",
+          "mensual": "Monthly",
+          "trimestral": "Quarterly",
+          "semestral": "Semiannual",
+          "Anual": "Annual"
+        },
+        "crear_suscripcion": "Create Subscription",
+        "editar_suscripcion": "Edit Subscription",
+        "precio": "Price",
+        "cantidad_maxima": "Maximum Number of Subscriptions",
+        "terminos": "Terms and Conditions",
+        "cancelar": "Cancel",
+        "guardar": "Save"
+      }
+    }
   },
   "Ofertas": {
     "Listado": "Listing",
