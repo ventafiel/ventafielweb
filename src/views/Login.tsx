@@ -57,11 +57,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [pass, setPass] = useState<string>('')
   const [email, setEmail] = useState<string>('')
-  const [token, setToken] = useState('')
+  const [token, setToken] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
-  const [alert2, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+  const [alert2, setAlert] = useState<{ message: any; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
   const [rememberMe, setRememberMe] = useState(false)
@@ -98,15 +98,16 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const handlerClick = async () => {
     setLoading(true)
 
-    const tokens = await AuthLogin(params)
-    setToken(tokens)
+    const respuesta = await AuthLogin(params)
 
-    if (tokens !== 'Credeciales no valida') {
-      const valueRequest = await AuthInfo(tokens)
+    if (respuesta.statuscode == 200) {
+      setToken(respuesta.respuestatj)
+
+      const valueRequest = await AuthInfo(respuesta.respuestatj)
       updateSettings({ primaryColor: valueRequest.colorsWeb })
 
       localStorage.setItem('Values', JSON.stringify(valueRequest))
-      localStorage.setItem('Token', JSON.stringify(tokens))
+      localStorage.setItem('Token', JSON.stringify(respuesta.respuestatj))
 
       const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
@@ -116,7 +117,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
         router.push('/CRM')
       }
     } else {
-      setAlert({ message: 'Credenciales Incorrectas.', severity: 'error' })
+      console.log(respuesta.respuestatj)
+      setAlert({ message: respuesta.respuestatj, severity: 'error' })
     }
 
     setLoading(false)
@@ -229,7 +231,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 select
                 label='Type of User'
                 value={Type}
-                defaultValue={'p' ?? 'p'}
+                defaultValue={'p'}
                 onChange={e => setType(e.target.value)}
               >
                 <MenuItem key={'p'} value={'p'}>

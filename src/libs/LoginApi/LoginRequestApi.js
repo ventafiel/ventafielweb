@@ -13,13 +13,18 @@ export const AuthLogin = async params => {
         password: params.password,
         tipo: params.tipo
       })
-    })
+    });
 
-    return response.json()
+    const respuesta = await response.json();
+
+    return {
+      statuscode: response.status,
+      respuestatj: respuesta
+    };
   } catch (error) {
-    throw new error(error)
+    throw new Error(`Error en la autenticación: ${error.message}`);
   }
-}
+};
 
 export const AuthInfo = async token => {
   try {
