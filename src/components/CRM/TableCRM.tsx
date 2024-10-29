@@ -252,6 +252,7 @@ const TableCRM = () => {
       }).then((result) => {
         if (result.isConfirmed) {
           // Si el usuario confirma, ejecuta la función de eliminar
+          setIsLoading(true);
           DeleteProspecto(rowdata.id).then(() => {
             setUpdate(prev => !prev)
           });
@@ -373,7 +374,7 @@ const TableCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div>
-              {getAvatar({ avatar: null })}
+              {getAvatar({ avatar: 'person' })}
             </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>

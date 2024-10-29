@@ -1,0 +1,313 @@
+'use client'
+
+import Typography from '@mui/material/Typography'
+import { useEffect } from 'react'
+import CustomTextField from '@core/components/mui/TextField'
+
+// import MenuItem from '@mui/material/MenuItem'
+import { Grid, MenuItem } from '@mui/material'
+
+// import {  Avatar, Box,  styled} from '@mui/material'
+
+// import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import CardContent from '@mui/material/CardContent'
+
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import Button from '@mui/material/Button'
+
+// import type { SecuenciasTypes } from '@/types/apps/Comprobantes/Secuencias'
+
+import DialogCloseButton from '@components/utils/DialogCloseButton'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+
+// import { useDropzone } from 'react-dropzone'
+
+
+// import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import type { ConfiguracionType, InsertSuscription } from '@/types/apps/Suscripciones/SuscripcionesType'
+import { Controller, useForm } from 'react-hook-form'
+import { ActualizarSuscripcion } from '@/libs/Suscripciones/SuscripcionesRequestApi'
+import { useAtom } from 'jotai'
+import { updateTable } from '@/components/Tutorial/atom'
+
+type PropCreate = {
+  open: boolean
+  onClose: () => void
+  editData?: ConfiguracionType
+}
+
+const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [, setUpdate] = useAtom(updateTable)
+
+  const params = useParams()
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    trigger,
+    formState: { errors }
+  } = useForm<InsertSuscription>({
+    defaultValues: {
+      suscripcionid: 0,
+      empresaid: 0,
+      nombre: "",
+      tipopago: "",
+      precio: null,
+      cantidadMaxima: null,
+      descripcion: "",
+      terminoscondiciones: "",
+      status: ''
+    }
+  })
+
+  useEffect(() => {
+    if (open && editData) {
+      reset({
+        suscripcionid: editData.id,
+        empresaid: editData.empresaid,
+        nombre: editData.nombre,
+        tipopago: editData.tipopago,
+        precio: editData.precio,
+        cantidadMaxima: editData.cantidadmaxima,
+        descripcion: editData.descripcion,
+        terminoscondiciones: editData.terminoscondiciones,
+        status: editData.status
+      })
+    }
+  }, [open, editData, reset])
+
+  const onSubmit = async (data: InsertSuscription) => {
+    const isValid = await trigger()
+
+    if (isValid) {
+      const params = {
+        ...data,
+        suscripcionid: data.suscripcionid,
+        empresaid: valor.empresaId,
+        nombre: data.nombre,
+        tipopago: data.tipopago,
+        precio: data.precio,
+        cantidadMaxima: data.cantidadMaxima,
+        descripcion: data.descripcion,
+        terminoscondiciones: data.terminoscondiciones,
+        status: data.status
+      }
+
+      ActualizarSuscripcion(params).then(() => {
+        setUpdate(prev => !prev)
+      })
+
+      handleClose()
+
+    }
+  }
+
+  const handleClose = () => {
+    reset()
+    onClose()
+  }
+
+  return (
+    <div>
+      <Dialog
+        onClose={handleClose}
+        aria-labelledby='customized-dialog-title'
+        open={open}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+        PaperProps={{
+          style: {
+            width: '800px',
+            maxWidth: '90vw'
+          }
+        }}
+        style={{ overflow: 'auto' }}
+      >
+        <div>
+          <DialogTitle
+            id='customized-dialog-title'
+            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+          >
+            <Typography variant='h3' component='span'>
+              Editar Suscripcion
+            </Typography>
+            <DialogCloseButton
+              onClick={handleClose}
+              disableRipple
+              sx={{ position: 'absolute', top: '8px', right: '8px' }}
+            >
+              <i className='tabler-x' />
+            </DialogCloseButton>
+          </DialogTitle>
+
+          <DialogContent>
+            <CardContent className='flex flex-col md:flex-row gap-6'>
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <Grid container spacing={1}>
+                  <Grid item xs={12}>
+                    <Grid container spacing={6}>
+                      <Grid item xs={12} md={6}>
+                        <Typography>Nombre</Typography>
+                        <Controller
+                          name='nombre'
+                          control={control}
+                          rules={{ required: true }}
+                          render={({ field }) => (
+                            <CustomTextField
+                              {...field}
+                              fullWidth
+                              {...(errors.nombre && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )}
+                        />
+                      </Grid>
+                      <Grid item xs={12} md={6}>
+                        <Typography>Tipo de pago</Typography>
+                        <Controller
+                          name='tipopago'
+                          control={control}
+                          rules={{ required: true }}
+                          render={({ field }) => (
+                            <CustomTextField
+                              {...field}
+                              fullWidth
+                              select
+                              {...(errors.tipopago && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            >
+                              <MenuItem value="Uni">Único Pago</MenuItem>
+                              <MenuItem value="Dia">Diario</MenuItem>
+                              <MenuItem value="Wek">Semanal</MenuItem>
+                              <MenuItem value="Qui">Quincenal</MenuItem>
+                              <MenuItem value="Men">Mensual</MenuItem>
+                              <MenuItem value="Tri">Trimestral</MenuItem>
+                              <MenuItem value="Sem">Semestral</MenuItem>
+                              <MenuItem value="Anu">Anual</MenuItem>
+
+                            </CustomTextField>
+                          )}
+                        />
+                      </Grid>
+                      <Grid item xs={12} md={6}>
+                        <Typography>Precio</Typography>
+                        <Controller
+                          name='precio'
+                          control={control}
+                          rules={{ required: true }}
+                          render={({ field }) => (
+                            <CustomTextField
+                              {...field}
+                              fullWidth
+                              type='number'
+                              inputProps={{ min: 0 }}
+                              {...(errors.precio && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )}
+                        />
+                      </Grid>
+                      <Grid item xs={12} md={6}>
+                        <Typography>Cantidad Maxima de Suscripciones</Typography>
+                        <Controller
+                          name='cantidadMaxima'
+                          control={control}
+                          rules={{ required: true }}
+                          render={({ field }) => (
+                            <CustomTextField
+                              {...field}
+                              fullWidth
+                              type='number'
+                              inputProps={{ min: 0 }}
+                              {...(errors.cantidadMaxima && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )}
+                        />
+                      </Grid>
+                      <Grid item xs={12} md={6}>
+                        <Typography>Descripcion</Typography>
+                        <Controller
+                          name='descripcion'
+                          control={control}
+                          rules={{ required: false }}
+                          render={({ field }) => (
+                            <CustomTextField
+                              {...field}
+                              fullWidth
+                              multiline
+                              rows={12}
+                              {...(errors.descripcion && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )}
+                        />
+                      </Grid>
+
+                      <Grid item xs={12} md={6}>
+                        <Typography>Terminos y Condiciones</Typography>
+                        <Controller
+                          name='terminoscondiciones'
+                          control={control}
+                          rules={{ required: false }}
+                          render={({ field }) => (
+                            <CustomTextField
+                              {...field}
+                              fullWidth
+                              multiline
+                              rows={12}
+                              {...(errors.terminoscondiciones && {
+                                error: true,
+                                helperText: 'This field is required.'
+                              })}
+                            />
+                          )}
+                        />
+                      </Grid>
+                    </Grid>
+                  </Grid>
+                  <Grid
+                    item
+                    container
+                    spacing={2}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '10px' }}
+                  >
+                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                      <Grid item xs={12}>
+                        <Button onClick={handleClose} variant='tonal' color='secondary'>
+                          {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
+                        </Button>
+                      </Grid>
+                      <Grid item xs={12}>
+                        <Button variant='contained' type='submit' >
+                          {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
+                        </Button>
+                      </Grid>
+                    </div>
+                  </Grid>
+                </Grid>
+              </form>
+            </CardContent>
+          </DialogContent>
+        </div>
+      </Dialog>
+    </div>
+  )
+}
+
+
+export default DialogEditarSubs
