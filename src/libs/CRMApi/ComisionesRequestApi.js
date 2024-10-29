@@ -18,7 +18,7 @@ export const GetComisionesReportList = async params => {
 export const GetDetalleComisionPorMes = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/Comisiones/GetDetalleComisionPorMes?sellerid=${params.sellerId}&Year=${params.year}&Month=${params.month}`,
+      `${CrmApi}/CRM/Comisiones/GetDetalleComisionPorMes?sellerid=${params.sellerId}&Year=${params.year}&Month=${params.month}&AccountNumber=${params.CodeProductSales}`,
       {
         method: 'GET'
       }
