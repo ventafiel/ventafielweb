@@ -43,7 +43,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [, setUpdate] = useAtom(updateTable)
 
-  const params = useParams()
+  const param = useParams()
 
   const {
     control,
@@ -133,7 +133,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
             sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
           >
             <Typography variant='h3' component='span'>
-              Editar Suscripcion
+              {TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.editar_suscripcion}
             </Typography>
             <DialogCloseButton
               onClick={handleClose}
@@ -151,7 +151,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                   <Grid item xs={12}>
                     <Grid container spacing={6}>
                       <Grid item xs={12} md={6}>
-                        <Typography>Nombre</Typography>
+                        <Typography>{TraduccionPages(param).Suscripciones.ConfiguracionPage.nombre}</Typography>
                         <Controller
                           name='nombre'
                           control={control}
@@ -169,7 +169,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                         />
                       </Grid>
                       <Grid item xs={12} md={6}>
-                        <Typography>Tipo de pago</Typography>
+                        <Typography>{TraduccionPages(param).Suscripciones.ConfiguracionPage.tipo_de_pago}</Typography>
                         <Controller
                           name='tipopago'
                           control={control}
@@ -184,21 +184,21 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                                 helperText: 'This field is required.'
                               })}
                             >
-                              <MenuItem value="Uni">Único Pago</MenuItem>
-                              <MenuItem value="Dia">Diario</MenuItem>
-                              <MenuItem value="Wek">Semanal</MenuItem>
-                              <MenuItem value="Qui">Quincenal</MenuItem>
-                              <MenuItem value="Men">Mensual</MenuItem>
-                              <MenuItem value="Tri">Trimestral</MenuItem>
-                              <MenuItem value="Sem">Semestral</MenuItem>
-                              <MenuItem value="Anu">Anual</MenuItem>
+                              <MenuItem value="Uni">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.unico}</MenuItem>
+                              <MenuItem value="Dia">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.diario}</MenuItem>
+                              <MenuItem value="Wek">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.semanal}</MenuItem>
+                              <MenuItem value="Qui">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.quincenal}</MenuItem>
+                              <MenuItem value="Men">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.mensual}</MenuItem>
+                              <MenuItem value="Tri">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.trimestral}</MenuItem>
+                              <MenuItem value="Sem">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.semestral}</MenuItem>
+                              <MenuItem value="Anu">{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.Anual}</MenuItem>
 
                             </CustomTextField>
                           )}
                         />
                       </Grid>
                       <Grid item xs={12} md={6}>
-                        <Typography>Precio</Typography>
+                        <Typography>{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.precio}</Typography>
                         <Controller
                           name='precio'
                           control={control}
@@ -218,7 +218,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                         />
                       </Grid>
                       <Grid item xs={12} md={6}>
-                        <Typography>Cantidad Maxima de Suscripciones</Typography>
+                        <Typography>{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.cantidad_maxima}</Typography>
                         <Controller
                           name='cantidadMaxima'
                           control={control}
@@ -238,7 +238,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                         />
                       </Grid>
                       <Grid item xs={12} md={6}>
-                        <Typography>Descripcion</Typography>
+                        <Typography>{TraduccionPages(param).Suscripciones.ConfiguracionPage.descripcion}</Typography>
                         <Controller
                           name='descripcion'
                           control={control}
@@ -259,7 +259,7 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                       </Grid>
 
                       <Grid item xs={12} md={6}>
-                        <Typography>Terminos y Condiciones</Typography>
+                        <Typography>{TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.terminos}</Typography>
                         <Controller
                           name='terminoscondiciones'
                           control={control}
@@ -289,12 +289,12 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                       <Grid item xs={12}>
                         <Button onClick={handleClose} variant='tonal' color='secondary'>
-                          {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonCancelar}
+                          {TraduccionPages(param)?.Sorteo.PrimosInstaDialog.botonCancelar}
                         </Button>
                       </Grid>
                       <Grid item xs={12}>
                         <Button variant='contained' type='submit' >
-                          {TraduccionPages(params)?.Sorteo.PrimosInstaDialog.botonGuardar}
+                          {TraduccionPages(param)?.Sorteo.PrimosInstaDialog.botonGuardar}
                         </Button>
                       </Grid>
                     </div>

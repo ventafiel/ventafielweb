@@ -210,20 +210,26 @@ const TableVentas = () => {
   const handleClickOpen = (row: ComisionesTableTypes, month: number) => {
     const sellerId = String(row.sellerId).padStart(2, '0')
 
-    const parametros = {
-      year: year,
-      month: month,
-      sellerId: sellerId
-    }
+    setCodeProductSales(newCodeProductSales => {
+      const parametros = {
+        year: year,
+        month: month,
+        sellerId: sellerId,
+        CodeProductSales: newCodeProductSales
+      }
 
-    setTotalComision(row.totals)
-    setMes(month)
+      setTotalComision(row.totals)
+      setMes(month)
 
-    GetDetalleComisionPorMes(parametros).then(response => {
-      setDataDetail(response.ventas)
-      setTotal(response.total_sales)
-    })
-    setOpen(prev => !prev)
+      GetDetalleComisionPorMes(parametros).then(response => {
+        setDataDetail(response.ventas)
+        setTotal(response.total_sales)
+        setOpen(prev => !prev)
+      })
+
+      return newCodeProductSales;
+    });
+
   }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(

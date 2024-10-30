@@ -211,21 +211,27 @@ const TableVentas = () => {
   }, [supervisorId])
 
   const handleClickOpen = (row: VentasTableTypes, month: number) => {
-    const parametros = {
-      year: year,
-      month: month,
-      sellerCode: row.sellerCode,
-      CompanyId: valor.companycode
-    }
+    setCodeProductSales(newCodeProductSales => {
+      const parametros = {
+        year: year,
+        month: month,
+        sellerCode: row.sellerCode,
+        CompanyId: valor.companycode,
+        CodeProductSales: newCodeProductSales
+      }
 
-    setTotal(row.totals)
-    setMes(month)
+      setTotal(row.totals)
+      setMes(month)
 
-    GetSalesDetailsByMoths(parametros).then(response => {
-      setDataDetail(response.items)
-    })
-    setOpen(prev => !prev)
-  }
+      GetSalesDetailsByMoths(parametros).then(response => {
+        setDataDetail(response.items)
+        setOpen(prev => !prev);
+      })
+
+      return newCodeProductSales;
+    });
+
+  };
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
