@@ -15,11 +15,11 @@ export const AuthLogin = async params => {
       })
     });
 
-    const respuesta = await response.json();
+    const responseData  = await response.json();
 
     return {
       statuscode: response.status,
-      respuestatj: respuesta
+      responseMessage: responseData 
     };
   } catch (error) {
     throw new Error(`Error en la autenticación: ${error.message}`);

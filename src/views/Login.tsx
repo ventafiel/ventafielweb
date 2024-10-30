@@ -98,16 +98,16 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const handlerClick = async () => {
     setLoading(true)
 
-    const respuesta = await AuthLogin(params)
+    const AuthRequest = await AuthLogin(params)
 
-    if (respuesta.statuscode == 200) {
-      setToken(respuesta.respuestatj)
+    if (AuthRequest.statuscode == 200) {
+      setToken(AuthRequest.responseMessage)
 
-      const valueRequest = await AuthInfo(respuesta.respuestatj)
+      const valueRequest = await AuthInfo(AuthRequest.responseMessage)
       updateSettings({ primaryColor: valueRequest.colorsWeb })
 
       localStorage.setItem('Values', JSON.stringify(valueRequest))
-      localStorage.setItem('Token', JSON.stringify(respuesta.respuestatj))
+      localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
 
       const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
@@ -117,8 +117,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
         router.push('/CRM')
       }
     } else {
-      console.log(respuesta.respuestatj)
-      setAlert({ message: respuesta.respuestatj, severity: 'error' })
+      setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
     }
 
     setLoading(false)
