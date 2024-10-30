@@ -225,23 +225,23 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
                 }}
               />
               <IconButton
-                className='absolute top-0 right-0'
+                className='absolute'
                 sx={{
                   position: 'absolute',
-                  top: 0,
-                  right: 0,
+                  top: 5,
+                  right: 5,
                   color: 'white',
                   backgroundColor: 'rgba(0, 0, 0, 0.5)',
                   borderRadius: '50%',
-                  visibility: 'hidden',
                   '&:hover': {
-                    visibility: 'visible'
+                    backgroundColor: 'rgba(0, 0, 0, 0.7)'
                   }
                 }}
               >
                 <EditIcon />
               </IconButton>
             </div>
+
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
                 <TextField
