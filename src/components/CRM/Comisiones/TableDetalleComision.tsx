@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 
 // Next Imports
 // import Link from 'next/link'
@@ -93,6 +93,18 @@ const TableDetalleComision = ({
 
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
+  const [data, setData] = useState<Array<Sale>>([])
+
+  useEffect(() => {
+
+    if (detalle) {
+
+      setData(detalle.filter(d => d.amount > 0));
+    } else {
+
+      setData([]);
+    }
+  }, [detalle]);
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -197,7 +209,7 @@ const TableDetalleComision = ({
   )
 
   const table = useReactTable({
-    data: detalle as Sale[],
+    data: data as Sale[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
