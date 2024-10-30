@@ -118,7 +118,7 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const TableSuscripcionesCliente = () => {
 
-  const params = useParams()
+  const param = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [globalFilter, setGlobalFilter] = useState('')
@@ -254,19 +254,19 @@ const TableSuscripcionesCliente = () => {
       }),
 
       columnHelper.accessor('status', {
-        header: 'Status',
+        header: TraduccionPages(param).Suscripciones.TablaClientes.estado,
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.status == 'ACT' ? (
-              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
+              <Chip label={`${TraduccionPages(param).Suscripciones.TablaClientes.activo}`} color='success' size='small' variant='tonal' />
             ) : (
-              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
+              <Chip label={`${TraduccionPages(param).Suscripciones.TablaClientes.inactivo}`} color='error' size='small' variant='tonal' />
             )}
           </Typography>
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Client',
+        header: TraduccionPages(param).Suscripciones.TablaClientes.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {getAvatar({ avatar: row.original.foto })}
@@ -282,7 +282,7 @@ const TableSuscripcionesCliente = () => {
         )
       }),
       columnHelper.accessor('id', {
-        header: 'Total',
+        header: TraduccionPages(param).Suscripciones.TablaClientes.total,
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.id}
@@ -290,7 +290,7 @@ const TableSuscripcionesCliente = () => {
         )
       }),
       columnHelper.accessor('fechacreacion', {
-        header: 'Issued Date',
+        header: TraduccionPages(param).Suscripciones.TablaClientes.fecha_de_asunto,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -304,11 +304,11 @@ const TableSuscripcionesCliente = () => {
         )
       }),
       columnHelper.accessor('status', {
-        header: 'Balance',
+        header: TraduccionPages(param).Suscripciones.TablaClientes.balance,
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.status == 'ACT' ? (
-              <Chip label={`${'Pago'}`} color='success' size='small' variant='tonal' />
+              <Chip label={`${TraduccionPages(param).Suscripciones.TablaClientes.pago}`} color='success' size='small' variant='tonal' />
             ) : (
               <Chip label={`${'800'}`} color='error' size='small' variant='tonal' />
             )}
@@ -316,7 +316,7 @@ const TableSuscripcionesCliente = () => {
         )
       }),
       columnHelper.accessor('action', {
-        header: 'Action',
+        header: TraduccionPages(param).Suscripciones.TablaClientes.acciones,
         cell: ({ row }) => (
           <div className='flex justify-start'>
             <IconButton color='secondary' onClick={() => { handleDeleteUsuario() }}>
@@ -397,7 +397,7 @@ const TableSuscripcionesCliente = () => {
             <DebouncedInput
               value={globalFilter ?? ""}
               onChange={(value) => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
+              placeholder={TraduccionPages(param).Suscripciones.TablaClientes.buscar}
               className="is-[250px]"
             />
             <CustomTextField
@@ -406,7 +406,7 @@ const TableSuscripcionesCliente = () => {
               onChange={(e) => setSuscripcionID(Number(e.target.value))}
               className="is-[250px]"
             >
-              <MenuItem value={0}>Tipo de Suscripcion</MenuItem>
+              <MenuItem value={0}>{TraduccionPages(param).Suscripciones.TablaClientes.tipo_de_suscripcion}</MenuItem>
               {
                 tipoSuscripcion.map(option => (
                   <MenuItem key={option.id} value={option.id}>{option.nombre}</MenuItem>
@@ -420,9 +420,9 @@ const TableSuscripcionesCliente = () => {
               className="is-[150px]"
               onChange={(e) => setEstado(e.target.value)}
             >
-              <MenuItem value="TODOS">Todos</MenuItem>
-              <MenuItem value="ACT">Activos</MenuItem>
-              <MenuItem value="INA">Inactivos</MenuItem>
+              <MenuItem value="TODOS">{TraduccionPages(param).Suscripciones.TablaClientes.todos}</MenuItem>
+              <MenuItem value="ACT">{TraduccionPages(param).Suscripciones.ConfiguracionPage.activos}</MenuItem>
+              <MenuItem value="INA">{TraduccionPages(param).Suscripciones.ConfiguracionPage.inactivos}</MenuItem>
             </CustomTextField>
           </div>
         </CardContent>

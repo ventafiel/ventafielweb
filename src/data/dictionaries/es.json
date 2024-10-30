@@ -1142,7 +1142,72 @@
   "Suscripciones": {
     "Clientes": "Clientes",
     "Configuracion": "Configuración",
-    "Tutoriales": "Tutoriales"
+    "Tutoriales": "Tutoriales",
+    "Cards": {
+      "total": "total",
+      "cantidad_de_clientes": "Cantidad de Clientes",
+      "ultima_semana": "Ultima Semana",
+      "suscripciones_inactivas": "Suscripciones Inactivas",
+      "semana_pasada": "Semana Pasada",
+      "monto_total_del_mes": "Monto total del mes",
+      "activas": "Activas",
+      "inactivas": "Inactivas",
+      "indice_de_renovacion": "Indice de Renovacion",
+      "gasto": "Gastos más el mes pasado"
+    },
+    "TablaClientes": {
+      "tipo_de_suscripcion": "Tipo de Suscripción",
+      "todos": "Todos",
+      "buscar": "Buscar",
+      "estado": "Estado",
+      "cliente": "Cliente",
+      "total": "Total",
+      "fecha_de_asunto": "Fecha de asunto",
+      "balance": "Balance",
+      "acciones": "Acciones",
+      "activo": "activo",
+      "inactivo": "inactivo",
+      "pago": "pago",
+      "eliminarMesage1": "¿Estás seguro?",
+      "eliminarMesage2": "No podrás revertir esta acción",
+      "eliminarMesage3": "Eliminado!",
+      "eliminarMesage4": "La suscripcion del usuario ha sido eliminada.",
+      "btnEliminar": "Sí, eliminar!",
+      "btnCancelar": "Cancelar"
+    },
+    "ConfiguracionPage": {
+      "lista_de_suscripciones": "Lista de Suscripciones",
+      "todos": "Todos",
+      "activos": "Activos",
+      "inactivos": "Inactivos",
+      "buscar": "Buscar",
+      "btnCrear": "Crear",
+      "editar": "Editar",
+      "eliminar": "Eliminar",
+      "nombre": "Nombre",
+      "tipo_de_pago": "Tipo de pago",
+      "estado": "Estado",
+      "descripcion": "Descripción",
+      "Modal": {
+        "tipo_de_pago": {
+          "unico": "Único Pago",
+          "diario": "Diario",
+          "semanal": "Semanal",
+          "quincenal": "Quincenal",
+          "mensual": "Mensual",
+          "trimestral": "Trimestral",
+          "semestral": "Semestral",
+          "Anual": "Anual"
+        },
+        "crear_suscripcion": "Crear Suscripcion",
+        "editar_suscripcion": "Editar Suscripcion",
+        "precio": "Precio",
+        "cantidad_maxima": "Cantidad Maxima de Suscripciones",
+        "terminos": "Terminos y Condiciones",
+        "cancelar": "Cancelar",
+        "guardar": "Guardar"
+      }
+    }
   },
   "Ofertas": {
     "Listado": "Listado",
