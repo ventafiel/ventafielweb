@@ -18,6 +18,7 @@ function ListVendedorsBySuperVis({ getIdVendedor, idSupVendedor }: Props) {
 
     const [firstData, setfirstData] = useState<any[]>([]);
     const [seller, setSeller] = useState(defaultSellerId);
+    const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
     useEffect(() => {
         GetFilterVendedorBySupervisorId(valor.sellerId).then(response => {
@@ -48,9 +49,10 @@ function ListVendedorsBySuperVis({ getIdVendedor, idSupVendedor }: Props) {
     return (
         <>
             <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
-                {/* <MenuItem key={'0'} value="0">
-                    Todos los Vendedores
-                </MenuItem> */}
+                {userInfo.correo == "abalaguer@tennosbusiness.com" &&
+                    <MenuItem key={'0'} value="0">
+                        Todos los Vendedores
+                    </MenuItem>}
                 {firstData.map((option, index) => (
                     <MenuItem key={`${option.sellerId}-${index}`} value={option.sellerId}>
                         <div className='flex items-center'>
