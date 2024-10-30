@@ -68,6 +68,8 @@ import { ActivarSuscripcion, EliminarSuscripcion, InactivarSuscripcion, ReporteS
 import { useAtom } from 'jotai'
 import { updateTable } from '../Tutorial/atom'
 import DialogEditarSubs from './DialogEditarSubs copy'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -129,6 +131,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const TableConfiguracion = () => {
+  const param = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -222,7 +225,7 @@ const TableConfiguracion = () => {
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Editar',
+                  text: TraduccionPages(param).Suscripciones.ConfiguracionPage.editar,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -232,7 +235,7 @@ const TableConfiguracion = () => {
                   }
                 },
                 {
-                  text: 'Eliminar',
+                  text: TraduccionPages(param).Suscripciones.ConfiguracionPage.eliminar,
                   icon: 'tabler-trash text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -256,7 +259,7 @@ const TableConfiguracion = () => {
         enableSorting: false
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(param).Suscripciones.ConfiguracionPage.nombre,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -268,19 +271,19 @@ const TableConfiguracion = () => {
         )
       }),
       columnHelper.accessor('tipopago', {
-        header: 'Tipo de pago',
+        header: TraduccionPages(param).Suscripciones.ConfiguracionPage.tipo_de_pago,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipopago === "Uni" ? "Único Pago" :
-                  row.original.tipopago === "Dia" ? "Diario" :
-                    row.original.tipopago === "Wek" ? "Semanal" :
-                      row.original.tipopago === "Qui" ? "Quincenal" :
-                        row.original.tipopago === "Men" ? "Mensual" :
-                          row.original.tipopago === "Tri" ? "Trimestral" :
-                            row.original.tipopago === "Sem" ? "Semestral" :
-                              row.original.tipopago === "Anu" ? "Anual" :
+                {row.original.tipopago === "Uni" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.unico :
+                  row.original.tipopago === "Dia" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.diario :
+                    row.original.tipopago === "Wek" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.semanal :
+                      row.original.tipopago === "Qui" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.quincenal :
+                        row.original.tipopago === "Men" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.mensual :
+                          row.original.tipopago === "Tri" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.trimestral :
+                            row.original.tipopago === "Sem" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.semanal :
+                              row.original.tipopago === "Anu" ? TraduccionPages(param).Suscripciones.ConfiguracionPage.Modal.tipo_de_pago.Anual :
                                 ""}
               </Typography>
             </div>
@@ -288,19 +291,19 @@ const TableConfiguracion = () => {
         )
       }),
       columnHelper.accessor('status', {
-        header: 'Estado',
+        header: TraduccionPages(param).Suscripciones.ConfiguracionPage.estado,
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
             {row.original.status == 'ACT' || row.original.status == 'act' ? (
-              <Chip label={`${row.original.status}`} color='success' size='small' variant='tonal' />
+              <Chip label={`${TraduccionPages(param).Suscripciones.TablaClientes.activo}`} color='success' size='small' variant='tonal' />
             ) : (
-              <Chip label={`${row.original.status}`} color='error' size='small' variant='tonal' />
+              <Chip label={`${TraduccionPages(param).Suscripciones.TablaClientes.inactivo}`} color='error' size='small' variant='tonal' />
             )}
           </Typography>
         )
       }),
       columnHelper.accessor('descripcion', {
-        header: 'Descripcion',
+        header: TraduccionPages(param).Suscripciones.ConfiguracionPage.descripcion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -354,7 +357,7 @@ const TableConfiguracion = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h4" className='pl-[25px] pt-[25px]'>
-              Lista de Subscripciones
+              {TraduccionPages(param).Suscripciones.ConfiguracionPage.lista_de_suscripciones}
             </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -365,9 +368,9 @@ const TableConfiguracion = () => {
                 className="w-[300px]"
                 onChange={(e) => setEstado(e.target.value)}
               >
-                <MenuItem value="TODOS">Todos</MenuItem>
-                <MenuItem value="ACT">Activos</MenuItem>
-                <MenuItem value="INA">Inactivos</MenuItem>
+                <MenuItem value="TODOS">{TraduccionPages(param).Suscripciones.ConfiguracionPage.todos}</MenuItem>
+                <MenuItem value="ACT">{TraduccionPages(param).Suscripciones.ConfiguracionPage.activos}</MenuItem>
+                <MenuItem value="INA">{TraduccionPages(param).Suscripciones.ConfiguracionPage.inactivos}</MenuItem>
               </CustomTextField>
             </CardContent>
           </Grid>
@@ -390,7 +393,7 @@ const TableConfiguracion = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
+              placeholder={TraduccionPages(param).Suscripciones.ConfiguracionPage.buscar}
               className='is-[250px]'
             />
 
@@ -401,7 +404,7 @@ const TableConfiguracion = () => {
               startIcon={<i className='tabler-plus' />}
               onClick={() => setOpen(true)}
             >
-              Crear
+              {TraduccionPages(param).Suscripciones.ConfiguracionPage.btnCrear}
             </Button>
 
 

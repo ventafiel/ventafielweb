@@ -218,7 +218,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
     const getAvatar = (params: Pick<any, 'avatar'>) => {
         const { avatar } = params
 
-        return <CustomAvatar src={avatar} size={34} />
+        return <CustomAvatar src={avatar} size={20} />
     }
 
 
@@ -230,8 +230,8 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                     xs={3}
                     style={{
                         display: 'flex',
-                        justifyContent: 'center', // Centra horizontalmente (opcional)
-                        alignItems: 'center' // Centra verticalmente // Ajusta la altura del contenedor
+                        justifyContent: 'center',
+                        alignItems: 'center'
                     }}
                 >
                     <StyledBox {...getRootProps({ className: 'dropzone' })}>
@@ -408,27 +408,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                             <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={prospeInfo?.typePlan} />
 
                         </Grid>
-                        <Grid item xs={12} sm={4} md={2} lg={2}>
-                            <Typography>Transacciones Diarias</Typography>
-                            <Controller
-                                name='daily_transactions'
-                                control={control}
-                                rules={{ required: true }}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        type='number'
-                                        {...field}
-                                        fullWidth
-                                        {...(errors.daily_transactions && {
-                                            error: true,
-                                            helperText: 'This field is required.'
-                                        })}
-                                    />
-                                )}
-                            />
-
-                        </Grid>
-                        <Grid item xs={12} sm={4} md={2} lg={2}>
+                        <Grid item xs={12} sm={4} md={4} lg={4}>
                             <Typography>Cantidad de Sucursales</Typography>
                             <Controller
                                 name='SucursalesAmount'
@@ -448,6 +428,27 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                             />
 
                         </Grid>
+                        <Grid item xs={12} sm={4} md={4} lg={4}>
+                            <Typography>Transacciones Diarias por Sucursales</Typography>
+                            <Controller
+                                name='daily_transactions'
+                                control={control}
+                                rules={{ required: true }}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        type='number'
+                                        {...field}
+                                        fullWidth
+                                        {...(errors.daily_transactions && {
+                                            error: true,
+                                            helperText: 'This field is required.'
+                                        })}
+                                    />
+                                )}
+                            />
+
+                        </Grid>
+
                     </Grid>
 
                     <Grid

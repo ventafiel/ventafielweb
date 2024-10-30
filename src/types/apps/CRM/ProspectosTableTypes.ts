@@ -71,4 +71,6 @@ export type ProspectosTableTypes = {
   paisid?: number
   ciudadid?: number
   daily_transactions?: number
+  superviorName?: string
+  supervisorFoto?: string
 }

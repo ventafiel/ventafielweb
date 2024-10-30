@@ -16,6 +16,7 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
 
   const [firstData, setfirstData] = useState<SupervisorInfo[]>([]);
   const [seller, setSeller] = useState(defaultSellerId);
+  const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
   useEffect(() => {
     GetAllSupervisor().then(response => {
@@ -38,7 +39,21 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
 
       setVendedores(supervisorAndVendedores);
 
-    } else {
+    }
+    else if (supervisorId == "0") {
+      const SelectedSupervisor = firstData
+      let SupervisorAndVendedores: number[] = [];
+
+      SelectedSupervisor.forEach((sup) => {
+
+        SupervisorAndVendedores = [sup.supervisorData.sellerId, ...sup.sellerIdSupervisados];
+
+      })
+
+      setVendedores(SupervisorAndVendedores)
+
+    }
+    else {
       setVendedores([0]);
     }
   };
@@ -61,9 +76,10 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
   return (
     <>
       <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
-        {/* <MenuItem key={'0'} value={0}>
-          Todos los Supervisores
-        </MenuItem> */}
+        {userInfo.correo == "abalaguer@tennosbusiness.com" &&
+          <MenuItem key={'0'} value={0}>
+            Todos los Supervisores
+          </MenuItem>}
         {firstData.map((option, index) => (
           <MenuItem key={`${option.supervisorData.sellerId}-${index}`} value={formatSellerId(option.supervisorData.sellerId)}>
             <div className='flex items-center'>
