@@ -32,7 +32,8 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
   const [nombre, setNombre] = useState(data?.fullName)
   const [error, setError] = useState('')
   const [image, setImage] = useState(data?.profileImg || '')
-  const [foto, setFoto] = useState('')
+
+  //const [foto, setFoto] = useState('')
 
   const handleSave = () => {
     if (newPassword !== confirmPassword) {
@@ -98,11 +99,10 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
         const { url } = res
 
         if (url) {
-          setFoto(url)
+
+          //setFoto(url)
           setImage(url)
-          console.log(url)
-          console.log(foto)
-          console.log(image)
+         
 
           // setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
         } else {
