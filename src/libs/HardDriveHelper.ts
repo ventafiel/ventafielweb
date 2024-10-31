@@ -1,9 +1,6 @@
 import { S3 } from '@aws-sdk/client-s3'
 
 export const endpoint = 'https://nyc3.digitaloceanspaces.com'
-console.log('[[endpoint]]:', endpoint)
-
-
 
 export const HardDriveHelper = new S3({
   endpoint,
