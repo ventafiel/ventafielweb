@@ -12,10 +12,11 @@ type Props = {
 
 function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
-  const defaultSellerId = String(valor.sellerId).length === 1 ? `0${valor.sellerId}` : String(valor.sellerId);
+
+  //const defaultSellerId = String(valor.sellerId).length === 1 ? `0${valor.sellerId}` : String(valor.sellerId);
 
   const [firstData, setfirstData] = useState<SupervisorInfo[]>([]);
-  const [seller, setSeller] = useState(defaultSellerId);
+  const [seller, setSeller] = useState('0');
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
   useEffect(() => {
@@ -35,25 +36,27 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
     const selectedSupervisor = firstData.find(option => formatSellerId(option.supervisorData.sellerId) === supervisorId);
 
     if (selectedSupervisor) {
-      const supervisorAndVendedores = [selectedSupervisor.supervisorData.sellerId, ...selectedSupervisor.sellerIdSupervisados];
+      //const supervisorAndVendedores = [selectedSupervisor.supervisorData.sellerId, ...selectedSupervisor.sellerIdSupervisados];
 
-      setVendedores(supervisorAndVendedores);
+      setVendedores([selectedSupervisor.supervisorData.sellerId]);
 
     }
     else if (supervisorId == "0") {
-      const SelectedSupervisor = firstData
+
+      /* const SelectedSupervisor = firstData
       let SupervisorAndVendedores: number[] = [];
 
       SelectedSupervisor.forEach((sup) => {
 
         SupervisorAndVendedores = [sup.supervisorData.sellerId, ...sup.sellerIdSupervisados];
 
-      })
+      }) */
 
-      setVendedores(SupervisorAndVendedores)
+      setVendedores([])
 
     }
     else {
+
       setVendedores([0]);
     }
   };

@@ -14,10 +14,11 @@ type Props = {
 
 function ListVendedorsBySuperVis({ getIdVendedor, idSupVendedor }: Props) {
     const valor = JSON.parse(localStorage.getItem('Values')!);
-    const defaultSellerId = String(valor.sellerId).length === 1 ? `0${valor.sellerId}` : String(valor.sellerId);
+
+    //const defaultSellerId = String(valor.sellerId).length === 1 ? `0${valor.sellerId}` : String(valor.sellerId);
 
     const [firstData, setfirstData] = useState<any[]>([]);
-    const [seller, setSeller] = useState(defaultSellerId);
+    const [seller, setSeller] = useState('0');
     const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
     useEffect(() => {
@@ -29,6 +30,9 @@ function ListVendedorsBySuperVis({ getIdVendedor, idSupVendedor }: Props) {
     }, [valor.sellerId]);
 
     useEffect(() => {
+
+        setSeller('0')
+
         GetFilterVendedorBySupervisorId(idSupVendedor).then(response => {
             if (Array.isArray(response)) {
                 setfirstData(response);
