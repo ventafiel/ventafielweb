@@ -8,27 +8,34 @@ import CustomAvatar from '@/@core/components/mui/Avatar';
 type Props = {
   getIdVendedor: (Sellerid: string) => void;
   setVendedores: (Sellerids: Number[]) => void;
+  supdefaultId?: string;
 };
 
-function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
-  const valor = JSON.parse(localStorage.getItem('Values')!);
-  const defaultSellerId = String(valor.sellerId).length === 1 ? `0${valor.sellerId}` : String(valor.sellerId);
+function CustomSelectSupVendedores({ getIdVendedor, setVendedores, supdefaultId }: Props) {
+  const [firstData, setFirstData] = useState<SupervisorInfo[]>([]);
+  const [seller, setSeller] = useState<string | null>(null);
+  const userInfo = JSON.parse(localStorage.getItem('Values')!);
 
-  const [firstData, setfirstData] = useState<SupervisorInfo[]>([]);
-  const [seller, setSeller] = useState(defaultSellerId);
-  const userInfo = JSON.parse(localStorage.getItem("Values")!)
+  useEffect(() => {
+    const valor = JSON.parse(localStorage.getItem('Values')!);
+    const defaultSellerId = String(valor.sellerId).padStart(2, '0');
+    setSeller(supdefaultId ? supdefaultId.padStart(2, '0') : defaultSellerId);
+  }, [supdefaultId]);
 
   useEffect(() => {
     GetAllSupervisor().then(response => {
       if (Array.isArray(response)) {
-        setfirstData(response);
+        setFirstData(response);
       }
     });
-  }, [valor.sellerId]);
+  }, []);
 
   useEffect(() => {
-    getIdVendedor(seller);
-    updateVendedores(seller);
+    if (seller) {
+      console.log(seller);
+      getIdVendedor(seller);
+      updateVendedores(seller);
+    }
   }, [seller]);
 
   const updateVendedores = (supervisorId: string) => {
@@ -36,24 +43,11 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
 
     if (selectedSupervisor) {
       const supervisorAndVendedores = [selectedSupervisor.supervisorData.sellerId, ...selectedSupervisor.sellerIdSupervisados];
-
       setVendedores(supervisorAndVendedores);
-
-    }
-    else if (supervisorId == "0") {
-      const SelectedSupervisor = firstData
-      let SupervisorAndVendedores: number[] = [];
-
-      SelectedSupervisor.forEach((sup) => {
-
-        SupervisorAndVendedores = [sup.supervisorData.sellerId, ...sup.sellerIdSupervisados];
-
-      })
-
-      setVendedores(SupervisorAndVendedores)
-
-    }
-    else {
+    } else if (supervisorId === "0") {
+      const allSupervisors = firstData.flatMap(sup => [sup.supervisorData.sellerId, ...sup.sellerIdSupervisados]);
+      setVendedores(allSupervisors);
+    } else {
       setVendedores([0]);
     }
   };
@@ -62,30 +56,27 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores }: Props) {
     return id < 10 ? `0${id}` : String(id);
   };
 
-  if (valor.sellerId !== "4") {
+  if (userInfo.sellerId !== "4") {
     return null;
   }
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
-    const { avatar } = params
-
-    return <CustomAvatar src={avatar} size={22} />
-  }
-
+    const { avatar } = params;
+    return <CustomAvatar src={avatar} size={22} />;
+  };
 
   return (
     <>
-      <CustomTextField select value={seller} onChange={e => setSeller(e.target.value)} className='is-[210px]'>
-        {userInfo.correo == "abalaguer@tennosbusiness.com" &&
-          <MenuItem key={'0'} value={0}>
+      <CustomTextField select value={seller || ''} onChange={e => setSeller(e.target.value)} className="is-[210px]">
+        {userInfo.correo === "abalaguer@tennosbusiness.com" && (
+          <MenuItem key={'0'} value="0">
             Todos los Supervisores
-          </MenuItem>}
+          </MenuItem>
+        )}
         {firstData.map((option, index) => (
           <MenuItem key={`${option.supervisorData.sellerId}-${index}`} value={formatSellerId(option.supervisorData.sellerId)}>
-            <div className='flex items-center'>
-              <div className='mr-2'>
-                {getFilterAvatar({ avatar: option.supervisorData.foto })}
-              </div>
+            <div className="flex items-center">
+              <div className="mr-2">{getFilterAvatar({ avatar: option.supervisorData.foto })}</div>
               <span>{option.supervisorData.nombre}</span>
             </div>
           </MenuItem>
