@@ -20,6 +20,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { GetCiudad, GetPais, InsertVendedor } from '@/libs/CRMApi/VendedoresRequest'
 import type { Ciudad, Pais, VendedoresModel } from '@/types/apps/CRM/VendedoresTableTypes'
 import Swal from 'sweetalert2'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type PropCreate = {
   open: boolean
@@ -271,6 +272,12 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       onCloseUpdate()
       reset()
     }
+  }
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={20} />
   }
 
   return (
@@ -633,7 +640,14 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                                   setPaisId(option.paisid)
                                 }}
                               >
-                                {option.nombre}
+                                <div className='flex justify-start'>
+                                  <div className='pr-2'>
+                                    {getAvatar({ avatar: option.bandera })}
+                                  </div>
+                                  <div>
+                                    {option.nombre}
+                                  </div>
+                                </div>
                               </MenuItem>
                             ))}
                           </CustomTextField>
