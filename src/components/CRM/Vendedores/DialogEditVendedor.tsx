@@ -28,6 +28,7 @@ import type {
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
 import CustomSelectSupVendedores from '../CustomSelectSupVendedores'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type PropCreate = {
   open: boolean
@@ -381,6 +382,12 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
 
     }
 
+  }
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={20} />
   }
 
   return (
@@ -753,7 +760,14 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                   setPaisId(option.paisid)
                                 }}
                               >
-                                {option.nombre}
+                                <div className='flex justify-start'>
+                                  <div className='pr-2'>
+                                    {getAvatar({ avatar: option.bandera })}
+                                  </div>
+                                  <div>
+                                    {option.nombre}
+                                  </div>
+                                </div>
                               </MenuItem>
                             ))}
                           </CustomTextField>
