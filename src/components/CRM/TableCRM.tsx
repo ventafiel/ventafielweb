@@ -47,17 +47,17 @@ import type { TextFieldProps } from '@mui/material/TextField'
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
-import { GetProspectosList, DeleteProspecto } from '@/libs/CRMApi/ProspectosRequestApi';
+import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
-import CustomSelectSupVendedores from './CustomSelectSupVendedores';
-import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
 import CustomAvatar from '@/@core/components/mui/Avatar';
 import Swal from 'sweetalert2';
+import CustomSelectVendedores from './CustomSelectVendedores';
+import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -129,106 +129,33 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
-  const [seller,] = useState('0')
-  const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [contador, setContador] = useState(1);
-  const [SupV, setSupVe] = useState('');
-  const [sellers, setSellers] = useState([valor.sellerId]);
   const [isLoading, setIsLoading] = useState(true)
   const [update, setUpdate] = useState(false)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
-
-  //console.log("userInfo: ", userInfo)
-
-  const param = useMemo(() => ({
-    companycode: valor.companycode,
-    sellerId: sellers,
-    page: contador,
-    typeplan: typePlanFilter
-  }), [valor.companycode, contador, typePlanFilter, sellers]);
+  const [supervisorId, setSupervisorId] = useState<number>(0)
+  const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+  const [seller, setSeller] = useState('0')
 
 
-  const getIdVendedor = (vendorCode: any) => {
-    setIsLoading(true)
-
-    setSellers([vendorCode]);
-  }
-
-
-  const getIdSupVendedores = (vendorCode: string) => {
-    setIsLoading(true)
-
-    setSupVe(vendorCode);
-  }
-
-  const setVendedores = (vendorCode: Number[]) => {
-
-    if (vendorCode.length != 0) {
-      setIsLoading(true)
-
-      setSellers(vendorCode);
-
+  useEffect(() => {
+    const param = {
+      companyCode: valor.companycode,
+      pageNumber: 1,
+      typePlan: typePlanFilter,
+      sellerId: seller
     }
 
-  }
-
-  const getAvatar = (params: Pick<any, 'avatar'>) => {
-    const { avatar } = params
-
-    return <CustomAvatar src={avatar} size={34} />
-  }
-
-
-  // Obtener los datos de la API
-  useEffect(() => {
-    setIsLoading(true)
     GetProspectosList(param).then(response => {
-      // console.log('Datos recibidos:', response);
+      setData(response)
 
-      if (Array.isArray(response) && response.length > 0) {
-        setData(response);
-
-        setIsLoading(false)
-      } else {
-        // Si no hay datos, establece data como null o un array vacío
-        setData([]); // o setData(null);
-        setIsLoading(false)
-      }
-    }).catch(error => {
-      console.error('Error al obtener los prospectos:', error);
-    });
-
-  }, [param, update]);
-
-  // Resetear los datos y el contador cuando el filtro cambia
-  useEffect(() => {
-    setData([]);
-    setContador(1);
-
-    GetProspectosList(param).then(response => {
-      // console.log('Datos recibidos:', response); // Para depuración
-
-      if (Array.isArray(response)) {
-        setData(prevData => {
-          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
-          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
-
-          return [...prevData, ...uniqueData];
-        });
-
-
-        if (firstData.length === 0) {
-          setFirstData(response)
-        }
-
-      }
-
-      //console.log('Datos recibidos:', response);
+      setIsLoading(false)
     })
-  }, [contador, typePlanFilter, seller])
+
+  }, [typePlanFilter, seller, update])
 
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
 
@@ -277,26 +204,12 @@ const TableCRM = () => {
     setOpenEdit(false);
   };
 
-  // const handleCloseUpdate = () => {
-  //   setOpenGenerar(false);
-  //   setOpenNuevo(false);
-  //   setOpenEdit(false);
-
-  //   //revalidatePath('/')
-  //   setUpdate(prev => !prev)
-  //   GetDataProspectos();
-  // };
-
   const handleCloseUpdate = () => {
     setOpenGenerar(false);
     setOpenNuevo(false);
     setOpenEdit(false);
     setUpdate(prev => !prev)
   };
-
-  // const ValorData = (datos: string) => {
-  //   setTypePlanFilter(datos);
-  // };
 
 
   const ValorData = (datos: String) => {
@@ -317,6 +230,36 @@ const TableCRM = () => {
 
     // Depuración: Verificar los filtros de columna
   }, [typePlanFilter]);
+
+  const handleSellerSelect = (selectedSellerId: string) => {
+
+    setSeller(selectedSellerId)
+  }
+
+  useEffect(() => {
+    GetAllSupervisor().then(response => {
+      setSupervisores(response)
+    })
+  }, [])
+
+
+  useEffect(() => {
+    if (valor.sellerId !== '4') {
+      console.log("Entre")
+      setSupervisorId(valor.sellerId)
+    }
+  }, [valor.sellerId, supervisorId])
+
+  useEffect(() => {
+    setSeller("")
+  }, [supervisorId])
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -637,6 +580,13 @@ const TableCRM = () => {
     handlePageChange();
   }, [table.getState().pagination.pageIndex, contador]);
 
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
+
+
   return (
     <div>
       {/* Diálogos */}
@@ -674,10 +624,23 @@ const TableCRM = () => {
               />
               {
                 valor.sellerId == '4' ? (
-                  <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
-                ) : (<div></div>)
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                    <MenuItem value={0} >
+                      Supervisor
+                    </MenuItem>
+                    {supervisores.map(option => (
+                      <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                        <div className='flex items-center'>
+                          <div className='mr-2'>
+                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                          </div>
+                          <span>{option.supervisorData.nombre}</span>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>) : (<div></div>)
               }
-              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
+              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
 
 

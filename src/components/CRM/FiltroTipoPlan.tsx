@@ -11,9 +11,9 @@ type Props = {
 }
 
 
-export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props) {
+export default function FiltroTipoPlan({ ValorData, size }: Props) {
 
-    const [Data, SetData] = useState(valordefecto || '');
+    const [Data, SetData] = useState("Todos");
 
     const dataFiltro = [
         {
@@ -35,18 +35,19 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props)
             nombre: 'Plan Avanzado USD 10,000',
             value: 'Plan Avanzado USD 10,000',
             key: 3
-        },
-        {
-            nombre: 'Todos',
-            value: '',
-            key: 3
         }
     ]
 
 
     useEffect(() => {
         console.log(Data)
-        ValorData(Data)
+
+        if (Data === "Todos") {
+            ValorData("")
+
+        } else {
+            ValorData(Data)
+        }
     }, [Data])
 
     return (
@@ -61,6 +62,9 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props)
                 fullWidth
                 className={size}
             >
+                <MenuItem value="Todos">
+                    Todos los Planes
+                </MenuItem>
                 {dataFiltro?.map(x => (
                     <MenuItem value={x.value} key={x.key}>
                         {x.nombre}

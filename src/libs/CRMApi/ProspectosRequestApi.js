@@ -8,9 +8,9 @@ export const GetProspectosList = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        companyCode: params.companycode,
-        pageNumber: params.page,
-        typePlan: params.typeplan,
+        companyCode: params.companyCode,
+        pageNumber: params.pageNumber,
+        typePlan: params.typePlan,
         sellerId: params.sellerId
       })
     })
@@ -72,7 +72,6 @@ export const InsertProspecto = async params => {
     daily_transactions: params.daily_transactions,
     SucursalesAmount: params.SucursalesAmount
   }
-
 
   try {
     await fetch(`${CrmApi}/CRM/InsertProspecto`, {
