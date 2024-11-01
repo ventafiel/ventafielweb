@@ -50,3 +50,5 @@ src/assets/iconify-icons/generated-icons.css
 *.json
 /.vs/Fidelizacion_Web/CopilotIndices/0.2.1657.32929
 /pnpm-lock.yaml
+/env
+/.env.example
