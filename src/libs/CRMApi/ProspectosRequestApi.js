@@ -2,6 +2,8 @@ import { CrmApi } from '../ApiConfi'
 
 export const GetProspectosList = async params => {
   try {
+
+
     const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
       method: 'POST',
       headers: {
@@ -32,7 +34,7 @@ export const GetSellers = async params => {
     })
 
     if (response.ok) {
-      return response.json()
+      return await response.json()
     } else {
       return []
     }
@@ -47,7 +49,7 @@ export const GetVendedorById = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    return await response.json()
   } catch (error) {
     throw new Error(error)
   }
@@ -143,7 +145,7 @@ export const GetAllSupervisor = async () => {
       method: 'GET'
     })
 
-    return response.json()
+    return await response.json()
   } catch (error) {
     throw new Error(error)
   }

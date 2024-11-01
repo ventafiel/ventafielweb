@@ -140,22 +140,79 @@ const TableCRM = () => {
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [seller, setSeller] = useState('0')
 
+  const LoadData = async () => {
+
+    setIsLoading(true);
+
+    try {
+
+      let vendorCode = seller;
+
+      const param = {
+        companyCode: valor.companycode,
+        pageNumber: 1,
+        typePlan: typePlanFilter,
+        sellerId: vendorCode
+      };
+
+      // aplicando algunas validaciones de campos
+
+      if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
+
+        param.sellerId = '0';
+        vendorCode = '0';
+
+      }
+
+      if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
+
+        setIsLoading(false)
+
+        return;
+      }
+
+      if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
+        setIsLoading(false);
+
+        return;
+      }
+
+      if (param.sellerId === '' && userInfo.correo === "abalaguer@tennosbusiness.com" && supervisorId == 4) {
+
+        param.sellerId = '0';
+      }
+
+      if (param.sellerId === '') {
+        setData([]);
+
+        return;
+      }
+
+      const response = await GetProspectosList(param);
+
+      setIsLoading(false);
+
+      if (Array.isArray(response)) {
+        setData(response)
+      }
+
+    } catch (error) {
+      console.error('Next Error Le pattern')
+    } finally {
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 2000)
+    }
+  }
+
+
+
+
 
   useEffect(() => {
-    const param = {
-      companyCode: valor.companycode,
-      pageNumber: 1,
-      typePlan: typePlanFilter,
-      sellerId: seller
-    }
-
-    GetProspectosList(param).then(response => {
-      setData(response)
-
-      setIsLoading(false)
-    })
-
-  }, [typePlanFilter, seller, update])
+    setIsLoading(true);
+    LoadData()
+  }, [typePlanFilter, seller, update, supervisorId])
 
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
 
@@ -232,25 +289,54 @@ const TableCRM = () => {
   }, [typePlanFilter]);
 
   const handleSellerSelect = (selectedSellerId: string) => {
+    //console.log('selecionaron algo ',selectedSellerId)
 
     setSeller(selectedSellerId)
   }
 
   useEffect(() => {
-    GetAllSupervisor().then(response => {
-      setSupervisores(response)
-    })
+    const loadVendors = async () => {
+      const vendors = await GetAllSupervisor();
+
+      if (Array.isArray(vendors)) {
+        setSupervisores(vendors)
+      }
+
+    }
+
+    loadVendors();
+    setIsLoading(true);
+
   }, [])
 
 
   useEffect(() => {
+
+    if (valor.sellerId === 4 && supervisorId === 4) {
+      setSupervisorId(0)
+    }
+
+
     if (valor.sellerId !== '4') {
-      console.log("Entre")
+
       setSupervisorId(valor.sellerId)
     }
   }, [valor.sellerId, supervisorId])
 
   useEffect(() => {
+    
+
+    if (seller.length === 0) {
+
+      setSeller('0');
+
+    }
+
+    if (seller === "" && supervisorId === 4) {
+      setIsLoading(true);
+      LoadData();
+    }
+
     setSeller("")
   }, [supervisorId])
 
@@ -656,6 +742,7 @@ const TableCRM = () => {
               <MenuItem value={10}>10</MenuItem>
               <MenuItem value={25}>25</MenuItem>
               <MenuItem value={50}>50</MenuItem>
+              <MenuItem value={100}>100</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
             <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
