@@ -2,13 +2,13 @@
 import CardDetails from '@/components/Comprobantes/CardDetails'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import TableProducts from '@components/E-Commerce/TableProducts'
-import { useState } from 'react';
+import { useState , useEffect } from 'react';
 
 // import { FormControlLabel,Switch } from '@mui/material'
 import { Grid } from '@mui/material'
 import { useTour } from '@reactour/tour'
 import { useParams } from 'next/navigation'
-import { useEffect } from 'react'
+
 import {  GetProductsCards } from '@/libs/ShoppingApi/ProductosRequest'
 import { usDollarFormatter } from '@/utils/Formatter'
 
