@@ -19,7 +19,8 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
   useEffect(() => {
     setSellerId("todos")
-    GetFilterVendedorBySupervisorId(supervisor).then(response => {
+    GetFilterVendedorBySupervisorId(supervisor)
+      .then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
@@ -39,7 +40,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
     } else {
 
-      onSellerSelect("")
+      onSellerSelect("0")
 
     }
   }
