@@ -623,7 +623,7 @@ function Listado() {
                                         padding: '12px'
                                       }}
                                     >
-                                      {offer.img1.includes('youtube') ? (
+                                      {offer.img1?.includes('youtube') ? (
                                         <iframe
                                           width='239'
                                           height='257'

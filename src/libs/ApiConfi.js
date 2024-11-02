@@ -53,6 +53,11 @@ export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
 //export const CrmApi = 'https://localhost:7161/api'
 
+export const Suscripciones = 'https://subscripciones.api.tennosbusiness.com/api'
+
+//export const Suscripciones = 'https://localhost:7012/api'
+
+
 // local
 // export const SorteoApI = 'https://localhost:7015/api'
 

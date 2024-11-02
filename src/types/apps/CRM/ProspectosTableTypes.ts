@@ -11,6 +11,7 @@ export type ProspectosTableTypes = {
   type?: number
   acciones?: string
   companyName?: string
+  prospectPhoto?: string
   vatRegistrationNumber?: string
   address?: string
   firstName?: string
@@ -62,4 +63,14 @@ export type ProspectosTableTypes = {
   customerServiceImageUrl?: string
   sucursalesAmount?: number
   isNull?: boolean
+  transacciones_diarias?: number
+  countryId?: number
+  cityId?: number
+  pais?: string
+  SucursalesAmount?: number
+  paisid?: number
+  ciudadid?: number
+  daily_transactions?: number
+  superviorName?: string
+  supervisorFoto?: string
 }

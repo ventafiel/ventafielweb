@@ -2,15 +2,17 @@ import { CrmApi } from '../ApiConfi'
 
 export const GetProspectosList = async params => {
   try {
+
+
     const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        companyCode: params.companycode,
-        pageNumber: params.page,
-        typePlan: params.typeplan,
+        companyCode: params.companyCode,
+        pageNumber: params.pageNumber,
+        typePlan: params.typePlan,
         sellerId: params.sellerId
       })
     })
@@ -32,7 +34,7 @@ export const GetSellers = async params => {
     })
 
     if (response.ok) {
-      return response.json()
+      return await response.json()
     } else {
       return []
     }
@@ -47,7 +49,7 @@ export const GetVendedorById = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    return await response.json()
   } catch (error) {
     throw new Error(error)
   }
@@ -69,11 +71,9 @@ export const InsertProspecto = async params => {
     salesPersonCode: String(params.salesPersonCode),
     TypePlan: String(params.TypePlan),
     salesPersonName: params.salesPersonName,
-    daily_transactions: params.daily_transactions
+    daily_transactions: params.daily_transactions,
+    SucursalesAmount: params.SucursalesAmount
   }
-
-  // console.log("params in insert prospect: ", params)
-  // console.log("data in insert prospect: ", data)
 
   try {
     await fetch(`${CrmApi}/CRM/InsertProspecto`, {
@@ -105,9 +105,12 @@ export const EditProspecto = async params => {
     contactCode: params.contactCode,
     sellerId: params.sellerId,
     companyId: params.companyId,
-    TypePlan: String(params.typePlan),
+    TypePlan: params.typePlan,
     type: params.type,
-    daily_transactions: params.daily_transactions
+    daily_transactions: params.daily_transactions,
+    SucursalesAmount: params.SucursalesAmount,
+    CountryId: params.CountryId,
+    CityId: params.CityId
   }
 
   try {
@@ -126,13 +129,23 @@ export const EditProspecto = async params => {
   }
 }
 
+export const DeleteProspecto = async params => {
+  try {
+    await fetch(`${CrmApi}/CRM/DeleteProspecto?Id=${params}`, {
+      method: 'POST'
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetAllSupervisor = async () => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Vendedores/GetAllSupervisor`, {
       method: 'GET'
     })
 
-    return response.json()
+    return await response.json()
   } catch (error) {
     throw new Error(error)
   }

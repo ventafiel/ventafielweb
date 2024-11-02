@@ -68,7 +68,6 @@ import CircularProgress from '@mui/material/CircularProgress'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
-import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -149,7 +148,6 @@ const TableVentas = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [firstData, setFirstData] = useState<Array<VentasTableTypes>>([])
   const [seller, setSeller] = useState('0')
-  const [supervisorSelected, setSupervisorSelected] = useState<SellerType>({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
 
 
   useEffect(() => {
@@ -176,6 +174,13 @@ const TableVentas = () => {
       setSupervisores(response)
     })
   }, [])
+
+  useEffect(() => {
+    if (valor.sellerId !== '4') {
+      console.log("Entre")
+      setSupervisorId(valor.sellerId)
+    }
+  }, [valor.sellerId, supervisorId])
 
   // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
   /* useEffect(() => {
@@ -206,21 +211,27 @@ const TableVentas = () => {
   }, [supervisorId])
 
   const handleClickOpen = (row: VentasTableTypes, month: number) => {
-    const parametros = {
-      year: year,
-      month: month,
-      sellerCode: row.sellerCode,
-      CompanyId: valor.companycode
-    }
+    setCodeProductSales(newCodeProductSales => {
+      const parametros = {
+        year: year,
+        month: month,
+        sellerCode: row.sellerCode,
+        CompanyId: valor.companycode,
+        CodeProductSales: newCodeProductSales
+      }
 
-    setTotal(row.totals)
-    setMes(month)
+      setTotal(row.totals)
+      setMes(month)
 
-    GetSalesDetailsByMoths(parametros).then(response => {
-      setDataDetail(response.items)
-    })
-    setOpen(prev => !prev)
-  }
+      GetSalesDetailsByMoths(parametros).then(response => {
+        setDataDetail(response.items)
+        setOpen(prev => !prev);
+      })
+
+      return newCodeProductSales;
+    });
+
+  };
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -582,29 +593,25 @@ const TableVentas = () => {
                 <MenuItem value='41063000'>Transacciones Ventafiel</MenuItem>
               </CustomTextField>
 
-              <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
-                <MenuItem value={0} >
-                  Supervisor
-                </MenuItem>
-                {supervisores.map(option => (
-                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}
-                    onClick={() => {
-                      setSupervisorSelected({
-                        nombre: option.supervisorData.nombre,
-                        foto: option.supervisorData.foto,
-                        sellerId: option.supervisorData.sellerId
-                      })
-                    }}>
-                    <div className='flex items-center'>
-                      <div className='mr-2'>
-                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                      </div>
-                      <span>{option.supervisorData.nombre}</span>
-                    </div>
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomSelectVendedores supervisor={supervisorSelected} onSellerSelect={handleSellerSelect} />
+              {
+                valor.sellerId == '4' ? (
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                    <MenuItem value={0} >
+                      Supervisor
+                    </MenuItem>
+                    {supervisores.map(option => (
+                      <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                        <div className='flex items-center'>
+                          <div className='mr-2'>
+                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                          </div>
+                          <span>{option.supervisorData.nombre}</span>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>) : (<div></div>)
+              }
+              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

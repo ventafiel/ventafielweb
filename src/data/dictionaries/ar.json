@@ -17,6 +17,7 @@
     "Reservaciones": "الحجوزات",
     "Calendario": "التقويم",
     "CRM": "Prospectos",
+    "CRMModule": "CRM",
     "Suscripciones": "اشتراكات "
   },
   "FidelizacionSubmenu": {
@@ -1139,9 +1140,74 @@
     }
   },
   "Suscripciones": {
-    "Clientes": "عملاء",
-    "Configuracion": "إعدادات",
-    "Tutoriales": "دروس"
+    "Clientes": "العملاء",
+    "Configuracion": "الإعدادات",
+    "Tutoriales": "الدروس",
+    "Cards": {
+      "total": "الإجمالي",
+      "cantidad_de_clientes": "عدد العملاء",
+      "ultima_semana": "الأسبوع الماضي",
+      "suscripciones_inactivas": "الاشتراكات غير النشطة",
+      "semana_pasada": "الأسبوع الماضي",
+      "monto_total_del_mes": "المبلغ الإجمالي للشهر",
+      "activas": "نشطة",
+      "inactivas": "غير نشطة",
+      "indice_de_renovacion": "معدل التجديد",
+      "gasto": "النفقات أكثر من الشهر الماضي"
+    },
+    "TablaClientes": {
+      "tipo_de_suscripcion": "نوع الاشتراك",
+      "todos": "الكل",
+      "buscar": "بحث",
+      "estado": "الحالة",
+      "cliente": "العميل",
+      "total": "الإجمالي",
+      "fecha_de_asunto": "تاريخ الموضوع",
+      "balance": "الرصيد",
+      "acciones": "الإجراءات",
+      "activo": "نشط",
+      "inactivo": "غير نشط",
+      "pago": "دفع",
+      "eliminarMesage1": "هل أنت متأكد؟",
+      "eliminarMesage2": "لن تتمكن من التراجع عن هذا الإجراء",
+      "eliminarMesage3": "تم الحذف!",
+      "eliminarMesage4": "تم حذف اشتراك المستخدم.",
+      "btnEliminar": "نعم، احذف!",
+      "btnCancelar": "إلغاء"
+    },
+    "ConfiguracionPage": {
+      "lista_de_suscripciones": "قائمة الاشتراكات",
+      "todos": "الكل",
+      "activos": "نشطة",
+      "inactivos": "غير نشطة",
+      "buscar": "بحث",
+      "btnCrear": "إنشاء",
+      "editar": "تعديل",
+      "eliminar": "حذف",
+      "nombre": "الاسم",
+      "tipo_de_pago": "نوع الدفع",
+      "estado": "الحالة",
+      "descripcion": "الوصف",
+      "Modal": {
+        "tipo_de_pago": {
+          "unico": "دفع مرة واحدة",
+          "diario": "يومي",
+          "semanal": "أسبوعي",
+          "quincenal": "نصف شهري",
+          "mensual": "شهري",
+          "trimestral": "ربع سنوي",
+          "semestral": "نصف سنوي",
+          "Anual": "سنوي"
+        },
+        "crear_suscripcion": "إنشاء اشتراك",
+        "editar_suscripcion": "تعديل اشتراك",
+        "precio": "السعر",
+        "cantidad_maxima": "الحد الأقصى للاشتراكات",
+        "terminos": "الشروط والأحكام",
+        "cancelar": "إلغاء",
+        "guardar": "حفظ"
+      }
+    }
   },
   "Ofertas": {
     "Listado": "قائمة",

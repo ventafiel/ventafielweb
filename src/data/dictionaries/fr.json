@@ -17,6 +17,7 @@
     "Reservaciones": "Réservations",
     "Calendario": "Calendrier",
     "CRM": "Ventas",
+    "CRMModule": "CRM",
     "Suscripciones": "Abonnements"
   },
   "FidelizacionSubmenu": {
@@ -1141,7 +1142,72 @@
   "Suscripciones": {
     "Clientes": "Clients",
     "Configuracion": "Configuration",
-    "Tutoriales": "Tutoriels"
+    "Tutoriales": "Tutoriels",
+    "Cards": {
+      "total": "total",
+      "cantidad_de_clientes": "Nombre de Clients",
+      "ultima_semana": "La Semaine Dernière",
+      "suscripciones_inactivas": "Abonnements Inactifs",
+      "semana_pasada": "Semaine Dernière",
+      "monto_total_del_mes": "Montant Total du Mois",
+      "activas": "Actifs",
+      "inactivas": "Inactifs",
+      "indice_de_renovacion": "Taux de Renouvellement",
+      "gasto": "Dépenses Supérieures au Mois Précédent"
+    },
+    "TablaClientes": {
+      "tipo_de_suscripcion": "Type d'Abonnement",
+      "todos": "Tous",
+      "buscar": "Rechercher",
+      "estado": "Statut",
+      "cliente": "Client",
+      "total": "Total",
+      "fecha_de_asunto": "Date du Sujet",
+      "balance": "Solde",
+      "acciones": "Actions",
+      "activo": "actif",
+      "inactivo": "inactif",
+      "pago": "paiement",
+      "eliminarMesage1": "Êtes-vous sûr?",
+      "eliminarMesage2": "Vous ne pourrez pas annuler cette action",
+      "eliminarMesage3": "Supprimé!",
+      "eliminarMesage4": "L'abonnement de l'utilisateur a été supprimé.",
+      "btnEliminar": "Oui, supprimer!",
+      "btnCancelar": "Annuler"
+    },
+    "ConfiguracionPage": {
+      "lista_de_suscripciones": "Liste des Abonnements",
+      "todos": "Tous",
+      "activos": "Actifs",
+      "inactivos": "Inactifs",
+      "buscar": "Rechercher",
+      "btnCrear": "Créer",
+      "editar": "Éditer",
+      "eliminar": "Supprimer",
+      "nombre": "Nom",
+      "tipo_de_pago": "Type de Paiement",
+      "estado": "Statut",
+      "descripcion": "Description",
+      "Modal": {
+        "tipo_de_pago": {
+          "unico": "Paiement Unique",
+          "diario": "Quotidien",
+          "semanal": "Hebdomadaire",
+          "quincenal": "Bimensuel",
+          "mensual": "Mensuel",
+          "trimestral": "Trimestriel",
+          "semestral": "Semestriel",
+          "Anual": "Annuel"
+        },
+        "crear_suscripcion": "Créer un Abonnement",
+        "editar_suscripcion": "Éditer un Abonnement",
+        "precio": "Prix",
+        "cantidad_maxima": "Nombre Maximum d'Abonnements",
+        "terminos": "Termes et Conditions",
+        "cancelar": "Annuler",
+        "guardar": "Enregistrer"
+      }
+    }
   },
   "Ofertas": {
     "Listado": "Listage",

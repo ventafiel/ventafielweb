@@ -84,7 +84,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     { id: 37, value: TraduccionPages(params).navigation.Reservaciones },
     { id: 38, value: TraduccionPages(params).navigation.Tickets },
     { id: 39, value: TraduccionPages(params).navigation.Referimientos },
-    { id: 40, value: TraduccionPages(params).navigation.Linesacredito }
+    { id: 40, value: TraduccionPages(params).navigation.Linesacredito },
+    { id: 41, value: TraduccionPages(params).navigation.CRMModule },
   ])
 
   /* const { getRootProps, getInputProps } = useDropzone({
@@ -137,7 +138,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       status: Boolean(true),
       validate: Boolean(false),
       reference: String(formData.reference),
-      contactCode: String(valor.contactCode),
+      contactCode: String(valor.contactCode == "" ? 'C00004028' : valor.contactCode),
+      sellerId: String(valor.sellerId),
       file: formData.file
     }
 

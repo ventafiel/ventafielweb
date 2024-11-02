@@ -16,6 +16,7 @@ export type ComisionesTableTypes = {
   sellerName?: string
   year: string
   sellerCode: string
+  fotoVendedor: string
 }
 
 export type Sale = {

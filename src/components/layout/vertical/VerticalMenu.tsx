@@ -133,11 +133,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             >
               Entrenamientos
             </MenuItem>
-            <MenuItem href={`/${locale}/TutorialesCrm/Tutoriales`} icon={<i className='tabler-player-play' />}
+            {/* <MenuItem href={`/${locale}/TutorialesCrm/Tutoriales`} icon={<i className='tabler-player-play' />}
               style={{ display: !VerificarMenVendedor('/TutorialesCrm/Tutoriales') ? 'none' : 'flex' }}
             >
               Tutoriales
-            </MenuItem>
+            </MenuItem> */}
             <MenuItem href={`/${locale}/TerminosCondicionesCrm`} icon={<i className={`tabler-license`} />}
               style={{ display: !VerificarMenVendedor('/Soporte') ? 'none' : 'flex' }}
             >

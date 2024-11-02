@@ -27,6 +27,8 @@ import type {
 } from '@/types/apps/CRM/VendedoresTableTypes'
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
+import CustomSelectSupVendedores from '../CustomSelectSupVendedores'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type PropCreate = {
   open: boolean
@@ -72,6 +74,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [paisid, setPaisId] = useState(0)
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setUpdate] = useAtom(updateVendedor)
+  const [SupV, setSupVe] = useState('0');
+  const [, setSellers] = useState([valor.sellerId]);
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
@@ -202,6 +206,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
 
   useEffect(() => {
     if (open && editData) {
+
+
+      setSupVe(String(dataProp?.SuperViserSellerId))
       reset({
         firstName: '',
         lastName: '',
@@ -290,7 +297,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         password: data.password,
         email: data.employee.email,
         salesPersonCode: '',
-        supportSellerCode: valor.sellerId,
+        supportSellerCode: Number(SupV),
         paisid: data?.paisid ?? 0,
         ciudadid: data?.ciudadid ?? 0,
         cantidadVendedores: data?.cantidadVendedores ?? 0,
@@ -360,6 +367,27 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       reset()
     }
   }
+  const getIdSupVendedores = (vendorCode: string) => {
+
+    setSupVe(vendorCode);
+
+  }
+
+  const setVendedores = (vendorCode: Number[]) => {
+
+    if (vendorCode.length != 0) {
+
+      setSellers(vendorCode);
+
+    }
+
+  }
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={20} />
+  }
 
   return (
     <>
@@ -381,7 +409,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            Nuevo Vendedor
+            Editar Vendedor
           </Typography>
           <DialogCloseButton
             onClick={handleClose}
@@ -731,7 +759,14 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                   setPaisId(option.paisid)
                                 }}
                               >
-                                {option.nombre}
+                                <div className='flex justify-start'>
+                                  <div className='pr-2'>
+                                    {getAvatar({ avatar: option.bandera })}
+                                  </div>
+                                  <div>
+                                    {option.nombre}
+                                  </div>
+                                </div>
                               </MenuItem>
                             ))}
                           </CustomTextField>
@@ -766,63 +801,80 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                     {
                       valor.sellerId === '4' && (
                         <>
-                          <Grid item xs={12} sm={8} md={2} lg={2}>
-                            <Typography>Puede crear mas vendedores?</Typography>
-                            <Controller
-                              name='puedeCrearVendedor'
-                              control={control}
-                              rules={{ required: false }}
-                              render={({ field }) => (
-                                <FormControlLabel
-                                  control={
-                                    <Switch
-                                      {...field}
-                                      checked={field.value || false}
-                                      onChange={e => {
-                                        field.onChange(e.target.checked)
-                                        setPuedeCrear(prev => !prev)
-                                        reset(formValues => ({
-                                          ...formValues,
-                                          cantidadVendedores: 0
-                                        }))
-                                      }}
-                                      color='primary'
-                                    />
-                                  }
-                                  label={field.value ? 'Sí' : 'No'}
-                                />
-                              )}
-                            />
-                            {errors.puedeCrearVendedor && <Typography color='error'>This field is required.</Typography>}
-                          </Grid>
-                          <Grid item xs={12} sm={8} md={2} lg={2}>
-                            <Typography>Cantidad de vendedores</Typography>
-                            <Controller
-                              name='cantidadVendedores'
-                              control={control}
-                              rules={{
-                                required: puedeCrear ? true : false,
-                                validate: value => {
-                                  if (puedeCrear && value === 0) {
-                                    return 'La cantidad de vendedores debe ser al menos 1.'
-                                  }
+                          <Grid container spacing={4}>
+                            {/* Custom Select for Supervisor Vendors */}
+                            <Grid item xs={12} sm={8} md={2} lg={4} style={{ marginTop: '16px' }}>
+                              <Typography>Supervisor</Typography>
 
-                                  return true
-                                }
-                              }}
-                              render={({ field }) => (
-                                <CustomTextField
-                                  {...field}
-                                  fullWidth
-                                  type='number'
-                                  inputProps={{ min: 0 }}
-                                  disabled={puedeCrear ? false : true}
-                                  error={!!errors.cantidadVendedores}
-                                  helperText={errors.cantidadVendedores ? errors.cantidadVendedores.message : ''}
-                                />
-                              )}
-                            />
+                              <CustomSelectSupVendedores
+                                getIdVendedor={getIdSupVendedores}
+                                setVendedores={setVendedores}
+                                supdefaultId={dataProp?.SuperViserSellerId ? String(dataProp.SuperViserSellerId) : ""}
+                              />
+                            </Grid>
+
+                            {/* Switch for "Puede crear más vendedores?" */}
+                            <Grid item xs={12} sm={8} md={2} lg={2} style={{ marginTop: '16px' }}>
+                              <Typography>Puede crear más vendedores?</Typography>
+                              <Controller
+                                name='puedeCrearVendedor'
+                                control={control}
+                                rules={{ required: false }}
+                                render={({ field }) => (
+                                  <FormControlLabel
+                                    control={
+                                      <Switch
+                                        {...field}
+                                        checked={field.value || false}
+                                        onChange={e => {
+                                          field.onChange(e.target.checked);
+                                          setPuedeCrear(prev => !prev);
+                                          reset(formValues => ({
+                                            ...formValues,
+                                            cantidadVendedores: 0
+                                          }));
+                                        }}
+                                        color='primary'
+                                      />
+                                    }
+                                    label={field.value ? 'Sí' : 'No'}
+                                  />
+                                )}
+                              />
+                              {errors.puedeCrearVendedor && <Typography color='error'>This field is required.</Typography>}
+                            </Grid>
+
+                            {/* Input for "Cantidad de vendedores" */}
+                            <Grid item xs={12} sm={8} md={2} lg={2} style={{ marginTop: '16px' }}>
+                              <Typography>Cantidad de vendedores</Typography>
+                              <Controller
+                                name='cantidadVendedores'
+                                control={control}
+                                rules={{
+                                  required: puedeCrear ? true : false,
+                                  validate: value => {
+                                    if (puedeCrear && value === 0) {
+                                      return 'La cantidad de vendedores debe ser al menos 1.';
+                                    }
+                                    return true;
+                                  }
+                                }}
+                                render={({ field }) => (
+                                  <CustomTextField
+                                    {...field}
+                                    fullWidth
+                                    type='number'
+                                    inputProps={{ min: 0 }}
+                                    disabled={!puedeCrear}
+                                    error={!!errors.cantidadVendedores}
+                                    helperText={errors.cantidadVendedores ? errors.cantidadVendedores.message : ''}
+                                  />
+                                )}
+                              />
+                            </Grid>
                           </Grid>
+
+
                         </>
                       )
                     }

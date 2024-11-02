@@ -47,16 +47,17 @@ import type { TextFieldProps } from '@mui/material/TextField'
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
-import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
+import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
-import CustomSelectSupVendedores from './CustomSelectSupVendedores';
-import ListVendedorsBySuperVis from './ListVendedorsBySuperVis';
-import CustomAvatar from '@/@core/components/mui/Avatar'
+import CustomAvatar from '@/@core/components/mui/Avatar';
+import Swal from 'sweetalert2';
+import CustomSelectVendedores from './CustomSelectVendedores';
+import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,119 +129,93 @@ const TableCRM = () => {
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
-  const [seller,] = useState('0')
-  const [firstData, setFirstData] = useState<Array<ProspectosTableTypes>>([])
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [contador, setContador] = useState(1);
-  const [SupV, setSupVe] = useState('');
-  const [sellers, setSellers] = useState([valor.sellerId]);
   const [isLoading, setIsLoading] = useState(true)
+  const [update, setUpdate] = useState(false)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
+  const [supervisorId, setSupervisorId] = useState<number>(0)
+  const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+  const [seller, setSeller] = useState('0')
 
-  //console.log("userInfo: ", userInfo)
+  const LoadData = async () => {
 
-  const param = useMemo(() => ({
-    companycode: valor.companycode,
-    sellerId: sellers,
-    page: contador,
-    typeplan: typePlanFilter
-  }), [valor.companycode, contador, typePlanFilter, sellers]);
+    setIsLoading(true);
 
+    try {
 
-  const getIdVendedor = (vendorCode: any) => {
-    setIsLoading(true)
+      let vendorCode = seller;
 
-    setSellers([vendorCode]);
-  }
+      const param = {
+        companyCode: valor.companycode,
+        pageNumber: 1,
+        typePlan: typePlanFilter,
+        sellerId: vendorCode
+      };
 
+      // aplicando algunas validaciones de campos
 
-  const getIdSupVendedores = (vendorCode: string) => {
-    setIsLoading(true)
+      if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
 
-    setSupVe(vendorCode);
-  }
-
-  const setVendedores = (vendorCode: Number[]) => {
-
-    if (vendorCode.length != 0) {
-      setIsLoading(true)
-
-      setSellers(vendorCode);
-
-    }
-
-  }
-
-  const getAvatar = (params: Pick<any, 'avatar'>) => {
-    const { avatar } = params
-
-    return <CustomAvatar src={avatar} size={34} />
-  }
-
-
-  // Obtener los datos de la API
-  useEffect(() => {
-    setIsLoading(true)
-
-    GetProspectosList(param).then(response => {
-      // console.log('Datos recibidos:', response);
-
-      if (Array.isArray(response) && response.length > 0) {
-        setData(prevData => {
-          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
-          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
-
-          if (firstData.length === 0 && uniqueData.length > 0) {
-            setFirstData(uniqueData);
-          }
-
-          return [...prevData, ...uniqueData];
-        });
-        setIsLoading(false)
-
-      } else {
-        // Si no hay datos, establece data como null o un array vacío
-        setData([]); // o setData(null);
-        setIsLoading(false)
+        param.sellerId = '0';
+        vendorCode = '0';
 
       }
-    }).catch(error => {
-      console.error('Error al obtener los prospectos:', error);
-    });
 
-  }, [param]);
+      if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
 
-  // Resetear los datos y el contador cuando el filtro cambia
-  useEffect(() => {
-    setData([]);
-    setContador(1);
+        setIsLoading(false)
 
-    // console.log(typePlanFilter)
+        return;
+      }
 
-    GetProspectosList(param).then(response => {
-      // console.log('Datos recibidos:', response); // Para depuración
+      if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
+        setIsLoading(false);
+
+        return;
+      }
+
+      if (param.sellerId === '' && userInfo.correo === "abalaguer@tennosbusiness.com" && supervisorId == 4) {
+
+        param.sellerId = '0';
+      }
+
+      if (param.sellerId === '') {
+        setData([]);
+
+        return;
+      }
+
+      const response = await GetProspectosList(param);
+
+      setIsLoading(false);
 
       if (Array.isArray(response)) {
-        setData(prevData => {
-          // Evitar duplicados basándose en un campo único, por ejemplo, 'id'
-          const uniqueData = response.filter(item => !prevData.some(prevItem => prevItem.id === item.id));
-
-          return [...prevData, ...uniqueData];
-        });
-
-        if (firstData.length === 0) {
-          setFirstData(response)
-        }
-
+        setData(response)
       }
 
-      //console.log('Datos recibidos:', response);
-    })
-  }, [contador, typePlanFilter, seller])
+    } catch (error) {
+      console.error('Next Error Le pattern')
+    } finally {
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 2000)
+    }
+  }
+
+
+
+
+
+  useEffect(() => {
+    setIsLoading(true);
+    LoadData()
+  }, [typePlanFilter, seller, update, supervisorId])
 
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
+
     if (type === 0) {
       setOpenEdit(true);
       setDataForEdit(rowdata);
@@ -248,7 +223,31 @@ const TableCRM = () => {
       setOpenGenerar(true);
       setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
     } else if (type === 2) {
-      // Implementar la lógica de eliminación si es necesario
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: "No podrás revertir esta acción",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sí, eliminar!',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Si el usuario confirma, ejecuta la función de eliminar
+          setIsLoading(true);
+          DeleteProspecto(rowdata.id).then(() => {
+            setUpdate(prev => !prev)
+          });
+          Swal.fire(
+            'Eliminado!',
+            'El prospecto ha sido eliminado.',
+            'success'
+          );
+
+        }
+      });
     }
   };
 
@@ -266,11 +265,8 @@ const TableCRM = () => {
     setOpenGenerar(false);
     setOpenNuevo(false);
     setOpenEdit(false);
+    setUpdate(prev => !prev)
   };
-
-  // const ValorData = (datos: string) => {
-  //   setTypePlanFilter(datos);
-  // };
 
 
   const ValorData = (datos: String) => {
@@ -290,8 +286,66 @@ const TableCRM = () => {
     }
 
     // Depuración: Verificar los filtros de columna
-    console.log('Column Filters:', columnFilters);
   }, [typePlanFilter]);
+
+  const handleSellerSelect = (selectedSellerId: string) => {
+    //console.log('selecionaron algo ',selectedSellerId)
+
+    setSeller(selectedSellerId)
+  }
+
+  useEffect(() => {
+    const loadVendors = async () => {
+      const vendors = await GetAllSupervisor();
+
+      if (Array.isArray(vendors)) {
+        setSupervisores(vendors)
+      }
+
+    }
+
+    loadVendors();
+    setIsLoading(true);
+
+  }, [])
+
+
+  useEffect(() => {
+
+    if (valor.sellerId === 4 && supervisorId === 4) {
+      setSupervisorId(0)
+    }
+
+
+    if (valor.sellerId !== '4') {
+
+      setSupervisorId(valor.sellerId)
+    }
+  }, [valor.sellerId, supervisorId])
+
+  useEffect(() => {
+    
+
+    if (seller.length === 0) {
+
+      setSeller('0');
+
+    }
+
+    if (seller === "" && supervisorId === 4) {
+      setIsLoading(true);
+      LoadData();
+    }
+
+    setSeller("")
+  }, [supervisorId])
+
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -348,30 +402,28 @@ const TableCRM = () => {
         header: 'Prospecto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: 'person' })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.companyName}
               </Typography>
             </div>
           </div>
+
         )
       }),
       columnHelper.accessor('typePlan', {
         header: 'Plan',
         cell: ({ row }) => (
           <div className='flex items-center gap-3' style={{ width: 100 }}>
-            <div className='flex flex-col'>
+            <div className='flex flex-col m2'>
               {
                 row.original.typePlan?.includes("2,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Personal'} color='info' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -391,13 +443,7 @@ const TableCRM = () => {
                 row.original.typePlan?.includes("4,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Basico'} color='warning' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -412,13 +458,7 @@ const TableCRM = () => {
                 row.original.typePlan?.includes("7,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Superior'} color='success' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -433,13 +473,7 @@ const TableCRM = () => {
                 row.original.typePlan?.includes("10,000") &&
                 (
                   <>
-                    <Chip sx={{
-                      height: 'auto',
-                      '& .MuiChip-label': {
-                        display: 'block',
-                        whiteSpace: 'normal',
-                      },
-                    }} label={'Plan Avanzado'} color='primary' variant='tonal' />
+
                     <Chip sx={{
                       height: 'auto',
                       '& .MuiChip-label': {
@@ -469,7 +503,7 @@ const TableCRM = () => {
       columnHelper.accessor('sucursalesAmount', {
         header: 'Sucursales',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sucursalesAmount}
@@ -478,13 +512,13 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('sucursalesAmount', {
+      columnHelper.accessor('transacciones_diarias', {
         header: 'Transacciones Diarias',
-        cell: ({ }) => (
-          <div className='flex items-center gap-3'>
+        cell: ({ row }) => (
+          <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
+                {row.original.transacciones_diarias}
               </Typography>
             </div>
           </div>
@@ -494,6 +528,9 @@ const TableCRM = () => {
         header: 'Vendedor',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.prospectPhoto })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sellerName}
@@ -502,13 +539,16 @@ const TableCRM = () => {
           </div>
         )
       }),
-      columnHelper.accessor('sellerName', {
+      columnHelper.accessor('superviorName', {
         header: 'Supervisor',
-        cell: ({ }) => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.supervisorFoto })}
+            </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
+                {row.original.superviorName}
               </Typography>
             </div>
           </div>
@@ -626,6 +666,13 @@ const TableCRM = () => {
     handlePageChange();
   }, [table.getState().pagination.pageIndex, contador]);
 
+  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={22} />
+  }
+
+
   return (
     <div>
       {/* Diálogos */}
@@ -661,8 +708,25 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomSelectSupVendedores getIdVendedor={getIdSupVendedores} setVendedores={setVendedores} />
-              <ListVendedorsBySuperVis getIdVendedor={getIdVendedor} idSupVendedor={SupV} />
+              {
+                valor.sellerId == '4' ? (
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                    <MenuItem value={0} >
+                      Supervisor
+                    </MenuItem>
+                    {supervisores.map(option => (
+                      <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                        <div className='flex items-center'>
+                          <div className='mr-2'>
+                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                          </div>
+                          <span>{option.supervisorData.nombre}</span>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>) : (<div></div>)
+              }
+              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
 
 
@@ -678,6 +742,7 @@ const TableCRM = () => {
               <MenuItem value={10}>10</MenuItem>
               <MenuItem value={25}>25</MenuItem>
               <MenuItem value={50}>50</MenuItem>
+              <MenuItem value={100}>100</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
             <Button variant='contained' color='primary' onClick={handleNuevoOpen}>

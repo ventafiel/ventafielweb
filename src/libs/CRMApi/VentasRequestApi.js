@@ -18,7 +18,7 @@ export const GetVentasList = async params => {
 export const GetSalesDetailsByMoths = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/Ventas/GetSalesDetailsByMoths?sellerCode=${params.sellerCode}&Month=${params.month}&year=${params.year}&CompanyId=${params.CompanyId}`,
+      `${CrmApi}/CRM/Ventas/GetSalesDetailsByMoths?sellerCode=${params.sellerCode}&Month=${params.month}&year=${params.year}&CompanyId=${params.CompanyId}&CodeProductSales=${params.CodeProductSales}`,
       {
         method: 'GET'
       }

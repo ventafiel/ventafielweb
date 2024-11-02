@@ -73,7 +73,6 @@ import DialogClientDisable from './DialogClientDisable'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
-import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -143,7 +142,6 @@ const TableCRM = () => {
   const [loading, setLoading] = useState<boolean>(true)
   const [supervisorId, setSupervisorId] = useState<number>(0)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
-  const [supervisorSelected, setSupervisorSelected] = useState<SellerType>({ nombre: "", foto: "", sellerId: 0, usuarioid: -1 })
 
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -155,6 +153,13 @@ const TableCRM = () => {
       setSupervisores(response)
     })
   }, [])
+
+  useEffect(() => {
+    if (valor.sellerId !== '4') {
+      console.log("Entre")
+      setSupervisorId(valor.sellerId)
+    }
+  }, [valor.sellerId, supervisorId])
 
   const [dataDetails, setDataDatails] = useState()
 
@@ -175,9 +180,17 @@ const TableCRM = () => {
 
     setLoading(true)
 
+
+    const getEmail = () => {
+      const userinfo = JSON.parse(localStorage.getItem('Values')!)
+
+      return userinfo.correo;
+    }
+
     const params = {
       companyId: valor.companycode,
-      seller: seller
+      seller: seller,
+      emial: getEmail()
     }
 
     GetClientesList(params).then(response => {
@@ -557,29 +570,25 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
-                <MenuItem value={0} >
-                  Todos los Supervisores
-                </MenuItem>
-                {supervisores.map(option => (
-                  <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}
-                    onClick={() => {
-                      setSupervisorSelected({
-                        nombre: option.supervisorData.nombre,
-                        foto: option.supervisorData.foto,
-                        sellerId: option.supervisorData.sellerId
-                      })
-                    }}>
-                    <div className='flex items-center'>
-                      <div className='mr-2'>
-                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                      </div>
-                      <span>{option.supervisorData.nombre}</span>
-                    </div>
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomSelectVendedores supervisor={supervisorSelected} onSellerSelect={handleSellerSelect} />
+              {
+                valor.sellerId == '4' ? (
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                    <MenuItem value={0} >
+                      Supervisor
+                    </MenuItem>
+                    {supervisores.map(option => (
+                      <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                        <div className='flex items-center'>
+                          <div className='mr-2'>
+                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                          </div>
+                          <span>{option.supervisorData.nombre}</span>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>) : (<div></div>)
+              }
+              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
