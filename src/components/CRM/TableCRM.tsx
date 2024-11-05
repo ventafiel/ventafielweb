@@ -138,7 +138,10 @@ const TableCRM = () => {
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
   const [supervisorId, setSupervisorId] = useState<number>(0)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
-  const [seller, setSeller] = useState('0')
+
+  const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+
+  const [seller, setSeller] = useState(defaultSellerId)
 
   const LoadData = async () => {
 
@@ -324,7 +327,7 @@ const TableCRM = () => {
   }, [valor.sellerId, supervisorId])
 
   useEffect(() => {
-    
+
 
     if (seller.length === 0) {
 

@@ -8,8 +8,11 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
 function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: number, onSellerSelect: (sellerId: string) => void }) {
+  const valor = JSON.parse(localStorage.getItem('Values')!);
   const [data, setData] = useState<Array<SellerType>>([])
-  const [sellerId, setSellerId] = useState<string>("todos")
+
+  const defaultValue = valor.sellerId !== '4' ? "todos" : valor.sellerId
+  const [sellerId, setSellerId] = useState<string>(defaultValue)
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -18,13 +21,21 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
   }
 
   useEffect(() => {
-    setSellerId("todos")
+
+    if (valor.sellerId == '4') {
+
+      setSellerId("todos")
+
+    } else {
+
+      setSellerId(valor.sellerId)
+    }
     GetFilterVendedorBySupervisorId(supervisor)
       .then(response => {
-      if (Array.isArray(response)) {
-        setData(response)
-      }
-    })
+        if (Array.isArray(response)) {
+          setData(response)
+        }
+      })
   }, [supervisor])
 
 
@@ -49,9 +60,12 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
   return (
     <>
       <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]'>
-        <MenuItem value="todos">
-          Todos los Vendedores
-        </MenuItem>
+        {
+          valor.sellerId == '4' ? (
+            <MenuItem value="todos">
+              Todos los Vendedores
+            </MenuItem>
+          ) : (<></>)}
         {data.map(option => (
           <MenuItem key={option.usuarioid} value={option.sellerId}>
             <div className='flex items-center'>
