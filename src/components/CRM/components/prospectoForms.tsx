@@ -457,12 +457,18 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                             />
 
                         </Grid>
-                        <Grid item xs={12} sm={4} md={4} lg={4}>
-                            <Typography>Vendedor Asignado</Typography>
-                            <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
-                                sellerIprop={SupV}
-                            />
-                        </Grid>
+
+                        {
+                            valor.sellerId === '4' && (
+                                <><Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Typography>Vendedor Asignado</Typography>
+                                    <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
+                                        sellerIprop={SupV}
+                                    />
+                                </Grid>
+                                </>
+                            )
+                        }
 
                     </Grid>
 
