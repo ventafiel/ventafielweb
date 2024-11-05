@@ -76,7 +76,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [, setUpdate] = useAtom(updateVendedor)
   const [SupV, setSupVe] = useState('0');
 
-  // const [, setSellers] = useState([valor.sellerId]);
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
@@ -370,21 +369,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
     }
   }
 
-  // const getIdSupVendedores = (vendorCode: string) => {
-
-  //   setSupVe(vendorCode);
-
-  // }
-
-  // const setVendedores = (vendorCode: Number[]) => {
-
-  //   if (vendorCode.length != 0) {
-
-  //     setSellers(vendorCode);
-
-  //   }
-
-  // }
 
   const handleSellerSelect = (selectedSellerId: string) => {
     console.log('selecionaron algo ', selectedSellerId)
@@ -819,12 +803,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                 sellerIprop={SupV}
 
                               />
-
-                              {/* <CustomSelectSupVendedores
-                                getIdVendedor={getIdSupVendedores}
-                                setVendedores={setVendedores}
-                                supdefaultId={dataProp?.SuperViserSellerId ? String(dataProp.SuperViserSellerId) : ""}
-                              /> */}
                             </Grid>
 
                             {/* Switch for "Puede crear más vendedores?" */}
