@@ -137,7 +137,8 @@ const TableVentas = () => {
   const [totalComision, setTotalComision] = useState(0)
   const [mes, setMes] = useState(0)
 
-  const [seller, setSeller] = useState("0")
+  const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+  const [seller, setSeller] = useState(defaultSellerId)
 
   const [data, setData] = useState<Array<ComisionesTableTypes>>([])
 
@@ -204,7 +205,9 @@ const TableVentas = () => {
   }, [supervisorId, data]) */
 
   useEffect(() => {
-    setSeller("")
+
+    setSeller(defaultSellerId)
+
   }, [supervisorId])
 
   const handleClickOpen = (row: ComisionesTableTypes, month: number) => {

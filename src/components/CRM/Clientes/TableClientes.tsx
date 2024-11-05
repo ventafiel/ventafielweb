@@ -156,7 +156,6 @@ const TableCRM = () => {
 
   useEffect(() => {
     if (valor.sellerId !== '4') {
-      console.log("Entre")
       setSupervisorId(valor.sellerId)
     }
   }, [valor.sellerId, supervisorId])
@@ -164,7 +163,8 @@ const TableCRM = () => {
   const [dataDetails, setDataDatails] = useState()
 
   //const [updated, setUpdateTable] = useState(false)
-  const [seller, setSeller] = useState("")
+  const defaultSellerId = valor.sellerId == '4' ? '' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+  const [seller, setSeller] = useState(defaultSellerId)
 
   const [openInfo, setOpenInfo] = useState<boolean>(false)
 

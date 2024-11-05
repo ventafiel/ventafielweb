@@ -147,7 +147,9 @@ const TableVentas = () => {
   const [mes, setMes] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [firstData, setFirstData] = useState<Array<VentasTableTypes>>([])
-  const [seller, setSeller] = useState('0')
+
+  const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+  const [seller, setSeller] = useState(defaultSellerId)
 
 
   useEffect(() => {
@@ -177,7 +179,6 @@ const TableVentas = () => {
 
   useEffect(() => {
     if (valor.sellerId !== '4') {
-      console.log("Entre")
       setSupervisorId(valor.sellerId)
     }
   }, [valor.sellerId, supervisorId])
@@ -207,7 +208,9 @@ const TableVentas = () => {
   }, [supervisorId, data]) */
 
   useEffect(() => {
-    setSeller("")
+
+    setSeller(defaultSellerId)
+
   }, [supervisorId])
 
   const handleClickOpen = (row: VentasTableTypes, month: number) => {
