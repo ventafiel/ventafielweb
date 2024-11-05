@@ -7,7 +7,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
 
-function CustomSelectSellers({ supervisor, onSellerSelect, sellerIprop }: { supervisor: number, onSellerSelect: (sellerId: string) => void, sellerIprop: string }) {
+function CustomSelectSellers({ supervisor, onSellerSelect, sellerIprop }: { supervisor: number, onSellerSelect: (sellerId: string) => void, sellerIprop: any }) {
     const [data, setData] = useState<Array<SellerType>>([])
     const [sellerId, setSellerId] = useState<string>(sellerIprop)
 

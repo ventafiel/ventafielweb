@@ -28,7 +28,6 @@ import type {
 } from '@/types/apps/CRM/VendedoresTableTypes'
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
-import CustomSelectSupVendedores from '../CustomSelectSupVendedores'
 import CustomSelectSellers from '../CustomSelectSellers'
 
 type PropCreate = {
@@ -76,7 +75,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setUpdate] = useAtom(updateVendedor)
   const [SupV, setSupVe] = useState('0');
-  // const [, setSellers] = useState([valor.sellerId]);
+
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
@@ -369,21 +368,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       reset()
     }
   }
-  // const getIdSupVendedores = (vendorCode: string) => {
 
-  //   setSupVe(vendorCode);
-
-  // }
-
-  // const setVendedores = (vendorCode: Number[]) => {
-
-  //   if (vendorCode.length != 0) {
-
-  //     setSellers(vendorCode);
-
-  //   }
-
-  // }
 
   const handleSellerSelect = (selectedSellerId: string) => {
     console.log('selecionaron algo ', selectedSellerId)
@@ -397,6 +382,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
 
     return <CustomAvatar src={avatar} size={20} />
   }
+
   return (
     <>
       <Dialog
@@ -817,12 +803,6 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                 sellerIprop={SupV}
 
                               />
-
-                              {/* <CustomSelectSupVendedores
-                                getIdVendedor={getIdSupVendedores}
-                                setVendedores={setVendedores}
-                                supdefaultId={dataProp?.SuperViserSellerId ? String(dataProp.SuperViserSellerId) : ""}
-                              /> */}
                             </Grid>
 
                             {/* Switch for "Puede crear más vendedores?" */}
