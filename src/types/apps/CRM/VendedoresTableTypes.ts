@@ -12,7 +12,7 @@ export type VendedoresTableTypes = {
   jtoken: string | null
   DueDate: string | null
   SellerId: number | null
-  SuperViserSellerId: number | null
+  superViserSellerId: number | null
   nombre_supervisor: string | null
   correo_supervisor: string | null
   foto_supervisor: string | null
