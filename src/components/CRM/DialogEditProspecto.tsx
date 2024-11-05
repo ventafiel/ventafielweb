@@ -288,7 +288,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            Modificar Prospecto
+            Editar Prospecto
           </Typography>
           <DialogCloseButton
             onClick={handlerClose}

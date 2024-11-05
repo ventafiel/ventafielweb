@@ -10,6 +10,7 @@ import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { FormDataType } from '@/types/apps/CRM/ProspectFormTypes'
+import CustomSelectSellers from '../CustomSelectSellers'
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -51,6 +52,7 @@ type Props = {
 const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handlerCloseUpdate }: Props) => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
+
     const [/*User*/, SetUser] = useState({ sellerId: '', salePersonaName: '' })
     const [TypePlan, SetTypePlan] = useState<String>('')
     const [files, setFiles] = useState<File[]>([])
@@ -64,6 +66,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
     const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
     const [loadingPais, setLoadingPais] = useState(true)
     const [isdisable, setIsdisable] = useState(false)
+    const [SupV, setSupVe] = useState(prospeInfo.sellerId);
 
     const { getRootProps, getInputProps } = useDropzone({
         multiple: false,
@@ -195,7 +198,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                 surName: data.surName,
                 phoneNumber: data.phoneNumber,
                 email: data.email,
-                sellerId: valor.sellerId,
+                sellerId: SupV,
                 salesPersonCode: valor.sellerId,
                 salesPersonName: vendedores[0]?.nombre ?? '',
                 TypePlan: TypePlan,
@@ -219,6 +222,12 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         const { avatar } = params
 
         return <CustomAvatar src={avatar} size={20} />
+    }
+
+    const handleSellerSelect = (selectedSellerId: any) => {
+
+        setSupVe(selectedSellerId);
+
     }
 
 
@@ -449,6 +458,18 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
                         </Grid>
 
+                        {
+                            valor.sellerId === '4' && (
+                                <><Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Typography>Vendedor Asignado</Typography>
+                                    <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
+                                        sellerIprop={SupV}
+                                    />
+                                </Grid>
+                                </>
+                            )
+                        }
+
                     </Grid>
 
                     <Grid
@@ -573,7 +594,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                     </Grid>
                 </Grid>
             </Grid>
-        </form>
+        </form >
     )
 }
 
