@@ -16,8 +16,9 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 
 import { Controller, useForm } from 'react-hook-form'
-import { GetCiudad, GetEmpleadoByID, GetPais } from '@/libs/CRMApi/VendedoresRequest'
-import { EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
+import { GetCiudad, GetEmpleadoByID, GetPais, EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+
 import type {
   Ciudad,
   Employee,
@@ -75,7 +76,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setUpdate] = useAtom(updateVendedor)
   const [SupV, setSupVe] = useState('0');
-  const [, setSellers] = useState([valor.sellerId]);
+  // const [, setSellers] = useState([valor.sellerId]);
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
@@ -391,6 +392,11 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
     // setSeller(selectedSellerId)
   }
 
+  const getAvatar = (params: Pick<any, 'avatar'>) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={20} />
+  }
   return (
     <>
       <Dialog
@@ -761,7 +767,14 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                   setPaisId(option.paisid)
                                 }}
                               >
-                                {option.nombre}
+                                <div className='flex justify-start'>
+                                  <div className='pr-2'>
+                                    {getAvatar({ avatar: option.bandera })}
+                                  </div>
+                                  <div>
+                                    {option.nombre}
+                                  </div>
+                                </div>
                               </MenuItem>
                             ))}
                           </CustomTextField>
@@ -798,7 +811,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                         <>
                           <Grid container spacing={4}>
                             {/* Custom Select for Supervisor Vendors */}
-                            <Grid item xs={12} sm={8} md={2} lg={4} style={{ marginTop: '16px' }}>
+                            <Grid item xs={12} sm={8} md={2} lg={4} className='ml-2' style={{ marginTop: '16px' }}>
                               <Typography>Supervisor</Typography>
                               <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
                                 sellerIprop={SupV}
@@ -853,8 +866,12 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                   required: puedeCrear ? true : false,
                                   validate: value => {
                                     if (puedeCrear && value === 0) {
+
                                       return 'La cantidad de vendedores debe ser al menos 1.';
+
                                     }
+
+
                                     return true;
                                   }
                                 }}

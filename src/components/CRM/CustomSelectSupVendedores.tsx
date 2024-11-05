@@ -19,7 +19,9 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores, supdefaultId 
   useEffect(() => {
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const defaultSellerId = String(valor.sellerId).padStart(2, '0');
+
     setSeller(supdefaultId ? supdefaultId.padStart(2, '0') : defaultSellerId);
+
   }, [supdefaultId]);
 
   useEffect(() => {
@@ -42,10 +44,14 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores, supdefaultId 
     const selectedSupervisor = firstData.find(option => formatSellerId(option.supervisorData.sellerId) === supervisorId);
 
     if (selectedSupervisor) {
+
       const supervisorAndVendedores = [selectedSupervisor.supervisorData.sellerId, ...selectedSupervisor.sellerIdSupervisados];
+
       setVendedores(supervisorAndVendedores);
-    } else if (supervisorId === "0") {
+    }
+    else if (supervisorId === "0") {
       const allSupervisors = firstData.flatMap(sup => [sup.supervisorData.sellerId, ...sup.sellerIdSupervisados]);
+
       setVendedores(allSupervisors);
     } else {
       setVendedores([0]);
@@ -57,12 +63,16 @@ function CustomSelectSupVendedores({ getIdVendedor, setVendedores, supdefaultId 
   };
 
   if (userInfo.sellerId !== "4") {
+
     return null;
+
   }
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params;
-    return <CustomAvatar src={avatar} size={22} />;
+
+    
+return <CustomAvatar src={avatar} size={22} />;
   };
 
   return (
