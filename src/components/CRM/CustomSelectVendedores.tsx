@@ -43,6 +43,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
           );
 
           setData(usuariosUnicos)
+
         }
       })
   }, [supervisor])
