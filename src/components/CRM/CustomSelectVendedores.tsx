@@ -33,7 +33,15 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
     GetFilterVendedorBySupervisorId(supervisor)
       .then(response => {
         if (Array.isArray(response)) {
-          setData(response)
+
+          const usuarios: SellerType[] = response;
+
+          const usuariosUnicos = usuarios.filter(
+            (usuario, index, self) =>
+              index === self.findIndex((u) => u.usuarioid === usuario.usuarioid)
+          );
+
+          setData(usuariosUnicos)
         }
       })
   }, [supervisor])
