@@ -255,7 +255,7 @@ const TableVendedores = () => {
   }
 
   useEffect(() => {
-    if ((seller == valor.sellerId || seller == "") && valor.sellerId == '4') {
+    if ((seller == valor.sellerId || seller == "" || seller == "0") && valor.sellerId == '4') {
       GetVendedoresList(valor.sellerId).then(response => {
 
         if (Array.isArray(response)) {
