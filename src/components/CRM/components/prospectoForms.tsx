@@ -457,7 +457,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                             />
 
                         </Grid>
-                        <Grid item xs={12} sm={8} md={2} lg={4} className='ml-2' style={{ marginTop: '16px' }}>
+                        <Grid item xs={12} sm={4} md={4} lg={4}>
                             <Typography>Vendedor Asignado</Typography>
                             <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
                                 sellerIprop={SupV}
