@@ -28,6 +28,7 @@ import type {
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
 import CustomSelectSupVendedores from '../CustomSelectSupVendedores'
+import CustomSelectSellers from '../CustomSelectSellers'
 
 type PropCreate = {
   open: boolean
@@ -207,7 +208,8 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
     if (open && editData) {
 
 
-      setSupVe(String(dataProp?.SuperViserSellerId))
+
+      setSupVe(String(dataProp?.superViserSellerId))
       reset({
         firstName: '',
         lastName: '',
@@ -366,20 +368,27 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       reset()
     }
   }
-  const getIdSupVendedores = (vendorCode: string) => {
+  // const getIdSupVendedores = (vendorCode: string) => {
 
-    setSupVe(vendorCode);
+  //   setSupVe(vendorCode);
 
-  }
+  // }
 
-  const setVendedores = (vendorCode: Number[]) => {
+  // const setVendedores = (vendorCode: Number[]) => {
 
-    if (vendorCode.length != 0) {
+  //   if (vendorCode.length != 0) {
 
-      setSellers(vendorCode);
+  //     setSellers(vendorCode);
 
-    }
+  //   }
 
+  // }
+
+  const handleSellerSelect = (selectedSellerId: string) => {
+    console.log('selecionaron algo ', selectedSellerId)
+    setSupVe(selectedSellerId);
+
+    // setSeller(selectedSellerId)
   }
 
   return (
@@ -791,12 +800,16 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                             {/* Custom Select for Supervisor Vendors */}
                             <Grid item xs={12} sm={8} md={2} lg={4} style={{ marginTop: '16px' }}>
                               <Typography>Supervisor</Typography>
+                              <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
+                                sellerIprop={SupV}
 
-                              <CustomSelectSupVendedores
+                              />
+
+                              {/* <CustomSelectSupVendedores
                                 getIdVendedor={getIdSupVendedores}
                                 setVendedores={setVendedores}
                                 supdefaultId={dataProp?.SuperViserSellerId ? String(dataProp.SuperViserSellerId) : ""}
-                              />
+                              /> */}
                             </Grid>
 
                             {/* Switch for "Puede crear más vendedores?" */}
