@@ -131,6 +131,7 @@ export const InsertVendedor = async params => {
       urlimagen: params.employee.urlimagen
     }
   }
+  const body = JSON.stringify(data)
 
   try {
     const response = await fetch(`${CrmApi}/CRM/Vendedores/InsertVendedor`, {
@@ -138,7 +139,7 @@ export const InsertVendedor = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(data)
+      body: body
     })
 
     return response.json()

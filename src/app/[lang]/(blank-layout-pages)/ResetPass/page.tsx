@@ -12,7 +12,7 @@ const LoginPage = () => {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [clave, setclave] = useState('')
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-
+  const [btnVisible, setBtnVisible] = useState(true)
   const Token = params.get('Token')
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -46,6 +46,7 @@ const LoginPage = () => {
           setAlert({ message: 'Tiempo de restauracion de contraseña se a agotado', severity: 'warning' })
         } else {
           setAlert({ message: rep, severity: 'success' })
+          setBtnVisible(false)
         }
       })
       .catch(error => {
@@ -94,7 +95,7 @@ const LoginPage = () => {
         <Card style={{ width: '400px', padding: '20px', boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)' }}>
           <CardContent>
             <Box display='flex' justifyContent='center' mb={2}>
-              <Image src='/images/logo/1.png' width={150} height={50} alt='Logo' /> 
+              <Image src='/images/Logo/1.png' width={150} height={50} alt='Logo' />
               {/* Reemplaza con la ruta de tu logo */}
             </Box>
             <Typography variant='h5' component='h2' align='center' gutterBottom>
@@ -126,13 +127,16 @@ const LoginPage = () => {
             />
             <br />
             <br />
+            {
+              btnVisible ? (<Button variant='contained' color='primary' fullWidth onClick={handleOnclick}>
+                Establecer Nueva Contraseña
+              </Button>) : (<Box display='flex' justifyContent='center' mt={2}>
+                <Button color='secondary' className='bg-blue-700 text-slate-50' onClick={() => {
+                  window.location.href = '/login'
+                }}>Iniciar sesión</Button>
+              </Box>)
+            }
 
-            <Button variant='contained' color='primary' fullWidth onClick={handleOnclick}>
-              Establecer Nueva Contraseña
-            </Button>
-            {/* <Box display='flex' justifyContent='center' mt={2}>
-              <Button color='secondary'>Atrás para iniciar sesión</Button>
-            </Box> */}
           </CardContent>
         </Card>
       </div>

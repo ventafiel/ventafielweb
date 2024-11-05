@@ -16,8 +16,8 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
 
 import { Controller, useForm } from 'react-hook-form'
-import { GetCiudad, GetEmpleadoByID, GetPais } from '@/libs/CRMApi/VendedoresRequest'
-import { EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
+import { GetCiudad, GetEmpleadoByID, GetPais, EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
+
 import type {
   Ciudad,
   Employee,
@@ -367,6 +367,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       reset()
     }
   }
+
   const getIdSupVendedores = (vendorCode: string) => {
 
     setSupVe(vendorCode);
@@ -803,7 +804,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                         <>
                           <Grid container spacing={4}>
                             {/* Custom Select for Supervisor Vendors */}
-                            <Grid item xs={12} sm={8} md={2} lg={4} style={{ marginTop: '16px' }}>
+                            <Grid item xs={12} sm={8} md={2} lg={4} className='ml-2' style={{ marginTop: '16px' }}>
                               <Typography>Supervisor</Typography>
 
                               <CustomSelectSupVendedores
@@ -854,8 +855,12 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                   required: puedeCrear ? true : false,
                                   validate: value => {
                                     if (puedeCrear && value === 0) {
+
                                       return 'La cantidad de vendedores debe ser al menos 1.';
+
                                     }
+
+
                                     return true;
                                   }
                                 }}
