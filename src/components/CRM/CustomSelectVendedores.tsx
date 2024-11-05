@@ -30,6 +30,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
       setSellerId(valor.sellerId)
     }
+
     GetFilterVendedorBySupervisorId(supervisor)
       .then(response => {
         if (Array.isArray(response)) {

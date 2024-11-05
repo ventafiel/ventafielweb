@@ -28,7 +28,6 @@ import type {
 } from '@/types/apps/CRM/VendedoresTableTypes'
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
-import CustomSelectSupVendedores from '../CustomSelectSupVendedores'
 import CustomSelectSellers from '../CustomSelectSellers'
 
 type PropCreate = {
@@ -76,6 +75,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setUpdate] = useAtom(updateVendedor)
   const [SupV, setSupVe] = useState('0');
+
   // const [, setSellers] = useState([valor.sellerId]);
 
   useEffect(() => {
@@ -369,6 +369,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       reset()
     }
   }
+
   // const getIdSupVendedores = (vendorCode: string) => {
 
   //   setSupVe(vendorCode);
@@ -397,6 +398,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
 
     return <CustomAvatar src={avatar} size={20} />
   }
+
   return (
     <>
       <Dialog
