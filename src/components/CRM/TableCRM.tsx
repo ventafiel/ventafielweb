@@ -158,7 +158,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
         companyCode: valor.companycode,
         pageNumber: 1,
         typePlan: typePlanFilter,
-        sellerId: vendorCode
+        sellerId: vendorCode,
+        supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId
       };
 
       // aplicando algunas validaciones de campos
@@ -346,12 +347,16 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
     }
 
-    if (seller === "" && supervisorId === 4) {
-      setIsLoading(true);
-      LoadData();
+    if (supervisorId == 0) {
+
+      setSeller('0');
     }
 
-    setSeller("")
+    setIsLoading(true);
+    LoadData();
+
+
+
   }, [supervisorId])
 
 
@@ -727,7 +732,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                 valor.sellerId == '4' ? (
                   <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
                     <MenuItem value={0} >
-                      Supervisor
+                      Todos los Supervisores
                     </MenuItem>
                     {supervisores.map(option => (
                       <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
