@@ -155,7 +155,8 @@ const TableCRM = () => {
         companyCode: valor.companycode,
         pageNumber: 1,
         typePlan: typePlanFilter,
-        sellerId: vendorCode
+        sellerId: vendorCode,
+        supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId
       };
 
       // aplicando algunas validaciones de campos
@@ -335,12 +336,16 @@ const TableCRM = () => {
 
     }
 
-    if (seller === "" && supervisorId === 4) {
-      setIsLoading(true);
-      LoadData();
+    if (supervisorId == 0) {
+
+      setSeller('0');
     }
 
-    setSeller("")
+    setIsLoading(true);
+    LoadData();
+
+
+
   }, [supervisorId])
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
@@ -715,7 +720,7 @@ const TableCRM = () => {
                 valor.sellerId == '4' ? (
                   <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
                     <MenuItem value={0} >
-                      Supervisor
+                      Todos los Supervisores
                     </MenuItem>
                     {supervisores.map(option => (
                       <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
