@@ -2,8 +2,6 @@ import { CrmApi } from '../ApiConfi'
 
 export const GetProspectosList = async params => {
   try {
-
-
     const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
       method: 'POST',
       headers: {
@@ -13,7 +11,8 @@ export const GetProspectosList = async params => {
         companyCode: params.companyCode,
         pageNumber: params.pageNumber,
         typePlan: params.typePlan,
-        sellerId: params.sellerId
+        sellerId: params.sellerId,
+        supervisorId: params.supervisorId
       })
     })
 

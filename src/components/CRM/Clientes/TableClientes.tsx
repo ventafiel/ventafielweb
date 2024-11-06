@@ -574,7 +574,7 @@ const TableCRM = () => {
                 valor.sellerId == '4' ? (
                   <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
                     <MenuItem value={0} >
-                      Supervisor
+                      Todos los Supervisores
                     </MenuItem>
                     {supervisores.map(option => (
                       <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
