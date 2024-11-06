@@ -407,41 +407,41 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                   {/* {(dataFiltro.User != null)} */}
 
                   {dataFiltro.User != null ? (
-                <>
-    
-                </>
+                    <>
 
-              ) : (
-                <>
-                <Grid container spacing={2}>
-                <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                  <TextField
-                    disabled={dataFiltro.User != null}
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Contraseña}
-                    value={Data.clave}
-                    type='password'
-                    onChange={x => {
-                      SetData({ ...Data, clave: x.target.value })
-                    }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                  <TextField
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
-                    type='password'
-                    disabled={dataFiltro.User != null}
-                    value={confirmPassword}
-                    onChange={x => setConfirmPassword(x.target.value)}
-                    fullWidth
-                    error={Boolean(errors.confirmPassword)}
-                    helperText={errors.confirmPassword}
-                  />
-                </Grid>
-              </Grid>
-              </>
-              
-              )}
+                    </>
+
+                  ) : (
+                    <>
+                      <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
+                          <TextField
+                            disabled={dataFiltro.User != null}
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Contraseña}
+                            value={Data.clave}
+                            type='password'
+                            onChange={x => {
+                              SetData({ ...Data, clave: x.target.value })
+                            }}
+                            fullWidth
+                          />
+                        </Grid>
+                        <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
+                          <TextField
+                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
+                            type='password'
+                            disabled={dataFiltro.User != null}
+                            value={confirmPassword}
+                            onChange={x => setConfirmPassword(x.target.value)}
+                            fullWidth
+                            error={Boolean(errors.confirmPassword)}
+                            helperText={errors.confirmPassword}
+                          />
+                        </Grid>
+                      </Grid>
+                    </>
+
+                  )}
 
 
                   <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>

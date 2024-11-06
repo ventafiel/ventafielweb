@@ -116,7 +116,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>();
 
-const TableCRM = () => {
+const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plantype: string) => void }) => {
   const params = useParams();
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
@@ -142,6 +142,9 @@ const TableCRM = () => {
   const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
 
   const [seller, setSeller] = useState(defaultSellerId)
+
+
+
 
   const LoadData = async () => {
 
@@ -277,6 +280,12 @@ const TableCRM = () => {
 
   }
 
+  useEffect(() => {
+
+    getfilterdatos(seller, typePlanFilter)
+
+  }, [typePlanFilter])
+
   // Actualizar columnFilters cuando cambia typePlanFilter
   useEffect(() => {
     if (typePlanFilter) {
@@ -295,6 +304,8 @@ const TableCRM = () => {
     //console.log('selecionaron algo ',selectedSellerId)
 
     setSeller(selectedSellerId)
+
+    getfilterdatos(selectedSellerId, typePlanFilter)
   }
 
   useEffect(() => {
@@ -342,6 +353,7 @@ const TableCRM = () => {
 
     setSeller("")
   }, [supervisorId])
+
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params

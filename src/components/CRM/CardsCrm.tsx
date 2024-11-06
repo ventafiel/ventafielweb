@@ -7,14 +7,23 @@ import DistributedBarChartOrder from '../LoyaltyComponents/Clientes/DistributedB
 import LineAreaDailySalesChart2 from '../GiftCard/LineAreaDailySalesChart'
 import ChartReviewCRM from './ChartReviewCRM'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
+import { GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
 
 interface Prospect {
   prospectosqty: number;
 }
 
-function CardsCrm() {
+
+
+function CardsCrm({ selectedSellerId, plantype }: { selectedSellerId: string, plantype: string }) {
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  type DataCardsRequest = {
+    ProspectAmount: number;
+    ProspectCount: number;
+    CommissionAmount: number;
+  }
 
 
   // const series = { data: [300, 150, 120, 400, 250, 200, 180, 130, 110, 160, 170, 140, 190, 210, 220, 230, 240, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380] };
@@ -25,6 +34,32 @@ function CardsCrm() {
   const [, SetcommisionByUsers] = useState([])
   const [totalDisplay, SetTotalDisplay] = useState(0)
   const [avgPros, SetAvgProsp] = useState(0)
+
+
+  const [dataCards, setDataCards] = useState<DataCardsRequest>({
+    ProspectAmount: 0,
+    ProspectCount: 0,
+    CommissionAmount: 0
+  });
+
+
+
+
+  const param = {
+    companyCode: valor.companycode,
+    pageNumber: 1,
+    typePlan: plantype,
+    sellerId: selectedSellerId
+  };
+
+  useEffect(() => {
+
+    GetProspectsCards(param).then((resp) => {
+      console.log(resp)
+      setDataCards(...[resp])
+    })
+  }, [])
+
 
   useEffect(() => {
 
@@ -94,15 +129,25 @@ function CardsCrm() {
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={2}>
-          <DistributedBarChartOrder
+          {/* <DistributedBarChartOrder
             title={'Prospectos'}
             subheader={'Ultima Semana'}
             Porcertanje={String(avgPros) + '%'}
             actionSelectedColor={'#B0BEC5'}
             series={[{ data: seriesProspectos }]}
             Total=''
-          ></DistributedBarChartOrder>
-
+          ></DistributedBarChartOrder> */}
+          <CardStatsVertical
+            stats={String(dataCards.ProspectAmount)}
+            avatarColor='error'
+            avatarIcon='tabler-credit-card'
+            title={'Prospectos'}
+            subtitle={''}
+            avatarSkin='light'
+            chipColor='error'
+            chipText={String(dataCards.ProspectCount)}
+            chipVariant='tonal'
+          />
         </Grid>
 
         <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -116,7 +161,7 @@ function CardsCrm() {
 
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatsVertical
-            stats={'1.28k'}
+            stats={String(dataCards.CommissionAmount)}
             avatarColor='error'
             avatarIcon='tabler-credit-card'
             title={'Comisiones Cobradas'}
