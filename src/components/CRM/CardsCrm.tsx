@@ -46,7 +46,7 @@ function CardsCrm() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('es-ES', {
       style: 'currency',
-      currency: 'DOP'
+      currency: 'USD'
     }).format(value)
   }
 
