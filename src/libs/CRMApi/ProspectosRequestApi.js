@@ -149,3 +149,31 @@ export const GetAllSupervisor = async () => {
     throw new Error(error)
   }
 }
+
+
+
+export const GetProspectsCards = async params => {
+  try {
+
+
+    const response = await fetch(`${CrmApi}/CRM/GetProspectsCards`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        companyCode: params.companyCode,
+        TypePlan: params.typePlan,
+        sellerId: '4'
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Error fetching prospectos list')
+    }
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message)
+  }
+}
