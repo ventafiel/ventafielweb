@@ -19,7 +19,7 @@ function CustomSelectSellers({ supervisor, onSellerSelect, sellerIprop }: { supe
 
     useEffect(() => {
         setSellerId("todos")
-        GetFilterVendedorBySupervisorId(0)
+        GetFilterVendedorBySupervisorId(supervisor)
             .then(response => {
                 if (Array.isArray(response)) {
                     setData(response)

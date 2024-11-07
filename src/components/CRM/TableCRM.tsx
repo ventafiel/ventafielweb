@@ -59,6 +59,7 @@ import Swal from 'sweetalert2';
 import CustomSelectVendedores from './CustomSelectVendedores';
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
 
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>;
@@ -142,7 +143,6 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
 
   const [seller, setSeller] = useState(defaultSellerId)
-
 
 
 

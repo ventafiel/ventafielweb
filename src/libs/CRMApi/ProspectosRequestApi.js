@@ -164,7 +164,7 @@ export const GetProspectsCards = async params => {
       body: JSON.stringify({
         companyCode: params.companyCode,
         TypePlan: params.typePlan,
-        sellerId: '4'
+        sellerId: params.sellerId
       })
     })
 
