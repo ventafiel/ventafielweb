@@ -135,7 +135,6 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
 
         const res = await resp.json()
 
-        console.log('API response:', res)
 
         const { url } = res
 
@@ -149,8 +148,6 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       } catch (error) {
         console.error('Error uploading file:', error)
       }
-    } else {
-      console.log('No file selected or multiple files selected')
     }
 
     return null;
