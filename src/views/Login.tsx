@@ -112,8 +112,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
       await LoginUserAgaintServer()
     } else {
       // login proveedor and cliente tooo
-      const value = await LoginUserAgaintServer()
-      console.log(value)
+      await LoginUserAgaintServer()
+
     }
 
 
