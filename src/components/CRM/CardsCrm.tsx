@@ -3,7 +3,8 @@ import { Grid } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 
 import CardStatsVertical from '../card-statistics/Vertical'
-import DistributedBarChartOrder from '../LoyaltyComponents/Clientes/DistributedBarchartOrder'
+
+// import DistributedBarChartOrder from '../LoyaltyComponents/Clientes/DistributedBarchartOrder'
 import LineAreaDailySalesChart2 from '../GiftCard/LineAreaDailySalesChart'
 import ChartReviewCRM from './ChartReviewCRM'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
@@ -35,6 +36,8 @@ function CardsCrm({ selectedSellerId, plantype }: { selectedSellerId: string, pl
   const [totalDisplay, SetTotalDisplay] = useState(0)
   const [avgPros, SetAvgProsp] = useState(0)
 
+  console.log(avgPros);
+  console.log(seriesProspectos);
 
   const [dataCards, setDataCards] = useState<DataCardsRequest>({
     ProspectAmount: 0,

@@ -30,6 +30,8 @@ import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 import MenuItem from '@mui/material/MenuItem'
 
 import type { SystemMode } from '@core/types'
+import { UseLogin } from '@/store/loginStore'
+
 // import { Alert, SvgIcon } from '@mui/material'
 
 // Styled Custom Components
@@ -53,6 +55,7 @@ const MaskImg = styled('img')({
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
+
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [pass, setPass] = useState<string>('')
@@ -64,6 +67,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const [alert2, setAlert] = useState<{ message: any; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+  const { ValidateStatus, CheckVendorRole, setMessage } = UseLogin();
+  const { error, loading: LoginLoading, isVendor } = UseLogin();
+
+
   const [rememberMe, setRememberMe] = useState(false)
 
   const [Type, setType] = useState<string>('p')
@@ -96,31 +103,50 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   }
 
   const handlerClick = async () => {
-    setLoading(true)
 
-    const AuthRequest = await AuthLogin(params)
-
-    if (AuthRequest.statuscode == 200) {
-      setToken(AuthRequest.responseMessage)
-
-      const valueRequest = await AuthInfo(AuthRequest.responseMessage)
-      updateSettings({ primaryColor: valueRequest.colorsWeb })
-
-      localStorage.setItem('Values', JSON.stringify(valueRequest))
-      localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
-
-      const { modulos } = JSON.parse(localStorage.getItem('Values')!)
-
-      if (Type == 'p') {
-        router.push('/MyCompany')
-      } else {
-        router.push('/CRM')
-      }
+    if (params.tipo === 'v') {
+      setLoading(true)
+      const status = await ValidateStatus(params.user);
+      setLoading(false)
+      if (status !== 'Activo') return;
+      await LoginUserAgaintServer()
     } else {
-      setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
+      // login proveedor and cliente tooo
+      const value = await LoginUserAgaintServer()
+      console.log(value)
     }
 
-    setLoading(false)
+
+    async function LoginUserAgaintServer() {
+      try {
+        setLoading(true)
+
+        const AuthRequest = await AuthLogin(params)
+
+        if (AuthRequest.statuscode == 200) {
+          setToken(AuthRequest.responseMessage)
+
+          const valueRequest = await AuthInfo(AuthRequest.responseMessage)
+          updateSettings({ primaryColor: valueRequest.colorsWeb })
+
+          localStorage.setItem('Values', JSON.stringify(valueRequest))
+          localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
+
+          const { modulos } = JSON.parse(localStorage.getItem('Values')!)
+
+          if (Type == 'p') {
+            router.push('/MyCompany')
+          } else {
+            router.push('/CRM')
+          }
+        } else {
+          setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
+        }
+      } catch (e) {
+      } finally {
+        setLoading(false)
+      }
+    }
   }
 
   useEffect(() => {
@@ -174,8 +200,42 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     await handlerClick()
   }
 
+  useEffect(() => {
+    if (isVendor) {
+      setType('v')
+    }
+  }, [isVendor]);
+
+
+  useEffect(() => {
+    if (error) {
+      setTimeout(() => {
+        setMessage('')
+      }, 6000)
+    }
+  }, [error]);
+
+
   return (
     <>
+      {error && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={'error'}>
+            {error}
+          </Alert>
+        </div>)}
       {alert2 && (
         <div
           style={{
@@ -220,7 +280,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
             <div className='flex flex-col gap-1'>
               <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
-              <Typography>Please sign-in to your account and start the adventure</Typography>
+              <Typography>Please sign-in to your account and start the adventure  {isVendor} </Typography>
             </div>
 
             <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
@@ -241,7 +301,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   Cliente
                 </MenuItem>
 
-                <MenuItem key={'v'} value={'v'}>
+                <MenuItem key={'v'} value={'v'} >
                   Vendedor
                 </MenuItem>
               </CustomTextField>
@@ -251,6 +311,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 label='Email or Username'
                 placeholder='Enter your email or username'
                 value={email}
+                onBlur={(e) => { CheckVendorRole(e.target.value) }}
                 onChange={e => setEmail(e.target.value)}
               />
               <CustomTextField

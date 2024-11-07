@@ -14,11 +14,11 @@ export default function CRM() {
 
 
   const getfilterdatos = (selectedSellerId: string, plantype: string) => {
-    console.log('selecionaron algo ', selectedSellerId, plantype)
-    // setSellerId(selectedSellerId);
+
+
     setplantype(plantype)
     setSellerId(selectedSellerId)
-    // setSeller(selectedSellerId)
+
   }
 
 
