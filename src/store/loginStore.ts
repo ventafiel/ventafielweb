@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { reactProductionProfiling } from '../../next.config'
 
 interface LoginState {
   user: {} | null
@@ -22,7 +21,8 @@ export const UseLogin = create<LoginState>(set => ({
   ValidateStatus: async email => {
     if (email === '') {
       set({ error: 'Email is required' })
-      return 'NA'
+      
+return 'NA'
     } else {
       set({ error: null })
 
@@ -35,13 +35,16 @@ export const UseLogin = create<LoginState>(set => ({
           }
         }
       )
+
       if (response.ok) {
         const responseData = await response.json()
 
         if (responseData !== 'Activo') {
           set({ error: 'Usuario Inactivo, por favor contacte a su supervisor' })
         }
-        return responseData
+
+        
+return responseData
       } else {
         return 'NA'
       }
@@ -63,8 +66,10 @@ export const UseLogin = create<LoginState>(set => ({
           }
         }
       )
+
       if (response.ok) {
         const responseData = await response.json()
+
         set({ isVendor: responseData === 'Vendor' })
       }
     }
