@@ -167,6 +167,7 @@ export const GetProspectsCards = async (params) => {
 
     if (!response.ok) {
       const errorDetails = await response.json(); 
+      
       throw new Error(`Error fetching prospectos list: ${errorDetails.message || 'Unknown error'} (status: ${response.status})`);
     }
 

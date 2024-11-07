@@ -65,6 +65,7 @@ function CardsCrm() {
       typePlan: plantype,
       sellerId: SellerId
     };
+
     getdatoscards(param)
 
   }, [plantype, SellerId])
@@ -77,7 +78,9 @@ function CardsCrm() {
       setDataCards(resp)
     })
   }
+
   useEffect(() => {
+
     getdatoscards(param)
 
   }, [])
@@ -204,20 +207,12 @@ function CardsCrm() {
             subtitle={'Ultima Semana'}
             stats={String(formatCurrency(dataCards[0].commissionAmount))}
 
-            // stats={'$' + (commision.balanceTotal ? commision.balanceTotal.toLocaleString('en-US', {
-            //   minimumFractionDigits: 2,
-            //   maximumFractionDigits: 2,
-            // }) : '0.00')}
             avatarColor='success'
             avatarIcon='tabler-currency-dollar'
             avatarSkin='light'
             avatarSize={44}
             avatarIconSize={28}
             chipText=''
-            // chipText={'$' + (commision.porcentage.toFixed(2) ? commision.porcentage.toLocaleString('en-US', {
-            //   minimumFractionDigits: 2,
-            //   maximumFractionDigits: 2,
-            // }) : '0.00')}
             chipColor='success'
             chipVariant='tonal'
           />
