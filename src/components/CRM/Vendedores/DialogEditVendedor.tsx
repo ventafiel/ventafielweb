@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
-import { Avatar, Box, FormControlLabel, Grid, MenuItem, styled, Switch } from '@mui/material'
+import { Avatar, FormControlLabel, Grid, IconButton, MenuItem, Switch } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -14,6 +14,7 @@ import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { useDropzone } from 'react-dropzone'
+import classnames from 'classnames'
 
 import { Controller, useForm } from 'react-hook-form'
 import { GetCiudad, GetEmpleadoByID, GetPais, EditVendedor } from '@/libs/CRMApi/VendedoresRequest'
@@ -29,6 +30,7 @@ import type {
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
 import CustomSelectSellers from '../CustomSelectSellers'
+import { makeStyles } from '@mui/styles'
 
 type PropCreate = {
   open: boolean
@@ -38,32 +40,18 @@ type PropCreate = {
   dataProp?: VendedoresTableTypes
 }
 
-type FileProp = {
-  name: string
-  type: string
-  size: number
-}
 
-const StyledBox = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '219px', // Ajusta el tamaño según tus necesidades
-  height: '219px', // Ajusta el tamaño según tus necesidades
-  borderRadius: '50%', // Hace que el área sea circular
-  border: '2px  #ccc',
-  overflow: 'hidden',
-  backgroundColor: '#EEEDF0',
-  position: 'relative',
-  '& input': {
-    display: 'none'
+const useStyles = makeStyles({
+  avatar: {
+    width: 150,
+    height: 150
   },
-  '& img': {
+  image: {
     width: '100%',
     height: '100%',
-    objectFit: 'cover'
+    borderRadius: '50%'
   }
-}))
+})
 
 const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCreate) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -75,6 +63,12 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setUpdate] = useAtom(updateVendedor)
   const [SupV, setSupVe] = useState('0');
+  const [image, setImage] = useState<string | null>(null)
+  const [, setFiles] = useState<File[]>([])
+  const [newFoto, setNewFoto] = useState<string>("")
+
+
+  const classes = useStyles()
 
 
   useEffect(() => {
@@ -110,21 +104,70 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
     onClose()
   }
 
-  const [files, setFiles] = useState<File[]>([])
 
   const { getRootProps, getInputProps } = useDropzone({
-    multiple: false,
+    maxFiles: 1,
+    maxSize: 2000000,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      const file = acceptedFiles[0]
+
+      UploadFile(file)
+
+      const reader = new FileReader()
+
+      reader.onload = () => {
+        setImage(reader.result as string)
+      }
+
+      reader.readAsDataURL(file)
+
+
+
     }
   })
 
-  const img = files.map((file: FileProp) => (
-    <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
-  ))
+  const UploadFile = async (paramFile: File) => {
+    const file = paramFile
+
+    const formulario = new FormData()
+
+    formulario.append('file', file)
+
+    try {
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      if (!resp.ok) {
+        throw new Error(`HTTP error! Status: ${resp.status}`)
+      }
+
+      const res = await resp.json()
+
+      console.log('API response:', res)
+
+      const { url } = res
+
+      if (url) {
+
+        setImage(url)
+        setNewFoto(url)
+
+      } else {
+        console.error('URL not found in the response')
+      }
+    } catch (error) {
+      console.error('Error uploading file:', error)
+    }
+
+    return null;
+  }
+
 
   const {
     control,
@@ -198,7 +241,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
         turn: 0, /// Turno
         imageUrl: '',
         pertainingCompany: '', /// requered
-        urlimagen: '/static/images/avatar-2.jpg',
+        urlimagen: '',
         id: 0
       }
     }
@@ -287,6 +330,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
     const isValid = await trigger()
 
     if (isValid) {
+
+      const foto = newFoto
+
       const params = {
         ...data,
         employeeid: dataProp?.empleadoid ?? 0,
@@ -353,9 +399,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
           status: data.employee.status, // Requered
           superVisorID: Number(valor.sellerId), // Requered
           turn: data.employee.turn, // Turno
-          imageUrl: data.employee.imageUrl,
+          imageUrl: foto == "" ? data.employee.imageUrl : foto,
           pertainingCompany: data.employee.pertainingCompany, // Requered
-          urlimagen: data.employee.urlimagen,
+          urlimagen: foto == "" ? data.employee.imageUrl : foto,
           UserID: data.employee.UserID,
           Id: data.employee.id
         }
@@ -366,12 +412,13 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
       })
       onCloseUpdate()
       reset()
+      setImage(null)
+      setNewFoto("")
     }
   }
 
 
   const handleSellerSelect = (selectedSellerId: string) => {
-    console.log('selecionaron algo ', selectedSellerId)
     setSupVe(selectedSellerId);
 
     // setSeller(selectedSellerId)
@@ -427,21 +474,20 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                     alignItems: 'center'
                   }}
                 >
-                  <StyledBox {...getRootProps({ className: 'dropzone' })}>
+                  <div {...getRootProps()} style={{ display: 'inline-block' }} className='step-23'>
                     <input {...getInputProps()} />
-                    {dataProp?.foto ? (
-                      <img src={String(dataProp.foto)} alt='Uploaded' />
-                    ) : files.length ? (
-                      img
-                    ) : (
-                      <div className='flex items-center flex-col'>
-                        <br />
-                        <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                          <i className='tabler-camera-plus' />
-                        </Avatar>
-                      </div>
-                    )}
-                  </StyledBox>
+                    <IconButton component='span' sx={{ marginRight: 10 }}>
+                      <Avatar variant='circular' className={classes.avatar}>
+                        {image ? (
+                          <img src={image} alt='Uploaded' className={classes.image} />
+                        ) : dataProp?.foto ? (
+                          <img src={String(dataProp?.foto)} alt='Uploaded' className={classes.image} />
+                        ) : (
+                          <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
+                        )}
+                      </Avatar>
+                    </IconButton>
+                  </div>
                 </Grid>
                 <Grid item xs={9}>
                   <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>

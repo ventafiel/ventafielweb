@@ -60,9 +60,6 @@ const StyledBox = styled(Box)(() => ({
 const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const handleClose = () => {
-    onClose()
-  }
 
   const [files, setFiles] = useState<File[]>([])
 
@@ -70,6 +67,12 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
   const [paisid, setPaisId] = useState(0)
   const [puedeCrear, setPuedeCrear] = useState(false)
+  const [, setImage] = useState<string | null>(null)
+
+  const handleClose = () => {
+    setFiles([])
+    onClose()
+  }
 
   useEffect(() => {
     GetPais().then(response => {
@@ -86,18 +89,69 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   }, [paisid])
 
   const { getRootProps, getInputProps } = useDropzone({
-    multiple: false,
+    maxFiles: 1,
+    maxSize: 2000000,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+
+      const file = acceptedFiles[0]
+      const reader = new FileReader()
+
+      reader.onload = () => {
+        setImage(reader.result as string)
+      }
+
+      reader.readAsDataURL(file)
     }
   })
 
   const img = files.map((file: FileProp) => (
     <img key={file.name} alt={file.name} className='single-file-image' src={URL.createObjectURL(file as any)} />
   ))
+
+  const UploadFile = async () => {
+    if (files.length > 0 && files.length === 1) {
+      const file = files[0]
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      try {
+        const resp = await fetch('/api/Empresa', {
+          body: formulario,
+          method: 'POST'
+        })
+
+        if (!resp.ok) {
+          throw new Error(`HTTP error! Status: ${resp.status}`)
+        }
+
+        const res = await resp.json()
+
+        console.log('API response:', res)
+
+        const { url } = res
+
+        if (url) {
+
+          return url
+
+        } else {
+          console.error('URL not found in the response')
+        }
+      } catch (error) {
+        console.error('Error uploading file:', error)
+      }
+    } else {
+      console.log('No file selected or multiple files selected')
+    }
+
+    return null;
+  }
 
   const {
     control,
@@ -180,6 +234,9 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     const isValid = await trigger()
 
     if (isValid) {
+
+      const urlFotoVendedor = await UploadFile();
+
       const params = {
         ...data,
         firstName: data.employee.name,
@@ -244,9 +301,9 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           status: data.employee.status, // Requered
           superVisorID: Number(valor.sellerId), // Requered
           turn: data.employee.turn, // Turno
-          imageUrl: data.employee.imageUrl,
+          imageUrl: urlFotoVendedor ? urlFotoVendedor : '',
           pertainingCompany: 'TB', // Requered
-          urlimagen: data.employee.urlimagen
+          urlimagen: urlFotoVendedor ? urlFotoVendedor : ''
         }
       }
 
@@ -270,6 +327,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       }
       )
       onCloseUpdate()
+      setFiles([])
       reset()
     }
   }
