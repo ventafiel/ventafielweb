@@ -9,7 +9,7 @@ export default function ComisionesPage() {
     <div>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <CardsCrm />
+          <CardsCrm plantype='' selectedSellerId='' />
         </Grid>
         <Grid item xs={12}>
           <TableComisiones></TableComisiones>

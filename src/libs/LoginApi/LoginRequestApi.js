@@ -1,30 +1,35 @@
 'use client'
 import { AuthApI } from '../ApiConfi'
 
+const loginUser = async params => {
+  const response = await fetch(`${AuthApI}/Ncfmovil/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json' // Specify JSON content type
+    },
+    body: JSON.stringify({
+      user: params.user,
+      password: params.password,
+      tipo: params.tipo
+    })
+  })
+
+  const responseData = await response.json()
+
+  return {
+    statuscode: response.status,
+    responseMessage: responseData
+  }
+}
+
 export const AuthLogin = async params => {
   try {
-    const response = await fetch(`${AuthApI}/Ncfmovil/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json' // Specify JSON content type
-      },
-      body: JSON.stringify({
-        user: params.user,
-        password: params.password,
-        tipo: params.tipo
-      })
-    });
-
-    const responseData  = await response.json();
-
-    return {
-      statuscode: response.status,
-      responseMessage: responseData 
-    };
+    // sigue con el login
+    return loginUser(params)
   } catch (error) {
-    throw new Error(`Error en la autenticación: ${error.message}`);
+    throw new Error(`Error en la autenticación: ${error.message}`)
   }
-};
+}
 
 export const AuthInfo = async token => {
   try {
@@ -81,7 +86,7 @@ export const ChangePasswordUserPlataforma = async (params, empresaid = null) => 
     if (!response.ok) {
       throw new Error('Network response was not ok')
     }
-    
+
     return await response.json()
   } catch (error) {
     console.error('Error changing password:', error)
