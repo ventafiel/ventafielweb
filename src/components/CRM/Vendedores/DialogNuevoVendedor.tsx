@@ -21,6 +21,8 @@ import { GetCiudad, GetPais, InsertVendedor } from '@/libs/CRMApi/VendedoresRequ
 import type { Ciudad, Pais, VendedoresModel } from '@/types/apps/CRM/VendedoresTableTypes'
 import Swal from 'sweetalert2'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { updateVendedor } from '@/components/Tutorial/atom'
+import { useAtom } from 'jotai'
 
 type PropCreate = {
   open: boolean
@@ -68,6 +70,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const [paisid, setPaisId] = useState(0)
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setImage] = useState<string | null>(null)
+  const [, setUpdate] = useAtom(updateVendedor)
 
   const handleClose = () => {
     setFiles([])
@@ -313,7 +316,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           Swal.fire({
             icon: 'success',
             title: 'Vendedor',
-            preConfirm: () => location.reload(),
+            preConfirm: () => setUpdate(prev => !prev),
             text: 'Vendedor Creado con exito'
           })
         }
