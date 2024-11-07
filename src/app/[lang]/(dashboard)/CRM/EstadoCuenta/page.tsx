@@ -8,7 +8,7 @@ const EstadoCuenta = () => {
       {/* <h1>HOLA NUEVO MUNDO CRM</h1> */}
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <CardsCrm plantype='' selectedSellerId='' />
+          <CardsCrm />
         </Grid>
         <Grid item xs={12}>
           <TableEstadoCuentaCRM />

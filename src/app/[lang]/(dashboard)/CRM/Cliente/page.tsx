@@ -9,7 +9,7 @@ export default function CRM() {
     <>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <CardsCrm plantype='=' selectedSellerId=']' />
+          <CardsCrm />
         </Grid>
         <Grid item xs={12}>
           <TablaClientes />
