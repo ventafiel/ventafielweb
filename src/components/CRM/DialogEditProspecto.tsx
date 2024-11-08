@@ -105,7 +105,6 @@ type PropCreate = {
 
 const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
 
-
   const handlerClose = () => {
     onClose()
   }
@@ -228,7 +227,6 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     }
 
     EditProspecto(params).then((resp) => {
-      console.log("resp de edicion: ", resp)
 
       Swal.fire({
         icon: 'success',

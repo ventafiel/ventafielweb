@@ -44,11 +44,15 @@ function CardsCrm() {
   }]);
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('es-ES', {
+    const formattedValue = new Intl.NumberFormat('es-ES', {
       style: 'currency',
-      currency: 'USD'
-    }).format(value)
-  }
+      currency: 'USD',
+      currencyDisplay: 'narrowSymbol'
+    }).format(value);
+
+    return `US$ ${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
+  };
+
 
   const param = {
     companyCode: valor.companycode,
@@ -97,11 +101,8 @@ function CardsCrm() {
         } = result;
 
         if (sales) {
-          // console.info(sales)
-          Setsales(sales)
 
-          //Setsales(prev => { return { ...prev, data: sales } });
-          //console.info('local value', localsales)
+          Setsales(sales)
 
           const _totalDisplay = sales.reduce((prev: number, current: number) => {
             return prev + current;
@@ -124,8 +125,6 @@ function CardsCrm() {
         if (commisionByUsers) {
           SetcommisionByUsers(commisionByUsers);
         }
-
-        // console.log(result)
 
         if (prospects) {
           setSeriesProspectos(prospects.map((_c: Prospect) => (
