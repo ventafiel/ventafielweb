@@ -58,6 +58,8 @@ import CustomAvatar from '@/@core/components/mui/Avatar';
 import Swal from 'sweetalert2';
 import CustomSelectVendedores from './CustomSelectVendedores';
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
+import { updateCards } from '@/components/Tutorial/atom';
+import { useAtom } from 'jotai';
 
 
 declare module '@tanstack/table-core' {
@@ -136,6 +138,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const [contador, setContador] = useState(1);
   const [isLoading, setIsLoading] = useState(true)
   const [update, setUpdate] = useState(false)
+  const [, setUpdateCards] = useAtom(updateCards)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
   const [supervisorId, setSupervisorId] = useState<number>(0)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
@@ -246,6 +249,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           setIsLoading(true);
           DeleteProspecto(rowdata.id).then(() => {
             setUpdate(prev => !prev)
+            setUpdateCards(prev => !prev)
           });
           Swal.fire(
             'Eliminado!',
@@ -273,6 +277,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
     setOpenNuevo(false);
     setOpenEdit(false);
     setUpdate(prev => !prev)
+    setUpdateCards(prev => !prev)
   };
 
 

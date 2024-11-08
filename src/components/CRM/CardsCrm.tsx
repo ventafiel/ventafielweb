@@ -41,6 +41,7 @@ function CardsCrm() {
   const [, SetcommisionByUsers] = useState([])
   const [, SetTotalDisplay] = useState(0)
   const [, SetAvgProsp] = useState(0)
+  const [update] = useAtom(updateCards)
 
 
   const [dataCards, setDataCards] = useState<DataCardsRequest[]>([{
@@ -102,7 +103,7 @@ function CardsCrm() {
 
     getdatoscards(param)
 
-  }, [plantype, SellerId])
+  }, [plantype, SellerId, update])
 
 
 
