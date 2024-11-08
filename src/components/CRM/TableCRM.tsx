@@ -162,7 +162,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
         pageNumber: 1,
         typePlan: typePlanFilter,
         sellerId: vendorCode,
-        supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId
+        supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
+        currentUserId: valor.usuarioid
       };
 
       // aplicando algunas validaciones de campos
@@ -181,13 +182,13 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
         return;
       }
 
-      if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
+      /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
         setIsLoading(false);
 
         return;
-      }
+      } */
 
-      if (param.sellerId === '' && userInfo.correo === "abalaguer@tennosbusiness.com" && supervisorId == 4) {
+      if (param.sellerId === '') {
 
         param.sellerId = '0';
       }

@@ -12,7 +12,8 @@ export const GetProspectosList = async params => {
         pageNumber: params.pageNumber,
         typePlan: params.typePlan,
         sellerId: params.sellerId,
-        supervisorId: params.supervisorId
+        supervisorId: params.supervisorId,
+        currentUserId: params.currentUserId
       })
     })
 
@@ -150,8 +151,7 @@ export const GetAllSupervisor = async () => {
   }
 }
 
-
-export const GetProspectsCards = async (params) => {
+export const GetProspectsCards = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/GetProspectsCards`, {
       method: 'POST',
@@ -166,15 +166,17 @@ export const GetProspectsCards = async (params) => {
     })
 
     if (!response.ok) {
-      const errorDetails = await response.json(); 
-      
-      throw new Error(`Error fetching prospectos list: ${errorDetails.message || 'Unknown error'} (status: ${response.status})`);
+      const errorDetails = await response.json()
+
+      throw new Error(
+        `Error fetching prospectos list: ${errorDetails.message || 'Unknown error'} (status: ${response.status})`
+      )
     }
 
-    return await response.json();
+    return await response.json()
   } catch (error) {
-    console.error("Error en GetProspectsCards:", error.message);
-    throw new Error(error.message);
+    console.error('Error en GetProspectsCards:', error.message)
+    throw new Error(error.message)
   }
 }
 
