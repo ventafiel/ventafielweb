@@ -177,3 +177,17 @@ export const GetProspectsCards = async (params) => {
     throw new Error(error.message);
   }
 }
+
+
+
+export const GetCommisionUsingProspect = async (params) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetCommisionUsingProspect?VendorCode=${params.VendorCode}&VendorCodeTo=${params.VendorCodeTo}`, {
+      method: 'GET'
+    })
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

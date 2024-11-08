@@ -2,12 +2,12 @@
 import { Grid } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 
-import CardStatsVertical from '../card-statistics/Vertical'
-import LineAreaDailySalesChart2 from '../GiftCard/LineAreaDailySalesChart'
-import ChartReviewCRM from './ChartReviewCRM'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
-import { GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
+import { GetCommisionUsingProspect, GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
 import { useDataSeller } from '@/store/datafilterStore'
+import ProspectosAmount from './ProspectosAmount'
+import SalesPersonCardPro from './SalesPersonCardPro'
+import CardStatsVertical from '../card-statistics/Vertical'
 
 interface Prospect {
   prospectosqty: number;
@@ -25,15 +25,21 @@ function CardsCrm() {
     prospectAmount: number;
     commissionAmount: number;
   }
+  type NewDataCardsRequest = {
+    implementacionCommision: number;
+    transaccionCommision: number;
+    usuarioApCommision: number;
+    totalCommision: number;
+  }
 
 
   // const series = { data: [300, 150, 120, 400, 250, 200, 180, 130, 110, 160, 170, 140, 190, 210, 220, 230, 240, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380] };
   // const seriesP = { data: [104, 75, 95, 37] }
   const [, setSeriesProspectos] = useState<number[]>(Array(4).fill(0))
-  const [localsales, Setsales] = useState<number[]>(Array(12).fill(0))
+  const [, Setsales] = useState<number[]>(Array(12).fill(0))
   const [, SetCommision] = useState({ balanceTotal: 0, porcentage: 0 })
   const [, SetcommisionByUsers] = useState([])
-  const [totalDisplay, SetTotalDisplay] = useState(0)
+  const [, SetTotalDisplay] = useState(0)
   const [, SetAvgProsp] = useState(0)
 
 
@@ -43,22 +49,46 @@ function CardsCrm() {
     commissionAmount: 0
   }]);
 
+
+  const [newdataCards, setnewdataCards] = useState<NewDataCardsRequest>({
+    implementacionCommision: 0,
+    transaccionCommision: 0,
+    usuarioApCommision: 0,
+    totalCommision: 0
+  });
+
+  const [newdataCardSupervisor, setnewdataCardSupervisor] = useState<NewDataCardsRequest>({
+    implementacionCommision: 0,
+    transaccionCommision: 0,
+    usuarioApCommision: 0,
+    totalCommision: 0
+  });
+
   const formatCurrency = (value: number) => {
-    const formattedValue = new Intl.NumberFormat('es-ES', {
+    const formattedValue = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
       currencyDisplay: 'narrowSymbol'
     }).format(value);
 
-    return `US$ ${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
+    return `US ${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
   };
-
 
   const param = {
     companyCode: valor.companycode,
     pageNumber: 1,
     typePlan: plantype,
     sellerId: SellerId
+  };
+
+  const paramnewcards = {
+    VendorCode: SellerId == 'todos' ? valor.sellerId : SellerId,
+    VendorCodeTo: 0,
+  };
+
+  const paramnewcardsSup = {
+    VendorCodeTo: valor.sellerId,
+    VendorCode: valor.sellerId
   };
 
   useEffect(() => {
@@ -83,9 +113,29 @@ function CardsCrm() {
     })
   }
 
+  const MethodCommisionUsingProspect = (param: any) => {
+
+    GetCommisionUsingProspect(param).then((resp) => {
+      setnewdataCards(resp)
+
+      // setDataCards(resp)
+    })
+  }
+
+
+
+  const MethodCommisionUsingProspectSup = (param: any) => {
+    GetCommisionUsingProspect(param).then((resp) => {
+
+      setnewdataCardSupervisor(resp)
+    })
+  }
+
   useEffect(() => {
 
     getdatoscards(param)
+    MethodCommisionUsingProspect(paramnewcards)
+    MethodCommisionUsingProspectSup(paramnewcardsSup)
 
   }, [])
 
@@ -149,7 +199,18 @@ function CardsCrm() {
   }, [valor.sellerId])
 
 
+  useEffect(() => {
 
+    const paramnewcards = {
+      VendorCode: Number(SellerId) == 0 ? valor.sellerId : SellerId,
+      VendorCodeTo: 0,
+    };
+
+    MethodCommisionUsingProspect(paramnewcards)
+
+
+
+  }, [SellerId])
 
 
   return (
@@ -164,10 +225,10 @@ function CardsCrm() {
             series={[{ data: seriesProspectos }]}
             Total=''
           ></DistributedBarChartOrder> */}
-          <CardStatsVertical
+          <ProspectosAmount
             stats={String(formatCurrency(dataCards[0].prospectAmount))}
             avatarColor='error'
-            avatarIcon='tabler-credit-card'
+            avatarIcon='tabler-currency-dollar'
             title={'Prospectos'}
             subtitle={''}
             avatarSkin='light'
@@ -177,14 +238,43 @@ function CardsCrm() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <LineAreaDailySalesChart2
-            title={'Ventas'}
-            Subtitulo={'Ultimo Mes'}
-            total={totalDisplay}
-            series={[{ data: localsales }]}
+        <Grid item xs={12} sm={6} md={4} lg={3.5}>
+          <SalesPersonCardPro
+            DatosTransacciones={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
+            DatosUsuariosApp={String(formatCurrency(newdataCardSupervisor.usuarioApCommision))}
+            DatosImplementacion={String(formatCurrency(newdataCardSupervisor.implementacionCommision))}
+            avatarColor='info'
+            avatarIcon='tabler-wallet'
+            title={'Proyeccion de Supervisor'}
+            subtitle={''}
+            avatarSkin='light'
+            chipColor='primary'
+            chipText={String(dataCards[0].prospectCount)}
+            chipVariant='tonal'
+            total={String(formatCurrency(newdataCardSupervisor.totalCommision))}
+
           />
+
         </Grid>
+
+        <Grid item xs={12} sm={6} md={4} lg={3.5}>
+          <SalesPersonCardPro
+            DatosTransacciones={String(formatCurrency(newdataCards.transaccionCommision))}
+            DatosUsuariosApp={String(formatCurrency(newdataCards.usuarioApCommision))}
+            DatosImplementacion={String(formatCurrency(newdataCards.implementacionCommision))}
+            avatarColor='primary'
+            avatarIcon='tabler-wallet'
+            title={'Proyeccion de Vendedores'}
+            subtitle={''}
+            avatarSkin='light'
+            chipColor='error'
+            chipText={String(dataCards[0].prospectCount)}
+            chipVariant='tonal'
+            total={String(formatCurrency(newdataCards.totalCommision))}
+          />
+
+        </Grid>
+
 
         <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatsVertical
@@ -200,7 +290,7 @@ function CardsCrm() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        {/* <Grid item xs={12} sm={6} md={4} lg={2}>
           <CardStatsVertical
             title={'Proyeccion Comisiones'}
             subtitle={'Ultima Semana'}
@@ -215,24 +305,12 @@ function CardsCrm() {
             chipColor='success'
             chipVariant='tonal'
           />
-        </Grid>
-
+        </Grid> */}
+        {/* 
         <Grid item xs={12} sm={6} md={4} lg={4}>
           <ChartReviewCRM />
-          {/* <CardStatsVertical
-            title={''}
-            subtitle={''}
-            stats={''}
-            avatarColor='error'
-            avatarIcon='tabler-credit-card'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText={''}
-            chipColor='error'
-            chipVariant='tonal'
-          /> */}
-        </Grid>
+ 
+        </Grid> */}
 
 
       </Grid>
