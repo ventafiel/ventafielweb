@@ -13,7 +13,7 @@ export const GetProspectosList = async params => {
         typePlan: params.typePlan,
         sellerId: params.sellerId,
         supervisorId: params.supervisorId,
-        currentUserId: params.currentUserId
+        currentUserEmail: params.currentUserEmail
       })
     })
 
