@@ -7,13 +7,13 @@ type Props = {
 
     ValorData: (datos: String) => void
     size: string
-    valordefecto?: string
+    valordefecto: string
 }
 
 
-export default function FiltroTipoPlan({ ValorData, size }: Props) {
+export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props) {
 
-    const [Data, SetData] = useState("Todos");
+    const [Data, SetData] = useState(valordefecto);
 
     const dataFiltro = [
         {
@@ -40,7 +40,6 @@ export default function FiltroTipoPlan({ ValorData, size }: Props) {
 
 
     useEffect(() => {
-        console.log(Data)
 
         if (Data === "Todos") {
             ValorData("")

@@ -179,6 +179,8 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
     });
 
+
+
     const onSubmit = async (data: FormDataType) => {
         const isValid = await trigger()
 
@@ -414,7 +416,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                         <Grid item xs={12} sm={6} md={4} lg={4}>
                             <Typography>Tipo de Plan</Typography>
 
-                            <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={prospeInfo?.typePlan} />
+                            <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={String(prospeInfo?.typePlan)} />
 
                         </Grid>
                         <Grid item xs={12} sm={4} md={4} lg={4}>
