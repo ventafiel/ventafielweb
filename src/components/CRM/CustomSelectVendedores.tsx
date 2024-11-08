@@ -31,7 +31,15 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
       setSellerId(valor.sellerId)
     }
 
-    GetFilterVendedorBySupervisorId(supervisor)
+    let supervisorParam = supervisor
+
+    if (supervisor == 0 && valor.sellerId !== '4') {
+
+      supervisorParam = valor.sellerId
+
+    }
+
+    GetFilterVendedorBySupervisorId(supervisorParam)
       .then(response => {
         if (Array.isArray(response)) {
 
@@ -46,6 +54,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
         }
       })
+
   }, [supervisor])
 
 
