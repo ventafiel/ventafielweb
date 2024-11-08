@@ -8,6 +8,8 @@ import ChartReviewCRM from './ChartReviewCRM'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
 import { GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
 import { useDataSeller } from '@/store/datafilterStore'
+import { useAtom } from 'jotai'
+import { updateCards } from '@/components/Tutorial/atom';
 
 interface Prospect {
   prospectosqty: number;
@@ -35,6 +37,7 @@ function CardsCrm() {
   const [, SetcommisionByUsers] = useState([])
   const [totalDisplay, SetTotalDisplay] = useState(0)
   const [, SetAvgProsp] = useState(0)
+  const [update] = useAtom(updateCards)
 
 
   const [dataCards, setDataCards] = useState<DataCardsRequest[]>([{
@@ -72,7 +75,7 @@ function CardsCrm() {
 
     getdatoscards(param)
 
-  }, [plantype, SellerId])
+  }, [plantype, SellerId, update])
 
 
 

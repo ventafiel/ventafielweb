@@ -11,8 +11,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [data, setData] = useState<Array<SellerType>>([])
 
-  const defaultValue = valor.sellerId !== '4' ? "todos" : valor.sellerId
-  const [sellerId, setSellerId] = useState<string>(defaultValue)
+  const [sellerId, setSellerId] = useState<string>("todos")
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -22,16 +21,17 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
   useEffect(() => {
 
-    if (valor.sellerId == '4') {
+    setSellerId("todos")
 
-      setSellerId("todos")
+    let supervisorParam = supervisor
 
-    } else {
+    if (supervisor == 0 && valor.sellerId !== '4') {
 
-      setSellerId(valor.sellerId)
+      supervisorParam = valor.sellerId
+
     }
 
-    GetFilterVendedorBySupervisorId(supervisor)
+    GetFilterVendedorBySupervisorId(supervisorParam)
       .then(response => {
         if (Array.isArray(response)) {
 
@@ -46,6 +46,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
         }
       })
+
   }, [supervisor])
 
 
@@ -70,12 +71,11 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
   return (
     <>
       <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]'>
-        {
-          valor.sellerId == '4' ? (
-            <MenuItem value="todos">
-              Todos los Vendedores
-            </MenuItem>
-          ) : (<></>)}
+
+        <MenuItem value="todos">
+          Todos los Vendedores
+        </MenuItem>
+
         {data.map(option => (
           <MenuItem key={option.usuarioid} value={option.sellerId}>
             <div className='flex items-center'>
