@@ -29,6 +29,7 @@ export type ProspectosTableTypes = {
   countryName: string
   bandera: string
   statusProcpects?: number
+  facturacionTransaccion?: number
   customerCode?: string
   contactCode?: string
   contactAddressTwo?: string

@@ -304,11 +304,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
       setColumnFilters((old) => old.filter((f) => f.id !== 'typePlan'));
     }
 
-    // Depuración: Verificar los filtros de columna
   }, [typePlanFilter]);
 
   const handleSellerSelect = (selectedSellerId: string) => {
-    console.log(selectedSellerId)
 
     setSeller(selectedSellerId)
 
@@ -550,6 +548,19 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
+      columnHelper.accessor('facturacionTransaccion', {
+        header: 'Facturación por transacciones',
+        cell: ({ row }) => (
+          <div className='flex items-center justify-center gap-3 column-width'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.facturacionTransaccion}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
       columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
@@ -753,7 +764,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                   </CustomTextField>) : (<div></div>)
               }
               <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
-              <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' />
+              <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
 
 
             </div>
