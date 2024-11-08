@@ -151,6 +151,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
   const LoadData = async () => {
 
+    setData([]);
+
     setIsLoading(true);
 
     try {
