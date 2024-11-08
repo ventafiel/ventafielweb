@@ -165,7 +165,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
         typePlan: typePlanFilter,
         sellerId: vendorCode,
         supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
-        currentUserId: valor.usuarioid
+        currentUserEmail: valor.correo
       };
 
       // aplicando algunas validaciones de campos
