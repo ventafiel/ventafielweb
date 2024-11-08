@@ -226,7 +226,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       SucursalesAmount: e.SucursalesAmount
     }
 
-    EditProspecto(params).then((resp) => {
+    EditProspecto(params).then(() => {
 
       Swal.fire({
         icon: 'success',
