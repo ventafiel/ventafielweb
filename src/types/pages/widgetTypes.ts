@@ -32,7 +32,7 @@ export type CardStatsHorizontalProps = {
 export type CardStatsVerticalProps = {
   title: string
   subtitle: string
-  stats: string
+  stats?: string
   avatarIcon: string
   avatarSize?: number
   avatarIconSize?: number
@@ -42,6 +42,10 @@ export type CardStatsVerticalProps = {
   chipColor?: ThemeColor
   chipVariant?: ChipProps['variant']
   size?: string
+  DatosTransacciones?: string
+  DatosUsuariosApp?: string
+  DatosImplementacion?: string
+  total?: string
 }
 
 export type CardStatsWithAreaChartProps = {

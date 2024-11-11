@@ -13,6 +13,8 @@ export const GetProspectosList = async params => {
         typePlan: params.typePlan,
         sellerId: params.sellerId,
         supervisorId: params.supervisorId,
+        currentUserEmail: params.currentUserEmail,
+        supervisorId: params.supervisorId,
         currentUserEmail: params.currentUserEmail
       })
     })
@@ -151,6 +153,7 @@ export const GetAllSupervisor = async () => {
   }
 }
 
+// export const GetProspectsCards = async params => {
 export const GetProspectsCards = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/GetProspectsCards`, {
@@ -177,5 +180,19 @@ export const GetProspectsCards = async params => {
   } catch (error) {
     console.error('Error en GetProspectsCards:', error.message)
     throw new Error(error.message)
+  }
+}
+
+
+
+export const GetCommisionUsingProspect = async (params) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetCommisionUsingProspect?VendorCode=${params.VendorCode}&VendorCodeTo=${params.VendorCodeTo}`, {
+      method: 'GET'
+    })
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
   }
 }
