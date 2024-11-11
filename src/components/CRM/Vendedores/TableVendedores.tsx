@@ -266,7 +266,7 @@ const TableVendedores = () => {
           }
         }
       })
-    } else if (seller == "" && valor.sellerId !== '4') {
+    } else if (seller == "" || seller == "0" && valor.sellerId !== '4') {
       GetVendedoresList(valor.sellerId).then(response => {
 
         if (Array.isArray(response)) {
