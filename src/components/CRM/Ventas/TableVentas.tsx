@@ -157,7 +157,7 @@ const TableVentas = () => {
       CompanyId: valor.companycode,
       year: year,
       CodeProductSales: CodeProductSales,
-      seller: seller
+      seller: seller == 0 && valor.sellerId != '4' ? (valor.sellerId.length == 1 ? `0${valor.sellerId}` : valor.sellerId) : seller, // TODO agregar logica para esto en el backend
     }
 
     GetVentasList(param).then(response => {
