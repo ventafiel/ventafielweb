@@ -13,7 +13,7 @@ export const GetProspectosList = async params => {
         typePlan: params.typePlan,
         sellerId: params.sellerId,
         supervisorId: params.supervisorId,
-        currentUserEmail: params.currentUserEmail
+        currentUserEmail: params.currentUserEmail,
         supervisorId: params.supervisorId,
         currentUserEmail: params.currentUserEmail
       })
@@ -153,7 +153,7 @@ export const GetAllSupervisor = async () => {
   }
 }
 
-export const GetProspectsCards = async params => {
+// export const GetProspectsCards = async params => {
 export const GetProspectsCards = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/GetProspectsCards`, {
