@@ -23,6 +23,9 @@ import Swal from 'sweetalert2'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
+import { UseLogin } from '@/store/loginStore'
+import './vendorStyles.css'
+
 
 type PropCreate = {
   open: boolean
@@ -62,9 +65,7 @@ const StyledBox = styled(Box)(() => ({
 const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-
   const [files, setFiles] = useState<File[]>([])
-
   const [pais, setPais] = useState<Array<Pais>>([])
   const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
   const [paisid, setPaisId] = useState(0)
@@ -155,6 +156,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     return null;
   }
 
+
+
   const {
     control,
     reset,
@@ -229,8 +232,9 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         imageUrl: '',
         pertainingCompany: '', /// requered
         urlimagen: '/static/images/avatar-2.jpg'
-      }
-    }
+      },
+
+    },
   })
 
   const onSubmit = async (data: VendedoresModel) => {
@@ -324,7 +328,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           Swal.fire({
             icon: 'error',
             title: 'Vendedor',
-            text: 'El correo digitado ya esta siendo ocupado por otro vendedor, Favor de digitar otro correo'
+            text: `Error from server : ${response}`,
+
           })
         }
       }
@@ -341,10 +346,57 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     return <CustomAvatar src={avatar} size={20} />
   }
 
+  function validarCorreo(correo: string): boolean {
+    // Expresión regular básica para validar correos electrónicos
+    const patronCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+    return patronCorreo.test(correo);
+  }
+
+
+  const VendorExist = UseLogin(state => state.VerifyEmial)
 
   const ValidaCorreo = async (correo: string) => {
-    console.log('ValidaCorreo', correo)
-    SetIsValidEmail(false)
+
+    if (validarCorreo(correo) === false) {
+      SetIsValidEmail(false)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de correo',
+        text: 'El correo digitado no es valido'
+        , customClass: {
+          container: 'my-swal'
+        }
+      })
+
+      return;
+    }
+
+
+    if (correo === '') {
+      SetIsValidEmail(true)
+
+      return
+    }
+
+    const Request = await VendorExist(correo)
+
+    if (Request === 'NoVendor') {
+      SetIsValidEmail(true)
+    } else {
+      SetIsValidEmail(false)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de correo',
+        text: 'El correo digitado ya esta siendo ocupado por otro vendedor, Favor de digitar otro correo'
+        , customClass: {
+          container: 'my-swal'
+        }
+      })
+    }
+
+    //SetIsValidEmail(false)
   }
 
   return (

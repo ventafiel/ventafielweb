@@ -17,6 +17,7 @@ import type { SystemMode } from '@core/types'
 
 // Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
+import { useState } from 'react'
 
 // Styled Components
 const MaskImg = styled('img')({
@@ -29,10 +30,15 @@ const MaskImg = styled('img')({
 })
 
 const NotFound = ({ mode }: { mode: SystemMode }) => {
+  const [datos, SetDatos] = useState({ tipoUsuariO: '' })
+
   // Vars
   const darkImg = '/images/pages/misc-mask-dark.png'
   const lightImg = '/images/pages/misc-mask-light.png'
-  const datos = JSON.parse(window.localStorage.getItem('Values')!)
+
+  if (typeof window !== "undefined") {
+    SetDatos(JSON.parse(window.localStorage.getItem('Values')!))
+  }
 
   // Hooks
   const theme = useTheme()
