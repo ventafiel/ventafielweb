@@ -21,8 +21,8 @@ export const UseLogin = create<LoginState>(set => ({
   ValidateStatus: async email => {
     if (email === '') {
       set({ error: 'Email is required' })
-      
-return 'NA'
+
+      return 'NA'
     } else {
       set({ error: null })
 
@@ -43,8 +43,7 @@ return 'NA'
           set({ error: 'Usuario Inactivo, por favor contacte a su supervisor' })
         }
 
-        
-return responseData
+        return responseData
       } else {
         return 'NA'
       }

@@ -71,6 +71,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setImage] = useState<string | null>(null)
   const [, setUpdate] = useAtom(updateVendedor)
+  const [IsValidEmail, SetIsValidEmail] = useState(true)
+
 
   const handleClose = () => {
     setFiles([])
@@ -158,6 +160,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     reset,
     handleSubmit,
     trigger,
+
     formState: { errors }
   } = useForm<VendedoresModel>({
     defaultValues: {
@@ -338,6 +341,12 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     return <CustomAvatar src={avatar} size={20} />
   }
 
+
+  const ValidaCorreo = async (correo: string) => {
+    console.log('ValidaCorreo', correo)
+    SetIsValidEmail(false)
+  }
+
   return (
     <>
       <Dialog
@@ -482,7 +491,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       <Controller
                         name='employee.email'
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: true, onBlur: (e) => ValidaCorreo(e.target.value) }}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
@@ -811,7 +820,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                   </Grid>
 
                   <Grid item>
-                    <Button variant='contained' type='submit' className='is-full sm:is-auto'>
+
+                    <Button variant='contained' type='submit' className='is-full sm:is-auto' disabled={IsValidEmail === false}>
                       Guardar
                     </Button>
                   </Grid>
