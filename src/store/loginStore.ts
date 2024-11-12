@@ -9,6 +9,7 @@ interface LoginState {
   setMessage: (message: string) => void
   ValidateStatus: (email: string) => Promise<string>
   CheckVendorRole: (email: string) => void
+  VerifyEmial: (email: string) => Promise<string>
 }
 
 export const UseLogin = create<LoginState>(set => ({
@@ -18,11 +19,30 @@ export const UseLogin = create<LoginState>(set => ({
   isVendor: false,
   setUser: user => set({ user }),
   setMessage: message => set({ error: message }),
+  VerifyEmial: async email => {
+    const response = await fetch(
+      `https://crm-vendedores.api.tennosbusiness.com/api/CRM/Vendedores/IsVendor?email=${email}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json' // Specify JSON content type
+        }
+      }
+    )
+
+    if (response.ok) {
+      const responseData = await response.json()
+
+      return responseData
+    }
+
+    return ''
+  },
   ValidateStatus: async email => {
     if (email === '') {
       set({ error: 'Email is required' })
-      
-return 'NA'
+
+      return 'NA'
     } else {
       set({ error: null })
 
@@ -43,8 +63,7 @@ return 'NA'
           set({ error: 'Usuario Inactivo, por favor contacte a su supervisor' })
         }
 
-        
-return responseData
+        return responseData
       } else {
         return 'NA'
       }
