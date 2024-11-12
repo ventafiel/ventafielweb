@@ -60,6 +60,7 @@ import CustomSelectVendedores from './CustomSelectVendedores';
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
 import { updateCards } from '@/components/Tutorial/atom';
 import { useAtom } from 'jotai';
+import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 
 
 declare module '@tanstack/table-core' {
@@ -146,6 +147,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
 
   const [seller, setSeller] = useState(defaultSellerId)
+  const { setSupSellerId } = DataSupSellerState();
 
 
 
@@ -227,6 +229,10 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
     LoadData()
   }, [typePlanFilter, seller, update, supervisorId])
 
+
+  useEffect(() => {
+    setSupSellerId(String(supervisorId));
+  }, [supervisorId])
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
 
     if (type === 0) {
@@ -335,6 +341,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
     if (valor.sellerId === 4 && supervisorId === 4) {
       setSupervisorId(0)
+
     }
 
 
@@ -749,7 +756,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
               />
               {
                 valor.sellerId == '4' ? (
-                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                  <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'>
                     <MenuItem value={0} >
                       Todos los Supervisores
                     </MenuItem>

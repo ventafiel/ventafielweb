@@ -8,6 +8,8 @@ import { useDataSeller } from '@/store/datafilterStore'
 import ProspectosAmount from './ProspectosAmount'
 import SalesPersonCardPro from './SalesPersonCardPro'
 import CardStatsVertical from '../card-statistics/Vertical'
+import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
+import Overview from './Overview'
 
 interface Prospect {
   prospectosqty: number;
@@ -17,6 +19,7 @@ interface Prospect {
 
 function CardsCrm() {
   const { SellerId, plantype } = useDataSeller();
+  const { SupSellerId } = DataSupSellerState();
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -103,6 +106,12 @@ function CardsCrm() {
     getdatoscards(param)
 
   }, [plantype, SellerId])
+  useEffect(() => {
+    console.log(SupSellerId)
+    console.log(SellerId)
+
+
+  }, [SupSellerId, SellerId])
 
 
 
@@ -118,7 +127,6 @@ function CardsCrm() {
     GetCommisionUsingProspect(param).then((resp) => {
       setnewdataCards(resp)
 
-      // setDataCards(resp)
     })
   }
 
@@ -139,10 +147,6 @@ function CardsCrm() {
 
   }, [])
 
-
-
-
-
   useEffect(() => {
 
     GetCards({ vendorCode: valor.sellerId, year: 2024 })
@@ -162,10 +166,7 @@ function CardsCrm() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           });
-
           SetTotalDisplay(formattedTotalDisplay);
-
-
         }
 
         if (commisionProjected) {
@@ -201,30 +202,63 @@ function CardsCrm() {
 
   useEffect(() => {
 
+
+    const paramnewcardsSup = {
+      VendorCode: SupSellerId,
+      VendorCodeTo: SellerId
+    };
+
+    MethodCommisionUsingProspectSup(paramnewcardsSup)
+
+  }, [SellerId])
+
+  useEffect(() => {
+
     const paramnewcards = {
-      VendorCode: Number(SellerId) == 0 ? valor.sellerId : SellerId,
+      VendorCode: Number(SupSellerId),
       VendorCodeTo: 0,
     };
 
     MethodCommisionUsingProspect(paramnewcards)
 
 
+  }, [SupSellerId])
 
-  }, [SellerId])
 
 
   return (
     <div>
       <Grid container spacing={6}>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          {/* <DistributedBarChartOrder
-            title={'Prospectos'}
-            subheader={'Ultima Semana'}
-            Porcertanje={String(avgPros) + '%'}
-            actionSelectedColor={'#B0BEC5'}
-            series={[{ data: seriesProspectos }]}
-            Total=''
-          ></DistributedBarChartOrder> */}
+        <Grid item xs={12} sm={6} md={4} lg={6}>
+          <Overview
+            title='Mis Comisiones de ventas Proyectadas'
+            FirtsAmount={String(formatCurrency(newdataCards.implementacionCommision))}
+            FirtsTitle='Implementacion'
+            SecondAmount={String(formatCurrency(newdataCards.usuarioApCommision))}
+            SecondTitle='Usuarios App'
+            ThirdAmount={String(formatCurrency(newdataCards.transaccionCommision))}
+            ThirdTitle='5% Transacciones'
+            TotalAmount={String(formatCurrency(newdataCards.totalCommision))}
+          />
+
+
+        </Grid>
+        <Grid item xs={12} sm={6} md={4} lg={6}>
+          <Overview
+            title='Mis Comisiones por Supervision Proyectadas'
+            FirtsAmount={String(formatCurrency(newdataCardSupervisor.implementacionCommision))}
+            FirtsTitle='Implementacion'
+            SecondAmount={String(formatCurrency(newdataCardSupervisor.usuarioApCommision))}
+            SecondTitle='Usuarios App'
+            ThirdAmount={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
+            ThirdTitle='5% Transacciones'
+            TotalAmount={String(formatCurrency(newdataCardSupervisor.totalCommision))}
+          />
+
+        </Grid>
+
+
+        <Grid item xs={12} sm={6} md={4} lg={3.5}>
           <ProspectosAmount
             stats={String(formatCurrency(dataCards[0].prospectAmount))}
             avatarColor='error'
@@ -236,43 +270,6 @@ function CardsCrm() {
             chipText={String(dataCards[0].prospectCount)}
             chipVariant='tonal'
           />
-        </Grid>
-
-        <Grid item xs={12} sm={6} md={4} lg={3.5}>
-          <SalesPersonCardPro
-            DatosTransacciones={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
-            DatosUsuariosApp={String(formatCurrency(newdataCardSupervisor.usuarioApCommision))}
-            DatosImplementacion={String(formatCurrency(newdataCardSupervisor.implementacionCommision))}
-            avatarColor='info'
-            avatarIcon='tabler-wallet'
-            title={'Proyeccion de Supervisor'}
-            subtitle={''}
-            avatarSkin='light'
-            chipColor='primary'
-            chipText={String(dataCards[0].prospectCount)}
-            chipVariant='tonal'
-            total={String(formatCurrency(newdataCardSupervisor.totalCommision))}
-
-          />
-
-        </Grid>
-
-        <Grid item xs={12} sm={6} md={4} lg={3.5}>
-          <SalesPersonCardPro
-            DatosTransacciones={String(formatCurrency(newdataCards.transaccionCommision))}
-            DatosUsuariosApp={String(formatCurrency(newdataCards.usuarioApCommision))}
-            DatosImplementacion={String(formatCurrency(newdataCards.implementacionCommision))}
-            avatarColor='primary'
-            avatarIcon='tabler-wallet'
-            title={'Proyeccion de Vendedores'}
-            subtitle={''}
-            avatarSkin='light'
-            chipColor='error'
-            chipText={String(dataCards[0].prospectCount)}
-            chipVariant='tonal'
-            total={String(formatCurrency(newdataCards.totalCommision))}
-          />
-
         </Grid>
 
 
@@ -306,11 +303,8 @@ function CardsCrm() {
             chipVariant='tonal'
           />
         </Grid> */}
-        {/* 
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <ChartReviewCRM />
- 
-        </Grid> */}
+
+
 
 
       </Grid>
