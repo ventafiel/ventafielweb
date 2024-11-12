@@ -66,3 +66,15 @@ export type CardStatsType = {
   statsVertical: CardStatsVerticalProps[]
   statsWithAreaChart: CardStatsWithAreaChartProps[]
 }
+
+export type CardMultipleProgres={
+  title: string 
+  FirtsAmount: string
+  SecondAmount: string 
+  ThirdAmount: string 
+  FirtsTitle: string 
+  SecondTitle: string
+  ThirdTitle: string
+  TotalAmount: string
+
+}
