@@ -203,7 +203,7 @@ function CardsCrm() {
 
         const paramnewcardsSup = {
           VendorCode: SupSellerId,
-          VendorCodeTo: SellerId,
+          VendorCodeTo: SellerId == 'todos' ? 0 : SellerId,
           IsSupervisor: true
         };
 
@@ -227,7 +227,8 @@ function CardsCrm() {
 
         const paramnewcardsSup = {
           VendorCode: SupSellerId,
-          VendorCodeTo: 0
+          VendorCodeTo: 0,
+          IsSupervisor: true
         };
 
         MethodCommisionUsingProspectSup(paramnewcardsSup)

@@ -187,7 +187,7 @@ export const GetProspectsCards = async params => {
 
 export const GetCommisionUsingProspect = async (params) => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetCommisionUsingProspect?VendorCode=${params.VendorCode}&VendorCodeTo=${params.VendorCodeTo}`, {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetCommisionUsingProspect?VendorCode=${params.VendorCode}&VendorCodeTo=${params.VendorCodeTo}&IsSupervisor=${params.IsSupervisor? params.IsSupervisor:false}`, {
       method: 'GET'
     })
 
