@@ -5,8 +5,6 @@ import React, { useEffect, useState } from 'react'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
 import { GetCommisionUsingProspect, GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
 import { useDataSeller } from '@/store/datafilterStore'
-import ProspectosAmount from './ProspectosAmount'
-import CardStatsVertical from '../card-statistics/Vertical'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import Overview from './Overview'
 
@@ -139,20 +137,8 @@ function CardsCrm() {
   }
 
 
-  // const MethodCommisionUsingProspectSup = (param: any) => {
-  //   GetCommisionUsingProspect(param).then((resp) => {
 
-  //     setnewdataCardSupervisor(resp)
-  //   })
-  // }
 
-  useEffect(() => {
-
-    getdatoscards(param)
-    MethodCommisionUsingProspect(paramnewcards)
-    MethodCommisionUsingProspectSup(paramnewcardsSup)
-
-  }, [])
 
   useEffect(() => {
 
@@ -208,37 +194,57 @@ function CardsCrm() {
   }, [valor.sellerId])
 
 
-  useEffect(() => {
-
-
-    const paramnewcardsSup = {
-      VendorCode: SupSellerId,
-      VendorCodeTo: SellerId
-    };
-
-    MethodCommisionUsingProspectSup(paramnewcardsSup)
-
-  }, [SellerId])
+  const [isFirstRender, setIsFirstRender] = useState(true);
+  const [isFirstRenderSup, setIsFirstRenderSup] = useState(true);
 
   useEffect(() => {
+    if (!isFirstRender) {
+      if (SellerId !== undefined) {
 
-    const paramnewcards = {
-      VendorCode: Number(SupSellerId),
-      VendorCodeTo: SupSellerId,
-    };
+        const paramnewcardsSup = {
+          VendorCode: SupSellerId,
+          VendorCodeTo: SellerId,
+          IsSupervisor: true
+        };
 
-    MethodCommisionUsingProspect(paramnewcards)
+        MethodCommisionUsingProspectSup(paramnewcardsSup);
+      }
+    } else {
+      setIsFirstRender(false);
+    }
+  }, [SellerId]);
 
-    const paramnewcardsSup = {
-      VendorCode: SupSellerId,
-      VendorCodeTo: 0
-    };
 
-    MethodCommisionUsingProspectSup(paramnewcardsSup)
+  useEffect(() => {
+    if (!isFirstRenderSup) {
+      if (SellerId !== undefined) {
+        const paramnewcards = {
+          VendorCode: Number(SupSellerId),
+          VendorCodeTo: SupSellerId,
+        };
 
+        MethodCommisionUsingProspect(paramnewcards)
+
+        const paramnewcardsSup = {
+          VendorCode: SupSellerId,
+          VendorCodeTo: 0
+        };
+
+        MethodCommisionUsingProspectSup(paramnewcardsSup)
+      }
+    } else {
+      setIsFirstRenderSup(false);
+    }
   }, [SupSellerId])
 
 
+  useEffect(() => {
+
+    getdatoscards(param)
+    MethodCommisionUsingProspect(paramnewcards)
+    MethodCommisionUsingProspectSup(paramnewcardsSup)
+
+  }, [])
 
   return (
     <div>
@@ -253,6 +259,7 @@ function CardsCrm() {
             ThirdAmount={String(formatCurrency(newdataCards.transaccionCommision))}
             ThirdTitle='5% Transacciones'
             TotalAmount={String(formatCurrency(newdataCards.totalCommision))}
+            secondtotal={`Prospectos: ${dataCards[0].prospectCount}`}
           />
 
 
@@ -267,58 +274,11 @@ function CardsCrm() {
             ThirdAmount={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
             ThirdTitle='5% Transacciones'
             TotalAmount={String(formatCurrency(newdataCardSupervisor.totalCommision))}
+            secondtotal={`Comisiones Cobradas: ${String(formatCurrency(dataCards[0].prospectAmount))}`}
+
           />
 
         </Grid>
-
-
-        <Grid item xs={12} sm={6} md={4} lg={3.5}>
-          <ProspectosAmount
-            stats={String(formatCurrency(dataCards[0].prospectAmount))}
-            avatarColor='error'
-            avatarIcon='tabler-currency-dollar'
-            title={'Prospectos'}
-            subtitle={''}
-            avatarSkin='light'
-            chipColor='error'
-            chipText={String(dataCards[0].prospectCount)}
-            chipVariant='tonal'
-          />
-        </Grid>
-
-
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <CardStatsVertical
-            stats={'1.28k'}
-            avatarColor='error'
-            avatarIcon='tabler-credit-card'
-            title={'Comisiones Cobradas'}
-            subtitle={'Ultima Semana'}
-            avatarSkin='light'
-            chipColor='error'
-            chipText={'-12.2%'}
-            chipVariant='tonal'
-          />
-        </Grid>
-
-        {/* <Grid item xs={12} sm={6} md={4} lg={2}>
-          <CardStatsVertical
-            title={'Proyeccion Comisiones'}
-            subtitle={'Ultima Semana'}
-            stats={String(formatCurrency(dataCards[0].commissionAmount))}
-
-            avatarColor='success'
-            avatarIcon='tabler-currency-dollar'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText=''
-            chipColor='success'
-            chipVariant='tonal'
-          />
-        </Grid> */}
-
-
 
 
       </Grid>
