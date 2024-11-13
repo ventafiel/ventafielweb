@@ -63,6 +63,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import DetalleComisionDrawer from './DetalleComisionDrawer'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
+import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -127,6 +128,7 @@ const TableVentas = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [CodeProductSales, setCodeProductSales] = useState('0')
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const { setSupSellerId } = DataSupSellerState();
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
@@ -154,6 +156,9 @@ const TableVentas = () => {
     })
   }, [])
 
+  useEffect(() => {
+    setSupSellerId(String(supervisorId));
+  }, [supervisorId])
   useEffect(() => {
     if (valor.sellerId !== '4') {
       console.log("Entre")

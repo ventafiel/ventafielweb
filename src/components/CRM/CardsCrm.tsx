@@ -6,7 +6,6 @@ import { GetCards } from '@/libs/CRMApi/CardsRequest'
 import { GetCommisionUsingProspect, GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
 import { useDataSeller } from '@/store/datafilterStore'
 import ProspectosAmount from './ProspectosAmount'
-import SalesPersonCardPro from './SalesPersonCardPro'
 import CardStatsVertical from '../card-statistics/Vertical'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import Overview from './Overview'
@@ -36,8 +35,7 @@ function CardsCrm() {
   }
 
 
-  // const series = { data: [300, 150, 120, 400, 250, 200, 180, 130, 110, 160, 170, 140, 190, 210, 220, 230, 240, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380] };
-  // const seriesP = { data: [104, 75, 95, 37] }
+
   const [, setSeriesProspectos] = useState<number[]>(Array(4).fill(0))
   const [, Setsales] = useState<number[]>(Array(12).fill(0))
   const [, SetCommision] = useState({ balanceTotal: 0, porcentage: 0 })
@@ -85,13 +83,13 @@ function CardsCrm() {
   };
 
   const paramnewcards = {
-    VendorCode: SellerId == 'todos' ? valor.sellerId : SellerId,
-    VendorCodeTo: 0,
+    VendorCode: valor.sellerId,
+    VendorCodeTo: valor.sellerId,
   };
 
   const paramnewcardsSup = {
     VendorCodeTo: valor.sellerId,
-    VendorCode: valor.sellerId
+    VendorCode: 0
   };
 
   useEffect(() => {
@@ -106,12 +104,7 @@ function CardsCrm() {
     getdatoscards(param)
 
   }, [plantype, SellerId])
-  useEffect(() => {
-    console.log(SupSellerId)
-    console.log(SellerId)
 
-
-  }, [SupSellerId, SellerId])
 
 
 
@@ -123,21 +116,35 @@ function CardsCrm() {
   }
 
   const MethodCommisionUsingProspect = (param: any) => {
-
     GetCommisionUsingProspect(param).then((resp) => {
-      setnewdataCards(resp)
+      const totalCommision = resp.implementacionCommision + resp.transaccionCommision + resp.usuarioApCommision;
 
-    })
+      setnewdataCards({
+        ...resp,
+        totalCommision
+      });
+    });
   }
-
-
 
   const MethodCommisionUsingProspectSup = (param: any) => {
-    GetCommisionUsingProspect(param).then((resp) => {
 
-      setnewdataCardSupervisor(resp)
-    })
+    GetCommisionUsingProspect(param).then((resp) => {
+      const totalCommision = resp.implementacionCommision + resp.transaccionCommision + resp.usuarioApCommision;
+
+      setnewdataCardSupervisor({
+        ...resp,
+        totalCommision
+      });
+    });
   }
+
+
+  // const MethodCommisionUsingProspectSup = (param: any) => {
+  //   GetCommisionUsingProspect(param).then((resp) => {
+
+  //     setnewdataCardSupervisor(resp)
+  //   })
+  // }
 
   useEffect(() => {
 
@@ -166,6 +173,7 @@ function CardsCrm() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           });
+
           SetTotalDisplay(formattedTotalDisplay);
         }
 
@@ -216,11 +224,17 @@ function CardsCrm() {
 
     const paramnewcards = {
       VendorCode: Number(SupSellerId),
-      VendorCodeTo: 0,
+      VendorCodeTo: SupSellerId,
     };
 
     MethodCommisionUsingProspect(paramnewcards)
 
+    const paramnewcardsSup = {
+      VendorCode: SupSellerId,
+      VendorCodeTo: 0
+    };
+
+    MethodCommisionUsingProspectSup(paramnewcardsSup)
 
   }, [SupSellerId])
 

@@ -233,6 +233,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   useEffect(() => {
     setSupSellerId(String(supervisorId));
   }, [supervisorId])
+
   const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
 
     if (type === 0) {

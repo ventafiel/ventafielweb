@@ -5,6 +5,9 @@ import TableVentas from '@/components/CRM/Ventas/TableVentas'
 import { Grid } from '@mui/material'
 
 export default function CRM() {
+
+
+
   return (
     <div>
       <Grid container spacing={2}>
