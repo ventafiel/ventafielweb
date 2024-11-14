@@ -275,7 +275,7 @@ function CardsCrm() {
             ThirdAmount={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
             ThirdTitle='5% Transacciones'
             TotalAmount={String(formatCurrency(newdataCardSupervisor.totalCommision))}
-            secondtotal={`Comisiones Cobradas: ${String(formatCurrency(dataCards[0].prospectAmount))}`}
+            secondtotal={`Comisiones Cobradas: ${String(formatCurrency(0))}`}
 
           />
 
