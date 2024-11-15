@@ -77,5 +77,7 @@ export type CardMultipleProgres={
   ThirdTitle: string
   TotalAmount: string
   secondtotal?: string
+  ThirdtotalAmount?: string
+  datasseller: any
 
 }

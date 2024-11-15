@@ -380,6 +380,15 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  const formatCurrency = (value: number) => {
+    const formattedValue = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      currencyDisplay: 'narrowSymbol'
+    }).format(value);
+
+    return `US ${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
+  };
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -564,7 +573,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           <div className='flex items-center justify-center gap-3 column-width'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.facturacionTransaccion}
+
+
+                {formatCurrency(Number(row.original.facturacionTransaccion))}
               </Typography>
             </div>
           </div>

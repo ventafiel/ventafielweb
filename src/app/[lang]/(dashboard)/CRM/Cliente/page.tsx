@@ -1,6 +1,6 @@
 'use client'
 
-import CardsCrm from '@/components/CRM/CardsCrm'
+// import CardsCrm from '@/components/CRM/CardsCrm'
 import TablaClientes from '@/components/CRM/Clientes/TableClientes'
 import { Grid } from '@mui/material'
 
@@ -9,7 +9,7 @@ export default function CRM() {
     <>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <CardsCrm />
+          {/* <CardsCrm /> */}
         </Grid>
         <Grid item xs={12}>
           <TablaClientes />
