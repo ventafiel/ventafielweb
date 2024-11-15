@@ -73,6 +73,7 @@ import DialogClientDisable from './DialogClientDisable'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
+import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -142,12 +143,16 @@ const TableCRM = () => {
   const [loading, setLoading] = useState<boolean>(true)
   const [supervisorId, setSupervisorId] = useState<number>(0)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+  const { setSupSellerId } = DataSupSellerState();
 
 
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [data, setData] = useState<Array<ClientesTableTypes>>([])
 
+  useEffect(() => {
+    setSupSellerId(String(supervisorId));
+  }, [supervisorId])
   useEffect(() => {
     GetAllSupervisor().then(response => {
       setSupervisores(response)

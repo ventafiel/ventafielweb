@@ -68,6 +68,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
+import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -129,6 +130,7 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 const TableVentas = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
+  const { setSupSellerId } = DataSupSellerState();
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [year, setYear] = useState('2024')
@@ -235,6 +237,12 @@ const TableVentas = () => {
     });
 
   };
+
+  useEffect(() => {
+
+    setSupSellerId(String(supervisorId));
+  }, [supervisorId])
+
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [

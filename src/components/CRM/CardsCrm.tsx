@@ -5,11 +5,9 @@ import React, { useEffect, useState } from 'react'
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
 import { GetCommisionUsingProspect, GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
 import { useDataSeller } from '@/store/datafilterStore'
-import ProspectosAmount from './ProspectosAmount'
-import SalesPersonCardPro from './SalesPersonCardPro'
-import CardStatsVertical from '../card-statistics/Vertical'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import Overview from './Overview'
+import OverviewSupSeller from './OverviewSupSeller'
 
 interface Prospect {
   prospectosqty: number;
@@ -33,11 +31,19 @@ function CardsCrm() {
     transaccionCommision: number;
     usuarioApCommision: number;
     totalCommision: number;
-  }
+    supervisorName?: string;
+    supervisorImage?: string;
+    sellerName?: string | null;
+    sellerImage?: string | null;
+    imagesGroup?: {
+      id: number;
+      name: string;
+      avatarGroup: string[];
+    }[];
+  };
 
 
-  // const series = { data: [300, 150, 120, 400, 250, 200, 180, 130, 110, 160, 170, 140, 190, 210, 220, 230, 240, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380] };
-  // const seriesP = { data: [104, 75, 95, 37] }
+
   const [, setSeriesProspectos] = useState<number[]>(Array(4).fill(0))
   const [, Setsales] = useState<number[]>(Array(12).fill(0))
   const [, SetCommision] = useState({ balanceTotal: 0, porcentage: 0 })
@@ -64,7 +70,21 @@ function CardsCrm() {
     implementacionCommision: 0,
     transaccionCommision: 0,
     usuarioApCommision: 0,
-    totalCommision: 0
+    totalCommision: 0,
+    supervisorName: '',
+    supervisorImage: '',
+    sellerName: null,
+    sellerImage: null,
+    imagesGroup: [
+
+      {
+        id: 1,
+        name: "Vendedor",
+        avatarGroup: [
+          ""
+        ]
+      }
+    ],
   });
 
   const formatCurrency = (value: number) => {
@@ -85,13 +105,13 @@ function CardsCrm() {
   };
 
   const paramnewcards = {
-    VendorCode: SellerId == 'todos' ? valor.sellerId : SellerId,
-    VendorCodeTo: 0,
+    VendorCode: valor.sellerId,
+    VendorCodeTo: valor.sellerId,
   };
 
   const paramnewcardsSup = {
     VendorCodeTo: valor.sellerId,
-    VendorCode: valor.sellerId
+    VendorCode: 0
   };
 
   useEffect(() => {
@@ -106,12 +126,19 @@ function CardsCrm() {
     getdatoscards(param)
 
   }, [plantype, SellerId])
+
   useEffect(() => {
-    console.log(SupSellerId)
-    console.log(SellerId)
 
+    const param = {
+      companyCode: valor.companycode,
+      pageNumber: 1,
+      typePlan: plantype,
+      sellerId: SupSellerId
+    };
 
-  }, [SupSellerId, SellerId])
+    getdatoscards(param)
+
+  }, [SupSellerId])
 
 
 
@@ -123,29 +150,31 @@ function CardsCrm() {
   }
 
   const MethodCommisionUsingProspect = (param: any) => {
-
     GetCommisionUsingProspect(param).then((resp) => {
-      setnewdataCards(resp)
+      const totalCommision = resp.implementacionCommision + resp.transaccionCommision + resp.usuarioApCommision;
 
-    })
+      setnewdataCards({
+        ...resp,
+        totalCommision
+      });
+    });
   }
-
-
 
   const MethodCommisionUsingProspectSup = (param: any) => {
-    GetCommisionUsingProspect(param).then((resp) => {
 
-      setnewdataCardSupervisor(resp)
-    })
+    GetCommisionUsingProspect(param).then((resp) => {
+      const totalCommision = resp.implementacionCommision + resp.transaccionCommision + resp.usuarioApCommision;
+
+      setnewdataCardSupervisor({
+        ...resp,
+        totalCommision
+      });
+    });
   }
 
-  useEffect(() => {
 
-    getdatoscards(param)
-    MethodCommisionUsingProspect(paramnewcards)
-    MethodCommisionUsingProspectSup(paramnewcardsSup)
 
-  }, [])
+
 
   useEffect(() => {
 
@@ -166,6 +195,7 @@ function CardsCrm() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           });
+
           SetTotalDisplay(formattedTotalDisplay);
         }
 
@@ -200,111 +230,126 @@ function CardsCrm() {
   }, [valor.sellerId])
 
 
-  useEffect(() => {
+  const [isFirstRender, setIsFirstRender] = useState(true);
+  const [isFirstRenderSup, setIsFirstRenderSup] = useState(true);
 
+  useEffect(() => {
+    if (!isFirstRender) {
+      if (SellerId !== undefined) {
+
+        const paramnewcardsSup = {
+          VendorCode: SupSellerId == 'todos' ? SellerId : SupSellerId,
+          VendorCodeTo: 0,
+          IsSupervisor: true
+        };
+
+        MethodCommisionUsingProspectSup(paramnewcardsSup);
+      }
+    } else {
+      setIsFirstRender(false);
+    }
+  }, [SellerId]);
+
+
+  useEffect(() => {
+    if (!isFirstRender) {
+
+
+      if (SellerId !== undefined && SupSellerId == '0') {
+
+        const paramnewcards = {
+          VendorCode: SellerId == 'todos' ? 0 : SellerId,
+          VendorCodeTo: SellerId == 'todos' ? 0 : SellerId,
+          IsSupervisor: false
+        };
+
+        MethodCommisionUsingProspect(paramnewcards);
+
+
+
+      }
+    } else {
+
+      setIsFirstRender(false);
+    }
 
     const paramnewcardsSup = {
-      VendorCode: SupSellerId,
-      VendorCodeTo: SellerId
+
+      VendorCode: SupSellerId == 'todos' ? valor.sellerId : SupSellerId,
+      VendorCodeTo: SellerId == 'todos' ? 0 : SellerId,
+      IsSupervisor: true
     };
 
     MethodCommisionUsingProspectSup(paramnewcardsSup)
+  }, [SellerId]);
 
-  }, [SellerId])
 
   useEffect(() => {
+    if (!isFirstRenderSup) {
+      if (SellerId !== undefined) {
+        const paramnewcards = {
+          VendorCode: Number(SupSellerId),
+          VendorCodeTo: SupSellerId,
+        };
 
-    const paramnewcards = {
-      VendorCode: Number(SupSellerId),
-      VendorCodeTo: 0,
-    };
+        MethodCommisionUsingProspect(paramnewcards)
 
-    MethodCommisionUsingProspect(paramnewcards)
+        const paramnewcardsSup = {
+          VendorCode: SupSellerId == 'todos' ? valor.sellerId : SupSellerId,
+          VendorCodeTo: 0,
+          IsSupervisor: true
+        };
 
-
+        MethodCommisionUsingProspectSup(paramnewcardsSup)
+      }
+    } else {
+      setIsFirstRenderSup(false);
+    }
   }, [SupSellerId])
 
 
+  useEffect(() => {
+
+    getdatoscards(param)
+    MethodCommisionUsingProspect(paramnewcards)
+    MethodCommisionUsingProspectSup(paramnewcardsSup)
+
+  }, [])
 
   return (
     <div>
       <Grid container spacing={6}>
         <Grid item xs={12} sm={6} md={4} lg={6}>
           <Overview
-            title='Mis Comisiones de ventas Proyectadas'
+            title='Comisiones Proyectadas '
             FirtsAmount={String(formatCurrency(newdataCards.implementacionCommision))}
-            FirtsTitle='Implementacion'
+            FirtsTitle='4% Implementacion'
             SecondAmount={String(formatCurrency(newdataCards.usuarioApCommision))}
-            SecondTitle='Usuarios App'
+            SecondTitle='4% Usuarios App'
             ThirdAmount={String(formatCurrency(newdataCards.transaccionCommision))}
-            ThirdTitle='5% Transacciones'
+            ThirdTitle='5% Trans. / Mensual'
             TotalAmount={String(formatCurrency(newdataCards.totalCommision))}
+            secondtotal={`Prospectos: ${dataCards[0].prospectCount}`}
+            ThirdtotalAmount={`Monto: ${String(formatCurrency(dataCards[0].prospectAmount))}`}
+            datasseller={newdataCards.sellerImage}
           />
 
 
         </Grid>
         <Grid item xs={12} sm={6} md={4} lg={6}>
-          <Overview
-            title='Mis Comisiones por Supervision Proyectadas'
+          <OverviewSupSeller
+            title='Comisiones Super. Proy. '
             FirtsAmount={String(formatCurrency(newdataCardSupervisor.implementacionCommision))}
-            FirtsTitle='Implementacion'
+            FirtsTitle='1% Implementacion'
             SecondAmount={String(formatCurrency(newdataCardSupervisor.usuarioApCommision))}
-            SecondTitle='Usuarios App'
+            SecondTitle='1% Usuarios App'
             ThirdAmount={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
-            ThirdTitle='5% Transacciones'
+            ThirdTitle='1% Trans. / Mensual'
             TotalAmount={String(formatCurrency(newdataCardSupervisor.totalCommision))}
+            datasseller={newdataCardSupervisor.imagesGroup}
           />
 
         </Grid>
-
-
-        <Grid item xs={12} sm={6} md={4} lg={3.5}>
-          <ProspectosAmount
-            stats={String(formatCurrency(dataCards[0].prospectAmount))}
-            avatarColor='error'
-            avatarIcon='tabler-currency-dollar'
-            title={'Prospectos'}
-            subtitle={''}
-            avatarSkin='light'
-            chipColor='error'
-            chipText={String(dataCards[0].prospectCount)}
-            chipVariant='tonal'
-          />
-        </Grid>
-
-
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <CardStatsVertical
-            stats={'1.28k'}
-            avatarColor='error'
-            avatarIcon='tabler-credit-card'
-            title={'Comisiones Cobradas'}
-            subtitle={'Ultima Semana'}
-            avatarSkin='light'
-            chipColor='error'
-            chipText={'-12.2%'}
-            chipVariant='tonal'
-          />
-        </Grid>
-
-        {/* <Grid item xs={12} sm={6} md={4} lg={2}>
-          <CardStatsVertical
-            title={'Proyeccion Comisiones'}
-            subtitle={'Ultima Semana'}
-            stats={String(formatCurrency(dataCards[0].commissionAmount))}
-
-            avatarColor='success'
-            avatarIcon='tabler-currency-dollar'
-            avatarSkin='light'
-            avatarSize={44}
-            avatarIconSize={28}
-            chipText=''
-            chipColor='success'
-            chipVariant='tonal'
-          />
-        </Grid> */}
-
-
 
 
       </Grid>

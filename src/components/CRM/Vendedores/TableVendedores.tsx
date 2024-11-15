@@ -76,6 +76,7 @@ import { crearVendedorResponse, updateVendedor } from '@/components/Tutorial/ato
 import { useAtom } from 'jotai'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
+import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -177,11 +178,16 @@ const TableVendedores = () => {
     null
   )
 
+  const { setSupSellerId } = DataSupSellerState();
+
   useEffect(() => {
     GetAllSupervisor().then(response => {
       setSupervisores(response)
     })
   }, [])
+  useEffect(() => {
+    setSupSellerId(String(supervisorId));
+  }, [supervisorId])
 
   useEffect(() => {
     if (valor.sellerId !== '4') {

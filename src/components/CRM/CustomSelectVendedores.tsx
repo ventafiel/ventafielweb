@@ -4,14 +4,16 @@ import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { useDataSeller } from '@/store/datafilterStore'
 
 
 
 function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: number, onSellerSelect: (sellerId: string) => void }) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [data, setData] = useState<Array<SellerType>>([])
+  const { setSellerId } = useDataSeller();
 
-  const [sellerId, setSellerId] = useState<string>("todos")
+  const [sellerId, setsellerId] = useState<string>("todos")
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -21,7 +23,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
   useEffect(() => {
 
-    setSellerId("todos")
+    setsellerId("todos")
 
     let supervisorParam = supervisor
 
@@ -49,11 +51,16 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
   }, [supervisor])
 
+  useEffect(() => {
+
+    setSellerId(sellerId)
+  }, [sellerId])
+
 
   const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedSellerId = e.target.value
 
-    setSellerId(selectedSellerId)
+    setsellerId(selectedSellerId)
     const sellerId = String(selectedSellerId).length == 1 ? `0${selectedSellerId}` : String(selectedSellerId)
 
     if (sellerId != "todos") {
