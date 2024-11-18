@@ -3,7 +3,7 @@ import { Grid } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 
 import { GetCards } from '@/libs/CRMApi/CardsRequest'
-import { GetCommisionUsingProspect, GetProspectsCards } from '@/libs/CRMApi/ProspectosRequestApi'
+import { GetCommisionUsingProspect, GetProspectsCards, PropecsCardsSup } from '@/libs/CRMApi/ProspectosRequestApi'
 import { useDataSeller } from '@/store/datafilterStore'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import Overview from './Overview'
@@ -57,7 +57,11 @@ function CardsCrm() {
     prospectAmount: 0,
     commissionAmount: 0
   }]);
-
+  const [dataCardsSup, setDataCardsSup] = useState<DataCardsRequest[]>([{
+    prospectCount: 0,
+    prospectAmount: 0,
+    commissionAmount: 0
+  }]);
 
   const [newdataCards, setnewdataCards] = useState<NewDataCardsRequest>({
     implementacionCommision: 0,
@@ -101,7 +105,7 @@ function CardsCrm() {
     companyCode: valor.companycode,
     pageNumber: 1,
     typePlan: plantype,
-    sellerId: SellerId
+    sellerId: valor.sellerId
   };
 
   const paramnewcards = {
@@ -133,9 +137,10 @@ function CardsCrm() {
       companyCode: valor.companycode,
       pageNumber: 1,
       typePlan: plantype,
-      sellerId: SupSellerId
+      sellerId: SupSellerId == "todos" ? 0 : SupSellerId
     };
 
+    getdatoscardsSup(param)
     getdatoscards(param)
 
   }, [SupSellerId])
@@ -146,6 +151,15 @@ function CardsCrm() {
     GetProspectsCards(param).then((resp) => {
 
       setDataCards(resp)
+    })
+  }
+
+
+
+  const getdatoscardsSup = (param: any) => {
+    PropecsCardsSup(param).then((resp) => {
+
+      setDataCardsSup(resp)
     })
   }
 
@@ -243,7 +257,15 @@ function CardsCrm() {
           IsSupervisor: true
         };
 
+        const param = {
+          companyCode: valor.companycode,
+          pageNumber: 1,
+          typePlan: plantype,
+          sellerId: SellerId == "todos" ? 0 : SellerId
+
+        };
         MethodCommisionUsingProspectSup(paramnewcardsSup);
+        getdatoscardsSup(param)
       }
     } else {
       setIsFirstRender(false);
@@ -311,6 +333,7 @@ function CardsCrm() {
   useEffect(() => {
 
     getdatoscards(param)
+    getdatoscardsSup(param)
     MethodCommisionUsingProspect(paramnewcards)
     MethodCommisionUsingProspectSup(paramnewcardsSup)
 
@@ -323,7 +346,7 @@ function CardsCrm() {
           <Overview
             title='Comisiones Proyectadas '
             FirtsAmount={String(formatCurrency(newdataCards.implementacionCommision))}
-            FirtsTitle='4% Implementacion'
+            FirtsTitle='Implementacion'
             SecondAmount={String(formatCurrency(newdataCards.usuarioApCommision))}
             SecondTitle='4% Usuarios App'
             ThirdAmount={String(formatCurrency(newdataCards.transaccionCommision))}
@@ -340,12 +363,14 @@ function CardsCrm() {
           <OverviewSupSeller
             title='Comisiones Super. Proy. '
             FirtsAmount={String(formatCurrency(newdataCardSupervisor.implementacionCommision))}
-            FirtsTitle='1% Implementacion'
+            FirtsTitle='4% Implementacion'
             SecondAmount={String(formatCurrency(newdataCardSupervisor.usuarioApCommision))}
             SecondTitle='1% Usuarios App'
             ThirdAmount={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
             ThirdTitle='1% Trans. / Mensual'
             TotalAmount={String(formatCurrency(newdataCardSupervisor.totalCommision))}
+            ThirdtotalAmount={`Monto: ${String(formatCurrency(dataCardsSup[0].prospectAmount))}`}
+            secondtotal={`Prospectos: ${dataCardsSup[0].prospectCount}`}
             datasseller={newdataCardSupervisor.imagesGroup}
           />
 
