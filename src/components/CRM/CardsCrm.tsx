@@ -292,60 +292,45 @@ function CardsCrm() {
   const [isFirstRenderSup, setIsFirstRenderSup] = useState(true);
 
   useEffect(() => {
+    if (!isFirstRender && SellerId !== undefined) {
+      const paramnewcardsSup = {
+        VendorCode: SupSellerId === 'todos' ? SellerId : SupSellerId,
+        VendorCodeTo: SellerId === 'todos' ? 0 : SellerId,
+        IsSupervisor: true,
+      };
 
-    if (!isFirstRender) {
-      if (SellerId !== undefined) {
+      const commonParam = {
+        companyCode: valor.companycode,
+        pageNumber: 1,
+        typePlan: plantype,
+        sellerId: SellerId === 'todos' || SellerId === '0' ? SupSellerId : SellerId,
+        IsSupervisor: SellerId === 'todos' || SellerId === '0',
+      };
 
-        const paramnewcardsSup = {
-          VendorCode: SupSellerId == 'todos' ? SellerId : SupSellerId,
-          VendorCodeTo: 0,
-          IsSupervisor: true
+      MethodCommisionUsingProspectSup(paramnewcardsSup);
+      restartdata();
+
+      if (SupSellerId === '0' && SellerId === 'todos' && valor.sellerId === 4) {
+        getdatoscardsSup(commonParam);
+      } else if (SupSellerId !== '0' && SupSellerId !== SellerId && valor.sellerId === 4) {
+        getdatoscardsSup(commonParam);
+      } else {
+        getdatoscardsSup(commonParam);
+      }
+
+      if (SupSellerId !== SellerId && (SellerId === 'todos' || SellerId === '0')) {
+        const specificParam = {
+          ...commonParam,
+          IsSupervisor: SupSellerId !== SellerId,
         };
 
-        const param = {
-          companyCode: valor.companycode,
-          pageNumber: 1,
-          typePlan: plantype,
-          sellerId: SellerId == "todos" || SellerId == "0" ? SupSellerId : SellerId,
-          IsSupervisor: SupSellerId == "todos" ? true : false
-
-
-        };
-
-        MethodCommisionUsingProspectSup(paramnewcardsSup);
-
-        restartdata()
-
-        if (SupSellerId == '0' && SellerId == "todos" && valor.sellerId == 4) {
-
-          getdatoscardsSup(param)
-        } else {
-          if (SupSellerId != '0' && (SupSellerId != SellerId) && valor.sellerId == 4) {
-            getdatoscardsSup(param)
-
-          }
-          else {
-
-            const param = {
-              companyCode: valor.companycode,
-              pageNumber: 1,
-              typePlan: plantype,
-              sellerId: SellerId == "todos" || SellerId == "0" ? SupSellerId : SellerId,
-              IsSupervisor: SupSellerId != "todos" ? true : false
-
-
-            };
-
-            getdatoscardsSup(param)
-
-          }
-        }
-
+        getdatoscardsSup(specificParam);
       }
     } else {
       setIsFirstRender(false);
     }
   }, [SellerId]);
+
 
 
   useEffect(() => {
@@ -370,14 +355,14 @@ function CardsCrm() {
       setIsFirstRender(false);
     }
 
-    const paramnewcardsSup = {
+    // const paramnewcardsSup = {
 
-      VendorCode: SupSellerId == 'todos' ? valor.sellerId : SupSellerId,
-      VendorCodeTo: SellerId == 'todos' ? 0 : SellerId,
-      IsSupervisor: true
-    };
+    //   VendorCode: SupSellerId == 'todos' ? valor.sellerId : SupSellerId,
+    //   VendorCodeTo: SellerId,
+    //   IsSupervisor: true
+    // };
 
-    MethodCommisionUsingProspectSup(paramnewcardsSup)
+    // MethodCommisionUsingProspectSup(paramnewcardsSup)
   }, [SellerId]);
 
 
