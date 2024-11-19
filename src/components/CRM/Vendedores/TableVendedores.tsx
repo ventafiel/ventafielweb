@@ -643,7 +643,7 @@ const TableVendedores = () => {
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-                className='is-[250px]'
+                className='is-[180px]'
               />
               {
                 valor.sellerId == '4' ? (
@@ -667,26 +667,31 @@ const TableVendedores = () => {
               <CustomTextField
                 select
                 value={estado}
-                className='is-[150px]'
+                className='is-[100px]'
                 onChange={e => setEstado(e.target.value)}
               >
                 <MenuItem value='TODOS'>Todos</MenuItem>
                 <MenuItem value='ACT'>Activos</MenuItem>
                 <MenuItem value='INA'>Inactivos</MenuItem>
               </CustomTextField>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
+            <div>
+              {permisos.puedeCrearVendedor == false || valor.correo == "abalaguer@tennosbusiness.com" ? (
+                <></>
+              ) : (<p>Vendedores {data.length} / {permisos.cantidadVendedores} </p>)}
+            </div>
             <Buttonexport data={data} />
             <Button
               variant='contained'
