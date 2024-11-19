@@ -57,6 +57,7 @@ function CardsCrm() {
     prospectAmount: 0,
     commissionAmount: 0
   }]);
+
   const [dataCardsSup, setDataCardsSup] = useState<DataCardsRequest[]>([{
     prospectCount: 0,
     prospectAmount: 0,
@@ -124,10 +125,25 @@ function CardsCrm() {
       companyCode: valor.companycode,
       pageNumber: 1,
       typePlan: plantype,
-      sellerId: SellerId
+      sellerId: SellerId == "0" ? SupSellerId : SellerId
     };
 
-    getdatoscards(param)
+    if (SupSellerId == '0' || SupSellerId == 'todos') {
+
+      getdatoscards(param)
+    }
+
+    if (SupSellerId != '0') {
+      const param = {
+        companyCode: valor.companycode,
+        pageNumber: 1,
+        typePlan: plantype,
+        sellerId: SupSellerId
+      };
+
+      getdatoscards(param)
+
+    }
 
   }, [plantype, SellerId])
 
@@ -140,7 +156,24 @@ function CardsCrm() {
       sellerId: SupSellerId == "todos" ? 0 : SupSellerId
     };
 
-    getdatoscardsSup(param)
+    const paramSup = {
+      companyCode: valor.companycode,
+      pageNumber: 1,
+      typePlan: plantype,
+      sellerId: SupSellerId == "todos" ? 0 : SupSellerId,
+      IsSupervisor: true
+
+
+    };
+
+    restartdata()
+
+    if (SellerId != valor.sellerId) {
+
+      getdatoscardsSup(paramSup)
+
+    }
+
     getdatoscards(param)
 
   }, [SupSellerId])
@@ -188,7 +221,18 @@ function CardsCrm() {
 
 
 
-
+  const restartdata = () => {
+    setDataCardsSup([{
+      prospectCount: 0,
+      prospectAmount: 0,
+      commissionAmount: 0
+    }])
+    setDataCards([{
+      prospectCount: 0,
+      prospectAmount: 0,
+      commissionAmount: 0
+    }])
+  }
 
   useEffect(() => {
 
@@ -248,6 +292,7 @@ function CardsCrm() {
   const [isFirstRenderSup, setIsFirstRenderSup] = useState(true);
 
   useEffect(() => {
+
     if (!isFirstRender) {
       if (SellerId !== undefined) {
 
@@ -261,11 +306,41 @@ function CardsCrm() {
           companyCode: valor.companycode,
           pageNumber: 1,
           typePlan: plantype,
-          sellerId: SellerId == "todos" ? 0 : SellerId
+          sellerId: SellerId == "todos" || SellerId == "0" ? SupSellerId : SellerId,
+          IsSupervisor: SupSellerId == "todos" ? true : false
+
 
         };
+
         MethodCommisionUsingProspectSup(paramnewcardsSup);
-        getdatoscardsSup(param)
+
+        restartdata()
+
+        if (SupSellerId == '0' && SellerId == "todos" && valor.sellerId == 4) {
+
+          getdatoscardsSup(param)
+        } else {
+          if (SupSellerId != '0' && (SupSellerId != SellerId) && valor.sellerId == 4) {
+            getdatoscardsSup(param)
+
+          }
+          else {
+
+            const param = {
+              companyCode: valor.companycode,
+              pageNumber: 1,
+              typePlan: plantype,
+              sellerId: SellerId == "todos" || SellerId == "0" ? SupSellerId : SellerId,
+              IsSupervisor: SupSellerId != "todos" ? true : false
+
+
+            };
+
+            getdatoscardsSup(param)
+
+          }
+        }
+
       }
     } else {
       setIsFirstRender(false);
@@ -333,7 +408,14 @@ function CardsCrm() {
   useEffect(() => {
 
     getdatoscards(param)
-    getdatoscardsSup(param)
+    restartdata()
+
+
+    if (SellerId != valor.sellerId) {
+
+      getdatoscardsSup(param)
+    }
+
     MethodCommisionUsingProspect(paramnewcards)
     MethodCommisionUsingProspectSup(paramnewcardsSup)
 

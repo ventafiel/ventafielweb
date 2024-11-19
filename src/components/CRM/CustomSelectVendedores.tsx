@@ -55,6 +55,13 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
     setSellerId(sellerId)
   }, [sellerId])
+  useEffect(() => {
+
+    if (data.length == 1) {
+
+      setsellerId(valor.sellerId)
+    }
+  }, [data])
 
 
   const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,7 +84,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
   return (
     <>
-      <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]'>
+      <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
 
         <MenuItem value="todos">
           Todos los Vendedores

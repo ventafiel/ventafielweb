@@ -196,6 +196,7 @@ export const PropecsCardsSup = async params => {
         companyCode: params.companyCode,
         TypePlan: params.typePlan,
         sellerId: params.sellerId,
+        IsSupervisor: params.IsSupervisor
         
       })
     })
