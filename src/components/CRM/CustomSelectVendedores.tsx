@@ -57,7 +57,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
   }, [sellerId])
   useEffect(() => {
 
-    if (data.length == 1) {
+    if (data.length <= 1) {
 
       setsellerId(valor.sellerId)
     }
