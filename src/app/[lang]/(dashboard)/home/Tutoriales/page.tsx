@@ -3,7 +3,7 @@
 import AddTutorialDrawer from '@/components/Tutorial/AddTutorialDrawer'
 import TutorialContent from '@/components/Tutorial/TutorialContent'
 import VideoList from '@/components/Tutorial/VideoPlayList'
-import { Button, Grid } from '@mui/material'
+import { Grid } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { GetTutorial } from '@/libs/Tutorial/TutorialRequestApi'
 import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
