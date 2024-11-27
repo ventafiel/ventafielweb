@@ -25,11 +25,10 @@ export function EntrenamientosCrm(locale: string): RouteItem[] {
       break
   }
 
-
   return [
     { name: 'Ventas de Producto', route: '/EntrenamientosCrm/VentasProducto' },
     { name: 'Videos uso Ventafiael', route: '/EntrenamientosCrm/VideosVentafiel' },
-    { name: translations.CRM.prospecto, route: '/EntrenamientosCrm/VideosVentafiel2' },
-    
+    { name: translations.CRM.submenu.entrenamiento, route: '/EntrenamientosCrm/Entrenamientos' },
+    { name: translations.CRM.prospecto, route: '/EntrenamientosCrm/VideosVentafiel2' }
   ]
 }

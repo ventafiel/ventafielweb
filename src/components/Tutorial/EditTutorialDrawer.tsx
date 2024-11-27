@@ -125,6 +125,9 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
           case pathname.includes('/VideosVentafiel'):
             submodulo = await CRM('es')
             break
+          case pathname.includes('/Entrenamientos'):
+            submodulo = await CRM('es')
+            break
           default:
 
             break
