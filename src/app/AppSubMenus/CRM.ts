@@ -32,7 +32,6 @@ export function CRM(locale: string): RouteItem[] {
     { name: translations.CRM.submenu.comisiones, route: '/CRM/Comisiones' },
     { name: translations.CRM.submenu.vendedores, route: '/CRM/Vendedores' },
     { name: translations.CRM.submenu.estado_de_cuenta, route: '/CRM/Estado_de_Cuenta' },
-    { name: translations.CRM.submenu.entrenamiento, route: '/CRM/Entrenamientos' },
     { name: translations.CRM.submenu.Tutoriales, route: '/CRM/Tutoriales' }
   ]
 }

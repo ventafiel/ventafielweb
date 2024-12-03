@@ -130,6 +130,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           updateSettings({ primaryColor: valueRequest.colorsWeb })
 
           localStorage.setItem('Values', JSON.stringify(valueRequest))
+          localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
           localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)

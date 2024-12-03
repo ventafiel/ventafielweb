@@ -141,6 +141,10 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
             setProductName('VideosVentafiel')
             submodulo = await CRM('es')
             break
+          case pathname.includes('/Entrenamientos'):
+            setProductName('Entrenamientos')
+            submodulo = await CRM('es')
+            break
           default:
             setProductName('')
             break

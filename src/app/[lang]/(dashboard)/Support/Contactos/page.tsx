@@ -42,7 +42,7 @@ const Contacts = () => {
 
   return (
     <Grid container className='step-12'>
-      {data.map((contacto, index) => (
+      {/* {data.map((contacto, index) => (
         <Grid item xs={12} md={4} className='mb-4 flex justify-center' key={index}>
           <ContactsComponent
             Nombre={contacto.FullName}
@@ -58,7 +58,7 @@ const Contacts = () => {
             Email={contacto.Email}
           />
         </Grid>
-      ))}
+      ))} */}
     </Grid>
   )
 }
