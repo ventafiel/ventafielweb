@@ -1242,6 +1242,24 @@
       "ClientType": "Type de client",
       "Create": "Créer",
       "Edit": "Modifier"
+    },
+    "FormContactos": {
+      "ContactName": "Nombre de Contacto",
+      "SocialNetOrSiteLink": "Link de Red Social o Página Web",
+      "ContactPhone": "Teléfono de Contacto",
+      "ContactEmail": "Correo Electrónico de Contacto"
+    },
+    "FormApp": {
+      "AppName": "Nombre de la Aplicación",
+      "AppCategory": "Categoria",
+      "AppWebLink": "Página Web (Opcional)",
+      "AppShortDescription": "Descripción Breve de la Aplicación",
+      "AppDescription": "Descripción Completa de la Aplicación",
+      "AppPrivacyPolices": "Enlace a Política de Privacidad"
+    },
+    "FormProducts": {
+      "ProductType": "Tipo de Producto",
+      "ReservationType": "Tipo de Reservación"
     }
   },
   "Tutorial": {

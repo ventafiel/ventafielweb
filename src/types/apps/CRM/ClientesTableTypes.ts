@@ -23,6 +23,35 @@ export type ClientesTableTypes = {
   fotoSupervisor?: string
   fotoPais?: string
   nombrePais?: string
+  principalContact?: PrincipalContact
+  appForm?: AppForm
+  productsIds?: number[]
+}
+
+type PrincipalContact = {
+  area: string
+  cargo: string
+  ciudad: string
+  correo: string
+  direccion: string
+  empresaid: number
+  estado: string
+  id: number
+  nombre: string
+  pais: string
+  telefono: string
+}
+
+type AppForm = {
+  categoria: string
+  correoElectronicoContacto: string
+  descripcionBreve: string
+  descripcionCompleta: string
+  empresaid: number
+  id: number
+  nombre: string
+  paginaWeb: string
+  politicaPrivacidad: string
 }
 
 export type ClientesInfo = {
@@ -73,6 +102,12 @@ export type ClientesInfo = {
   agentPhoto?: string
   statusNavixy?: boolean
   overdueBillsQty?: number
+  principalContact?: PrincipalContact
+  appForm?: AppForm
+  productsIds?: number[]
+  productsNames?: string[]
+  reservationId?: number
+  empresaId?: number
 }
 
 export type FormDataType = {
