@@ -182,37 +182,40 @@ const TableCRM = () => {
   const [DisableClient, setDisableClient] = useState<boolean>(false)
 
   useEffect(() => {
+    if (!openClientCreation) {
+      setLoading(true)
 
-    setLoading(true)
 
+      const getEmail = () => {
+        const userinfo = JSON.parse(localStorage.getItem('Values')!)
 
-    const getEmail = () => {
-      const userinfo = JSON.parse(localStorage.getItem('Values')!)
-
-      return userinfo.correo;
-    }
-
-    const params = {
-      companyId: valor.companycode,
-      seller: seller,
-      emial: getEmail()
-    }
-
-    GetClientesList(params).then(response => {
-      if (response == "Clientes no encontrados") {
-        setData([])
-        setLoading(false)
+        return userinfo.correo;
       }
 
-      if (Array.isArray(response)) {
-        setData(response)
-        setLoading(false)
+      const params = {
+        companyId: valor.companycode,
+        seller: seller,
+        emial: getEmail()
       }
 
-    }).catch(() => {
-      setLoading(false)
-    })
-  }, [seller])
+      GetClientesList(params).then(response => {
+
+        if (response == "Clientes no encontrados") {
+          setData([])
+          setLoading(false)
+        }
+
+        if (Array.isArray(response)) {
+          setData(response)
+          setLoading(false)
+        }
+
+      }).catch(() => {
+        setLoading(false)
+      })
+
+    }
+  }, [seller, openClientCreation])
 
   // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
   /*  useEffect(() => {
@@ -259,7 +262,7 @@ const TableCRM = () => {
   }
 
   const handleClientDisable = (rowdata: any) => {
-    console.log("Data: ", rowdata)
+
     setDataDatails(rowdata)
     setDisableClient(true)
 
