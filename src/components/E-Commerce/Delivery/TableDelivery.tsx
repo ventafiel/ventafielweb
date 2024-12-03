@@ -359,6 +359,8 @@ const TableDelivery = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+
+
   return (
     <>
       {alert && (

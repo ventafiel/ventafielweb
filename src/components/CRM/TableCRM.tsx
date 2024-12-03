@@ -390,6 +390,14 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
     return `US ${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
   };
 
+  const formatAmount = (value: number) => {
+    const formattedValue = new Intl.NumberFormat('en-US', {
+      currencyDisplay: 'narrowSymbol'
+    }).format(value);
+
+    return `${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
+  };
+
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
       columnHelper.accessor('acciones', {
@@ -549,7 +557,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.sucursalesAmount}
+                {formatAmount(Number(row.original.sucursalesAmount))}
+
               </Typography>
             </div>
           </div>
@@ -561,7 +570,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.transacciones_diarias}
+                {formatAmount(Number(row.original.transacciones_diarias))}
               </Typography>
             </div>
           </div>
@@ -573,8 +582,6 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           <div className='flex items-center justify-center gap-3 column-width'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
-
                 {formatCurrency(Number(row.original.facturacionTransaccion))}
               </Typography>
             </div>

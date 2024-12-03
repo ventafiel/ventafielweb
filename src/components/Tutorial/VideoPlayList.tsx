@@ -20,6 +20,8 @@ type props = {
 }
 
 const VideoList = ({ dataPlayList }: props) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const [openedit, setOpenEdit] = useState(false)
   const [currentData, setCurrentData] = useState({})
   const [currentParams, SetCurrentParams] = useState<TutorialTypes>({})
@@ -94,7 +96,7 @@ const VideoList = ({ dataPlayList }: props) => {
         setOpen={setOpenEdit}
         titulo='Editar Tutorial'
         data={currentData}
-        updateTable={() => {}}
+        updateTable={() => { }}
       />
       <Card className='max-h-[600px] overflow-y-auto'>
         <VerticalNav width={360} customStyles={{ height: 'auto' }}>
@@ -113,6 +115,7 @@ const VideoList = ({ dataPlayList }: props) => {
             <SubMenu
               label={`${selectedItem} / ${dataPlayList.length} | ${duracionTotal <= 60 ? duracionTotal + ' seg' : duracionTotal < 3600 ? (duracionTotal / 60).toFixed(1) + ' min' : (duracionTotal / 60 / 60).toFixed(1) + ' hor'}`}
               rootStyles={{ background: '#2F2B3D0F' }}
+              defaultOpen={true}
             >
               {dataPlayList?.map((item, index) => (
                 <MenuItem
@@ -146,41 +149,47 @@ const VideoList = ({ dataPlayList }: props) => {
                         </Typography>
                       </div>
                     </Grid>
-                    <Grid item xs={2}>
-                      <OptionMenu
-                        iconClassName='text-[22px] text-textSecondary'
-                        options={[
-                          {
-                            text: 'Editar',
-                            icon: 'tabler-edit text-[22px]',
-                            menuItemProps: {
-                              className: 'flex items-center gap-2 text-textSecondary',
-                              onClick: async () => {
-                                setCurrentData(item)
-                                handleOpenEditDrawer()
+                    {
+                      valor.correo == "abalaguer@tennosbusiness.com" || valor.correo == "pruebaproveerdor@magycorp.com" ? (
+                        <Grid item xs={2}>
+                          <OptionMenu
+                            iconClassName='text-[22px] text-textSecondary'
+                            options={[
+                              {
+                                text: 'Editar',
+                                icon: 'tabler-edit text-[22px]',
+                                menuItemProps: {
+                                  className: 'flex items-center gap-2 text-textSecondary',
+                                  onClick: async () => {
+                                    setCurrentData(item)
+                                    handleOpenEditDrawer()
+                                  }
+                                }
+                              },
+                              {
+                                text: 'Eliminar',
+                                icon: 'tabler-trash text-[22px]',
+                                menuItemProps: {
+                                  className: 'flex items-center gap-2 text-textSecondary',
+                                  onClick: () => {
+                                    SetCurrentParams({ ...currentData, id: item.id, producto: item.producto })
+                                  }
+                                }
                               }
-                            }
-                          },
-                          {
-                            text: 'Eliminar',
-                            icon: 'tabler-trash text-[22px]',
-                            menuItemProps: {
-                              className: 'flex items-center gap-2 text-textSecondary',
-                              onClick: () => {
-                                SetCurrentParams({ ...currentData, id: item.id, producto: item.producto })
-                              }
-                            }
-                          }
-                        ]}
-                      />
-                    </Grid>
+                            ]}
+                          />
+                        </Grid>
+                      ) : (
+                        <></>
+                      )
+                    }
                   </Grid>
                 </MenuItem>
               ))}
             </SubMenu>
           </Menu>
         </VerticalNav>
-      </Card>
+      </Card >
     </>
   )
 }

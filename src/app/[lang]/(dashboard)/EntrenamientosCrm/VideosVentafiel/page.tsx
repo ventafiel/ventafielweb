@@ -2,11 +2,12 @@
 
 import AddTutorialDrawer from "@/components/Tutorial/AddTutorialDrawer"
 import { updatePlayList } from "@/components/Tutorial/atom"
+import ButtonCreate from "@/components/Tutorial/ButtonCreate"
 import TutorialContent from "@/components/Tutorial/TutorialContent"
 import VideoList from "@/components/Tutorial/VideoPlayList"
 import { GetTutorial } from "@/libs/Tutorial/TutorialRequestApi"
 import type { TutorialTypes } from "@/types/apps/Tutorial/TutorialTypes"
-import { Button, Grid } from "@mui/material"
+import { Grid } from "@mui/material"
 import { useAtom } from "jotai"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -46,41 +47,8 @@ export default function VideosVentafiel() {
               <VideoList dataPlayList={data} />
             </Grid>
             <Grid item xs={12} className='flex justify-end'>
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                className='w-[360px] mt-6'
-                onClick={() => {
-                  handleOpenDrawer()
-                }}
-              >
-                Agregar un tutorial
-              </Button>
+              <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
             </Grid>
-            {/* <Grid item xs={12} className=''>
-                <div className='flex justify-between mt-4 ml-5'>
-                  <Button
-                    variant='contained'
-                    startIcon={<i className='tabler-edit' />}
-                    className='w-[170px]'
-                    onClick={() => {
-                      handleOpenEditDrawer()
-                    }}
-                  >
-                    Editar
-                  </Button>
-                  <Button
-                    variant='contained'
-                    startIcon={<i className='tabler-trash' />}
-                    className='w-[170px]'
-                    onClick={() => {
-                      handleOpenDeleteDrawer()
-                    }}
-                  >
-                    Eliminar
-                  </Button>
-                </div>
-              </Grid> */}
           </Grid>
         </Grid>
       </Grid>

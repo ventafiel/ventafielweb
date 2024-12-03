@@ -41,7 +41,6 @@ import { Reservaciones } from '@/app/AppSubMenus/Reservaciones'
 import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { CRM } from '@/app/AppSubMenus/CRM'
-import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 import { Suscripciones } from '@/app/AppSubMenus/Suscripciones'
 
@@ -136,11 +135,15 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
             break
           case pathname.includes('/VentasProducto'):
             setProductName('VentasProducto')
-            submodulo = await EntrenamientosCrm('es')
+            submodulo = await CRM('es')
             break
           case pathname.includes('/VideosVentafiel'):
             setProductName('VideosVentafiel')
-            submodulo = await EntrenamientosCrm('es')
+            submodulo = await CRM('es')
+            break
+          case pathname.includes('/Entrenamientos'):
+            setProductName('Entrenamientos')
+            submodulo = await CRM('es')
             break
           default:
             setProductName('')

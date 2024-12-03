@@ -1,7 +1,7 @@
 import React from 'react';
 import type { CardMultipleProgres } from '@/types/pages/widgetTypes';
 import CustomAvatar from '@/@core/components/mui/Avatar';
-import { AvatarGroup } from '@mui/material';
+import { AvatarGroup, Chip, Grid } from '@mui/material';
 
 const OverviewSupSeller = (props: CardMultipleProgres) => {
     const {
@@ -14,6 +14,7 @@ const OverviewSupSeller = (props: CardMultipleProgres) => {
         ThirdTitle,
         TotalAmount,
         secondtotal,
+        ThirdtotalAmount,
         datasseller
     } = props;
 
@@ -57,19 +58,34 @@ const OverviewSupSeller = (props: CardMultipleProgres) => {
                     <span style={{ marginRight: 20 }}>{ThirdTitle}</span>
                 </div>
 
-                {/* <div className="flex justify-between items-center mt-4">
-                    <span className="text-lg font-semibold">
-                        Total: {TotalAmount}
-                    </span>
-                </div> */}
-                <span className="text-lg font-semibold">
-                    {secondtotal ? secondtotal : <div style={{ visibility: 'hidden' }}>Placeholder</div>}
-                </span>
-                <div className="flex justify-between items-center mt-4">
-                </div>
 
             </div>
+            <div className="flex justify-between items-center mt-4">
 
+                <span className="text-lg font-semibold">
+                    <Chip sx={{
+                        height: 'auto',
+                        '& .MuiChip-label': {
+                            display: 'block',
+                            whiteSpace: 'normal',
+                        },
+                    }} label={secondtotal ? secondtotal : <div style={{ visibility: 'hidden' }}>Placeholder</div>} color='primary' variant='tonal' />
+                </span>
+                <Grid>
+
+                    <Grid item xs={12} sm={6} md={10} lg={15}>
+
+                        <span className="text-lg font-semibold">
+                            <Chip sx={{
+                                height: 'auto',
+                                '& .MuiChip-label': {
+                                    display: 'block',
+                                    whiteSpace: 'normal',
+                                },
+                            }} label={ThirdtotalAmount ? ThirdtotalAmount : <div style={{ visibility: 'hidden' }}>Placeholder</div>} color='primary' variant='tonal' />                </span>
+                    </Grid>
+                </Grid>
+            </div>
         </div>
     );
 };

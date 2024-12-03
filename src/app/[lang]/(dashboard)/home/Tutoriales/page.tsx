@@ -3,13 +3,14 @@
 import AddTutorialDrawer from '@/components/Tutorial/AddTutorialDrawer'
 import TutorialContent from '@/components/Tutorial/TutorialContent'
 import VideoList from '@/components/Tutorial/VideoPlayList'
-import { Button, Grid } from '@mui/material'
+import { Grid } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { GetTutorial } from '@/libs/Tutorial/TutorialRequestApi'
 import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
 import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
 import { usePathname } from 'next/navigation'
+import ButtonCreate from '@/components/Tutorial/ButtonCreate'
 
 const TutorialPage = () => {
   const [update] = useAtom(updatePlayList)
@@ -50,16 +51,7 @@ const TutorialPage = () => {
               <VideoList dataPlayList={data} />
             </Grid>
             <Grid item xs={12} className='flex justify-end'>
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                className='w-[360px] mt-6'
-                onClick={() => {
-                  handleOpenDrawer()
-                }}
-              >
-                Agregar un tutorial
-              </Button>
+              <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
             </Grid>
           </Grid>
         </Grid>
