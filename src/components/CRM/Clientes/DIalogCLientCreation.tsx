@@ -66,7 +66,7 @@ import Checkbox from '@mui/material/Checkbox';
 // import Select, { type SelectChangeEvent } from '@mui/material/Select';
 // import Chip from '@mui/material/Chip';
 //import { them } from '../../../@menu/horizontal-menu/index';
-import { useEmpresaid } from '../../../store/useStore';
+//import { useEmpresaid } from '../../../store/useStore';
 
 export const RunSubmitFormAtom = atom<boolean>(false)
 
@@ -856,7 +856,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
       BusinessCountry: clientInformationForm.BusinessCountry
     }
 
-    await CreateContactoInEmpresaVentafiel(params).then(async (contact) => {
+    await CreateContactoInEmpresaVentafiel(params).then(async (/*contact*/) => {
 
       await fn_CreateAppForm(empresaId);
     })
