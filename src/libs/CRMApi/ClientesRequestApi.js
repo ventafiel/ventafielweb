@@ -58,7 +58,7 @@ export const UpdateClient = async params => {
       },
       body: JSON.stringify({
         ClientCode: params.ClientCode,
-        Rnc_cedula: params.BusinessRNC,
+        Rnc_cedula: params.BusinessRnc,
         NombreDeEmpresa: params.BusinessName,
         Direccion: params.BusinessAdress,
         Pais: params.BusinessCountry,
@@ -176,8 +176,8 @@ export const CreateEmpresaInVentafiel = async params => {
         email: params.bodyParams.BusinessEmail,
         colorWeb: "",
         password: "",
-        clientCode: params.bodyParams.ClientCode,
-        contactCode: params.bodyParams.ContactCode,
+        clientCode: params.bodyParams.clientCode,
+        contactCode: params.bodyParams.contactCode,
         reservationType: params.bodyParams.ReservationType
       })
     })

@@ -378,7 +378,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
           BusinessPhone: RowDataToEdit.phoneNumber || '',
           BusinessEmail: RowDataToEdit.email || '',
           ContactName: RowDataToEdit.primaryContactName || '',
-          ContactPhone: RowDataToEdit.primaryContactNumber || '',
+          ContactPhone: RowDataToEdit.phoneNumber || '',
           ContactEmail: RowDataToEdit.principalContact?.correo || '',
           SocialNetOrSiteLink: RowDataToEdit.webPage || '',
           AppName: RowDataToEdit.appForm?.nombre || '',
