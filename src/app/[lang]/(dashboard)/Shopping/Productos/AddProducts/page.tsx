@@ -113,8 +113,6 @@ function AddProductos() {
 
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
-
-
   const handleSizeChange = (event: SelectChangeEvent) => {
     setsize(event.target.value)
   }
@@ -133,12 +131,7 @@ function AddProductos() {
       ...value,
       productConfg: [...value.productConfg, newVariant]
     })
-
-    //setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
-
     setVariantCounter(variantCounter + 1)
-
-
 
     // setvariantcantidad(newVariant.quantity + 1)
   }
@@ -233,8 +226,6 @@ function AddProductos() {
       ...value,
       productConfg: value.productConfg.filter((row) => row.config_id !== id)
     })
-
-    //setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
 
   };
 
