@@ -113,6 +113,8 @@ function AddProductos() {
 
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
+
+
   const handleSizeChange = (event: SelectChangeEvent) => {
     setsize(event.target.value)
   }
@@ -131,7 +133,12 @@ function AddProductos() {
       ...value,
       productConfg: [...value.productConfg, newVariant]
     })
+
+    //setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
+
     setVariantCounter(variantCounter + 1)
+
+
 
     // setvariantcantidad(newVariant.quantity + 1)
   }
@@ -215,7 +222,10 @@ function AddProductos() {
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
+  useEffect(() => {
+    setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
 
+  }, [value.productConfg])
 
   const handleDeleteClick = (id: any) => {
     setVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
@@ -223,6 +233,8 @@ function AddProductos() {
       ...value,
       productConfg: value.productConfg.filter((row) => row.config_id !== id)
     })
+
+    //setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
 
   };
 
@@ -537,8 +549,8 @@ function AddProductos() {
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
                       value={value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
-                      onChange={e =>
-                        setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      onChange={() =>
+                        setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
                       }
                     />
                   </div>
