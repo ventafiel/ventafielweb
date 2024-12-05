@@ -215,7 +215,10 @@ function AddProductos() {
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
+  useEffect(() => {
+    setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
 
+  }, [value.productConfg])
 
   const handleDeleteClick = (id: any) => {
     setVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
@@ -537,8 +540,8 @@ function AddProductos() {
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
                       value={value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
-                      onChange={e =>
-                        setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      onChange={() =>
+                        setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
                       }
                     />
                   </div>
