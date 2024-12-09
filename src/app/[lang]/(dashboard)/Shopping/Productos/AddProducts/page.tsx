@@ -30,7 +30,10 @@ import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import { useDropzone } from 'react-dropzone'
-import type { ProductosTypes2, ProductSizes, ProductColors, productConfg } from '@/types/apps/Shopping/ProductosTypes'
+import type {
+  ProductosTypes2, ProductSizes, ProductColors, productConfg,
+  productConfgFood
+} from '@/types/apps/Shopping/ProductosTypes'
 
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { InsertProducts, GetProductsSizes, GetProductsColors } from '@/libs/ShoppingApi/ProductosRequest'
@@ -104,10 +107,14 @@ function AddProductos() {
   const [productSizes, setProductSizes] = useState<ProductSizes[]>([])
   const [productColors, setProductColors] = useState<ProductColors[]>([])
   const [, setVariantList] = useState<productConfg[]>([])
+  const [, setFoodVariantList] = useState<productConfgFood[]>([])
 
   const [size, setsize] = React.useState('')
+  const [VariantCategory, setVariantCategory] = React.useState('')
   const [color, setcolor] = React.useState('')
   const [quantity, setquantity] = React.useState('')
+  const [ProdOpt, setProdOpt] = React.useState('')
+  const [AddedPrice, setAddedPrice] = React.useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
 
@@ -115,6 +122,10 @@ function AddProductos() {
 
   const handleSizeChange = (event: SelectChangeEvent) => {
     setsize(event.target.value)
+  }
+
+  const handlesetVariantCategoryChange = (event: SelectChangeEvent) => {
+    setVariantCategory(event.target.value)
   }
 
   const handleColorChange = (event: SelectChangeEvent) => {
@@ -125,11 +136,30 @@ function AddProductos() {
     setquantity(event.target.value)
   }
 
+  const handleprodOptChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setProdOpt(event.target.value)
+  }
+
+  const handleAddedPriceChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setAddedPrice(event.target.value)
+  }
+
   const AddVariantToList = (newVariant: productConfg) => {
     setVariantList(prevValue => [...prevValue, newVariant])
     setValue({
       ...value,
       productConfg: [...value.productConfg, newVariant]
+    })
+    setVariantCounter(variantCounter + 1)
+
+    // setvariantcantidad(newVariant.quantity + 1)
+  }
+
+  const AddFoodVariantToList = (newVariant: productConfgFood) => {
+    setFoodVariantList(prevValue => [...prevValue, newVariant])
+    setValue({
+      ...value,
+      productConfgFood: [...value.productConfgFood, newVariant]
     })
     setVariantCounter(variantCounter + 1)
 
@@ -209,7 +239,8 @@ function AddProductos() {
     Nombre: data.Nombre,
     imagenUrl: data.imagenUrl,
     purchasePrice: data.purchasePrice,
-    productConfg: data.productConfg
+    productConfg: data.productConfg,
+    productConfgFood: data.productConfgFood
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -679,114 +710,239 @@ function AddProductos() {
           </Grid>
         </Grid>
         <Grid item xs={12} sm={4} md={5} lg={5}>
-          <Card style={{ height: '600px' }}>
-            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}></CardHeader>
-            <CardContent>
-              <Grid container spacing={1}>
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
-                    <Select
-                      labelId='demo-select-small-label'
-                      id='demo-select-small'
-                      value={size /*value?.productConfg.size*/}
-                      label='Tamaño'
-                      onChange={handleSizeChange}
-                    >
-                      <MenuItem value=''>
-                        <em>None</em>
+          <Card style={{ height: '600px', position: 'relative' }}>
+            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}>
+
+            </CardHeader>
+            <Grid item xs={12} style={{
+              display: 'flex', alignItems: 'start', justifyContent: 'end',
+              position: 'absolute', top: 15, right: 20
+            }}>
+              <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                <InputLabel id='demo-select-small-label'>Categoria</InputLabel>
+                <Select
+                  labelId='demo-select-small-label'
+                  id='demo-select-small'
+                  value={VariantCategory /*value?.productConfg.size*/}
+                  label='Tamaño'
+                  onChange={handlesetVariantCategoryChange}
+                >
+                  <MenuItem value={1}>
+                    Ropa
+                  </MenuItem>
+                  <MenuItem value={2}>
+                    Comida
+                  </MenuItem>
+                  {/*productSizes.map(ps => (
+                      <MenuItem key={ps.size_id} value={ps.size}>
+                        {ps.size}
                       </MenuItem>
-                      {productSizes.map(ps => (
-                        <MenuItem key={ps.size_id} value={ps.size}>
-                          {ps.size}
+                    ))*/}
+                </Select>
+              </FormControl>
+            </Grid>
+            {
+              VariantCategory === '' &&
+              <Alert severity='error' style={{ margin: 20 }}>
+                Para Continuar debe selecionar una categoria para Variantes
+              </Alert>
+            }
+            {Number(VariantCategory) === 1 &&
+              <CardContent>
+                <Grid container spacing={1}>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
+                      <Select
+                        labelId='demo-select-small-label'
+                        id='demo-select-small'
+                        value={size /*value?.productConfg.size*/}
+                        label='Tamaño'
+                        onChange={handleSizeChange}
+                      >
+                        <MenuItem value=''>
+                          <em>None</em>
                         </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    <InputLabel id='demo-select-small-label'>Color</InputLabel>
-                    <Select
-                      labelId='demo-select-small-label'
-                      id='demo-select-small'
-                      value={color /*value?.productConfg.color*/}
-                      label='Color'
-                      onChange={handleColorChange}
-                    >
-                      <MenuItem value=''>
-                        <em>None</em>
-                      </MenuItem>
-                      {productColors.map(pc => (
-                        <MenuItem key={pc.color_id} value={pc.color}>
-                          {pc.color}
+                        {productSizes.map(ps => (
+                          <MenuItem key={ps.size_id} value={ps.size}>
+                            {ps.size}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      <InputLabel id='demo-select-small-label'>Color</InputLabel>
+                      <Select
+                        labelId='demo-select-small-label'
+                        id='demo-select-small'
+                        value={color /*value?.productConfg.color*/}
+                        label='Color'
+                        onChange={handleColorChange}
+                      >
+                        <MenuItem value=''>
+                          <em>None</em>
                         </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
+                        {productColors.map(pc => (
+                          <MenuItem key={pc.color_id} value={pc.color}>
+                            {pc.color}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
+                      <TextField
+                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
+                        id='outlined-size-small'
+                        value={quantity /*value?.productConfg.quantity*/}
+                        onChange={handlequantityChange}
+                        size='small'
+                        style={{ width: '100px' }}
+                      />
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      <Button
+                        variant='contained'
+                        size='small'
+                        onClick={() => {
+
+
+
+
+                          if (size == '' || color == '' || Number(quantity) == 0) {
+
+                            setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+
+                            setTimeout(() => {
+                              setAlert(null)
+                            }, 8000)
+                          } else {
+                            AddVariantToList({
+                              config_id: variantCounter,
+                              size: size,
+                              color: color,
+                              quantity: Number(quantity),
+                              eneable: true
+                            })
+                          }
+
+                        }}
+                      >
+                        <i className='tabler-plus' />
+                      </Button>
+                    </FormControl>
+                  </Grid>
                 </Grid>
 
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
-                    <TextField
-                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      id='outlined-size-small'
-                      value={quantity /*value?.productConfg.quantity*/}
-                      onChange={handlequantityChange}
-                      size='small'
-                      style={{ width: '100px' }}
-                    />
-                  </FormControl>
+                <br></br>
+                <Paper sx={{ height: 400, width: '100%' }}>
+                  <DataGrid
+                    rows={value?.productConfg}
+                    columns={columns}
+                    getRowId={row => row.config_id}
+                    initialState={{ pagination: { paginationModel } }}
+                    pageSizeOptions={[5, 10]}
+                    disableRowSelectionOnClick
+                    sx={{ border: 0 }}
+                  />
+                </Paper>
+              </CardContent>
+            }
+            {Number(VariantCategory) === 2 &&
+              <CardContent>
+                <Grid container spacing={1}>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+
+                      <TextField
+                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.productOption}
+                        id='outlined-size-small'
+                        value={ProdOpt /*value?.productConfg.quantity*/}
+                        onChange={handleprodOptChange}
+                        size='small'
+                        style={{ width: '100px' }}
+                      />
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      <TextField
+                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.addedPrice}
+                        id='outlined-size-small'
+                        value={AddedPrice /*value?.productConfg.quantity*/}
+                        onChange={handleAddedPriceChange}
+                        size='small'
+                        style={{ width: '100px' }}
+                      />
+                    </FormControl>
+                  </Grid>
+
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
+                      <TextField
+                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
+                        id='outlined-size-small'
+                        value={quantity /*value?.productConfg.quantity*/}
+                        onChange={handlequantityChange}
+                        size='small'
+                        style={{ width: '100px' }}
+                      />
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      <Button
+                        variant='contained'
+                        size='small'
+                        onClick={() => {
+
+                          if (ProdOpt == '' || AddedPrice == '' || Number(quantity) == 0) {
+
+                            setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+
+                            setTimeout(() => {
+                              setAlert(null)
+                            }, 8000)
+                          } else {
+                            AddFoodVariantToList({
+                              config_id: variantCounter,
+                              size: size,
+                              color: color,
+                              quantity: Number(quantity),
+                              eneable: true
+                            })
+                          }
+
+                        }}
+                      >
+                        <i className='tabler-plus' />
+                      </Button>
+                    </FormControl>
+                  </Grid>
                 </Grid>
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    <Button
-                      variant='contained'
-                      size='small'
-                      onClick={() => {
 
-
-
-
-                        if (size == '' || color == '' || Number(quantity) == 0) {
-
-                          setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
-
-                          setTimeout(() => {
-                            setAlert(null)
-                          }, 8000)
-                        } else {
-                          AddVariantToList({
-                            config_id: variantCounter,
-                            size: size,
-                            color: color,
-                            quantity: Number(quantity),
-                            eneable: true
-                          })
-                        }
-
-                      }}
-                    >
-                      <i className='tabler-plus' />
-                    </Button>
-                  </FormControl>
-                </Grid>
-              </Grid>
-
-              <br></br>
-              <Paper sx={{ height: 400, width: '100%' }}>
-                <DataGrid
-                  rows={value?.productConfg}
-                  columns={columns}
-                  getRowId={row => row.config_id}
-                  initialState={{ pagination: { paginationModel } }}
-                  pageSizeOptions={[5, 10]}
-                  disableRowSelectionOnClick
-                  sx={{ border: 0 }}
-                />
-              </Paper>
-            </CardContent>
+                <br></br>
+                <Paper sx={{ height: 400, width: '100%' }}>
+                  <DataGrid
+                    rows={value?.productConfg}
+                    columns={columns}
+                    getRowId={row => row.config_id}
+                    initialState={{ pagination: { paginationModel } }}
+                    pageSizeOptions={[5, 10]}
+                    disableRowSelectionOnClick
+                    sx={{ border: 0 }}
+                  />
+                </Paper>
+              </CardContent>
+            }
           </Card>
         </Grid>
       </Grid>

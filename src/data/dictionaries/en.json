@@ -873,6 +873,8 @@
         "Status": "Status",
         "Inventory": "Inventory",
         "Variantes": "Variants",
+        "addedPrice": "Added Price",
+        "productOption": "Product Option",
         "AddAnotherOption": "Add another option"
       },
       "OrderDetails": {
