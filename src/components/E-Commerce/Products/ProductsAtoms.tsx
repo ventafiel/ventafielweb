@@ -28,5 +28,7 @@ export const ProductsDataAtom = atomWithStorage<ProductosTypes2>('ProductsData',
   unidad_medida: '',
   imagenUrl: '',
   purchasePrice: 0,
-  productConfg: []
+  variantCategory: 0,
+  productConfg: [],
+  productConfgFood: []
 })

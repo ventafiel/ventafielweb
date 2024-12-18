@@ -134,6 +134,8 @@ function ViewProducts() {
         Nombre: data.Nombre || '',
         imagenUrl: data.imagenUrl || '',
         purchasePrice: data.purchasePrice,
+        variantCategory: data.variantCategory || 0,
+        productConfgFood: data.productConfgFood,
         productConfg: data.productConfg
       })
     }
@@ -214,6 +216,8 @@ function ViewProducts() {
     Nombre: data.Nombre,
     imagenUrl: data.imagenUrl,
     purchasePrice: data.purchasePrice,
+    variantCategory: data.variantCategory,
+    productConfgFood: data.productConfgFood,
     productConfg: data.productConfg
   }
 
