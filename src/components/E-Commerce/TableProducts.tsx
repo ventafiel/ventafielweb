@@ -173,6 +173,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
     GetProducts(params)
       .then(result => {
+
         setData(result)
       })
       .catch(error => {
@@ -190,7 +191,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   const EditHabilitar = async (row: ProductosTypes2) => {
     try {
-      console.log('entre a EditHabilitar row: ', row)
+
       const nuevoEstado = !row.isEnable
 
       await EditIsEnable({
@@ -237,7 +238,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       setCurrentStep(34)
-                      console.log('row.original: ', row.original)
+
                       setProductsData(row.original)
 
                       router.push(`/Shopping/Productos/ViewProducts`)

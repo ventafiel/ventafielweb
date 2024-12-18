@@ -28,8 +28,9 @@ export type ProductosTypes2 = {
   imagenUrl: string
 
   purchasePrice: number
-
+  variantCategory: number
   productConfg: productConfg[]
+  productConfgFood: productConfgFood[]
 }
 
 export type productConfg = {
@@ -39,6 +40,15 @@ export type productConfg = {
   color?: string
   size?: string
   quantity?: number
+}
+
+export type productConfgFood = {
+  config_id?: number
+  product_id?: number
+  eneable?: boolean
+  productOption?: string
+  quantity?: number
+  priceAdded?: number
 }
 
 export type ProductSizes = {

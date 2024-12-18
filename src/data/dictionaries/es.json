@@ -873,6 +873,8 @@
         "Recopilación": "Recopilación",
         "Status": "Status",
         "Variantes": "Variantes",
+        "addedPrice": "Precio Agregado",
+        "productOption": "Opción de producto",
         "AddAnotherOption": "Agregar otra opción"
       },
       "OrderDetails": {
