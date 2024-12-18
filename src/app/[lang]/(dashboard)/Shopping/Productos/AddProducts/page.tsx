@@ -117,6 +117,7 @@ function AddProductos() {
   const [AddedPrice, setAddedPrice] = React.useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
+  const [ProductQuantity, setProductQuantity] = useState<Number>(0)
 
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
@@ -209,7 +210,9 @@ function AddProductos() {
     status: [{ ID: 0, nombre: 'Published' }],
     imagenUrl: '',
     purchasePrice: 0,
-    productConfg: []
+    variantCategory: 0,
+    productConfg: [],
+    productConfgFood: []
   })
 
   const initialgeneralData: ProductosTypes2 = {
@@ -239,6 +242,7 @@ function AddProductos() {
     Nombre: data.Nombre,
     imagenUrl: data.imagenUrl,
     purchasePrice: data.purchasePrice,
+    variantCategory: data.variantCategory,
     productConfg: data.productConfg,
     productConfgFood: data.productConfgFood
   }
@@ -247,15 +251,46 @@ function AddProductos() {
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   useEffect(() => {
-    setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
+    switch (Number(VariantCategory)) {
+      case 1: {
+        setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
+        setProductQuantity(value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0))
+        break;
+      }
 
-  }, [value.productConfg])
+      case 2: {
+        setValue({ ...value, quantity: value?.productConfgFood.reduce((sum, product) => sum + (product.quantity || 0), 0) })
+        setProductQuantity(value?.productConfgFood.reduce((sum, product) => sum + (product.quantity || 0), 0))
+        break;
+      }
+
+      default: {
+        setValue({ ...value, quantity: 0 })
+        setProductQuantity(0)
+        break;
+      }
+    }
+
+  }, [value.productConfg, value?.productConfgFood, VariantCategory])
+
+  // useEffect(() => {
+
+  // }, [value?.productConfg])
 
   const handleDeleteClick = (id: any) => {
     setVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
     setValue({
       ...value,
       productConfg: value.productConfg.filter((row) => row.config_id !== id)
+    })
+
+  };
+
+  const handleDeleteFoodClick = (id: any) => {
+    setFoodVariantList(prevValue => prevValue.filter((row) => row.config_id !== id))
+    setValue({
+      ...value,
+      productConfgFood: value.productConfgFood.filter((row) => row.config_id !== id)
     })
 
   };
@@ -285,6 +320,43 @@ function AddProductos() {
           </IconButton> */}
           <IconButton
             onClick={() => handleDeleteClick(params.row.config_id)}
+            color="secondary"
+            aria-label="delete"
+          >
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+    }
+
+
+  ]
+
+  const columnsFood: GridColDef[] = [
+    { field: 'config_id', headerName: 'ID', width: 50 },
+    { field: 'productOption', headerName: 'Opcion de Producto', minWidth: 150 },
+    { field: 'priceAdded', headerName: 'Precio Agregado', minWidth: 100 },
+    {
+      field: 'quantity',
+      headerName: 'Cantidad',
+      type: 'number',
+      minWidth: 100
+    },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 150,
+      renderCell: (params: any) => (
+        <>
+          {/* <IconButton
+            onClick={() => handleEditClick(params.row.config_id)}
+            color="primary"
+            aria-label="edit"
+          >
+            <EditIcon />
+          </IconButton> */}
+          <IconButton
+            onClick={() => handleDeleteFoodClick(params.row.config_id)}
             color="secondary"
             aria-label="delete"
           >
@@ -423,10 +495,12 @@ function AddProductos() {
     params.code = value.code
     params.itbis = value.itbis
     params.imagenUrl = await UploadFile()
-    params.productConfg = value.productConfg
+    params.variantCategory = Number(VariantCategory)
+    params.productConfg = value.productConfg,
+      params.productConfgFood = value.productConfgFood
     await InsertProducts(params)
 
-    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+    //router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
 
   }
 
@@ -566,13 +640,13 @@ function AddProductos() {
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
                       required
-                      disabled
+                      disabled={Number(VariantCategory) != 3}
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      value={value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0)}
-                      onChange={() =>
-                        setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
+                      value={ProductQuantity}
+                      onChange={(e) =>
+                        setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
                     />
                   </div>
@@ -727,6 +801,9 @@ function AddProductos() {
                   label='Tamaño'
                   onChange={handlesetVariantCategoryChange}
                 >
+                  <MenuItem value={3}>
+                    Ninguna
+                  </MenuItem>
                   <MenuItem value={1}>
                     Ropa
                   </MenuItem>
@@ -742,9 +819,15 @@ function AddProductos() {
               </FormControl>
             </Grid>
             {
-              VariantCategory === '' &&
+              VariantCategory.toString() === '' &&
               <Alert severity='error' style={{ margin: 20 }}>
                 Para Continuar debe selecionar una categoria para Variantes
+              </Alert>
+            }
+            {
+              Number(VariantCategory) === 3 &&
+              <Alert severity='info' style={{ margin: 20 }}>
+                Se ha liberado cantidad para digitarla manualmente
               </Alert>
             }
             {Number(VariantCategory) === 1 &&
@@ -914,9 +997,9 @@ function AddProductos() {
                           } else {
                             AddFoodVariantToList({
                               config_id: variantCounter,
-                              size: size,
-                              color: color,
-                              quantity: Number(quantity),
+                              productOption: ProdOpt,
+                              priceAdded: isNaN(Number(AddedPrice)) ? 0 : Number(AddedPrice),
+                              quantity: isNaN(Number(quantity)) ? 0 : Number(quantity),
                               eneable: true
                             })
                           }
@@ -932,8 +1015,8 @@ function AddProductos() {
                 <br></br>
                 <Paper sx={{ height: 400, width: '100%' }}>
                   <DataGrid
-                    rows={value?.productConfg}
-                    columns={columns}
+                    rows={value?.productConfgFood}
+                    columns={columnsFood}
                     getRowId={row => row.config_id}
                     initialState={{ pagination: { paginationModel } }}
                     pageSizeOptions={[5, 10]}

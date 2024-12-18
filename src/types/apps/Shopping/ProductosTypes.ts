@@ -28,7 +28,7 @@ export type ProductosTypes2 = {
   imagenUrl: string
 
   purchasePrice: number
-
+  variantCategory: number
   productConfg: productConfg[]
   productConfgFood: productConfgFood[]
 }

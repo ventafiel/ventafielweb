@@ -3,11 +3,9 @@
 import { Ecommerce } from '../ApiConfi'
 
 export const GetProducts = async params => {
-  console.log(params)
-
+  
   try {
-    console.log({ params })
-
+    
     const response = await fetch(
       `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
       {
@@ -87,7 +85,9 @@ export const InsertProducts = async params => {
             empresaid: params.empresaid
           }
         ],
-        productConfg: params.productConfg
+        variantCategory: params.variantCategory,
+        productConfg: params.productConfg,
+        productConfgFood: params.productConfgFood
 
       })
     })
@@ -97,7 +97,7 @@ export const InsertProducts = async params => {
 }
 
 export const UpdateProductos = async (params) => {
-  console.log('Estos son los parametros', params)
+  
 
   try {
     await fetch(`${Ecommerce}/Products/PutProductos`, {
@@ -130,7 +130,7 @@ export const UpdateProductos = async (params) => {
 
 export const EditIsEnable = async params => {
   try {
-    console.log("entre al fetch isEnable: ", params)
+    
     await fetch(`${Ecommerce}/Products/EditIsEnable`, {
       method: 'PUT',
       headers: {
@@ -169,12 +169,10 @@ export const InsertVariants = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        config_id: params.config_id,
-        product_id: params.product_id,
-        eneable: params.eneable,
-        color: params.color,
-        size: params.size,
-        quantity: params.quantity
+
+        variantCategory: params.variantCategory,
+        produConfigClothes: params.produConfigClothes,
+        productConfigFood: params.productConfigFood
 
       })
     })
@@ -186,7 +184,7 @@ export const InsertVariants = async params => {
 }
 
 export const DeleteVariants = async (params) => {
-  await fetch(`${Ecommerce}/Products/DeleteVariantsFromProducts?variantsIds=${params}`, {
+  await fetch(`${Ecommerce}/Products/DeleteVariantsFromProducts?variantsIds=${params.VariantsId}&variantsCategory=${params.VariantsCategory}`, {
     method: 'DELETE',
 
     headers: {
@@ -198,11 +196,11 @@ export const DeleteVariants = async (params) => {
   })
 }
 
-export const GetStatusOrder = async params => {
-  console.log(params)
+export const GetStatusOrder = async () => {
+  
 
   try {
-    console.log({ params })
+    
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetStatusOrder`, {
       method: 'GET'

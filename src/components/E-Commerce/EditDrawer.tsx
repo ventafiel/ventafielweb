@@ -51,7 +51,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   // const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
-  console.log(data, 'Aasdasdkljhalsdjakd')
+
 
   const initialData: ProductosTypes2 = {
     id: data?.id || 0,
@@ -79,7 +79,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
     Nombre: data?.Nombre || '',
     imagenUrl: data?.imagenUrl || '',
     purchasePrice: data?.purchasePrice || 0,
-    productConfg: data?.productConfg || []
+    variantCategory: data?.variantCategory || 0,
+    productConfg: data?.productConfg || [],
+    productConfgFood: data?.productConfgFood || []
   }
 
   useEffect(() => {
@@ -109,7 +111,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
         Nombre: data.Nombre || '',
         imagenUrl: data.imagenUrl || '',
         purchasePrice: data?.purchasePrice || 0,
-        productConfg: data?.productConfg || []
+        variantCategory: data?.variantCategory || 0,
+        productConfg: data?.productConfg || [],
+        productConfgFood: data?.productConfgFood || []
       })
     }
   }, [data])
@@ -161,7 +165,9 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       Nombre: data?.Nombre || '',
       imagenUrl: data?.imagenUrl || '',
       purchasePrice: data?.purchasePrice || 0,
-      productConfg: data?.productConfg || []
+      variantCategory: data?.variantCategory || 0,
+      productConfg: data?.productConfg || [],
+      productConfgFood: data?.productConfgFood || []
     })
   }
 
@@ -179,7 +185,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   useEffect(() => {
     if (DataRequest.data) {
-      console.log('DataRequest.data: 444', DataRequest.data)
+
       setValorCat(DataRequest.data)
     }
   }, [DataRequest.data])
