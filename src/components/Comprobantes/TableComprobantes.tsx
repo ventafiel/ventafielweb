@@ -282,7 +282,7 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.rnc}
+                {row.original.rnc_cliente}
               </Typography>
             </div>
           </div>
