@@ -76,22 +76,20 @@ function Calendario() {
   const Validate = () => {
 
 
-    const {loading, data} = TipoNegocio
+    const { loading, data } = TipoNegocio
 
 
-  if(!loading && data.length > 0)
-    {
+    if (!loading && data.length > 0) {
       return <Card className='overflow-visible'>
-      <AppFullCalendar className='app-calendar step-1'>
-      <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
-    </AppFullCalendar>
-    </Card>
+        <AppFullCalendar className='app-calendar step-1'>
+          <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
+        </AppFullCalendar>
+      </Card>
     }
 
-    if(!loading && data.length == 0)
-      {
-         return <ConfiguracionTipoNegocio />
-      }  
+    if (!loading && data.length == 0) {
+      return <ConfiguracionTipoNegocio />
+    }
 
 
   }
@@ -99,8 +97,8 @@ function Calendario() {
   return (
     <div>
 
-    {Validate()}
-            
+      {Validate()}
+
     </div>
   )
 }
