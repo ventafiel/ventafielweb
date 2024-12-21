@@ -383,6 +383,28 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
             </div>
           </div>
         )
+      }), columnHelper.accessor('estado', {
+        header: 'Estado',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.estado}
+              </Typography>
+            </div>
+          </div>
+        )
+      }), columnHelper.accessor('formapago', {
+        header: 'Forma de Pago',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.formapago}
+              </Typography>
+            </div>
+          </div>
+        )
       })
     ],
     []
