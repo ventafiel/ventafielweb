@@ -39,6 +39,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
   const [dateDesde, setdateDesde] = useState<Date>(new Date())
   const Values = JSON.parse(localStorage.getItem('Values')!)
+  console.log(Values);
 
 
 
@@ -109,8 +110,6 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
       concepto: String(postData.detalle),
       formapago: String(postData.id_Forma_de_Pago)
     }
-
-    console.log(params)
 
     await PostFactura(params)
 
