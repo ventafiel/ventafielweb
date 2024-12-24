@@ -39,7 +39,6 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
   const [dateDesde, setdateDesde] = useState<Date>(new Date())
   const Values = JSON.parse(localStorage.getItem('Values')!)
-  console.log(Values);
 
   /* const ValuesFiltros: FacturaType = {
     productos: [{ nombre: '', itbis: 0, codigo: '' }],
