@@ -75,9 +75,9 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ProductsTypesWithAction = ResumenType & {
-  action?: string
-}
+// type ProductsTypesWithAction = ResumenType & {
+//   action?: string
+// }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
