@@ -46,7 +46,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { VentasType, FiltroType } from '@/types/apps/Comprobantes/Ventas'
+import type { ResumenType, FiltroType } from '@/types/apps/Comprobantes/Ventas'
 
 // import type { Locale } from '@configs/i18n'
 
@@ -75,9 +75,9 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ProductsTypesWithAction = VentasType & {
-  action?: string
-}
+// type ProductsTypesWithAction = ResumenType & {
+//   action?: string
+// }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -121,7 +121,7 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const columnHelper = createColumnHelper<ProductsTypesWithAction>()
+const columnHelper = createColumnHelper<ResumenType>()
 
 const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData: any; FiltroData: FiltroType }) => {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -235,7 +235,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
     }
   }
 
-  const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
+  const columns = useMemo<ColumnDef<ResumenType, any>[]>(
     () => [
       {
         id: 'select',
@@ -260,51 +260,51 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
         )
       },
 
-      columnHelper.accessor('tipoFactura', {
+      columnHelper.accessor('descripcion', {
         header: 'Descripcion',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipoFactura}
+                {row.original.descripcion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('cantidad', {
+      columnHelper.accessor('comprobantes', {
         header: 'Cantidad de Facturas',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.cantidad}
+                {row.original.comprobantes}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('producto', {
+      columnHelper.accessor('productos', {
         header: 'Cantidad de Productos',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.producto}
+                {row.original.productos}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('impuesto', {
+      columnHelper.accessor('itbis', {
         header: 'Total de Impuestos',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.impuesto}
+                {row.original.itbis}
               </Typography>
             </div>
           </div>
@@ -340,7 +340,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
   )
 
   const table = useReactTable({
-    data: data as VentasType[],
+    data: data as ResumenType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
