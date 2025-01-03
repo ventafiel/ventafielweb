@@ -122,6 +122,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           <MenuSection label='Apps & Pages'
 
           >
+            <MenuItem href={`/${locale}/AppModule`} icon={<i className='tabler-cash-banknote' />}
+              style={{ display: !VerificarMenVendedor('/CRM') ? 'none' : 'flex' }}
+              id='itme1'
+            >
+              App
+            </MenuItem>
             <MenuItem href={`/${locale}/CRM`} icon={<i className='tabler-cash-banknote' />}
               style={{ display: !VerificarMenVendedor('/CRM') ? 'none' : 'flex' }}
               id='itme1'
