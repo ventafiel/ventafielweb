@@ -1,0 +1,777 @@
+
+
+
+'use client';
+
+// React Imports
+import React from 'react';
+import { useState, useEffect, useMemo } from 'react';
+
+// Next Imports
+import { useParams } from 'next/navigation';
+
+// MUI Imports
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Typography from '@mui/material/Typography';
+import MenuItem from '@mui/material/MenuItem';
+import TablePagination from '@mui/material/TablePagination';
+import { Button, CircularProgress/*, Grid*/, Icon } from '@mui/material';
+import Chip from '@mui/material/Chip'
+
+// Third-party Imports
+import classnames from 'classnames';
+import { rankItem } from '@tanstack/match-sorter-utils';
+import {
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    useReactTable,
+    getFilteredRowModel,
+    getFacetedRowModel,
+    getFacetedUniqueValues,
+    getFacetedMinMaxValues,
+    getPaginationRowModel,
+    getSortedRowModel
+} from '@tanstack/react-table';
+import type { ColumnDef, FilterFn, ColumnFiltersState } from '@tanstack/react-table';
+import type { RankingInfo } from '@tanstack/match-sorter-utils';
+
+// Component Imports
+import Buttonexport from '@/components/utils/Buttonexport';
+import TablePaginationComponent from '@components/TablePaginationComponent';
+import CustomTextField from '@core/components/mui/TextField';
+import OptionMenu from '@/@core/components/option-menu';
+import IconButton from '@mui/material/IconButton';
+import SvgIcon from '@mui/material/SvgIcon';
+import type { TextFieldProps } from '@mui/material/TextField'
+
+// Util Imports
+import { TraduccionPages } from '@/utils/TraduccionPages';
+
+// import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
+import { GetAppsList } from '@/libs/CRMApi/AppsRequests'
+
+// Style Imports
+import tableStyles from '@core/styles/table.module.css';
+
+// Type Imports
+//import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+import CustomAvatar from '@/@core/components/mui/Avatar';
+
+// import Swal from 'sweetalert2';
+// import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
+// import { updateCards } from '@/components/Tutorial/atom';
+// import { useAtom } from 'jotai';
+// import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
+import type { AppCRMTypes, AppCRMDetailTypes } from '../../../types/apps/CRM/AppCRMTypes';
+import NewAppDialog from './DialogCreation/AppDialogCreation';
+import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
+
+
+declare module '@tanstack/table-core' {
+    interface FilterFns {
+        fuzzy: FilterFn<unknown>;
+    }
+    interface FilterMeta {
+        itemRank: RankingInfo;
+    }
+}
+
+type AppCRMTypesWithAction = AppCRMTypes & {
+    Actions?: string;
+};
+
+// Función de filtro fuzzy
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+    const itemRank = rankItem(row.getValue(columnId), value);
+
+    addMeta({
+
+        itemRank
+    });
+
+    return itemRank.passed;
+};
+
+
+
+// Componente de entrada con debounce
+const DebouncedInput = ({
+    value: initialValue,
+    onChange,
+    debounce = 500,
+    ...props
+}: {
+    value: string | number;
+    onChange: (value: string | number) => void;
+    debounce?: number;
+} & Omit<TextFieldProps, 'onChange'>) => {
+    const [value, setValue] = useState(initialValue);
+
+    useEffect(() => {
+        setValue(initialValue);
+    }, [initialValue]);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            onChange(value);
+        }, debounce);
+
+        return () => clearTimeout(timeout);
+    }, [value, debounce, onChange]);
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />;
+};
+
+const columnHelper = createColumnHelper<AppCRMTypesWithAction>();
+
+const TableAppCRM = () => {
+    const params = useParams();
+    const [rowSelection, setRowSelection] = useState({});
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    // const [typePlanFilter, setTypePlanFilter] = useState<string>('');
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+    const valor = JSON.parse(localStorage.getItem('Values')!);
+
+    const [data, setData] = useState<Array<AppCRMTypes>>([]);
+
+    // const [openGenerar, setOpenGenerar] = useState<boolean>(false);
+    const [openNuevo, setOpenNuevo] = useState<boolean>(false);
+
+    // const [openEdit, setOpenEdit] = useState<boolean>(false);
+
+    const [dataEdit, setDataForEdit] = useState<AppCRMTypes | undefined>(undefined);
+    const [AppDetailDataToEdit, setAppDetailDataToEdit] = useState<AppCRMDetailTypes | undefined>(undefined);
+
+    // const [dialogType /* setDialogType */] = useState<number>(0);
+    const [contador, setContador] = useState(1);
+    const [isLoading, setIsLoading] = useState(true)
+
+    // const [update, setUpdate] = useState(false)
+    // const [, setUpdateCards] = useAtom(updateCards)
+    // const userInfo = JSON.parse(localStorage.getItem("Values")!)
+    const [AppStatus, setAppStatus] = useState<number>(0)
+
+    // const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
+
+    // const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+
+    // const [seller, setSeller] = useState(defaultSellerId)
+    // const { setSupSellerId } = DataSupSellerState();
+    const [AppStorefrom, setAppStorefrom] = useState<number>(0)
+    const [OpenAppStoreDialog, setOpenAppStoreDialog] = useState<boolean>(false)
+    const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
+
+
+
+    // const LoadData = async () => {
+
+    //     setData([]);
+
+    //     setIsLoading(true);
+
+    //     try {
+
+    //         let vendorCode = seller;
+
+    //         const param = {
+    //             companyCode: valor.companycode,
+    //             pageNumber: 1,
+    //             typePlan: typePlanFilter,
+    //             sellerId: vendorCode,
+    //             supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
+    //             currentUserEmail: valor.correo
+    //         };
+
+    //         // aplicando algunas validaciones de campos
+
+    //         if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
+
+    //             param.sellerId = '0';
+    //             vendorCode = '0';
+
+    //         }
+
+    //         if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
+
+    //             setIsLoading(false)
+
+    //             return;
+    //         }
+
+    //         /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
+    //           setIsLoading(false);
+
+    //           return;
+    //         } */
+
+    //         if (param.sellerId === '') {
+
+    //             param.sellerId = '0';
+    //         }
+
+    //         if (param.sellerId === '') {
+    //             setData([]);
+
+    //             return;
+    //         }
+
+    //         const response = await GetProspectosList(param);
+
+    //         setIsLoading(false);
+
+    //         if (Array.isArray(response)) {
+    //             setData(response)
+    //         }
+
+    //     } catch (error) {
+    //         console.error('Next Error Le pattern')
+    //     } finally {
+    //         setTimeout(() => {
+    //             setIsLoading(false);
+    //         }, 2000)
+    //     }
+    // }
+
+    const CallGetAppsList = async (appStatus: number = 0) => {
+        setIsLoading(true);
+        await GetAppsList({ AppStatus: appStatus }).then((resp: AppCRMTypes[]) => {
+
+            console.log('SuccessResponse', resp);
+            setData(resp);
+            setIsLoading(false);
+        }).catch(() => {
+            setIsLoading(false);
+        })
+    }
+
+    // useEffect(() => {
+    //     CallGetAppsList();
+
+    // }, []);
+
+    useEffect(() => {
+        console.log("AppStatus befor call: ", AppStatus)
+        CallGetAppsList(AppStatus);
+
+        // const appListFiltered = data.filter(app => app.appStatus === AppStatus)
+
+        // setData(appListFiltered)
+    }, [AppStatus])
+
+    // useEffect(() => {
+
+    // }, [])
+
+
+    // useEffect(() => {
+    //     setIsLoading(true);
+    //     LoadData()
+    // }, [typePlanFilter, seller, update, supervisorId])
+
+
+    // useEffect(() => {
+    //     setSupSellerId(String(supervisorId));
+    // }, [supervisorId])
+
+    // const handleClickOpen = (rowdata: AppCRMTypes, type: number) => {
+
+    //     if (type === 0) {
+    //         setOpenEdit(true);
+    //         setDataForEdit(rowdata);
+    //     } else if (type === 1) {
+    //         setOpenGenerar(true);
+    //         setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
+    //     } else if (type === 2) {
+
+    //         Swal.fire({
+    //             title: '¿Estás seguro?',
+    //             text: "No podrás revertir esta acción",
+    //             icon: 'warning',
+    //             showCancelButton: true,
+    //             confirmButtonColor: '#3085d6',
+    //             cancelButtonColor: '#d33',
+    //             confirmButtonText: 'Sí, eliminar!',
+    //             cancelButtonText: 'Cancelar'
+    //         }).then((result) => {
+    //             if (result.isConfirmed) {
+    //                 // Si el usuario confirma, ejecuta la función de eliminar
+    //                 setIsLoading(true);
+    //                 DeleteProspecto(rowdata.id).then(() => {
+    //                     setUpdate(prev => !prev)
+    //                     setUpdateCards(prev => !prev)
+    //                 });
+    //                 Swal.fire(
+    //                     'Eliminado!',
+    //                     'El prospecto ha sido eliminado.',
+    //                     'success'
+    //                 );
+
+    //             }
+    //         });
+    //     }
+    // };
+
+    const handleNuevoOpen = () => {
+        setOpenNuevo(true);
+    };
+
+    // const handleEditOpen = (rowdata: AppCRMTypes) => {
+    //     setOpenNuevo(true);
+    //     setDataForEdit(rowdata);
+    // };
+
+    const onAppCreationDialogClose = (isOpen: boolean) => {
+        CallGetAppsList();
+        setOpenNuevo(isOpen);
+
+    }
+
+    const onAppStoreInfoDialogClose = (isOpen: boolean) => {
+        setOpenAppStoreDialog(isOpen);
+        CallGetAppsList();
+    }
+
+
+    const getAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={34} />
+    }
+
+
+    const handleClicOpenAppCreationDialog = (whatIsThisFor: number = 0, rowdata: AppCRMTypes = {}) => {
+        setwhatIsThisFor(whatIsThisFor)
+        setDataForEdit(rowdata);
+        setOpenNuevo(true);
+    }
+
+    const formatDate = (date: Date | string): string => {
+        console.log("date: ", date)
+
+
+        let dateFormated = ""
+
+
+        const dateToDate = new Date(date)
+
+        dateFormated = dateToDate.getDate() + "/" + (dateToDate.getMonth() + 1) + "/" + dateToDate.getFullYear()
+
+
+
+        return dateFormated;
+    }
+
+    const columns = useMemo<ColumnDef<AppCRMTypesWithAction, any>[]>(
+        () => [
+            columnHelper.accessor('Actions', {
+                header: 'Acciones',
+                cell: ({ row }) => (
+                    <div className='flex items-center'>
+
+                        <IconButton aria-label="Playstore" size="small" onClick={() => openPlayStore(row.original.appDetails?.filter(apd => apd.store_to_be_Uploaded === 1)[0], row.original.id)}>
+                            <SvgIcon>
+
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M4 3.71004V20.29C4.00008 20.5401 4.13353 20.7711 4.35009 20.8961C4.56666 21.0211 4.83345 21.0211 5.05 20.896L19.672 12.476C19.8424 12.3778 19.9473 12.1962 19.9473 11.9995C19.9473 11.8029 19.8424 11.6212 19.672 11.523L5.05 3.10404C4.8333 2.97892 4.56629 2.979 4.34966 3.10423C4.13303 3.22947 3.99972 3.46081 4 3.71104V3.71004Z" stroke="#2F2B3D" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M15 9L4.5 20.5" stroke="#2F2B3D" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M4.5 3.5L15 15" stroke="#2F2B3D" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </SvgIcon>
+                        </IconButton>
+                        <IconButton aria-label="Appstore" size="small" onClick={() => openAppStore(row.original.appDetails?.filter(apd => apd.store_to_be_Uploaded === 2)[0], row.original.id)}>
+                            <SvgIcon>
+
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="12" r="9" stroke="#2F2B3D" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M7.34444 15.6357C7.14322 15.9977 7.2736 16.4543 7.63566 16.6556C7.99771 16.8568 8.45433 16.7264 8.65556 16.3643L7.34444 15.6357ZM9.76156 14.3743C9.96278 14.0123 9.8324 13.5557 9.47034 13.3544C9.10829 13.1532 8.65167 13.2836 8.45044 13.6457L9.76156 14.3743ZM9.8504 11.1237C9.6492 11.4858 9.77961 11.9424 10.1417 12.1436C10.5037 12.3448 10.9604 12.2144 11.1616 11.8523L9.8504 11.1237ZM13.6556 7.36431C13.8568 7.00224 13.7264 6.54562 13.3643 6.34442C13.0022 6.14322 12.5456 6.27363 12.3444 6.63569L13.6556 7.36431ZM8.65556 16.3643L9.76156 14.3743L8.45044 13.6457L7.34444 15.6357L8.65556 16.3643ZM11.1616 11.8523L13.6556 7.36431L12.3444 6.63569L9.8504 11.1237L11.1616 11.8523Z" fill="#2F2B3D" fill-opacity="0.7" />
+                                    <path d="M7 13.25C6.58579 13.25 6.25 13.5858 6.25 14C6.25 14.4142 6.58579 14.75 7 14.75V13.25ZM12 14.75C12.4142 14.75 12.75 14.4142 12.75 14C12.75 13.5858 12.4142 13.25 12 13.25V14.75ZM14.9 13.25C14.4858 13.25 14.15 13.5858 14.15 14C14.15 14.4142 14.4858 14.75 14.9 14.75V13.25ZM17 14.75C17.4142 14.75 17.75 14.4142 17.75 14C17.75 13.5858 17.4142 13.25 17 13.25V14.75ZM7 14.75H12V13.25H7V14.75ZM14.9 14.75H17V13.25H14.9V14.75Z" fill="#2F2B3D" fill-opacity="0.7" />
+                                    <path d="M15.3444 16.3642C15.5455 16.7263 16.0021 16.8568 16.3642 16.6556C16.7263 16.4545 16.8568 15.9979 16.6556 15.6358L15.3444 16.3642ZM14.1456 11.1178C13.9444 10.7557 13.4878 10.6252 13.1258 10.8264C12.7637 11.0275 12.6332 11.4841 12.8344 11.8462L14.1456 11.1178ZM11.3474 9.16929C11.5486 9.53136 12.0052 9.66178 12.3673 9.46058C12.7294 9.25939 12.8598 8.80278 12.6586 8.44071L11.3474 9.16929ZM11.6556 6.63571C11.4544 6.27364 10.9978 6.14322 10.6357 6.34442C10.2736 6.54561 10.1432 7.00222 10.3444 7.36429L11.6556 6.63571ZM16.6556 15.6358L14.1456 11.1178L12.8344 11.8462L15.3444 16.3642L16.6556 15.6358ZM12.6586 8.44071L11.6556 6.63571L10.3444 7.36429L11.3474 9.16929L12.6586 8.44071Z" fill="#2F2B3D" fill-opacity="0.7" />
+                                </svg>
+                            </SvgIcon>
+                        </IconButton>
+                        <OptionMenu
+                            iconClassName='text-[22px] text-textSecondary'
+                            options={[
+                                {
+                                    text: 'Ver',
+                                    icon: 'tabler-eye text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            handleClicOpenAppCreationDialog(1, row.original);
+
+                                            //handleClickOpen(row.original, 0);
+                                        }
+                                    }
+                                },
+                                {
+                                    text: 'Pasar al Siguiente Estado',
+                                    icon: 'tabler-arrow-forward-up text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            handleClicOpenAppCreationDialog(4, row.original);
+
+                                            //handleClickOpen(row.original, 0);
+                                        }
+                                    }
+                                },
+                                {
+                                    text: 'Modificar',
+                                    icon: 'tabler-edit text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            //handleClickOpen(row.original, 0);
+                                            handleClicOpenAppCreationDialog(2, row.original);
+                                        }
+                                    }
+                                },
+
+                                {
+                                    text: 'Eliminar',
+                                    icon: 'tabler-trash text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            handleClicOpenAppCreationDialog(3, row.original);
+                                        }
+                                    }
+                                }
+
+
+                            ]}
+                        />
+                    </div>
+                ),
+                enableSorting: false
+            }),
+
+            columnHelper.accessor('appName', {
+                header: 'Aplicacion',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div>
+                            {getAvatar({ avatar: 'person' })}
+                        </div>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.appName}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
+            columnHelper.accessor('appStatus', {
+                header: 'Estado',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3' style={{ width: 100 }}>
+                        <div className='flex flex-col m2'>
+                            {
+                                row.original.appStatus === 0 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={'En Diseño'} color='info' variant='tonal' />
+                                        {/* <Grid item>
+                        <Typography className='font-medium' color='text.secundary'>
+                          {'USD 2,000'}
+                        </Typography>
+                      </Grid> */}
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 1 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={'En Desarrollo'} color='warning' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 2 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={'En Prueba'} color='success' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 3 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={'En Producción'} color='primary' variant='tonal' />
+                                    </>
+                                )
+                            }
+
+                        </div>
+                    </div>
+                )
+            }),
+
+            columnHelper.accessor('creationDate', {
+                header: 'Fecha',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} />
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {formatDate(row.original.creationDate || "")}
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+        ],
+        []
+    );
+
+
+
+    const table = useReactTable({
+        data: data as AppCRMTypes[],
+        columns,
+        filterFns: {
+            fuzzy: fuzzyFilter,
+        },
+        state: {
+            rowSelection,
+            globalFilter,
+            columnFilters, // Incluir columnFilters en el estado
+        },
+        onRowSelectionChange: setRowSelection,
+        onGlobalFilterChange: setGlobalFilter,
+        onColumnFiltersChange: setColumnFilters, // Manejar cambios en columnFilters
+        getCoreRowModel: getCoreRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getFacetedRowModel: getFacetedRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        initialState: {
+            pagination: {
+                pageSize: 10,
+            },
+        },
+        enableRowSelection: true,
+        globalFilterFn: fuzzyFilter,
+    });
+
+    useEffect(() => {
+        const handlePageChange = () => {
+            const pagina = table.getState().pagination.pageIndex + 1;
+            const resultado = pagina / 10;
+            const entero = Number.isInteger(resultado);
+
+            if (entero && resultado >= contador) {
+                setContador(resultado + 1);
+            }
+        };
+
+        handlePageChange();
+    }, [table.getState().pagination.pageIndex, contador]);
+
+    // const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+    //     const { avatar } = params
+
+    //     return <CustomAvatar src={avatar} size={22} />
+    // }
+
+    const openPlayStore = (appData: AppCRMDetailTypes | undefined, AppId: number | undefined) => {
+        console.log("openPlayStore data: ", appData);
+        setAppStorefrom(1);
+        setAppDetailDataToEdit({ ...appData, app_Id: AppId });
+        setOpenAppStoreDialog(true);
+    }
+
+    const openAppStore = (appData: AppCRMDetailTypes | undefined, AppId: number | undefined) => {
+        console.log("openAppStore data: ", appData);
+        setAppStorefrom(2)
+        setAppDetailDataToEdit({ ...appData, app_Id: AppId });
+        setOpenAppStoreDialog(true)
+    }
+
+
+    return (
+        <div>
+
+            {/* Contenido de la Tabla */}
+            <Card>
+                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+                    <div className='flex items-center justify-between gap-4'>
+                        <div className='flex items-center gap-2'>
+                            <DebouncedInput
+                                value={globalFilter ?? ''}
+                                onChange={value => setGlobalFilter(String(value))}
+                                placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
+                                className='is-[250px]'
+                            />
+                            {
+                                valor.sellerId == '4' ? (
+                                    <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+                                        <MenuItem value={0} >
+                                            En Diseño
+                                        </MenuItem>
+                                        <MenuItem value={1} >
+                                            En Desarrollo
+                                        </MenuItem>
+                                        <MenuItem value={2} >
+                                            En Prueba
+                                        </MenuItem>
+                                        <MenuItem value={3} >
+                                            En Produccion
+                                        </MenuItem>
+                                        {/* {supervisores.map(option => (
+                                            <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                                                <div className='flex items-center'>
+                                                    <div className='mr-2'>
+                                                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                                                    </div>
+                                                    <span>{option.supervisorData.nombre}</span>
+                                                </div>
+                                            </MenuItem>
+                                        ))} */}
+                                    </CustomTextField>) : (<div></div>)
+                            }
+
+
+
+                        </div>
+                    </div>
+                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                        <CustomTextField
+                            select
+                            value={table.getState().pagination.pageSize}
+                            onChange={e => table.setPageSize(Number(e.target.value))}
+                            className='is-[70px]'
+                        >
+                            <MenuItem value={10}>10</MenuItem>
+                            <MenuItem value={25}>25</MenuItem>
+                            <MenuItem value={50}>50</MenuItem>
+                            <MenuItem value={100}>100</MenuItem>
+                        </CustomTextField>
+                        <Buttonexport data={data} />
+                        <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+                            <i className='tabler-plus text-[24px]'></i> Nueva
+                        </Button>
+                    </div>
+                </CardContent>
+                <div className='overflow-x-auto'>
+                    <table className={tableStyles.table}>
+                        <thead>
+                            {table.getHeaderGroups().map(headerGroup => (
+                                <tr key={headerGroup.id}>
+                                    {headerGroup.headers.map(header => (
+                                        <th key={header.id}>
+                                            {header.isPlaceholder ? null : (
+                                                <>
+                                                    <div
+                                                        className={classnames({
+                                                            'flex items-center': header.column.getIsSorted(),
+                                                            'cursor-pointer select-none': header.column.getCanSort()
+                                                        })}
+                                                        onClick={header.column.getToggleSortingHandler()}
+                                                    >
+                                                        {flexRender(header.column.columnDef.header, header.getContext())}
+                                                        {{
+                                                            asc: <i className="tabler-chevron-up text-xl" />,
+                                                            desc: <i className="tabler-chevron-down text-xl" />
+                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                    </div>
+                                                </>
+                                            )}
+                                        </th>
+                                    ))}
+                                </tr>
+                            ))}
+                        </thead>
+                        {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
+                            <tbody>
+                                <tr>
+                                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                                        <CircularProgress disableShrink />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        ) : (
+                            <tbody>
+                                <tr>
+                                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                                        No hay datos
+                                    </td>
+                                </tr>
+                            </tbody>
+                        ) : (
+                            <tbody>
+                                {table
+                                    .getRowModel()
+                                    .rows.slice(0, table.getState().pagination.pageSize)
+                                    .map(row => {
+                                        return (
+                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                                {row.getVisibleCells().map(cell => (
+                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                ))}
+                                            </tr>
+                                        );
+                                    })}
+                            </tbody>
+                        )}
+                    </table>
+                </div>
+                <TablePagination
+                    component={() => <TablePaginationComponent table={table} />}
+                    count={table.getFilteredRowModel().rows.length}
+                    rowsPerPage={table.getState().pagination.pageSize}
+                    page={table.getState().pagination.pageIndex}
+                    onPageChange={(_, page) => {
+                        table.setPageIndex(page);
+                    }}
+                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                />
+            </Card>
+            <NewAppDialog OpenDialog={openNuevo} CloseDialog={onAppCreationDialogClose} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} />
+            <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} dataDetails={AppDetailDataToEdit} CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
+        </div>
+    );
+}
+
+export default TableAppCRM;
