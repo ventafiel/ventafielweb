@@ -55,6 +55,13 @@ interface DefaultStateType {
   guests: string[] | undefined
 }
 
+type TimeAvailable = {
+  IsDayAvaileable: boolean
+  TimeStart: Date
+  TimeEnd: Date
+
+}
+
 type Servicios = {
   servicios?: { Id: number; Nombre: string; Duracion: number; Precio: number }[]
 }
@@ -114,6 +121,13 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     articulo: 0
   }
 
+
+  const TimeAvalableInitialData: TimeAvailable = {
+    IsDayAvaileable: false,
+    TimeStart: new Date(),
+    TimeEnd: new Date()
+  }
+
   // States
   const [values, setValues] = useState<DefaultStateType>(defaultState)
 
@@ -128,6 +142,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
 
   const params = useParams()
 
@@ -272,6 +287,14 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
   }
 
+
+  const availability = () => {
+
+    if (VisibleFalseAlert) {
+      return <Typography ><p style={{ color: 'red' }}>Horario disponible de: {AvailableTime.TimeStart.getHours()}:{AvailableTime.TimeStart.getMinutes()} a {AvailableTime.TimeEnd.getHours()}:{AvailableTime.TimeEnd.getMinutes()}</p></Typography>
+    }
+  }
+
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha)
 
@@ -298,6 +321,13 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
     } else {
+      setAvailableTime({
+        ...AvailableTime,
+        TimeStart: new Date(resp.timeAvailable.timeStart),
+        TimeEnd: new Date(resp.timeAvailable.timeEnd),
+        IsDayAvaileable: resp.timeAvailable.isDayAvaileable
+      })
+
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
     }
@@ -387,6 +417,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               customInput={<PickersComponent label='End Date' registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate: new Date(date) })}
             />
+
+            {availability()}
+
             {alert()}
             <Button
               id='button'
