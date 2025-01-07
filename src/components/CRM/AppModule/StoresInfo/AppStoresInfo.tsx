@@ -62,7 +62,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
 
 
     useEffect(() => {
-        console.log("dataDetails: ", dataDetails)
+
         setOpen(OpenDialog);
 
         if (StoreFrom === 1) {
@@ -76,7 +76,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     }, [OpenDialog, StoreFrom])
 
     useEffect(() => {
-        console.log("datadetails when storeFrom: ", dataDetails, "\nStoreFrom: ", StoreFrom)
+
         setAppId(dataDetails?.app_Id)
 
         // dataDetails?.store_to_be_Uploaded === StoreFrom ?
@@ -102,7 +102,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     };
 
     const SaveForm = () => {
-        console.log("DataDetails: ", DataDetails, "\nAppId: ", AppId)
+
         setDataDetails({ ...DataDetails, app_Id: AppId, store_to_be_Uploaded: StoreFrom })
         AddOrUpdateAppDetail(DataDetails)
 
@@ -136,7 +136,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                 >
                     <CloseIcon />
                 </IconButton>
-                <DialogContent dividers sx={{ m: 10, p: 10 }}>
+                <DialogContent sx={{ m: 10, p: 10 }}>
                     <Box
                         component="form"
                         sx={{ '& .MuiTextField-root': { m: 1, width: '25ch' } }}

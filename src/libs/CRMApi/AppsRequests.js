@@ -18,7 +18,6 @@ export const GetAppsList = async (params) => {
 }
 
 export const PostNewApp = async (params) => {
-    console.log('POST new app:', params)
 
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/PostAppInfo`, {
@@ -26,11 +25,7 @@ export const PostNewApp = async (params) => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        AppName: params.appName,
-        ClientName: params.clientName
-
-      })
+      body: JSON.stringify(params)
     })
 
     if (!response.ok) {
@@ -45,13 +40,14 @@ export const PostNewApp = async (params) => {
 }
 
 export const UpdateAppInfo = async params => {
+
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateAppInfo`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({params})
+      body: JSON.stringify(params)
     })
 
     if (!response.ok) {
@@ -109,7 +105,6 @@ export const DisableAppInfo = async params => {
 
 export const AddOrUpdateAppDetail = async params => {
     try {
-      console.log("params: " , params)
 
       const response = await fetch(`${CrmApi}/CRM/AppsInfo/AddOrUpdateAppDetail`, {
         method: 'PUT',

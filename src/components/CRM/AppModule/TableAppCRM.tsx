@@ -16,7 +16,7 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
-import { Button, CircularProgress/*, Grid*/, Icon } from '@mui/material';
+import { Button, CircularProgress/*, Grid*//*, Icon */ } from '@mui/material';
 import Chip from '@mui/material/Chip'
 
 // Third-party Imports
@@ -239,7 +239,6 @@ const TableAppCRM = () => {
         setIsLoading(true);
         await GetAppsList({ AppStatus: appStatus }).then((resp: AppCRMTypes[]) => {
 
-            console.log('SuccessResponse', resp);
             setData(resp);
             setIsLoading(false);
         }).catch(() => {
@@ -253,7 +252,6 @@ const TableAppCRM = () => {
     // }, []);
 
     useEffect(() => {
-        console.log("AppStatus befor call: ", AppStatus)
         CallGetAppsList(AppStatus);
 
         // const appListFiltered = data.filter(app => app.appStatus === AppStatus)
@@ -314,7 +312,8 @@ const TableAppCRM = () => {
     //     }
     // };
 
-    const handleNuevoOpen = () => {
+    const handleNuevoOpen = (WhatIsThisFor: number = 0) => {
+        setwhatIsThisFor(WhatIsThisFor)
         setOpenNuevo(true);
     };
 
@@ -342,14 +341,13 @@ const TableAppCRM = () => {
     }
 
 
-    const handleClicOpenAppCreationDialog = (whatIsThisFor: number = 0, rowdata: AppCRMTypes = {}) => {
-        setwhatIsThisFor(whatIsThisFor)
+    const handleClicOpenAppCreationDialog = (WhatIsThisFor: number = 0, rowdata: AppCRMTypes = {}) => {
+        setwhatIsThisFor(WhatIsThisFor)
         setDataForEdit(rowdata);
         setOpenNuevo(true);
     }
 
     const formatDate = (date: Date | string): string => {
-        console.log("date: ", date)
 
 
         let dateFormated = ""
@@ -548,7 +546,7 @@ const TableAppCRM = () => {
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} />
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
                                 <span></span>
                                 {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
                                 {/* {row.original.creationDate?.toString()} */}
@@ -616,14 +614,14 @@ const TableAppCRM = () => {
     // }
 
     const openPlayStore = (appData: AppCRMDetailTypes | undefined, AppId: number | undefined) => {
-        console.log("openPlayStore data: ", appData);
+
         setAppStorefrom(1);
         setAppDetailDataToEdit({ ...appData, app_Id: AppId });
         setOpenAppStoreDialog(true);
     }
 
     const openAppStore = (appData: AppCRMDetailTypes | undefined, AppId: number | undefined) => {
-        console.log("openAppStore data: ", appData);
+
         setAppStorefrom(2)
         setAppDetailDataToEdit({ ...appData, app_Id: AppId });
         setOpenAppStoreDialog(true)
@@ -689,7 +687,7 @@ const TableAppCRM = () => {
                             <MenuItem value={100}>100</MenuItem>
                         </CustomTextField>
                         <Buttonexport data={data} />
-                        <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+                        <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
                             <i className='tabler-plus text-[24px]'></i> Nueva
                         </Button>
                     </div>
