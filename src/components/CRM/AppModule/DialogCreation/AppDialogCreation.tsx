@@ -55,7 +55,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     useEffect(() => {
         whatIsThisFor === 0 ? setFormData({}) :
             setFormData(dataForForm)
-    }, [dataForForm, whatIsThisFor])
+    }, [whatIsThisFor])
 
     // const handleClickOpen = () => {
     //     setOpen(true);
@@ -111,7 +111,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 >
                     <CloseIcon />
                 </IconButton>
-                <DialogContent color='red' dividers sx={{ m: 10, p: 10 }}>
+                <DialogContent color='red' sx={{ m: 10, p: 10 }}>
                     {
                         whatIsThisFor === 3 ?
                             <>

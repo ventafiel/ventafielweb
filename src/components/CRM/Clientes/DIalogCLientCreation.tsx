@@ -690,7 +690,7 @@ const ClientCreationForm: React.FC<props> = ({ openClientCreationModal, ClientFo
     }
 
     if (ProductsSelected.includes("Reservaciones")) {
-      if (!clientInformationForm.ReservationType) {
+      if ((typeof clientInformationForm.ReservationType) !== typeof 0) {
 
         newErrors.ReservationType = 'El Tipo de Reservación es Requerido'
         isValid = false
