@@ -12,9 +12,11 @@ import CloseIcon from '@mui/icons-material/Close';
 // import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
 import type { AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes';
 import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography } from '@mui/material';
+import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
 //import { red } from '@mui/material/colors';
 import Grid from '@mui/material/Grid';
@@ -43,23 +45,35 @@ type props = {
 }
 
 export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {} }: props) {
+    const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
     const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
 
+    //const [AppStatus, setAppStatus] = useState<number>(0)
+    //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+    //const [seller, setSeller] = useState(defaultSellerId)
+
     useEffect(() => {
-
+        setFormData({ ...formData, creatorId: valor.sellerId })
         setOpen(OpenDialog);
-
     }, [OpenDialog])
 
     useEffect(() => {
         whatIsThisFor === 0 ? setFormData({}) :
             setFormData(dataForForm)
-    }, [whatIsThisFor])
+    }, [whatIsThisFor, OpenDialog])
 
     // const handleClickOpen = () => {
     //     setOpen(true);
     // };
+
+    const handleSellerSelect = (selectedSellerId: string) => {
+
+        //setSeller(selectedSellerId)
+        setFormData({ ...formData, responsibleId: Number(selectedSellerId) })
+
+        // getfilterdatos(selectedSellerId, typePlanFilter)
+    }
 
     const handleClose = () => {
         setOpen(false);
@@ -68,6 +82,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     };
 
     const SaveForm = () => {
+
+
+
         whatIsThisFor === 0 && PostNewApp(formData).then(() => {
             handleClose();
         })
@@ -98,6 +115,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     {whatIsThisFor === 0 && 'Creación de nueva App'}
                     {whatIsThisFor === 2 && 'Modificación de App'}
                     {whatIsThisFor === 3 && 'Eliminación de App'}
+                    {whatIsThisFor === 4 && 'Cambio de Estado y Responsable'}
                 </DialogTitle>
                 <IconButton
                     aria-label="close"
@@ -127,12 +145,47 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             </> :
                             whatIsThisFor === 4 ?
                                 <Grid container spacing={2}>
-                                    <Grid item xs={1}>
+                                    {/* <Grid item xs={1}>
 
                                         <Icon style={{ color: 'orange' }} className='tabler-alert-triangle'></Icon>
                                     </Grid>
-                                    <Grid item xs={11}>
-                                        <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'orange'}> Esta seguro que desea pasar esta App al siguiente Estado? </Typography>
+                                    <Grid item xs={11} marginBottom={10}>
+                                        <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'orange'}> Desea cambiar el Estado o Responsable de esta App ? </Typography>
+                                    </Grid> */}
+                                    <Grid item xs={6}>
+                                        <TextField select
+                                            label="Estado"
+                                            size='small'
+                                            value={dataForForm.appStatus} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }) }} className='is-[250px]'>
+                                            <MenuItem value={5} >
+                                                Sin Iniciar
+                                            </MenuItem>
+                                            <MenuItem value={0} >
+                                                En Diseño
+                                            </MenuItem>
+                                            <MenuItem value={1} >
+                                                En Desarrollo
+                                            </MenuItem>
+                                            <MenuItem value={2} >
+                                                En Prueba
+                                            </MenuItem>
+                                            <MenuItem value={3} >
+                                                En Produccion
+                                            </MenuItem>
+                                            {/* {supervisores.map(option => (
+                                            <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                                                <div className='flex items-center'>
+                                                    <div className='mr-2'>
+                                                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                                                    </div>
+                                                    <span>{option.supervisorData.nombre}</span>
+                                                </div>
+                                            </MenuItem>
+                                        ))} */}
+                                        </TextField>
+                                    </Grid>
+                                    <Grid item xs={6}>
+                                        <CustomSelectVendedores supervisor={0} onSellerSelect={handleSellerSelect} />
                                     </Grid>
                                 </Grid>
                                 :

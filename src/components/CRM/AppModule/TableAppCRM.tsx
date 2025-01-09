@@ -68,6 +68,8 @@ import type { AppCRMTypes, AppCRMDetailTypes } from '../../../types/apps/CRM/App
 import NewAppDialog from './DialogCreation/AppDialogCreation';
 import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
 
+// import { Values } from '../../../types/apps/UserInfo';
+
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -133,7 +135,8 @@ const TableAppCRM = () => {
 
     // const [typePlanFilter, setTypePlanFilter] = useState<string>('');
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-    const valor = JSON.parse(localStorage.getItem('Values')!);
+
+    //const valor = JSON.parse(localStorage.getItem('Values')!);
 
     const [data, setData] = useState<Array<AppCRMTypes>>([]);
 
@@ -323,14 +326,14 @@ const TableAppCRM = () => {
     // };
 
     const onAppCreationDialogClose = (isOpen: boolean) => {
-        CallGetAppsList();
+        CallGetAppsList(AppStatus);
         setOpenNuevo(isOpen);
 
     }
 
     const onAppStoreInfoDialogClose = (isOpen: boolean) => {
         setOpenAppStoreDialog(isOpen);
-        CallGetAppsList();
+        CallGetAppsList(AppStatus);
     }
 
 
@@ -347,19 +350,27 @@ const TableAppCRM = () => {
         setOpenNuevo(true);
     }
 
-    const formatDate = (date: Date | string): string => {
+    const formatDate = (date: Date | string): number | string => {
 
 
-        let dateFormated = ""
+        let dateFormated: number | string = ""
 
+
+        // if (typeof date !== typeof "") {
 
         const dateToDate = new Date(date)
 
-        dateFormated = dateToDate.getDate() + "/" + (dateToDate.getMonth() + 1) + "/" + dateToDate.getFullYear()
 
 
 
-        return dateFormated;
+        dateFormated = dateToDate.getDate().toString() + "/" + dateToDate.getMonth().toString() + "/" + dateToDate.getFullYear().toString()
+
+
+        // }
+
+
+
+        return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
     }
 
     const columns = useMemo<ColumnDef<AppCRMTypesWithAction, any>[]>(
@@ -406,7 +417,7 @@ const TableAppCRM = () => {
                                     }
                                 },
                                 {
-                                    text: 'Pasar al Siguiente Estado',
+                                    text: 'Cambiar Estado',
                                     icon: 'tabler-arrow-forward-up text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -464,11 +475,44 @@ const TableAppCRM = () => {
 
                 )
             }),
+            columnHelper.accessor('creator', {
+                header: 'Creador',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.creator}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
             columnHelper.accessor('appStatus', {
                 header: 'Estado',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3' style={{ width: 100 }}>
                         <div className='flex flex-col m2'>
+                            {
+                                row.original.appStatus === 5 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={'Sin Iniciar'} style={{ color: 'grey' }} variant='tonal' />
+                                        {/* <Grid item>
+                        <Typography className='font-medium' color='text.secundary'>
+                          {'USD 2,000'}
+                        </Typography>
+                      </Grid> */}
+                                    </>
+                                )
+                            }
                             {
                                 row.original.appStatus === 0 &&
                                 (
@@ -539,7 +583,19 @@ const TableAppCRM = () => {
                     </div>
                 )
             }),
+            columnHelper.accessor('responsible', {
+                header: 'Responsable',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.responsible}
+                            </Typography>
+                        </div>
+                    </div>
 
+                )
+            }),
             columnHelper.accessor('creationDate', {
                 header: 'Fecha',
                 cell: ({ row }) => (
@@ -551,6 +607,23 @@ const TableAppCRM = () => {
                                 {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
                                 {/* {row.original.creationDate?.toString()} */}
                                 {formatDate(row.original.creationDate || "")}
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('lastStausUpdatedDate', {
+                header: 'Ultima Actualización',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {formatDate(row.original.lastStausUpdatedDate || "")}
 
                             </Typography>
                         </div>
@@ -642,22 +715,28 @@ const TableAppCRM = () => {
                                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                                 className='is-[250px]'
                             />
-                            {
-                                valor.sellerId == '4' ? (
-                                    <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
-                                        <MenuItem value={0} >
-                                            En Diseño
-                                        </MenuItem>
-                                        <MenuItem value={1} >
-                                            En Desarrollo
-                                        </MenuItem>
-                                        <MenuItem value={2} >
-                                            En Prueba
-                                        </MenuItem>
-                                        <MenuItem value={3} >
-                                            En Produccion
-                                        </MenuItem>
-                                        {/* {supervisores.map(option => (
+                            {/* {
+                                valor.sellerId == '4' ? ( */}
+                            <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+                                <MenuItem value={10}>
+                                    Todos
+                                </MenuItem>
+                                <MenuItem value={5} >
+                                    Sin Iniciar
+                                </MenuItem>
+                                <MenuItem value={0} >
+                                    En Diseño
+                                </MenuItem>
+                                <MenuItem value={1} >
+                                    En Desarrollo
+                                </MenuItem>
+                                <MenuItem value={2} >
+                                    En Prueba
+                                </MenuItem>
+                                <MenuItem value={3} >
+                                    En Produccion
+                                </MenuItem>
+                                {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                                                 <div className='flex items-center'>
                                                     <div className='mr-2'>
@@ -667,8 +746,10 @@ const TableAppCRM = () => {
                                                 </div>
                                             </MenuItem>
                                         ))} */}
-                                    </CustomTextField>) : (<div></div>)
-                            }
+                            </CustomTextField>
+                            {/* ) 
+                                    : (<div></div>)
+                            } */}
 
 
 
