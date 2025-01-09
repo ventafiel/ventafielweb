@@ -8,6 +8,11 @@ export type AppCRMTypes = {
   updated?: boolean
   isEneabled?: boolean
   appDetails?: Array<AppCRMDetailTypes>
+  creator?: string
+  creatorId?: number
+  responsible?: string
+  responsibleId?: number
+  lastStausUpdatedDate?: Date
 }
 
 export type AppCRMDetailTypes = {
