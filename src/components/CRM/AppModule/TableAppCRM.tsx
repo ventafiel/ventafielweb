@@ -363,7 +363,7 @@ const TableAppCRM = () => {
 
 
 
-        dateFormated = dateToDate.getDate().toString() + "/" + dateToDate.getMonth().toString() + "/" + dateToDate.getFullYear().toString()
+        dateFormated = dateToDate.getDate().toString() + "/" + (dateToDate.getMonth() + 1).toString() + "/" + dateToDate.getFullYear().toString()
 
 
         // }
