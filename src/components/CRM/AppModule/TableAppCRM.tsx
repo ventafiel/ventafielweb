@@ -359,11 +359,11 @@ const TableAppCRM = () => {
         // if (typeof date !== typeof "") {
 
         const dateToDate = new Date(date)
+        const month = dateToDate.getMonth() + 1
 
 
 
-
-        dateFormated = dateToDate.getDate().toString() + "/" + dateToDate.getMonth().toString() + "/" + dateToDate.getFullYear().toString()
+        dateFormated = dateToDate.getDate().toString() + "/" + month + "/" + dateToDate.getFullYear().toString()
 
 
         // }
