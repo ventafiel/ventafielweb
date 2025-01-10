@@ -155,7 +155,7 @@ const TableAppCRM = () => {
     // const [update, setUpdate] = useState(false)
     // const [, setUpdateCards] = useAtom(updateCards)
     // const userInfo = JSON.parse(localStorage.getItem("Values")!)
-    const [AppStatus, setAppStatus] = useState<number>(0)
+    const [AppStatus, setAppStatus] = useState<number>(10) // 10 = Todos
 
     // const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
 
