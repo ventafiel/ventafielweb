@@ -8,7 +8,7 @@ import { useDataSeller } from '@/store/datafilterStore'
 
 
 
-function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: number, onSellerSelect: (sellerId: string) => void }) {
+function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { supervisor: number, onSellerSelect: (sellerId: string) => void, label: string | null | undefined }) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [data, setData] = useState<Array<SellerType>>([])
   const { setSellerId } = useDataSeller();
@@ -84,7 +84,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect }: { supervisor: nu
 
   return (
     <>
-      <CustomTextField select value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
+      <CustomTextField label={label} select value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
 
         <MenuItem value="todos">
           Todos los Vendedores

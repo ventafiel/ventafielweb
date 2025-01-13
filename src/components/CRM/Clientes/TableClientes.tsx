@@ -596,7 +596,7 @@ const TableCRM = () => {
                     ))}
                   </CustomTextField>) : (<div></div>)
               }
-              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
+              <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

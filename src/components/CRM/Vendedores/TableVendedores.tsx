@@ -663,7 +663,7 @@ const TableVendedores = () => {
                     ))}
                   </CustomTextField>) : (<div></div>)
               }
-              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
+              <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
               <CustomTextField
                 select
                 value={estado}

@@ -4,8 +4,18 @@ import { CrmApi} from '../ApiConfi'
 
 export const GetAppsList = async (params) => {
   try {
-    const response = await fetch(
-      `${CrmApi}/CRM/AppsInfo/GetAppInfosList?AppStatus=${params.AppStatus}`,
+    let url = `${CrmApi}/CRM/AppsInfo/GetAppInfosList?AppStatus=${params.AppStatus}`
+    
+    url += `&creatorId=${params.CreatorId}`
+
+    url += `&responsibleId=${params.ResponsibleId}`
+
+     if(params.MonthAndYear !== null) {
+      url += `&MonthAndYear=${encodeURIComponent(params.MonthAndYear)}`
+      }  
+
+    const response = await fetch( url
+       ,
       {
         method: 'GET'
       }
@@ -122,5 +132,20 @@ export const AddOrUpdateAppDetail = async params => {
     } catch (error) {
       console.error(error)
       throw error
+    }
+  }
+
+  export const GetAppStatusHistoryList = async (params) => {
+    try {
+      const response = await fetch(
+        `${CrmApi}/CRM/AppsInfo/GetAppStatusHistory?AppId=${params.AppId}`,
+        {
+          method: 'GET'
+        }
+      )
+  
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
     }
   }

@@ -791,7 +791,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                     ))}
                   </CustomTextField>) : (<div></div>)
               }
-              <CustomSelectVendedores supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
+              <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
 
 
