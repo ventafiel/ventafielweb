@@ -3,9 +3,7 @@
 import { Ecommerce } from '../ApiConfi'
 
 export const GetProducts = async params => {
-  
   try {
-    
     const response = await fetch(
       `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
       {
@@ -20,15 +18,10 @@ export const GetProducts = async params => {
 }
 
 export const GetProductsSizes = async () => {
-
   try {
-
-    const response = await fetch(
-      `${Ecommerce}/Products/Get_Products_Configurations_Sizes`,
-      {
-        method: 'GET'
-      }
-    )
+    const response = await fetch(`${Ecommerce}/Products/Get_Products_Configurations_Sizes`, {
+      method: 'GET'
+    })
 
     return response.json()
   } catch (error) {
@@ -37,15 +30,10 @@ export const GetProductsSizes = async () => {
 }
 
 export const GetProductsColors = async () => {
-
   try {
-
-    const response = await fetch(
-      `${Ecommerce}/Products/Get_Products_Configurations_Colors`,
-      {
-        method: 'GET'
-      }
-    )
+    const response = await fetch(`${Ecommerce}/Products/Get_Products_Configurations_Colors`, {
+      method: 'GET'
+    })
 
     return response.json()
   } catch (error) {
@@ -88,7 +76,6 @@ export const InsertProducts = async params => {
         variantCategory: params.variantCategory,
         productConfg: params.productConfg,
         productConfgFood: params.productConfgFood
-
       })
     })
   } catch (error) {
@@ -96,9 +83,7 @@ export const InsertProducts = async params => {
   }
 }
 
-export const UpdateProductos = async (params) => {
-  
-
+export const UpdateProductos = async params => {
   try {
     await fetch(`${Ecommerce}/Products/PutProductos`, {
       method: 'PUT',
@@ -119,8 +104,8 @@ export const UpdateProductos = async (params) => {
         imageUrl: params.imagenUrl,
         dateCreated: new Date(),
         estadoId: params.estadoId,
-        purchasePrice: params.purchasePrice
-
+        purchasePrice: params.purchasePrice,
+        isEnable: params.isEnable
       })
     })
   } catch (error) {
@@ -130,7 +115,6 @@ export const UpdateProductos = async (params) => {
 
 export const EditIsEnable = async params => {
   try {
-    
     await fetch(`${Ecommerce}/Products/EditIsEnable`, {
       method: 'PUT',
       headers: {
@@ -153,12 +137,10 @@ export const EditIsEnable = async params => {
       })
     })
   } catch (error) {
-    console.error("error al inhabilitar: ", error)
+    console.error('error al inhabilitar: ', error)
     throw new Error(error)
-
   }
 }
-
 
 export const InsertVariants = async params => {
   try {
@@ -169,11 +151,9 @@ export const InsertVariants = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-
         variantCategory: params.variantCategory,
         produConfigClothes: params.produConfigClothes,
         productConfigFood: params.productConfigFood
-
       })
     })
 
@@ -183,25 +163,24 @@ export const InsertVariants = async params => {
   }
 }
 
-export const DeleteVariants = async (params) => {
-  await fetch(`${Ecommerce}/Products/DeleteVariantsFromProducts?variantsIds=${params.VariantsId}&variantsCategory=${params.VariantsCategory}`, {
-    method: 'DELETE',
+export const DeleteVariants = async params => {
+  await fetch(
+    `${Ecommerce}/Products/DeleteVariantsFromProducts?variantsIds=${params.VariantsId}&variantsCategory=${params.VariantsCategory}`,
+    {
+      method: 'DELETE',
 
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      variantsIds: params
-    })
-  })
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        variantsIds: params
+      })
+    }
+  )
 }
 
 export const GetStatusOrder = async () => {
-  
-
   try {
-    
-
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetStatusOrder`, {
       method: 'GET'
     })
