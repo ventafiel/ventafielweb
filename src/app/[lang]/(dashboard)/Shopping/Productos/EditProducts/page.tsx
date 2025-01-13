@@ -590,6 +590,7 @@ function EditProductos() {
     params.imagenUrl = !value.imagenUrl ? await UploadFile() : value.imagenUrl
     params.purchasePrice = value.purchasePrice
     params.productConfg = value.productConfg
+    params.isEnable = value.isEnable
 
 
 
