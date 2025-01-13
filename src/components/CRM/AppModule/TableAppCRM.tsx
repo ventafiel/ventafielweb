@@ -187,10 +187,10 @@ const TableAppCRM = () => {
     const [AppStorefrom, setAppStorefrom] = useState<number>(0)
     const [OpenAppStoreDialog, setOpenAppStoreDialog] = useState<boolean>(false)
     const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
-    const [MonthFilter, setMonthFilter] = useState<number>(0)
+    const [MonthFilter, setMonthFilter] = useState<number>(new Date().getMonth())
     const [ResponsibleId, setResponsibleId] = useState<number>(0)
     const [CreatorId, setCreatorId] = useState<number>(0)
-    const [YearFilter, setYearFilter] = useState<number>(0)
+    const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
 
 
 
