@@ -23,10 +23,11 @@ import {
     // , TextField
 } from '@mui/material';
 import Chip from '@mui/material/Chip'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import type { Dayjs } from 'dayjs';
+
+// import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+// import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+// import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+// import type { Dayjs } from 'dayjs';
 
 // import dayjs from 'dayjs';
 
@@ -66,7 +67,8 @@ import { GetAppsList } from '@/libs/CRMApi/AppsRequests'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
-import TableAppCRMStyles from '@/components/CRM/AppModule/TableAppCRMStyles.module.css'
+
+// import TableAppCRMStyles from '@/components/CRM/AppModule/TableAppCRMStyles.module.css'
 
 // Type Imports
 //import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
@@ -80,7 +82,10 @@ import CustomAvatar from '@/@core/components/mui/Avatar';
 import type { AppCRMTypes, AppCRMDetailTypes } from '../../../types/apps/CRM/AppCRMTypes';
 import NewAppDialog from './DialogCreation/AppDialogCreation';
 import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
-import { position } from 'stylis';
+import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
+import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
+
+// import { position } from 'stylis';
 
 // import { Values } from '../../../types/apps/UserInfo';
 // import spacing from '../../../@core/theme/spacing';
@@ -171,7 +176,7 @@ const TableAppCRM = () => {
     // const [update, setUpdate] = useState(false)
     // const [, setUpdateCards] = useAtom(updateCards)
     // const userInfo = JSON.parse(localStorage.getItem("Values")!)
-    const [AppStatus, setAppStatus] = useState<number>(0)
+    const [AppStatus, setAppStatus] = useState<number>(10) // 10 = Todos
 
     // const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
 
@@ -182,9 +187,10 @@ const TableAppCRM = () => {
     const [AppStorefrom, setAppStorefrom] = useState<number>(0)
     const [OpenAppStoreDialog, setOpenAppStoreDialog] = useState<boolean>(false)
     const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
-    const [MonthFilter, setMonthFilter] = useState<Dayjs | null>(null)
+    const [MonthFilter, setMonthFilter] = useState<number>(0)
     const [ResponsibleId, setResponsibleId] = useState<number>(0)
     const [CreatorId, setCreatorId] = useState<number>(0)
+    const [YearFilter, setYearFilter] = useState<number>(0)
 
 
 
@@ -276,14 +282,14 @@ const TableAppCRM = () => {
     // }, []);
 
     useEffect(() => {
-        const MonthAndYear: Date | null | undefined = MonthFilter?.toDate() || null;
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
 
         // const appListFiltered = data.filter(app => app.appStatus === AppStatus)
 
         // setData(appListFiltered)
-    }, [AppStatus, MonthFilter, CreatorId, ResponsibleId])
+    }, [AppStatus, MonthFilter, YearFilter, CreatorId, ResponsibleId])
 
     // useEffect(() => {
 
@@ -349,7 +355,7 @@ const TableAppCRM = () => {
     // };
 
     const onAppCreationDialogClose = (isOpen: boolean) => {
-        const MonthAndYear: Date | null | undefined = MonthFilter?.toDate();
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
         setOpenNuevo(isOpen);
@@ -357,7 +363,7 @@ const TableAppCRM = () => {
     }
 
     const onAppStoreInfoDialogClose = (isOpen: boolean) => {
-        const MonthAndYear: Date | null | undefined = MonthFilter?.toDate() || null;
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
         setOpenAppStoreDialog(isOpen);
@@ -386,11 +392,11 @@ const TableAppCRM = () => {
         // if (typeof date !== typeof "") {
 
         const dateToDate = new Date(date)
+        const month = dateToDate.getMonth() + 1
 
 
 
-
-        dateFormated = dateToDate.getDate().toString() + "/" + (dateToDate.getMonth() + 1).toString() + "/" + dateToDate.getFullYear().toString()
+        dateFormated = dateToDate.getDate().toString() + "/" + month + "/" + dateToDate.getFullYear().toString()
 
 
         // }
@@ -750,6 +756,14 @@ const TableAppCRM = () => {
         // getfilterdatos(selectedSellerId, typePlanFilter)
     }
 
+    const onYearChange = (newYear: number) => {
+        setYearFilter(newYear)
+    }
+
+    const onMonthChange = (newMonth: number) => {
+        setMonthFilter(newMonth)
+    }
+
     return (
         <div>
 
@@ -757,19 +771,11 @@ const TableAppCRM = () => {
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <Grid container spacing={2} xs={12}>
-                        <Grid item xs={2} >
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-
-                                <DatePicker
-                                    className={TableAppCRMStyles.DatePickerStyles}
-                                    label={'"Mes y Año"'}
-                                    openTo="month"
-                                    views={['year', 'month']}
-                                    value={MonthFilter}
-                                    onChange={(newDate) => setMonthFilter(newDate)}
-
-                                />
-                            </LocalizationProvider>
+                        <Grid item xs={1} >
+                            <MonthSelector label='Mes' setMonth={onMonthChange} />
+                        </Grid>
+                        <Grid item xs={1}>
+                            <YearSelector label='Año' setYear={onYearChange} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
                             <CustomSelectVendedores label="Creador" supervisor={0} onSellerSelect={handleCreatorSellerSelect} />

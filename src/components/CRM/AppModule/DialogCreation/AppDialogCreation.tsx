@@ -50,6 +50,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
     const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
+    const [stateSelected, setStateSelected] = useState<number>(dataForForm.appStatus ?? 0);
     const [DataAppStatusHistory, setDataAppStatusHistory] = useState<Array<AppStatusHistoryTypes>>([])
 
     //const [AppStatus, setAppStatus] = useState<number>(0)
@@ -57,8 +58,17 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     //const [seller, setSeller] = useState(defaultSellerId)
 
     useEffect(() => {
+        if (dataForForm.appStatus != null) {
+            setStateSelected(dataForForm.appStatus)
+        }
+    }, [dataForForm.appStatus])
 
+    useEffect(() => {
+        setFormData({ ...formData, creatorId: valor.sellerId })
+        setOpen(OpenDialog);
+    }, [OpenDialog])
 
+    useEffect(() => {
         whatIsThisFor === 0 ? setFormData({}) :
             setFormData(dataForForm)
         setFormData({ ...formData, creatorId: valor.sellerId })
@@ -184,7 +194,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         <TextField select
                                             label="Estado"
                                             size='small'
-                                            value={dataForForm.appStatus} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }) }} className='is-[250px]'>
+                                            value={stateSelected} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }); setStateSelected(Number(e.target.value)) }} className='is-[250px]'>
                                             <MenuItem value={5} >
                                                 Sin Iniciar
                                             </MenuItem>
