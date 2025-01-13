@@ -1,0 +1,9 @@
+.DatePickerStyles {
+  height: 10;
+}
+
+.container {
+  overflow: visible; /* Asegúrate de que no esté ocultando contenido */
+  padding: 10px;
+  box-sizing: border-box; /* Para incluir bordes y padding en el tamaño total */
+}

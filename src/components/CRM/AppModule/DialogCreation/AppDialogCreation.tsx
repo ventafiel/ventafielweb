@@ -13,13 +13,15 @@ import CloseIcon from '@mui/icons-material/Close';
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
-import type { AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes';
-import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp } from '@/libs/CRMApi/AppsRequests';
+import type { AppCRMTypes, AppStatusHistoryTypes } from '@/types/apps/CRM/AppCRMTypes';
+import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
+
 //import { red } from '@mui/material/colors';
 import Grid from '@mui/material/Grid';
+import TableHistoryStatusApp from './TableHistoryStatusAppCRM';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     '& .MuiDialogContent-root': {
@@ -49,6 +51,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [open, setOpen] = useState(false);
     const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
     const [stateSelected, setStateSelected] = useState<number>(dataForForm.appStatus ?? 0);
+    const [DataAppStatusHistory, setDataAppStatusHistory] = useState<Array<AppStatusHistoryTypes>>([])
 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
@@ -68,11 +71,35 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     useEffect(() => {
         whatIsThisFor === 0 ? setFormData({}) :
             setFormData(dataForForm)
-    }, [whatIsThisFor, OpenDialog])
+        setFormData({ ...formData, creatorId: valor.sellerId })
+
+        if (whatIsThisFor === 1) {
+            GetAppsStatusHistory(dataForForm.id)
+        }
+
+        setOpen(OpenDialog);
+    }, [OpenDialog, whatIsThisFor])
+
+    // useEffect(() => {
+    //     if (whatIsThisFor === 1) {
+    //         GetAppsStatusHistory(dataForForm.id)
+    //     }
+
+    //     whatIsThisFor === 0 ? setFormData({}) :
+    //         setFormData(dataForForm)
+
+    // }, [whatIsThisFor, OpenDialog])
 
     // const handleClickOpen = () => {
     //     setOpen(true);
     // };
+
+    const GetAppsStatusHistory = (appId: number | undefined) => {
+        GetAppStatusHistoryList({ AppId: appId }).then((appHistoric: Array<AppStatusHistoryTypes>) => {
+
+            setDataAppStatusHistory(appHistoric)
+        })
+    }
 
     const handleSellerSelect = (selectedSellerId: string) => {
 
@@ -117,9 +144,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 aria-labelledby="customized-dialog-title"
                 open={open}
                 fullWidth
+                maxWidth={whatIsThisFor === 1 ? 'lg' : 'sm'}
+
+                style={{ width: '100%' }}
             >
                 <DialogTitle sx={{ m: 0, p: 2, textAlign: 'center' }} id="customized-dialog-title" >
                     {whatIsThisFor === 0 && 'Creación de nueva App'}
+                    {whatIsThisFor === 1 && 'Historial de cambios de estados'}
                     {whatIsThisFor === 2 && 'Modificación de App'}
                     {whatIsThisFor === 3 && 'Eliminación de App'}
                     {whatIsThisFor === 4 && 'Cambio de Estado y Responsable'}
@@ -192,44 +223,61 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         </TextField>
                                     </Grid>
                                     <Grid item xs={6}>
-                                        <CustomSelectVendedores supervisor={0} onSellerSelect={handleSellerSelect} />
+                                        <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} />
                                     </Grid>
                                 </Grid>
                                 :
+
                                 <Box
                                     component="form"
-                                    sx={{ '& .MuiTextField-root': { m: 1, width: '25ch' } }}
+                                    sx={{ '& .MuiTextField-root': { m: 1, width: '100%' } }}
                                     noValidate
                                     autoComplete="off"
                                     style={{ display: 'flex', justifyContent: 'center' }}
                                 >
-                                    <TextField
-                                        error={false}
-                                        id="outlined-error-helper-text"
-                                        label="Nombre de la Aplicación"
-                                        required
-                                        size='small'
-                                        disabled={whatIsThisFor === 1}
-                                        defaultValue={dataForForm?.appName || ""}
-                                        onChange={e => { setFormData({ ...formData, appName: e.target.value }) }}
+                                    <Grid container spacing={2}>
+                                        <Grid item xs={6}>
+                                            <TextField
+                                                error={false}
+                                                id="outlined-error-helper-text"
+                                                label="Nombre de la Aplicación"
+                                                required
+                                                size='small'
+                                                disabled={whatIsThisFor === 1}
+                                                defaultValue={dataForForm?.appName || ""}
+                                                onChange={e => { setFormData({ ...formData, appName: e.target.value }) }}
 
-                                        // defaultValue="Hello World"
-                                        helperText=""
+                                                // defaultValue="Hello World"
+                                                helperText=""
 
-                                    />
-                                    <TextField
-                                        error={false}
-                                        id="outlined-error-helper-text"
-                                        label="Nombre del Cliente"
-                                        required
-                                        size='small'
-                                        disabled={whatIsThisFor === 1}
-                                        defaultValue={dataForForm?.clientName || ""}
-                                        onChange={e => { setFormData({ ...formData, clientName: e.target.value }) }}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={6}>
+                                            <TextField
+                                                error={false}
+                                                id="outlined-error-helper-text"
+                                                label="Nombre del Cliente"
+                                                required
+                                                size='small'
+                                                disabled={whatIsThisFor === 1}
+                                                defaultValue={dataForForm?.clientName || ""}
+                                                onChange={e => { setFormData({ ...formData, clientName: e.target.value }) }}
 
-                                        // defaultValue="Hello World"
-                                        helperText=""
-                                    />
+                                                // defaultValue="Hello World"
+                                                helperText=""
+                                            />
+                                        </Grid>
+                                        {
+                                            whatIsThisFor === 1 &&
+
+
+                                            <Grid item xs={12}>
+                                                <TableHistoryStatusApp dataAppStatusHistory={[...DataAppStatusHistory]} />
+                                            </Grid>
+
+
+                                        }
+                                    </Grid>
                                 </Box>
                     }
                 </DialogContent>

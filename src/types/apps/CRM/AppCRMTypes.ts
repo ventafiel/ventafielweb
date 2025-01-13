@@ -8,9 +8,9 @@ export type AppCRMTypes = {
   updated?: boolean
   isEneabled?: boolean
   appDetails?: Array<AppCRMDetailTypes>
-  creator?: string
+  creator?: Creator
   creatorId?: number
-  responsible?: string
+  responsible?: Responsible
   responsibleId?: number
   lastStausUpdatedDate?: Date
 }
@@ -26,3 +26,16 @@ export type AppCRMDetailTypes = {
   app_File?: string
   store_to_be_Uploaded?: number
 }
+
+export type AppStatusHistoryTypes = AppCRMTypes & {
+  appId?: number
+  timeInStatus?: number
+}
+
+type User = {
+  name: string
+  photo: string
+}
+type Creator = User
+
+type Responsible = User

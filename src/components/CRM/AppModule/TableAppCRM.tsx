@@ -16,8 +16,20 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
-import { Button, CircularProgress/*, Grid*//*, Icon */ } from '@mui/material';
+import {
+    Button, CircularProgress,/*, Grid*//*, Icon */
+    Grid
+
+    // , TextField
+} from '@mui/material';
 import Chip from '@mui/material/Chip'
+
+// import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+// import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+// import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+// import type { Dayjs } from 'dayjs';
+
+// import dayjs from 'dayjs';
 
 // Third-party Imports
 import classnames from 'classnames';
@@ -44,7 +56,8 @@ import CustomTextField from '@core/components/mui/TextField';
 import OptionMenu from '@/@core/components/option-menu';
 import IconButton from '@mui/material/IconButton';
 import SvgIcon from '@mui/material/SvgIcon';
-import type { TextFieldProps } from '@mui/material/TextField'
+import type { TextFieldProps, } from '@mui/material/TextField'
+import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
@@ -54,6 +67,8 @@ import { GetAppsList } from '@/libs/CRMApi/AppsRequests'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
+
+// import TableAppCRMStyles from '@/components/CRM/AppModule/TableAppCRMStyles.module.css'
 
 // Type Imports
 //import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
@@ -67,8 +82,14 @@ import CustomAvatar from '@/@core/components/mui/Avatar';
 import type { AppCRMTypes, AppCRMDetailTypes } from '../../../types/apps/CRM/AppCRMTypes';
 import NewAppDialog from './DialogCreation/AppDialogCreation';
 import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
+import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
+import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
+
+// import { position } from 'stylis';
 
 // import { Values } from '../../../types/apps/UserInfo';
+// import spacing from '../../../@core/theme/spacing';
+
 
 
 declare module '@tanstack/table-core' {
@@ -166,6 +187,10 @@ const TableAppCRM = () => {
     const [AppStorefrom, setAppStorefrom] = useState<number>(0)
     const [OpenAppStoreDialog, setOpenAppStoreDialog] = useState<boolean>(false)
     const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
+    const [MonthFilter, setMonthFilter] = useState<number>(new Date().getMonth())
+    const [ResponsibleId, setResponsibleId] = useState<number>(0)
+    const [CreatorId, setCreatorId] = useState<number>(0)
+    const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
 
 
 
@@ -238,9 +263,11 @@ const TableAppCRM = () => {
     //     }
     // }
 
-    const CallGetAppsList = async (appStatus: number = 0) => {
+    const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
         setIsLoading(true);
-        await GetAppsList({ AppStatus: appStatus }).then((resp: AppCRMTypes[]) => {
+        const isoDate = date?.toISOString() || null;
+
+        await GetAppsList({ AppStatus: appStatus, MonthAndYear: isoDate, CreatorId: CreatorId, ResponsibleId: ResponsibleId }).then((resp: AppCRMTypes[]) => {
 
             setData(resp);
             setIsLoading(false);
@@ -255,12 +282,14 @@ const TableAppCRM = () => {
     // }, []);
 
     useEffect(() => {
-        CallGetAppsList(AppStatus);
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
+
+        CallGetAppsList(AppStatus, MonthAndYear);
 
         // const appListFiltered = data.filter(app => app.appStatus === AppStatus)
 
         // setData(appListFiltered)
-    }, [AppStatus])
+    }, [AppStatus, MonthFilter, YearFilter, CreatorId, ResponsibleId])
 
     // useEffect(() => {
 
@@ -326,14 +355,18 @@ const TableAppCRM = () => {
     // };
 
     const onAppCreationDialogClose = (isOpen: boolean) => {
-        CallGetAppsList(AppStatus);
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
+
+        CallGetAppsList(AppStatus, MonthAndYear);
         setOpenNuevo(isOpen);
 
     }
 
     const onAppStoreInfoDialogClose = (isOpen: boolean) => {
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
+
+        CallGetAppsList(AppStatus, MonthAndYear);
         setOpenAppStoreDialog(isOpen);
-        CallGetAppsList(AppStatus);
     }
 
 
@@ -479,9 +512,13 @@ const TableAppCRM = () => {
                 header: 'Creador',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
+                        <div>
+                            {getAvatar({ avatar: row.original.creator?.photo || 'person' })}
+                        </div>
                         <div className='flex flex-col'>
+
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.creator}
+                                {row.original.creator?.name}
                             </Typography>
                         </div>
                     </div>
@@ -491,7 +528,7 @@ const TableAppCRM = () => {
             columnHelper.accessor('appStatus', {
                 header: 'Estado',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3' style={{ width: 100 }}>
+                    <div className='flex items-center gap-3' style={{ width: 130 }}>
                         <div className='flex flex-col m2'>
                             {
                                 row.original.appStatus === 5 &&
@@ -587,9 +624,12 @@ const TableAppCRM = () => {
                 header: 'Responsable',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
+                        <div>
+                            {getAvatar({ avatar: row.original.responsible?.photo || 'person' })}
+                        </div>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.responsible}
+                                {row.original.responsible?.name}
                             </Typography>
                         </div>
                     </div>
@@ -700,6 +740,29 @@ const TableAppCRM = () => {
         setOpenAppStoreDialog(true)
     }
 
+    const handleCreatorSellerSelect = (selectedSellerId: string) => {
+
+        //setSeller(selectedSellerId)
+        setCreatorId(Number(selectedSellerId))
+
+        // getfilterdatos(selectedSellerId, typePlanFilter)
+    }
+
+    const handleResponsibleSellerSelect = (selectedSellerId: string) => {
+
+        //setSeller(selectedSellerId)
+        setResponsibleId(Number(selectedSellerId))
+
+        // getfilterdatos(selectedSellerId, typePlanFilter)
+    }
+
+    const onYearChange = (newYear: number) => {
+        setYearFilter(newYear)
+    }
+
+    const onMonthChange = (newMonth: number) => {
+        setMonthFilter(newMonth)
+    }
 
     return (
         <div>
@@ -707,36 +770,47 @@ const TableAppCRM = () => {
             {/* Contenido de la Tabla */}
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <DebouncedInput
-                                value={globalFilter ?? ''}
-                                onChange={value => setGlobalFilter(String(value))}
-                                placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-                                className='is-[250px]'
-                            />
-                            {/* {
+                    <Grid container spacing={2} xs={12}>
+                        <Grid item xs={1} >
+                            <MonthSelector label='Mes' setMonth={onMonthChange} />
+                        </Grid>
+                        <Grid item xs={1}>
+                            <YearSelector label='Año' setYear={onYearChange} />
+                        </Grid>
+                        <Grid item xs={2} sx={{ mr: 10 }}>
+                            <CustomSelectVendedores label="Creador" supervisor={0} onSellerSelect={handleCreatorSellerSelect} />
+                        </Grid>
+                        <Grid item xs={2} sx={{ mr: 10 }}>
+                            <CustomSelectVendedores label="Responsable" supervisor={0} onSellerSelect={handleResponsibleSellerSelect} />
+                        </Grid>
+                        <Grid item xs={4} >
+                            <div className='flex items-center justify-between gap-4'>
+
+
+                                <div className='flex items-center gap-2' style={{ position: 'relative', top: 20 }}>
+
+                                    {/* {
                                 valor.sellerId == '4' ? ( */}
-                            <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
-                                <MenuItem value={10}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem value={5} >
-                                    Sin Iniciar
-                                </MenuItem>
-                                <MenuItem value={0} >
-                                    En Diseño
-                                </MenuItem>
-                                <MenuItem value={1} >
-                                    En Desarrollo
-                                </MenuItem>
-                                <MenuItem value={2} >
-                                    En Prueba
-                                </MenuItem>
-                                <MenuItem value={3} >
-                                    En Produccion
-                                </MenuItem>
-                                {/* {supervisores.map(option => (
+                                    <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+                                        <MenuItem value={10}>
+                                            Todos
+                                        </MenuItem>
+                                        <MenuItem value={5} >
+                                            Sin Iniciar
+                                        </MenuItem>
+                                        <MenuItem value={0} >
+                                            En Diseño
+                                        </MenuItem>
+                                        <MenuItem value={1} >
+                                            En Desarrollo
+                                        </MenuItem>
+                                        <MenuItem value={2} >
+                                            En Prueba
+                                        </MenuItem>
+                                        <MenuItem value={3} >
+                                            En Produccion
+                                        </MenuItem>
+                                        {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                                                 <div className='flex items-center'>
                                                     <div className='mr-2'>
@@ -746,32 +820,45 @@ const TableAppCRM = () => {
                                                 </div>
                                             </MenuItem>
                                         ))} */}
-                            </CustomTextField>
-                            {/* ) 
+                                    </CustomTextField>
+                                    <DebouncedInput
+                                        value={globalFilter ?? ''}
+                                        onChange={value => setGlobalFilter(String(value))}
+                                        placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
+                                        className='is-[250px]'
+                                    />
+                                    {/* ) 
                                     : (<div></div>)
                             } */}
 
 
 
-                        </div>
-                    </div>
-                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <CustomTextField
-                            select
-                            value={table.getState().pagination.pageSize}
-                            onChange={e => table.setPageSize(Number(e.target.value))}
-                            className='is-[70px]'
-                        >
-                            <MenuItem value={10}>10</MenuItem>
-                            <MenuItem value={25}>25</MenuItem>
-                            <MenuItem value={50}>50</MenuItem>
-                            <MenuItem value={100}>100</MenuItem>
-                        </CustomTextField>
-                        <Buttonexport data={data} />
-                        <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
-                            <i className='tabler-plus text-[24px]'></i> Nueva
-                        </Button>
-                    </div>
+                                </div>
+
+
+
+                            </div>
+                        </Grid>
+                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'end', mt: 3 }}>
+                            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                                <CustomTextField
+                                    select
+                                    value={table.getState().pagination.pageSize}
+                                    onChange={e => table.setPageSize(Number(e.target.value))}
+                                    className='is-[70px]'
+                                >
+                                    <MenuItem value={10}>10</MenuItem>
+                                    <MenuItem value={25}>25</MenuItem>
+                                    <MenuItem value={50}>50</MenuItem>
+                                    <MenuItem value={100}>100</MenuItem>
+                                </CustomTextField>
+                                <Buttonexport data={data} />
+                                <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
+                                    <i className='tabler-plus text-[24px]'></i> Nueva
+                                </Button>
+                            </div>
+                        </Grid>
+                    </Grid>
                 </CardContent>
                 <div className='overflow-x-auto'>
                     <table className={tableStyles.table}>
