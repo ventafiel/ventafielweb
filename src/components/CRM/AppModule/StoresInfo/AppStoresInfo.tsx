@@ -21,6 +21,7 @@ import Select from '@mui/material/Select';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import type { AppCRMDetailTypes, AppsStoresCategories } from '@/types/apps/CRM/AppCRMTypes';
 import { AddOrUpdateAppDetail, GetAppStoresCategories } from '@/libs/CRMApi/AppsRequests';
+import Swal from 'sweetalert2';
 
 // import button from '../../../../@core/theme/overrides/button';
 
@@ -114,7 +115,22 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     const SaveForm = () => {
 
         setDataDetails({ ...DataDetails, app_Id: AppId, store_to_be_Uploaded: StoreFrom })
-        AddOrUpdateAppDetail(DataDetails)
+        AddOrUpdateAppDetail(DataDetails).then(() => {
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Guardado',
+                text: 'Guardado con exito'
+            })
+
+            handleClose();
+        }).catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'ERROR',
+                text: 'No se guardo',
+            })
+        })
 
         handleClose();
     }
