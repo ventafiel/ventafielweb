@@ -63,15 +63,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
     }, [dataForForm.appStatus])
 
-    useEffect(() => {
-        setFormData({ ...formData, creatorId: valor.sellerId })
-        setOpen(OpenDialog);
-    }, [OpenDialog])
+    // useEffect(() => {
+    //     setFormData({ ...formData, creatorId: valor.sellerId })
+    // }, [OpenDialog])
 
     useEffect(() => {
-        whatIsThisFor === 0 ? setFormData({}) :
-            setFormData(dataForForm)
-        setFormData({ ...formData, creatorId: valor.sellerId })
+        whatIsThisFor === 0 ? setFormData({ ...formData, creatorId: valor.sellerId }) :
+            setFormData({ ...dataForForm, creatorId: valor.sellerId })
 
         if (whatIsThisFor === 1) {
             GetAppsStatusHistory(dataForForm.id)
