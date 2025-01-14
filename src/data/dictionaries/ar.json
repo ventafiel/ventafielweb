@@ -18,7 +18,8 @@
     "Calendario": "التقويم",
     "CRM": "Prospectos",
     "CRMModule": "CRM",
-    "Suscripciones": "اشتراكات "
+    "Suscripciones": "اشتراكات ",
+    "AppModule": "التطبيق"
   },
   "FidelizacionSubmenu": {
     "Clientes": "الزبائن",
@@ -1377,5 +1378,39 @@
         }
       }
     }
+  },
+  "AppModule": {
+    "Tabla": {
+      "Encabezados": [
+        "Actions",
+        "Application",
+        "Créateur",
+        "Statut",
+        "Responsable",
+        "Date",
+        "Dernière mise à jour"
+      ]
+    },
+    "Encabezado": {
+      "Titulos": [
+        "Mois",
+        "Année"
+      ]
+    },
+    "Btn_new": "Nouveau",
+    "Actions_Helper": {
+      "Ver": "Ver",
+      "Cambiar_estado": "Changement de statut",
+      "Modificar": "Modifier",
+      "Eliminar": "Supprimer"
+    },
+    "Status_list": [
+      "Todos",
+      "Sin iniciar",
+      "En diseño",
+      "En desarrollo",
+      "En prueba",
+      "En producción"
+    ]
   }
 }

@@ -18,7 +18,8 @@
     "Calendario": "Calendar",
     "CRM": "Ventas",
     "CRMModule": "CRM",
-    "Suscripciones": "Subscriptions"
+    "Suscripciones": "Subscriptions",
+    "AppModule": "App"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Customers",
@@ -1382,5 +1383,39 @@
         }
       }
     }
+  },
+  "AppModule": {
+    "Tabla": {
+      "Encabezados": [
+        "Actions",
+        "Application",
+        "Créateur",
+        "Statut",
+        "Responsable",
+        "Date",
+        "Dernière mise à jour"
+      ]
+    },
+    "Encabezado": {
+      "Titulos": [
+        "Mois",
+        "Année"
+      ]
+    },
+    "Btn_new": "Nouveau",
+    "Actions_Helper": {
+      "Ver": "Ver",
+      "Cambiar_estado": "Changement de statut",
+      "Modificar": "Modifier",
+      "Eliminar": "Supprimer"
+    },
+    "Status_list": [
+      "Todos",
+      "Sin iniciar",
+      "En diseño",
+      "En desarrollo",
+      "En prueba",
+      "En producción"
+    ]
   }
 }
