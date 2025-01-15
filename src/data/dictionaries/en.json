@@ -18,7 +18,8 @@
     "Calendario": "Calendar",
     "CRM": "Ventas",
     "CRMModule": "CRM",
-    "Suscripciones": "Subscriptions"
+    "Suscripciones": "Subscriptions",
+    "AppModule": "App"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Customers",
@@ -1380,6 +1381,111 @@
           "question": "How to create a new user?",
           "answer": "Yes. In \"Security\", enter \"Users\", in the action wheel choose \"Create\". A screen will appear with the necessary data and roles for creation."
         }
+      }
+    }
+  },
+  "AppModule": {
+    "Tabla": {
+      "Encabezados": [
+        "Actions",
+        "Application",
+        "Creator",
+        "Status",
+        "Manager",
+        "Date",
+        "Last update",
+        "Elapsed time"
+      ]
+    },
+    "Encabezado": {
+      "Titulos": [
+        "Month",
+        "Year"
+      ]
+    },
+    "Btn_new": "New",
+    "Actions_Helper": {
+      "Ver": "View",
+      "Cambiar_estado": "Change status",
+      "Modificar": "Modify",
+      "Eliminar": "Delete"
+    },
+    "Status_list": [
+      "All items",
+      "Not started",
+      "In design",
+      "In development",
+      "In test",
+      "In production"
+    ],
+    "AppStoresInfo": {
+      "Google": {
+        "Pagina_web": "Web page"
+      },
+      "Categoria_Aplicacion": "Application category",
+      "Politica_Privacidad": "Privacy policy",
+      "Descripcion_Corta": "Short description",
+      "Descripcion_Completa": "Full description"
+    },
+    "Buttons": {
+      "Subir_Archivos": "Upload files",
+      "Cancelar": "Cancel",
+      "Guardar": "Save",
+      "Buscar": "Search",
+      "Exportar": "Export",
+      "Continuar": "Continue"
+    },
+    "NuevaApp": {
+      "Titulo": "Creating a new App"
+    },
+    "ModificarApp": {
+      "Titulo": "App Modification"
+    },
+    "CambiarEstado": {
+      "Titulo": "Change of State and Responsible"
+    },
+    "EliminarApp": {
+      "Titulo": "App Removal",
+      "Descripcion": "Are you sure you want to delete this App?"
+    },
+    "VerDetalles": {
+      "Titulo": "History of status changes",
+      "Inputs": {
+        "NombreApp": "Application name",
+        "ClienteApp": "Client Name"
+      }
+    }
+  },
+  "MesesDelAño": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
+  "NoHayDatos": "No data available",
+  "Messages": {
+    "Creado": {
+      "Titulo": "Created",
+      "Mensaje": "Created successfully",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "Could not create"
+      }
+    },
+    "Eliminado": {
+      "Titulo": "Deleted",
+      "Mensaje": "Deleted successfully",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "Could not delete"
       }
     }
   }

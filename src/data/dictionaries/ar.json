@@ -18,7 +18,8 @@
     "Calendario": "التقويم",
     "CRM": "Prospectos",
     "CRMModule": "CRM",
-    "Suscripciones": "اشتراكات "
+    "Suscripciones": "اشتراكات ",
+    "AppModule": "التطبيق"
   },
   "FidelizacionSubmenu": {
     "Clientes": "الزبائن",
@@ -1375,6 +1376,54 @@
           "question": "كيف يمكنني إنشاء مستخدم جديد؟",
           "answer": "نعم. في \"الأمان\"، ادخل إلى \"المستخدمين\"، في قائمة الإجراءات اختر \"إنشاء\". ستظهر شاشة تحتوي على البيانات والأدوار المطلوبة لإنشاء المستخدم."
         }
+      }
+    }
+  },
+  "AppModule": {
+    "Tabla": {
+      "Encabezados": [
+        "الإجراءات",
+        "طلب",
+        "الخالق",
+        "ولاية",
+        "مسؤول",
+        "تاريخ",
+        "التحديث الأخير"
+      ]
+    },
+    "Encabezado": {
+      "Titulos": [
+        "",
+        ""
+      ]
+    },
+    "Btn_new": "",
+    "Actions_Helper": {
+      "Ver": "",
+      "Cambiar_estado": "",
+      "Modificar": "",
+      "Eliminar": ""
+    },
+    "Status_list": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "AppStoresInfo": {
+      "Google": {
+        "Pagina_web": ""
+      },
+      "Categoria_Aplicacion": "",
+      "Politica_Privacidad": "",
+      "Descripcion_Corta": "",
+      "Descripcion_Completa": "",
+      "Buttons": {
+        "Subir_Archivos": "",
+        "Cancelar": "",
+        "Guardar": ""
       }
     }
   }

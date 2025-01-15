@@ -18,7 +18,8 @@
     "Calendario": "Calendario",
     "CRM": "Prospectos",
     "CRMModule": "CRM",
-    "Suscripciones": "Suscripciones"
+    "Suscripciones": "Suscripciones",
+    "AppModule": "App"
   },
   "FidelizacionSubmenu": {
     "Clientes": "Clientes",
@@ -1375,6 +1376,111 @@
           "question": "¿Cómo crear un nuevo usuario?",
           "answer": "Sí. En \"Seguridad\", entra a \"Usuarios\", en la rueda de acciones elige \"Crear\". Aparece la pantalla con los datos y roles necesarios para la creación."
         }
+      }
+    }
+  },
+  "AppModule": {
+    "Tabla": {
+      "Encabezados": [
+        "Acciones",
+        "Aplicación",
+        "Creador",
+        "Estado",
+        "Responsable",
+        "Fecha",
+        "Última actualización",
+        "Tiempo transcurrido"
+      ]
+    },
+    "Encabezado": {
+      "Titulos": [
+        "Mes",
+        "Año"
+      ]
+    },
+    "Btn_new": "Nuevo",
+    "Actions_Helper": {
+      "Ver": "Ver",
+      "Cambiar_estado": "Cambiar estado",
+      "Modificar": "Modificar",
+      "Eliminar": "Eliminar"
+    },
+    "Status_list": [
+      "Todos",
+      "Sin iniciar",
+      "En diseño",
+      "En desarrollo",
+      "En prueba",
+      "En producción"
+    ],
+    "AppStoresInfo": {
+      "Google": {
+        "Pagina_web": "Página web"
+      },
+      "Categoria_Aplicacion": "Categoria de la aplicación",
+      "Politica_Privacidad": "Política de privacidad",
+      "Descripcion_Corta": "Descripción corta",
+      "Descripcion_Completa": "Descripcion completa"
+    },
+    "Buttons": {
+      "Subir_Archivos": "Subir archivos",
+      "Cancelar": "Cancelar",
+      "Guardar": "Guardar",
+      "Buscar": "Buscar",
+      "Exportar": "Exportar",
+      "Continuar": "Continuar"
+    },
+    "NuevaApp": {
+      "Titulo": "Creación de nueva App"
+    },
+    "ModificarApp": {
+      "Titulo": "Modificación de App"
+    },
+    "CambiarEstado": {
+      "Titulo": "Cambio de Estado y Responsable"
+    },
+    "EliminarApp": {
+      "Titulo": "Eliminación de App",
+      "Descripcion": "Está seguro que desea eliminar esta App?"
+    },
+    "VerDetalles": {
+      "Titulo": "Historial de cambios de estados",
+      "Inputs": {
+        "NombreApp": "Nombre de la aplicación",
+        "ClienteApp": "Nombre del cliente"
+      }
+    }
+  },
+  "MesesDelAño": [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre"
+  ],
+  "NoHayDatos": "No hay datos",
+  "Messages": {
+    "Creado": {
+      "Titulo": "Creado",
+      "Mensaje": "Creado con éxito",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "No se pudo crear"
+      }
+    },
+    "Eliminado": {
+      "Titulo": "Eliminado",
+      "Mensaje": "Eliminado con exito",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "No se pudo eliminar"
       }
     }
   }

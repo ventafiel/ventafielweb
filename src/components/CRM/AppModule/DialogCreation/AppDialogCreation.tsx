@@ -19,7 +19,8 @@ import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusH
 import { Icon, Typography } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
-
+import { TraduccionPages } from '@/utils/TraduccionPages';
+import { useParams } from 'next/navigation';
 
 //import { red } from '@mui/material/colors';
 import Grid from '@mui/material/Grid';
@@ -54,6 +55,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
     const [stateSelected, setStateSelected] = useState<number>(dataForForm.appStatus ?? 0);
     const [DataAppStatusHistory, setDataAppStatusHistory] = useState<Array<AppStatusHistoryTypes>>([])
+    const params = useParams();
 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
@@ -141,16 +143,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
             Swal.fire({
                 icon: 'success',
-                title: 'Modificado',
-                text: 'Modificado con exito'
+                title: TraduccionPages(params).Messages.Creado.Titulo,
+                text: TraduccionPages(params).Messages.Creado.Mensaje
             })
 
             handleClose();
         }).catch(() => {
             Swal.fire({
                 icon: 'error',
-                title: 'ERROR',
-                text: 'No se pudo modificar',
+                title: TraduccionPages(params).Messages.Creado.Error.Titulo,
+                text: TraduccionPages(params).Messages.Creado.Error.Mensaje
             })
         })
 
@@ -159,16 +161,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
             Swal.fire({
                 icon: 'success',
-                title: 'Eliminado',
-                text: 'Eliminado con exito'
+                title: TraduccionPages(params).Messages.Eliminado.Titulo,
+                text: TraduccionPages(params).Messages.Eliminado.Mensaje
             })
 
             handleClose();
         }).catch(() => {
             Swal.fire({
                 icon: 'error',
-                title: 'ERROR',
-                text: 'No se elimino',
+                title: TraduccionPages(params).Messages.Eliminado.Error.Titulo,
+                text: TraduccionPages(params).Messages.Eliminado.Error.Mensaje
             })
         })
 
@@ -209,11 +211,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 style={{ width: '100%' }}
             >
                 <DialogTitle sx={{ m: 0, p: 2, textAlign: 'center' }} id="customized-dialog-title" >
-                    {whatIsThisFor === 0 && 'Creación de nueva App'}
-                    {whatIsThisFor === 1 && 'Historial de cambios de estados'}
-                    {whatIsThisFor === 2 && 'Modificación de App'}
-                    {whatIsThisFor === 3 && 'Eliminación de App'}
-                    {whatIsThisFor === 4 && 'Cambio de Estado y Responsable'}
+                    {whatIsThisFor === 0 && TraduccionPages(params).AppModule.NuevaApp.Titulo}
+                    {whatIsThisFor === 1 && TraduccionPages(params).AppModule.VerDetalles.Titulo}
+                    {whatIsThisFor === 2 && TraduccionPages(params).AppModule.ModificarApp.Titulo}
+                    {whatIsThisFor === 3 && TraduccionPages(params).AppModule.EliminarApp.Titulo}
+                    {whatIsThisFor === 4 && TraduccionPages(params).AppModule.CambiarEstado.Titulo}
                 </DialogTitle>
                 <IconButton
                     aria-label="close"
@@ -237,7 +239,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         <Icon style={{ color: 'red' }} className='tabler-alert-triangle'></Icon>
                                     </Grid>
                                     <Grid item xs={11}>
-                                        <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'red'}> Esta seguro que desea eliminar esta App? </Typography>
+                                        <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'red'}> {TraduccionPages(params).AppModule.EliminarApp.Descripcion} </Typography>
                                     </Grid>
                                 </Grid>
                             </> :
@@ -252,23 +254,23 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                     </Grid> */}
                                     <Grid item xs={6}>
                                         <TextField select
-                                            label="Estado"
+                                            label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
                                             size='small'
                                             value={stateSelected} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }); setStateSelected(Number(e.target.value)) }} className='is-[250px]'>
                                             <MenuItem value={5} >
-                                                Sin Iniciar
+                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[0]}
                                             </MenuItem>
                                             <MenuItem value={0} >
-                                                En Diseño
+                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[2]}
                                             </MenuItem>
                                             <MenuItem value={1} >
-                                                En Desarrollo
+                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
                                             </MenuItem>
                                             <MenuItem value={2} >
-                                                En Prueba
+                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[4]}
                                             </MenuItem>
                                             <MenuItem value={3} >
-                                                En Produccion
+                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[5]}
                                             </MenuItem>
                                             {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
@@ -300,7 +302,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             <TextField
                                                 error={false}
                                                 id="outlined-error-helper-text"
-                                                label="Nombre de la Aplicación"
+                                                label={TraduccionPages(params).AppModule.VerDetalles.Inputs.NombreApp}
                                                 required
                                                 size='small'
                                                 disabled={whatIsThisFor === 1}
@@ -316,7 +318,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             <TextField
                                                 error={false}
                                                 id="outlined-error-helper-text"
-                                                label="Nombre del Cliente"
+                                                label={TraduccionPages(params).AppModule.VerDetalles.Inputs.ClienteApp}
                                                 required
                                                 size='small'
                                                 disabled={whatIsThisFor === 1}
@@ -343,11 +345,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 </DialogContent>
                 <DialogActions style={{ display: 'flex', justifyContent: 'center', }} sx={{ mb: 5, pb: 5 }}>
                     <Button variant='contained' color='inherit' autoFocus onClick={handleClose}>
-                        Cancelar
+                        {TraduccionPages(params).AppModule.Buttons.Cancelar}
                     </Button>
                     <Button autoFocus variant='contained' onClick={SaveForm} disabled={whatIsThisFor === 1}>
-                        {whatIsThisFor === 3 ? "Eliminar" : whatIsThisFor === 4 ? 'Continuar' :
-                            "Guardar"
+                        {whatIsThisFor === 3 ? TraduccionPages(params).AppModule.Actions_Helper.Eliminar : whatIsThisFor === 4 ? TraduccionPages(params).AppModule.Buttons.Continuar :
+                            TraduccionPages(params).AppModule.Buttons.Guardar
                         }
                     </Button>
 

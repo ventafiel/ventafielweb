@@ -2,7 +2,8 @@
 import enTranslations from '@/data/dictionaries/en.json'
 import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
-import arTranslations from '@/data/dictionaries/ar.json'
+
+//import arTranslations from '@/data/dictionaries/ar.json'
 
 export function TraduccionPages(params: any) {
   let locale = params.lang
@@ -23,9 +24,10 @@ export function TraduccionPages(params: any) {
     case 'fr':
       translations = frTranslations
       break
-    case 'ar':
+
+    /*case 'ar':
       translations = arTranslations
-      break
+      break*/
     default:
       translations = enTranslations
       break

@@ -64,6 +64,7 @@ import type { AppCRMTypes, /*AppCRMDetailTypes,*/ AppStatusHistoryTypes } from '
 // import NewAppDialog from './DialogCreation/AppDialogCreation';
 // import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
 
+
 // import { Values } from '../../../types/apps/UserInfo';
 
 
@@ -466,7 +467,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
             // }),
 
             columnHelper.accessor('appName', {
-                header: 'Aplicacion',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[1],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
@@ -482,7 +483,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                 )
             }),
             columnHelper.accessor('creator', {
-                header: 'Creador',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[2],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
@@ -498,7 +499,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                 )
             }),
             columnHelper.accessor('appStatus', {
-                header: 'Estado',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[3],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3' style={{ width: 130 }}>
                         <div className='flex flex-col m2'>
@@ -593,7 +594,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                 )
             }),
             columnHelper.accessor('responsible', {
-                header: 'Responsable',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[4],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
@@ -609,7 +610,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                 )
             }),
             columnHelper.accessor('creationDate', {
-                header: 'Fecha',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[5],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -626,7 +627,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                 )
             }),
             columnHelper.accessor('lastStausUpdatedDate', {
-                header: 'Ultima Actualización',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[6],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -643,7 +644,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                 )
             }),
             columnHelper.accessor('timeInStatus', {
-                header: 'Tiempo Transcurrido',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[7],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -745,22 +746,22 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                                 valor.sellerId == '4' ? ( */}
                             <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
                                 <MenuItem value={10}>
-                                    Todos
+                                    {TraduccionPages(params).AppModule.Status_list[0]}
                                 </MenuItem>
                                 <MenuItem value={5} >
-                                    Sin Iniciar
+                                    {TraduccionPages(params).AppModule.Status_list[1]}
                                 </MenuItem>
                                 <MenuItem value={0} >
-                                    En Diseño
+                                    {TraduccionPages(params).AppModule.Status_list[2]}
                                 </MenuItem>
                                 <MenuItem value={1} >
-                                    En Desarrollo
+                                    {TraduccionPages(params).AppModule.Status_list[3]}
                                 </MenuItem>
                                 <MenuItem value={2} >
-                                    En Prueba
+                                    {TraduccionPages(params).AppModule.Status_list[4]}
                                 </MenuItem>
                                 <MenuItem value={3} >
-                                    En Produccion
+                                    {TraduccionPages(params).AppModule.Status_list[5]}
                                 </MenuItem>
                                 {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
