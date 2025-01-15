@@ -169,7 +169,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                             <Grid item xs={StoreFrom === 1 ? 4 : 6}>
                                 {StoreFrom === 1 &&
                                     <FormControl sx={{ width: '100%' }} size='small' error={false} style={{ position: 'relative', top: 4, left: 4 }}>
-                                        <InputLabel id="App-Category-label">{""}</InputLabel>
+                                        <InputLabel id="App-Category-label">{TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}</InputLabel>
                                         <Select
                                             labelId="App-Category-label"
                                             id="App-Category"
@@ -195,7 +195,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                 {
                                     StoreFrom === 2 &&
                                     <FormControl sx={{ width: '100%' }} size='small' error={false} style={{ position: 'relative', top: 4, left: 4 }}>
-                                        <InputLabel id="App-Category-label">{TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}n</InputLabel>
+                                        <InputLabel id="App-Category-label">{TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}</InputLabel>
                                         <Select
                                             labelId="App-Category-label"
                                             id="App-Category"

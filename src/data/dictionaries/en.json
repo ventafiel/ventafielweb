@@ -1389,46 +1389,46 @@
       "Encabezados": [
         "Actions",
         "Application",
-        "Créateur",
-        "Statut",
-        "Responsable",
+        "Creator",
+        "Status",
+        "Manager",
         "Date",
-        "Dernière mise à jour"
+        "Last update"
       ]
     },
     "Encabezado": {
       "Titulos": [
-        "Mois",
-        "Année"
+        "Month",
+        "Year"
       ]
     },
-    "Btn_new": "Nouveau",
+    "Btn_new": "New",
     "Actions_Helper": {
-      "Ver": "Ver",
-      "Cambiar_estado": "Changement de statut",
-      "Modificar": "Modifier",
-      "Eliminar": "Supprimer"
+      "Ver": "View",
+      "Cambiar_estado": "Change status",
+      "Modificar": "Modify",
+      "Eliminar": "Delete"
     },
     "Status_list": [
-      "Todos",
-      "Sin iniciar",
-      "En diseño",
-      "En desarrollo",
-      "En prueba",
-      "En producción"
+      "All items",
+      "Not started",
+      "In design",
+      "In development",
+      "In test",
+      "In production"
     ],
     "AppStoresInfo": {
       "Google": {
-        "Pagina_web": "Site web"
+        "Pagina_web": "Web page"
       },
-      "Categoria_Aplicacion": "Nom",
-      "Politica_Privacidad": "",
-      "Descripcion_Corta": "",
-      "Descripcion_Completa": "",
+      "Categoria_Aplicacion": "Application category",
+      "Politica_Privacidad": "Privacy policy",
+      "Descripcion_Corta": "Short description",
+      "Descripcion_Completa": "Full description",
       "Buttons": {
-        "Subir_Archivos": "",
-        "Cancelar": "",
-        "Guardar": ""
+        "Subir_Archivos": "Upload files",
+        "Cancelar": "Cancel",
+        "Guardar": "Save"
       }
     }
   }
