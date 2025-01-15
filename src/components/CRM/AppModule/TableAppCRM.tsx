@@ -901,7 +901,7 @@ const TableAppCRM = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                                        No hay datos
+                                        {TraduccionPages(params).NoHayDatos}
                                     </td>
                                 </tr>
                             </tbody>

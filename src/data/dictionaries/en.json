@@ -1393,7 +1393,8 @@
         "Status",
         "Manager",
         "Date",
-        "Last update"
+        "Last update",
+        "Elapsed time"
       ]
     },
     "Encabezado": {
@@ -1424,11 +1425,34 @@
       "Categoria_Aplicacion": "Application category",
       "Politica_Privacidad": "Privacy policy",
       "Descripcion_Corta": "Short description",
-      "Descripcion_Completa": "Full description",
-      "Buttons": {
-        "Subir_Archivos": "Upload files",
-        "Cancelar": "Cancel",
-        "Guardar": "Save"
+      "Descripcion_Completa": "Full description"
+    },
+    "Buttons": {
+      "Subir_Archivos": "Upload files",
+      "Cancelar": "Cancel",
+      "Guardar": "Save",
+      "Buscar": "Search",
+      "Exportar": "Export",
+      "Continuar": "Continue"
+    },
+    "NuevaApp": {
+      "Titulo": "Creating a new App"
+    },
+    "ModificarApp": {
+      "Titulo": "App Modification"
+    },
+    "CambiarEstado": {
+      "Titulo": "Change of State and Responsible"
+    },
+    "EliminarApp": {
+      "Titulo": "App Removal",
+      "Descripcion": "Are you sure you want to delete this App?"
+    },
+    "VerDetalles": {
+      "Titulo": "History of status changes",
+      "Inputs": {
+        "NombreApp": "Application name",
+        "ClienteApp": "Client Name"
       }
     }
   },
@@ -1445,5 +1469,24 @@
     "October",
     "November",
     "December"
-  ]
+  ],
+  "NoHayDatos": "No data available",
+  "Messages": {
+    "Creado": {
+      "Titulo": "Created",
+      "Mensaje": "Created successfully",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "Could not create"
+      }
+    },
+    "Eliminado": {
+      "Titulo": "Deleted",
+      "Mensaje": "Deleted successfully",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "Could not delete"
+      }
+    }
+  }
 }

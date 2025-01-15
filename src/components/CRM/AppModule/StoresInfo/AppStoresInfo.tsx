@@ -301,7 +301,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                     tabIndex={-1}
                                     startIcon={<CloudUploadIcon />}
                                 >
-                                    {TraduccionPages(params).AppModule.AppStoresInfo.Buttons.Subir_Archivos}
+                                    {TraduccionPages(params).AppModule.Buttons.Subir_Archivos}
                                     <VisuallyHiddenInput
                                         type="file"
                                         onChange={(event) => console.log(event.target.files)}
@@ -316,10 +316,10 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                 </DialogContent>
                 <DialogActions style={{ display: 'flex', justifyContent: 'center', }} sx={{ mb: 5, pb: 5 }}>
                     <Button variant='contained' color='inherit' autoFocus onClick={handleClose}>
-                        {TraduccionPages(params).AppModule.AppStoresInfo.Buttons.Cancelar}
+                        {TraduccionPages(params).AppModule.Buttons.Cancelar}
                     </Button>
                     <Button autoFocus variant='contained' onClick={SaveForm}>
-                        {TraduccionPages(params).AppModule.AppStoresInfo.Buttons.Guardar}
+                        {TraduccionPages(params).AppModule.Buttons.Guardar}
                     </Button>
 
                 </DialogActions>

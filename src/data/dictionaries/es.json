@@ -1388,7 +1388,8 @@
         "Estado",
         "Responsable",
         "Fecha",
-        "Última actualización"
+        "Última actualización",
+        "Tiempo transcurrido"
       ]
     },
     "Encabezado": {
@@ -1419,11 +1420,34 @@
       "Categoria_Aplicacion": "Categoria de la aplicación",
       "Politica_Privacidad": "Política de privacidad",
       "Descripcion_Corta": "Descripción corta",
-      "Descripcion_Completa": "Descripcion completa",
-      "Buttons": {
-        "Subir_Archivos": "Subir archivos",
-        "Cancelar": "Cancelar",
-        "Guardar": "Guardar"
+      "Descripcion_Completa": "Descripcion completa"
+    },
+    "Buttons": {
+      "Subir_Archivos": "Subir archivos",
+      "Cancelar": "Cancelar",
+      "Guardar": "Guardar",
+      "Buscar": "Buscar",
+      "Exportar": "Exportar",
+      "Continuar": "Continuar"
+    },
+    "NuevaApp": {
+      "Titulo": "Creación de nueva App"
+    },
+    "ModificarApp": {
+      "Titulo": "Modificación de App"
+    },
+    "CambiarEstado": {
+      "Titulo": "Cambio de Estado y Responsable"
+    },
+    "EliminarApp": {
+      "Titulo": "Eliminación de App",
+      "Descripcion": "Está seguro que desea eliminar esta App?"
+    },
+    "VerDetalles": {
+      "Titulo": "Historial de cambios de estados",
+      "Inputs": {
+        "NombreApp": "Nombre de la aplicación",
+        "ClienteApp": "Nombre del cliente"
       }
     }
   },
@@ -1440,5 +1464,24 @@
     "Octubre",
     "Noviembre",
     "Diciembre"
-  ]
+  ],
+  "NoHayDatos": "No hay datos",
+  "Messages": {
+    "Creado": {
+      "Titulo": "Creado",
+      "Mensaje": "Creado con éxito",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "No se pudo crear"
+      }
+    },
+    "Eliminado": {
+      "Titulo": "Eliminado",
+      "Mensaje": "Eliminado con exito",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "No se pudo eliminar"
+      }
+    }
+  }
 }

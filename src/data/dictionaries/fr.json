@@ -1410,7 +1410,8 @@
       "En cours de conception",
       "En cours de développement",
       "En test",
-      "En production"
+      "En production",
+      "Temps écoulé"
     ],
     "AppStoresInfo": {
       "Google": {
@@ -1419,11 +1420,34 @@
       "Categoria_Aplicacion": "Catégories d'applications",
       "Politica_Privacidad": "Politique de confidentialité",
       "Descripcion_Corta": "Brève description",
-      "Descripcion_Completa": "Description complète",
-      "Buttons": {
-        "Subir_Archivos": "Télécharger des fichiers",
-        "Cancelar": "Annuler",
-        "Guardar": "Sauver"
+      "Descripcion_Completa": "Description complète"
+    },
+    "Buttons": {
+      "Subir_Archivos": "Télécharger des fichiers",
+      "Cancelar": "Annuler",
+      "Guardar": "Garder",
+      "Buscar": "Rechercher",
+      "Exportar": "Exporter",
+      "Continuar": "Continuer"
+    },
+    "NuevaApp": {
+      "Titulo": "Création d'une nouvelle applicationp"
+    },
+    "ModificarApp": {
+      "Titulo": "Modification de l'application"
+    },
+    "CambiarEstado": {
+      "Titulo": "Changement de statut et de responsable"
+    },
+    "EliminarApp": {
+      "Titulo": "Suppression d'application",
+      "Descripcion": "Êtes-vous sûr de vouloir supprimer cette application?"
+    },
+    "VerDetalles": {
+      "Titulo": "Historique des changements de statut",
+      "Inputs": {
+        "NombreApp": "Nom de la demande",
+        "ClienteApp": "Nom du client"
       }
     }
   },
@@ -1440,5 +1464,24 @@
     "Octobre",
     "Novembre",
     "Décembre"
-  ]
+  ],
+  "NoHayDatos": "Il n'y a pas de données",
+  "Messages": {
+    "Creado": {
+      "Titulo": "Créé",
+      "Mensaje": "Création réussie",
+      "Error": {
+        "Titulo": "Erreur",
+        "Mensaje": "Impossible de créer"
+      }
+    },
+    "Eliminado": {
+      "Titulo": "Supprimé",
+      "Mensaje": "Supprimé avec succès",
+      "Error": {
+        "Titulo": "Erreur",
+        "Mensaje": "Impossible de supprimer"
+      }
+    }
+  }
 }
