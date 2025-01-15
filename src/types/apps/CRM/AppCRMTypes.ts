@@ -39,3 +39,12 @@ type User = {
 type Creator = User
 
 type Responsible = User
+
+export type AppsStoresCategories = {
+  id: number
+  category: string
+  detail: string
+  examples: string
+  storeFrom: number
+  isEneabled: boolean
+}

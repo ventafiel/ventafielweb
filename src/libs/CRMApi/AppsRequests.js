@@ -149,3 +149,18 @@ export const AddOrUpdateAppDetail = async params => {
       throw new Error(error)
     }
   }
+
+  export const GetAppStoresCategories = async () => {
+    try {
+      const response = await fetch(
+        `${CrmApi}/CRM/AppsInfo/GetAppStoresCategories`,
+        {
+          method: 'GET'
+        }
+      )
+  
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
