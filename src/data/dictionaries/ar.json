@@ -1382,41 +1382,41 @@
   "AppModule": {
     "Tabla": {
       "Encabezados": [
-        "Actions",
-        "Application",
-        "Créateur",
-        "Statut",
-        "Responsable",
-        "Date",
-        "Dernière mise à jour"
+        "الإجراءات",
+        "طلب",
+        "الخالق",
+        "ولاية",
+        "مسؤول",
+        "تاريخ",
+        "التحديث الأخير"
       ]
     },
     "Encabezado": {
       "Titulos": [
-        "Mois",
-        "Année"
+        "",
+        ""
       ]
     },
-    "Btn_new": "Nouveau",
+    "Btn_new": "",
     "Actions_Helper": {
-      "Ver": "Ver",
-      "Cambiar_estado": "Changement de statut",
-      "Modificar": "Modifier",
-      "Eliminar": "Supprimer"
+      "Ver": "",
+      "Cambiar_estado": "",
+      "Modificar": "",
+      "Eliminar": ""
     },
     "Status_list": [
-      "Todos",
-      "Sin iniciar",
-      "En diseño",
-      "En desarrollo",
-      "En prueba",
-      "En producción"
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
     ],
     "AppStoresInfo": {
       "Google": {
-        "Pagina_web": "Site web"
+        "Pagina_web": ""
       },
-      "Categoria_Aplicacion": "Nom",
+      "Categoria_Aplicacion": "",
       "Politica_Privacidad": "",
       "Descripcion_Corta": "",
       "Descripcion_Completa": "",
