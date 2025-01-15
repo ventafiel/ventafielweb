@@ -94,6 +94,12 @@ const SplitButton: React.FC<SplitButtonProps> = ({ onOptionClick }) => {
                       selected={index === selectedIndex}
                       onClick={event => handleMenuItemClick(event, index)}
                     >
+
+                      {option === "Crear NCF" && <i className={classnames('tabler-notes')} />}
+                      {option === "Activar Nueva Generación" && <i className={classnames('tabler-power')} />}
+                      {option === "Activar NCF Electrónico" && <i className={classnames('tabler-power')} />}
+                      {option === "Subir Certificado Digital" && <i className={classnames('tabler-file-text')} />}
+
                       {option}
                     </MenuItem>
                   ))}
