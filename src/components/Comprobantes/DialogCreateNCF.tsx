@@ -198,15 +198,19 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
                   value={fin}
                   onChange={e => setFin(Boolean(e.target.value))}
                   className='is-[150px]'
-                  SelectProps={{ displayEmpty: true }}
+                  SelectProps={{
+                    displayEmpty: true,
+                  }}
+
                   placeholder='Si/No'
                 >
-                  <MenuItem key={1} value='flase'>
+                  <MenuItem key={1} value='false' >
                     No
                   </MenuItem>
                   <MenuItem key={2} value='true'>
                     Si
                   </MenuItem>
+
                 </CustomTextField>
               </Grid>
 

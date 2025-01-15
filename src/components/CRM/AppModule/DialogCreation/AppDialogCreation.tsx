@@ -139,7 +139,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
         })
 
-        handleClose();
         whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
 
             Swal.fire({
@@ -191,8 +190,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 text: TraduccionPages(params).Messages.CambioEstado.Error.Mensaje
             })
             handleClose();
+
         })
 
+        handleClose();
     }
 
     return (
