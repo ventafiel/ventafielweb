@@ -409,7 +409,7 @@ const TableAppCRM = () => {
     const columns = useMemo<ColumnDef<AppCRMTypesWithAction, any>[]>(
         () => [
             columnHelper.accessor('Actions', {
-                header: 'Acciones',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[0],
                 cell: ({ row }) => (
                     <div className='flex items-center'>
 
@@ -438,7 +438,7 @@ const TableAppCRM = () => {
                             iconClassName='text-[22px] text-textSecondary'
                             options={[
                                 {
-                                    text: 'Ver',
+                                    text: TraduccionPages(params).AppModule.Actions_Helper.Ver,
                                     icon: 'tabler-eye text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -450,7 +450,7 @@ const TableAppCRM = () => {
                                     }
                                 },
                                 {
-                                    text: 'Cambiar Estado',
+                                    text: TraduccionPages(params).AppModule.Actions_Helper.Cambiar_estado,
                                     icon: 'tabler-arrow-forward-up text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -462,7 +462,7 @@ const TableAppCRM = () => {
                                     }
                                 },
                                 {
-                                    text: 'Modificar',
+                                    text: TraduccionPages(params).AppModule.Actions_Helper.Modificar,
                                     icon: 'tabler-edit text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -474,7 +474,7 @@ const TableAppCRM = () => {
                                 },
 
                                 {
-                                    text: 'Eliminar',
+                                    text: TraduccionPages(params).AppModule.Actions_Helper.Eliminar,
                                     icon: 'tabler-trash text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -493,7 +493,7 @@ const TableAppCRM = () => {
             }),
 
             columnHelper.accessor('appName', {
-                header: 'Aplicacion',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[1],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
@@ -509,7 +509,7 @@ const TableAppCRM = () => {
                 )
             }),
             columnHelper.accessor('creator', {
-                header: 'Creador',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[2],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
@@ -526,7 +526,7 @@ const TableAppCRM = () => {
                 )
             }),
             columnHelper.accessor('appStatus', {
-                header: 'Estado',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[3],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3' style={{ width: 130 }}>
                         <div className='flex flex-col m2'>
@@ -621,7 +621,7 @@ const TableAppCRM = () => {
                 )
             }),
             columnHelper.accessor('responsible', {
-                header: 'Responsable',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[4],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
@@ -637,7 +637,7 @@ const TableAppCRM = () => {
                 )
             }),
             columnHelper.accessor('creationDate', {
-                header: 'Fecha',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[5],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -654,7 +654,7 @@ const TableAppCRM = () => {
                 )
             }),
             columnHelper.accessor('lastStausUpdatedDate', {
-                header: 'Ultima Actualización',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[6],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -772,16 +772,16 @@ const TableAppCRM = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <Grid container spacing={2} xs={12}>
                         <Grid item xs={1} >
-                            <MonthSelector label='Mes' setMonth={onMonthChange} />
+                            <MonthSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[0]} month={TraduccionPages(params).MesesDelAño} setMonth={onMonthChange} />
                         </Grid>
                         <Grid item xs={1}>
-                            <YearSelector label='Año' setYear={onYearChange} />
+                            <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label="Creador" supervisor={0} onSellerSelect={handleCreatorSellerSelect} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[2]} supervisor={0} onSellerSelect={handleCreatorSellerSelect} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label="Responsable" supervisor={0} onSellerSelect={handleResponsibleSellerSelect} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={0} onSellerSelect={handleResponsibleSellerSelect} />
                         </Grid>
                         <Grid item xs={4} >
                             <div className='flex items-center justify-between gap-4'>
@@ -793,22 +793,22 @@ const TableAppCRM = () => {
                                 valor.sellerId == '4' ? ( */}
                                     <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
                                         <MenuItem value={10}>
-                                            Todos
+                                            {TraduccionPages(params).AppModule.Status_list[0]}
                                         </MenuItem>
                                         <MenuItem value={5} >
-                                            Sin Iniciar
+                                            {TraduccionPages(params).AppModule.Status_list[1]}
                                         </MenuItem>
                                         <MenuItem value={0} >
-                                            En Diseño
+                                            {TraduccionPages(params).AppModule.Status_list[2]}
                                         </MenuItem>
                                         <MenuItem value={1} >
-                                            En Desarrollo
+                                            {TraduccionPages(params).AppModule.Status_list[3]}
                                         </MenuItem>
                                         <MenuItem value={2} >
-                                            En Prueba
+                                            {TraduccionPages(params).AppModule.Status_list[4]}
                                         </MenuItem>
                                         <MenuItem value={3} >
-                                            En Produccion
+                                            {TraduccionPages(params).AppModule.Status_list[5]}
                                         </MenuItem>
                                         {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
@@ -854,7 +854,7 @@ const TableAppCRM = () => {
                                 </CustomTextField>
                                 <Buttonexport data={data} />
                                 <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
-                                    <i className='tabler-plus text-[24px]'></i> Nueva
+                                    <i className='tabler-plus text-[24px]'></i> {TraduccionPages(params).AppModule.Btn_new}
                                 </Button>
                             </div>
                         </Grid>
@@ -901,7 +901,7 @@ const TableAppCRM = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                                        No hay datos
+                                        {TraduccionPages(params).NoHayDatos}
                                     </td>
                                 </tr>
                             </tbody>
