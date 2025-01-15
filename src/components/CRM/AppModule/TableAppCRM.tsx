@@ -772,7 +772,7 @@ const TableAppCRM = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <Grid container spacing={2} xs={12}>
                         <Grid item xs={1} >
-                            <MonthSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[0]} setMonth={onMonthChange} />
+                            <MonthSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[0]} month={TraduccionPages(params).MesesDelAño} setMonth={onMonthChange} />
                         </Grid>
                         <Grid item xs={1}>
                             <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />

@@ -6,7 +6,8 @@ import { MenuItem } from '@mui/material';
 
 type props = {
     label: string
-    setMonth: (month: number) => void
+    setMonth: (month: number) => void,
+    month: string[]
 }
 
 type monthObject = {
@@ -14,10 +15,8 @@ type monthObject = {
     monthId: number,
 }
 
-const month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-
-const MonthSelector = ({ label, setMonth }: props) => {
+const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"] }: props) => {
     const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth())
     const [, setThisMonthLabel] = useState<string>(month[new Date().getMonth()])
 
