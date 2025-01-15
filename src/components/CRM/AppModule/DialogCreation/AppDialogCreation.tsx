@@ -8,6 +8,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
+import Swal from 'sweetalert2'
 
 // import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
@@ -17,6 +18,7 @@ import type { AppCRMTypes, AppStatusHistoryTypes } from '@/types/apps/CRM/AppCRM
 import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
+
 
 
 //import { red } from '@mui/material/colors';
@@ -63,15 +65,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
     }, [dataForForm.appStatus])
 
-    useEffect(() => {
-        setFormData({ ...formData, creatorId: valor.sellerId })
-        setOpen(OpenDialog);
-    }, [OpenDialog])
+    // useEffect(() => {
+    //     setFormData({ ...formData, creatorId: valor.sellerId })
+    // }, [OpenDialog])
 
     useEffect(() => {
-        whatIsThisFor === 0 ? setFormData({}) :
-            setFormData(dataForForm)
-        setFormData({ ...formData, creatorId: valor.sellerId })
+        whatIsThisFor === 0 ? setFormData({ ...formData, creatorId: valor.sellerId }) :
+            setFormData({ ...dataForForm, creatorId: valor.sellerId })
 
         if (whatIsThisFor === 1) {
             GetAppsStatusHistory(dataForForm.id)
@@ -120,14 +120,60 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
         whatIsThisFor === 0 && PostNewApp(formData).then(() => {
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Creado',
+                text: 'Creado con exito'
+            })
+
             handleClose();
+        }).catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'ERROR',
+                text: 'No se pudo crear',
+            })
+
         })
+
+        handleClose();
         whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Modificado',
+                text: 'Modificado con exito'
+            })
+
             handleClose();
+        }).catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'ERROR',
+                text: 'No se pudo modificar',
+            })
         })
+
+
         whatIsThisFor === 3 && DisableAppInfo(formData).then(() => {
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Eliminado',
+                text: 'Eliminado con exito'
+            })
+
             handleClose();
+        }).catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'ERROR',
+                text: 'No se elimino',
+            })
         })
+
+
         whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
             handleClose();
         })
