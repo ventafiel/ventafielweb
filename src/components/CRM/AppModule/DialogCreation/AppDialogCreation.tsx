@@ -125,16 +125,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
             Swal.fire({
                 icon: 'success',
-                title: 'Creado',
-                text: 'Creado con exito'
+                title: TraduccionPages(params).Messages.Creado.Titulo,
+                text: TraduccionPages(params).Messages.Creado.Mensaje
             })
 
             handleClose();
         }).catch(() => {
             Swal.fire({
                 icon: 'error',
-                title: 'ERROR',
-                text: 'No se pudo crear',
+                title: TraduccionPages(params).Messages.Creado.Error.Titulo,
+                text: TraduccionPages(params).Messages.Creado.Error.Mensaje
             })
 
         })
@@ -177,6 +177,19 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
         whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
+            Swal.fire({
+                icon: 'success',
+                title: TraduccionPages(params).Messages.CambioEstado.Titulo,
+                text: TraduccionPages(params).Messages.CambioEstado.Mensaje
+            })
+
+            handleClose();
+        }).catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: TraduccionPages(params).Messages.CambioEstado.Error.Titulo,
+                text: TraduccionPages(params).Messages.CambioEstado.Error.Mensaje
+            })
             handleClose();
         })
 
@@ -244,20 +257,21 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             size='small'
                                             value={stateSelected} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }); setStateSelected(Number(e.target.value)) }} className='is-[250px]'>
                                             <MenuItem value={5} >
-                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[0]}
+                                                {TraduccionPages(params).AppModule.Status_list[1]}
                                             </MenuItem>
                                             <MenuItem value={0} >
-                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[2]}
+                                                {TraduccionPages(params).AppModule.Status_list[2]}
                                             </MenuItem>
                                             <MenuItem value={1} >
-                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
+                                                {TraduccionPages(params).AppModule.Status_list[3]}
                                             </MenuItem>
                                             <MenuItem value={2} >
-                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[4]}
+                                                {TraduccionPages(params).AppModule.Status_list[4]}
                                             </MenuItem>
                                             <MenuItem value={3} >
-                                                {TraduccionPages(params).AppModule.Tabla.Encabezados[5]}
+                                                {TraduccionPages(params).AppModule.Status_list[5]}
                                             </MenuItem>
+
                                             {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                                                 <div className='flex items-center'>

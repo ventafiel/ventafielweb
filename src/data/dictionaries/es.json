@@ -1482,6 +1482,14 @@
         "Titulo": "Error",
         "Mensaje": "No se pudo eliminar"
       }
+    },
+    "CambioEstado": {
+      "Titulo": "Estado cambiado",
+      "Mensaje": "El estado se ha cambiado",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "No se pudo cambiar estado"
+      }
     }
   }
 }
