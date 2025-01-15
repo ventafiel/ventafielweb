@@ -192,15 +192,21 @@ const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
                   className='is-[150px]'
                   SelectProps={{ displayEmpty: true }}
                   placeholder='Si/No'
-                  InputProps={{
-                    readOnly: true
-                  }}
+                // InputProps={{
+                //   readOnly: true
+                // }}
                 >
-                  {finoptions.map(options => (
+                  <MenuItem key={1} value='false' >
+                    No
+                  </MenuItem>
+                  <MenuItem key={2} value='true'>
+                    Si
+                  </MenuItem>
+                  {/* {finoptions.map(options => (
                     <MenuItem key={options.value} value={options.id}>
                       {options.value}
                     </MenuItem>
-                  ))}
+                  ))} */}
                 </CustomTextField>
               </Grid>
 
