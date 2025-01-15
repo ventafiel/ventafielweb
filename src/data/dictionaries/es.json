@@ -1382,27 +1382,27 @@
   "AppModule": {
     "Tabla": {
       "Encabezados": [
-        "Actions",
-        "Application",
-        "Créateur",
+        "Acciones",
+        "Aplicación",
+        "Creador",
         "Estado",
         "Responsable",
-        "Date",
-        "Dernière mise à jour"
+        "Fecha",
+        "Última actualización"
       ]
     },
     "Encabezado": {
       "Titulos": [
-        "Mois",
-        "Année"
+        "Mes",
+        "Año"
       ]
     },
-    "Btn_new": "Nouveau",
+    "Btn_new": "Nuevo",
     "Actions_Helper": {
       "Ver": "Ver",
-      "Cambiar_estado": "Changement de statut",
-      "Modificar": "Modifier",
-      "Eliminar": "Supprimer"
+      "Cambiar_estado": "Cambiar estado",
+      "Modificar": "Modificar",
+      "Eliminar": "Eliminar"
     },
     "Status_list": [
       "Todos",
@@ -1414,16 +1414,16 @@
     ],
     "AppStoresInfo": {
       "Google": {
-        "Pagina_web": "Site web"
+        "Pagina_web": "Página web"
       },
-      "Categoria_Aplicacion": "Nom",
-      "Politica_Privacidad": "",
-      "Descripcion_Corta": "",
-      "Descripcion_Completa": "",
+      "Categoria_Aplicacion": "Categoria de la aplicación",
+      "Politica_Privacidad": "Política de privacidad",
+      "Descripcion_Corta": "Descripción corta",
+      "Descripcion_Completa": "Descripcion completa",
       "Buttons": {
-        "Subir_Archivos": "",
-        "Cancelar": "",
-        "Guardar": ""
+        "Subir_Archivos": "Subir archivos",
+        "Cancelar": "Cancelar",
+        "Guardar": "Guardar"
       }
     }
   }
