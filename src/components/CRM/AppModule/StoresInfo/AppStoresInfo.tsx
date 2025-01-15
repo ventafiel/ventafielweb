@@ -19,8 +19,8 @@ import FormHelperText from '@mui/material/FormHelperText';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import type { AppCRMDetailTypes } from '@/types/apps/CRM/AppCRMTypes';
-import { AddOrUpdateAppDetail } from '@/libs/CRMApi/AppsRequests';
+import type { AppCRMDetailTypes, AppsStoresCategories } from '@/types/apps/CRM/AppCRMTypes';
+import { AddOrUpdateAppDetail, GetAppStoresCategories } from '@/libs/CRMApi/AppsRequests';
 import Swal from 'sweetalert2';
 
 // import button from '../../../../@core/theme/overrides/button';
@@ -60,9 +60,19 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
 
     // const [age, setAge] = React.useState('');
     const [DataDetails, setDataDetails] = useState<AppCRMDetailTypes | undefined>(dataDetails)
+    const [PlayStoreCategoryData, setPlayStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
+    const [AppStoreCategoryData, setAppStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
 
 
     useEffect(() => {
+
+        GetAppStoresCategories().then((categories) => {
+            const playStore = categories.filter((c: AppsStoresCategories) => c.storeFrom === 1)
+            const appStore = categories.filter((c: AppsStoresCategories) => c.storeFrom === 2)
+
+            setPlayStoreCategoryData(playStore)
+            setAppStoreCategoryData(appStore)
+        })
 
         setOpen(OpenDialog);
 
@@ -193,11 +203,12 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                             size='small'
 
                                         >
-                                            <MenuItem value={1}>Arte y Diseño</MenuItem>
-                                            <MenuItem value={2}>Belleza</MenuItem>
-                                            <MenuItem value={3}>Bibliotecas y demos</MenuItem>
-                                            <MenuItem value={4}>Casa y hogar</MenuItem>
-                                            <MenuItem value={5}>Citas</MenuItem>
+                                            {
+                                                PlayStoreCategoryData.map(category => (
+                                                    <MenuItem key={category.id} value={category.id}>{category.category}</MenuItem>
+                                                ))
+                                            }
+
 
                                         </Select>
                                         {false && <FormHelperText>Error</FormHelperText>}
@@ -219,11 +230,11 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                             size='small'
 
                                         >
-                                            <MenuItem value={1}>Primary</MenuItem>
-                                            <MenuItem value={2}>Business</MenuItem>
-                                            <MenuItem value={3}>Developer Tools</MenuItem>
-                                            <MenuItem value={4}>Education</MenuItem>
-                                            <MenuItem value={5}>Entertainment</MenuItem>
+                                            {
+                                                AppStoreCategoryData.map(category => (
+                                                    <MenuItem key={category.id} value={category.id}>{category.category}</MenuItem>
+                                                ))
+                                            }
 
                                         </Select>
                                         {false && <FormHelperText>Error</FormHelperText>}
