@@ -1416,6 +1416,20 @@
       "En desarrollo",
       "En prueba",
       "En producción"
-    ]
+    ],
+    "AppStoresInfo": {
+      "Google": {
+        "Pagina_web": "Site web"
+      },
+      "Categoria_Aplicacion": "Nom",
+      "Politica_Privacidad": "",
+      "Descripcion_Corta": "",
+      "Descripcion_Completa": "",
+      "Buttons": {
+        "Subir_Archivos": "",
+        "Cancelar": "",
+        "Guardar": ""
+      }
+    }
   }
 }

@@ -1411,6 +1411,20 @@
       "En cours de développement",
       "En test",
       "En production"
-    ]
+    ],
+    "AppStoresInfo": {
+      "Google": {
+        "Pagina_web": "Site web"
+      },
+      "Categoria_Aplicacion": "Catégories d'applications",
+      "Politica_Privacidad": "Politique de confidentialité",
+      "Descripcion_Corta": "Brève description",
+      "Descripcion_Completa": "Description complète",
+      "Buttons": {
+        "Subir_Archivos": "Télécharger des fichiers",
+        "Cancelar": "Annuler",
+        "Guardar": "Sauver"
+      }
+    }
   }
 }

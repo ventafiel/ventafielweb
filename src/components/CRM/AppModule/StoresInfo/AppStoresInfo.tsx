@@ -21,6 +21,8 @@ import Select from '@mui/material/Select';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import type { AppCRMDetailTypes } from '@/types/apps/CRM/AppCRMTypes';
 import { AddOrUpdateAppDetail } from '@/libs/CRMApi/AppsRequests';
+import { TraduccionPages } from '@/utils/TraduccionPages';
+import { useParams } from 'next/navigation';
 
 // import button from '../../../../@core/theme/overrides/button';
 
@@ -52,6 +54,7 @@ type props = {
     dataDetails: AppCRMDetailTypes | undefined
 }
 
+
 export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDialog, StoreFrom }: props) {
     const [open, setOpen] = useState(false);
     const [AppStoreTitle, setAppStoreTitle] = useState<string>('');
@@ -60,6 +63,8 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     // const [age, setAge] = React.useState('');
     const [DataDetails, setDataDetails] = useState<AppCRMDetailTypes | undefined>(dataDetails)
 
+    //Parametros para pasarlo como argumento por TraduccionPages
+    const params = useParams();
 
     useEffect(() => {
 
@@ -153,7 +158,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                         error={false}
                                         required
                                         id="web-site"
-                                        label="Pagina Web"
+                                        label={TraduccionPages(params).AppModule.AppStoresInfo.Google.Pagina_web}
                                         defaultValue={DataDetails?.web_Site || ""}
                                         helperText=""
                                         size='small'
@@ -164,14 +169,14 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                             <Grid item xs={StoreFrom === 1 ? 4 : 6}>
                                 {StoreFrom === 1 &&
                                     <FormControl sx={{ width: '100%' }} size='small' error={false} style={{ position: 'relative', top: 4, left: 4 }}>
-                                        <InputLabel id="App-Category-label">Categoría de Aplicación</InputLabel>
+                                        <InputLabel id="App-Category-label">{""}</InputLabel>
                                         <Select
                                             labelId="App-Category-label"
                                             id="App-Category"
                                             fullWidth
                                             value={`${DataDetails?.app_Category}` || ""}
                                             defaultValue={`${DataDetails?.app_Category}` || ""}
-                                            label="Categoría de Aplicación"
+                                            label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
                                             onChange={e => setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })}
 
                                             size='small'
@@ -190,14 +195,14 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                 {
                                     StoreFrom === 2 &&
                                     <FormControl sx={{ width: '100%' }} size='small' error={false} style={{ position: 'relative', top: 4, left: 4 }}>
-                                        <InputLabel id="App-Category-label">Categoría de Aplicación</InputLabel>
+                                        <InputLabel id="App-Category-label">{TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}n</InputLabel>
                                         <Select
                                             labelId="App-Category-label"
                                             id="App-Category"
                                             fullWidth
                                             value={`${DataDetails?.app_Category}` || ""}
                                             defaultValue={`${DataDetails?.app_Category}` || ""}
-                                            label="Categoría de Aplicación"
+                                            label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
                                             onChange={e => setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })}
 
                                             size='small'
@@ -220,7 +225,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                     error={false}
                                     required
                                     id="privacy-policy"
-                                    label="Política de Privacidad"
+                                    label={TraduccionPages(params).AppModule.AppStoresInfo.Politica_Privacidad}
                                     fullWidth
                                     defaultValue={DataDetails?.privacy_Policy || ""}
                                     helperText=""
@@ -233,7 +238,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                 <TextField style={{ width: '100%' }}
                                     error={false}
                                     id="short-description"
-                                    label="Descripción Corta"
+                                    label={TraduccionPages(params).AppModule.AppStoresInfo.Descripcion_Corta}
                                     required
                                     size='small'
                                     fullWidth
@@ -248,7 +253,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                 <TextField style={{ width: '100%' }}
                                     error={false}
                                     id="full-description"
-                                    label="Descripción Completa"
+                                    label={TraduccionPages(params).AppModule.AppStoresInfo.Descripcion_Completa}
                                     required
                                     size='small'
                                     multiline
@@ -269,7 +274,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                     tabIndex={-1}
                                     startIcon={<CloudUploadIcon />}
                                 >
-                                    Upload files
+                                    {TraduccionPages(params).AppModule.AppStoresInfo.Buttons.Subir_Archivos}
                                     <VisuallyHiddenInput
                                         type="file"
                                         onChange={(event) => console.log(event.target.files)}
@@ -284,10 +289,10 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                 </DialogContent>
                 <DialogActions style={{ display: 'flex', justifyContent: 'center', }} sx={{ mb: 5, pb: 5 }}>
                     <Button variant='contained' color='inherit' autoFocus onClick={handleClose}>
-                        Cancelar
+                        {TraduccionPages(params).AppModule.AppStoresInfo.Buttons.Cancelar}
                     </Button>
                     <Button autoFocus variant='contained' onClick={SaveForm}>
-                        Guardar
+                        {TraduccionPages(params).AppModule.AppStoresInfo.Buttons.Guardar}
                     </Button>
 
                 </DialogActions>
