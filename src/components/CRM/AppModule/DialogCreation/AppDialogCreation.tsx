@@ -139,7 +139,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
         })
 
-        handleClose();
         whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
 
             Swal.fire({
@@ -177,9 +176,24 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
         whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Estado cambiado',
+                text: 'Cambiado con exito'
+            })
+
             handleClose();
+
+        }).catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'ERROR',
+                text: 'No se elimino',
+            })
         })
 
+        handleClose();
     }
 
     return (
