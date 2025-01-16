@@ -55,7 +55,6 @@ const MaskImg = styled('img')({
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
 const LoginV2 = ({ mode }: { mode: SystemMode }) => {
-
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [pass, setPass] = useState<string>('')
@@ -138,7 +137,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           if (Type == 'p') {
             router.push('/MyCompany')
           } else {
-            router.push('/CRM')
+            modulos.filter((m: any) => m.moduloid === 34)[0].moduloid === 34 ? router.push("/AppModule") :
+              router.push('/CRM')
           }
         } else {
           setAlert({ message: AuthRequest.responseMessage, severity: 'error' })

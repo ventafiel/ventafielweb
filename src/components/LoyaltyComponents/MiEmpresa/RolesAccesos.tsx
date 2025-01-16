@@ -22,14 +22,15 @@ import classnames from 'classnames'
 
 import { GetModulos, GetAcciones, UpdateProducts, GetProducts } from '@/libs/MiEmpresaApi/UserList'
 
-import type { ProductoType, ModuloType, PermisosType } from '@/types/apps/MiEmpresa/UsuariosTypes'
+import type { productt, ProductoType, ModuloType, PermisosType } from '@/types/apps/MiEmpresa/UsuariosTypes'
 import { useTour } from '@reactour/tour'
+
 
 type Prop = {
   open: boolean
   onClose: () => void
   Filtros: any
-  Products: any
+  Products: ProductoType
 }
 
 type RolType = {
@@ -45,10 +46,13 @@ type AddGeneralsDataPermisos = {
   data?: PermisosType
 }
 
+
+
 export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
+
     if (open && currentStep < 32) {
       setCurrentStep(32)
     }
@@ -112,7 +116,7 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
 
   const [Rol, SetRol] = useState(...[Filtros as RolType])
 
-  const [ProductsData, SetProductsData] = useState(...[Products as ProductoType])
+  const [ProductsData, SetProductsData] = useState<productt[]>()
 
   const handleClose = () => {
     setVisible('hidden')
@@ -129,7 +133,8 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
 
     const ProductosRequest = await GetProducts(Params)
 
-    SetProductsData(ProductosRequest as ProductoType)
+    valueslocal.empresaId === 8 && SetProductsData(ProductosRequest.productos)
+    valueslocal.empresaId !== 8 && SetProductsData(ProductosRequest.productos?.filter((p: any) => p.ProductoID !== 34))
   }
 
   const HandlerModulos = async (params: any) => {
@@ -201,7 +206,8 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
 
   useEffect(() => {
     SetRol(Filtros as RolType)
-    SetProductsData(Products as ProductoType)
+    valueslocal.empresaId === 8 && SetProductsData(Products.productos)
+    valueslocal.empresaId !== 8 && SetProductsData(Products.productos?.filter((p: any) => p.ProductoID !== 34))
   }, [Filtros, Products, SetRol])
 
   return (
@@ -239,7 +245,7 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
                   <ListSubheader component='div' id='nested-list-subheader'>
                     <h2>Productos</h2>
                   </ListSubheader>
-                  {ProductsData.productos?.map(value => {
+                  {ProductsData?.map(value => {
                     return (
                       <ListItem
                         key={value.ProductoID}
