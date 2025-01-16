@@ -30,7 +30,7 @@ type Prop = {
   open: boolean
   onClose: () => void
   Filtros: any
-  Products: ProductoType
+  Products: ProductoType | undefined
 }
 
 type RolType = {
@@ -206,8 +206,8 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
 
   useEffect(() => {
     SetRol(Filtros as RolType)
-    valueslocal.empresaId === 8 && SetProductsData(Products.productos)
-    valueslocal.empresaId !== 8 && SetProductsData(Products.productos?.filter((p: any) => p.ProductoID !== 34))
+    valueslocal.empresaId === 8 && SetProductsData(Products?.productos)
+    valueslocal.empresaId !== 8 && SetProductsData(Products?.productos?.filter((p: any) => p.ProductoID !== 34))
   }, [Filtros, Products, SetRol])
 
   return (
