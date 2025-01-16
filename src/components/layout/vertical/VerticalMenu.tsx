@@ -122,39 +122,50 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           <MenuSection label='Apps & Pages'
 
           >
-            <MenuItem href={`/${locale}/AppModule`} icon={<i className='tabler-cash-banknote' />}
-              style={{ display: !VerificarMenVendedor('/CRM') ? 'none' : 'flex' }}
-              id='itme1'
-            >
-              App
-            </MenuItem>
-            <MenuItem href={`/${locale}/CRM`} icon={<i className='tabler-cash-banknote' />}
-              style={{ display: !VerificarMenVendedor('/CRM') ? 'none' : 'flex' }}
-              id='itme1'
-            >
-              CRM
-            </MenuItem>
-            <MenuItem href={`/${locale}/EntrenamientosCrm/VentasProducto`} icon={<i className='tabler-chart-candle' />}
-              style={{ display: !VerificarMenVendedor('/Entrenamiento') ? 'none' : 'flex' }}
-            >
-              Entrenamientos
-            </MenuItem>
-            {/* <MenuItem href={`/${locale}/TutorialesCrm/Tutoriales`} icon={<i className='tabler-player-play' />}
+            {
+              modulos.filter((m: any) => m.moduloid === 34)[0]?.moduloid === 34 &&
+              <MenuItem href={`/${locale}/AppModule`} icon={<i className='tabler-cash-banknote' />}
+                style={{ display: !VerificarMenVendedor('/AppModule') ? 'none' : 'flex' }}
+                id='itme1'
+              >
+                App
+              </MenuItem>
+
+
+            }
+            {
+
+              modulos.filter((m: any) => m.moduloid === 28)[0]?.moduloid === 28 &&
+              <>
+                <MenuItem href={`/${locale}/CRM`} icon={<i className='tabler-cash-banknote' />}
+                  style={{ display: !VerificarMenVendedor('/CRM') ? 'none' : 'flex' }}
+                  id='itme1'
+                >
+                  CRM
+                </MenuItem>
+                <MenuItem href={`/${locale}/EntrenamientosCrm/VentasProducto`} icon={<i className='tabler-chart-candle' />}
+                  style={{ display: !VerificarMenVendedor('/Entrenamiento') ? 'none' : 'flex' }}
+                >
+                  Entrenamientos
+                </MenuItem>
+                {/* <MenuItem href={`/${locale}/TutorialesCrm/Tutoriales`} icon={<i className='tabler-player-play' />}
               style={{ display: !VerificarMenVendedor('/TutorialesCrm/Tutoriales') ? 'none' : 'flex' }}
             >
               Tutoriales
             </MenuItem> */}
-            <MenuItem href={`/${locale}/TerminosCondicionesCrm`} icon={<i className={`tabler-license`} />}
-              style={{ display: !VerificarMenVendedor('/Soporte') ? 'none' : 'flex' }}
-            >
-              Terminos y Condiciones
-            </MenuItem>
-            <MenuItem
-              href={`/${locale}/Support`}
-              icon={<i className='tabler-headset' />}
-            >
-              {dictionary['navigation'].Soporte}
-            </MenuItem>
+                <MenuItem href={`/${locale}/TerminosCondicionesCrm`} icon={<i className={`tabler-license`} />}
+                  style={{ display: !VerificarMenVendedor('/Soporte') ? 'none' : 'flex' }}
+                >
+                  Terminos y Condiciones
+                </MenuItem>
+                <MenuItem
+                  href={`/${locale}/Support`}
+                  icon={<i className='tabler-headset' />}
+                >
+                  {dictionary['navigation'].Soporte}
+                </MenuItem>
+              </>
+            }
             <MenuItem href={`/${locale}/login`} icon={<i className='tabler-logout' />}>
               {dictionary['navigation'].Salir}
             </MenuItem>
