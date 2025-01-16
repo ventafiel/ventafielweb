@@ -46,10 +46,10 @@ const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
     null
   )
 
-  const [finoptions] = useState<any[]>([
-    { id: true, value: 'Si' },
-    { id: false, value: 'No' }
-  ])
+  /* const [finoptions] = useState<any[]>([
+     { id: true, value: 'Si' },
+     { id: false, value: 'No' }
+   ])*/
 
   useEffect(() => {
     if (data) {
