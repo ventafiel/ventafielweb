@@ -1487,6 +1487,14 @@
         "Titulo": "Error",
         "Mensaje": "Could not delete"
       }
+    },
+    "CambioEstado": {
+      "Titulo": "Status changed",
+      "Mensaje": "The status has been changed",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "Failed to change status"
+      }
     }
   }
 }
