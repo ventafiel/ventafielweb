@@ -21,4 +21,5 @@ export type FacturaType = {
   getOperarios?: [{ usuario?: string }]
   getTerminales?: [{ terminal?: string; nombre?: string }]
   getClientes?: { nombre?: string; rnc?: string }
+  getCompanies?: [{ nombre: ''; rnc?: number }]
 }
