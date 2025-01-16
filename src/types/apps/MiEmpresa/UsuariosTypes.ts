@@ -10,13 +10,15 @@ export type Usuario = {
 }
 
 export type ProductoType = {
-  productos?: {
-    ProductoID: number
-    nombre: string
-    link: string
-    perfil: string
-    Acceso: number
-  }[]
+  productos?: productt[]
+}
+
+export type productt = {
+  ProductoID: number
+  nombre: string
+  link: string
+  perfil: string
+  Acceso: number
 }
 
 export type ModuloType = {

@@ -1482,6 +1482,14 @@
         "Titulo": "Erreur",
         "Mensaje": "Impossible de supprimer"
       }
+    },
+    "CambioEstado": {
+      "Titulo": "Statut modifié",
+      "Mensaje": "Le statut a été modifié",
+      "Error": {
+        "Titulo": "Error",
+        "Mensaje": "Impossible de changer le statut"
+      }
     }
   }
 }
