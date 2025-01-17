@@ -301,6 +301,8 @@ const TableSecuencia = ({
                         rnc: row.original.rnc,
                         ncfids: row.original.ncfid,
                         tipo: row.original.tipoid
+
+
                       }
 
                       DeleteSecuencia(params)

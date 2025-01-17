@@ -1,3 +1,5 @@
+import type { Sucursales } from './Ventas'
+
 export type FacturaType = {
   nombreProductos: string
   codigoProductos: string
@@ -21,4 +23,5 @@ export type FacturaType = {
   getOperarios?: [{ usuario?: string }]
   getTerminales?: [{ terminal?: string; nombre?: string }]
   getClientes?: { nombre?: string; rnc?: string }
+  sucursales?: [Sucursales]
 }

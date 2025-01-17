@@ -17,6 +17,7 @@ import DialogCloseButton from '../utils/DialogCloseButton'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FindCredenciales, PostFactura } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import { useTour } from '@reactour/tour'
+import { DropDownSucursales } from './DropDownSucursales'
 
 type Prop = {
   open: boolean
@@ -38,7 +39,8 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
   })
 
   const [dateDesde, setdateDesde] = useState<Date>(new Date())
-  const Values = JSON.parse(localStorage.getItem('Values')!)
+
+  //const Values = JSON.parse(localStorage.getItem('Values')!)
 
   /* const ValuesFiltros: FacturaType = {
     productos: [{ nombre: '', itbis: 0, codigo: '' }],
@@ -96,7 +98,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
   const handlerSave = async () => {
     const params = {
-      rnc: Values.rnc,
+      rnc: String(postData.rncEmpresa),
       tipoFactura: Number(postData.idTiposFacturas),
       monto: Number(postData.monto),
       itbis: 0,
@@ -134,18 +136,29 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8} marginTop={3} marginLeft={10}>
               <Grid item xs={12} sm={8} md={6} lg={6}>
-                <TextField select label={'Compañia'} value={Values.rnc} className={'is-[500px]'}>
-                  <MenuItem value={Values.rnc} key={Values.rnc}>
-                    {Values.empresaName}
-                  </MenuItem>
-                </TextField>
+
+                <DropDownSucursales
+                  titulo='Compañia'
+                  FiltroData={dataFiltro.sucursales || [{}]}
+                  onChange={(e) => {
+                    setPostData({
+                      ...postData,
+                      rncEmpresa: (e)
+                    })
+                  }}
+                />
+
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={5}>
                 <TextField
                   select
                   label={'Tipo de NCF'}
                   className={'is-[500px]'}
-                  onChange={e => setPostData({ ...postData, idTiposFacturas: Number(e.target.value) })}
+                  onChange={e =>
+                    setPostData({
+                      ...postData,
+                      idTiposFacturas: Number(e.target.value)
+                    })}
                 >
                   {dataFiltro.tiposFacturas?.tipos.map(x => (
                     <MenuItem value={x.tipo} key={x.tipo}>
