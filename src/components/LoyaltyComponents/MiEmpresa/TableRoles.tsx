@@ -59,6 +59,7 @@ import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -143,7 +144,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   const [ViewAccesos, SetViewAccesos] = useState(false)
   const [Accesos, SetAccesos] = useState([])
   const [Roles, SetRoles] = useState([])
-  const [Productos, SetProductos] = useState([])
+  const [Productos, SetProductos] = useState<ProductoType | undefined>()
 
   const OpenModalCreateNewUser = () => {
     SetRoles([])
@@ -450,7 +451,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           open={ViewAccesos}
           onClose={OncloseHandlerAccesos}
           Filtros={Accesos != null ? Accesos : []}
-          Products={Productos != null ? Productos : []}
+          Products={Productos}
         />
       </div>
       <TablePagination
