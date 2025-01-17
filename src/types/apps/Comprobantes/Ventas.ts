@@ -1,3 +1,5 @@
+import type Sucursales from '@/app/[lang]/(dashboard)/home/Sucursales/page'
+
 export type VentasType = {
   tipoFactura?: string
   numero?: string
@@ -38,11 +40,16 @@ export type ResumenType = {
   total?: number
 }
 
+export type Sucursales = {
+  rnc?: string
+  nombre?: string
+}
+
 export type FiltroType = {
   productos: [{ nombre?: string }]
   getOperarios: [{ usuario?: string }]
   getTerminales: [{ terminal?: string }]
   getClientes: [{ nombre?: string }]
   tiposFacturas: { tipos: [{ nombre?: string; tipo?: number }] }
-  sucursales: [{ rnc?: string; nombre?: string }]
+  sucursales: [Sucursales]
 }

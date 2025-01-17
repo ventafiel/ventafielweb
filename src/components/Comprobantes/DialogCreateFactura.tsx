@@ -17,6 +17,7 @@ import DialogCloseButton from '../utils/DialogCloseButton'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { FindCredenciales, PostFactura } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import { useTour } from '@reactour/tour'
+import { DropDownSucursales } from './DropDownSucursales'
 
 type Prop = {
   open: boolean
@@ -110,7 +111,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
     }
 
     await PostFactura(params)
-    window.alert(params)
+
     handleClose()
   }
 
@@ -135,22 +136,18 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
             <Grid container spacing={8} marginTop={3} marginLeft={10}>
               <Grid item xs={12} sm={8} md={6} lg={6}>
-                <TextField
-                  select label={'Compañia'}
-                  className={'is-[500px]'}
-                  onChange={e =>
+
+                <DropDownSucursales
+                  titulo='Compañia'
+                  FiltroData={dataFiltro.sucursales || [{}]}
+                  onChange={(e) => {
                     setPostData({
                       ...postData,
-                      rncEmpresa: (e.target.value)
-                    })}
-                >
-                  {dataFiltro.getCompanies?.map(x => (
-                    <MenuItem value={x.rnc} key={x.nombre}>
-                      {`${x.nombre}   |   ${x.rnc} `}
-                    </MenuItem>
-                  ))}
+                      rncEmpresa: (e)
+                    })
+                  }}
+                />
 
-                </TextField>
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={5}>
                 <TextField

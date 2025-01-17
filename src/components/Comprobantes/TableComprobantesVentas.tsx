@@ -65,6 +65,7 @@ import tableStyles from '@core/styles/table.module.css'
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 import { useTour } from '@reactour/tour'
+import { DropDownSucursales } from './DropDownSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -483,22 +484,15 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <div className='flex items-center justify-between gap-4'>
               <div className='flex items-center gap-2'>
-                <CustomTextField
-                  select
-                  label='Productos'
-                  variant='outlined'
-                  className='min-is-[300px]'
-                  onChange={e => {
-                    ValoresFiltro.productos[0].nombre = ''
-                    ValoresFiltro.productos[0].nombre = e.target.value
-                  }}
-                >
-                  {dataFiltro?.productos.map(x => (
-                    <MenuItem key={x.nombre} value={x.nombre}>
-                      {x.nombre}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                <DropDownSucursales
+                  titulo='Sucursales'
+                  FiltroData={dataFiltro.sucursales}
+                  onChange={
+                    (value) => {
+                      ValoresFiltro.sucursales[0].rnc = ''
+                      ValoresFiltro.sucursales[0].rnc = value
+                    }
+                  } />
               </div>
               <div className='flex items-center gap-2'>
                 <CustomTextField
