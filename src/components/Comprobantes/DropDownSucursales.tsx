@@ -9,9 +9,9 @@ interface DropDownSucursalesProps {
     onChange: (value: string) => void
 }
 
-export const DropDownSucursales: React.FC<DropDownSucursalesProps> = ({ titulo, FiltroData,
-    onChange
-}) => {
+// boton utilizado en comprobante para mostrar lista de empresas, sucursales
+
+export const DropDownSucursales: React.FC<DropDownSucursalesProps> = ({ titulo, FiltroData, onChange }) => {
     const [dataFiltro, setDataFiltro] = useState(FiltroData || [])
     const [selectedValue, setSelectedValue] = useState('')
 
