@@ -2,7 +2,7 @@ export type Secuencia = {
   ncfids: number
   ncfid: number
   rnc: string
-  tipo: string
+  tipo: number
   fijo: string
   desde: number
   hasta: number
