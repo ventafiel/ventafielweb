@@ -7,6 +7,8 @@ interface DropDownSucursalesProps {
     titulo: string
     FiltroData: [Sucursales]
     onChange: (value: string) => void
+
+    //allItems: boolean
 }
 
 // boton utilizado en comprobante para mostrar lista de empresas, sucursales

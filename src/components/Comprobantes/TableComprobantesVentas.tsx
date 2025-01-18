@@ -65,7 +65,8 @@ import tableStyles from '@core/styles/table.module.css'
 // import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 import { useTour } from '@reactour/tour'
-import { DropDownSucursales } from './DropDownSucursales'
+
+//import { DropDownSucursales } from './DropDownSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -167,6 +168,9 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
   const [mes, setMes] = useState('8')
   const [anio, setAnio] = useState('2024')
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  //text fields
+
 
   function getMonthsList() {
     const months = [
@@ -379,6 +383,39 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
     setDataFiltro(FiltroData)
   }, [FiltroData, setDataFiltro])
 
+  useEffect(() => {
+    initTerminales();
+    initClientes();
+    initOperarios();
+    initProductos();
+    initTipoFacturas();
+    initSucursales();
+  })
+
+  const initTerminales = () => {
+    ValoresFiltro.getTerminales = [...dataFiltro?.getTerminales || []]
+  }
+
+  const initProductos = () => {
+    ValoresFiltro.productos = [...dataFiltro?.productos || []]
+  }
+
+  const initClientes = () => {
+    ValoresFiltro.getClientes = [...dataFiltro?.getClientes || []]
+  }
+
+  const initOperarios = () => {
+    ValoresFiltro.getOperarios = [...dataFiltro?.getOperarios || []]
+  }
+
+  const initTipoFacturas = () => {
+    ValoresFiltro.tiposFacturas.tipos = [...dataFiltro?.tiposFacturas.tipos || []]
+  }
+
+  const initSucursales = () => {
+    ValoresFiltro.sucursales = [...dataFiltro?.sucursales || []]
+  }
+
   return (
     <Card>
       <Grid container spacing={6} className='step-22'>
@@ -446,15 +483,21 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                   select
                   label='Sucursales'
                   variant='outlined'
+                  defaultValue={'Todos'}
                   className='min-is-[300px]'
-                  inputProps={{ 'aria-label': 'Without label' }}
                   onChange={e => {
-                    ValoresFiltro.sucursales[0].rnc = ''
-                    ValoresFiltro.sucursales[0].rnc = e.target.value
+                    if (e.target.value === 'Todos') {
+                      initSucursales();
+                    } else {
+                      ValoresFiltro.sucursales = [{ rnc: '', nombre: '' }]
+                      ValoresFiltro.sucursales[0].rnc = e.target.value
+                    }
                   }}
                 >
+                  <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
                   {dataFiltro?.sucursales.map(x => (
-                    <MenuItem key={x.rnc} value={x.rnc}>
+                    <MenuItem key={x.rnc || ''} value={x.rnc || ''}>
                       {x.nombre}
                     </MenuItem>
                   ))}
@@ -465,12 +508,19 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                   select
                   label='Terminales'
                   variant='outlined'
+                  defaultValue={'Todos'}
                   className='min-is-[300px]'
                   onChange={e => {
-                    ValoresFiltro.getTerminales[0].terminal = ''
-                    ValoresFiltro.getTerminales[0].terminal = e.target.value
+                    if (e.target.value === 'Todos') {
+                      initTerminales();
+                    } else {
+                      ValoresFiltro.getTerminales = [{ terminal: '' }]
+                      ValoresFiltro.getTerminales[0].terminal = e.target.value
+                    }
                   }}
                 >
+                  <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
                   {dataFiltro?.getTerminales.map(x => (
                     <MenuItem key={x.terminal} value={x.terminal}>
                       {x.terminal}
@@ -484,27 +534,48 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
             <div className='flex items-center justify-between gap-4'>
               <div className='flex items-center gap-2'>
-                <DropDownSucursales
-                  titulo='Sucursales'
-                  FiltroData={dataFiltro.sucursales}
-                  onChange={
-                    (value) => {
-                      ValoresFiltro.sucursales[0].rnc = ''
-                      ValoresFiltro.sucursales[0].rnc = value
+                <CustomTextField
+                  select
+                  label='Productos'
+                  variant='outlined'
+                  defaultValue={'Todos'}
+                  className='min-is-[300px]'
+                  onChange={e => {
+                    if (e.target.value === 'Todos') {
+                      initProductos();
+                    } else {
+                      ValoresFiltro.productos = [{ nombre: '' }]
+                      ValoresFiltro.productos[0].nombre = e.target.value
                     }
-                  } />
+                  }}
+                >
+                  <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
+                  {dataFiltro?.productos.map(x => (
+                    <MenuItem key={x.nombre} value={x.nombre}>
+                      {x.nombre}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </div>
               <div className='flex items-center gap-2'>
                 <CustomTextField
                   select
                   label='Operarios'
+                  defaultValue={'Todos'}
                   variant='outlined'
                   className='min-is-[300px]'
                   onChange={e => {
-                    ValoresFiltro.getOperarios[0].usuario = ''
-                    ValoresFiltro.getOperarios[0].usuario = e.target.value
+                    if (e.target.value === 'Todos') {
+                      initOperarios();
+                    } else {
+                      ValoresFiltro.getOperarios = [{ usuario: '' }]
+                      ValoresFiltro.getOperarios[0].usuario = e.target.value
+                    }
                   }}
                 >
+                  <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
                   {dataFiltro?.getOperarios.map(x => (
                     <MenuItem key={x.usuario} value={x.usuario}>
                       {x.usuario}
@@ -518,11 +589,18 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                   label='Clientes'
                   variant='outlined'
                   className='min-is-[300px]'
+                  defaultValue={'Todos'}
                   onChange={e => {
-                    ValoresFiltro.getClientes[0].nombre = ''
-                    ValoresFiltro.getClientes[0].nombre = e.target.value
+                    if (e.target.value === 'Todos') {
+                      initClientes();
+                    } else {
+                      ValoresFiltro.getClientes = [{ nombre: '' }]
+                      ValoresFiltro.getClientes[0].nombre = e.target.value
+                    }
                   }}
                 >
+                  <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
                   {dataFiltro?.getClientes.map(x => (
                     <MenuItem key={x.nombre} value={x.nombre}>
                       {x.nombre}
@@ -536,11 +614,18 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
                   label='Tipos de Facturas'
                   variant='outlined'
                   className='min-is-[300px]'
+                  defaultValue={'Todos'}
                   onChange={e => {
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = 0
-                    ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
+                    if (e.target.value === 'Todos') {
+                      initTipoFacturas();
+                    } else {
+                      ValoresFiltro.tiposFacturas.tipos = [{ tipo: 0 }]
+                      ValoresFiltro.tiposFacturas.tipos[0].tipo = Number(e.target.value)
+                    }
                   }}
                 >
+                  <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
                   {dataFiltro?.tiposFacturas.tipos.map(x => (
                     <MenuItem key={x.tipo} value={x.tipo}>
                       {x.nombre}
