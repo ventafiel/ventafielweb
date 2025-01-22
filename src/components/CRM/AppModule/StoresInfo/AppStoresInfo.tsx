@@ -11,19 +11,27 @@ import CloseIcon from '@mui/icons-material/Close';
 
 // import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import TextField from '@mui/material/TextField';
+import TextField from '@/@core/components/mui/TextField'
+
+//import CustomTextField from '@/@core/components/mui/TextField'
 import Grid from '@mui/material/Grid';
-import InputLabel from '@mui/material/InputLabel';
+
+// import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
-import FormHelperText from '@mui/material/FormHelperText';
-import FormControl from '@mui/material/FormControl';
-import Select from '@mui/material/Select';
+
+// import FormHelperText from '@mui/material/FormHelperText';
+// import FormControl from '@mui/material/FormControl';
+// import Select from '@mui/material/Select';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import Swal from 'sweetalert2';
-import type { AppCRMDetailTypes, AppsStoresCategories } from '@/types/apps/CRM/AppCRMTypes';
+import type { AppCRMDetailTypes, AppsStoresCategories, AppCRMDetailValidationTypes } from '@/types/apps/CRM/AppCRMTypes';
 import { AddOrUpdateAppDetail, GetAppStoresCategories } from '@/libs/CRMApi/AppsRequests';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
+import { /*atom,*/ useAtom } from 'jotai';
+import { atomWithReset, useResetAtom } from 'jotai/utils';
+import { SvgIcon, InputAdornment } from '@mui/material';
+
 
 // import button from '../../../../@core/theme/overrides/button';
 
@@ -48,6 +56,27 @@ const VisuallyHiddenInput = styled('input')({
     width: 1,
 });
 
+const initialFormvalidationData: AppCRMDetailValidationTypes = {
+    web_Site: true,
+    web_SiteText: "",
+    app_Category: true,
+    app_CategoryText: "",
+    privacy_Policy: true,
+    privacy_PolicyText: "",
+    short_Description: true,
+    short_DescriptionText: "",
+    long_Description: true,
+    long_DescriptionText: "",
+
+    // app_File: true,
+    // app_FileText: "",
+    store_to_be_Uploaded: true,
+    store_to_be_UploadedText: ""
+
+}
+
+const initialvalidation = atomWithReset(initialFormvalidationData)
+
 type props = {
     OpenDialog: boolean
     StoreFrom: number
@@ -65,6 +94,8 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     const [DataDetails, setDataDetails] = useState<AppCRMDetailTypes | undefined>(dataDetails)
     const [PlayStoreCategoryData, setPlayStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
     const [AppStoreCategoryData, setAppStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
+    const [formValidation, setFormValidation] = useAtom<AppCRMDetailValidationTypes>(initialvalidation)
+    const resetFormValidation = useResetAtom(initialvalidation)
 
     //Parametros para pasarlo como argumento por TraduccionPages
     const params = useParams();
@@ -109,35 +140,197 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     //     setAge(event.target.value);
     // };
 
+    const setFileInfo = (event: React.ChangeEvent<HTMLInputElement>) => {
+
+        if (event.target.files && event.target.files.length > 0) {
+            // Accedemos al primer archivo
+            const theFile = event.target.files[0];
+
+            setDataDetails({
+                ...DataDetails,
+                files: event.target.files, // Esto es de tipo FileList
+                theFile, // El archivo específico de tipo File
+            });
+
+            // setFormValidation({ ...formValidation, app_File: true, app_FileText: "" })
+        } else {
+            console.warn("No files were selected.");
+        }
+    }
 
     const handleClose = () => {
         setDataDetails({});
+        resetFormValidation()
         setOpen(false);
         CloseDialog(false);
 
     };
 
+    const validate_webSite = () => {
+        if (!DataDetails?.web_Site) {
+            setFormValidation({ ...formValidation, web_Site: false, web_SiteText: "La página web de la App es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, web_Site: true, web_SiteText: "" })
+        }
+    }
+
+    const validate_app_Category = () => {
+        if (!DataDetails?.app_Category) {
+            setFormValidation({ ...formValidation, app_Category: false, app_CategoryText: "Seleccionar una categoria es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, app_Category: true, app_CategoryText: "" })
+        }
+    }
+
+    const validate_privacy_Policy = () => {
+        if (!DataDetails?.privacy_Policy) {
+            setFormValidation({ ...formValidation, privacy_Policy: false, privacy_PolicyText: "La política de privacida es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, privacy_Policy: true, privacy_PolicyText: "" })
+        }
+    }
+
+    const validate_short_Description = () => {
+        if (!DataDetails?.short_Description) {
+            setFormValidation({ ...formValidation, short_Description: false, short_DescriptionText: "La descripción corta es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, short_Description: true, short_DescriptionText: "" })
+        }
+    }
+
+    const validate_long_Description = () => {
+        if (!DataDetails?.long_Description) {
+            setFormValidation({ ...formValidation, long_Description: false, long_DescriptionText: "La descripción completa es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, long_Description: true, long_DescriptionText: "" })
+        }
+    }
+
+    const isFormValid: () => boolean = () => {
+        let isItValid: boolean = true;
+
+        const errors: AppCRMDetailValidationTypes = {
+
+            web_Site: true,
+            web_SiteText: "",
+            app_Category: true,
+            app_CategoryText: "",
+            privacy_Policy: true,
+            privacy_PolicyText: "",
+            short_Description: true,
+            short_DescriptionText: "",
+            long_Description: true,
+            long_DescriptionText: "",
+
+            // app_File: true,
+            // app_FileText: "",
+        }
+
+        // if (!isValidFromOutside) {
+        //     isItValid = false;
+        // }
+        // else {
+
+        if (StoreFrom === 1 && !DataDetails?.web_Site) {
+            //validate_appName();
+            errors.web_Site = false
+            errors.web_SiteText = "La página web de la App es requerido"
+
+            isItValid = false
+        }
+
+        if (!DataDetails?.app_Category) {
+            //validate_clientName();
+            errors.app_Category = false
+            errors.app_CategoryText = "Seleccionar una categoria es requerido"
+
+            isItValid = false
+        }
+
+        if (!DataDetails?.privacy_Policy) {
+            //validate_clientName();
+            errors.privacy_Policy = false
+            errors.privacy_PolicyText = "La política de privacida es requerido"
+
+            isItValid = false
+        }
+
+        if (!DataDetails?.short_Description) {
+            //validate_clientName();
+            errors.short_Description = false
+            errors.short_DescriptionText = "La descripción corta es requerido"
+
+            isItValid = false
+        }
+
+        if (!DataDetails?.long_Description) {
+            //validate_clientName();
+            errors.long_Description = false
+            errors.long_DescriptionText = "La descripción completa es requerido"
+
+            isItValid = false
+        }
+
+        // if (!DataDetails?.app_File) {
+        //     //validate_clientName();
+        //     errors.app_File = false
+        //     errors.app_FileText = "Seleccionar el archivo es requerido"
+
+        //     isItValid = false
+        // }
+
+
+        setFormValidation({
+            ...formValidation,
+            web_Site: errors.web_Site,
+            web_SiteText: errors.web_SiteText,
+            app_Category: errors.app_Category,
+            app_CategoryText: errors.app_CategoryText,
+            privacy_Policy: errors.privacy_Policy,
+            privacy_PolicyText: errors.privacy_PolicyText,
+            short_Description: errors.short_Description,
+            short_DescriptionText: errors.short_DescriptionText,
+            long_Description: errors.long_Description,
+            long_DescriptionText: errors.long_DescriptionText,
+
+            // app_File: errors.app_File,
+            // app_FileText: errors.app_FileText
+        })
+
+        // }
+
+        return isItValid
+    }
+
     const SaveForm = () => {
+        const isItValid = isFormValid()
 
-        setDataDetails({ ...DataDetails, app_Id: AppId, store_to_be_Uploaded: StoreFrom })
-        AddOrUpdateAppDetail(DataDetails).then(() => {
+        if (isItValid) {
+            setDataDetails({ ...DataDetails, app_Id: AppId, store_to_be_Uploaded: StoreFrom })
+            AddOrUpdateAppDetail(DataDetails).then(() => {
 
-            Swal.fire({
-                icon: 'success',
-                title: 'Guardado',
-                text: 'Guardado con exito'
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Guardado',
+                    text: 'Guardado con exito'
+                })
+
+                handleClose();
+            }).catch(() => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ERROR',
+                    text: 'No se guardo',
+                })
             })
 
             handleClose();
-        }).catch(() => {
-            Swal.fire({
-                icon: 'error',
-                title: 'ERROR',
-                text: 'No se guardo',
-            })
-        })
-
-        handleClose();
+        }
     }
 
     return (
@@ -181,104 +374,122 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                 <Grid item xs={4}>
                                     <TextField style={{ width: '100%' }}
                                         fullWidth
-                                        error={false}
+                                        error={!formValidation.web_Site}
+                                        helperText={formValidation.web_SiteText}
                                         required
                                         id="web-site"
                                         label={TraduccionPages(params).AppModule.AppStoresInfo.Google.Pagina_web}
                                         defaultValue={DataDetails?.web_Site || ""}
-                                        helperText=""
+                                        onInput={validate_webSite}
+                                        onBlur={validate_webSite}
                                         size='small'
                                         onChange={e => setDataDetails({ ...DataDetails, web_Site: e.target.value })}
+
                                     />
                                 </Grid>
                             }
                             <Grid item xs={StoreFrom === 1 ? 4 : 6}>
                                 {StoreFrom === 1 &&
-                                    <FormControl sx={{ width: '100%' }} size='small' error={false} style={{ position: 'relative', top: 4, left: 4 }}>
-                                        <InputLabel id="App-Category-label">{TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}</InputLabel>
-                                        <Select
-                                            labelId="App-Category-label"
-                                            id="App-Category"
-                                            fullWidth
-                                            value={`${DataDetails?.app_Category}` || ""}
-                                            defaultValue={`${DataDetails?.app_Category}` || ""}
-                                            label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
-                                            onChange={e => setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })}
-
-                                            size='small'
-
-                                        >
-                                            {
-                                                PlayStoreCategoryData.map(category => (
-                                                    <MenuItem key={category.id} value={category.id}>{category.category}</MenuItem>
-                                                ))
-                                            }
 
 
-                                        </Select>
-                                        {false && <FormHelperText>Error</FormHelperText>}
-                                    </FormControl>
+                                    <TextField style={{ width: '100%' }}
+                                        select
+                                        error={!formValidation.app_Category}
+                                        helperText={formValidation.app_CategoryText}
+                                        id="App-Category"
+                                        fullWidth
+                                        value={`${DataDetails?.app_Category}` || ""}
+                                        defaultValue={`${DataDetails?.app_Category}` || ""}
+                                        label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
+                                        onBlur={validate_app_Category}
+                                        onChange={e => {
+                                            validate_app_Category
+                                            setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })
+                                        }}
+                                        required
+                                        size='small'
+
+                                    >
+                                        {
+                                            PlayStoreCategoryData.map(category => (
+                                                <MenuItem key={category.id} value={category.id}>{category.category}</MenuItem>
+                                            ))
+                                        }
+
+
+                                    </TextField>
+
                                 }
                                 {
                                     StoreFrom === 2 &&
-                                    <FormControl sx={{ width: '100%' }} size='small' error={false} style={{ position: 'relative', top: 4, left: 4 }}>
-                                        <InputLabel id="App-Category-label">{TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}</InputLabel>
-                                        <Select
-                                            labelId="App-Category-label"
-                                            id="App-Category"
-                                            fullWidth
-                                            value={`${DataDetails?.app_Category}` || ""}
-                                            defaultValue={`${DataDetails?.app_Category}` || ""}
-                                            label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
-                                            onChange={e => setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })}
 
-                                            size='small'
+                                    <TextField style={{ width: '100%' }}
+                                        select
+                                        id="App-Category"
+                                        fullWidth
+                                        value={`${DataDetails?.app_Category}` || ""}
+                                        defaultValue={`${DataDetails?.app_Category}` || ""}
+                                        label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
+                                        onBlur={validate_app_Category}
+                                        onChange={e => {
+                                            validate_app_Category
+                                            setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })
+                                        }}
+                                        required
+                                        size='small'
+                                        error={!formValidation.app_Category}
+                                        helperText={formValidation.app_CategoryText}
 
-                                        >
-                                            {
-                                                AppStoreCategoryData.map(category => (
-                                                    <MenuItem key={category.id} value={category.id}>{category.category}</MenuItem>
-                                                ))
-                                            }
+                                    >
+                                        {
+                                            AppStoreCategoryData.map(category => (
+                                                <MenuItem key={category.id} value={category.id}>{category.category}</MenuItem>
+                                            ))
+                                        }
 
-                                        </Select>
-                                        {false && <FormHelperText>Error</FormHelperText>}
-                                    </FormControl>
+                                    </TextField>
                                 }
 
                             </Grid>
                             <Grid item xs={StoreFrom === 1 ? 4 : 6}>
                                 <TextField style={{ width: '100%' }}
-                                    error={false}
+                                    error={!formValidation.privacy_Policy}
+                                    helperText={formValidation.privacy_PolicyText}
                                     required
                                     id="privacy-policy"
                                     label={TraduccionPages(params).AppModule.AppStoresInfo.Politica_Privacidad}
                                     fullWidth
                                     defaultValue={DataDetails?.privacy_Policy || ""}
-                                    helperText=""
+
                                     size='small'
+                                    onInput={validate_privacy_Policy}
+                                    onBlur={validate_privacy_Policy}
                                     onChange={e => setDataDetails({ ...DataDetails, privacy_Policy: e.target.value })}
                                 />
                             </Grid>
                             <Grid item xs={12}>
 
                                 <TextField style={{ width: '100%' }}
-                                    error={false}
+                                    error={!formValidation.short_Description}
+                                    helperText={formValidation.short_Description}
                                     id="short-description"
                                     label={TraduccionPages(params).AppModule.AppStoresInfo.Descripcion_Corta}
                                     required
                                     size='small'
                                     fullWidth
                                     defaultValue={DataDetails?.short_Description || ""}
+                                    onInput={validate_short_Description}
+                                    onBlur={validate_short_Description}
                                     onChange={e => setDataDetails({ ...DataDetails, short_Description: e.target.value })}
 
-                                    // defaultValue="Hello World"
-                                    helperText=""
+                                // defaultValue="Hello World"
+
                                 />
                             </Grid>
                             <Grid item xs={12}>
                                 <TextField style={{ width: '100%' }}
-                                    error={false}
+                                    error={!formValidation.long_Description}
+                                    helperText={formValidation.long_DescriptionText}
                                     id="full-description"
                                     label={TraduccionPages(params).AppModule.AppStoresInfo.Descripcion_Completa}
                                     required
@@ -286,15 +497,49 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                     multiline
                                     rows={5}
                                     defaultValue={DataDetails?.long_Description || ""}
+                                    onInput={validate_long_Description}
+                                    onBlur={validate_long_Description}
                                     onChange={e => setDataDetails({ ...DataDetails, long_Description: e.target.value })}
 
-                                    // defaultValue="Hello World"
-                                    helperText=""
+                                // defaultValue="Hello World"
+
                                 />
 
                             </Grid>
-                            <Grid item xs={12}>
-                                <Button
+
+                            <Grid item xs={10}>
+
+
+                                <TextField style={{ width: '100%' }}
+
+                                    label={"archivo"}
+
+                                    // error={!formValidation.app_File}
+                                    // helperText={formValidation.app_FileText}
+                                    id="short-description"
+                                    required
+                                    size='small'
+                                    fullWidth
+                                    value={DataDetails?.theFile?.name || ""}
+                                    defaultValue={DataDetails?.theFile?.name || ""}
+                                    placeholder='No hay Archivos'
+                                    disabled
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <SvgIcon>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24" height="24px" viewBox="0 0 24 24" width="24px" fill="#5f6368"><g><path d="M0,0h24v24H0V0z" fill="none" /></g><g><path d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M18,20H6V4h8v4h4V20z M12,17L12,17 c-1.1,0-2-0.9-2-2l0-5.5C10,9.22,10.22,9,10.5,9h0C10.78,9,11,9.22,11,9.5V15h2V9.5C13,8.12,11.88,7,10.5,7h0C9.12,7,8,8.12,8,9.5 L8,15c0,2.21,1.79,4,4,4h0c2.21,0,4-1.79,4-4v-4h-2v4C14,16.1,13.1,17,12,17z" /></g></svg>
+                                                </SvgIcon>
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+
+
+                            </Grid>
+                            <Grid item xs={2}>
+
+                                <Button style={{ position: 'relative', top: 22 }}
                                     component="label"
                                     role={undefined}
                                     variant="contained"
@@ -304,8 +549,8 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                     {TraduccionPages(params).AppModule.Buttons.Subir_Archivos}
                                     <VisuallyHiddenInput
                                         type="file"
-                                        onChange={(event) => console.log(event.target.files)}
-                                        multiple
+                                        onChange={(event) => setFileInfo(event)}
+
                                     />
                                 </Button>
                             </Grid>
