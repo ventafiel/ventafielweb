@@ -2,7 +2,7 @@ import { lineacredito } from '../ApiConfi'
 
 export const GetClientes = async params => {
   try {
-    const respuesta = await fetch(`${lineacredito}/consumos/GetClientes`, {
+    const respuesta = await fetch(`${lineacredito}/tickets/GetClientes`, {
       method: 'POST',
 
       headers: {
