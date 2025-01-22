@@ -225,11 +225,10 @@ const TableClientes = ({ param }: Props) => {
     try {
       const response = await GetClientes(params);
 
-      console.log(response);
       setData(response.clientes || []);
       setOldData(response.clientes || []);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
