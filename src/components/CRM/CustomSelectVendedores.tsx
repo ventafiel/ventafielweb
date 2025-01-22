@@ -5,15 +5,20 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { useDataSeller } from '@/store/datafilterStore'
+import { moduleFromAtom } from './AppModule/Atoms';
+import { useAtom } from 'jotai'
 
 
 
-function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { supervisor: number, onSellerSelect: (sellerId: string) => void, label: string | null | undefined }) {
+function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { supervisor: number, onSellerSelect: (sellerId: string) => void, label: string | null | undefined, }) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
+
+
   const [data, setData] = useState<Array<SellerType>>([])
   const { setSellerId } = useDataSeller();
 
   const [sellerId, setsellerId] = useState<string>("todos")
+  const [moduleFrom,] = useAtom<string>(moduleFromAtom)
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -37,12 +42,17 @@ function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { su
       .then(response => {
         if (Array.isArray(response)) {
 
-          const usuarios: SellerType[] = response;
+          let usuarios: SellerType[] = response;
+
+          if (moduleFrom === "App") {
+            usuarios = response.filter(resp => resp.rolid === 1 || resp.rolid === 13 || resp.rolid === 14)
+          }
 
           const usuariosUnicos = usuarios.filter(
             (usuario, index, self) =>
               index === self.findIndex((u) => u.usuarioid === usuario.usuarioid)
           );
+
 
           setData(usuariosUnicos)
 

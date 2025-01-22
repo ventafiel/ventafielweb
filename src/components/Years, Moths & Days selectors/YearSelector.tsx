@@ -30,7 +30,7 @@ const YearSelector = ({ label, setYear }: props) => {
     }
 
     return (
-        <CustomTextField select label={label} value={ThisYear} onChange={e => setActualYear(e.target.value)} >
+        <CustomTextField select label={label} fullWidth value={ThisYear} onChange={e => setActualYear(e.target.value)} >
 
             {getYears().map((year, i) => {
                 return <MenuItem key={i} value={year}>{year}</MenuItem>

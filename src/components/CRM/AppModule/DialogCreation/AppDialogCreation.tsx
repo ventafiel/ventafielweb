@@ -12,9 +12,10 @@ import Swal from 'sweetalert2'
 
 // import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import TextField from '@mui/material/TextField';
+
+//import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
-import type { AppCRMTypes, AppStatusHistoryTypes } from '@/types/apps/CRM/AppCRMTypes';
+import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes } from '@/types/apps/CRM/AppCRMTypes';
 import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
@@ -25,6 +26,12 @@ import { useParams } from 'next/navigation';
 //import { red } from '@mui/material/colors';
 import Grid from '@mui/material/Grid';
 import TableHistoryStatusApp from './TableHistoryStatusAppCRM';
+import CustomTextField from '@/@core/components/mui/TextField'
+import { /*atom,*/ useAtom } from 'jotai';
+import { atomWithReset, useResetAtom } from 'jotai/utils';
+import { moduleFromAtom } from '../Atoms';
+
+
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     '& .MuiDialogContent-root': {
@@ -34,6 +41,36 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
         padding: theme.spacing(1),
     },
 }));
+
+const initialFormvalidationData: AppCRMValidationTypes = {
+    appName: true,
+    appNameText: "",
+    clientName: true,
+    clientNameText: "",
+    appStatus: true,
+    appStatusText: "",
+    creationDate: true,
+    creationDateText: "",
+    updatedDate: true,
+    updatedDateText: "",
+    updated: true,
+    updatedText: "",
+    isEneabled: true,
+    isEneabledText: "",
+    creator: true,
+    creatorText: "",
+    creatorId: true,
+    creatorIdText: "",
+    responsible: true,
+    responsibleText: "",
+    responsibleId: true,
+    responsibleIdText: "",
+    lastStausUpdatedDate: true,
+    lastStausUpdatedDateText: ""
+
+}
+
+const initialvalidation = atomWithReset(initialFormvalidationData)
 
 /*
     whatIsThisFor:
@@ -55,7 +92,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
     const [stateSelected, setStateSelected] = useState<number>(dataForForm.appStatus ?? 0);
     const [DataAppStatusHistory, setDataAppStatusHistory] = useState<Array<AppStatusHistoryTypes>>([])
+    const [formValidation, setFormValidation] = useAtom<AppCRMValidationTypes>(initialvalidation)
+    const resetFormValidation = useResetAtom(initialvalidation)
     const params = useParams();
+    const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
@@ -79,6 +119,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             GetAppsStatusHistory(dataForForm.id)
         }
 
+        setmoduleFrom("App")
         setOpen(OpenDialog);
     }, [OpenDialog, whatIsThisFor])
 
@@ -108,92 +149,207 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         //setSeller(selectedSellerId)
         setFormData({ ...formData, responsibleId: Number(selectedSellerId) })
 
+        //validate_responsibleId()
+
         // getfilterdatos(selectedSellerId, typePlanFilter)
     }
 
     const handleClose = () => {
+        setFormData({});
+        resetFormValidation()
         setOpen(false);
         CloseDialog(false);
 
     };
 
+    const validate_appName = () => {
+
+        if (!formData.appName) {
+            setFormValidation({ ...formValidation, appName: false, appNameText: "El nombre de la App es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, appName: true, appNameText: "" })
+        }
+    }
+
+    const validate_clientName = () => {
+        if (!formData.clientName) {
+            setFormValidation({ ...formValidation, clientName: false, clientNameText: "El nombre del Cliente es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, clientName: true, clientNameText: "" })
+        }
+    }
+
+    // const validate_responsibleId = () => {
+    //     console.log("validating responsible: ", formData.responsibleId)
+
+    //     if (!formData.responsibleId || formData.responsibleId === 0) {
+    //         setFormValidation({ ...formValidation, responsibleId: false, responsibleIdText: "Seleccionar un responsable es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, responsibleId: true, responsibleIdText: "" })
+    //     }
+    // }
+
+
+
+    const isFormValid: () => boolean = () => {
+        let isItValid: boolean = true;
+
+        const errors: AppCRMValidationTypes = {
+            appName: true,
+            appNameText: "",
+            clientName: true,
+            clientNameText: "",
+            appStatus: true,
+            appStatusText: "",
+            creationDate: true,
+            creationDateText: "",
+            updatedDate: true,
+            updatedDateText: "",
+            updated: true,
+            updatedText: "",
+            isEneabled: true,
+            isEneabledText: "",
+            creator: true,
+            creatorText: "",
+            creatorId: true,
+            creatorIdText: "",
+            responsible: true,
+            responsibleText: "",
+            responsibleId: true,
+            responsibleIdText: "",
+            lastStausUpdatedDate: true,
+            lastStausUpdatedDateText: ""
+        }
+
+        // if (!isValidFromOutside) {
+        //     isItValid = false;
+        // }
+        // else {
+
+        if (!formData.appName) {
+            //validate_appName();
+            errors.appName = false
+            errors.appNameText = "El nombre de la App es requerido"
+
+            isItValid = false
+        }
+
+        if (!formData.clientName) {
+            //validate_clientName();
+            errors.clientName = false
+            errors.clientNameText = "El nombre del Cliente es requerido"
+
+            isItValid = false
+        }
+
+        // if (!formData.responsibleId) {
+        //     //validate_clientName();
+        //     errors.responsibleId = false
+        //     errors.responsibleIdText = "Seleccionar un responsable es requerido"
+
+        //     isItValid = false
+        // }
+
+        setFormValidation({
+            ...formValidation,
+            appName: errors.appName,
+            appNameText: errors.appNameText,
+            clientName: errors.clientName,
+            clientNameText: errors.clientNameText,
+            responsibleId: errors.responsibleId,
+            responsibleIdText: errors.responsibleIdText
+        })
+
+        // }
+
+        return isItValid
+    }
+
     const SaveForm = () => {
 
+        const isItValid = isFormValid()
+
+        if (isItValid) {
 
 
-        whatIsThisFor === 0 && PostNewApp(formData).then(() => {
 
-            Swal.fire({
-                icon: 'success',
-                title: TraduccionPages(params).Messages.Creado.Titulo,
-                text: TraduccionPages(params).Messages.Creado.Mensaje
+            whatIsThisFor === 0 && PostNewApp(formData).then(() => {
+
+                Swal.fire({
+                    icon: 'success',
+                    title: TraduccionPages(params).Messages.Creado.Titulo,
+                    text: TraduccionPages(params).Messages.Creado.Mensaje
+                })
+
+                handleClose();
+            }).catch(() => {
+                Swal.fire({
+                    icon: 'error',
+                    title: TraduccionPages(params).Messages.Creado.Error.Titulo,
+                    text: TraduccionPages(params).Messages.Creado.Error.Mensaje
+                })
+
+            })
+
+            whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
+
+                Swal.fire({
+                    icon: 'success',
+                    title: TraduccionPages(params).Messages.Creado.Titulo,
+                    text: TraduccionPages(params).Messages.Creado.Mensaje
+                })
+
+                handleClose();
+            }).catch(() => {
+                Swal.fire({
+                    icon: 'error',
+                    title: TraduccionPages(params).Messages.Creado.Error.Titulo,
+                    text: TraduccionPages(params).Messages.Creado.Error.Mensaje
+                })
+            })
+
+
+            whatIsThisFor === 3 && DisableAppInfo(formData).then(() => {
+
+                Swal.fire({
+                    icon: 'success',
+                    title: TraduccionPages(params).Messages.Eliminado.Titulo,
+                    text: TraduccionPages(params).Messages.Eliminado.Mensaje
+                })
+
+                handleClose();
+            }).catch(() => {
+                Swal.fire({
+                    icon: 'error',
+                    title: TraduccionPages(params).Messages.Eliminado.Error.Titulo,
+                    text: TraduccionPages(params).Messages.Eliminado.Error.Mensaje
+                })
+            })
+
+
+            whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
+                Swal.fire({
+                    icon: 'success',
+                    title: TraduccionPages(params).Messages.CambioEstado.Titulo,
+                    text: TraduccionPages(params).Messages.CambioEstado.Mensaje
+                })
+
+                handleClose();
+            }).catch(() => {
+                Swal.fire({
+                    icon: 'error',
+                    title: TraduccionPages(params).Messages.CambioEstado.Error.Titulo,
+                    text: TraduccionPages(params).Messages.CambioEstado.Error.Mensaje
+                })
+                handleClose();
+
             })
 
             handleClose();
-        }).catch(() => {
-            Swal.fire({
-                icon: 'error',
-                title: TraduccionPages(params).Messages.Creado.Error.Titulo,
-                text: TraduccionPages(params).Messages.Creado.Error.Mensaje
-            })
-
-        })
-
-        whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
-
-            Swal.fire({
-                icon: 'success',
-                title: TraduccionPages(params).Messages.Creado.Titulo,
-                text: TraduccionPages(params).Messages.Creado.Mensaje
-            })
-
-            handleClose();
-        }).catch(() => {
-            Swal.fire({
-                icon: 'error',
-                title: TraduccionPages(params).Messages.Creado.Error.Titulo,
-                text: TraduccionPages(params).Messages.Creado.Error.Mensaje
-            })
-        })
-
-
-        whatIsThisFor === 3 && DisableAppInfo(formData).then(() => {
-
-            Swal.fire({
-                icon: 'success',
-                title: TraduccionPages(params).Messages.Eliminado.Titulo,
-                text: TraduccionPages(params).Messages.Eliminado.Mensaje
-            })
-
-            handleClose();
-        }).catch(() => {
-            Swal.fire({
-                icon: 'error',
-                title: TraduccionPages(params).Messages.Eliminado.Error.Titulo,
-                text: TraduccionPages(params).Messages.Eliminado.Error.Mensaje
-            })
-        })
-
-
-        whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
-            Swal.fire({
-                icon: 'success',
-                title: TraduccionPages(params).Messages.CambioEstado.Titulo,
-                text: TraduccionPages(params).Messages.CambioEstado.Mensaje
-            })
-
-            handleClose();
-        }).catch(() => {
-            Swal.fire({
-                icon: 'error',
-                title: TraduccionPages(params).Messages.CambioEstado.Error.Titulo,
-                text: TraduccionPages(params).Messages.CambioEstado.Error.Mensaje
-            })
-            handleClose();
-
-        })
-
-        handleClose();
+        }
     }
 
     return (
@@ -253,7 +409,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'orange'}> Desea cambiar el Estado o Responsable de esta App ? </Typography>
                                     </Grid> */}
                                     <Grid item xs={6}>
-                                        <TextField select
+                                        <CustomTextField select
                                             label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
                                             size='small'
                                             value={stateSelected} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }); setStateSelected(Number(e.target.value)) }} className='is-[250px]'>
@@ -283,10 +439,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 </div>
                                             </MenuItem>
                                         ))} */}
-                                        </TextField>
+                                        </CustomTextField>
                                     </Grid>
                                     <Grid item xs={6}>
-                                        <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} />
+                                        <CustomSelectVendedores label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
                                     </Grid>
                                 </Grid>
                                 :
@@ -300,34 +456,38 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                 >
                                     <Grid container spacing={2}>
                                         <Grid item xs={6}>
-                                            <TextField
-                                                error={false}
+                                            <CustomTextField
+                                                error={!formValidation.appName}
                                                 id="outlined-error-helper-text"
                                                 label={TraduccionPages(params).AppModule.VerDetalles.Inputs.NombreApp}
                                                 required
                                                 size='small'
                                                 disabled={whatIsThisFor === 1}
                                                 defaultValue={dataForForm?.appName || ""}
+                                                onInput={validate_appName}
+                                                onBlur={validate_appName}
                                                 onChange={e => { setFormData({ ...formData, appName: e.target.value }) }}
 
                                                 // defaultValue="Hello World"
-                                                helperText=""
+                                                helperText={formValidation.appNameText}
 
                                             />
                                         </Grid>
                                         <Grid item xs={6}>
-                                            <TextField
-                                                error={false}
+                                            <CustomTextField
+                                                error={!formValidation.clientName}
                                                 id="outlined-error-helper-text"
                                                 label={TraduccionPages(params).AppModule.VerDetalles.Inputs.ClienteApp}
                                                 required
                                                 size='small'
                                                 disabled={whatIsThisFor === 1}
                                                 defaultValue={dataForForm?.clientName || ""}
+                                                onInput={validate_clientName}
+                                                onBlur={validate_clientName}
                                                 onChange={e => { setFormData({ ...formData, clientName: e.target.value }) }}
 
                                                 // defaultValue="Hello World"
-                                                helperText=""
+                                                helperText={formValidation.clientNameText}
                                             />
                                         </Grid>
                                         {

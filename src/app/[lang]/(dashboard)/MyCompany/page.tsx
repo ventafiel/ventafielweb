@@ -1,6 +1,7 @@
 'use client'
 import { Box, Tab, Tabs } from '@mui/material'
-
+import { useAtom } from 'jotai';
+import { moduleFromAtom } from '@/components/CRM/AppModule/Atoms';
 import FormCompany from '@/components/MyCompanyComponets/FormCompany'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -19,9 +20,15 @@ interface TabPanelProps {
 
 function CustomTabPanel(props: TabPanelProps) {
   const { setIsOpen, setCurrentStep } = useTour()
+  const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
 
   // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
+  // useEffect(() => {
+  setmoduleFrom("MyCompany")
+
+  // })
 
   useEffect(() => {
     if (isTourOpen) {
