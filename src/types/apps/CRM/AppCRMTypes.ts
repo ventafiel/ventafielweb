@@ -15,6 +15,33 @@ export type AppCRMTypes = {
   lastStausUpdatedDate?: Date
 }
 
+export type AppCRMValidationTypes = {
+  appName?: boolean
+  appNameText?: string
+  clientName?: boolean
+  clientNameText?: string
+  appStatus?: boolean
+  appStatusText?: string
+  creationDate?: boolean
+  creationDateText?: string
+  updatedDate?: boolean
+  updatedDateText?: string
+  updated?: boolean
+  updatedText?: string
+  isEneabled?: boolean
+  isEneabledText?: string
+  creator?: boolean
+  creatorText?: string
+  creatorId?: boolean
+  creatorIdText?: string
+  responsible?: boolean
+  responsibleText?: string
+  responsibleId?: boolean
+  responsibleIdText?: string
+  lastStausUpdatedDate?: boolean
+  lastStausUpdatedDateText?: string
+}
+
 export type AppCRMDetailTypes = {
   id?: number
   app_Id?: number
@@ -25,6 +52,39 @@ export type AppCRMDetailTypes = {
   long_Description?: string
   app_File?: string
   store_to_be_Uploaded?: number
+  theFile?: File | null
+  files?: FileList | null
+}
+
+export type AppCRMDetailValidationTypes = {
+  id?: boolean
+  idText?: string
+  app_Id?: boolean
+  app_IdText?: string
+  web_Site?: boolean
+  web_SiteText?: string
+  app_Category?: boolean
+  app_CategoryText?: string
+  privacy_Policy?: boolean
+  privacy_PolicyText?: string
+  short_Description?: boolean
+  short_DescriptionText?: string
+  long_Description?: boolean
+  long_DescriptionText?: string
+
+  // app_File?: boolean
+  // app_FileText?: string
+  store_to_be_Uploaded?: boolean
+  store_to_be_UploadedText?: string
+}
+
+export type AppCrmFilesTypes = {
+  lastModified: number
+  lastModifiedDate: Date
+  name: string
+  size: number
+  type: string
+  webkitRelativePath: string
 }
 
 export type AppStatusHistoryTypes = AppCRMTypes & {

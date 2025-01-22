@@ -187,6 +187,7 @@ export type SellerType = {
   sellerId: number
   nombre: string
   foto?: string
+  rolid?: number
 }
 
 export type SupervisorData = {

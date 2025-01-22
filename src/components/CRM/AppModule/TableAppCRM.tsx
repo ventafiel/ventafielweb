@@ -85,6 +85,7 @@ import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
 import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
 import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
 
+
 // import { position } from 'stylis';
 
 // import { Values } from '../../../types/apps/UserInfo';
@@ -264,6 +265,7 @@ const TableAppCRM = () => {
     // }
 
     const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
+        setData([])
         setIsLoading(true);
         const isoDate = date?.toISOString() || null;
 
@@ -508,23 +510,24 @@ const TableAppCRM = () => {
 
                 )
             }),
-            columnHelper.accessor('creator', {
-                header: TraduccionPages(params).AppModule.Tabla.Encabezados[2],
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div>
-                            {getAvatar({ avatar: row.original.creator?.photo || 'person' })}
-                        </div>
-                        <div className='flex flex-col'>
 
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.creator?.name}
-                            </Typography>
-                        </div>
-                    </div>
+            // columnHelper.accessor('creator', {
+            //     header: TraduccionPages(params).AppModule.Tabla.Encabezados[2],
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <div>
+            //                 {getAvatar({ avatar: row.original.creator?.photo || 'person' })}
+            //             </div>
+            //             <div className='flex flex-col'>
 
-                )
-            }),
+            //                 <Typography className='font-medium' color='text.primary'>
+            //                     {row.original.creator?.name}
+            //                 </Typography>
+            //             </div>
+            //         </div>
+
+            //     )
+            // }),
             columnHelper.accessor('appStatus', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[3],
                 cell: ({ row }) => (
@@ -778,20 +781,20 @@ const TableAppCRM = () => {
                             <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[2]} supervisor={0} onSellerSelect={handleCreatorSellerSelect} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[2]} supervisor={4} onSellerSelect={handleCreatorSellerSelect} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={0} onSellerSelect={handleResponsibleSellerSelect} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} />
                         </Grid>
                         <Grid item xs={4} >
                             <div className='flex items-center justify-between gap-4'>
 
 
-                                <div className='flex items-center gap-2' style={{ position: 'relative', top: 20 }}>
+                                <div className='flex items-center gap-2' >
 
                                     {/* {
                                 valor.sellerId == '4' ? ( */}
-                                    <CustomTextField select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+                                    <CustomTextField label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
                                         <MenuItem value={10}>
                                             {TraduccionPages(params).AppModule.Status_list[0]}
                                         </MenuItem>
@@ -822,10 +825,13 @@ const TableAppCRM = () => {
                                         ))} */}
                                     </CustomTextField>
                                     <DebouncedInput
+                                        label={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                                         value={globalFilter ?? ''}
                                         onChange={value => setGlobalFilter(String(value))}
-                                        placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
+
+                                        //placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                                         className='is-[250px]'
+
                                     />
                                     {/* ) 
                                     : (<div></div>)
