@@ -256,6 +256,7 @@ const CustomTextField = forwardRef((props: TextFieldProps, ref) => {
     <TextFieldStyled
       size={size}
       inputRef={ref}
+      placeholder={props.placeholder}
       {...rest}
       variant='filled'
       InputLabelProps={{ ...InputLabelProps, shrink: true }}

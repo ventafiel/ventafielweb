@@ -76,7 +76,8 @@ export const UpdateSecuencia = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    console.error('Error in UpdateSecuencia:', error);
+    throw new Error(error.message || 'Unknown error');
   }
 }
 
