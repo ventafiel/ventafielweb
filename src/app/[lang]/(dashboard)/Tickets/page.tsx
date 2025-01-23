@@ -16,6 +16,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
 import { useTour } from '@reactour/tour'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 type TicketsSchema = {
   ticketid?: string
@@ -157,6 +158,7 @@ export default function Tickets() {
 
       setticketsCardsRequest(response)
     } catch (error) {
+
       console.error('Error fetching tickets cards data:', error)
     }
   }
@@ -165,20 +167,70 @@ export default function Tickets() {
     fetchCardsData()
   }, [])
 
+  // function TicketsPage() {
+  //   const {
+  //     data: ticketsData,
+  //     loading,
+
+  //   } = UseFidelizacionHook(GetTickets, {})
+
+  //   if (loading) return <div>Cargando...</div>
+
+
+  //   return (
+  //     <Grid container spacing={2}>
+  //       <Grid item xs={12}>
+  //         <TicketsMainTable
+  //           tableData={ticketsData}
+  //           FiltersCall={FiltersCall}
+  //           DatosFiltros={DatosFiltros}
+  //         />
+  //       </Grid>
+  //     </Grid>
+  //   )
+  // }
+
+  const fetchData = async () => {
+    try {
+      const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
+      console.log('Data cargada', fetchData)
+    } catch (error) {
+      console.error('data no cargada', error)
+    }
+
+    useEffect(() => {
+      fetchData()
+    }, [])
+
+    return { data }
+  }
+
+  fetchData()
+
+  // Trae el get Ticket
+
+  // try {
+  //   const fetchData = UseFidelizacionHook(GetTickets, ticketsParams)
+  //   console.log('Data cargada', fetchData)
+  // } catch (error) {
+  //   console.error('data no cargada', error)
+  // }
+
+
+
   // useEffect(() => {
-  //   // const fetchData = async () => {
-  //   //   try {
-  //   //     const ticketsData = await UseFidelizacionHook(GetTickets, ticketsParams)
+  //   const fetchData = async () => {
+  //     try {
+  //       const ticketsData = await UseFidelizacionHook(GetTickets, ticketsParams)
+  //       console.log('Data Cargada con exito!!')
+  //       setticketsState(ticketsData.data)
+  //     } catch (error) {
+  //       console.error('Error fetching tickets data:', error)
+  //     }
+  //   }
+  //   fetchData()
 
-  //   //     setticketsState(ticketsData.data)
-  //   //   } catch (error) {
-  //   //     console.error('Error fetching tickets data:', error)
-  //   //   }
-  //   // }
-  //   console.log('ESTE EL EL USE EFFECT DE LOS FILTROS')
-
-  //   // fetchData()
-  // }, [ticketsParams])
+  // },[])
 
   useEffect(() => {
     if (ticketsCardsRequest) {
@@ -223,6 +275,8 @@ export default function Tickets() {
 
   useEffect(() => {
     setticketsState(TicketsRequestAfterFilter)
+
+
   }, [filtersCounter])
 
   // const value: any = []
@@ -267,10 +321,10 @@ export default function Tickets() {
 
   const DatosFiltros = async () => {
     TicketsRequestAfterFilter = await GetTickets(ticketsParams)
+    console.log("esta es la dataaa", TicketsRequestAfterFilter);
 
     setticketsState(TicketsRequestAfterFilter)
 
-    console.log(ticketsParams, 'ESTA ES LA DATA DE LOS FILTROS')
   }
 
   return (
