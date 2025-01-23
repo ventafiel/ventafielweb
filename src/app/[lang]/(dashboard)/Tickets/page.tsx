@@ -193,9 +193,9 @@ export default function Tickets() {
   const fetchData = async () => {
     try {
       const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
-      console.log('Data cargada', fetchData)
+
     } catch (error) {
-      console.error('data no cargada', error)
+
     }
 
     useEffect(() => {
@@ -321,7 +321,7 @@ export default function Tickets() {
 
   const DatosFiltros = async () => {
     TicketsRequestAfterFilter = await GetTickets(ticketsParams)
-    console.log("esta es la dataaa", TicketsRequestAfterFilter);
+
 
     setticketsState(TicketsRequestAfterFilter)
 

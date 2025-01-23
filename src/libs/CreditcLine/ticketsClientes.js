@@ -14,7 +14,6 @@ export const GetClientes = async params => {
     
     return respuesta.json()
   } catch (error) {
-    console.log('error detectado')
     throw new Error(error)
   }
 }
