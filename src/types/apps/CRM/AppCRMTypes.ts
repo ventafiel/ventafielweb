@@ -51,6 +51,7 @@ export type AppCRMDetailTypes = {
   short_Description?: string
   long_Description?: string
   app_File?: string
+  app_File_Name?: string
   store_to_be_Uploaded?: number
   theFile?: File | null
   files?: FileList | null

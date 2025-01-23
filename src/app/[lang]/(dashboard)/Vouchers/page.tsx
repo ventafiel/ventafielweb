@@ -48,8 +48,8 @@ export default function Vouchers() {
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
-  const [año, setAño] = useState<string>('2023')
-  const [mes, setMes] = useState<string>('8')
+  const [año, setAño] = useState<string>(new Date().getFullYear().toString())
+  const [mes, setMes] = useState<string>(new Date().getMonth().toString())
 
   const handleAñoState = (state: string) => {
     setAño(state)
