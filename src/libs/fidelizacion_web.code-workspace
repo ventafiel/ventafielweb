@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		}
+	],
+	"settings": {
+		"typescript.tsdk": "node_modules/typescript/lib",
+		"errorLens.codeLensEnabled": true,
+		"errorLens.editorHoverPartsEnabled": {
+			"messageEnabled": true
+		},
+		"errorLens.enableOnDiffView": true
+	}
+}
