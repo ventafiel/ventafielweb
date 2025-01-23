@@ -156,7 +156,9 @@ const TableClientes = ({ param }: Props) => {
     null
   )
 
-  const [data, setData] = useState([])
+  const [data, setData] = useState<Cliente[]>([])
+  const [oldData, setOldData] = useState<Cliente[]>(data)
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [visible, setvisible] = useState(true)
   const [visibleinfo, setvisibleinfo] = useState(false)
@@ -176,7 +178,8 @@ const TableClientes = ({ param }: Props) => {
     usuarioid: valor.usuarioid,
     cxcFilter: null,
     estado: null,
-    fechaCorteCxc: null
+    fechaCorteCxc: null,
+    Tipo: valor.Tipo || null
   })
 
   const handleInputChange = (field: keyof any, value: string | number | boolean | Date) => {
@@ -218,6 +221,20 @@ const TableClientes = ({ param }: Props) => {
     }
   }
 
+  const _getClientes = async () => {
+    try {
+      const response = await GetClientes(params);
+
+      setData(response.clientes || []);
+      setOldData(response.clientes || []);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+
+
+
   useEffect(() => {
     // setAlert({
     //   message:
@@ -225,14 +242,28 @@ const TableClientes = ({ param }: Props) => {
     //   severity: 'warning'
     // })
 
-    GetClientes(params).then(resp => {
-      console.log(resp)
-      setData(resp.clientes)
-    })
+    _getClientes();
+
   }, [])
   setTimeout(() => {
     setAlert(null)
   }, 8000)
+
+
+
+  const _filteredClientes = async (value: string) => {
+    if (value !== undefined) {
+      if (value === '0') {
+        _getClientes();
+      } else {
+        const res = oldData.filter(c => c.tipo?.trim() === value.trim());
+
+        setData(res);
+      }
+
+    }
+  };
+
 
   const columns = useMemo<ColumnDef<ClienteWithAction, any>[]>(
     () => [
@@ -505,7 +536,7 @@ const TableClientes = ({ param }: Props) => {
   )
 
   const table = useReactTable({
-    data: data as Cliente[],
+    data: data,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -592,6 +623,32 @@ const TableClientes = ({ param }: Props) => {
       name: 'Todos',
       valor: 'todos',
       key: '2'
+    }
+  ]
+
+  const listaTipoCliente = [
+    {
+      name: ' Todos ',
+      valor: '0',
+      key: '0'
+    },
+
+    {
+      name: ' Consumo Ticket ',
+      valor: 'Consumo Ticket',
+      key: '1'
+    },
+
+    {
+      name: ' Consumo Tarjeta ',
+      valor: 'Consumo Tarjeta',
+      key: '2'
+    },
+
+    {
+      name: ' Consumo Tarjeta / Ticket',
+      valor: 'Consumo Ticket / Tarjeta',
+      key: '3'
     }
   ]
 
@@ -747,11 +804,22 @@ const TableClientes = ({ param }: Props) => {
             <Grid item xs={12} sm={6} md={4}>
               <CustomTextField
                 select
-                value={params.empresaid}
-                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
+                value={params.Tipo}
+                onChange={(e) => {
+                  handleInputChange('Tipo', e.target.value);
+                  _filteredClientes(e.target.value);
+                  console.log(params);
+                }}
                 fullWidth
                 label='Tipo de Cliente'
-              />
+              >
+                {listaTipoCliente?.map(item => (
+                  <MenuItem key={item.key} value={item.valor}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+
             </Grid>
 
             <Grid item xs={12} sm={6} md={4}>

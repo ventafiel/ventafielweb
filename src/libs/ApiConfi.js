@@ -21,6 +21,8 @@ export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
 
 export const lineacredito = 'https://localhost:7144/api'
 
+//export const lineacredito = 'https://localhost:7247/api'
+
 //export const ComprobantesApI = 'https://localhost:7143/api'
 
 //export const ReferimientosApi = 'https://localhost:7210/api'
@@ -36,7 +38,7 @@ export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/ap
 export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 
-// export const TicketsApi = 'https://localhost:7247/api'
+//export const TicketsApi = 'https://localhost:7247/api'
 
 export const UploadFile = 'https://localhost:7155/api'
 
