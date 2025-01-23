@@ -1425,6 +1425,7 @@
     },
     "Buttons": {
       "Subir_Archivos": "Télécharger des fichiers",
+      "Descargar_Archivos": "Télécharger le fichier",
       "Cancelar": "Annuler",
       "Guardar": "Garder",
       "Buscar": "Rechercher",

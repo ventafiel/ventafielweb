@@ -1,6 +1,6 @@
 
 
-import { CrmApi} from '../ApiConfi'
+import { CrmApi, MagyNetApi} from '../ApiConfi'
 
 export const GetAppsList = async (params) => {
   try {
@@ -134,6 +134,29 @@ export const AddOrUpdateAppDetail = async params => {
       throw error
     }
   }
+
+  export const UploadAppFile = async file => {
+    try {
+      
+      const formData = new FormData();
+
+      formData.append("file", file);
+
+      const response = await fetch(`${MagyNetApi}/gallery/uploadanyFile`, {
+        method: 'POST',
+        body: formData
+      })  
+
+      if (!response.ok) {
+        throw await response.json()
+      }
+  
+      return await response.json()
+  }catch (e) { 
+    console.error(e)
+    throw e
+   }
+}
 
   export const GetAppStatusHistoryList = async (params) => {
     try {
