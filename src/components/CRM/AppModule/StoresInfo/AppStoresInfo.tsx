@@ -23,14 +23,16 @@ import MenuItem from '@mui/material/MenuItem';
 // import FormControl from '@mui/material/FormControl';
 // import Select from '@mui/material/Select';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import Swal from 'sweetalert2';
 import type { AppCRMDetailTypes, AppsStoresCategories, AppCRMDetailValidationTypes } from '@/types/apps/CRM/AppCRMTypes';
-import { AddOrUpdateAppDetail, GetAppStoresCategories } from '@/libs/CRMApi/AppsRequests';
+import { AddOrUpdateAppDetail, GetAppStoresCategories, UploadAppFile } from '@/libs/CRMApi/AppsRequests';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
 import { /*atom,*/ useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
 import { SvgIcon, InputAdornment } from '@mui/material';
+
 
 
 // import button from '../../../../@core/theme/overrides/button';
@@ -140,22 +142,40 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
     //     setAge(event.target.value);
     // };
 
-    const setFileInfo = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const setFileInfo = async (event: React.ChangeEvent<HTMLInputElement>) => {
 
         if (event.target.files && event.target.files.length > 0) {
             // Accedemos al primer archivo
             const theFile = event.target.files[0];
 
+            const fileUploaded = await UploadAppFile(theFile)
+
+
             setDataDetails({
                 ...DataDetails,
                 files: event.target.files, // Esto es de tipo FileList
                 theFile, // El archivo específico de tipo File
+                app_File: fileUploaded[0].Url,
+                app_File_Name: fileUploaded[0].Name
             });
 
             // setFormValidation({ ...formValidation, app_File: true, app_FileText: "" })
         } else {
             console.warn("No files were selected.");
         }
+
+    }
+
+    const DownloadFile = () => {
+        const anchor = document.createElement("a");
+
+        anchor.href = DataDetails?.app_File || "";
+        anchor.download = DataDetails?.app_File_Name || "FileName";
+
+        anchor.target = '_blank';
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
     }
 
     const handleClose = () => {
@@ -507,7 +527,7 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
 
                             </Grid>
 
-                            <Grid item xs={10}>
+                            <Grid item xs={8}>
 
 
                                 <TextField style={{ width: '100%' }}
@@ -520,8 +540,8 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
                                     required
                                     size='small'
                                     fullWidth
-                                    value={DataDetails?.theFile?.name || ""}
-                                    defaultValue={DataDetails?.theFile?.name || ""}
+                                    value={DataDetails?.app_File_Name || ""}
+                                    defaultValue={DataDetails?.app_File_Name || ""}
                                     placeholder='No hay Archivos'
                                     disabled
                                     InputProps={{
@@ -538,11 +558,26 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
 
                             </Grid>
                             <Grid item xs={2}>
+                                <Button style={{ position: 'relative', top: 22 }}
+                                    component="label"
+                                    role={undefined}
+                                    variant="contained"
+                                    fullWidth
+                                    tabIndex={-1}
+                                    startIcon={<CloudDownloadIcon />}
+                                    onClick={DownloadFile}
+                                    color='inherit'
+                                >
+                                    {TraduccionPages(params).AppModule.Buttons.Descargar_Archivos}
+                                </Button>
+                            </Grid>
+                            <Grid item xs={2}>
 
                                 <Button style={{ position: 'relative', top: 22 }}
                                     component="label"
                                     role={undefined}
                                     variant="contained"
+                                    fullWidth
                                     tabIndex={-1}
                                     startIcon={<CloudUploadIcon />}
                                 >

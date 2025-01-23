@@ -6,6 +6,8 @@ import { useParams, usePathname } from 'next/navigation'
 
 import { useTheme } from '@mui/material/styles'
 
+// import { SvgIcon } from '@mui/material'
+
 // Third-party Imports
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
@@ -124,7 +126,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           >
             {
               modulos.filter((m: any) => m.moduloid === 34)[0]?.moduloid === 34 &&
-              <MenuItem href={`/${locale}/AppModule`} icon={<i className='tabler-cash-banknote' />}
+              <MenuItem href={`/${locale}/AppModule`} icon={<i className='tabler-apps' />}
                 style={{ display: !VerificarMenVendedor('/AppModule') ? 'none' : 'flex' }}
                 id='itme1'
               >

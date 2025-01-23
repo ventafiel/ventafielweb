@@ -1430,6 +1430,7 @@
     },
     "Buttons": {
       "Subir_Archivos": "Upload files",
+      "Descargar_Archivos": "Download File",
       "Cancelar": "Cancel",
       "Guardar": "Save",
       "Buscar": "Search",
