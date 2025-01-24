@@ -16,7 +16,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
 import { useTour } from '@reactour/tour'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+
+//import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 type TicketsSchema = {
   ticketid?: string
@@ -190,22 +191,22 @@ export default function Tickets() {
   //   )
   // }
 
-  const fetchData = async () => {
-    try {
-      const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
-
-    } catch (error) {
-
-    }
-
-    useEffect(() => {
-      fetchData()
-    }, [])
-
-    return { data }
-  }
-
-  fetchData()
+  /* const fetchData = async () => {
+     try {
+       const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
+ 
+     } catch (error) {
+ 
+     }
+ 
+     useEffect(() => {
+       fetchData()
+     }, [])
+ 
+     return { data }
+   }
+ 
+   fetchData()*/
 
   // Trae el get Ticket
 
