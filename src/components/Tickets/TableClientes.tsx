@@ -227,6 +227,7 @@ const TableClientes = ({ param }: Props) => {
 
       setData(response.clientes || []);
       setOldData(response.clientes || []);
+
     } catch (error) {
       console.error(error);
     }
