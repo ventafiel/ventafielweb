@@ -47,6 +47,9 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // import type { ThemeColor } from '@core/types'
 import type { FacturaType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 
+//import { useAtom } from 'jotai'
+//import { useParams } from 'next/navigation'
+
 // import type { Locale } from '@configs/i18n'
 
 // Component Imports
@@ -60,8 +63,20 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import { Button } from '@mui/material'
 import DialogCreateFactura from './DialogCreateFactura'
-import { GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
+
+//import { GetAllConsumos, GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
+
+//import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
+//import { ResValoresFiltro } from './atom'
+//import { useAtom } from 'jotai'
+import { ListTableOptions } from './ListTableOptions'
+import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
+
+//import { ResValoresFiltro } from './atom'
+//import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import { ResValoresFiltro } from './atom'
+import { useAtom } from 'jotai'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,7 +133,7 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-function getMonthsList() {
+/*function getMonthsList() {
   const months = [
     { id: 1, name: 'Enero' },
     { id: 2, name: 'Febrero' },
@@ -156,22 +171,58 @@ function getYearsList() {
 const monthsList = getMonthsList()
 
 const yearsList = getYearsList()
+*/
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-type ComprobantesListTableProps = {
+/*type ComprobantesListTableProps = {
   handleAñoState: (state: string) => void
   handleMesState: (state: string) => void
-}
+}*/
 
-const ComprobantesListTable = ({ handleAñoState, handleMesState }: ComprobantesListTableProps) => {
+
+//const ComprobantesListTable = ({ handleAñoState, handleMesState }: ComprobantesListTableProps) => {
+
+
+
+
+const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [ValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
-  const [año, setAño] = useState<string>('')
-  const [mes, setMes] = useState<string>('')
+
+  const [año, setAño] = useState<string>(ValoresFiltro.anio || '')
+  const [mes, setMes] = useState<string>(ValoresFiltro.mes || '')
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
-  const [FiltroData, SetFiltroData] = useState([])
+
+  const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
+
+  // const [ValoresFiltro] = useAtom(ResValoresFiltro);
+
+
+  /*const handleClick = async () => {
+    try {
+
+      const result = await GetAllConsumos(ValoresFiltro)
+
+      setData(result)
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+    }
+  }*/
+
+  /* useEffect(() => {
+     const filteredData = ProductosData
+ 
+     setData(filteredData)
+   }, [ProductosData, setData])*/
+
+  useEffect(() => {
+    setDataFiltro(FiltroData)
+  }, [FiltroData, setDataFiltro])
+
+  //const [FiltroData, SetFiltroData] = useState([])
 
   const [data, setData] = useState<Array<FacturaType>>([])
 
@@ -182,24 +233,121 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
     year: año
   }
 
+
   useEffect(() => {
-    handleAñoState(año)
+    handleAnioState(año)
   }, [año])
 
   useEffect(() => {
     handleMesState(mes)
   }, [mes])
 
+
+  // Hooks
+  // const { lang: locale } = useParams()
+
+  //const [ValoresFiltro] = useAtom(ResValoresFiltro);
+
+
   useEffect(() => {
+    params.year = ValoresFiltro.anio || '';
+    params.month = ValoresFiltro.mes || '';
+
     GetAllComprobantes(params).then(response => {
       if (Array.isArray(response)) {
         setData(response)
       }
     })
-  }, [año, mes])
+  }, [ValoresFiltro.mes, ValoresFiltro.anio])
 
-  // Hooks
-  // const { lang: locale } = useParams()
+  function hasFilters<T>(comprobantes: T[], values: string[], property: string[]) {
+    return comprobantes.filter(item =>
+      property.every((property, index) =>
+        (item as Record<string, string>)[property] === values[index]
+      )
+    );
+  }
+
+
+  async function filterData(data: FacturaType[]): Promise<FacturaType[]> {
+    const filters: string[] = []
+    const filtersProp: string[] = []
+
+
+    if (ValoresFiltro.nombre_cliente?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.nombre_cliente?.nombre_cliente)) {
+        filters.push(ValoresFiltro.nombre_cliente?.nombre_cliente)
+        filtersProp.push('nombre_cliente')
+      }
+    }
+
+    if (ValoresFiltro.operario?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.operario?.operario)) {
+        filters.push(ValoresFiltro.operario?.operario)
+        filtersProp.push('operario')
+      }
+
+    }
+
+    if (ValoresFiltro.producto?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.producto?.producto)) {
+        filters.push(ValoresFiltro.producto?.producto)
+        filtersProp.push('producto')
+      }
+    }
+
+    if (ValoresFiltro.rnc?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.rnc?.rnc)) {
+        filters.push(ValoresFiltro.rnc?.rnc);
+        filtersProp.push('rnc')
+      }
+    }
+
+    if (ValoresFiltro.terminal?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.terminal?.terminal)) {
+        filters.push(ValoresFiltro.terminal?.terminal)
+        filtersProp.push('terminal')
+      }
+    }
+
+    if (ValoresFiltro.tiposFacturas?.tipos?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.tiposFacturas?.tipos?.nombre)) {
+        filters.push(ValoresFiltro.tiposFacturas?.tipos?.nombre)
+        filtersProp.push('tipoFactura')
+      }
+    }
+
+    if (ValoresFiltro.metodoPago?.allSelected === false) {
+      if (!filters.includes(ValoresFiltro.metodoPago?.valor)) {
+        filters.push(ValoresFiltro.metodoPago?.valor)
+        filtersProp.push('formaPago')
+      }
+    }
+
+    if (ValoresFiltro.nombre_cliente?.allSelected
+      && ValoresFiltro.operario?.allSelected
+      && ValoresFiltro.producto?.allSelected
+      && ValoresFiltro.rnc?.allSelected
+      && ValoresFiltro.terminal?.allSelected
+      && ValoresFiltro.tiposFacturas?.tipos?.allSelected
+      && ValoresFiltro.metodoPago?.allSelected) {
+      return data;
+    }
+
+    return hasFilters<FacturaType>(data, filters, filtersProp);
+  }
+
+  const handleClick = async () => {
+    setAño(ValoresFiltro.anio || '')
+    setMes(ValoresFiltro.mes || '')
+
+    const res = await GetAllComprobantes(params) as FacturaType[];
+
+    const filteredRes = await filterData(res);
+
+    setData(filteredRes);
+  }
+
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -441,66 +589,25 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
 
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
-  const OnclickHandler = async () => {
+  /*const OnclickHandler = async () => {
     const result = await GetAllFiltrosConsumos(Values.rnc)
 
     SetFiltroData(...[result])
     setOpenCreate(true)
-  }
+  }*/
 
   const OncloseHandler = () => {
     setOpenCreate(false)
   }
 
+
   return (
     <Card>
-      <Grid container spacing={6}>
-        <Grid item xs={15} sm={6} md={4} lg={2}>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-            <Typography variant='h1' fontWeight='bold' className='font-medium' color='text.primary'>
-              Comprobantes
-            </Typography>
-          </CardContent>
-        </Grid>
-      </Grid>
-      <Grid container spacing={6} className='step-2'>
-        <Grid item xs={15} sm={8} md={5} lg={3} style={{ marginLeft: '25px' }}>
-          <CustomTextField
-            select
-            id='select-year'
-            value={año}
-            onChange={e => setAño(e.target.value)}
-            className='is-[200px] '
-            SelectProps={{ displayEmpty: true }}
-          >
-            <MenuItem value=''>Año</MenuItem>
-            {/* Itera sobre los años para generar opciones */}
-            {yearsList.map((year, index) => (
-              <MenuItem key={index} value={year}>
-                {year}
-              </MenuItem>
-            ))}
-          </CustomTextField>
-        </Grid>
-        <Grid item xs={15} sm={8} md={5} lg={3}>
-          <CustomTextField
-            select
-            id='select-month'
-            value={mes}
-            onChange={e => setMes(e.target.value)}
-            className='is-[250px]'
-            SelectProps={{ displayEmpty: true }}
-          >
-            <MenuItem value=''>Mes</MenuItem>
-            {/* Itera sobre los meses para generar opciones */}
-            {monthsList.map((month, index) => (
-              <MenuItem key={index} value={month.id}>
-                {month.name}
-              </MenuItem>
-            ))}
-          </CustomTextField>
-        </Grid>
-      </Grid>
+      <ListTableOptions
+        FiltroData={dataFiltro}
+        title='Comprobantes'
+        formaPago={true}
+      />
 
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
@@ -525,6 +632,9 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+            Buscar
+          </Button>
           <div className='step-4'>
             <Buttonexport data={data} />
           </div>
@@ -532,7 +642,11 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
             variant='contained'
             startIcon={<i className='tabler-plus' />}
             className='is-full sm:is-auto step-5'
-            onClick={OnclickHandler}
+
+          /* onClick={
+
+           OnclickHandler
+           }*/
           >
             Crear Factura
           </Button>
@@ -567,7 +681,7 @@ const ComprobantesListTable = ({ handleAñoState, handleMesState }: Comprobantes
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+          {(table.getFilteredRowModel().rows.length == 0) ? (
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
