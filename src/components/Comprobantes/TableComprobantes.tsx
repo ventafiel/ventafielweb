@@ -269,7 +269,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   }
 
 
-
   async function filterData(data: FacturaType[]): Promise<FacturaType[]> {
     const filters: string[] = []
     const filtersProp: string[] = []

@@ -33,15 +33,6 @@ export type resFiltro = {
     metodoPago?: formasPago
 }
 
-export type filterType = {
-    rnc?: '',
-    operario?: '',
-    terminal?: '',
-    producto?: '',
-    tippoFactura: '',
-    nombre_cliente?: '',
-    metodoPago?: ''
-}
 
 export type formasPago = {
     valor: string,
