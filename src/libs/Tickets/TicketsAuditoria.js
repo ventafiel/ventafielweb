@@ -1,6 +1,6 @@
 'use client'
 
-import { AuditoriaTicketsApi, TicketsApi } from '../ApiConfi'
+import { TicketsApi } from '../ApiConfi'
 
 export const GetAuditoriaTickets = async params => {
   console.log(params)
