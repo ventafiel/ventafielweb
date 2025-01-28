@@ -249,12 +249,22 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   //const [ValoresFiltro] = useAtom(ResValoresFiltro);
 
 
+
   useEffect(() => {
+
+    if (ValoresFiltro.anio) {
+      handleAnioState(ValoresFiltro.anio); // Actualiza el año
+    }
+    if (ValoresFiltro.mes) {
+      handleMesState(ValoresFiltro.mes); // Actualiza el mes
+    }
+
     params.year = ValoresFiltro.anio || '';
     params.month = ValoresFiltro.mes || '';
 
     GetAllComprobantes(params).then(response => {
       if (Array.isArray(response)) {
+
         setData(response)
       }
     })
@@ -338,6 +348,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   }
 
   const handleClick = async () => {
+    handleAnioState('');
+    handleMesState('');
     setAño(ValoresFiltro.anio || '')
     setMes(ValoresFiltro.mes || '')
 
@@ -632,9 +644,13 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+          <Button
+            startIcon={<i className='tabler-search' />}
+            className='is-full sm:is-auto'
+            onClick={handleClick}>
             Buscar
           </Button>
+
           <div className='step-4'>
             <Buttonexport data={data} />
           </div>
