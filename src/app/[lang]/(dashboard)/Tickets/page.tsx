@@ -190,22 +190,22 @@ export default function Tickets() {
   //   )
   // }
 
-  const fetchData = async () => {
-    try {
-      const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
+  // const fetchData = async () => {
+  //   try {
+  //     const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
 
-    } catch (error) {
+  //   } catch (error) {
 
-    }
+  //   }
 
-    useEffect(() => {
-      fetchData()
-    }, [])
+  //   useEffect(() => {
+  //     fetchData()
+  //   }, [])
 
-    return { data }
-  }
+  //   return { data }
+  // }
 
-  fetchData()
+  // fetchData()
 
   // Trae el get Ticket
 
