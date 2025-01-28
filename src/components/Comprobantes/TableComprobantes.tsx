@@ -225,12 +225,16 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   //const [FiltroData, SetFiltroData] = useState([])
 
   const [data, setData] = useState<Array<FacturaType>>([])
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState(10);
 
   const params = {
     rnc: Values.rnc,
     clienteId: Values.clienteId,
     month: mes,
-    year: año
+    year: año,
+    page: page,
+    rows: rows
   }
 
 
@@ -248,17 +252,25 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   //const [ValoresFiltro] = useAtom(ResValoresFiltro);
 
+  const GetComprobantes = async () => {
+    const res = await GetAllComprobantes(params);
+
+    setData(res);
+  }
+
+
 
   useEffect(() => {
     params.year = ValoresFiltro.anio || '';
     params.month = ValoresFiltro.mes || '';
 
-    GetAllComprobantes(params).then(response => {
-      if (Array.isArray(response)) {
-        setData(response)
-      }
-    })
+    GetComprobantes();
   }, [ValoresFiltro.mes, ValoresFiltro.anio])
+
+  useEffect(() => {
+    GetComprobantes();
+
+  }, [page, rows])
 
   function hasFilters<T>(comprobantes: T[], values: string[], property: string[]) {
     return comprobantes.filter(item =>
@@ -625,7 +637,10 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
-            onChange={e => table.setPageSize(Number(e.target.value))}
+            onChange={(e) => {
+              table.setPageSize(Number(e.target.value))
+              setRows(Number(e.target.value))
+            }}
             className='is-[70px]'
           >
             <MenuItem value='10'>10</MenuItem>
@@ -714,6 +729,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {
           table.setPageIndex(page)
+          setPage(page)
         }}
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
