@@ -940,7 +940,7 @@ const TableAppCRM = () => {
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
-            <NewAppDialog OpenDialog={openNuevo} CloseDialog={onAppCreationDialogClose} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} />
+            <NewAppDialog OpenDialog={openNuevo} CloseDialog={onAppCreationDialogClose} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={false} />
             <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} dataDetails={AppDetailDataToEdit} CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
     );

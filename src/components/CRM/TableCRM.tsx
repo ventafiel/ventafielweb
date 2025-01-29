@@ -43,6 +43,7 @@ import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto';
 import DialogEditProspecto from '@/components/CRM/DialogEditProspecto';
 import FiltroTipoPlan from './FiltroTipoPlan';
 import type { TextFieldProps } from '@mui/material/TextField'
+import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation';
 
 
 // Util Imports
@@ -61,6 +62,7 @@ import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
 import { updateCards } from '@/components/Tutorial/atom';
 import { useAtom } from 'jotai';
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
+import { ProspectContactCode } from './AppModule/Atoms';
 
 
 declare module '@tanstack/table-core' {
@@ -133,6 +135,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
+  const [openAppCreationDialog, setOpenAppCreationDialog] = useState<boolean>(false);
+  const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
@@ -148,6 +152,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
   const [seller, setSeller] = useState(defaultSellerId)
   const { setSupSellerId } = DataSupSellerState();
+  const [/*contacCode*/, setContactCode] = useAtom(ProspectContactCode);
 
 
 
@@ -290,6 +295,17 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
     setUpdateCards(prev => !prev)
   };
 
+  const handleClickOpenAppCreationDialog = (rowdata: ProspectosTableTypes) => {
+
+    setContactCode(rowdata.contactCode)
+    setwhatIsThisFor(0)
+    setOpenAppCreationDialog(true);
+  }
+
+  const handleCloseAppCreationDialog = () => {
+    setContactCode("")
+    setOpenAppCreationDialog(false);
+  }
 
   const ValorData = (datos: String) => {
     setTypePlanFilter(String(datos));
@@ -414,6 +430,16 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       handleClickOpen(row.original, 0);
+                    }
+                  }
+                },
+                {
+                  text: 'Crear App',
+                  icon: 'tabler-apps text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      handleClickOpenAppCreationDialog(row.original);
                     }
                   }
                 },
@@ -889,6 +915,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
+      <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} />
     </div>
   );
 };
