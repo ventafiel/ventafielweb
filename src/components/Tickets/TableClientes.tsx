@@ -157,6 +157,7 @@ const TableClientes = ({ param }: Props) => {
   )
 
   const [data, setData] = useState<Cliente[]>([])
+  const [total, setTotal] = useState<number>(0);
   const [oldData, setOldData] = useState<Cliente[]>(data)
 
   const [globalFilter, setGlobalFilter] = useState('')
@@ -179,8 +180,35 @@ const TableClientes = ({ param }: Props) => {
     cxcFilter: null,
     estado: null,
     fechaCorteCxc: null,
-    Tipo: valor.Tipo || null
+    Tipo: valor.Tipo || null,
+    rows: 10,
+    page: 1
   })
+
+
+  const loadingCliente: Cliente = {
+    clienteid: 0,
+    empresaid: 0,
+    nombreCliente: "Cargando...",
+    nombreEmpresa: "Cargando...",
+    clienteRnc: "Cargando...",
+    empresaRnc: "Cargando...",
+    status: "Cargando...",
+    balance_credito: 0,
+    balance_prepago: 0,
+    balance: 0,
+    limite_credito: 0,
+    fecha_limite: null,
+    termino: "Cargando...",
+    balance_cxc: 0,
+    grupo: null,
+    referencia: null,
+    tipo: null,
+    balance_tarjetas: 0,
+    disponible_distribuir: 0,
+  };
+
+  const loadingData = Array(10).fill(loadingCliente) as Cliente[];
 
   const handleInputChange = (field: keyof any, value: string | number | boolean | Date) => {
     setparams(prevData => ({
@@ -227,6 +255,7 @@ const TableClientes = ({ param }: Props) => {
 
       setData(response.clientes || []);
       setOldData(response.clientes || []);
+      setTotal(response.total);
 
     } catch (error) {
       console.error(error);
@@ -245,7 +274,7 @@ const TableClientes = ({ param }: Props) => {
 
     _getClientes();
 
-  }, [])
+  }, [params.page, params.rows])
   setTimeout(() => {
     setAlert(null)
   }, 8000)
@@ -537,7 +566,7 @@ const TableClientes = ({ param }: Props) => {
   )
 
   const table = useReactTable({
-    data: data,
+    data: (data) ? data : loadingData,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -727,10 +756,7 @@ const TableClientes = ({ param }: Props) => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  GetClientes(params).then(resp => {
-                    console.log(resp)
-                    setData(resp.clientes)
-                  })
+                  _getClientes();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -841,7 +867,11 @@ const TableClientes = ({ param }: Props) => {
               <CustomTextField
                 select
                 value={table.getState().pagination.pageSize}
-                onChange={e => table.setPageSize(Number(e.target.value))}
+                onChange={(e) => {
+                  table.setPageSize(Number(e.target.value))
+                  params.rows = Number(e.target.value)
+                }
+                }
                 className='is-[70px]'
               >
                 <MenuItem value='10'>10</MenuItem>
@@ -927,12 +957,21 @@ const TableClientes = ({ param }: Props) => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() =>
+            <TablePaginationComponent
+              table={table}
+              total={total}
+              onChange={(e) => {
+                params.page = e
+              }}
+              selectedPage={params.page}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
+
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />

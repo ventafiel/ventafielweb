@@ -1,4 +1,4 @@
-
+{/*
 
 'use client'
 
@@ -725,6 +725,7 @@ const TableClientes = () => {
 
   }
 
+
   const handleClick = async () => {
 
     const res = await GetClientes(params);
@@ -855,10 +856,10 @@ const TableClientes = () => {
         <ChartPagesListClient />
       </Grid>*/}
 
-      <br />
+{/*<br />
       <Card>
         <Grid container direction='row' justifyContent='space-between' alignItems='center'>
-          {/* Título Clientes alineado a la izquierda */}
+
           <Grid item>
             <CardContent>
               <Typography variant='h2' component='h2'>
@@ -868,7 +869,8 @@ const TableClientes = () => {
           </Grid>
 
           {/* Icono alineado a la derecha */}
-          <Grid item>
+
+{/*<Grid item>
             <CardContent>
               <Button
                 size='medium'
@@ -885,7 +887,8 @@ const TableClientes = () => {
               {/* <IconButton sx={{ backgroundColor: '#3f51b5', color: '#fff' }}>
                 <RefreshIcon />
               </IconButton> */}
-            </CardContent>
+
+{/*</CardContent>
           </Grid>
         </Grid>
 
@@ -1093,8 +1096,9 @@ const TableClientes = () => {
       </Card>
     </>
   ) : (
-    <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} dataDialog={dataDialog} />
-  )
+  <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} dataDialog={dataDialog} />
+)
 }
 
-export default TableClientes
+export default TableClientes;*/}
+
