@@ -16,7 +16,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
 import { useTour } from '@reactour/tour'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+
+//import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
 type TicketsSchema = {
   ticketid?: string
@@ -232,11 +233,11 @@ export default function Tickets() {
 
   // },[])
 
-  useEffect(() => {
-    if (ticketsCardsRequest) {
-      console.log(ticketsCardsRequest.ticketVendidosPorMes, 'ESTA ES LA DATA')
-    }
-  }, [ticketsCardsRequest])
+  // useEffect(() => {
+  //   if (ticketsCardsRequest) {
+  //     console.log(ticketsCardsRequest.ticketVendidosPorMes, 'ESTA ES LA DATA')
+  //   }
+  // }, [ticketsCardsRequest])
 
   const FiltersCall = async function (
     branch: string,
