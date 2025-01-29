@@ -734,7 +734,7 @@ const TableClientes = ({ param }: Props) => {
         }}
       />
       <Grid container spacing={6}>
-        <ChartPagesListClient />
+        <ChartPagesListClient isTickets={true} />
       </Grid>
 
       <br />

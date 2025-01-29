@@ -23,7 +23,7 @@ const AppReactApexCharts = dynamic(() => import('react-apexcharts'), { ssr: fals
 type Props = {
   title?: string
   subheader?: string
-  Total?: number
+  Total?: string
   Porcertanje?: number
   series: Array<{ data: number[] }>
   width?: string

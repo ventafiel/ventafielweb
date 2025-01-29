@@ -1,4 +1,4 @@
-{/*
+
 
 'use client'
 
@@ -68,7 +68,7 @@ import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
 import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
 import AjusteCxC from '@/components/Tickets/AjusteCxC'
 
-//import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
+import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetEmpresasByEmpresaid } from '@/libs/UserData'
@@ -148,7 +148,11 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ClienteWithAction>()
 
-const TableClientes = () => {
+interface ClientsTableProps {
+  isTickets: boolean;
+}
+
+const ClientsTable = ({ isTickets }: ClientsTableProps) => {
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const param = useParams();
@@ -852,11 +856,14 @@ const TableClientes = () => {
           setCxcDialog(false)
         }}
       />
-      {/*<Grid container spacing={6}>
-        <ChartPagesListClient />
-      </Grid>*/}
+      <Grid container spacing={6}>
 
-{/*<br />
+        <ChartPagesListClient
+          isTickets={isTickets}
+        />
+      </Grid>
+
+      <br />
       <Card>
         <Grid container direction='row' justifyContent='space-between' alignItems='center'>
 
@@ -870,7 +877,7 @@ const TableClientes = () => {
 
           {/* Icono alineado a la derecha */}
 
-{/*<Grid item>
+          <Grid item>
             <CardContent>
               <Button
                 size='medium'
@@ -888,9 +895,9 @@ const TableClientes = () => {
                 <RefreshIcon />
               </IconButton> */}
 
-{/*</CardContent>
+            </CardContent>
           </Grid>
-        </Grid>
+        </Grid >
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
           <Grid container spacing={2}>
@@ -1084,7 +1091,13 @@ const TableClientes = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() =>
+            <TablePaginationComponent
+              total={130}
+              table={table}
+              onChange={() => { }}
+              selectedPage={2}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
@@ -1093,12 +1106,12 @@ const TableClientes = () => {
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
-      </Card>
+      </Card >
     </>
   ) : (
-  <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} dataDialog={dataDialog} />
-)
+    <InfoClienteTickets visible={visibleinfo} handlerback={handlerback} dataDialog={dataDialog} />
+  )
 }
 
-export default TableClientes;*/}
+export default ClientsTable;
 
