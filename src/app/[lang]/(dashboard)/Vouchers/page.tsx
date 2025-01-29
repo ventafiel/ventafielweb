@@ -15,6 +15,10 @@ import type { FacturaCardsType } from '@/types/apps/Comprobantes/ComprobantesTyp
 import { useEffect, useState } from 'react'
 import { useTour } from '@reactour/tour'
 
+//import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
+import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
+
 const MonthMap: { [key: string]: number } = {
   January: 0,
   February: 1,
@@ -74,6 +78,7 @@ export default function Vouchers() {
   const params = {
     rnc: valor.rnc,
     clienteId: valor.clienteId,
+
     month: mes,
     year: año
   }
@@ -283,6 +288,63 @@ export default function Vouchers() {
     }
   ]
 
+  const [datosFiltros] = useState({
+    productos: [{ nombre: '' }],
+    getOperarios: [{ usuario: '' }],
+    getTerminales: [
+      {
+        terminal: ''
+      }
+    ],
+    getClientes: [{ nombre: '' }],
+    tiposFacturas: { tipos: [{ nombre: '', tipo: 0 }] },
+    Sucursales: [
+      {
+        rnc: '',
+        nombre: ''
+      }
+    ]
+  })
+
+  type AddGeneralsDataPropsFiltros = {
+    datos?: FiltroType
+  }
+
+  const initalGenerateFiltro: AddGeneralsDataPropsFiltros['datos'] = {
+    productos: [{ nombre: String(datosFiltros.productos.map(x => x.nombre)) }],
+    getOperarios: [{ usuario: String(datosFiltros.getOperarios.map(x => x.usuario)) }],
+    getTerminales: [{ terminal: String(datosFiltros.getTerminales.map(x => x.terminal)) }],
+    getClientes: [{ nombre: String(datosFiltros.getClientes.map(x => x.nombre)) }],
+    tiposFacturas: {
+      tipos: [
+        {
+          nombre: String(datosFiltros.tiposFacturas.tipos.map(x => x.nombre)),
+          tipo: Number(datosFiltros.tiposFacturas.tipos.map(x => x.tipo))
+        }
+      ]
+    },
+    sucursales: [
+      {
+        rnc: String(datosFiltros.Sucursales.map(x => x.rnc)),
+        nombre: String(datosFiltros.Sucursales.map(x => x.nombre))
+      }
+    ]
+  }
+
+  const DataRequestFiltros = async () => {
+    const res = await GetAllFiltrosConsumos(valor.rnc);
+
+    SetFiltroData(res);
+  }
+
+  //  const [Data] = useState()
+  const [FiltroData, SetFiltroData] = useState<FiltroType>(initalGenerateFiltro)
+
+  useEffect(() => {
+    DataRequestFiltros()
+  }, [])
+
+
   return (
     <div>
       <div className='flex step-1'>
@@ -385,7 +447,7 @@ export default function Vouchers() {
         </div>
       </div>
       <div className='pt-5'>
-        <ComprobantesListTable handleAñoState={handleAñoState} handleMesState={handleMesState} />
+        <ComprobantesListTable FiltroData={FiltroData} handleAnioState={handleAñoState} handleMesState={handleMesState} />
       </div>
     </div>
   )
