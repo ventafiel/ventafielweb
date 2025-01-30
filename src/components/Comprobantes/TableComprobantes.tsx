@@ -255,6 +255,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
     if (ValoresFiltro.anio) {
       handleAnioState(ValoresFiltro.anio); // Actualiza el año
     }
+
     if (ValoresFiltro.mes) {
       handleMesState(ValoresFiltro.mes); // Actualiza el mes
     }
