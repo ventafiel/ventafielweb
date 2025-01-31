@@ -563,7 +563,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
               table.setPageSize(Number(e.target.value))
               setValoresFiltro((prevValue) => ({
                 ...prevValue,
-                rows: Number(e.target.value)
+                rows: Number(e.target.value),
+                page: 1
               }))
 
             }}

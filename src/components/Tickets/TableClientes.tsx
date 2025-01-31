@@ -157,8 +157,8 @@ const TableClientes = ({ param }: Props) => {
   )
 
   const [data, setData] = useState<Cliente[]>([])
-  const [total, setTotal] = useState('');
-  const [oldData, setOldData] = useState<Cliente[]>(data)
+
+  //const [oldData, setOldData] = useState<Cliente[]>(data)
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [visible, setvisible] = useState(true)
@@ -254,10 +254,9 @@ const TableClientes = ({ param }: Props) => {
       const response = await GetClientes(params);
 
       setData(response.clientes);
-      setOldData(response.clientes);
+
+      // setOldData(response.clientes);
       params.total = response.count;
-      setTotal(response.count)
-      console.debug(response.tCount)
 
     } catch (error) {
       setData([]);
@@ -284,7 +283,7 @@ const TableClientes = ({ param }: Props) => {
 
 
 
-  const _filteredClientes = async (value: string) => {
+  /*const _filteredClientes = async (value: string) => {
     if (value !== undefined) {
       if (value === '0') {
         _getClientes();
@@ -295,7 +294,7 @@ const TableClientes = ({ param }: Props) => {
       }
 
     }
-  };
+  };*/
 
 
   const columns = useMemo<ColumnDef<ClienteWithAction, any>[]>(
@@ -837,7 +836,8 @@ const TableClientes = ({ param }: Props) => {
                 value={params.Tipo}
                 onChange={(e) => {
                   handleInputChange('Tipo', e.target.value);
-                  _filteredClientes(e.target.value);
+
+                  //_filteredClientes(e.target.value);
                   console.log(params);
                 }}
                 fullWidth
@@ -873,6 +873,7 @@ const TableClientes = ({ param }: Props) => {
                 onChange={(e) => {
                   table.setPageSize(Number(e.target.value))
                   params.rows = Number(e.target.value)
+                  params.page = 1
                 }
                 }
                 className='is-[70px]'
@@ -966,7 +967,7 @@ const TableClientes = ({ param }: Props) => {
           component={() =>
             <TablePaginationComponentv2
               table={table}
-              total={params.total}
+              total={Number(params.total)}
               onChange={(e) => {
                 params.page = e
               }}
@@ -977,7 +978,7 @@ const TableClientes = ({ param }: Props) => {
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
-
+            params.page = page
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
