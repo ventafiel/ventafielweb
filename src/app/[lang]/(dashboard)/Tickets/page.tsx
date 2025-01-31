@@ -191,9 +191,9 @@ export default function Tickets() {
   //   )
   // }
 
-  // const fetchData = async () => {
-  //   try {
-  //     const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
+  /*const fetchData = async () => {
+    try {
+      const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
 
   //   } catch (error) {
 
@@ -206,7 +206,7 @@ export default function Tickets() {
   //   return { data }
   // }
 
-  // fetchData()
+  fetchData()*/
 
   // Trae el get Ticket
 

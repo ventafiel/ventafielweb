@@ -4,7 +4,7 @@ import { TicketsApi } from '../ApiConfi'
 
 export const GetAuditoriaTickets = async params => {
   console.log(params)
-  
+
   try {
     console.log({ params })
 
@@ -14,7 +14,6 @@ export const GetAuditoriaTickets = async params => {
         method: 'GET'
       }
     )
-    
 
     return response.json()
   } catch (error) {

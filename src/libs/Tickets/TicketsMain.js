@@ -200,6 +200,22 @@ export const GetClientes = async params => {
   }
 }
 
+export const GetGruposClientes = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/GetGrupoCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
 export const GetTicketsVerificacion = async params => {
   try {
     const response = await fetch(
