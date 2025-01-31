@@ -284,122 +284,9 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   }, [ValoresFiltro])
 
-
   useEffect(() => {
-<<<<<<< HEAD
     GetComprobantes();
   }, [ValoresFiltro.page, ValoresFiltro.rows])
-=======
-
-    if (ValoresFiltro.anio) {
-      handleAnioState(ValoresFiltro.anio); // Actualiza el año
-    }
-    if (ValoresFiltro.mes) {
-      handleMesState(ValoresFiltro.mes); // Actualiza el mes
-    }
-
-    params.year = ValoresFiltro.anio || '';
-    params.month = ValoresFiltro.mes || '';
-
-    GetAllComprobantes(params).then(response => {
-      if (Array.isArray(response)) {
-
-        setData(response)
-      }
-    })
-  }, [ValoresFiltro.mes, ValoresFiltro.anio])
-
-  function hasFilters<T>(comprobantes: T[], values: string[], property: string[]) {
-    return comprobantes.filter(item =>
-      property.every((property, index) =>
-        (item as Record<string, string>)[property] === values[index]
-      )
-    );
-  }
-
-
-  async function filterData(data: FacturaType[]): Promise<FacturaType[]> {
-    const filters: string[] = []
-    const filtersProp: string[] = []
-
-
-    if (ValoresFiltro.nombre_cliente?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.nombre_cliente?.nombre_cliente)) {
-        filters.push(ValoresFiltro.nombre_cliente?.nombre_cliente)
-        filtersProp.push('nombre_cliente')
-      }
-    }
-
-    if (ValoresFiltro.operario?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.operario?.operario)) {
-        filters.push(ValoresFiltro.operario?.operario)
-        filtersProp.push('operario')
-      }
-
-    }
-
-    if (ValoresFiltro.producto?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.producto?.producto)) {
-        filters.push(ValoresFiltro.producto?.producto)
-        filtersProp.push('producto')
-      }
-    }
-
-    if (ValoresFiltro.rnc?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.rnc?.rnc)) {
-        filters.push(ValoresFiltro.rnc?.rnc);
-        filtersProp.push('rnc')
-      }
-    }
-
-    if (ValoresFiltro.terminal?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.terminal?.terminal)) {
-        filters.push(ValoresFiltro.terminal?.terminal)
-        filtersProp.push('terminal')
-      }
-    }
-
-    if (ValoresFiltro.tiposFacturas?.tipos?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.tiposFacturas?.tipos?.nombre)) {
-        filters.push(ValoresFiltro.tiposFacturas?.tipos?.nombre)
-        filtersProp.push('tipoFactura')
-      }
-    }
-
-    if (ValoresFiltro.metodoPago?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.metodoPago?.valor)) {
-        filters.push(ValoresFiltro.metodoPago?.valor)
-        filtersProp.push('formaPago')
-      }
-    }
-
-    if (ValoresFiltro.nombre_cliente?.allSelected
-      && ValoresFiltro.operario?.allSelected
-      && ValoresFiltro.producto?.allSelected
-      && ValoresFiltro.rnc?.allSelected
-      && ValoresFiltro.terminal?.allSelected
-      && ValoresFiltro.tiposFacturas?.tipos?.allSelected
-      && ValoresFiltro.metodoPago?.allSelected) {
-      return data;
-    }
-
-    return hasFilters<FacturaType>(data, filters, filtersProp);
-  }
-
-  const handleClick = async () => {
-    handleAnioState('');
-    handleMesState('');
-    setAño(ValoresFiltro.anio || '')
-    setMes(ValoresFiltro.mes || '')
-
-    const res = await GetAllComprobantes(params) as FacturaType[];
-
-    const filteredRes = await filterData(res);
-
-    setData(filteredRes);
-  }
-
->>>>>>> 420ceedfd95f7654d400c28c7799e9cb196c9bde
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -686,17 +573,9 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-<<<<<<< HEAD
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { GetComprobantes() }}>
-=======
-          <Button
-            startIcon={<i className='tabler-search' />}
-            className='is-full sm:is-auto'
-            onClick={handleClick}>
->>>>>>> 420ceedfd95f7654d400c28c7799e9cb196c9bde
             Buscar
           </Button>
-
           <div className='step-4'>
             <Buttonexport data={data} />
           </div>
