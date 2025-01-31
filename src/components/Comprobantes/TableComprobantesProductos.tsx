@@ -401,7 +401,10 @@ const TableComprobantesProductos = ({ ProductosData }: any) => {
         </table>
       </div>
       <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
+        component={() =>
+          <TablePaginationComponent
+            table={table}
+          />}
         count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}

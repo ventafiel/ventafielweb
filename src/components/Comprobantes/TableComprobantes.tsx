@@ -42,7 +42,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { FacturaType } from '@/types/apps/Comprobantes/ComprobantesTypes'
@@ -77,6 +76,7 @@ import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
 import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import { ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
+import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -174,49 +174,18 @@ const yearsList = getYearsList()
 */
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
-/*type ComprobantesListTableProps = {
-  handleAñoState: (state: string) => void
-  handleMesState: (state: string) => void
-}*/
-
-
-//const ComprobantesListTable = ({ handleAñoState, handleMesState }: ComprobantesListTableProps) => {
-
-
-
-
 const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [ValoresFiltro] = useAtom(ResValoresFiltro);
+  const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [año, setAño] = useState<string>(ValoresFiltro.anio || '')
-  const [mes, setMes] = useState<string>(ValoresFiltro.mes || '')
+  const [año] = useState<number>(Number(ValoresFiltro.anio) || (new Date()).getFullYear())
+  const [mes] = useState<number>(Number(ValoresFiltro.mes) || (new Date()).getMonth() + 1)
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
 
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
-
-  // const [ValoresFiltro] = useAtom(ResValoresFiltro);
-
-
-  /*const handleClick = async () => {
-    try {
-
-      const result = await GetAllConsumos(ValoresFiltro)
-
-      setData(result)
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-    }
-  }*/
-
-  /* useEffect(() => {
-     const filteredData = ProductosData
- 
-     setData(filteredData)
-   }, [ProductosData, setData])*/
 
   useEffect(() => {
     setDataFiltro(FiltroData)
@@ -225,141 +194,99 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   //const [FiltroData, SetFiltroData] = useState([])
 
   const [data, setData] = useState<Array<FacturaType>>([])
-  const [page, setPage] = useState(1);
-  const [rows, setRows] = useState(10);
 
   const params = {
     rnc: Values.rnc,
     clienteId: Values.clienteId,
     month: mes,
     year: año,
-    page: page,
-    rows: rows
+    page: 1,
+    rows: 10,
+    forma_pago: '',
+    nombre_cliente: '',
+    rnc_cliente: '',
+    tipofactura: 0,
+    producto: '',
+    terminal: '',
+    operario: '',
+
   }
+
+  const [total, setTotal] = useState(0);
 
 
   useEffect(() => {
-    handleAnioState(año)
+    handleAnioState(String(año))
   }, [año])
 
   useEffect(() => {
-    handleMesState(mes)
+    handleMesState(String(mes))
   }, [mes])
-
 
   // Hooks
   // const { lang: locale } = useParams()
 
-  //const [ValoresFiltro] = useAtom(ResValoresFiltro);
+  //TODO: traer comprobantes
 
   const GetComprobantes = async () => {
-    const res = await GetAllComprobantes(params);
 
-    setData(res);
+    setData(Array(params.rows).fill({
+      tipoFactura: "Cargando...",
+      numero: "Cargando...",
+      fecha: "Cargando...",
+      rnc: "Cargando...",
+      rnc_cliente: "Cargando...",
+      referencia: "Cargando...",
+      nombre_cliente: "Cargando...",
+      tarjetaHabiente: "Cargando...",
+      identificacion: "Cargando...",
+      producto: "Cargando...",
+      tarjetaid: "Cargando...",
+      cantidad: 0,
+      monto: 0,
+      impuesto: 0,
+      total: 0,
+      terminal: "Cargando...",
+      operario: "Cargando...",
+      grupo: "Cargando...",
+      kilometraje: "Cargando...",
+      rendimiento: "Cargando...",
+      estado: "Cargando...",
+      propina: 0,
+      fecha_vence: "Cargando...",
+      formapago: "Cargando..."
+    }))
+
+    try {
+      const res = await GetAllComprobantes(params);
+
+      setData(res.comprobantes);
+      setTotal(res.total);
+    } catch (e) {
+      setData([]);
+      console.error(e)
+    }
   }
 
+  //TODO: Se utiliza atom como manejador de estado para comunicarnos con el componente de los filtros >ListTableOptions
+  useEffect(() => {
+    params.year = Number(ValoresFiltro.anio);
+    params.month = Number(ValoresFiltro.mes);
+    params.page = ValoresFiltro.page;
+    params.rows = ValoresFiltro.rows;
+    params.forma_pago = (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '';
+    params.nombre_cliente = (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '';
+    params.rnc_cliente = ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '';
+    params.tipofactura = ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo);
+    params.producto = ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '';
+    params.terminal = ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '';
+    params.operario = ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || '';
 
+  }, [ValoresFiltro])
 
   useEffect(() => {
-    params.year = ValoresFiltro.anio || '';
-    params.month = ValoresFiltro.mes || '';
-
     GetComprobantes();
-  }, [ValoresFiltro.mes, ValoresFiltro.anio])
-
-  useEffect(() => {
-    GetComprobantes();
-
-  }, [page, rows])
-
-  function hasFilters<T>(comprobantes: T[], values: string[], property: string[]) {
-    return comprobantes.filter(item =>
-      property.every((property, index) =>
-        (item as Record<string, string>)[property] === values[index]
-      )
-    );
-  }
-
-
-  async function filterData(data: FacturaType[]): Promise<FacturaType[]> {
-    const filters: string[] = []
-    const filtersProp: string[] = []
-
-
-    if (ValoresFiltro.nombre_cliente?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.nombre_cliente?.nombre_cliente)) {
-        filters.push(ValoresFiltro.nombre_cliente?.nombre_cliente)
-        filtersProp.push('nombre_cliente')
-      }
-    }
-
-    if (ValoresFiltro.operario?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.operario?.operario)) {
-        filters.push(ValoresFiltro.operario?.operario)
-        filtersProp.push('operario')
-      }
-
-    }
-
-    if (ValoresFiltro.producto?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.producto?.producto)) {
-        filters.push(ValoresFiltro.producto?.producto)
-        filtersProp.push('producto')
-      }
-    }
-
-    if (ValoresFiltro.rnc?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.rnc?.rnc)) {
-        filters.push(ValoresFiltro.rnc?.rnc);
-        filtersProp.push('rnc')
-      }
-    }
-
-    if (ValoresFiltro.terminal?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.terminal?.terminal)) {
-        filters.push(ValoresFiltro.terminal?.terminal)
-        filtersProp.push('terminal')
-      }
-    }
-
-    if (ValoresFiltro.tiposFacturas?.tipos?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.tiposFacturas?.tipos?.nombre)) {
-        filters.push(ValoresFiltro.tiposFacturas?.tipos?.nombre)
-        filtersProp.push('tipoFactura')
-      }
-    }
-
-    if (ValoresFiltro.metodoPago?.allSelected === false) {
-      if (!filters.includes(ValoresFiltro.metodoPago?.valor)) {
-        filters.push(ValoresFiltro.metodoPago?.valor)
-        filtersProp.push('formaPago')
-      }
-    }
-
-    if (ValoresFiltro.nombre_cliente?.allSelected
-      && ValoresFiltro.operario?.allSelected
-      && ValoresFiltro.producto?.allSelected
-      && ValoresFiltro.rnc?.allSelected
-      && ValoresFiltro.terminal?.allSelected
-      && ValoresFiltro.tiposFacturas?.tipos?.allSelected
-      && ValoresFiltro.metodoPago?.allSelected) {
-      return data;
-    }
-
-    return hasFilters<FacturaType>(data, filters, filtersProp);
-  }
-
-  const handleClick = async () => {
-    setAño(ValoresFiltro.anio || '')
-    setMes(ValoresFiltro.mes || '')
-
-    const res = await GetAllComprobantes(params) as FacturaType[];
-
-    const filteredRes = await filterData(res);
-
-    setData(filteredRes);
-  }
-
+  }, [ValoresFiltro.page, ValoresFiltro.rows])
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -601,13 +528,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
-  /*const OnclickHandler = async () => {
-    const result = await GetAllFiltrosConsumos(Values.rnc)
-
-    SetFiltroData(...[result])
-    setOpenCreate(true)
-  }*/
-
   const OncloseHandler = () => {
     setOpenCreate(false)
   }
@@ -634,12 +554,18 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
           <Typography className='hidden sm:block'>Show</Typography>
+
+          {/*//TODO:  2. Componente encargado de elegir el numero que se quiere traer de filas, el onChange dispara el cambio de rows*/}
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
             onChange={(e) => {
               table.setPageSize(Number(e.target.value))
-              setRows(Number(e.target.value))
+              setValoresFiltro((prevValue) => ({
+                ...prevValue,
+                rows: Number(e.target.value)
+              }))
+
             }}
             className='is-[70px]'
           >
@@ -647,7 +573,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { GetComprobantes() }}>
             Buscar
           </Button>
           <div className='step-4'>
@@ -658,10 +584,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             startIcon={<i className='tabler-plus' />}
             className='is-full sm:is-auto step-5'
 
-          /* onClick={
-
-           OnclickHandler
-           }*/
           >
             Crear Factura
           </Button>
@@ -723,13 +645,30 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         </table>
       </div>
       <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
+        component={() =>
+
+          //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
+          //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
+          <TablePaginationComponentv2
+            table={table}
+            total={total}
+            onChange={(e) => {
+              setValoresFiltro((prevValue) => ({
+                ...prevValue,
+                page: e
+              }))
+            }}
+            selectedPage={ValoresFiltro.page}
+          />}
         count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {
           table.setPageIndex(page)
-          setPage(page)
+          setValoresFiltro((prevValue) => ({
+            ...prevValue,
+            page: page
+          }))
         }}
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />

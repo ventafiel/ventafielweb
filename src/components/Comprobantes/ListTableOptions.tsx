@@ -259,7 +259,10 @@ export const ListTableOptions = ({ FiltroData, title, formaPago }: { FiltroData:
                 allSelected: Boolean([...metodosPago].map(x => x.metodo))
             },
             mes: mesV,
-            anio: anioV
+            anio: anioV,
+            page: 1,
+            rows: 10
+
         });
     }, [FiltroData, dataFiltro])
 
