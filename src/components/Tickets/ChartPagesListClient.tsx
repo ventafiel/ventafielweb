@@ -2,7 +2,6 @@
 
 import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
-import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
 // import ChartsStatus from '@/components/Tickets/'
 
@@ -11,9 +10,10 @@ import { GetClientes, GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
 import CardStatVertical from '@/components/card-statistics/Vertical'
-import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
+import LineAreaYearlySalesChartv2 from '../LoyaltyComponents/Clientes/LineAreaMonthlySalesChartv2'
+import SalesOverviewv2 from '../MyCompanyComponets/Terminales/SalesOverviewv2'
+import LineAreaDailySalesChartv2 from './LineAreaDailySalesChartv2'
 
 type TicketData = {
   ticketsActivos: number
@@ -76,25 +76,26 @@ export default function ChartPagesListClient({ isTickets }: props) {
 
   useEffect(() => {
     GetClientes(params2).then(resp => {
-      setCxc(resp.totalCxc)
+      const totalCxc = resp.totalCxc ?? 0;
 
-      //Aplicar lógica correspondiente al porcentaje de cuentas por cobrar y eliminar la actual
-      //setPercentageCxC()
+      setCxc(totalCxc);
 
-      if (resp.totalCxc >= 1000000) {
-        setPercentageCxC(`${(resp.totalCxc / 1000000).toFixed(0)}%`)
-
-      } else if (resp.totalCxc >= 1000) {
-        setPercentageCxC(`${(resp.totalCxc / 1000).toFixed(0)}%`);
+      if (totalCxc >= 1000000) {
+        setPercentageCxC(`${(totalCxc / 1000000).toFixed(0)}%`);
+      } else if (totalCxc >= 1000) {
+        setPercentageCxC(`${(totalCxc / 1000).toFixed(0)}%`);
+      } else {
+        setPercentageCxC("0%");
       }
 
-      setTCredito(`${resp.totalCredito}`)
-      setTPrepago(`${resp.totalPrepago}`)
-      setTotalDisponible(`${resp.totalDisponible}`)
-      setTotalLimiteC(resp.totalLimiteCredito)
-      setTotalClientes(resp.total)
-    })
-  }, [])
+      setTCredito(`${resp.totalCredito ?? 0}`);
+      setTPrepago(`${resp.totalPrepago ?? 0}`);
+      setTotalDisponible(`${resp.totalDisponible ?? 0}`);
+      setTotalLimiteC(resp.totalLimiteCredito ?? 0);
+      setTotalClientes(resp.total ?? 0);
+    });
+  }, [params2]);
+
 
   useEffect(() => {
     console.log(ticketsCardsRequest.ticketsActivosPorMes.map(items => items.count))
@@ -140,7 +141,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
     <>
       {/* <Grid container spacing={6}> */}
       <Grid item xs={12} sm={6} md={4}>
-        <SalesOverview
+        <SalesOverviewv2
           Total={
             (isTickets) ?
               String(ticketsCardsRequest.totalTickets)
@@ -248,7 +249,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={2}>
-        <LineAreaYearlySalesChart
+        <LineAreaYearlySalesChartv2
           title={
             (isTickets) ?
               'Puntos Emitidos'
@@ -273,7 +274,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
       </Grid>
 
       <Grid item xs={12} sm={6} md={4}>
-        <LineAreaDailySalesChart
+        <LineAreaDailySalesChartv2
           series={series!}
           avatarIcon='tabler-users'
           title={
@@ -290,7 +291,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
               formatNumber(totalClientes)
           }
           coloricon='primary'
-        ></LineAreaDailySalesChart>
+        ></LineAreaDailySalesChartv2>
       </Grid>
       {/* </Grid> */}
     </>

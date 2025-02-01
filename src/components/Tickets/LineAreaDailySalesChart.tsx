@@ -24,7 +24,7 @@ const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart
 
 type Props = {
   title: string
-  Porcertanje: string
+  Porcertanje: number
   series: Array<{ data: number[] }>
   avatarColor: any
   avatarIcon: string
