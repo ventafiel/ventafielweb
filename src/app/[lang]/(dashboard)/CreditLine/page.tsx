@@ -1,5 +1,3 @@
-'use client'
-
 import FormValidationBasic from '@/components/LineaDeCredito/Provedor/Cliente/FormValidationBasic'
 import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
 
