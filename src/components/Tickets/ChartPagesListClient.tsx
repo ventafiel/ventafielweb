@@ -76,25 +76,26 @@ export default function ChartPagesListClient({ isTickets }: props) {
 
   useEffect(() => {
     GetClientes(params2).then(resp => {
-      setCxc(resp.totalCxc)
+      const totalCxc = resp.totalCxc ?? 0;
 
-      //Aplicar lógica correspondiente al porcentaje de cuentas por cobrar y eliminar la actual
-      //setPercentageCxC()
+      setCxc(totalCxc);
 
-      if (resp.totalCxc >= 1000000) {
-        setPercentageCxC(`${(resp.totalCxc / 1000000).toFixed(0)}%`)
-
-      } else if (resp.totalCxc >= 1000) {
-        setPercentageCxC(`${(resp.totalCxc / 1000).toFixed(0)}%`);
+      if (totalCxc >= 1000000) {
+        setPercentageCxC(`${(totalCxc / 1000000).toFixed(0)}%`);
+      } else if (totalCxc >= 1000) {
+        setPercentageCxC(`${(totalCxc / 1000).toFixed(0)}%`);
+      } else {
+        setPercentageCxC("0%");
       }
 
-      setTCredito(`${resp.totalCredito}`)
-      setTPrepago(`${resp.totalPrepago}`)
-      setTotalDisponible(`${resp.totalDisponible}`)
-      setTotalLimiteC(resp.totalLimiteCredito)
-      setTotalClientes(resp.total)
-    })
-  }, [])
+      setTCredito(`${resp.totalCredito ?? 0}`);
+      setTPrepago(`${resp.totalPrepago ?? 0}`);
+      setTotalDisponible(`${resp.totalDisponible ?? 0}`);
+      setTotalLimiteC(resp.totalLimiteCredito ?? 0);
+      setTotalClientes(resp.total ?? 0);
+    });
+  }, [params2]);
+
 
   useEffect(() => {
     console.log(ticketsCardsRequest.ticketsActivosPorMes.map(items => items.count))
