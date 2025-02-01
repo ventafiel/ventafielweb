@@ -13,6 +13,8 @@ export type AppCRMTypes = {
   responsible?: Responsible
   responsibleId?: number
   lastStausUpdatedDate?: Date
+  prospectCode?: string
+  internalCategory?: number
 }
 
 export type AppCRMValidationTypes = {
@@ -108,4 +110,9 @@ export type AppsStoresCategories = {
   examples: string
   storeFrom: number
   isEneabled: boolean
+}
+
+export type ProspectsSelector = {
+  companyName?: string
+  contactCode?: string
 }

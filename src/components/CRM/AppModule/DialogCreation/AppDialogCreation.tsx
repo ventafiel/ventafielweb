@@ -10,13 +10,14 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import Swal from 'sweetalert2'
 
+
 // import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 
 //import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
-import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes } from '@/types/apps/CRM/AppCRMTypes';
-import { PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
+import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector } from '@/types/apps/CRM/AppCRMTypes';
+import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
@@ -29,7 +30,8 @@ import TableHistoryStatusApp from './TableHistoryStatusAppCRM';
 import CustomTextField from '@/@core/components/mui/TextField'
 import { /*atom,*/ useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
-import { moduleFromAtom } from '../Atoms';
+import { /*moduleFromAtom,*/ ProspectContactCode } from '../Atoms';
+import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
 
 
 
@@ -84,9 +86,10 @@ type props = {
     CloseDialog: (isopen: boolean) => void
     whatIsThisFor: number
     dataForForm: AppCRMTypes | undefined
+    disableProspectSelector: boolean
 }
 
-export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {} }: props) {
+export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false }: props) {
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
     const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
@@ -95,7 +98,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [formValidation, setFormValidation] = useAtom<AppCRMValidationTypes>(initialvalidation)
     const resetFormValidation = useResetAtom(initialvalidation)
     const params = useParams();
-    const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
+
+    // const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
+    const [prospectSelect, setProspectSelect] = useState<ProspectsSelector[]>([])
+
+    // const [prospectSelected, setProspectSelected] = useState<ProspectsSelector>({ companyName: "", contactCode: "" })
+    const [contactCode, /*setContactCode*/] = useAtom(ProspectContactCode);
+    // const [prospectContactCode, setProspectContactCode] = useState<string | undefined>("")
 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
@@ -107,21 +116,61 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
     }, [dataForForm.appStatus])
 
-    // useEffect(() => {
-    //     setFormData({ ...formData, creatorId: valor.sellerId })
-    // }, [OpenDialog])
 
     useEffect(() => {
-        whatIsThisFor === 0 ? setFormData({ ...formData, creatorId: valor.sellerId }) :
-            setFormData({ ...dataForForm, creatorId: valor.sellerId })
+
+        getProspectos();
+
+        // setProspectContactCode(contactCode)
+        whatIsThisFor === 0 ? setFormData({ ...formData, creatorId: valor.sellerId, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode }) :
+            setFormData({ ...dataForForm, creatorId: valor.sellerId, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode });
+
+        // if (whatIsThisFor === 0 || whatIsThisFor === 2) {
+        //     if (OpenDialog) {
+        //         getAppInfo()
+        //     }
+
+        // }
 
         if (whatIsThisFor === 1) {
             GetAppsStatusHistory(dataForForm.id)
         }
 
-        setmoduleFrom("App")
+        // setProspectContactCode(contactCode)
+
+        //setmoduleFrom("App")
         setOpen(OpenDialog);
     }, [OpenDialog, whatIsThisFor])
+
+    const getProspectos = async () => {
+
+        const param = {
+            companyCode: "TB",
+            pageNumber: 1,
+            typePlan: "",
+            sellerId: "0",
+            supervisorId: 0,
+            currentUserEmail: "abalaguer@tennosbusiness.com"
+        };
+
+        await GetProspectosList(param).then((resp) => {
+            setProspectSelect(resp)
+        })
+    }
+
+    // const getAppInfo = async () => {
+
+    //     const params = {
+    //         ProspectCode: contactCode
+    //     }
+
+    //     await GetAppInfoByProspect(params).then((resp: AppCRMTypes) => {
+    //         console.log("GetAppInfoByProspect: ", resp)
+
+    //         whatIsThisFor === 0 ? setFormData({ ...resp, creatorId: valor.sellerId, prospectCode: !!contactCode? contactCode : dataForForm.prospectCode }) :
+    //             setFormData({ ...resp, creatorId: valor.sellerId, prospectCode: !!contactCode? contactCode : dataForForm.prospectCode });
+    //     })
+    // }
 
     // useEffect(() => {
     //     if (whatIsThisFor === 1) {
@@ -172,14 +221,14 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
     }
 
-    const validate_clientName = () => {
-        if (!formData.clientName) {
-            setFormValidation({ ...formValidation, clientName: false, clientNameText: "El nombre del Cliente es requerido" })
-        }
-        else {
-            setFormValidation({ ...formValidation, clientName: true, clientNameText: "" })
-        }
-    }
+    // const validate_clientName = () => {
+    //     if (!formData.clientName) {
+    //         setFormValidation({ ...formValidation, clientName: false, clientNameText: "El nombre del Cliente es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, clientName: true, clientNameText: "" })
+    //     }
+    // }
 
     // const validate_responsibleId = () => {
     //     console.log("validating responsible: ", formData.responsibleId)
@@ -237,13 +286,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             isItValid = false
         }
 
-        if (!formData.clientName) {
-            //validate_clientName();
-            errors.clientName = false
-            errors.clientNameText = "El nombre del Cliente es requerido"
+        // if (!formData.clientName) {
+        //     //validate_clientName();
+        //     errors.clientName = false
+        //     errors.clientNameText = "El nombre del Cliente es requerido"
 
-            isItValid = false
-        }
+        //     isItValid = false
+        // }
 
         // if (!formData.responsibleId) {
         //     //validate_clientName();
@@ -257,8 +306,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             ...formValidation,
             appName: errors.appName,
             appNameText: errors.appNameText,
-            clientName: errors.clientName,
-            clientNameText: errors.clientNameText,
+
+            // clientName: errors.clientName,
+            // clientNameText: errors.clientNameText,
             responsibleId: errors.responsibleId,
             responsibleIdText: errors.responsibleIdText
         })
@@ -273,9 +323,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         const isItValid = isFormValid()
 
         if (isItValid) {
-
-
-
             whatIsThisFor === 0 && PostNewApp(formData).then(() => {
 
                 Swal.fire({
@@ -362,7 +409,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 aria-labelledby="customized-dialog-title"
                 open={open}
                 fullWidth
-                maxWidth={whatIsThisFor === 1 ? 'lg' : 'sm'}
+                maxWidth={whatIsThisFor === 1 ? 'lg' : whatIsThisFor === 0 ? 'md' : 'sm'}
 
                 style={{ width: '100%' }}
             >
@@ -455,15 +502,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                     style={{ display: 'flex', justifyContent: 'center' }}
                                 >
                                     <Grid container spacing={2}>
-                                        <Grid item xs={6}>
+                                        <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!formValidation.appName}
                                                 id="outlined-error-helper-text"
                                                 label={TraduccionPages(params).AppModule.VerDetalles.Inputs.NombreApp}
                                                 required
                                                 size='small'
-                                                disabled={whatIsThisFor === 1}
-                                                defaultValue={dataForForm?.appName || ""}
+
+                                                // disabled={(whatIsThisFor === 0 && !!formData.appName) || whatIsThisFor === 1}
+                                                defaultValue={formData.appName || ""}
                                                 onInput={validate_appName}
                                                 onBlur={validate_appName}
                                                 onChange={e => { setFormData({ ...formData, appName: e.target.value }) }}
@@ -473,22 +521,76 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
                                             />
                                         </Grid>
-                                        <Grid item xs={6}>
-                                            <CustomTextField
-                                                error={!formValidation.clientName}
-                                                id="outlined-error-helper-text"
-                                                label={TraduccionPages(params).AppModule.VerDetalles.Inputs.ClienteApp}
-                                                required
+                                        <Grid item xs={4}>
+                                            <CustomTextField select
+                                                label={'Prospecto'/*TraduccionPages(params).AppModule.Tabla.Encabezados[3]*/}
                                                 size='small'
-                                                disabled={whatIsThisFor === 1}
-                                                defaultValue={dataForForm?.clientName || ""}
-                                                onInput={validate_clientName}
-                                                onBlur={validate_clientName}
-                                                onChange={e => { setFormData({ ...formData, clientName: e.target.value }) }}
+                                                style={{ width: '100%' }}
+                                                fullWidth
+                                                defaultValue={formData.prospectCode}
+                                                value={formData.prospectCode}
+                                                onChange={e => { setFormData({ ...formData, prospectCode: e.target.value }) }} className='is-[250px]'
+                                                disabled={disableProspectSelector}
 
-                                                // defaultValue="Hello World"
-                                                helperText={formValidation.clientNameText}
-                                            />
+                                            >
+                                                {
+                                                    prospectSelect.map((prospect) => (
+                                                        <MenuItem key={prospect.contactCode} value={prospect.contactCode} >
+                                                            {prospect.companyName}
+                                                        </MenuItem>
+                                                    ))
+                                                }
+
+                                                {/* {supervisores.map(option => (
+                                            <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                                                <div className='flex items-center'>
+                                                    <div className='mr-2'>
+                                                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                                                    </div>
+                                                    <span>{option.supervisorData.nombre}</span>
+                                                </div>
+                                            </MenuItem>
+                                        ))} */}
+                                            </CustomTextField>
+                                        </Grid>
+                                        <Grid item xs={4}>
+                                            <CustomTextField select
+                                                fullWidth
+                                                style={{ width: '100%' }}
+                                                label='Categoria'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
+                                                size='small'
+                                                defaultValue={formData.internalCategory}
+                                                value={formData.internalCategory}
+                                                onChange={e => { setFormData({ ...formData, internalCategory: Number(e.target.value) }) }}
+
+                                                // disabled={(whatIsThisFor === 0 && !!formData.internalCategory) || whatIsThisFor === 1}
+                                                className='is-[250px]'
+                                            >
+
+                                                <MenuItem value={1} >
+                                                    Ventafiel-R
+                                                    {/* {TraduccionPages(params).AppModule.Status_list[3]} */}
+                                                </MenuItem>
+                                                <MenuItem value={2} >
+                                                    Ventafiel-PS
+                                                    {/* {TraduccionPages(params).AppModule.Status_list[4]} */}
+                                                </MenuItem>
+                                                <MenuItem value={3} >
+                                                    Ventafiel-ES
+                                                    {/* {TraduccionPages(params).AppModule.Status_list[5]} */}
+                                                </MenuItem>
+
+                                                {/* {supervisores.map(option => (
+                                            <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                                                <div className='flex items-center'>
+                                                    <div className='mr-2'>
+                                                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                                                    </div>
+                                                    <span>{option.supervisorData.nombre}</span>
+                                                </div>
+                                            </MenuItem>
+                                        ))} */}
+                                            </CustomTextField>
                                         </Grid>
                                         {
                                             whatIsThisFor === 1 &&

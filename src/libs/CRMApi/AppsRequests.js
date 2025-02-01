@@ -21,7 +21,32 @@ export const GetAppsList = async (params) => {
       }
     )
 
+    if (!response.ok) {
+      throw await response.json()
+    }
+
     return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAppInfoByProspect = async (params) => {
+  try {
+    let url = `${CrmApi}/CRM/AppsInfo/GetAppInfoByProspect?ProspectCode=${params.ProspectCode}`
+
+    const response = await fetch( url
+      ,
+     {
+       method: 'GET'
+     }
+   )
+
+   if (!response.ok) {
+    throw await response.json()
+  }
+
+    return response.json();
   } catch (error) {
     throw new Error(error)
   }

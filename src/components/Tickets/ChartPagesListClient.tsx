@@ -2,7 +2,6 @@
 
 import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
-import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
 // import ChartsStatus from '@/components/Tickets/'
 
@@ -11,9 +10,10 @@ import { GetClientes, GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
 import CardStatVertical from '@/components/card-statistics/Vertical'
-import LineAreaYearlySalesChart from '@/components/LoyaltyComponents/Clientes/LineAreaMonthlySalesChart'
+import LineAreaYearlySalesChartv2 from '../LoyaltyComponents/Clientes/LineAreaMonthlySalesChartv2'
+import SalesOverviewv2 from '../MyCompanyComponets/Terminales/SalesOverviewv2'
+import LineAreaDailySalesChartv2 from './LineAreaDailySalesChartv2'
 
 type TicketData = {
   ticketsActivos: number
@@ -141,7 +141,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
     <>
       {/* <Grid container spacing={6}> */}
       <Grid item xs={12} sm={6} md={4}>
-        <SalesOverview
+        <SalesOverviewv2
           Total={
             (isTickets) ?
               String(ticketsCardsRequest.totalTickets)
@@ -249,7 +249,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={2}>
-        <LineAreaYearlySalesChart
+        <LineAreaYearlySalesChartv2
           title={
             (isTickets) ?
               'Puntos Emitidos'
@@ -274,7 +274,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
       </Grid>
 
       <Grid item xs={12} sm={6} md={4}>
-        <LineAreaDailySalesChart
+        <LineAreaDailySalesChartv2
           series={series!}
           avatarIcon='tabler-users'
           title={
@@ -291,7 +291,7 @@ export default function ChartPagesListClient({ isTickets }: props) {
               formatNumber(totalClientes)
           }
           coloricon='primary'
-        ></LineAreaDailySalesChart>
+        ></LineAreaDailySalesChartv2>
       </Grid>
       {/* </Grid> */}
     </>

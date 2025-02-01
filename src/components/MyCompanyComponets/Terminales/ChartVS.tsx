@@ -29,7 +29,7 @@ type Props = {
   porcertaje: string
   SubVporcertaje: string
   SubSporcertaje: string
-  valor: number
+  valor: string
 }
 
 const SalesOverview = ({
@@ -89,7 +89,7 @@ const SalesOverview = ({
             </Typography>
           </div>
         </div>
-        <LinearProgress value={valor} color='info' variant='determinate' className='bs-2.5' />
+        <LinearProgress value={Number(valor)} color='info' variant='determinate' className='bs-2.5' />
       </CardContent>
     </Card>
   )

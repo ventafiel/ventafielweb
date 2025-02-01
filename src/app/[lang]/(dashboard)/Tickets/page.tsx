@@ -195,16 +195,16 @@ export default function Tickets() {
     try {
       const fetchData = await UseFidelizacionHook(GetTickets, ticketsParams)
 
-    } catch (error) {
+  //   } catch (error) {
 
-    }
+  //   }
 
-    useEffect(() => {
-      fetchData()
-    }, [])
+  //   useEffect(() => {
+  //     fetchData()
+  //   }, [])
 
-    return { data }
-  }
+  //   return { data }
+  // }
 
   fetchData()*/
 
@@ -233,11 +233,11 @@ export default function Tickets() {
 
   // },[])
 
-  useEffect(() => {
-    if (ticketsCardsRequest) {
-      console.log(ticketsCardsRequest.ticketVendidosPorMes, 'ESTA ES LA DATA')
-    }
-  }, [ticketsCardsRequest])
+  // useEffect(() => {
+  //   if (ticketsCardsRequest) {
+  //     console.log(ticketsCardsRequest.ticketVendidosPorMes, 'ESTA ES LA DATA')
+  //   }
+  // }, [ticketsCardsRequest])
 
   const FiltersCall = async function (
     branch: string,

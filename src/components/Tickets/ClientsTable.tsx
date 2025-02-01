@@ -39,7 +39,6 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import type { Cliente, Filtros } from '@/types/apps/LineaDeCredito/Cliente'
 
@@ -76,6 +75,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { useParams } from 'next/navigation'
 import { GetGruposClientes } from '@/libs/Tickets/TicketsMain'
 import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
+import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -1092,7 +1092,7 @@ const ClientsTable = ({ isTickets }: ClientsTableProps) => {
         </div>
         <TablePagination
           component={() =>
-            <TablePaginationComponent
+            <TablePaginationComponentv2
               total={130}
               table={table}
               onChange={() => { }}
