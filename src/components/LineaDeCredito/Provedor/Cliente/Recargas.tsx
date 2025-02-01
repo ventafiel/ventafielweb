@@ -46,7 +46,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 //import type { Locale } from '@configs/i18n'
@@ -70,6 +69,7 @@ import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 import { CircularProgress, Grid } from '@mui/material'
 import LineAreaYearlySalesChart from './Cards/LineAreaYearlySalesChartLinea'
 import { GetCreditLineRechargeCards } from '@/libs/CreditcLine/CreditLineCards'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -146,10 +146,10 @@ const TableSupport = () => {
   const _getCreditLineRechargeCards = async () => {
     const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
 
-    setRecargaSemana(res.recargaSemana || '0')
-    setRecargasHoy(res.setRecargasHoy || '0')
-    setRecargasMes(res.recargasMes || '0')
-    setTotalRecargas(res.totalRecargas || '0')
+    setRecargaSemana(res.recargaSemana ?? '0')
+    setRecargasHoy(res.setRecargasHoy ?? '0')
+    setRecargasMes(res.recargasMes ?? '0')
+    setTotalRecargas(res.totalRecargas ?? '0')
 
   }
 
@@ -519,7 +519,7 @@ const TableSupport = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} total={20} selectedPage={1} onChange={() => { }} />}
+          component={() => <TablePaginationComponentv2 table={table} total={20} selectedPage={1} onChange={() => { }} />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}

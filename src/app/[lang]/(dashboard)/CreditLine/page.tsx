@@ -9,6 +9,5 @@ export default function CreditLine() {
         <Navigation />
       </div>
     </div>
-    </div >
   )
 }
