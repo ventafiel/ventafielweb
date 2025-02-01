@@ -8,7 +8,15 @@ export const GetClientes = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(params)
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        clienteid: params.clienteid,
+        estado: params.estado,
+        fechaCreacion: params.fechaCreacion,
+        usuarioid: params.usuarioid,
+        rows: params.rows,
+        page: params.page
+      })
     })
 
     return respuesta.json()
