@@ -125,7 +125,7 @@ const ConsumosClientes = () => {
   //const [data, setData] = useState([])
   const data: any = []
 
-  useEffect(() => {}, [])
+  useEffect(() => { }, [])
 
   const [globalFilter, setGlobalFilter] = useState('')
 

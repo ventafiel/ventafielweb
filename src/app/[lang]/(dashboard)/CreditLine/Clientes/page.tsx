@@ -5,7 +5,7 @@ import ClientsTable from '@/components/LineaDeCredito/Provedor/Cliente/ClientsTa
 export default function CreditLine() {
     return (
         <div>
-            <ClientsTable />
+            <ClientsTable isTickets={false} />
         </div>
     )
 }

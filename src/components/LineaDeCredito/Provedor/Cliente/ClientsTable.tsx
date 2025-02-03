@@ -77,6 +77,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 //import { useParams } from 'next/navigation'
 import { GetGruposClientes } from '@/libs/Tickets/TicketsMain'
 import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
+import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -146,10 +147,13 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 */
+interface props {
+  isTickets: boolean
+}
 
 const columnHelper = createColumnHelper<ClienteWithAction>()
 
-const TableClientes = () => {
+const TableClientes = ({ isTickets }: props) => {
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -766,9 +770,11 @@ const TableClientes = () => {
           setCxcDialog(false)
         }}
       />
-      {/*<Grid container spacing={6}>
-        <ChartPagesListClient />
-      </Grid>*/}
+      <Grid container spacing={6}>
+        <ChartPagesListClient
+          isTickets={isTickets}
+        />
+      </Grid>
 
       <br />
       <Card>
