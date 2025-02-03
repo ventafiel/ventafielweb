@@ -30,7 +30,9 @@ export type resFiltro = {
         nombre_cliente: string,
         allSelected: boolean
     }
-    metodoPago?: formasPago
+    metodoPago?: formasPago,
+    rows: number,
+    page: number
 }
 
 
@@ -45,8 +47,8 @@ export const ResValoresFiltro = atom<resFiltro>({
         rnc: '',
         allSelected: false
     },
-    mes: '',
-    anio: '',
+    mes: /*String((new Date).getMonth() + 1)*/ '8',
+    anio: /*String((new Date).getFullYear())*/'2024',
     operario: {
         operario: '',
         allSelected: false
@@ -74,5 +76,7 @@ export const ResValoresFiltro = atom<resFiltro>({
         valor: '',
         metodo: '',
         allSelected: false
-    }
+    },
+    rows: 10,
+    page: 1
 });

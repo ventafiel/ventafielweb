@@ -172,7 +172,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
     )
   }
 
-  useEffect(() => {}, [])
+  useEffect(() => { }, [])
 
   // function onCompanyChange(value: string) {
   //   setcompany(value)

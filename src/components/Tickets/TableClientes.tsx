@@ -37,7 +37,6 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import type { Cliente } from '@/types/apps/Cliente'
 
@@ -70,6 +69,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetEmpresasByEmpresaid } from '@/libs/UserData'
 import Buttonexport from '../utils/Buttonexport'
+import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -157,7 +157,8 @@ const TableClientes = ({ param }: Props) => {
   )
 
   const [data, setData] = useState<Cliente[]>([])
-  const [oldData, setOldData] = useState<Cliente[]>(data)
+
+  //const [oldData, setOldData] = useState<Cliente[]>(data)
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [visible, setvisible] = useState(true)
@@ -178,8 +179,12 @@ const TableClientes = ({ param }: Props) => {
     usuarioid: valor.usuarioid,
     cxcFilter: null,
     estado: null,
-    fechaCorteCxc: null,
-    Tipo: valor.Tipo || null
+    fechaCreacion: null,
+    Tipo: valor.Tipo || null,
+    rows: 10,
+    page: 1,
+    clienteid: valor.clienteId,
+    total: ''
   })
 
   const handleInputChange = (field: keyof any, value: string | number | boolean | Date) => {
@@ -222,13 +227,39 @@ const TableClientes = ({ param }: Props) => {
   }
 
   const _getClientes = async () => {
+
+    setData(Array(10).fill({
+      clienteid: 0,
+      empresaid: 0,
+      nombreCliente: "Cargando...",
+      nombreEmpresa: "Cargando...",
+      clienteRnc: "Cargando...",
+      empresaRnc: "Cargando...",
+      status: "Cargando...",
+      balance_credito: 0,
+      balance_prepago: 0,
+      balance: 0,
+      limite_credito: 0,
+      fecha_limite: null,
+      termino: "Cargando...",
+      balance_cxc: 0,
+      grupo: null,
+      referencia: null,
+      tipo: null,
+      balance_tarjetas: 0,
+      disponible_distribuir: 0,
+    }));
+
     try {
       const response = await GetClientes(params);
 
-      setData(response.clientes || []);
-      setOldData(response.clientes || []);
+      setData(response.clientes);
+
+      // setOldData(response.clientes);
+      params.total = response.count;
 
     } catch (error) {
+      setData([]);
       console.error(error);
     }
   };
@@ -245,14 +276,14 @@ const TableClientes = ({ param }: Props) => {
 
     _getClientes();
 
-  }, [])
+  }, [params.page, params.rows])
   setTimeout(() => {
     setAlert(null)
   }, 8000)
 
 
 
-  const _filteredClientes = async (value: string) => {
+  /*const _filteredClientes = async (value: string) => {
     if (value !== undefined) {
       if (value === '0') {
         _getClientes();
@@ -263,7 +294,7 @@ const TableClientes = ({ param }: Props) => {
       }
 
     }
-  };
+  };*/
 
 
   const columns = useMemo<ColumnDef<ClienteWithAction, any>[]>(
@@ -705,7 +736,7 @@ const TableClientes = ({ param }: Props) => {
         }}
       />
       <Grid container spacing={6}>
-        <ChartPagesListClient />
+        <ChartPagesListClient isTickets={true} />
       </Grid>
 
       <br />
@@ -727,10 +758,7 @@ const TableClientes = ({ param }: Props) => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  GetClientes(params).then(resp => {
-                    console.log(resp)
-                    setData(resp.clientes)
-                  })
+                  _getClientes();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -808,7 +836,8 @@ const TableClientes = ({ param }: Props) => {
                 value={params.Tipo}
                 onChange={(e) => {
                   handleInputChange('Tipo', e.target.value);
-                  _filteredClientes(e.target.value);
+
+                  //_filteredClientes(e.target.value);
                   console.log(params);
                 }}
                 fullWidth
@@ -826,7 +855,7 @@ const TableClientes = ({ param }: Props) => {
             <Grid item xs={12} sm={6} md={4}>
               <AppReactDatepicker
                 boxProps={{ className: 'is-full' }}
-                selected={params.fechaCorteCxc}
+                selected={params.fechaCreacion}
                 id='payment-date'
                 onChange={(date: Date) => handleInputChange('fechaCorteCxc', date)}
                 customInput={<CustomTextField fullWidth label='Fecha Corte CXC' />}
@@ -841,7 +870,12 @@ const TableClientes = ({ param }: Props) => {
               <CustomTextField
                 select
                 value={table.getState().pagination.pageSize}
-                onChange={e => table.setPageSize(Number(e.target.value))}
+                onChange={(e) => {
+                  table.setPageSize(Number(e.target.value))
+                  params.rows = Number(e.target.value)
+                  params.page = 1
+                }
+                }
                 className='is-[70px]'
               >
                 <MenuItem value='10'>10</MenuItem>
@@ -851,6 +885,9 @@ const TableClientes = ({ param }: Props) => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { _getClientes() }}>
+              Buscar
+            </Button>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
@@ -927,12 +964,21 @@ const TableClientes = ({ param }: Props) => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() =>
+            <TablePaginationComponentv2
+              table={table}
+              total={Number(params.total)}
+              onChange={(e) => {
+                params.page = e
+              }}
+              selectedPage={params.page}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
+            params.page = page
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
