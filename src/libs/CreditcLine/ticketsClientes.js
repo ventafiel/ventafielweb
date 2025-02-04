@@ -15,7 +15,10 @@ export const GetClientes = async params => {
         fechaCreacion: params.fechaCreacion,
         usuarioid: params.usuarioid,
         rows: params.rows,
-        page: params.page
+        page: params.page,
+        cxcFilter: params.cxcFilter,
+        fechaCorteCxc: params.fechaCorteCxc,
+        Tipo: params.Tipo
       })
     })
 
