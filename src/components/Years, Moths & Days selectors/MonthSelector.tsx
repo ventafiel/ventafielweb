@@ -27,7 +27,7 @@ const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", 
     }
 
     const getMonths: () => monthObject[] = () => {
-        const months: monthObject[] = [{ month: month[new Date().getMonth()], monthId: new Date().getMonth() }]
+        const months: monthObject[] = [{ month: month[0/*new Date().getMonth()*/], monthId: 0/*new Date().getMonth()*/ }]
 
         for (let i = 1; i <= 11; i++) {
             months.push({ month: month[i], monthId: i })
@@ -39,7 +39,7 @@ const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", 
 
     return (
         <CustomTextField select label={label} fullWidth value={ThisMonth} onChange={e => setActualMonth(e.target.value)} >
-
+            <MenuItem key={-1} value={-1}>Todos los Meses</MenuItem>
             {getMonths().map((month, i) => {
                 return <MenuItem key={i} value={month.monthId}>{month.month}</MenuItem>
             })}
