@@ -379,7 +379,7 @@ const TableSupport = () => {
       title: 'Total de Recargas',
       subheader: 'año actual',
       total: totalRecargas,
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }]
     },
     {
       title: 'Recargas del Mes',
