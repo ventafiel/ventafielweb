@@ -5,7 +5,7 @@ import { ComprobantesApI } from '../ApiConfi'
 export const GetAllComprobantes = async params => {
   try {
     const response = await fetch(
-      `${ComprobantesApI}/comprobante/GetComprobantes?rnc_empresa=${params.rnc}&month=${params.month}&year=${params.year}`,
+      `${ComprobantesApI}/comprobante/GetComprobantes?rnc_empresa=${params.rnc}&clienteid=${params.clienteId}&month=${params.month}&year=${params.year}&rows=${params.rows}&page=${params.page}&forma_pago=${params.forma_pago}&nombre_cliente=${params.nombre_cliente}&rnc_cliente=${params.rnc_cliente}&tipoFactura=${params.tipofactura}&producto=${params.producto}&terminal=${params.terminal}&operario=${params.operario}`,
       {
         method: 'GET'
       }

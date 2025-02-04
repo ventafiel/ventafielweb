@@ -46,7 +46,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 //import type { Locale } from '@configs/i18n'
@@ -69,6 +68,8 @@ import tableStyles from '@core/styles/table.module.css'
 import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 import { CircularProgress, Grid } from '@mui/material'
 import LineAreaYearlySalesChart from './Cards/LineAreaYearlySalesChartLinea'
+import { GetCreditLineRechargeCards } from '@/libs/CreditcLine/CreditLineCards'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -136,6 +137,25 @@ const TableSupport = () => {
   const [rowSelection, setRowSelection] = useState({})
 
   const [data, setData] = useState([])
+  const [recargasHoy, setRecargasHoy] = useState('');
+  const [recargasMes, setRecargasMes] = useState('');
+  const [totalRecargas, setTotalRecargas] = useState('');
+  const [recargaSemana, setRecargaSemana] = useState('');
+
+
+  const _getCreditLineRechargeCards = async () => {
+    const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
+
+    setRecargaSemana(res.recargaSemana ?? '0')
+    setRecargasHoy(res.setRecargasHoy ?? '0')
+    setRecargasMes(res.recargasMes ?? '0')
+    setTotalRecargas(res.totalRecargas ?? '0')
+
+  }
+
+  useEffect(() => {
+    _getCreditLineRechargeCards();
+  })
 
   useEffect(() => {
     GetRequest(valor.clientcode).then(response => {
@@ -358,25 +378,25 @@ const TableSupport = () => {
     {
       title: 'Total de Recargas',
       subheader: 'año actual',
-      total: 28450,
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      total: totalRecargas,
+      series: [{ data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }]
     },
     {
       title: 'Recargas del Mes',
       subheader: 'año actual',
-      total: 28450,
+      total: recargasMes,
       series: [{ data: [12, 0, 10, 0, 0] }]
     },
     {
       title: 'Recargas de la Semana',
       subheader: 'año actual',
-      total: 28450,
+      total: recargaSemana,
       series: [{ data: [12, 0, 10, 0, 0] }]
     },
     {
       title: 'Recargas de Hoy',
       subheader: 'año actual',
-      total: 28450,
+      total: recargasHoy,
       series: [{ data: [12, 0, 10, 0, 0] }]
     }
   ]
@@ -389,7 +409,7 @@ const TableSupport = () => {
             <LineAreaYearlySalesChart
               title={item.title}
               subheader={item.subheader}
-              Total={item.total}
+              Total={Number(item.total)}
               Porcertanje={10}
               series={item.series}
               height='250px'
@@ -499,7 +519,7 @@ const TableSupport = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() => <TablePaginationComponentv2 table={table} total={20} selectedPage={1} onChange={() => { }} />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}

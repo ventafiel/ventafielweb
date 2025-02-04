@@ -233,11 +233,11 @@ export default function Tickets() {
 
   // },[])
 
-  useEffect(() => {
-    if (ticketsCardsRequest) {
-      console.log(ticketsCardsRequest.ticketVendidosPorMes, 'ESTA ES LA DATA')
-    }
-  }, [ticketsCardsRequest])
+  // useEffect(() => {
+  //   if (ticketsCardsRequest) {
+  //     console.log(ticketsCardsRequest.ticketVendidosPorMes, 'ESTA ES LA DATA')
+  //   }
+  // }, [ticketsCardsRequest])
 
   const FiltersCall = async function (
     branch: string,
