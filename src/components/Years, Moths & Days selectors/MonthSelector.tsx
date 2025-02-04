@@ -21,7 +21,6 @@ const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", 
     const [, setThisMonthLabel] = useState<string>(month[new Date().getMonth()])
 
     const setActualMonth = (event: string) => {
-        //console.log('event: ', event)
         setMonth(Number(event))
         setThisMonth(Number(event))
         setThisMonthLabel(month[Number(event)])
@@ -40,7 +39,7 @@ const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", 
 
     return (
         <CustomTextField select label={label} fullWidth value={ThisMonth} onChange={e => setActualMonth(e.target.value)} >
-            <MenuItem key={12} value={12}>Todos los Meses</MenuItem>
+            <MenuItem key={-1} value={-1}>Todos los Meses</MenuItem>
             {getMonths().map((month, i) => {
                 return <MenuItem key={i} value={month.monthId}>{month.month}</MenuItem>
             })}
