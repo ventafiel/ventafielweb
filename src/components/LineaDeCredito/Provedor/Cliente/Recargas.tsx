@@ -136,26 +136,57 @@ const TableSupport = () => {
 
   const [rowSelection, setRowSelection] = useState({})
 
-  const [data, setData] = useState([])
-  const [recargasHoy, setRecargasHoy] = useState('');
-  const [recargasMes, setRecargasMes] = useState('');
-  const [totalRecargas, setTotalRecargas] = useState('');
-  const [recargaSemana, setRecargaSemana] = useState('');
+  interface week {
+    diaSemana: number,
+    monto: number
+  }
 
+  const [data, setData] = useState([])
+
+  interface day {
+    hora: number;
+    monto: number;
+  }
+
+  interface month {
+    dia: number;
+    monto: number;
+  }
+
+  interface year {
+    mes: number;
+    monto: number;
+  }
+
+  interface week {
+    diaSemana: number;
+    monto: number;
+  }
+
+
+  const [recargasHoy, setRecargasHoy] = useState<day[]>([{ hora: 0, monto: 0.0 }]);
+  const [recargasMes, setRecargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
+  const [totalRecargas, setTotalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
+  const [recargaSemana, setRecargaSemana] = useState<week[]>([{ diaSemana: 0, monto: 0.0 }]);
 
   const _getCreditLineRechargeCards = async () => {
-    const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
+    try {
+      const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
 
-    setRecargaSemana(res.recargaSemana ?? '0')
-    setRecargasHoy(res.setRecargasHoy ?? '0')
-    setRecargasMes(res.recargasMes ?? '0')
-    setTotalRecargas(res.totalRecargas ?? '0')
-
+      setRecargasHoy(res.recargasHoy || [{ hora: 0, monto: 0.0 }]);
+      setRecargasMes(res.recargasMes || [{ dia: 0, monto: 0.0 }]);
+      setTotalRecargas(res.totalRecargas || [{ mes: 0, monto: 0.0 }]);
+      setRecargaSemana(res.recargaSemana || [{ diaSemana: 0, monto: 0.0 }]);
+    } catch (error) {
+      console.error("Error al obtener datos de recargas:", error);
+    }
   }
+
 
   useEffect(() => {
     _getCreditLineRechargeCards();
-  })
+  }, []);
+
 
   useEffect(() => {
     GetRequest(valor.clientcode).then(response => {
@@ -215,14 +246,14 @@ const TableSupport = () => {
   // Función para obtener la lista de 5 años con el año actual primero
   /* function getYearsList() {
     const currentYear = new Date().getFullYear() // Año actual
-
+ 
     // Crea una lista de 5 años, comenzando por el año actual
     const yearsList = []
-
+ 
     for (let i = 0; i < 5; i++) {
       yearsList.push(currentYear - i)
     }
-
+ 
     return yearsList
   } */
 
@@ -378,25 +409,25 @@ const TableSupport = () => {
     {
       title: 'Total de Recargas',
       subheader: 'año actual',
-      total: totalRecargas,
+      total: totalRecargas.reduce((acc, item) => acc + item.monto, 0),
       series: [{ data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }]
     },
     {
       title: 'Recargas del Mes',
       subheader: 'año actual',
-      total: recargasMes,
+      total: recargasMes.reduce((acc, item) => acc + item.monto, 0),
       series: [{ data: [12, 0, 10, 0, 0] }]
     },
     {
       title: 'Recargas de la Semana',
       subheader: 'año actual',
-      total: recargaSemana,
+      total: recargaSemana.reduce((acc, item) => acc + item.monto, 0),
       series: [{ data: [12, 0, 10, 0, 0] }]
     },
     {
       title: 'Recargas de Hoy',
       subheader: 'año actual',
-      total: recargasHoy,
+      total: recargasHoy.reduce((acc, item) => acc + item.monto, 0),
       series: [{ data: [12, 0, 10, 0, 0] }]
     }
   ]

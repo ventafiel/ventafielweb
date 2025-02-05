@@ -10,6 +10,8 @@ export const GetAppsList = async (params) => {
 
     url += `&responsibleId=${params.ResponsibleId}`
 
+    url += `&AllMonths=${params.AllMonths}`
+
      if(params.MonthAndYear !== null) {
       url += `&MonthAndYear=${encodeURIComponent(params.MonthAndYear)}`
       }  

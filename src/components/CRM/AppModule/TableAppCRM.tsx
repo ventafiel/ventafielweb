@@ -193,83 +193,16 @@ const TableAppCRM = () => {
     const [CreatorId, setCreatorId] = useState<number>(0)
     const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
 
-
-
-    // const LoadData = async () => {
-
-    //     setData([]);
-
-    //     setIsLoading(true);
-
-    //     try {
-
-    //         let vendorCode = seller;
-
-    //         const param = {
-    //             companyCode: valor.companycode,
-    //             pageNumber: 1,
-    //             typePlan: typePlanFilter,
-    //             sellerId: vendorCode,
-    //             supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
-    //             currentUserEmail: valor.correo
-    //         };
-
-    //         // aplicando algunas validaciones de campos
-
-    //         if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
-
-    //             param.sellerId = '0';
-    //             vendorCode = '0';
-
-    //         }
-
-    //         if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
-
-    //             setIsLoading(false)
-
-    //             return;
-    //         }
-
-    //         /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
-    //           setIsLoading(false);
-
-    //           return;
-    //         } */
-
-    //         if (param.sellerId === '') {
-
-    //             param.sellerId = '0';
-    //         }
-
-    //         if (param.sellerId === '') {
-    //             setData([]);
-
-    //             return;
-    //         }
-
-    //         const response = await GetProspectosList(param);
-
-    //         setIsLoading(false);
-
-    //         if (Array.isArray(response)) {
-    //             setData(response)
-    //         }
-
-    //     } catch (error) {
-    //         console.error('Next Error Le pattern')
-    //     } finally {
-    //         setTimeout(() => {
-    //             setIsLoading(false);
-    //         }, 2000)
-    //     }
-    // }
-
     const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
+        let allMonth: boolean = false
+
         setData([])
         setIsLoading(true);
         const isoDate = date?.toISOString() || null;
 
-        await GetAppsList({ AppStatus: appStatus, MonthAndYear: isoDate, CreatorId: CreatorId, ResponsibleId: ResponsibleId }).then((resp: AppCRMTypes[]) => {
+        if (MonthFilter === -1) { allMonth = true } else { allMonth = false }
+
+        await GetAppsList({ AppStatus: appStatus, MonthAndYear: isoDate, CreatorId: CreatorId, ResponsibleId: ResponsibleId, AllMonths: allMonth }).then((resp: AppCRMTypes[]) => {
 
             setData(resp);
             setIsLoading(false);
@@ -278,13 +211,12 @@ const TableAppCRM = () => {
         })
     }
 
-    // useEffect(() => {
-    //     CallGetAppsList();
 
-    // }, []);
+
 
     useEffect(() => {
-        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
+
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
 
@@ -293,58 +225,6 @@ const TableAppCRM = () => {
         // setData(appListFiltered)
     }, [AppStatus, MonthFilter, YearFilter, CreatorId, ResponsibleId])
 
-    // useEffect(() => {
-
-    // }, [])
-
-
-    // useEffect(() => {
-    //     setIsLoading(true);
-    //     LoadData()
-    // }, [typePlanFilter, seller, update, supervisorId])
-
-
-    // useEffect(() => {
-    //     setSupSellerId(String(supervisorId));
-    // }, [supervisorId])
-
-    // const handleClickOpen = (rowdata: AppCRMTypes, type: number) => {
-
-    //     if (type === 0) {
-    //         setOpenEdit(true);
-    //         setDataForEdit(rowdata);
-    //     } else if (type === 1) {
-    //         setOpenGenerar(true);
-    //         setDataForEdit(rowdata); // Asegúrate de que 'dataEdit' esté definido si es necesario
-    //     } else if (type === 2) {
-
-    //         Swal.fire({
-    //             title: '¿Estás seguro?',
-    //             text: "No podrás revertir esta acción",
-    //             icon: 'warning',
-    //             showCancelButton: true,
-    //             confirmButtonColor: '#3085d6',
-    //             cancelButtonColor: '#d33',
-    //             confirmButtonText: 'Sí, eliminar!',
-    //             cancelButtonText: 'Cancelar'
-    //         }).then((result) => {
-    //             if (result.isConfirmed) {
-    //                 // Si el usuario confirma, ejecuta la función de eliminar
-    //                 setIsLoading(true);
-    //                 DeleteProspecto(rowdata.id).then(() => {
-    //                     setUpdate(prev => !prev)
-    //                     setUpdateCards(prev => !prev)
-    //                 });
-    //                 Swal.fire(
-    //                     'Eliminado!',
-    //                     'El prospecto ha sido eliminado.',
-    //                     'success'
-    //                 );
-
-    //             }
-    //         });
-    //     }
-    // };
 
     const handleNuevoOpen = (WhatIsThisFor: number = 0) => {
         setwhatIsThisFor(WhatIsThisFor)
@@ -357,7 +237,7 @@ const TableAppCRM = () => {
     // };
 
     const onAppCreationDialogClose = (isOpen: boolean) => {
-        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
         setOpenNuevo(isOpen);
@@ -365,7 +245,7 @@ const TableAppCRM = () => {
     }
 
     const onAppStoreInfoDialogClose = (isOpen: boolean) => {
-        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter) || null;
+        const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
         setOpenAppStoreDialog(isOpen);
