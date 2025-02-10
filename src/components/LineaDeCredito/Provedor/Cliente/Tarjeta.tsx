@@ -34,6 +34,7 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import { getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
 
 // import {
 //   getAllCustomers,
@@ -70,6 +71,7 @@ import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
+import { lineacredito } from '@/libs/ApiConfi'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -128,7 +130,11 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = (data: any) => {
+type Props = {
+  clienteID: number;
+};
+
+const TableSupport = ({ clienteID }: Props) => {
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [estado, setEstado] = useState(0)
@@ -140,7 +146,7 @@ const TableSupport = (data: any) => {
   //const [data, setData] = useState([])
   // esto se debe cambiar luego
 
-  useEffect(() => {})
+  useEffect(() => { })
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -164,6 +170,39 @@ const TableSupport = (data: any) => {
 
   // Hooks
   // const { lang: locale } = useParams()
+
+
+  //FIXME: continuar arreglando la tabla
+
+
+  const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const fetchTarjetas = async () => {
+
+    setLoading(true);
+
+    try {
+      const data = await getTarjetasPorClienteID(clienteID);
+      setTarjetas(data);
+      setLoading(false);
+    } catch (error) {
+      setTarjetas([]);
+      setLoading(false);
+      console.error(error);
+    }
+
+
+    setLoading(false);
+
+  }
+
+
+  useEffect(() => {
+    fetchTarjetas();
+  }, []);
+
+
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -189,22 +228,8 @@ const TableSupport = (data: any) => {
           />
         )
       },
-
-      columnHelper.accessor('nombre', {
-        header: 'Nombre',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('numero', {
-        header: 'Numero',
+        header: 'Tarjeta ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -267,7 +292,7 @@ const TableSupport = (data: any) => {
         )
       }),
       columnHelper.accessor('celular', {
-        header: 'Celular',
+        header: 'Placa',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -338,35 +363,12 @@ const TableSupport = (data: any) => {
           </div>
         )
       }),
-      columnHelper.accessor('pin', {
-        header: 'Pin',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.pin}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('action', {
-        header: 'Accion',
-        cell: ({}) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex'>
-              <Button color='primary'>Cambiar PIN</Button>
-              <Button color='error'>Cancelar</Button>
-            </div>
-          </div>
-        )
-      })
     ],
     []
   )
 
   const table = useReactTable({
-    data: data as TarjetaType[],
+    data: tarjetas,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -473,7 +475,7 @@ const TableSupport = (data: any) => {
               className='is-[250px]'
             />
             <Button variant='contained'>Aceptar</Button>
-            <Buttonexport data={data} />
+            <Buttonexport data={tarjetas} />
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
