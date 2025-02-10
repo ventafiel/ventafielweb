@@ -78,6 +78,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { GetGruposClientes } from '@/libs/Tickets/TicketsMain'
 import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
 import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
+import type { paramsNavigationLC } from './atoms'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -150,7 +151,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 interface props {
   isTickets: boolean
   setTable: (visible: boolean) => void
-  setClienteId: (object: { clienteid: number, empresaid: number }) => void
+  setClienteId: (paramsNavigationLc: paramsNavigationLC) => void
 }
 
 const columnHelper = createColumnHelper<ClienteWithAction>()
@@ -323,8 +324,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                         setTable(false);
 
                         setClienteId({
-                          clienteid: Number(row.original.clienteid),
-                          empresaid: Number(params.empresaid)
+                          clienteId: Number(row.original.clienteid),
+                          empresaId: Number(params.empresaid)
                         });
                       }
 

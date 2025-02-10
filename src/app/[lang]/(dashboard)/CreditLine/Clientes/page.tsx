@@ -6,11 +6,13 @@ import FormValidationBasic from '@/components/LineaDeCredito/Provedor/Cliente/Fo
 
 import { useState } from 'react'
 import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
+import { useAtom } from 'jotai'
+import { paramsNavigationLc } from '@/components/LineaDeCredito/Provedor/Cliente/atoms'
 
 export default function CreditLine() {
     const [visible, setTable] = useState<boolean>(true)
 
-    const [params, setClienteId] = useState<{ clienteid: number, empresaid: number }>({ clienteid: 0, empresaid: 0 })
+    const [params, setClienteId] = useAtom(paramsNavigationLc)
 
     return (
         <div>

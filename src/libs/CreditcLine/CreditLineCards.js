@@ -24,12 +24,15 @@ export async function getTarjetasPorClienteID(clienteID) {
         'Content-Type': 'application/json'
       }
     })
+
     if (!response.ok) {
       throw new Error(await response.text())
     }
+
     return await response.json()
   } catch (error) {
     console.error('Error obteniendo tarjetas:', error)
+
     return null
   }
 }

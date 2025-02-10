@@ -25,6 +25,8 @@ import { useEffect, useState } from 'react'
 
 import type { ClienteSingleDTO } from '@/types/apps/LineaDeCredito/Cliente'
 import { GetSingleCliente } from '@/libs/CreditcLine/ticketsClientes'
+import type { paramsNavigationLC } from './atoms'
+
 
 type FormValues = {
   cliente: string
@@ -38,10 +40,7 @@ type FormValues = {
   checkbox: boolean
 }
 interface props {
-  params: {
-    clienteid: number
-    empresaid: number
-  }
+  params: paramsNavigationLC
 }
 
 const FormValidationBasic = ({ params }: props) => {
