@@ -4,10 +4,11 @@ import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
 export default function CreditLine() {
   return (
     <div>
-      <FormValidationBasic />
+      <h1>Panel de graficos</h1>
+      {/* <FormValidationBasic />
       <div className='mt-5'>
         <Navigation />
-      </div>
+      </div> */}
     </div>
   )
 }
