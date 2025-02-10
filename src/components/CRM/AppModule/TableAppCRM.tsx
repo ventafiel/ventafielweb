@@ -374,6 +374,36 @@ const TableAppCRM = () => {
                 enableSorting: false
             }),
 
+            columnHelper.accessor('empresaid', {
+                header: 'EmpresaId',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.empresaid}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
+
+            columnHelper.accessor('appRNC', {
+                header: 'RNC',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.appRNC}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
+
             columnHelper.accessor('appName', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[1],
                 cell: ({ row }) => (

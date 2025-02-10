@@ -1,6 +1,8 @@
 export type AppCRMTypes = {
   id?: number
+  empresaid?: number
   appName?: string
+  appRNC?: string
   clientName?: string
   appStatus?: number
   creationDate?: Date
@@ -20,6 +22,8 @@ export type AppCRMTypes = {
 export type AppCRMValidationTypes = {
   appName?: boolean
   appNameText?: string
+  appRNC?: boolean
+  appRNCText?: string
   clientName?: boolean
   clientNameText?: string
   appStatus?: boolean
