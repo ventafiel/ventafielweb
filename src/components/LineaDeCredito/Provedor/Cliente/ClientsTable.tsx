@@ -149,11 +149,13 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 */
 interface props {
   isTickets: boolean
+  setTable: (visible: boolean) => void
+  setClienteId: (object: { clienteid: number, empresaid: number }) => void
 }
 
 const columnHelper = createColumnHelper<ClienteWithAction>()
 
-const TableClientes = ({ isTickets }: props) => {
+const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -310,7 +312,7 @@ const TableClientes = ({ isTickets }: props) => {
                 iconClassName='text-[22px] text-textSecondary'
                 options={[
                   {
-                    text: ' Ver',
+                    text: ' Detalle Cliente',
                     icon: 'tabler-calendar text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -318,6 +320,12 @@ const TableClientes = ({ isTickets }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setTable(false);
+
+                        setClienteId({
+                          clienteid: Number(row.original.clienteid),
+                          empresaid: Number(params.empresaid)
+                        });
                       }
                     }
                   },
@@ -1031,5 +1039,5 @@ const TableClientes = ({ isTickets }: props) => {
   )
 }
 
-export default TableClientes;
+export default ClientsTable;
 

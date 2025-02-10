@@ -1,5 +1,5 @@
 //import { lineacredito } from '../ApiConfi'
-import { TicketsApi } from '../ApiConfi'
+import { lineacredito, TicketsApi } from '../ApiConfi'
 
 export const GetClientes = async params => {
   try {
@@ -21,6 +21,24 @@ export const GetClientes = async params => {
         Tipo: params.Tipo
       })
     })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetSingleCliente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilProveedor/GetClienteSingle?empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
 
     return respuesta.json()
   } catch (error) {
