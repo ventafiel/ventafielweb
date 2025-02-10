@@ -47,6 +47,8 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 const initialFormvalidationData: AppCRMValidationTypes = {
     appName: true,
     appNameText: "",
+    appRNC: true,
+    appRNCText: "",
     clientName: true,
     clientNameText: "",
     appStatus: true,
@@ -221,6 +223,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
     }
 
+    const validate_appRNC = () => {
+
+        if (!formData.appRNC) {
+            setFormValidation({ ...formValidation, appRNC: false, appNameText: "El RNC de la App es requerido" })
+        }
+        else {
+            setFormValidation({ ...formValidation, appRNC: true, appNameText: "" })
+        }
+    }
+
     // const validate_clientName = () => {
     //     if (!formData.clientName) {
     //         setFormValidation({ ...formValidation, clientName: false, clientNameText: "El nombre del Cliente es requerido" })
@@ -249,6 +261,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         const errors: AppCRMValidationTypes = {
             appName: true,
             appNameText: "",
+            appRNC: true,
+            appRNCText: "",
             clientName: true,
             clientNameText: "",
             appStatus: true,
@@ -286,6 +300,14 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             isItValid = false
         }
 
+        if (!formData.appRNC) {
+            //validate_appName();
+            errors.appRNC = false
+            errors.appRNCText = "El RNC de la App es requerido"
+
+            isItValid = false
+        }
+
         // if (!formData.clientName) {
         //     //validate_clientName();
         //     errors.clientName = false
@@ -306,6 +328,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             ...formValidation,
             appName: errors.appName,
             appNameText: errors.appNameText,
+            appRNC: errors.appRNC,
+            appRNCText: errors.appRNCText,
 
             // clientName: errors.clientName,
             // clientNameText: errors.clientNameText,
@@ -502,7 +526,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                     style={{ display: 'flex', justifyContent: 'center' }}
                                 >
                                     <Grid container spacing={2}>
-                                        <Grid item xs={4}>
+                                        <Grid item xs={3}>
                                             <CustomTextField
                                                 error={!formValidation.appName}
                                                 id="outlined-error-helper-text"
@@ -521,7 +545,26 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
                                             />
                                         </Grid>
-                                        <Grid item xs={4}>
+                                        <Grid item xs={3}>
+                                            <CustomTextField
+                                                error={!formValidation.appRNC}
+                                                id="outlined-error-helper-text"
+                                                label={'RNC'}
+                                                required
+                                                size='small'
+
+                                                // disabled={(whatIsThisFor === 0 && !!formData.appName) || whatIsThisFor === 1}
+                                                defaultValue={formData.appRNC || ""}
+                                                onInput={validate_appRNC}
+                                                onBlur={validate_appRNC}
+                                                onChange={e => { setFormData({ ...formData, appRNC: e.target.value }) }}
+
+                                                // defaultValue="Hello World"
+                                                helperText={formValidation.appNameText}
+
+                                            />
+                                        </Grid>
+                                        <Grid item xs={3}>
                                             <CustomTextField select
                                                 label={'Prospecto'/*TraduccionPages(params).AppModule.Tabla.Encabezados[3]*/}
                                                 size='small'
@@ -553,7 +596,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         ))} */}
                                             </CustomTextField>
                                         </Grid>
-                                        <Grid item xs={4}>
+                                        <Grid item xs={3}>
                                             <CustomTextField select
                                                 fullWidth
                                                 style={{ width: '100%' }}
