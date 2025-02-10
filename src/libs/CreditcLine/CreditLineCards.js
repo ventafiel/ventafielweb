@@ -36,3 +36,19 @@ export async function getTarjetasPorClienteID(clienteID) {
     return null
   }
 }
+
+export const ReporteRecarga = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargas`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
