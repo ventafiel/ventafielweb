@@ -318,7 +318,9 @@ const TableClientes = ({ isTickets }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+
                       }
+
                     }
                   },
                   {

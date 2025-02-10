@@ -1,4 +1,4 @@
-import { TicketsApi } from '../ApiConfi'
+import { TicketsApi, lineacredito } from '../ApiConfi'
 
 export const GetCreditLineRechargeCards = async params => {
   try {
@@ -13,5 +13,23 @@ export const GetCreditLineRechargeCards = async params => {
     return respuesta.json()
   } catch (error) {
     throw new Error(error)
+  }
+}
+
+export async function getTarjetasPorClienteID(clienteID) {
+  try {
+    const response = await fetch(`${lineacredito}/perfilCliente/GetTarjetasPorClienteID?clienteID=${clienteID}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    if (!response.ok) {
+      throw new Error(await response.text())
+    }
+    return await response.json()
+  } catch (error) {
+    console.error('Error obteniendo tarjetas:', error)
+    return null
   }
 }
