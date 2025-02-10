@@ -327,6 +327,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                           empresaid: Number(params.empresaid)
                         });
                       }
+
                     }
                   },
                   {
