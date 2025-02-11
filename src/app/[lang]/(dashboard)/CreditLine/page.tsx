@@ -1,5 +1,5 @@
-import FormValidationBasic from '@/components/LineaDeCredito/Provedor/Cliente/FormValidationBasic'
-import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
+// import FormValidationBasic from '@/components/LineaDeCredito/Provedor/Cliente/FormValidationBasic'
+// import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
 
 export default function CreditLine() {
   return (

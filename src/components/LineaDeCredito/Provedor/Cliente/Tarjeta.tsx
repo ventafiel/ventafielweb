@@ -71,7 +71,8 @@ import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
-import { lineacredito } from '@/libs/ApiConfi'
+
+//import { lineacredito } from '@/libs/ApiConfi'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -176,14 +177,16 @@ const TableSupport = ({ clienteID }: Props) => {
 
 
   const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [/*loading*/, setLoading] = useState<boolean>(true);
 
   const fetchTarjetas = async () => {
 
     setLoading(true);
 
     try {
+
       const data = await getTarjetasPorClienteID(clienteID);
+
       setTarjetas(data);
       setLoading(false);
     } catch (error) {

@@ -1283,7 +1283,10 @@
     }
   },
   "CreditLine": {
-    "Panel": "Panel"
+    "Panel": "Panel",
+    "Client": "Clients",
+    "Reports": "Reports",
+    "Tutorials": "Tutorials"
   },
   "botonExportar": "Export",
   "FrequentlyAskedQuestions": {

@@ -1218,7 +1218,10 @@
     "Configuracion": "Configuration"
   },
   "CreditLine": {
-    "Panel": "Panneau"
+    "Panel": "Panneau",
+    "Client": "Client",
+    "Reports": "Rapports",
+    "Tutorials": "Tutoriels"
   },
   "CRM": {
     "prospecto": "prospect",
