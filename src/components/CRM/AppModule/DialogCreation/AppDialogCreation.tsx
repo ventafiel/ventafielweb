@@ -300,7 +300,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             isItValid = false
         }
 
-        if (!formData.appRNC) {
+        if (whatIsThisFor === 0 || whatIsThisFor === 2 && !formData.appRNC) {
             //validate_appName();
             errors.appRNC = false
             errors.appRNCText = "El RNC de la App es requerido"
