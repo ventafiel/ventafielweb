@@ -7,7 +7,6 @@ import type { ReactElement } from 'react'
 import dynamic from 'next/dynamic'
 
 // Type Imports
-import type { PricingPlanType } from '@/types/pages/pricingTypes'
 
 // Component Imports
 import UserRight from './ButtonNavigation'
@@ -20,26 +19,21 @@ const NotificationsTab = dynamic(() => import('@mui/material/Grid'))
 const ConnectionsTab = dynamic(() => import('@mui/material/Grid'))
 
 // Vars
-const tabContentList = (data: PricingPlanType[]): { [key: string]: ReactElement } => ({
+const tabContentList = (): { [key: string]: ReactElement } => ({
   tarjetaHabiente: <TarjetaHabiente />,
-  tarjeta: <Tarjeta data={data} />,
+  tarjeta: <Tarjeta />,
   security: <SecurityTab />,
   recargas: <Recargas />,
   notifications: <NotificationsTab />,
   connections: <ConnectionsTab />
 })
 
-const getPricingData = () => {
-  return []
-}
-
 const UserViewTab = () => {
   // Vars
-  const data = getPricingData()
 
   return (
     <div>
-      <UserRight tabContentList={tabContentList(data)} />
+      <UserRight tabContentList={tabContentList()} />
     </div>
   )
 }

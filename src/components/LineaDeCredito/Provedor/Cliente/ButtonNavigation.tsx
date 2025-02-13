@@ -13,7 +13,11 @@ import Grid from '@mui/material/Grid'
 // Component Imports
 import CustomTabList from '@/components/LineaDeCredito/Provedor/Cliente/TabList'
 
-export default function ButtonNavigation({ tabContentList }: { tabContentList: { [key: string]: ReactElement } }) {
+interface props {
+  tabContentList: { [key: string]: ReactElement }
+}
+
+export default function ButtonNavigation({ tabContentList }: props) {
   const [activeTab, setActiveTab] = useState('tarjetaHabiente')
 
   const handleChange = (event: SyntheticEvent, value: string) => {
