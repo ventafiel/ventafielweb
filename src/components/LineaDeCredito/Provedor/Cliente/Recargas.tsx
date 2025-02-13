@@ -177,7 +177,7 @@ const TableSupport = () => {
     setLoading(true)
 
     try {
-      const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
+      const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId, clienteid: params.clienteId });
 
       setRecargasHoy(res.recargasHoy || [{ hora: 0, monto: 0.0 }]);
       setRecargasMes(res.recargasMes || [{ dia: 0, monto: 0.0 }]);
@@ -201,7 +201,8 @@ const TableSupport = () => {
           empresaid: valor.empresaId,
           fechadesde: desde,
           fechahasta: hasta,
-          usuarioSeleccionadoId: params.clienteId
+          usuarioSeleccionadoId: params.clienteId,
+          rnc_cliente: params.rnc_cliente
         }) as RecargasType[];
 
       setData(res)
@@ -225,7 +226,8 @@ const TableSupport = () => {
           empresaid: valor.empresaId,
           fechadesde: null,
           fechahasta: null,
-          usuarioSeleccionadoId: params.clienteId
+          usuarioSeleccionadoId: params.clienteId,
+          rnc_cliente: params.rnc_cliente
         }) as RecargasType[];
 
       setData(res)
@@ -464,30 +466,36 @@ const TableSupport = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  function getMonto(list: any[], property: keyof any, search: number): number {
+    return list.find(m => m[property] === search)?.monto ?? 0
+  }
+
+
   const dataCards = [
     {
       title: 'Total de Recargas',
       subheader: 'año actual',
       total: totalRecargas.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }]
+      series: [{ data: [...Array(12)].map((_, i) => getMonto(totalRecargas, 'mes', i + 1)) }]
+
     },
     {
       title: 'Recargas del Mes',
       subheader: 'año actual',
       total: recargasMes.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [...Array(31)].map((_, i) => getMonto(recargasMes, 'dia', i + 1)) }]
     },
     {
       title: 'Recargas de la Semana',
       subheader: 'año actual',
       total: recargaSemana.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [...Array(7)].map((_, i) => getMonto(recargaSemana, 'diaSemana', i + 1)) }]
     },
     {
       title: 'Recargas de Hoy',
       subheader: 'año actual',
       total: recargasHoy.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [...Array(24)].map((_, i) => getMonto(recargasHoy, 'hora', i + 1)) }]
     }
   ]
 
@@ -613,7 +621,7 @@ const TableSupport = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponentv2 table={table} total={20} selectedPage={1} onChange={() => { }} />}
+          component={() => <TablePaginationComponentv2 table={table} total={table.getFilteredRowModel().rows.length} selectedPage={1} onChange={() => { }} />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}

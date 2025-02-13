@@ -66,7 +66,7 @@ const FormValidationBasic = ({ params }: props) => {
   const [cliente, setCliente] = useState<ClienteSingleDTO>({
     nombre: '',
     rnc: '',
-    clienteid: undefined,
+    clienteid: params.clienteId,
     correo: '',
     telefono: '',
     grupo: '',
@@ -89,8 +89,8 @@ const FormValidationBasic = ({ params }: props) => {
 
       setCliente({
         nombre: '',
-        rnc: '',
-        clienteid: undefined,
+        rnc: params.rnc_cliente,
+        clienteid: params.clienteId,
         correo: '',
         telefono: '',
         grupo: '',

@@ -1,14 +1,16 @@
-import { TicketsApi, lineacredito } from '../ApiConfi'
+import { lineacredito } from '../ApiConfi'
 
 export const GetCreditLineRechargeCards = async params => {
   try {
-    const respuesta = await fetch(`${TicketsApi}/tickets/GetCreditLineRechargeCards`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(params)
-    })
+    const respuesta = await fetch(
+      `${lineacredito}/perfilProveedor/ReporteClienteRecargaCards?empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
 
     return respuesta.json()
   } catch (error) {

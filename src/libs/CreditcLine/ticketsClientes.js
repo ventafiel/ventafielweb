@@ -31,7 +31,7 @@ export const GetClientes = async params => {
 export const GetSingleCliente = async params => {
   try {
     const respuesta = await fetch(
-      `${lineacredito}/perfilProveedor/GetClienteSingle?empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
+      `${lineacredito}/perfilProveedor/GetClienteSingle?empresaid=${params.empresaId}&clienteid=${params.clienteId}`,
       {
         method: 'GET',
         headers: {

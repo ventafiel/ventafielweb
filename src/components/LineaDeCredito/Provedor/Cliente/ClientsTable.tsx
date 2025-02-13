@@ -325,7 +325,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
                         setClienteId({
                           clienteId: Number(row.original.clienteid),
-                          empresaId: Number(params.empresaid)
+                          empresaId: Number(params.empresaid),
+                          rnc_cliente: String(row.original.clienteRnc)
                         });
                       }
 
