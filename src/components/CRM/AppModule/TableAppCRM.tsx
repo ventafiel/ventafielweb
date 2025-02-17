@@ -454,7 +454,7 @@ const TableAppCRM = () => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'Sin Iniciar'} style={{ color: 'grey' }} variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[1]} style={{ color: 'grey' }} variant='tonal' />
                                         {/* <Grid item>
                         <Typography className='font-medium' color='text.secundary'>
                           {'USD 2,000'}
@@ -474,7 +474,7 @@ const TableAppCRM = () => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Diseño'} color='info' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[2]} color='info' variant='tonal' />
                                         {/* <Grid item>
                         <Typography className='font-medium' color='text.secundary'>
                           {'USD 2,000'}
@@ -494,7 +494,7 @@ const TableAppCRM = () => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Desarrollo'} color='warning' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[3]} color='warning' variant='tonal' />
                                     </>
                                 )
                             }
@@ -509,7 +509,7 @@ const TableAppCRM = () => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Prueba'} color='success' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[4]} color='success' variant='tonal' />
                                     </>
                                 )
                             }
@@ -524,7 +524,67 @@ const TableAppCRM = () => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Producción'} color='primary' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[5]} color='primary' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 6 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[6]} color='primary' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 7 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[7]} color='primary' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 8 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[8]} color='primary' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 9 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[9]} color='primary' variant='tonal' />
                                     </>
                                 )
                             }
@@ -705,9 +765,6 @@ const TableAppCRM = () => {
                                     {/* {
                                 valor.sellerId == '4' ? ( */}
                                     <CustomTextField label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
-                                        <MenuItem value={10}>
-                                            {TraduccionPages(params).AppModule.Status_list[0]}
-                                        </MenuItem>
                                         <MenuItem value={5} >
                                             {TraduccionPages(params).AppModule.Status_list[1]}
                                         </MenuItem>
@@ -722,6 +779,18 @@ const TableAppCRM = () => {
                                         </MenuItem>
                                         <MenuItem value={3} >
                                             {TraduccionPages(params).AppModule.Status_list[5]}
+                                        </MenuItem>
+                                        <MenuItem value={6} >
+                                            {TraduccionPages(params).AppModule.Status_list[6]}
+                                        </MenuItem>
+                                        <MenuItem value={7} >
+                                            {TraduccionPages(params).AppModule.Status_list[7]}
+                                        </MenuItem>
+                                        <MenuItem value={8} >
+                                            {TraduccionPages(params).AppModule.Status_list[8]}
+                                        </MenuItem>
+                                        <MenuItem value={9} >
+                                            {TraduccionPages(params).AppModule.Status_list[9]}
                                         </MenuItem>
                                         {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
