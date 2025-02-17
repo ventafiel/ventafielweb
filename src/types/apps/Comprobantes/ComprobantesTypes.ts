@@ -23,6 +23,11 @@ export type FacturaType = {
   propina: number | null
   fecha_vence: string | null
   formapago: string | null
+  nombreEmpresa: string | null
+  direccion1: string | null
+  direccion2: string | null
+  direccion3: string | null
+  ncf: string | null
 }
 
 export type FacturaCardsType = {
