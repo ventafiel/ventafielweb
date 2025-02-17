@@ -1413,9 +1413,12 @@
       "Non démarré",
       "En cours de conception",
       "En cours de développement",
-      "En test",
-      "En production",
-      "Temps écoulé"
+      "Essayez Google",
+      "GoogleProduction",
+      "Test iOS",
+      "Production IOS",
+      "Essayez Google + IOS",
+      "Production Google + IOS"
     ],
     "AppStoresInfo": {
       "Google": {
