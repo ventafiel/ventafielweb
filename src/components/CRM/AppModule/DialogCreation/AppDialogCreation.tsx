@@ -300,7 +300,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             isItValid = false
         }
 
-        if (!formData.appRNC) {
+        if (whatIsThisFor === 0 || whatIsThisFor === 2 && !formData.appRNC) {
             //validate_appName();
             errors.appRNC = false
             errors.appRNCText = "El RNC de la App es requerido"
@@ -498,6 +498,18 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             </MenuItem>
                                             <MenuItem value={3} >
                                                 {TraduccionPages(params).AppModule.Status_list[5]}
+                                            </MenuItem>
+                                            <MenuItem value={6} >
+                                                {TraduccionPages(params).AppModule.Status_list[6]}
+                                            </MenuItem>
+                                            <MenuItem value={7} >
+                                                {TraduccionPages(params).AppModule.Status_list[7]}
+                                            </MenuItem>
+                                            <MenuItem value={8} >
+                                                {TraduccionPages(params).AppModule.Status_list[8]}
+                                            </MenuItem>
+                                            <MenuItem value={9} >
+                                                {TraduccionPages(params).AppModule.Status_list[9]}
                                             </MenuItem>
 
                                             {/* {supervisores.map(option => (

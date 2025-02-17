@@ -1218,7 +1218,10 @@
     "Configuracion": "Configuracion"
   },
   "CreditLine": {
-    "Panel": "Panel"
+    "Panel": "Panel",
+    "Client": "Clientes",
+    "Reports": "Reportes",
+    "Tutorials": "Tutoriales"
   },
   "CRM": {
     "prospecto": "prospecto",
@@ -1411,8 +1414,12 @@
       "Sin iniciar",
       "En diseño",
       "En desarrollo",
-      "En prueba",
-      "En producción"
+      "Prueba Google",
+      "Producción Google",
+      "Prueba IOS",
+      "Producción IOS",
+      "Prueba Google + IOS",
+      "Producción Google + IOS"
     ],
     "AppStoresInfo": {
       "Google": {

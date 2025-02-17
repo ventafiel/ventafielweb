@@ -1283,7 +1283,10 @@
     }
   },
   "CreditLine": {
-    "Panel": "Panel"
+    "Panel": "Panel",
+    "Client": "Clients",
+    "Reports": "Reports",
+    "Tutorials": "Tutorials"
   },
   "botonExportar": "Export",
   "FrequentlyAskedQuestions": {
@@ -1416,8 +1419,12 @@
       "Not started",
       "In design",
       "In development",
-      "In test",
-      "In production"
+      "Test Google",
+      "Production Google",
+      "Test IOS",
+      "Production IOS",
+      "Test Google + IOS",
+      "Production Google + IOS"
     ],
     "AppStoresInfo": {
       "Google": {
