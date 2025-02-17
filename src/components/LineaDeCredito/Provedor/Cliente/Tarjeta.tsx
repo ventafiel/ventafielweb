@@ -71,8 +71,8 @@ import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
-
-//import { lineacredito } from '@/libs/ApiConfi'
+import { paramsNavigationLc } from './atoms'
+import { useAtom } from 'jotai'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -131,11 +131,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-type Props = {
-  clienteID: number;
-};
-
-const TableSupport = ({ clienteID }: Props) => {
+const TableSupport = () => {
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [estado, setEstado] = useState(0)
@@ -176,28 +172,28 @@ const TableSupport = ({ clienteID }: Props) => {
   //FIXME: continuar arreglando la tabla
 
 
+  const [params] = useAtom(paramsNavigationLc);
+
   const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
-  const [/*loading*/, setLoading] = useState<boolean>(true);
+
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+
+
 
   const fetchTarjetas = async () => {
 
-    setLoading(true);
-
     try {
-
-      const data = await getTarjetasPorClienteID(clienteID);
+      setIsLoading(true)
+      const data = await getTarjetasPorClienteID(params.clienteId);
 
       setTarjetas(data);
-      setLoading(false);
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false)
       setTarjetas([]);
-      setLoading(false);
       console.error(error);
     }
-
-
-    setLoading(false);
-
   }
 
 
@@ -514,7 +510,11 @@ const TableSupport = ({ clienteID }: Props) => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress disableShrink />
+                    {(isLoading) ?
+                      <CircularProgress disableShrink />
+                      :
+                      <p>NO DATA FOUND</p>
+                    }
                   </td>
                 </tr>
               </tbody>

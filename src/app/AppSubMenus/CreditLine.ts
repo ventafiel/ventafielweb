@@ -28,9 +28,9 @@ export function CreditLine(locale: string): RouteItem[] {
   }
 
   return [
-    { name: translations.CreditLine.Panel, route: '/CreditLine' },
-    { name: translations.CreditLine.Client, route: '/CreditLine/Clientes' },
-    { name: translations.CreditLine.Reports, route: '/CreditLine/Reportes' },
-    { name: translations.CreditLine.Tutorials, route: '/CreditLine/Tutorial' }
+    { name: 'Panel', route: '/CreditLine' },
+    { name: 'Clientes', route: '/CreditLine/Clientes' },
+    { name: 'Reportes', route: '/CreditLine/Reportes' },
+    { name: translations.CreditLine.Panel, route: '/CreditLine/Tutorial' }
   ]
 }

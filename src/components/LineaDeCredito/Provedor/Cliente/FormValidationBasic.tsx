@@ -21,6 +21,12 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
 import { Switch } from '@mui/material'
+import { useEffect, useState } from 'react'
+
+import type { ClienteSingleDTO } from '@/types/apps/LineaDeCredito/Cliente'
+import { GetSingleCliente } from '@/libs/CreditcLine/ticketsClientes'
+import type { paramsNavigationLC } from './atoms'
+
 
 type FormValues = {
   cliente: string
@@ -33,8 +39,11 @@ type FormValues = {
   radio: boolean
   checkbox: boolean
 }
+interface props {
+  params: paramsNavigationLC
+}
 
-const FormValidationBasic = () => {
+const FormValidationBasic = ({ params }: props) => {
   // States
 
   // Hooks
@@ -53,6 +62,52 @@ const FormValidationBasic = () => {
   })
 
   const onSubmit = () => toast.success('Form Submitted')
+
+  const [cliente, setCliente] = useState<ClienteSingleDTO>({
+    nombre: '',
+    rnc: '',
+    clienteid: params.clienteId,
+    correo: '',
+    telefono: '',
+    grupo: '',
+    tipo: '',
+    limite_credito: '',
+    fecha_limite: '',
+    genera_ncf: '',
+    tipo_consumo: '',
+    referido: ''
+  })
+
+  const getInfo = async () => {
+
+    try {
+      const response = await GetSingleCliente(params) as ClienteSingleDTO;
+
+      setCliente(response)
+
+    } catch (error) {
+
+      setCliente({
+        nombre: '',
+        rnc: params.rnc_cliente,
+        clienteid: params.clienteId,
+        correo: '',
+        telefono: '',
+        grupo: '',
+        tipo: '',
+        limite_credito: '',
+        fecha_limite: '',
+        genera_ncf: '',
+        tipo_consumo: '',
+        referido: ''
+      })
+      console.error(error)
+    }
+  }
+
+  useEffect(() => {
+    getInfo();
+  }, [params])
 
   return (
     <Card>
@@ -75,34 +130,54 @@ const FormValidationBasic = () => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={4}>
             <Grid item xs={6}>
-              <CustomTextField fullWidth label='Cliente' placeholder='Business name' />
+              <CustomTextField
+                fullWidth label='Cliente'
+                placeholder='Business name'
+                value={cliente.nombre}
+              />
             </Grid>
             <Grid item xs={3}>
-              <CustomTextField fullWidth label='RNC (ID)' placeholder='PIN Code' />
+              <CustomTextField
+                fullWidth label='RNC (ID)'
+                placeholder='PIN Code'
+                value={cliente.rnc}
+              />
             </Grid>
             <Grid item xs={3}>
-              <CustomTextField fullWidth label='Codigo de Cliente' placeholder='PIN Code' />
+              <CustomTextField
+                fullWidth label='Codigo de Cliente'
+                placeholder='PIN Code'
+                value={cliente.clienteid}
+              />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField fullWidth type='email' label='Correo Electronico' placeholder='Address' />
+              <CustomTextField
+                fullWidth type='email'
+                label='Correo Electronico'
+                value={cliente.correo}
+                placeholder='Address' />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField fullWidth label='Telefono' placeholder='Phone Number' />
+              <CustomTextField
+                fullWidth label='Telefono'
+                placeholder='Phone Number'
+                value={cliente.telefono}
+              />
             </Grid>
             <Grid item xs={4}>
               <CustomTextField fullWidth select label='Terminos' />
             </Grid>
             <Grid item xs={4}>
-              <CustomTextField fullWidth label='Grupo de Cliente' />
+              <CustomTextField fullWidth label='Grupo de Cliente' value={cliente.grupo} />
             </Grid>
             <Grid item xs={4}>
-              <CustomTextField fullWidth label='Tipo de Cliente' />
+              <CustomTextField fullWidth label='Tipo de Cliente' value={cliente.tipo} />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField fullWidth label='Limite de Credito' />
+              <CustomTextField fullWidth label='Limite de Credito' value={cliente.limite_credito} />
             </Grid>
             <Grid item xs={6}>
-              <CustomTextField fullWidth label='Fecha Limite de Credito' />
+              <CustomTextField fullWidth label='Fecha Limite de Credito' value={cliente.fecha_limite} />
             </Grid>
             <Grid item xs={12} className='flex justify-between'>
               <RadioGroup

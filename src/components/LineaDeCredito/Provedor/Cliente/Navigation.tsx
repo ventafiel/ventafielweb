@@ -8,7 +8,6 @@ import dynamic from 'next/dynamic'
 
 // Type Imports
 
-
 // Component Imports
 import UserRight from './ButtonNavigation'
 
@@ -22,13 +21,12 @@ const ConnectionsTab = dynamic(() => import('@mui/material/Grid'))
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
   tarjetaHabiente: <TarjetaHabiente />,
-  tarjeta: <Tarjeta clienteID={5} />,
+  tarjeta: <Tarjeta />,
   security: <SecurityTab />,
   recargas: <Recargas />,
   notifications: <NotificationsTab />,
   connections: <ConnectionsTab />
 })
-
 
 const UserViewTab = () => {
   // Vars

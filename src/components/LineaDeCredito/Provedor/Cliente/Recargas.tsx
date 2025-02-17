@@ -65,11 +65,13 @@ import type { RecargasType } from '@/types/apps/LineaDeCredito/RecargasType'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 import { CircularProgress, Grid } from '@mui/material'
 import LineAreaYearlySalesChart from './Cards/LineAreaYearlySalesChartLinea'
-import { GetCreditLineRechargeCards } from '@/libs/CreditcLine/CreditLineCards'
+import { GetCreditLineRechargeCards, ReporteRecarga } from '@/libs/CreditcLine/CreditLineCards'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { paramsNavigationLc } from './atoms'
+import { useAtom } from 'jotai'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -131,8 +133,8 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 const TableSupport = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [mes, setMes] = useState<string>('Ultimo mes')
-  const [estado, setEstado] = useState(0)
+  const [desde, setDesde] = useState<Date>(new Date())
+  const [hasta, setHasta] = useState<Date>(new Date())
 
   const [rowSelection, setRowSelection] = useState({})
 
@@ -141,7 +143,7 @@ const TableSupport = () => {
     monto: number
   }
 
-  const [data, setData] = useState([])
+  const [data, setData] = useState<RecargasType[]>([])
 
   interface day {
     hora: number;
@@ -163,72 +165,131 @@ const TableSupport = () => {
     monto: number;
   }
 
+  const [params] = useAtom(paramsNavigationLc)
 
   const [recargasHoy, setRecargasHoy] = useState<day[]>([{ hora: 0, monto: 0.0 }]);
   const [recargasMes, setRecargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
   const [totalRecargas, setTotalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
   const [recargaSemana, setRecargaSemana] = useState<week[]>([{ diaSemana: 0, monto: 0.0 }]);
+  const [isLoading, setLoading] = useState<boolean>()
 
   const _getCreditLineRechargeCards = async () => {
+    setLoading(true)
+
     try {
-      const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
+      const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId, clienteid: params.clienteId });
 
       setRecargasHoy(res.recargasHoy || [{ hora: 0, monto: 0.0 }]);
       setRecargasMes(res.recargasMes || [{ dia: 0, monto: 0.0 }]);
       setTotalRecargas(res.totalRecargas || [{ mes: 0, monto: 0.0 }]);
       setRecargaSemana(res.recargaSemana || [{ diaSemana: 0, monto: 0.0 }]);
+      setLoading(false)
     } catch (error) {
+      setLoading(false)
       console.error("Error al obtener datos de recargas:", error);
+    }
+  }
+
+  /*tablita data */
+
+  const GetRecarga = async () => {
+    setLoading(true)
+
+    try {
+      const res = await ReporteRecarga(
+        {
+          empresaid: valor.empresaId,
+          fechadesde: desde,
+          fechahasta: hasta,
+          usuarioSeleccionadoId: params.clienteId,
+          rnc_cliente: params.rnc_cliente
+        }) as RecargasType[];
+
+      setData(res)
+
+
+      setLoading(false)
+
+    } catch (error) {
+      console.error(error
+
+      )
+    }
+  }
+
+  const initData = async () => {
+    setLoading(true);
+
+    try {
+      const res = await ReporteRecarga(
+        {
+          empresaid: valor.empresaId,
+          fechadesde: null,
+          fechahasta: null,
+          usuarioSeleccionadoId: params.clienteId,
+          rnc_cliente: params.rnc_cliente
+        }) as RecargasType[];
+
+      setData(res)
+
+
+      setLoading(false)
+
+    } catch (error) {
+      console.error(error
+
+      )
     }
   }
 
 
   useEffect(() => {
     _getCreditLineRechargeCards();
+    initData();
   }, []);
 
 
-  useEffect(() => {
-    GetRequest(valor.clientcode).then(response => {
-      if (Array.isArray(response)) {
-        const now = new Date()
-
-        let startDate: Date | null = null
-
-        switch (mes) {
-          case 'Ultimo mes':
-            startDate = new Date(now.setMonth(now.getMonth() - 1))
-            break
-          case 'Ultimos dos meses':
-            startDate = new Date(now.setMonth(now.getMonth() - 2))
-            break
-          case 'Ultimos tres meses':
-            startDate = new Date(now.setMonth(now.getMonth() - 3))
-            break
-          case 'Todos':
-            startDate = null
-            break
-          default:
-            startDate = null
-        }
-
-        const responseFiltradoEstado = response.filter(item => item.statuss === estado)
-
-        console.log(responseFiltradoEstado)
-
-        const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
-          const itemDate = new Date(item.fecha)
-
-          return startDate ? itemDate >= startDate : true
-        })
-
-        console.log(responseFiltradoFecha)
-
-        setData(responseFiltradoFecha)
-      }
-    })
-  }, [])
-
+  /* useEffect(() => {
+     GetRequest(valor.clientcode).then(response => {
+       if (Array.isArray(response)) {
+         const now = new Date()
+ 
+         let startDate: Date | null = null
+ 
+         switch (mes) {
+           case 'Ultimo mes':
+             startDate = new Date(now.setMonth(now.getMonth() - 1))
+             break
+           case 'Ultimos dos meses':
+             startDate = new Date(now.setMonth(now.getMonth() - 2))
+             break
+           case 'Ultimos tres meses':
+             startDate = new Date(now.setMonth(now.getMonth() - 3))
+             break
+           case 'Todos':
+             startDate = null
+             break
+           default:
+             startDate = null
+         }
+ 
+         const responseFiltradoEstado = response.filter(item => item.statuss === estado)
+ 
+         console.log(responseFiltradoEstado)
+ 
+         const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
+           const itemDate = new Date(item.fecha)
+ 
+           return startDate ? itemDate >= startDate : true
+         })
+ 
+         console.log(responseFiltradoFecha)
+ 
+         setData(responseFiltradoFecha)
+       }
+     })
+   }, [])
+ */
   const [globalFilter, setGlobalFilter] = useState('')
 
   // if (true) {
@@ -374,7 +435,7 @@ const TableSupport = () => {
         )
       })
     ],
-    [data, mes, estado]
+    [data]
   )
 
   const table = useReactTable({
@@ -405,30 +466,36 @@ const TableSupport = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  function getMonto(list: any[], property: keyof any, search: number): number {
+    return list.find(m => m[property] === search)?.monto ?? 0
+  }
+
+
   const dataCards = [
     {
       title: 'Total de Recargas',
       subheader: 'año actual',
       total: totalRecargas.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }]
+      series: [{ data: [...Array(12)].map((_, i) => getMonto(totalRecargas, 'mes', i + 1)) }]
+
     },
     {
       title: 'Recargas del Mes',
       subheader: 'año actual',
       total: recargasMes.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [...Array(31)].map((_, i) => getMonto(recargasMes, 'dia', i + 1)) }]
     },
     {
       title: 'Recargas de la Semana',
       subheader: 'año actual',
       total: recargaSemana.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [...Array(7)].map((_, i) => getMonto(recargaSemana, 'diaSemana', i + 1)) }]
     },
     {
       title: 'Recargas de Hoy',
       subheader: 'año actual',
       total: recargasHoy.reduce((acc, item) => acc + item.monto, 0),
-      series: [{ data: [12, 0, 10, 0, 0] }]
+      series: [{ data: [...Array(24)].map((_, i) => getMonto(recargasHoy, 'hora', i + 1)) }]
     }
   ]
 
@@ -469,28 +536,28 @@ const TableSupport = () => {
                 <MenuItem value='25'>25</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
-              <CustomTextField
-                select
-                id='select-month'
-                value={mes}
-                onChange={e => setMes(e.target.value)}
-                className='is-[200px]'
-              >
-                <MenuItem value='Ultimo mes'>Año</MenuItem>
-              </CustomTextField>
-              <CustomTextField
-                select
-                id='select-sucursal'
-                value={estado}
-                onChange={e => setEstado(parseInt(e.target.value))}
-                className='is-[200px]'
-              >
-                <MenuItem value={0}>Mes</MenuItem>
-              </CustomTextField>
+
+
+              <AppReactDatepicker
+                selected={desde}
+                id='select-initDate'
+                onChange={(date: Date) => setDesde(date)}
+                placeholderText='Seleccione la fecha de inicio'
+                customInput={<CustomTextField fullWidth />}
+              />
+
+
+              <AppReactDatepicker
+                selected={hasta}
+                id='select-endDate'
+                onChange={(date: Date) => setHasta(date)}
+                placeholderText='Seleccione la fecha de Fin'
+                customInput={<CustomTextField fullWidth />}
+              />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button variant='contained'>Aplicar</Button>
+            <Button variant='contained' onClick={() => { GetRecarga() }}>Aplicar</Button>
             <Buttonexport data={data} />
           </div>
         </CardContent>
@@ -527,7 +594,11 @@ const TableSupport = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress disableShrink />
+                    {(isLoading) ?
+                      <CircularProgress disableShrink />
+                      :
+                      <p>NO DATA</p>
+                    }
                   </td>
                 </tr>
               </tbody>
@@ -550,7 +621,7 @@ const TableSupport = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponentv2 table={table} total={20} selectedPage={1} onChange={() => { }} />}
+          component={() => <TablePaginationComponentv2 table={table} total={table.getFilteredRowModel().rows.length} selectedPage={1} onChange={() => { }} />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
