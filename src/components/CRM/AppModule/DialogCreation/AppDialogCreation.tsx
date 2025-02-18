@@ -160,33 +160,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         })
     }
 
-    // const getAppInfo = async () => {
-
-    //     const params = {
-    //         ProspectCode: contactCode
-    //     }
-
-    //     await GetAppInfoByProspect(params).then((resp: AppCRMTypes) => {
-    //         console.log("GetAppInfoByProspect: ", resp)
-
-    //         whatIsThisFor === 0 ? setFormData({ ...resp, creatorId: valor.sellerId, prospectCode: !!contactCode? contactCode : dataForForm.prospectCode }) :
-    //             setFormData({ ...resp, creatorId: valor.sellerId, prospectCode: !!contactCode? contactCode : dataForForm.prospectCode });
-    //     })
-    // }
-
-    // useEffect(() => {
-    //     if (whatIsThisFor === 1) {
-    //         GetAppsStatusHistory(dataForForm.id)
-    //     }
-
-    //     whatIsThisFor === 0 ? setFormData({}) :
-    //         setFormData(dataForForm)
-
-    // }, [whatIsThisFor, OpenDialog])
-
-    // const handleClickOpen = () => {
-    //     setOpen(true);
-    // };
 
     const GetAppsStatusHistory = (appId: number | undefined) => {
         GetAppStatusHistoryList({ AppId: appId }).then((appHistoric: Array<AppStatusHistoryTypes>) => {
@@ -232,26 +205,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             setFormValidation({ ...formValidation, appRNC: true, appNameText: "" })
         }
     }
-
-    // const validate_clientName = () => {
-    //     if (!formData.clientName) {
-    //         setFormValidation({ ...formValidation, clientName: false, clientNameText: "El nombre del Cliente es requerido" })
-    //     }
-    //     else {
-    //         setFormValidation({ ...formValidation, clientName: true, clientNameText: "" })
-    //     }
-    // }
-
-    // const validate_responsibleId = () => {
-    //     console.log("validating responsible: ", formData.responsibleId)
-
-    //     if (!formData.responsibleId || formData.responsibleId === 0) {
-    //         setFormValidation({ ...formValidation, responsibleId: false, responsibleIdText: "Seleccionar un responsable es requerido" })
-    //     }
-    //     else {
-    //         setFormValidation({ ...formValidation, responsibleId: true, responsibleIdText: "" })
-    //     }
-    // }
 
 
 
@@ -300,7 +253,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             isItValid = false
         }
 
-        if (whatIsThisFor === 0 || whatIsThisFor === 2 && !formData.appRNC) {
+        if ((whatIsThisFor === 0 || whatIsThisFor === 2) && !formData.appRNC) {
             //validate_appName();
             errors.appRNC = false
             errors.appRNCText = "El RNC de la App es requerido"
@@ -493,20 +446,24 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             <MenuItem value={1} >
                                                 {TraduccionPages(params).AppModule.Status_list[3]}
                                             </MenuItem>
+                                            <MenuItem value={4} >
+                                                {TraduccionPages(params).AppModule.Status_list[10]}
+                                            </MenuItem>
                                             <MenuItem value={2} >
                                                 {TraduccionPages(params).AppModule.Status_list[4]}
-                                            </MenuItem>
-                                            <MenuItem value={3} >
-                                                {TraduccionPages(params).AppModule.Status_list[5]}
                                             </MenuItem>
                                             <MenuItem value={6} >
                                                 {TraduccionPages(params).AppModule.Status_list[6]}
                                             </MenuItem>
-                                            <MenuItem value={7} >
-                                                {TraduccionPages(params).AppModule.Status_list[7]}
-                                            </MenuItem>
                                             <MenuItem value={8} >
                                                 {TraduccionPages(params).AppModule.Status_list[8]}
+                                            </MenuItem>
+                                            <MenuItem value={3} >
+                                                {TraduccionPages(params).AppModule.Status_list[5]}
+                                            </MenuItem>
+
+                                            <MenuItem value={7} >
+                                                {TraduccionPages(params).AppModule.Status_list[7]}
                                             </MenuItem>
                                             <MenuItem value={9} >
                                                 {TraduccionPages(params).AppModule.Status_list[9]}
