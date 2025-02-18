@@ -17,6 +17,8 @@ export type AppCRMTypes = {
   lastStausUpdatedDate?: Date
   prospectCode?: string
   internalCategory?: number
+  DaysSinceItsCreation?: string
+  DaysSinceStatusChanged?: string
 }
 
 export type AppCRMValidationTypes = {

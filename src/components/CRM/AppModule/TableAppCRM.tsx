@@ -104,6 +104,7 @@ declare module '@tanstack/table-core' {
 
 type AppCRMTypesWithAction = AppCRMTypes & {
     Actions?: string;
+
 };
 
 // Función de filtro fuzzy
@@ -288,6 +289,37 @@ const TableAppCRM = () => {
         return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
     }
 
+    const GetDaysCountFromCreationDate = (date: Date | undefined): number => {
+        const actualDay: Date = new Date();
+
+        let countSinceCreation: number = 0
+        let Difference_In_Days: number = 0
+
+        if (date != undefined) {
+            date = new Date(date)
+            countSinceCreation = actualDay.getTime() - date.getTime();
+            Difference_In_Days = Math.round((countSinceCreation / (1000 * 3600 * 24)));
+        }
+
+        return Difference_In_Days;
+
+    }
+
+    const GetDaysCountFromStatusChanged = (date: Date | undefined): number => {
+        const actualDay: Date = new Date();
+        let countSinceCreation: number = 0
+        let Difference_In_Days: number = 0
+
+        if (date != undefined) {
+            date = new Date(date)
+            countSinceCreation = actualDay.getTime() - date.getTime();
+            Difference_In_Days = Math.round((countSinceCreation / (1000 * 3600 * 24)));
+        }
+
+        return Difference_In_Days;
+
+    }
+
     const columns = useMemo<ColumnDef<AppCRMTypesWithAction, any>[]>(
         () => [
             columnHelper.accessor('Actions', {
@@ -375,7 +407,7 @@ const TableAppCRM = () => {
             }),
 
             columnHelper.accessor('empresaid', {
-                header: 'EmpresaId',
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
 
@@ -441,7 +473,7 @@ const TableAppCRM = () => {
             columnHelper.accessor('appStatus', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[3],
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3' style={{ width: 130 }}>
+                    <div className='flex items-center gap-3' style={{ width: 200 }}>
                         <div className='flex flex-col m2'>
                             {
                                 row.original.appStatus === 5 &&
@@ -529,6 +561,25 @@ const TableAppCRM = () => {
                                 )
                             }
                             {
+                                row.original.appStatus === 4 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[10]} style={{
+                                            backgroundColor: "#2196F3",
+                                            color: "white"
+                                        }} variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
                                 row.original.appStatus === 6 &&
                                 (
                                     <>
@@ -538,8 +589,12 @@ const TableAppCRM = () => {
                                             '& .MuiChip-label': {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
+
                                             },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[6]} color='primary' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[6]} style={{
+                                            backgroundColor: "#4CAF50",
+                                            color: "white"
+                                        }} variant='tonal' />
                                     </>
                                 )
                             }
@@ -553,8 +608,12 @@ const TableAppCRM = () => {
                                             '& .MuiChip-label': {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
+
                                             },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[7]} color='primary' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
+                                            backgroundColor: "#FF9800",
+                                            color: "white"
+                                        }} variant='tonal' />
                                     </>
                                 )
                             }
@@ -568,8 +627,12 @@ const TableAppCRM = () => {
                                             '& .MuiChip-label': {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
+
                                             },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[8]} color='primary' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
+                                            backgroundColor: "#9C27B0",
+                                            color: "white"
+                                        }} variant='tonal' />
                                     </>
                                 )
                             }
@@ -583,8 +646,12 @@ const TableAppCRM = () => {
                                             '& .MuiChip-label': {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
+
                                             },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[9]} color='primary' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
+                                            backgroundColor: "#E91E63",
+                                            color: "white"
+                                        }} variant='tonal' />
                                     </>
                                 )
                             }
@@ -607,6 +674,40 @@ const TableAppCRM = () => {
                         </div>
                     </div>
 
+                )
+            }),
+            columnHelper.accessor('DaysSinceItsCreation', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {GetDaysCountFromCreationDate(row.original.creationDate)} Días
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('DaysSinceStatusChanged', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[10],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate)} Días
+
+                            </Typography>
+                        </div>
+                    </div>
                 )
             }),
             columnHelper.accessor('creationDate', {
@@ -642,7 +743,7 @@ const TableAppCRM = () => {
                         </div>
                     </div>
                 )
-            }),
+            })
         ],
         []
     );
@@ -764,7 +865,11 @@ const TableAppCRM = () => {
 
                                     {/* {
                                 valor.sellerId == '4' ? ( */}
-                                    <CustomTextField label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+                                    <CustomTextField defaultValue={10} label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+
+                                        <MenuItem value={10} >
+                                            {TraduccionPages(params).AppModule.Status_list[0]}
+                                        </MenuItem>
                                         <MenuItem value={5} >
                                             {TraduccionPages(params).AppModule.Status_list[1]}
                                         </MenuItem>
@@ -774,20 +879,23 @@ const TableAppCRM = () => {
                                         <MenuItem value={1} >
                                             {TraduccionPages(params).AppModule.Status_list[3]}
                                         </MenuItem>
+                                        <MenuItem value={4} >
+                                            {TraduccionPages(params).AppModule.Status_list[10]}
+                                        </MenuItem>
                                         <MenuItem value={2} >
                                             {TraduccionPages(params).AppModule.Status_list[4]}
-                                        </MenuItem>
-                                        <MenuItem value={3} >
-                                            {TraduccionPages(params).AppModule.Status_list[5]}
                                         </MenuItem>
                                         <MenuItem value={6} >
                                             {TraduccionPages(params).AppModule.Status_list[6]}
                                         </MenuItem>
-                                        <MenuItem value={7} >
-                                            {TraduccionPages(params).AppModule.Status_list[7]}
-                                        </MenuItem>
                                         <MenuItem value={8} >
                                             {TraduccionPages(params).AppModule.Status_list[8]}
+                                        </MenuItem>
+                                        <MenuItem value={3} >
+                                            {TraduccionPages(params).AppModule.Status_list[5]}
+                                        </MenuItem>
+                                        <MenuItem value={7} >
+                                            {TraduccionPages(params).AppModule.Status_list[7]}
                                         </MenuItem>
                                         <MenuItem value={9} >
                                             {TraduccionPages(params).AppModule.Status_list[9]}
