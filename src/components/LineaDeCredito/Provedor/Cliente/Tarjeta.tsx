@@ -404,7 +404,7 @@ const TableSupport = () => {
       avatarColor: 'primary'
     },
     {
-      title: 'Total',
+      title: 'Activos',
       value: '42',
       porcentaje: '+18.2%',
       porcentajeSubtitle: 'than last week',
@@ -412,7 +412,7 @@ const TableSupport = () => {
       avatarColor: 'primary'
     },
     {
-      title: 'Total',
+      title: 'Inactivos',
       value: '42',
       porcentaje: '+18.2%',
       porcentajeSubtitle: 'than last week',
