@@ -1,3 +1,4 @@
+import type { FacturaType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 import { atom } from 'jotai'
 
 export type resFiltro = {
@@ -41,6 +42,38 @@ export type formasPago = {
     metodo: string,
     allSelected: boolean
 }
+
+export const FacturaComprobante = atom<FacturaType>({
+    tipoFactura: '',
+    numero: '',
+    fecha: '',
+    rnc: '',
+    rnc_cliente: '',
+    referencia: null,
+    nombre_cliente: '',
+    tarjetaHabiente: null,
+    identificacion: null,
+    producto: '',
+    tarjetaid: '',
+    cantidad: 0,
+    monto: 0,
+    impuesto: 0,
+    total: 0,
+    terminal: '',
+    operario: '',
+    grupo: null,
+    kilometraje: null,
+    rendimiento: null,
+    estado: '',
+    propina: null,
+    fecha_vence: null,
+    formapago: null,
+    nombreEmpresa: null,
+    direccion1: null,
+    direccion2: null,
+    direccion3: null,
+    ncf: null
+});
 
 export const ResValoresFiltro = atom<resFiltro>({
     rnc: {

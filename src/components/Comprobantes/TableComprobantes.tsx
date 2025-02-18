@@ -17,6 +17,8 @@ import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
+import OptionMenu from '@/@core/components/option-menu'
+
 import TablePagination from '@mui/material/TablePagination'
 
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -74,9 +76,11 @@ import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
 //import { ResValoresFiltro } from './atom'
 //import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
-import { ResValoresFiltro } from './atom'
+import { FacturaComprobante, ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
+import { useRouter } from 'next/navigation'
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -184,6 +188,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [mes] = useState<number>(Number(ValoresFiltro.mes) || (new Date()).getMonth() + 1)
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
+  const router = useRouter();
+
 
   const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
 
@@ -194,6 +200,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   //const [FiltroData, SetFiltroData] = useState([])
 
   const [data, setData] = useState<Array<FacturaType>>([])
+  const [, setFactura] = useAtom(FacturaComprobante);
 
   const params = {
     rnc: Values.rnc,
@@ -302,14 +309,35 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
           />
         ),
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
+          <>
+            <Checkbox
+              {...{
+                checked: row.getIsSelected(),
+                disabled: !row.getCanSelect(),
+                indeterminate: row.getIsSomeSelected(),
+                onChange: row.getToggleSelectedHandler()
+              }}
+            />
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: ' Imprimir factura pequeña',
+                  icon: 'tabler-file-type-pdf',
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    disabled: false,
+                    onClick: () => {
+                      router.push('/Vouchers/Prints/FacturaPequena')
+                      setFactura(row.original as FacturaType);
+                    }
+                  }
+                }
+              ]}
+            />
+          </>
         )
       },
 
