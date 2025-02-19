@@ -26,7 +26,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import Swal from 'sweetalert2';
 import type { AppCRMDetailTypes, AppsStoresCategories, AppCRMDetailValidationTypes } from '@/types/apps/CRM/AppCRMTypes';
-import { AddOrUpdateAppDetail, GetAppStoresCategories, UploadAppFile } from '@/libs/CRMApi/AppsRequests';
+import { GetAppsDetailedInfoById, AddOrUpdateAppDetail, GetAppStoresCategories, UploadAppFile } from '@/libs/CRMApi/AppsRequests';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
 import { /*atom,*/ useAtom } from 'jotai';
@@ -83,17 +83,20 @@ type props = {
     OpenDialog: boolean
     StoreFrom: number
     CloseDialog: (isopen: boolean) => void
-    dataDetails: AppCRMDetailTypes | undefined
+    ThisAppId: number | undefined
+
+    //dataDetails: AppCRMDetailTypes | undefined
 }
 
 
-export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDialog, StoreFrom }: props) {
+export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetails,*/ CloseDialog, StoreFrom }: props) {
     const [open, setOpen] = useState(false);
     const [AppStoreTitle, setAppStoreTitle] = useState<string>('');
     const [AppId, setAppId] = useState<number | undefined>(0)
 
     // const [age, setAge] = React.useState('');
-    const [DataDetails, setDataDetails] = useState<AppCRMDetailTypes | undefined>(dataDetails)
+    const [dataDetails, setdataDetails] = useState<AppCRMDetailTypes | undefined>(/*dataDetails*/)
+    const [DataDetails, setDataDetails] = useState<AppCRMDetailTypes | undefined>(/*dataDetails*/)
     const [PlayStoreCategoryData, setPlayStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
     const [AppStoreCategoryData, setAppStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
     const [formValidation, setFormValidation] = useAtom<AppCRMDetailValidationTypes>(initialvalidation)
@@ -101,6 +104,13 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
 
     //Parametros para pasarlo como argumento por TraduccionPages
     const params = useParams();
+
+
+    useEffect(() => {
+        if (OpenDialog) {
+            GetAppsDetailData()
+        }
+    }, [OpenDialog])
 
     useEffect(() => {
 
@@ -126,10 +136,13 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
 
     useEffect(() => {
 
-        setAppId(dataDetails?.app_Id)
+        setAppId(ThisAppId)
 
         // dataDetails?.store_to_be_Uploaded === StoreFrom ?
-        setDataDetails({ ...dataDetails, store_to_be_Uploaded: StoreFrom })
+        setDataDetails({
+            ...dataDetails,
+            app_Id: ThisAppId, store_to_be_Uploaded: StoreFrom
+        })
 
         // : setDataDetails({})
     }, [dataDetails, StoreFrom])
@@ -164,6 +177,21 @@ export default function AppStoresInfoDialog({ OpenDialog, dataDetails, CloseDial
             console.warn("No files were selected.");
         }
 
+    }
+
+    const GetAppsDetailData = async () => {
+        const params = {
+            AppId: ThisAppId,
+            StoreFrom: StoreFrom
+        }
+
+        await GetAppsDetailedInfoById(params).then((data: AppCRMDetailTypes) => {
+            setdataDetails(data)
+        })
+            .catch((error) => {
+                console.error(error)
+
+            })
     }
 
     const DownloadFile = () => {

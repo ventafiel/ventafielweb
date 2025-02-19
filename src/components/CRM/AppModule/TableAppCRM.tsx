@@ -107,6 +107,11 @@ type AppCRMTypesWithAction = AppCRMTypes & {
 
 };
 
+type DateDiferences = {
+    Difference_In_Days: number
+    Difference_In_Hours: number
+}
+
 // Función de filtro fuzzy
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value);
@@ -289,34 +294,38 @@ const TableAppCRM = () => {
         return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
     }
 
-    const GetDaysCountFromCreationDate = (date: Date | undefined): number => {
+    const GetDaysCountFromCreationDate = (date: Date | undefined): DateDiferences => {
         const actualDay: Date = new Date();
 
         let countSinceCreation: number = 0
         let Difference_In_Days: number = 0
+        let Difference_In_Hours: number = 0
 
         if (date != undefined) {
             date = new Date(date)
             countSinceCreation = actualDay.getTime() - date.getTime();
-            Difference_In_Days = Math.round((countSinceCreation / (1000 * 3600 * 24)));
+            Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
+            Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
         }
 
-        return Difference_In_Days;
+        return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
 
     }
 
-    const GetDaysCountFromStatusChanged = (date: Date | undefined): number => {
+    const GetDaysCountFromStatusChanged = (date: Date | undefined): DateDiferences => {
         const actualDay: Date = new Date();
         let countSinceCreation: number = 0
         let Difference_In_Days: number = 0
+        let Difference_In_Hours: number = 0
 
         if (date != undefined) {
             date = new Date(date)
             countSinceCreation = actualDay.getTime() - date.getTime();
-            Difference_In_Days = Math.round((countSinceCreation / (1000 * 3600 * 24)));
+            Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
+            Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
         }
 
-        return Difference_In_Days;
+        return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
 
     }
 
@@ -453,17 +462,17 @@ const TableAppCRM = () => {
                 )
             }),
 
-            // columnHelper.accessor('creator', {
+            // columnHelper.accessor('creatorName', {
             //     header: TraduccionPages(params).AppModule.Tabla.Encabezados[2],
             //     cell: ({ row }) => (
             //         <div className='flex items-center gap-3'>
             //             <div>
-            //                 {getAvatar({ avatar: row.original.creator?.photo || 'person' })}
+            //                 {getAvatar({ avatar: row.original.creatorPhoto || 'person' })}
             //             </div>
             //             <div className='flex flex-col'>
 
             //                 <Typography className='font-medium' color='text.primary'>
-            //                     {row.original.creator?.name}
+            //                     {row.original.creatorName}
             //                 </Typography>
             //             </div>
             //         </div>
@@ -660,16 +669,16 @@ const TableAppCRM = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('responsible', {
+            columnHelper.accessor('responsibleName', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[4],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div>
-                            {getAvatar({ avatar: row.original.responsible?.photo || 'person' })}
+                            {getAvatar({ avatar: row.original.responsiblePhoto || 'person' })}
                         </div>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.responsible?.name}
+                                {row.original.responsibleName}
                             </Typography>
                         </div>
                     </div>
@@ -686,7 +695,9 @@ const TableAppCRM = () => {
                                 <span></span>
                                 {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
                                 {/* {row.original.creationDate?.toString()} */}
-                                {GetDaysCountFromCreationDate(row.original.creationDate)} Días
+                                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Days} Días
+                                <br />
+                                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Hours} Horas
 
                             </Typography>
                         </div>
@@ -703,7 +714,9 @@ const TableAppCRM = () => {
                                 <span></span>
                                 {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
                                 {/* {row.original.creationDate?.toString()} */}
-                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate)} Días
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Days} Días
+                                <br />
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Hours} Horas
 
                             </Typography>
                         </div>
@@ -1028,7 +1041,7 @@ const TableAppCRM = () => {
                 />
             </Card>
             <NewAppDialog OpenDialog={openNuevo} CloseDialog={onAppCreationDialogClose} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={false} />
-            <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} dataDetails={AppDetailDataToEdit} CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
+            <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
     );
 }

@@ -81,6 +81,11 @@ type AppStatusHistoryWithAction = AppStatusHistoryTypes & {
     Actions?: string;
 };
 
+type DateDiferences = {
+    Difference_In_Days: number
+    Difference_In_Hours: number
+}
+
 // Función de filtro fuzzy
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value);
@@ -380,35 +385,38 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
         return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
     }
 
-
-    const GetDaysCountFromCreationDate = (date: Date | undefined): number => {
+    const GetDaysCountFromCreationDate = (date: Date | undefined): DateDiferences => {
         const actualDay: Date = new Date();
 
         let countSinceCreation: number = 0
         let Difference_In_Days: number = 0
+        let Difference_In_Hours: number = 0
 
         if (date != undefined) {
             date = new Date(date)
             countSinceCreation = actualDay.getTime() - date.getTime();
-            Difference_In_Days = Math.round((countSinceCreation / (1000 * 3600 * 24)));
+            Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
+            Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
         }
 
-        return Difference_In_Days;
+        return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
 
     }
 
-    const GetDaysCountFromStatusChanged = (date: Date | undefined): number => {
+    const GetDaysCountFromStatusChanged = (date: Date | undefined): DateDiferences => {
         const actualDay: Date = new Date();
         let countSinceCreation: number = 0
         let Difference_In_Days: number = 0
+        let Difference_In_Hours: number = 0
 
         if (date != undefined) {
             date = new Date(date)
             countSinceCreation = actualDay.getTime() - date.getTime();
-            Difference_In_Days = Math.round((countSinceCreation / (1000 * 3600 * 24)));
+            Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
+            Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
         }
 
-        return Difference_In_Days;
+        return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
 
     }
 
@@ -736,6 +744,44 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
 
                 )
             }),
+            columnHelper.accessor('DaysSinceItsCreation', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Days} Días
+                                <br />
+                                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Hours} Horas
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('DaysSinceStatusChanged', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[10],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Days} Días
+                                <br />
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Hours} Horas
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
             columnHelper.accessor('creationDate', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[5],
                 cell: ({ row }) => (
@@ -770,40 +816,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                     </div>
                 )
             }),
-            columnHelper.accessor('DaysSinceItsCreation', {
-                header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                                <span></span>
-                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
-                                {/* {row.original.creationDate?.toString()} */}
-                                {GetDaysCountFromCreationDate(row.original.creationDate)} Días
 
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('DaysSinceStatusChanged', {
-                header: TraduccionPages(params).AppModule.Tabla.Encabezados[10],
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                                <span></span>
-                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
-                                {/* {row.original.creationDate?.toString()} */}
-                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate)} Días
-
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
 
             // columnHelper.accessor('timeInStatus', {
             //     header: TraduccionPages(params).AppModule.Tabla.Encabezados[7],

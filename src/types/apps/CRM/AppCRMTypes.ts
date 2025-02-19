@@ -12,8 +12,12 @@ export type AppCRMTypes = {
   appDetails?: Array<AppCRMDetailTypes>
   creator?: Creator
   creatorId?: number
+  creatorName?: string
+  creatorPhoto?: string
   responsible?: Responsible
   responsibleId?: number
+  responsibleName?: string
+  responsiblePhoto?: string
   lastStausUpdatedDate?: Date
   prospectCode?: string
   internalCategory?: number
