@@ -185,6 +185,25 @@ export const AddOrUpdateAppDetail = async params => {
    }
 }
 
+  export const GetAppsDetailedInfoById = async (params) => {
+    try {
+      const response = await fetch(
+        `${CrmApi}/CRM/AppsInfo/GetAppsDetailedInfoById?AppId=${params.AppId}&Store_From=${params.StoreFrom}`,
+        {
+          method: 'GET'
+        }
+      )
+      
+      if (!response.ok) {
+        throw await response.json()
+      }
+
+      return response.json()
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
   export const GetAppStatusHistoryList = async (params) => {
     try {
       const response = await fetch(
@@ -193,7 +212,11 @@ export const AddOrUpdateAppDetail = async params => {
           method: 'GET'
         }
       )
-  
+      
+      if (!response.ok) {
+        throw await response.json()
+      }
+
       return response.json()
     } catch (error) {
       throw new Error(error)
@@ -208,6 +231,10 @@ export const AddOrUpdateAppDetail = async params => {
           method: 'GET'
         }
       )
+
+      if (!response.ok) {
+        throw await response.json()
+      }
   
       return response.json()
     } catch (error) {
