@@ -19,7 +19,7 @@ export type AppCRMTypes = {
   responsibleName?: string
   responsiblePhoto?: string
   lastStausUpdatedDate?: Date
-  prospectCode?: string
+  prospectCode?: string | undefined
   internalCategory?: number
   DaysSinceItsCreation?: string
   DaysSinceStatusChanged?: string

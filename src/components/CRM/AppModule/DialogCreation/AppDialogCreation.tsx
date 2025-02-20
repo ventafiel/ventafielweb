@@ -44,6 +44,39 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     },
 }));
 
+const initialFormData: AppCRMTypes = {
+    id: 0,
+    empresaid: 0,
+    appName: "",
+    appRNC: "",
+    clientName: "",
+    appStatus: 0,
+    creationDate: new Date(),
+    updatedDate: new Date(),
+    updated: false,
+    isEneabled: false,
+    appDetails: [],
+    creator: {
+        name: "",
+        photo: ""
+    },
+    creatorId: 0,
+    creatorName: "",
+    creatorPhoto: "",
+    responsible: {
+        name: "",
+        photo: ""
+    },
+    responsibleId: 0,
+    responsibleName: "",
+    responsiblePhoto: "",
+    lastStausUpdatedDate: new Date(),
+    prospectCode: "",
+    internalCategory: 0,
+    DaysSinceItsCreation: "",
+    DaysSinceStatusChanged: "",
+}
+
 const initialFormvalidationData: AppCRMValidationTypes = {
     appName: true,
     appNameText: "",
@@ -75,6 +108,7 @@ const initialFormvalidationData: AppCRMValidationTypes = {
 }
 
 const initialvalidation = atomWithReset(initialFormvalidationData)
+const initialFormDataAtom = atomWithReset(initialFormData)
 
 /*
     whatIsThisFor:
@@ -94,7 +128,8 @@ type props = {
 export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false }: props) {
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
-    const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
+    const [formData, setFormData] = useAtom(initialFormDataAtom);
+    const resetFormData = useResetAtom(initialFormDataAtom)
     const [stateSelected, setStateSelected] = useState<number>(dataForForm.appStatus ?? 0);
     const [DataAppStatusHistory, setDataAppStatusHistory] = useState<Array<AppStatusHistoryTypes>>([])
     const [formValidation, setFormValidation] = useAtom<AppCRMValidationTypes>(initialvalidation)
@@ -120,7 +155,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
     useEffect(() => {
-
+        OpenDialog && resetFormData();
         getProspectos();
 
         // setProspectContactCode(contactCode)
@@ -179,7 +214,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     const handleClose = () => {
-        setFormData({});
+        resetFormData();
         resetFormValidation()
         setOpen(false);
         CloseDialog(false);
@@ -482,7 +517,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         </CustomTextField>
                                     </Grid>
                                     <Grid item xs={6}>
-                                        <CustomSelectVendedores label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
+                                        <CustomSelectVendedores selectedSeller={formData.responsibleId?.toString()} label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
                                     </Grid>
                                 </Grid>
                                 :

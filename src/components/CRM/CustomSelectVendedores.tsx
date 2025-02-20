@@ -8,9 +8,15 @@ import { useDataSeller } from '@/store/datafilterStore'
 import { moduleFromAtom } from './AppModule/Atoms';
 import { useAtom } from 'jotai'
 
+interface props {
+  selectedSeller?: string | undefined,
+  creator?: boolean,
+  supervisor: number,
+  onSellerSelect: (sellerId: string) => void,
+  label: string | null | undefined
+}
 
-
-function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { supervisor: number, onSellerSelect: (sellerId: string) => void, label: string | null | undefined, }) {
+function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, onSellerSelect, label = "" }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
 
 
@@ -68,8 +74,21 @@ function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { su
   useEffect(() => {
 
     if (data.length <= 1) {
+      if (!!selectedSeller) {
+        setsellerId(selectedSeller)
+        onSellerSelect(selectedSeller)
+      }
+      else {
+        if (creator) {
+          setsellerId("todos")
+          onSellerSelect("0")
+        }
+        else {
+          setsellerId(valor.sellerId)
+          onSellerSelect(valor.sellerId)
+        }
 
-      setsellerId(valor.sellerId)
+      }
     }
   }, [data])
 
@@ -94,7 +113,7 @@ function CustomSelectVendedores({ supervisor, onSellerSelect, label = "" }: { su
 
   return (
     <>
-      <CustomTextField label={label} select value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
+      <CustomTextField label={label} select defaultValue={selectedSeller} value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
 
         <MenuItem value="todos">
           Todos los Vendedores

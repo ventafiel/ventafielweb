@@ -84,6 +84,8 @@ import NewAppDialog from './DialogCreation/AppDialogCreation';
 import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
 import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
 import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
+import { /*atom,*/ useAtom } from 'jotai';
+import { atomWithReset, useResetAtom } from 'jotai/utils';
 
 
 // import { position } from 'stylis';
@@ -106,6 +108,39 @@ type AppCRMTypesWithAction = AppCRMTypes & {
     Actions?: string;
 
 };
+
+const initialDataToEdit: AppCRMTypes | undefined = {
+    id: 0,
+    empresaid: 0,
+    appName: "",
+    appRNC: "",
+    clientName: "",
+    appStatus: 0,
+    creationDate: new Date(),
+    updatedDate: new Date(),
+    updated: false,
+    isEneabled: false,
+    appDetails: [],
+    creator: {
+        name: "",
+        photo: ""
+    },
+    creatorId: 0,
+    creatorName: "",
+    creatorPhoto: "",
+    responsible: {
+        name: "",
+        photo: ""
+    },
+    responsibleId: 0,
+    responsibleName: "",
+    responsiblePhoto: "",
+    lastStausUpdatedDate: new Date(),
+    prospectCode: "",
+    internalCategory: 0,
+    DaysSinceItsCreation: "",
+    DaysSinceStatusChanged: "",
+}
 
 type DateDiferences = {
     Difference_In_Days: number
@@ -156,6 +191,9 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<AppCRMTypesWithAction>();
 
+const initialDataToEditAtom = atomWithReset(initialDataToEdit)
+
+
 const TableAppCRM = () => {
     const params = useParams();
     const [rowSelection, setRowSelection] = useState({});
@@ -173,7 +211,8 @@ const TableAppCRM = () => {
 
     // const [openEdit, setOpenEdit] = useState<boolean>(false);
 
-    const [dataEdit, setDataForEdit] = useState<AppCRMTypes | undefined>(undefined);
+    const [dataEdit, setDataForEdit] = useAtom(initialDataToEditAtom);
+    const resetDataToEdit = useResetAtom(initialDataToEditAtom);
     const [AppDetailDataToEdit, setAppDetailDataToEdit] = useState<AppCRMDetailTypes | undefined>(undefined);
 
     // const [dialogType /* setDialogType */] = useState<number>(0);
@@ -243,6 +282,7 @@ const TableAppCRM = () => {
     // };
 
     const onAppCreationDialogClose = (isOpen: boolean) => {
+        resetDataToEdit();
         const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
@@ -416,7 +456,7 @@ const TableAppCRM = () => {
             }),
 
             columnHelper.accessor('empresaid', {
-                header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[8],
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
 
@@ -865,7 +905,7 @@ const TableAppCRM = () => {
                             <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[2]} supervisor={4} onSellerSelect={handleCreatorSellerSelect} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[2]} supervisor={4} onSellerSelect={handleCreatorSellerSelect} creator={true} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
                             <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} />
