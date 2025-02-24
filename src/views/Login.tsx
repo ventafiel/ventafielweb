@@ -137,8 +137,20 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           if (Type == 'p') {
             router.push('/MyCompany')
           } else {
-            modulos.filter((m: any) => m.moduloid === 34)[0].moduloid === 34 ? router.push("/AppModule") :
-              router.push('/CRM')
+
+            modulos.some((mod: any) => mod.moduloid === 28) && router.push("/CRM")
+            modulos.some((mod: any) => mod.moduloid === 34) && router.push("/AppModule")
+
+            // if (modulos.filter((m: any) => m.moduloid === 28)[0].moduloid === 28) {
+
+            // }
+
+            // if (modulos.filter((m: any) => m.moduloid === 34)[0].moduloid === 34) {
+            //   router.push("/AppModule")
+            // }
+
+            // modulos.filter((m: any) => m.moduloid === 28)[0].moduloid === 28 ? router.push("/CRM") :
+            //   router.push("/AppModule")
           }
         } else {
           setAlert({ message: AuthRequest.responseMessage, severity: 'error' })

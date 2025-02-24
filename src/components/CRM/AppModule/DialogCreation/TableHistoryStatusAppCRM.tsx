@@ -81,6 +81,11 @@ type AppStatusHistoryWithAction = AppStatusHistoryTypes & {
     Actions?: string;
 };
 
+type DateDiferences = {
+    Difference_In_Days: number
+    Difference_In_Hours: number
+}
+
 // Función de filtro fuzzy
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value);
@@ -380,6 +385,41 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
         return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
     }
 
+    const GetDaysCountFromCreationDate = (date: Date | undefined): DateDiferences => {
+        const actualDay: Date = new Date();
+
+        let countSinceCreation: number = 0
+        let Difference_In_Days: number = 0
+        let Difference_In_Hours: number = 0
+
+        if (date != undefined) {
+            date = new Date(date)
+            countSinceCreation = actualDay.getTime() - date.getTime();
+            Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
+            Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
+        }
+
+        return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
+
+    }
+
+    const GetDaysCountFromStatusChanged = (date: Date | undefined): DateDiferences => {
+        const actualDay: Date = new Date();
+        let countSinceCreation: number = 0
+        let Difference_In_Days: number = 0
+        let Difference_In_Hours: number = 0
+
+        if (date != undefined) {
+            date = new Date(date)
+            countSinceCreation = actualDay.getTime() - date.getTime();
+            Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
+            Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
+        }
+
+        return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
+
+    }
+
     const columns = useMemo<ColumnDef<AppStatusHistoryTypes, any>[]>(
         () => [
             // columnHelper.accessor('Actions', {
@@ -501,7 +541,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
             columnHelper.accessor('appStatus', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[3],
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3' style={{ width: 130 }}>
+                    <div className='flex items-center gap-3' style={{ width: 200 }}>
                         <div className='flex flex-col m2'>
                             {
                                 row.original.appStatus === 5 &&
@@ -514,7 +554,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'Sin Iniciar'} style={{ color: 'grey' }} variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[1]} style={{ color: 'grey' }} variant='tonal' />
                                         {/* <Grid item>
                         <Typography className='font-medium' color='text.secundary'>
                           {'USD 2,000'}
@@ -534,7 +574,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Diseño'} color='info' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[2]} color='info' variant='tonal' />
                                         {/* <Grid item>
                         <Typography className='font-medium' color='text.secundary'>
                           {'USD 2,000'}
@@ -554,7 +594,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Desarrollo'} color='warning' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[3]} color='warning' variant='tonal' />
                                     </>
                                 )
                             }
@@ -569,7 +609,7 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Prueba'} color='success' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[4]} color='success' variant='tonal' />
                                     </>
                                 )
                             }
@@ -584,7 +624,102 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
                                             },
-                                        }} label={'En Producción'} color='primary' variant='tonal' />
+                                        }} label={TraduccionPages(params).AppModule.Status_list[5]} color='primary' variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 4 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[10]} style={{
+                                            backgroundColor: "#2196F3",
+                                            color: "white"
+                                        }} variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 6 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[6]} style={{
+                                            backgroundColor: "#4CAF50",
+                                            color: "white"
+                                        }} variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 7 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
+                                            backgroundColor: "#FF9800",
+                                            color: "white"
+                                        }} variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 8 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
+                                            backgroundColor: "#9C27B0",
+                                            color: "white"
+                                        }} variant='tonal' />
+                                    </>
+                                )
+                            }
+                            {
+                                row.original.appStatus === 9 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
+                                            backgroundColor: "#E91E63",
+                                            color: "white"
+                                        }} variant='tonal' />
                                     </>
                                 )
                             }
@@ -607,6 +742,44 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                         </div>
                     </div>
 
+                )
+            }),
+            columnHelper.accessor('DaysSinceItsCreation', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Days} Días
+                                <br />
+                                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Hours} Horas
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('DaysSinceStatusChanged', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[10],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                <span></span>
+                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
+                                {/* {row.original.creationDate?.toString()} */}
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Days} Días
+                                <br />
+                                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Hours} Horas
+
+                            </Typography>
+                        </div>
+                    </div>
                 )
             }),
             columnHelper.accessor('creationDate', {
@@ -643,20 +816,22 @@ const TableHistoryStatusApp = ({ dataAppStatusHistory }: props) => {
                     </div>
                 )
             }),
-            columnHelper.accessor('timeInStatus', {
-                header: TraduccionPages(params).AppModule.Tabla.Encabezados[7],
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
 
-                                {row.original.timeInStatus + " Dias" || ""}
 
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
+            // columnHelper.accessor('timeInStatus', {
+            //     header: TraduccionPages(params).AppModule.Tabla.Encabezados[7],
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <div className='flex flex-col'>
+            //                 <Typography className='font-medium' color='text.primary'>
+
+            //                     {row.original.timeInStatus + " Dias" || ""}
+
+            //                 </Typography>
+            //             </div>
+            //         </div>
+            //     )
+            // }),
         ],
         []
     );

@@ -1386,13 +1386,16 @@
     "Tabla": {
       "Encabezados": [
         "Acciones",
-        "Aplicación",
+        "Nombre ApP",
         "Creador",
         "Estado",
         "Responsable",
         "Fecha",
         "Última actualización",
-        "Tiempo transcurrido"
+        "Tiempo transcurrido",
+        "Id",
+        "Total Días",
+        "Días en estado"
       ]
     },
     "Encabezado": {
@@ -1413,13 +1416,14 @@
       "Todos",
       "Sin iniciar",
       "En diseño",
-      "En desarrollo",
+      "En personalización",
       "Prueba Google",
       "Producción Google",
       "Prueba IOS",
       "Producción IOS",
       "Prueba Google + IOS",
-      "Producción Google + IOS"
+      "Producción Google + IOS",
+      "personalizado"
     ],
     "AppStoresInfo": {
       "Google": {

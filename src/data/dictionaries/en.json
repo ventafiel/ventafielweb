@@ -1391,13 +1391,16 @@
     "Tabla": {
       "Encabezados": [
         "Actions",
-        "Application",
+        "App's Name",
         "Creator",
         "Status",
         "Manager",
         "Date",
         "Last update",
-        "Elapsed time"
+        "Elapsed time",
+        "Id",
+        "Total Days",
+        "Days in State"
       ]
     },
     "Encabezado": {
@@ -1418,13 +1421,14 @@
       "All items",
       "Not started",
       "In design",
-      "In development",
+      "In customization",
       "Test Google",
       "Production Google",
       "Test IOS",
       "Production IOS",
       "Test Google + IOS",
-      "Production Google + IOS"
+      "Production Google + IOS",
+      "customized"
     ],
     "AppStoresInfo": {
       "Google": {

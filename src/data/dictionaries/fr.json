@@ -1386,12 +1386,15 @@
     "Tabla": {
       "Encabezados": [
         "Actions",
-        "Application",
+        "Nombre de la aplicación",
         "Créateur",
         "Statut",
         "Responsable",
         "Date",
-        "Dernière mise à jour"
+        "Dernière mise à jour",
+        "Identifiant",
+        "Total des jours",
+        "Jours d'état"
       ]
     },
     "Encabezado": {
@@ -1412,13 +1415,14 @@
       "Tous",
       "Non démarré",
       "En cours de conception",
-      "En cours de développement",
+      "En personnalisation",
       "Essayez Google",
       "GoogleProduction",
       "Test iOS",
       "Production IOS",
       "Essayez Google + IOS",
-      "Production Google + IOS"
+      "Production Google + IOS",
+      "personnalisé"
     ],
     "AppStoresInfo": {
       "Google": {

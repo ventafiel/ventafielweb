@@ -44,6 +44,39 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     },
 }));
 
+const initialFormData: AppCRMTypes = {
+    id: 0,
+    empresaid: 0,
+    appName: "",
+    appRNC: "",
+    clientName: "",
+    appStatus: 0,
+    creationDate: new Date(),
+    updatedDate: new Date(),
+    updated: false,
+    isEneabled: false,
+    appDetails: [],
+    creator: {
+        name: "",
+        photo: ""
+    },
+    creatorId: 0,
+    creatorName: "",
+    creatorPhoto: "",
+    responsible: {
+        name: "",
+        photo: ""
+    },
+    responsibleId: 0,
+    responsibleName: "",
+    responsiblePhoto: "",
+    lastStausUpdatedDate: new Date(),
+    prospectCode: "",
+    internalCategory: 0,
+    DaysSinceItsCreation: "",
+    DaysSinceStatusChanged: "",
+}
+
 const initialFormvalidationData: AppCRMValidationTypes = {
     appName: true,
     appNameText: "",
@@ -75,6 +108,7 @@ const initialFormvalidationData: AppCRMValidationTypes = {
 }
 
 const initialvalidation = atomWithReset(initialFormvalidationData)
+const initialFormDataAtom = atomWithReset(initialFormData)
 
 /*
     whatIsThisFor:
@@ -94,7 +128,8 @@ type props = {
 export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false }: props) {
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
-    const [formData, setFormData] = useState<AppCRMTypes>(dataForForm);
+    const [formData, setFormData] = useAtom(initialFormDataAtom);
+    const resetFormData = useResetAtom(initialFormDataAtom)
     const [stateSelected, setStateSelected] = useState<number>(dataForForm.appStatus ?? 0);
     const [DataAppStatusHistory, setDataAppStatusHistory] = useState<Array<AppStatusHistoryTypes>>([])
     const [formValidation, setFormValidation] = useAtom<AppCRMValidationTypes>(initialvalidation)
@@ -120,7 +155,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
     useEffect(() => {
-
+        OpenDialog && resetFormData();
         getProspectos();
 
         // setProspectContactCode(contactCode)
@@ -160,33 +195,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         })
     }
 
-    // const getAppInfo = async () => {
-
-    //     const params = {
-    //         ProspectCode: contactCode
-    //     }
-
-    //     await GetAppInfoByProspect(params).then((resp: AppCRMTypes) => {
-    //         console.log("GetAppInfoByProspect: ", resp)
-
-    //         whatIsThisFor === 0 ? setFormData({ ...resp, creatorId: valor.sellerId, prospectCode: !!contactCode? contactCode : dataForForm.prospectCode }) :
-    //             setFormData({ ...resp, creatorId: valor.sellerId, prospectCode: !!contactCode? contactCode : dataForForm.prospectCode });
-    //     })
-    // }
-
-    // useEffect(() => {
-    //     if (whatIsThisFor === 1) {
-    //         GetAppsStatusHistory(dataForForm.id)
-    //     }
-
-    //     whatIsThisFor === 0 ? setFormData({}) :
-    //         setFormData(dataForForm)
-
-    // }, [whatIsThisFor, OpenDialog])
-
-    // const handleClickOpen = () => {
-    //     setOpen(true);
-    // };
 
     const GetAppsStatusHistory = (appId: number | undefined) => {
         GetAppStatusHistoryList({ AppId: appId }).then((appHistoric: Array<AppStatusHistoryTypes>) => {
@@ -206,7 +214,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     const handleClose = () => {
-        setFormData({});
+        resetFormData();
         resetFormValidation()
         setOpen(false);
         CloseDialog(false);
@@ -232,26 +240,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             setFormValidation({ ...formValidation, appRNC: true, appNameText: "" })
         }
     }
-
-    // const validate_clientName = () => {
-    //     if (!formData.clientName) {
-    //         setFormValidation({ ...formValidation, clientName: false, clientNameText: "El nombre del Cliente es requerido" })
-    //     }
-    //     else {
-    //         setFormValidation({ ...formValidation, clientName: true, clientNameText: "" })
-    //     }
-    // }
-
-    // const validate_responsibleId = () => {
-    //     console.log("validating responsible: ", formData.responsibleId)
-
-    //     if (!formData.responsibleId || formData.responsibleId === 0) {
-    //         setFormValidation({ ...formValidation, responsibleId: false, responsibleIdText: "Seleccionar un responsable es requerido" })
-    //     }
-    //     else {
-    //         setFormValidation({ ...formValidation, responsibleId: true, responsibleIdText: "" })
-    //     }
-    // }
 
 
 
@@ -300,7 +288,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             isItValid = false
         }
 
-        if (whatIsThisFor === 0 || whatIsThisFor === 2 && !formData.appRNC) {
+        if ((whatIsThisFor === 0 || whatIsThisFor === 2) && !formData.appRNC) {
             //validate_appName();
             errors.appRNC = false
             errors.appRNCText = "El RNC de la App es requerido"
@@ -493,20 +481,24 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             <MenuItem value={1} >
                                                 {TraduccionPages(params).AppModule.Status_list[3]}
                                             </MenuItem>
+                                            <MenuItem value={4} >
+                                                {TraduccionPages(params).AppModule.Status_list[10]}
+                                            </MenuItem>
                                             <MenuItem value={2} >
                                                 {TraduccionPages(params).AppModule.Status_list[4]}
-                                            </MenuItem>
-                                            <MenuItem value={3} >
-                                                {TraduccionPages(params).AppModule.Status_list[5]}
                                             </MenuItem>
                                             <MenuItem value={6} >
                                                 {TraduccionPages(params).AppModule.Status_list[6]}
                                             </MenuItem>
-                                            <MenuItem value={7} >
-                                                {TraduccionPages(params).AppModule.Status_list[7]}
-                                            </MenuItem>
                                             <MenuItem value={8} >
                                                 {TraduccionPages(params).AppModule.Status_list[8]}
+                                            </MenuItem>
+                                            <MenuItem value={3} >
+                                                {TraduccionPages(params).AppModule.Status_list[5]}
+                                            </MenuItem>
+
+                                            <MenuItem value={7} >
+                                                {TraduccionPages(params).AppModule.Status_list[7]}
                                             </MenuItem>
                                             <MenuItem value={9} >
                                                 {TraduccionPages(params).AppModule.Status_list[9]}
@@ -525,7 +517,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         </CustomTextField>
                                     </Grid>
                                     <Grid item xs={6}>
-                                        <CustomSelectVendedores label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
+                                        <CustomSelectVendedores selectedSeller={formData.responsibleId?.toString()} label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
                                     </Grid>
                                 </Grid>
                                 :
