@@ -44,7 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaHambienteType } from '@/types/apps/LineaDeCredito/TarjetaHambienteType'
+import type { TarjetaHambienteType } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 

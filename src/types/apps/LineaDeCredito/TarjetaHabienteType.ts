@@ -1,4 +1,4 @@
-export type TarjetaHambienteType = {
+export type TarjetaHabiente = {
   tarjetahabienteid: number
   nombre: string
   identificacion: string
