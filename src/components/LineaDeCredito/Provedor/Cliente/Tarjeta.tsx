@@ -70,7 +70,7 @@ import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
 
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
-import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
+import HorizontalWithSubtitle from './Cards/HorizontalWithSubtitle'
 import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
 
@@ -400,6 +400,7 @@ const TableSupport = () => {
     porcentajeCambioACT?: number
     porcentajeCambioINA?: number
   }
+
   const [tarjetasInfo, setTarjetasInfo] = useState<TarjetasInfoResponse>({
     totalTarjetas: 0,
     tarjetasACT: 0,
