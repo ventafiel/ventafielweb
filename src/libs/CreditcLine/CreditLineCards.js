@@ -39,6 +39,32 @@ export async function getTarjetasPorClienteID(clienteID) {
   }
 }
 
+// ! Esto trae la data de los cards de perfil cliente en la tabla tarjetas
+
+export async function GetInfoTarjetasParaCards(params) {
+  try {
+    const response = await fetch(
+      `${lineacredito}/perfilCliente/GetInfoTarjetasParaCards?clienteID=${params.clienteID}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(await response.text())
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error obteniendo tarjetas:', error)
+
+    return null
+  }
+}
+
 export const ReporteRecarga = async params => {
   try {
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargas`, {
