@@ -44,7 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaHambienteType } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+import type { TarjetaHabiente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
@@ -63,7 +63,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = TarjetaHambienteType & {
+type TerminalsTypeWithAction = TarjetaHabiente & {
   action?: string
 }
 
@@ -222,7 +222,7 @@ const TarjetasClientes = () => {
   )
 
   const table = useReactTable({
-    data: data as TarjetaHambienteType[],
+    data: data as TarjetaHabiente[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
