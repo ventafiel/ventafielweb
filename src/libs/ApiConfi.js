@@ -8,8 +8,6 @@
 
 //export const GiftCardApi = 'http://localhost:5241/api'
 
-//export const lineacredito = 'https://localhost:7247/api'
-
 //export const ComprobantesApI = 'https://localhost:7143/api'
 
 //export const ReferimientosApi = 'https://localhost:7210/api'
@@ -39,6 +37,8 @@
 // export const MagyNetApi = "http://localhost:44308/api"
 
 // export const lineacredito = 'https://localhost:7144/api'
+
+//export const lineacredito = 'https://localhost:7247/api'
 
 // Produccion
 

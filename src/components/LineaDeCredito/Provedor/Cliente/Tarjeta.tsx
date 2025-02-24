@@ -34,7 +34,7 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
+import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
 
 // import {
 //   getAllCustomers,
@@ -392,32 +392,73 @@ const TableSupport = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const dataCards: UserDataType[] = [
+  interface TarjetasInfoResponse {
+    totalTarjetas: number
+    tarjetasACT: number
+    tarjetasINA: number
+    porcentajeCambioTotal: number
+    porcentajeCambioACT?: number
+    porcentajeCambioINA?: number
+  }
+  const [tarjetasInfo, setTarjetasInfo] = useState<TarjetasInfoResponse>({
+    totalTarjetas: 0,
+    tarjetasACT: 0,
+    tarjetasINA: 0,
+    porcentajeCambioTotal: 0,
+    porcentajeCambioACT: 0,
+    porcentajeCambioINA: 0,
+  });
+
+  const _GetInfoTarjetasParaCards = async () => {
+    try {
+      const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId });
+
+      setTarjetasInfo({
+        totalTarjetas: data[0].totalTarjetas ?? 0,
+        tarjetasACT: data[0].tarjetasACT ?? 0,
+        tarjetasINA: data[0].tarjetasINA ?? 0,
+        porcentajeCambioTotal: data[0].porcentajeCambioTotal ?? 0,
+        porcentajeCambioACT: data[0].porcentajeCambioACT ?? 0,
+        porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0,
+      });
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  useEffect(() => {
+    _GetInfoTarjetasParaCards();
+  }, []);
+
+
+  const dataCards = tarjetasInfo ? [
     {
       title: 'Total',
-      value: '42',
-      porcentaje: '+18.2%',
+      value: tarjetasInfo.totalTarjetas.toString(),
+      porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
       porcentajeSubtitle: 'than last week',
       avatarIcon: 'tabler-truck',
-      avatarColor: 'primary'
+
     },
     {
       title: 'Activos',
-      value: '42',
-      porcentaje: '+18.2%',
+      value: tarjetasInfo.tarjetasACT.toString(),
+      porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
       porcentajeSubtitle: 'than last week',
       avatarIcon: 'tabler-truck',
-      avatarColor: 'primary'
+
     },
     {
       title: 'Inactivos',
-      value: '42',
-      porcentaje: '+18.2%',
+      value: tarjetasInfo.tarjetasINA.toString(),
+      porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
       porcentajeSubtitle: 'than last week',
       avatarIcon: 'tabler-truck',
-      avatarColor: 'primary'
+
     }
-  ]
+  ] : [];
+
 
   // ! cards de tarjeta
   return (
