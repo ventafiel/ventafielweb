@@ -169,8 +169,6 @@ const TableSupport = () => {
   // const { lang: locale } = useParams()
 
 
-  //FIXME: continuar arreglando la tabla
-
 
   const [params] = useAtom(paramsNavigationLc);
 
@@ -421,6 +419,7 @@ const TableSupport = () => {
     }
   ]
 
+  // ! cards de tarjeta
   return (
     <div>
       <Grid container spacing={4}>
