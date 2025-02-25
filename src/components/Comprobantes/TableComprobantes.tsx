@@ -322,7 +322,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: ' Imprimir factura pequeña',
+                  text: 'Imprimir factura pequeña',
                   icon: 'tabler-file-type-pdf',
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -330,7 +330,21 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
                   menuItemProps: {
                     disabled: false,
                     onClick: () => {
-                      router.push('/Vouchers/Prints/FacturaPequena')
+                      router.push('/Vouchers/Prints/FacturaPequena');
+                      setFactura(row.original as FacturaType);
+                    }
+                  }
+                },
+                {
+                  text: 'Imprimir factura grande',
+                  icon: 'tabler-file-type-pdf',
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    disabled: false,
+                    onClick: () => {
+                      router.push('/Vouchers/Prints/FacturaGrande');
                       setFactura(row.original as FacturaType);
                     }
                   }
