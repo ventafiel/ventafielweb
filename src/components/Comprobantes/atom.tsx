@@ -45,6 +45,8 @@ export type formasPago = {
 
 export const FacturaComprobante = atom<FacturaType>({
     tipoFactura: '',
+    telefono: '',
+    usuario: '',
     numero: '',
     fecha: '',
     rnc: '',

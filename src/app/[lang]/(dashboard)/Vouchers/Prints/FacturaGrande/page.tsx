@@ -27,8 +27,8 @@ export default function FacturaGrande() {
                             <h2>{data.nombreEmpresa} ({data.rnc})</h2>
                             <p>RNC: {data.rnc}</p>
                             <p>{data.direccion1}</p>
-                            <p>Tel: </p>
-                            <p>Teléfono: </p>
+                            <p>Tel: {data.numero}</p>
+                            <p>Teléfono: {data.telefono}</p>
                         </div>
                         <div style={{ textAlign: 'right' }}>
                             <h3>{data.tipoFactura}</h3>
@@ -39,9 +39,9 @@ export default function FacturaGrande() {
                     {/* contenido medio */}
                     <br />
                     <div style={{ textAlign: 'left' }}>
-                        <p>Estatus: {data.estado}</p>
+                        <p>Estatus: {data.estado === "EMI" ? "Emitida" : "Anulada"}</p>
                         <p>Fecha: {data.fecha}</p>
-                        <p>Generado por: </p>
+                        <p>Generado por: {data.usuario}</p>
                     </div>
                     <hr />
 
