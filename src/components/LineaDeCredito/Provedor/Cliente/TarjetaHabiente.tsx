@@ -160,8 +160,8 @@ const TableSupport = () => {
         clienteId: params.clienteId
       });
 
-      setTarjetasActivas(resCards.TarjetasActivas || 0);
-      setTarjetasInactivas(resCards.TarjetasInactivas || 0);
+      setTarjetasActivas(resCards.tarjetasActivas || 0);
+      setTarjetasInactivas(resCards.tarjetasInactivas || 0);
       setTotal(resCards.total || 0)
     } catch (error) {
       console.error(error);
