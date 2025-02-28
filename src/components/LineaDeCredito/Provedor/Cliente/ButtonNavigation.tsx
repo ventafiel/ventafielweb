@@ -33,6 +33,7 @@ export default function ButtonNavigation({ tabContentList }: props) {
               <Tab value='tarjetaHabiente' label='Tarjeta Habiente' className='mr-2' />
               <Tab value='tarjeta' label='Tarjeta' className='mr-2' />
               <Tab value='recargas' label='Recargas' className='mr-2' />
+              <Tab value='ReportesConsumo' label='Reporte de consumo' className='mr-2' />
               <Tab value='Consumos' label='Consumos' className='mr-2' />
               <Tab value='Tickets' label='Tickets' className='mr-2' />
               <Tab value='Estado de Cuenta' label='Estado de Cuenta' className='mr-2' />
