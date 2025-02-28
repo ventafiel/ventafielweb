@@ -15,7 +15,6 @@ const TarjetaHabiente = dynamic(() => import('@/components/LineaDeCredito/Proved
 const Tarjeta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Tarjeta'))
 const SecurityTab = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Recargas'))
 const Recargas = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Recargas'))
-const Reportesdeconsumo = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Reportes'))
 const NotificationsTab = dynamic(() => import('@mui/material/Grid'))
 const ConnectionsTab = dynamic(() => import('@mui/material/Grid'))
 const EstadoCuenta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/EstadoCuenta'))
@@ -28,7 +27,6 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
   recargas: <Recargas />,
   notifications: <NotificationsTab />,
   connections: <ConnectionsTab />,
-  ReportesConsumo:<Reportesdeconsumo/>,
   estadoCuenta: <EstadoCuenta />
 })
 
