@@ -234,42 +234,6 @@ const EstadoCuenta = () => {
                         </div>
                     </div>
                 )
-            }),
-            columnHelper.accessor('tarjeta', {
-                header: 'TARJETA',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.tarjeta}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('placa', {
-                header: 'PLACA',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.placa}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('vehiculo', {
-                header: 'VEHICULO',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.vehiculo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
             })
         ],
         []
