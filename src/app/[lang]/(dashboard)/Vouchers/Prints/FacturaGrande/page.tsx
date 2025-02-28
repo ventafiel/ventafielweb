@@ -11,9 +11,11 @@ import { useReactToPrint } from "react-to-print";
 export default function FacturaGrande() {
     const [data] = useAtom(FacturaComprobante);
     const ref = useRef<HTMLDivElement>(null);
+
     const handlePrint = useReactToPrint({
         content: () => ref.current,
     });
+
     const router = useRouter();
 
     return (
