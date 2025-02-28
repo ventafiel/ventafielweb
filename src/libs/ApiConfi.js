@@ -16,7 +16,7 @@
 
 //export const ReservacionesApi = 'http://localhost:5082/api'
 
-export const TicketsApi = 'https://localhost:7247/api'
+//export const TicketsApi = 'https://localhost:7247/api'
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
@@ -36,7 +36,7 @@ export const TicketsApi = 'https://localhost:7247/api'
 
 // export const MagyNetApi = "http://localhost:44308/api"
 
-export const lineacredito = 'https://localhost:7144/api'
+// export const lineacredito = 'https://localhost:7144/api'
 
 // const lineacredito = 'https://localhost:7144/api'
 
@@ -54,7 +54,7 @@ export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
 export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
 
-//export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
+export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
 
 export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/api'
 
