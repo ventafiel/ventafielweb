@@ -1,7 +1,7 @@
 'use client'
 
 //TODO: aqui
-import React, { useState, /*useEffect,*/ useMemo } from 'react'
+import React, { useState, /*useEffect,*/ useMemo, useEffect } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
@@ -160,7 +160,9 @@ const Reportesdeconsumo = () => {
 
   //TODO: aqui
 
-  setData([]);
+  useEffect(() => {
+    setData([]);
+  }, [])
 
 
   // Card data for the top section
