@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
+//TODO: aqui
+import React, { useState, /*useEffect,*/ useMemo } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
@@ -22,7 +23,8 @@ import {
   getSortedRowModel
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+
+//import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@core/components/mui/TextField'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
@@ -128,7 +130,9 @@ const mockData: ConsumoData[] = [
 // Fuzzy filter function for table search
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
+
   addMeta({ itemRank })
+
   return itemRank.passed
 }
 
@@ -136,10 +140,12 @@ const columnHelper = createColumnHelper<ConsumoData>()
 
 const Reportesdeconsumo = () => {
   // States
+
   const [data, setData] = useState<ConsumoData[]>(mockData)
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
   const [date, setDate] = useState<Date | null>(null)
+
   const [params, setParams] = useState({
     empresaId: 0,
     grupoCliente: '',
@@ -152,8 +158,14 @@ const Reportesdeconsumo = () => {
     total: mockData.length.toString()
   })
 
+  //TODO: aqui
+
+  setData([]);
+
+
   // Card data for the top section
-  const cardsData = [
+  //TODO: aqui
+  /*const cardsData = [
     {
       title: 'Total',
       value: '36.5%',
@@ -175,7 +187,7 @@ const Reportesdeconsumo = () => {
     {
       data: [25, 35, 20, 45, 30, 55, 35]
     }
-  ]
+  ]*/
 
   // Table columns definition
   const columns = useMemo<ColumnDef<ConsumoData, any>[]>(
@@ -374,8 +386,8 @@ const Reportesdeconsumo = () => {
             <div style={{ height: '80px' }}>
               {/* Red Line Chart */}
               <svg width="100%" height="100%" viewBox="0 0 300 80" preserveAspectRatio="none">
-                <path d="M0,40 C30,10 60,60 90,40 C120,20 150,70 180,30 C210,50 240,20 270,40 C285,50 300,30 300,30" 
-                      fill="none" stroke="#f44336" strokeWidth="2" />
+                <path d="M0,40 C30,10 60,60 90,40 C120,20 150,70 180,30 C210,50 240,20 270,40 C285,50 300,30 300,30"
+                  fill="none" stroke="#f44336" strokeWidth="2" />
               </svg>
             </div>
           </Card>
@@ -388,7 +400,7 @@ const Reportesdeconsumo = () => {
               <Typography variant='body2' color='text.secondary'>Balance</Typography>
               <Typography variant='h5' color='text.primary'>$42.5k</Typography>
               <Typography variant='body2' sx={{ color: 'success.main' }}>+18.2%</Typography>
-              
+
               <Grid container spacing={1} sx={{ mt: 2 }}>
                 <Grid item xs={6}>
                   <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -411,19 +423,19 @@ const Reportesdeconsumo = () => {
                   </div>
                 </Grid>
               </Grid>
-              
+
               {/* Progress Bar */}
-              <div style={{ 
-                height: '6px', 
-                background: '#e0e0e0', 
-                borderRadius: '3px', 
-                marginTop: '16px' 
+              <div style={{
+                height: '6px',
+                background: '#e0e0e0',
+                borderRadius: '3px',
+                marginTop: '16px'
               }}>
-                <div style={{ 
-                  width: '62.2%', 
-                  height: '100%', 
-                  background: 'linear-gradient(90deg, #00bcd4 0%, #2196f3 100%)', 
-                  borderRadius: '3px' 
+                <div style={{
+                  width: '62.2%',
+                  height: '100%',
+                  background: 'linear-gradient(90deg, #00bcd4 0%, #2196f3 100%)',
+                  borderRadius: '3px'
                 }}></div>
               </div>
             </CardContent>
@@ -449,8 +461,8 @@ const Reportesdeconsumo = () => {
             <div style={{ height: '80px' }}>
               {/* Green Line Chart */}
               <svg width="100%" height="100%" viewBox="0 0 300 80" preserveAspectRatio="none">
-                <path d="M0,60 C30,50 60,40 90,45 C120,50 150,30 180,20 C210,10 240,30 270,15 C285,10 300,20 300,20" 
-                      fill="none" stroke="#4caf50" strokeWidth="2" />
+                <path d="M0,60 C30,50 60,40 90,45 C120,50 150,30 180,20 C210,10 240,30 270,15 C285,10 300,20 300,20"
+                  fill="none" stroke="#4caf50" strokeWidth="2" />
               </svg>
             </div>
           </Card>
@@ -500,7 +512,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('cxcFilter', e.target.value)}
               >
                 <MenuItem value=''>Todas</MenuItem>
-                <MenuItem value='1'>CXC > 0</MenuItem>
+                <MenuItem value='1'>{`CXC > 0`}</MenuItem>
                 <MenuItem value='0'>CXC = 0</MenuItem>
               </CustomTextField>
             </Grid>
@@ -568,8 +580,8 @@ const Reportesdeconsumo = () => {
               />
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
-              <Button 
-                variant='contained' 
+              <Button
+                variant='contained'
                 fullWidth
                 startIcon={<i className='tabler-search'></i>}
               >
