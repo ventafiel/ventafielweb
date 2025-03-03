@@ -22,7 +22,6 @@ import React from 'react'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
-    createColumnHelper,
     flexRender,
     getCoreRowModel,
     useReactTable,
@@ -31,7 +30,8 @@ import {
     getFacetedUniqueValues,
     getFacetedMinMaxValues,
     getPaginationRowModel,
-    getSortedRowModel
+    getSortedRowModel,
+    createColumnHelper
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
@@ -50,6 +50,7 @@ import type { TextFieldProps } from '@mui/material';
 import { CircularProgress } from '@mui/material'
 import type { CalificacionServicioType, Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
 import OptionMenu from '@/@core/components/option-menu'
+
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -75,6 +76,35 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
     // Return if the item should be filtered in/out
     return itemRank.passed
+}
+
+const DebouncedInput = ({
+    value: initialValue,
+    onChange,
+    debounce = 500,
+    ...props
+}: {
+    value: string | number
+    onChange: (value: string | number) => void
+    debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+    // States
+    const [value, setValue] = useState(initialValue)
+
+    useEffect(() => {
+        setValue(initialValue)
+    }, [initialValue])
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            onChange(value)
+        }, debounce)
+
+        return () => clearTimeout(timeout)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value])
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
@@ -128,7 +158,7 @@ const CalificacionServicio = () => {
             setIsLoading(true);
 
             const res = await ReporteCalificaciones({
-                rnc_sucursal: sucursal,
+                rnc_sucursal: (sucursal == 'Todos') ? '' : sucursal,
                 rnc_empresa: valor.rnc,
                 search: search,
                 rows: rows,
@@ -193,7 +223,7 @@ const CalificacionServicio = () => {
                                 iconClassName='text-[22px] text-textSecondary'
                                 options={[
                                     {
-                                        text: ' Detalle Cliente',
+                                        text: ' Ver empresa',
                                         icon: 'tabler-calendar text-[22px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -245,34 +275,6 @@ const CalificacionServicio = () => {
         []
     )
 
-    const DebouncedInput = ({
-        value: initialValue,
-        onChange,
-        debounce = 500,
-        ...props
-    }: {
-        value: string | number
-        onChange: (value: string | number) => void
-        debounce?: number
-    } & Omit<TextFieldProps, 'onChange'>) => {
-        // States
-        const [value, setValue] = useState(initialValue)
-
-        useEffect(() => {
-            setValue(initialValue)
-        }, [initialValue])
-
-        useEffect(() => {
-            const timeout = setTimeout(() => {
-                onChange(value)
-            }, debounce)
-
-            return () => clearTimeout(timeout)
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, [value])
-
-        return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-    }
 
     const table = useReactTable({
         data: data as CalificacionServicioType[],
@@ -338,7 +340,7 @@ const CalificacionServicio = () => {
                             label='Sucursales'
                             variant='outlined'
                             defaultValue={'Todos'}
-                            className='min-is-[300px]'
+                            className='is-[250px]'
                             onChange={(e) => { setSucursal(e.target.value) }}
                         >
                             <MenuItem key='all' value='Todos'>Todos</MenuItem>
