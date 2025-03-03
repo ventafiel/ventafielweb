@@ -38,19 +38,22 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaHambienteType } from '@/types/apps/LineaDeCredito/TarjetaHambienteType'
+import type { TarjetaHabiente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
+import { GetTarjetaHabiente, getTarjetaHabienteCards } from '@/libs/CreditcLine/ticketsClientes'
+import { paramsNavigationLc } from './atoms'
+import { useAtom } from 'jotai'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -61,7 +64,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = TarjetaHambienteType & {
+type TerminalsTypeWithAction = TarjetaHabiente & {
   action?: string
 }
 
@@ -107,18 +110,72 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+
+
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
   const [rowSelection, setRowSelection] = useState({})
+  const [params] = useAtom(paramsNavigationLc)
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
   //const [data, setData] = useState([])
-  const data: any = []
-  const [estado, setEstado] = useState(0)
+  const [data, setData] = useState<TarjetaHabiente[]>([]);
+  const [estado, setEstado] = useState('Todos')
+  const [page, setPage] = useState(1)
+  const [rows, setRows] = useState(10)
+  const [total, setTotal] = useState(0)
+  const [isLoading, setIsLoading] = useState<Boolean>(false)
+  const [search, setSearch] = useState('')
 
-  useEffect(() => {}, [])
+  const [tarjetasActivas, setTarjetasActivas] = useState(0)
+  const [tarjetasInactivas, setTarjetasInactivas] = useState(0)
+
+  const getTarjetaHabiente = async () => {
+    try {
+      setIsLoading(true);
+
+      const res = await GetTarjetaHabiente({
+        clienteId: params.clienteId,
+        status: estado,
+        rows: rows,
+        page: page,
+        search: search
+      });
+
+      setData(res.data as TarjetaHabiente[]);
+      setIsLoading(false);
+
+    } catch (error) {
+      setData([])
+      setIsLoading(false)
+      console.error(error)
+    }
+  }
+
+  const getCards = async () => {
+    try {
+      const resCards = await getTarjetaHabienteCards({
+        clienteId: params.clienteId
+      });
+
+      setTarjetasActivas(resCards.tarjetasActivas || 0);
+      setTarjetasInactivas(resCards.tarjetasInactivas || 0);
+      setTotal(resCards.total || 0)
+    } catch (error) {
+      console.error(error);
+    }
+
+  }
+
+  useEffect(() => {
+    getTarjetaHabiente();
+  }, [page, rows, params])
+
+  useEffect(() => {
+    getCards();
+  }, [params])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -151,21 +208,8 @@ const TableSupport = () => {
         )
       },
 
-      columnHelper.accessor('identificacion', {
-        header: 'N.Solicitud',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.identificacion}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('nombre', {
-        header: 'Fecha Registro',
+        header: 'NOMBRE',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -178,7 +222,7 @@ const TableSupport = () => {
       }),
 
       columnHelper.accessor('identificacion', {
-        header: 'Creado por',
+        header: 'IDENTIFICACIÓN',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -191,7 +235,7 @@ const TableSupport = () => {
       }),
 
       columnHelper.accessor('correo', {
-        header: 'Tipo',
+        header: 'CORREO ELECTRÓNICO',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -204,7 +248,7 @@ const TableSupport = () => {
       }),
 
       columnHelper.accessor('status', {
-        header: 'Producto',
+        header: 'ESTATUS',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -220,7 +264,7 @@ const TableSupport = () => {
   )
 
   const table = useReactTable({
-    data: data as TarjetaHambienteType[],
+    data: data as TarjetaHabiente[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -250,25 +294,25 @@ const TableSupport = () => {
   const dataCards: UserDataType[] = [
     {
       title: 'Total',
-      value: '42',
-      porcentaje: '+18.2%',
-      porcentajeSubtitle: 'than last week',
+      value: String(total),
+      porcentaje: '',
+      porcentajeSubtitle: '',
       avatarIcon: 'tabler-truck',
       avatarColor: 'primary'
     },
     {
-      title: 'Total',
-      value: '42',
-      porcentaje: '+18.2%',
-      porcentajeSubtitle: 'than last week',
+      title: 'Total inactivos',
+      value: String(tarjetasInactivas),
+      porcentaje: '',
+      porcentajeSubtitle: '',
       avatarIcon: 'tabler-truck',
       avatarColor: 'primary'
     },
     {
-      title: 'Total',
-      value: '42',
-      porcentaje: '+18.2%',
-      porcentajeSubtitle: 'than last week',
+      title: 'Total activas',
+      value: String(tarjetasActivas),
+      porcentaje: '',
+      porcentajeSubtitle: '',
       avatarIcon: 'tabler-truck',
       avatarColor: 'primary'
     }
@@ -296,7 +340,11 @@ const TableSupport = () => {
               <CustomTextField
                 select
                 value={table.getState().pagination.pageSize}
-                onChange={e => table.setPageSize(Number(e.target.value))}
+                onChange={(e) => {
+                  table.setPageSize(Number(e.target.value))
+                  setPage(1)
+                  setRows(Number(e.target.value))
+                }}
                 className='is-[70px]'
               >
                 <MenuItem value='10'>10</MenuItem>
@@ -310,24 +358,23 @@ const TableSupport = () => {
               select
               id='select-sucursal'
               value={estado}
-              onChange={e => setEstado(parseInt(e.target.value))}
+              onChange={e => setEstado(String(e.target.value))}
               className='is-[200px]'
             >
-              <MenuItem value={0}>Nuevos</MenuItem>
-              <MenuItem value={3}>En progreso</MenuItem>
-              <MenuItem value={4}>Cerrada</MenuItem>
-              <MenuItem value={5}>Validada</MenuItem>
-              <MenuItem value={9}>Cancelada</MenuItem>
-              <MenuItem value={14}>Completada</MenuItem>
+              <MenuItem value={''}>Todos</MenuItem>
+              <MenuItem value={'ACT'}>Activo</MenuItem>
+              <MenuItem value={'INA'}>Inactivo</MenuItem>
             </CustomTextField>
             <DebouncedInput
               value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
+              onChange={(value) => {
+                setSearch(String(value))
+              }}
               placeholder='Buscar'
               className='is-[250px]'
             />
-            <Button variant='contained'>Aceptar</Button>
-            <Buttonexport data={data} />
+            <Button variant='contained' onClick={() => { getTarjetaHabiente() }}>Buscar</Button>
+            <Buttonexport data={data as object[]} />
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
@@ -363,7 +410,7 @@ const TableSupport = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress disableShrink />
+                    {(isLoading) ? <CircularProgress disableShrink /> : 'No data'}
                   </td>
                 </tr>
               </tbody>
@@ -386,12 +433,21 @@ const TableSupport = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() =>
+            <TablePaginationComponentv2
+              table={table}
+              total={total}
+              onChange={(e) => {
+                setPage(Number(e))
+              }}
+              selectedPage={page}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
+            setPage(page)
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />

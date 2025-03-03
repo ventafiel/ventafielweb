@@ -37,7 +37,7 @@ export default function FacturaPequena() {
                             <p>RNC: {data[0].rnc_cliente}</p>
                             <p>NCF: {data[0].ncf}</p>
                             <p>VALIDO HASTA: {data[0].fecha_vence?.toString().split("T")[0]}</p>
-                            <p>FECHA: {data[0].fecha_vence?.toString().split("T")[0]}</p>
+                            <p>FECHA: {data[0].fecha?.toString().split("T")[0]}</p>
                             <p>CANTIDAD: {data[0].cantidad}</p>
                             <p>PRODUCCTO: {data[0].producto}</p>
                             <p>MONTO: ${data[0].monto}</p>

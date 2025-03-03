@@ -42,7 +42,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 
-import type { Ticket } from '@/types/apps/LineaDeCredito/TarjetaHambienteType'
+import type { Ticket } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
@@ -118,7 +118,7 @@ const TicketsClientes = () => {
 
   const [data, setData] = useState([])
 
-  useEffect(() => {}, [])
+  useEffect(() => { }, [])
 
   const [globalFilter, setGlobalFilter] = useState('')
 

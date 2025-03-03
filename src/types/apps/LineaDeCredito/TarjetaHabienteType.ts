@@ -1,4 +1,4 @@
-export type TarjetaHambienteType = {
+export type TarjetaHabiente = {
   tarjetahabienteid: number
   nombre: string
   identificacion: string
@@ -31,4 +31,16 @@ export type Ticket = {
   referencia: string | null
   cedula: string | null
   consumidor_fisico: string | null
+}
+
+export interface EstadoDeCuenta {
+  fecha: string
+  documento?: string
+  concepto?: string
+  debito?: number
+  credito?: number
+  tarjeta?: string
+  nombre?: string
+  placa?: string
+  vehiculo?: string
 }

@@ -1,5 +1,7 @@
 export type FacturaType = {
   tipoFactura: string
+  telefono: string
+  usuario: string
   numero: string
   fecha: string
   rnc: string
