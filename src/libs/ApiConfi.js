@@ -38,7 +38,7 @@
 
 // export const lineacredito = 'https://localhost:7144/api'
 
-// const lineacredito = 'https://localhost:7144/api'
+//export const lineacredito = 'https://localhost:7144/api'
 
 // Produccion
 
