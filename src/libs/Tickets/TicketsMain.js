@@ -493,7 +493,7 @@ export const ReporteTicketDetalleCliente = async (paramsSize, params) => {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(params)
+        body: JSON.stringify({ ...params })
       }
     )
 

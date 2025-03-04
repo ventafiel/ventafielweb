@@ -58,6 +58,7 @@ import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
 import { useAtom } from 'jotai'
 import { paramsNavigationLc } from './atoms'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -275,10 +276,9 @@ const TicketsClientes = () => {
     const [params] = useAtom(paramsNavigationLc);
 
 
-    const paramsSize = {
-        pageSize: table.getState().pagination.pageSize,
-        pageNumber: table.getState().pagination.pageIndex + 1
-    }
+    const [rows, setRows] = useState(10)
+    const [page, setPage] = useState(1)
+
     const [total, setTotal] = useState(0)
 
     interface TotalCardsResponse {
@@ -300,7 +300,12 @@ const TicketsClientes = () => {
 
     const fetchData = async () => {
         try {
-            const response = await ReporteTicketDetalleCliente(paramsSize, params);
+            const response = await ReporteTicketDetalleCliente(
+                {
+                    pageNumber: page,
+                    pageSize: rows
+                },
+                params);
             setData(response.ticket as Ticket[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
@@ -326,11 +331,14 @@ const TicketsClientes = () => {
     }
 
     useEffect(() => {
-
+        //if (paramsSize.pageNumber !== undefined) {  
         fetchData();
-        fetchdatacard();
+        //}
+    }, [rows, page]);
 
-    }, [paramsSize.pageSize, paramsSize.pageNumber]);
+    useEffect(() => {
+        fetchdatacard();
+    }, [])
 
     useEffect(() => {
         console.log('totalCards', totalCards)
@@ -341,8 +349,8 @@ const TicketsClientes = () => {
             <Grid container spacing={6}>
                 <Grid item xs={12} sm={6} md={4} lg={3}>
                     <BarChartDailyTraffic
-                        Datos={totalCards.totalTickets}
-                        Total={10}
+                        Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
+                        Total={totalCards.totalTickets}
                         subtitulo={TraduccionPages(useParams).Tickets.TicketsClientes.totaltickets}
                     />
                 </Grid>
@@ -404,7 +412,11 @@ const TicketsClientes = () => {
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
-                                onChange={e => table.setPageSize(Number(e.target.value))}
+                                onChange={(e) => {
+                                    table.setPageSize(Number(e.target.value))
+                                    setRows(Number(e.target.value))
+                                }
+                                }
                                 className='is-[70px]'
                             >
                                 <MenuItem value='10'>10</MenuItem>
@@ -482,16 +494,20 @@ const TicketsClientes = () => {
                 <TablePagination
                     component={() =>
 
-                        <TablePaginationComponent
+                        <TablePaginationComponentv2
                             table={table}
                             total={total}
+                            onChange={value => {
+                                setPage(value)
+                            }}
+                            selectedPage={page}
                         />}
-
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
+                        setPage(page)
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
