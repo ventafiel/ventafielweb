@@ -5,26 +5,29 @@ import { Button, CardContent } from '@mui/material';
 import Card from '@mui/material/Card';
 import { useAtom } from 'jotai';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { useReactToPrint } from "react-to-print";
 
 export default function FacturaGrande() {
     const [data] = useAtom(FacturaComprobante);
     const ref = useRef<HTMLDivElement>(null);
     const router = useRouter();
-    const [userInfo, setUserInfo] = useState<Record<string, any> | null>(null);
 
-    useEffect(() => {
-        const storedUserInfo = localStorage.getItem("Userinfo");
-        if (storedUserInfo) {
-            try {
-                const parsedUserInfo = JSON.parse(storedUserInfo);
-                setUserInfo(parsedUserInfo);
-            } catch (error) {
-                console.error("Error al parsear userInfo:", error);
-            }
-        }
-    }, []);
+    // const [userInfo, setUserInfo] = useState<Record<string, any> | null>(null);
+
+    // useEffect(() => {
+    //     const storedUserInfo = localStorage.getItem("Userinfo");
+
+    //     if (storedUserInfo) {
+    //         try {
+    //             const parsedUserInfo = JSON.parse(storedUserInfo);
+
+    //             setUserInfo(parsedUserInfo);
+    //         } catch (error) {
+    //             console.error("Error al parsear userInfo:", error);
+    //         }
+    //     }
+    // }, []);
 
     const handlePrint = useReactToPrint({
         content: () => ref.current,

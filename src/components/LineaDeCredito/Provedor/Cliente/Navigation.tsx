@@ -21,6 +21,7 @@ const Recargas = dynamic(() => import('@/components/LineaDeCredito/Provedor/Clie
 const NotificationsTab = dynamic(() => import('@mui/material/Grid'))
 const ConnectionsTab = dynamic(() => import('@mui/material/Grid'))
 const EstadoCuenta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/EstadoCuenta'))
+const ResumenConsumos = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/ResumenConsumos'))
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
@@ -30,6 +31,7 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
   tickets: <Tickets />,
   security: <SecurityTab />,
   recargas: <Recargas />,
+  ResumenConsumos: <ResumenConsumos />,
   notifications: <NotificationsTab />,
   connections: <ConnectionsTab />,
   estadoCuenta: <EstadoCuenta />
