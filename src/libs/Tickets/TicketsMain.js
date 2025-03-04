@@ -401,7 +401,7 @@ export const PagoCliente = async params => {
 
 export const CrearCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/CrearCliente`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/CrearCliente`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -417,7 +417,7 @@ export const CrearCliente = async params => {
 
 export const BuscarRazonSocial = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/BuscarRazonSocial?rnc=${params}`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/BuscarRazonSocial?rnc=${params}`, {
       method: 'GET'
     })
 
@@ -484,16 +484,34 @@ export const AuditoriaCliente = async params => {
   }
 }
 
-export const ReporteTicketDetalleCliente = async (params, paramsCliente) => {
+export const ReporteTicketDetalleCliente = async (paramsSize, params) => {
   try {
     const response = await fetch(
-      `${lineacredito}/consumos/ReporteTicketDetalleCliente?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
+      `${lineacredito}/perfilProveedor/ReporteTicketDetalleCliente?pageNumber=${paramsSize.pageNumber}&pageSize=${paramsSize.pageSize}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(paramsCliente)
+        body: JSON.stringify({ ...params })
+      }
+    )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ReporteTicketDetalleClienteCards = async params => {
+  try {
+    const response = await fetch(
+      `${lineacredito}/perfilProveedor/ReporteTicketDetalleClienteCards?clienteid=${params.clienteId}&empresaid=${params.empresaId}`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json'
+        }
       }
     )
 

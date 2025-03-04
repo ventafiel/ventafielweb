@@ -46,7 +46,7 @@ const BarChartDailyTraffic = ({ Datos, Total, subtitulo }: props) => {
     plotOptions: {
       bar: {
         borderRadius: 5,
-        columnWidth: '28%'
+        columnWidth: '60%'
       }
     },
     legend: { show: false },
@@ -116,7 +116,7 @@ const BarChartDailyTraffic = ({ Datos, Total, subtitulo }: props) => {
           </div>
           {/* <Chip variant='tonal' color='success' label='+15%' size='small' /> */}
         </div>
-        <AppReactApexCharts type='bar' height={156} series={Datos} options={options} />
+        <AppReactApexCharts type='bar' height={195} series={Datos} options={options} />
       </CardContent>
     </Card>
   )
