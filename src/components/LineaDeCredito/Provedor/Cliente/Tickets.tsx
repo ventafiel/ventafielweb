@@ -34,45 +34,30 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
-
-// import {
-//   getAllCustomers,
-//   getAllCountries,
-//   getAllStates,
-//   getAllCities
-// } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
-// import type { ThemeColor } from '@core/types'
-//import type { Locale } from '@configs/i18n'
-
-// import { getInitials } from '@/utils/getInitials'
-
-// Component Imports
-
-// import { UserData } from '@views/Login'
-
 import CustomTextField from '@core/components/mui/TextField'
 
-// Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
+import type { Ticket } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
-import HorizontalWithSubtitle from './Cards/HorizontalWithSubtitle'
-import { paramsNavigationLc } from './atoms'
+
+// import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
+import CardStatVertical from '@/components/card-statistics/Vertical'
+import { ReporteTicketDetalleCliente, ReporteTicketDetalleClienteCards } from '@/libs/Tickets/TicketsMain'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
 import { useAtom } from 'jotai'
+import { paramsNavigationLc } from './atoms'
+import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -83,7 +68,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = TarjetaType & {
+type TerminalsTypeWithAction = Ticket & {
     action?: string
 }
 
@@ -131,75 +116,28 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = () => {
-    //const valor = JSON.parse(localStorage.getItem('Values')!)
-
-    const [estado, setEstado] = useState(0)
-
+const TicketsClientes = () => {
     const [rowSelection, setRowSelection] = useState({})
 
-    //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
+    const [data, setData] = useState<Ticket[]>([])
 
-    //const [data, setData] = useState([])
-    // esto se debe cambiar luego
-
-    useEffect(() => { })
+    useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
 
-    // if (true) {
-    //   setData(fakeTerminalsData)
-    // }
+    function convertirFecha(fechaISO: any) {
+        const fecha = new Date(fechaISO)
 
-    // Función para obtener la lista de 5 años con el año actual primero
-    /* function getYearsList() {
-      const currentYear = new Date().getFullYear() // Año actual
-  
-      // Crea una lista de 5 años, comenzando por el año actual
-      const yearsList = []
-  
-      for (let i = 0; i < 5; i++) {
-        yearsList.push(currentYear - i)
-      }
-  
-      return yearsList
-    } */
+        const dia = fecha.getDate().toString().padStart(2, '0')
+        const mes = (fecha.getMonth() + 1).toString().padStart(2, '0') // Los meses empiezan desde 0
+        const anio = fecha.getFullYear()
 
-    // Hooks
-    // const { lang: locale } = useParams()
+        const horas = fecha.getHours().toString().padStart(2, '0')
+        const minutos = fecha.getMinutes().toString().padStart(2, '0')
+        const segundos = fecha.getSeconds().toString().padStart(2, '0')
 
-
-
-    const [params] = useAtom(paramsNavigationLc);
-
-    const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
-
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-
-
-
-
-    const fetchTarjetas = async () => {
-
-        try {
-            setIsLoading(true)
-            const data = await getTarjetasPorClienteID(params.clienteId);
-
-            setTarjetas(data);
-            setIsLoading(false);
-        } catch (error) {
-            setIsLoading(false)
-            setTarjetas([]);
-            console.error(error);
-        }
+        return `${dia}/${mes}/${anio} ${horas}:${minutos}:${segundos}`
     }
-
-
-    useEffect(() => {
-        fetchTarjetas();
-    }, []);
-
-
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -225,147 +163,89 @@ const TableSupport = () => {
                     />
                 )
             },
-            columnHelper.accessor('numero', {
-                header: 'Tarjeta ID',
+
+            columnHelper.accessor('ticketid', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.idTicket,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.numero}
+                                {row.original.ticketid}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('clienteNombre', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.ClienteTickets,
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.clienteNombre}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
 
-            columnHelper.accessor('tarjetahabiente', {
-                header: 'Tarjeta habiente',
+            columnHelper.accessor('estado', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.tarjetahabiente}
+                                {row.original.estado}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
 
-            columnHelper.accessor('balance', {
-                header: 'Balance',
+            columnHelper.accessor('factura', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.factura,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.balance}
+                                {row.original.factura}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
 
-            columnHelper.accessor('controlada', {
-                header: 'Controlada',
+            columnHelper.accessor('sucursalConsumo', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.sucursalconsumo,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.controlada}
+                                {row.original.sucursalConsumo}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('tipoConsumo', {
-                header: 'Tipo Consumo',
+            columnHelper.accessor('consumo_fecha', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.consumofecha,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.tipoConsumo}
+                                {convertirFecha(row.original.consumo_fecha)}
                             </Typography>
                         </div>
                     </div>
                 )
-            }),
-            columnHelper.accessor('celular', {
-                header: 'Placa',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.celular}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('vehiculo', {
-                header: 'Vehiculo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.vehiculo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('placa', {
-                header: 'Placa',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.placa}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('kilometraje', {
-                header: 'Kilometraje',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.kilometraje}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('status', {
-                header: 'Estado',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.status}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('vence', {
-                header: 'Vence',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.vence}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
+            })
         ],
         []
     )
 
     const table = useReactTable({
-        data: tarjetas,
+        data: data as Ticket[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -392,89 +272,129 @@ const TableSupport = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    interface TarjetasInfoResponse {
-        totalTarjetas: number
-        tarjetasACT: number
-        tarjetasINA: number
-        porcentajeCambioTotal: number
-        porcentajeCambioACT?: number
-        porcentajeCambioINA?: number
+    const [params] = useAtom(paramsNavigationLc);
+
+
+    const paramsSize = {
+        pageSize: table.getState().pagination.pageSize,
+        pageNumber: table.getState().pagination.pageIndex + 1
     }
+    const [total, setTotal] = useState(0)
 
-    const [tarjetasInfo, setTarjetasInfo] = useState<TarjetasInfoResponse>({
-        totalTarjetas: 0,
-        tarjetasACT: 0,
-        tarjetasINA: 0,
-        porcentajeCambioTotal: 0,
-        porcentajeCambioACT: 0,
-        porcentajeCambioINA: 0,
-    });
+    interface TotalCardsResponse {
+        totalTickets: number
+        totalConsumos: number
+        ticketsConsumos: number
+        totalPendientes: number
+        ticketsPendientes: number
+        TicketsActivos: number
+    }
+    const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
+        totalTickets: 0,
+        totalConsumos: 0,
+        ticketsConsumos: 0,
+        totalPendientes: 0,
+        ticketsPendientes: 0,
+        TicketsActivos: 0
+    })
 
-    const _GetInfoTarjetasParaCards = async () => {
+    const fetchData = async () => {
         try {
-            const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId });
+            const response = await ReporteTicketDetalleCliente(paramsSize, params);
+            setData(response.ticket as Ticket[]);
+            setTotal(Number(response.numberOfPages));
+        } catch (err) {
+            console.error("Error fetching data:", err);
+        }
+    };
 
-            setTarjetasInfo({
-                totalTarjetas: data[0].totalTarjetas ?? 0,
-                tarjetasACT: data[0].tarjetasACT ?? 0,
-                tarjetasINA: data[0].tarjetasINA ?? 0,
-                porcentajeCambioTotal: data[0].porcentajeCambioTotal ?? 0,
-                porcentajeCambioACT: data[0].porcentajeCambioACT ?? 0,
-                porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0,
+    const fetchdatacard = async () => {
+        try {
+            const response = await ReporteTicketDetalleClienteCards(params);
+            console.log('response carddd', response)
+            setTotalCards({
+                totalTickets: response.totalTicket?.[0]?.totalTickets ?? 0,
+                totalConsumos: response.consumos?.totalConsumo ?? 0,
+                ticketsConsumos: response.consumos?.totalTicketsConsumo ?? 0,
+                totalPendientes: response.pendientes?.totalPendiente ?? 0,
+                ticketsPendientes: response.pendientes?.totalTicketsPendientes ?? 0,
+                TicketsActivos: response.activos ?? 0
             });
-
-        } catch (error) {
-            console.error(error);
+        } catch (err) {
+            console.error("Error fetching data:", err);
         }
     }
 
     useEffect(() => {
-        _GetInfoTarjetasParaCards();
-    }, []);
 
+        fetchData();
+        fetchdatacard();
 
-    const dataCards = tarjetasInfo ? [
-        {
-            title: 'Total',
-            value: tarjetasInfo.totalTarjetas.toString(),
-            porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
-            porcentajeSubtitle: 'than last week',
-            avatarIcon: 'tabler-truck',
+    }, [paramsSize.pageSize, paramsSize.pageNumber]);
 
-        },
-        {
-            title: 'Activos',
-            value: tarjetasInfo.tarjetasACT.toString(),
-            porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
-            porcentajeSubtitle: 'than last week',
-            avatarIcon: 'tabler-truck',
+    useEffect(() => {
+        console.log('totalCards', totalCards)
+    }, [totalCards])
 
-        },
-        {
-            title: 'Inactivos',
-            value: tarjetasInfo.tarjetasINA.toString(),
-            porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
-            porcentajeSubtitle: 'than last week',
-            avatarIcon: 'tabler-truck',
-
-        }
-    ] : [];
-
-
-    // ! cards de tarjeta
     return (
         <div>
-            <Grid container spacing={4}>
-                {dataCards.map((item, i) => (
-                    <Grid key={i} item xs={4}>
-                        <HorizontalWithSubtitle {...item} />
-                    </Grid>
-                ))}
+            <Grid container spacing={6}>
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                    <BarChartDailyTraffic
+                        Datos={totalCards.totalTickets}
+                        Total={10}
+                        subtitulo={TraduccionPages(useParams).Tickets.TicketsClientes.totaltickets}
+                    />
+                </Grid>
+
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                    <SalesOverview
+                        title='Total de Consumos'
+                        Total={totalCards.totalConsumos.toString()}
+                        title1v='Cantidad'
+                        title2v='Monto'
+                        porcertaje='0'
+                        SubVporcertaje='0'
+                        SubVtotal={totalCards.ticketsConsumos.toString()}
+                        SubSporcertaje='0'
+                        SubStotal='0'
+                        valor={10}
+                    />
+                </Grid>
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                    <SalesOverview
+                        title='Total Pendientes'
+                        Total={totalCards.totalPendientes.toString()}
+                        title1v='Cantidad'
+                        title2v='Monto'
+                        porcertaje='0'
+                        SubVporcertaje='0'
+                        SubVtotal={totalCards.ticketsPendientes.toString()}
+                        SubSporcertaje='0'
+                        SubStotal='0'
+                        valor={10}
+                    />
+                </Grid>
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                    <CardStatVertical
+                        title={TraduccionPages(useParams).Tickets.TicketsClientes.Activo}
+                        subtitle={TraduccionPages(useParams).Tickets.TicketsClientes.ActivoSub}
+                        stats={totalCards.TicketsActivos.toString()}
+                        avatarColor='success'
+                        avatarIcon='tabler-currency-dollar'
+                        avatarSkin='light'
+                        avatarSize={44}
+                        avatarIconSize={28}
+                        chipText=''
+                        chipColor='success'
+                        chipVariant='tonal'
+                    />
+                </Grid>
             </Grid>
-            <Card>
+            <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Tarjeta
+                        Tickets
                     </Typography>
                 </CardContent>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -494,20 +414,6 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <CustomTextField
-                            select
-                            id='select-sucursal'
-                            value={estado}
-                            onChange={e => setEstado(parseInt(e.target.value))}
-                            className='is-[200px]'
-                        >
-                            <MenuItem value={0}>Nuevos</MenuItem>
-                            <MenuItem value={3}>En progreso</MenuItem>
-                            <MenuItem value={4}>Cerrada</MenuItem>
-                            <MenuItem value={5}>Validada</MenuItem>
-                            <MenuItem value={9}>Cancelada</MenuItem>
-                            <MenuItem value={14}>Completada</MenuItem>
-                        </CustomTextField>
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}
@@ -515,7 +421,7 @@ const TableSupport = () => {
                             className='is-[250px]'
                         />
                         <Button variant='contained'>Aceptar</Button>
-                        <Buttonexport data={tarjetas} />
+                        <Buttonexport data={data} />
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
@@ -551,11 +457,7 @@ const TableSupport = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {(isLoading) ?
-                                            <CircularProgress disableShrink />
-                                            :
-                                            <p>NO DATA FOUND</p>
-                                        }
+                                        <CircularProgress disableShrink />
                                     </td>
                                 </tr>
                             </tbody>
@@ -578,7 +480,13 @@ const TableSupport = () => {
                     </table>
                 </div>
                 <TablePagination
-                    component={() => <TablePaginationComponent table={table} />}
+                    component={() =>
+
+                        <TablePaginationComponent
+                            table={table}
+                            total={total}
+                        />}
+
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
@@ -592,4 +500,4 @@ const TableSupport = () => {
     )
 }
 
-export default TableSupport
+export default TicketsClientes
