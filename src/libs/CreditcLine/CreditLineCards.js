@@ -132,6 +132,7 @@ export const GetSucursalesByRncReal = async params => {
     throw new Error(error)
   }
 }
+
 export async function getResumenConsumo(params) {
   try {
     const response = await fetch(`${lineacredito}/perfilProveedor/ReporteResumenDeConsumos`, {

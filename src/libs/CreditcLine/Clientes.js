@@ -1,0 +1,28 @@
+import { lineacredito } from '../ApiConfi'
+
+export const GetClientesLc = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetClientes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        clienteid: params.clienteid,
+        estado: params.estado,
+        fechaCreacion: params.fechaCreacion,
+        usuarioid: params.usuarioid,
+        rows: params.rows,
+        page: params.page,
+        cxcFilter: params.cxcFilter,
+        fechaCorteCxc: params.fechaCorteCxc,
+        Tipo: params.Tipo
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

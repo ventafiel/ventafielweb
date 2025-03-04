@@ -53,7 +53,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import React from 'react'
 import Alert from '@mui/material/Alert'
 
-// import { GetClientes } from '@/libs/Tickets/TicketsMain.js'
+import { GetClientes, GetGruposClientes } from '@/libs/Tickets/TicketsMain.js'
+
 // import { useParams } from 'next/navigation'
 import InfoClienteTickets from '@/components/Tickets/InfoClienteTickets'
 import OptionMenu from '@/@core/components/option-menu'
@@ -62,7 +63,6 @@ import CreateNewClientDIalog from '@/components/Tickets/CreateNewClientDIalog'
 import RecargaBalance from '@/components/Tickets/RecargaBalance'
 import ModificarClienteDIalog from '@/components/Tickets/ModificarClienteDIalog'
 import DisminuirBalanceCliente from '@/components/Tickets/DisminuirBalanceCliente'
-import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
 
 import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
 import AjusteCxC from '@/components/Tickets/AjusteCxC'
@@ -73,7 +73,7 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetEmpresasByEmpresaid } from '@/libs/UserData'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { useParams } from 'next/navigation'
-import { GetGruposClientes } from '@/libs/Tickets/TicketsMain'
+
 import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 
