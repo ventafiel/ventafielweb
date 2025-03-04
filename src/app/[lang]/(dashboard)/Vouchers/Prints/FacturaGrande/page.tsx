@@ -30,7 +30,44 @@ export default function FacturaGrande() {
 
     const handlePrint = useReactToPrint({
         content: () => ref.current,
+        documentTitle: "Factura",
+        removeAfterPrint: true,
+        pageStyle: `
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                font-size: 12px;
+                width: 100%;
+                max-width: 100%; 
+            }
+            div[ref] {
+                width: 100%;
+                max-width: 100%; 
+                margin: auto;
+                padding: 20px;
+            }
+            table {
+                width: 100%;
+                max-width: 100%; 
+                border-collapse: collapse;
+            }
+            th, td {
+                border: 1px solid black;
+                padding: 5px;
+            }
+            .factura-header-right {
+                text-align: right;
+                margin-right: 20px; 
+            }
+           
+        `
     });
+
+
 
     return (
         <Card>
@@ -46,7 +83,7 @@ export default function FacturaGrande() {
                             <p>Tel: {data.numero}</p>
                             <p>Teléfono: {data.telefono}</p>
                         </div>
-                        <div style={{ textAlign: 'right' }}>
+                        <div style={{ textAlign: 'right' }} className="factura-header-right">
                             <h3>{data.tipoFactura}</h3>
                             <p><b>{data.ncf}</b></p>
                             <p>Válido hasta: {data.fecha_vence?.toString().split("T")[0]}</p>
@@ -104,12 +141,7 @@ export default function FacturaGrande() {
                         <h3>Total: ${data.total.toFixed(2)}</h3>
                     </div>
 
-                    <hr />
-                    <div style={{ textAlign: 'center', marginTop: '20px' }}>
-                        <h3>NCFMOVIL</h3>
-                        <p>Soluciones tecnológicas de <b>Magycorp Technologies</b></p>
-                        <p>SRL (809) 334 6037</p>
-                    </div>
+
                 </CardContent>
             </div>
 
