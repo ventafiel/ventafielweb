@@ -648,21 +648,12 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const handleClose = () => {
     setCreate(false)
-
-    // setModificar(false)
   }
 
   const handleClosemodificar = () => {
     setmodificar(false)
-
-    // setModificar(false)
   }
 
-  // const handlerCloserecargabalance=()=>{
-
-  // }
-  // 1 > 0
-  // 0 = 0
 
   const listTipoCXC = [
     {
@@ -812,9 +803,6 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               >
                 <i className='tabler-refresh text-xl' />
               </Button>
-              {/* <IconButton sx={{ backgroundColor: '#3f51b5', color: '#fff' }}>
-                <RefreshIcon />
-              </IconButton> */}
 
             </CardContent>
           </Grid>
@@ -941,18 +929,11 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
             <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { _getClientes() }}>
               Buscar
             </Button>
-            {/*<DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Buscar}
-              className='is-[250px]'
-            />*/}
             <Buttonexport data={data} />
             <Button
               size='medium'
               variant='contained'
               onClick={() => {
-                // handlerback()
                 setCreate(true)
               }}
             >

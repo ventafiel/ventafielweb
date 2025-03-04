@@ -96,3 +96,39 @@ export const ReporteEstadoDeCuentaClienteDetalle = async params => {
     throw new Error(error)
   }
 }
+
+export const ReporteCalificaciones = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilProveedor/ReporteDeCalificaciones?rnc_empresa=${params.rnc_empresa}&rnc_sucursal=${params.rnc_sucursal}&search=${params.search}&rows=${params.rows}&page=${params.page}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetSucursalesByRncReal = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilProveedor/GetSucursalesByRncReal?rnc_real=${params.rnc_real}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
