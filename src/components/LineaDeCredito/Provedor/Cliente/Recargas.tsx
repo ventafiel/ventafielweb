@@ -99,35 +99,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-/* const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-} */
-
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
@@ -173,6 +144,11 @@ const TableSupport = () => {
   const [recargaSemana, setRecargaSemana] = useState<week[]>([{ diaSemana: 0, monto: 0.0 }]);
   const [isLoading, setLoading] = useState<boolean>()
 
+
+  const [rows, setRows] = useState(10)
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+
   const _getCreditLineRechargeCards = async () => {
     setLoading(true)
 
@@ -202,11 +178,14 @@ const TableSupport = () => {
           fechadesde: desde,
           fechahasta: hasta,
           usuarioSeleccionadoId: params.clienteId,
-          rnc_cliente: params.rnc_cliente
-        }) as RecargasType[];
+          rnc_cliente: params.rnc_cliente,
+          total: total,
+          rows: rows,
+          page: page
+        });
 
-      setData(res)
-
+      setData(res.data as RecargasType[])
+      setTotal(res.total)
 
       setLoading(false)
 
@@ -227,10 +206,14 @@ const TableSupport = () => {
           fechadesde: null,
           fechahasta: null,
           usuarioSeleccionadoId: params.clienteId,
-          rnc_cliente: params.rnc_cliente
-        }) as RecargasType[];
+          rnc_cliente: params.rnc_cliente,
+          total: total,
+          rows: rows,
+          page: page
+        });
 
-      setData(res)
+      setData(res.data as RecargasType[])
+      setTotal(res.total)
 
 
       setLoading(false)
@@ -242,6 +225,9 @@ const TableSupport = () => {
     }
   }
 
+  useEffect(() => {
+    GetRecarga();
+  }, [rows, page])
 
   useEffect(() => {
     _getCreditLineRechargeCards();
@@ -249,77 +235,8 @@ const TableSupport = () => {
   }, []);
 
 
-  /* useEffect(() => {
-     GetRequest(valor.clientcode).then(response => {
-       if (Array.isArray(response)) {
-         const now = new Date()
- 
-         let startDate: Date | null = null
- 
-         switch (mes) {
-           case 'Ultimo mes':
-             startDate = new Date(now.setMonth(now.getMonth() - 1))
-             break
-           case 'Ultimos dos meses':
-             startDate = new Date(now.setMonth(now.getMonth() - 2))
-             break
-           case 'Ultimos tres meses':
-             startDate = new Date(now.setMonth(now.getMonth() - 3))
-             break
-           case 'Todos':
-             startDate = null
-             break
-           default:
-             startDate = null
-         }
- 
-         const responseFiltradoEstado = response.filter(item => item.statuss === estado)
- 
-         console.log(responseFiltradoEstado)
- 
-         const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
-           const itemDate = new Date(item.fecha)
- 
-           return startDate ? itemDate >= startDate : true
-         })
- 
-         console.log(responseFiltradoFecha)
- 
-         setData(responseFiltradoFecha)
-       }
-     })
-   }, [])
- */
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // if (true) {
-  //   setData(fakeTerminalsData)
-  // }
-
-  /* const handleClick = async () => {
-    try {
-      console.log('parmas')
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-    }
-  } */
-
-  // Función para obtener la lista de 5 años con el año actual primero
-  /* function getYearsList() {
-    const currentYear = new Date().getFullYear() // Año actual
- 
-    // Crea una lista de 5 años, comenzando por el año actual
-    const yearsList = []
- 
-    for (let i = 0; i < 5; i++) {
-      yearsList.push(currentYear - i)
-    }
- 
-    return yearsList
-  } */
-
-  // Hooks
-  // const { lang: locale } = useParams()
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -346,26 +263,26 @@ const TableSupport = () => {
         )
       },
 
-      columnHelper.accessor('numero', {
-        header: 'numero',
+      columnHelper.accessor('id', {
+        header: 'NÚMERO',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.numero}
+                {row.original.id}
               </Typography>
               {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('cliente', {
+      columnHelper.accessor('nombre', {
         header: 'cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.cliente}
+                {row.original.nombre}
               </Typography>
             </div>
           </div>
@@ -398,13 +315,13 @@ const TableSupport = () => {
         )
       }),
 
-      columnHelper.accessor('tipo', {
+      columnHelper.accessor('tipo_de_recarga', {
         header: 'tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipo}
+                {row.original.tipo_de_recarga}
               </Typography>
             </div>
           </div>
@@ -529,7 +446,12 @@ const TableSupport = () => {
               <CustomTextField
                 select
                 value={table.getState().pagination.pageSize}
-                onChange={e => table.setPageSize(Number(e.target.value))}
+                onChange={(e) => {
+                  table.setPageSize(Number(e.target.value))
+                  setRows(Number(e.target.value))
+                  setPage(1)
+                }
+                }
                 className='is-[70px]'
               >
                 <MenuItem value='10'>10</MenuItem>
@@ -621,12 +543,21 @@ const TableSupport = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponentv2 table={table} total={table.getFilteredRowModel().rows.length} selectedPage={1} onChange={() => { }} />}
+          component={() =>
+            <TablePaginationComponentv2
+              table={table}
+              total={Number(total)}
+              onChange={(e) => {
+                setPage(e)
+              }}
+              selectedPage={page}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
+            setPage(Number(page))
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />

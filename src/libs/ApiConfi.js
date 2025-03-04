@@ -37,6 +37,7 @@
 // export const MagyNetApi = "http://localhost:44308/api"
 
 //export const lineacredito = 'https://localhost:7144/api'
+//export const lineacredito = 'https://localhost:7144/api'
 
 //export const lineacredito = 'https://localhost:7247/api'
 

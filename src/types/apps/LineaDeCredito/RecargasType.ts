@@ -1,9 +1,9 @@
 export type RecargasType = {
-  numero: number
-  cliente: string
+  id: number
+  nombre: string
   monto: number
   fecha: string
-  tipo: string
+  tipo_de_recarga: string
   usuario: string
   concepto: string
 }

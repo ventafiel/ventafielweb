@@ -1,6 +1,6 @@
 'use client'
 
-import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
+import Navigation from '@/components/LineaDeCredito/Provedor/Reportes/Navigation'
 
 export default function CreditLine() {
     return (
