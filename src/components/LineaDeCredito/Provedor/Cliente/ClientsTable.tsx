@@ -919,7 +919,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 setCreate(true)
               }}
             >
-              Crear Clientes
+              Crear Cliente
             </Button>
           </div>
         </CardContent>
