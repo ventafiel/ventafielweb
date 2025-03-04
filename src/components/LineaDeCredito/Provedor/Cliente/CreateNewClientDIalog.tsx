@@ -53,6 +53,18 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
+    setData({
+      empresaid: Values.empresaId,
+      rnc: '',
+      referencia: '',
+      nombre: '',
+      email: '',
+      direccion: '',
+      sector: '',
+      telefono: '',
+      tipoConsumo: 'Consumo Tarjeta',
+      tipoComprobante: 0
+    })
     onClose()
   }
 
