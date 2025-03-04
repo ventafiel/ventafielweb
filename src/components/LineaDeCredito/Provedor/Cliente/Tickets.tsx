@@ -319,6 +319,7 @@ const TicketsClientes = () => {
     const fetchdatacard = async () => {
         try {
             const response = await ReporteTicketDetalleClienteCards(params);
+
             setTotalCards({
                 totalTickets: response.totalTicket?.[0]?.totalTickets ?? 0,
                 totalConsumos: response.consumos?.totalConsumo ?? 0,
