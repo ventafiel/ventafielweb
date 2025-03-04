@@ -16,9 +16,11 @@ export default function FacturaGrande() {
 
     useEffect(() => {
         const storedUserInfo = localStorage.getItem("Userinfo");
+
         if (storedUserInfo) {
             try {
                 const parsedUserInfo = JSON.parse(storedUserInfo);
+
                 setUserInfo(parsedUserInfo);
             } catch (error) {
                 console.error("Error al parsear userInfo:", error);
