@@ -11,8 +11,11 @@ import dynamic from 'next/dynamic'
 // Component Imports
 import UserRight from './ButtonNavigation'
 
+
 const TarjetaHabiente = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/TarjetaHabiente'))
 const Tarjeta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Tarjeta'))
+const Consumo = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Consumo'))
+const Tickets = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Tickets'))
 const SecurityTab = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Recargas'))
 const Recargas = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Recargas'))
 const NotificationsTab = dynamic(() => import('@mui/material/Grid'))
@@ -24,6 +27,8 @@ const ResumenConsumos = dynamic(() => import('@/components/LineaDeCredito/Proved
 const tabContentList = (): { [key: string]: ReactElement } => ({
   tarjetaHabiente: <TarjetaHabiente />,
   tarjeta: <Tarjeta />,
+  consumo: <Consumo />,
+  tickets: <Tickets />,
   security: <SecurityTab />,
   recargas: <Recargas />,
   ResumenConsumos: <ResumenConsumos />,
