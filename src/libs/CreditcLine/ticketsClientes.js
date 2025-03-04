@@ -1,7 +1,7 @@
 //import { lineacredito } from '../ApiConfi'
 import { lineacredito, TicketsApi } from '../ApiConfi'
 
-export const GetClientes = async params => {
+export const GetClientesLc = async params => {
   try {
     const respuesta = await fetch(`${TicketsApi}/tickets/GetClientes`, {
       method: 'POST',
@@ -18,7 +18,7 @@ export const GetClientes = async params => {
         page: params.page,
         cxcFilter: params.cxcFilter,
         fechaCorteCxc: params.fechaCorteCxc,
-        Tipo: params.Tipo
+        Tipo: params.Tipo == 'todos' ? null : params.Tipo
       })
     })
 

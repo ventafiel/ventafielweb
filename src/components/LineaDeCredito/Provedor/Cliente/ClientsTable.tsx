@@ -54,16 +54,14 @@ import tableStyles from '@core/styles/table.module.css'
 import React from 'react'
 import Alert from '@mui/material/Alert'
 
-// import { GetClientes } from '@/libs/Tickets/TicketsMain.js'
-// import { useParams } from 'next/navigation'
+
 import InfoClienteTickets from '@/components/Tickets/InfoClienteTickets'
 import OptionMenu from '@/@core/components/option-menu'
 import Button from '@mui/material/Button'
-import CreateNewClientDIalog from '@/components/Tickets/CreateNewClientDIalog'
 import RecargaBalance from '@/components/Tickets/RecargaBalance'
 import ModificarClienteDIalog from '@/components/Tickets/ModificarClienteDIalog'
 import DisminuirBalanceCliente from '@/components/Tickets/DisminuirBalanceCliente'
-import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
+import { GetClientesLc } from '@/libs/CreditcLine/ticketsClientes'
 
 import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
 import AjusteCxC from '@/components/Tickets/AjusteCxC'
@@ -79,6 +77,7 @@ import { GetGruposClientes } from '@/libs/Tickets/TicketsMain'
 import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
 import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 import type { paramsNavigationLC } from './atoms'
+import CreateNewClientDIalog from './CreateNewClientDIalog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -92,19 +91,11 @@ declare module '@tanstack/table-core' {
 type ClienteWithAction = Cliente & {
   action?: string
 }
-type optionsEmpresas = {
+export type optionsEmpresas = {
   empresaid: number
   nombre: string
   rnc: string
 }[]
-
-// type dataDialog={
-
-//   empresaid: number
-//   nombreEmpresa: string
-//   rncCliente: string
-
-// }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -160,9 +151,6 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  //const param = useParams();
-
-  // const datacustomers = UseFidelizacionRequestApi(GetStatusAccount, params)
   const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, valor.empresaId).data as optionsEmpresas
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -171,8 +159,6 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const [data, setData] = useState<Cliente[]>([])
   const [grupos, setgrupos] = useState<GrupoCliente[]>([])
-
-  //const [oldData, setOldData] = useState<Cliente[]>(data)
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [visible, setvisible] = useState(true)
@@ -185,18 +171,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [pagos, setpagos] = useState(false)
   const [CxcDialog, setCxcDialog] = useState(false)
 
-  //const [dataDialog, setdataDialog] = useState<any>([])
   const [status, setstatus] = useState<any>()
   const [date, setDate] = useState<Date | null>();
-
-  /* type paramsType = {
-     empresaid: number,
-     usuarioid: number,
-     cxcFilter: string,
-     estado: string | null,
-     fechaCorteCxc: string,
-     tipo: string
-   }*/
 
 
   const [params, setparams] = useState({
@@ -266,11 +242,11 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
     }));
 
     try {
-      const response = await GetClientes(params);
+
+      const response = await GetClientesLc(params);
 
       setData(response.clientes);
 
-      // setOldData(response.clientes);
       params.total = response.count;
 
     } catch (error) {
@@ -650,6 +626,12 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
     setCreate(false)
   }
 
+  const handleFinish = () => {
+    setCreate(false)
+    _getClientes();
+
+  }
+
   const handleClosemodificar = () => {
     setmodificar(false)
   }
@@ -742,7 +724,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </Alert>
         </div>
       )}
-      <CreateNewClientDIalog open={create} onClose={handleClose} />
+      <CreateNewClientDIalog open={create} onClose={handleClose} onFinish={handleFinish} />
       <ModificarClienteDIalog dataDialog={() => { }} open={modificar} onClose={handleClosemodificar} />
       <FuncionPagoClientes
         dataDialog={() => { }}
@@ -798,7 +780,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  GetClientes();
+                  _getClientes();
                 }}
               >
                 <i className='tabler-refresh text-xl' />

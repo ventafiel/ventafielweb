@@ -60,7 +60,7 @@ import CreateNewClientDIalog from '@/components/Tickets/CreateNewClientDIalog'
 import RecargaBalance from '@/components/Tickets/RecargaBalance'
 import ModificarClienteDIalog from '@/components/Tickets/ModificarClienteDIalog'
 import DisminuirBalanceCliente from '@/components/Tickets/DisminuirBalanceCliente'
-import { GetClientes } from '@/libs/CreditcLine/ticketsClientes'
+import { GetClientes } from '@/libs/Tickets/TicketsMain'
 
 import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
 import AjusteCxC from '@/components/Tickets/AjusteCxC'

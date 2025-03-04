@@ -401,7 +401,7 @@ export const PagoCliente = async params => {
 
 export const CrearCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/CrearCliente`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/CrearCliente`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -417,7 +417,7 @@ export const CrearCliente = async params => {
 
 export const BuscarRazonSocial = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/BuscarRazonSocial?rnc=${params}`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/BuscarRazonSocial?rnc=${params}`, {
       method: 'GET'
     })
 
