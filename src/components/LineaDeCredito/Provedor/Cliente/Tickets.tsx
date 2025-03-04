@@ -38,7 +38,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
+// import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 
@@ -289,6 +289,7 @@ const TicketsClientes = () => {
         ticketsPendientes: number
         TicketsActivos: number
     }
+
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
         totalTickets: 0,
         totalConsumos: 0,
@@ -306,7 +307,9 @@ const TicketsClientes = () => {
                     pageSize: rows
                 },
                 params);
+
             setData(response.ticket as Ticket[]);
+
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err);
@@ -316,7 +319,6 @@ const TicketsClientes = () => {
     const fetchdatacard = async () => {
         try {
             const response = await ReporteTicketDetalleClienteCards(params);
-            console.log('response carddd', response)
             setTotalCards({
                 totalTickets: response.totalTicket?.[0]?.totalTickets ?? 0,
                 totalConsumos: response.consumos?.totalConsumo ?? 0,
@@ -331,9 +333,9 @@ const TicketsClientes = () => {
     }
 
     useEffect(() => {
-        //if (paramsSize.pageNumber !== undefined) {  
+
         fetchData();
-        //}
+
     }, [rows, page]);
 
     useEffect(() => {
