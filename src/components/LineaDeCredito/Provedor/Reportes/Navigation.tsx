@@ -12,11 +12,13 @@ import dynamic from 'next/dynamic'
 import UserRight from './ButtonNavigation'
 
 const Reportesdeconsumo = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/Reportes'))
+const ResumenConsumos = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/ResumenConsumos'))
 const CalificacionServicio = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/CalificacionServicio'))
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
     ReportesConsumo: <Reportesdeconsumo />,
+    ResumenConsumos: <ResumenConsumos />,
     CalificacionServicio: <CalificacionServicio />
 })
 
