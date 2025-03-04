@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography'
 // Third Party Imports
 import type { useReactTable } from '@tanstack/react-table'
 
-const TablePaginationComponent = ({ table }: { table: ReturnType<typeof useReactTable> }) => {
+const TablePaginationComponent = ({ table, total = 0 }: { table: ReturnType<typeof useReactTable>, total?: number }) => {
   return (
     <div className='flex justify-between items-center flex-wrap pli-6 border-bs bs-auto plb-[12.5px] gap-2'>
       <Typography color='text.disabled'>
@@ -16,13 +16,13 @@ const TablePaginationComponent = ({ table }: { table: ReturnType<typeof useReact
         to ${Math.min(
             (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
             table.getFilteredRowModel().rows.length
-          )} of ${table.getFilteredRowModel().rows.length} entries`}
+          )} of ${(total != 0) ? total : table.getFilteredRowModel().rows.length} entries`}
       </Typography>
       <Pagination
         shape='rounded'
         color='primary'
         variant='tonal'
-        count={Math.ceil(table.getFilteredRowModel().rows.length / table.getState().pagination.pageSize)}
+        count={Math.ceil((total != 0) ? total : table.getFilteredRowModel().rows.length / table.getState().pagination.pageSize)}
         page={table.getState().pagination.pageIndex + 1}
         onChange={(_, page) => {
           table.setPageIndex(page - 1)
