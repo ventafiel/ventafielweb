@@ -94,7 +94,7 @@ export default function FacturaGrande() {
                     <div style={{ textAlign: 'left' }}>
                         <p>Estatus: {data.estado === "EMI" ? "Emitida" : "Anulada"}</p>
                         <p>Fecha: {data.fecha?.toString().split('T')[0]}</p>
-                        <p>Generado por: {userInfo?.rnc ?? "Desconocido"} </p>
+                        <p>Generado por: {data.usuario ?? "Desconocido"} </p>
                     </div>
 
                     <hr />
