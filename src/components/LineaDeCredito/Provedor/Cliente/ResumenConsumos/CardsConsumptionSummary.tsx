@@ -192,46 +192,58 @@ const CardsConsumptionSummary = () => {
                     }
                 </Grid>
                 <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <SalesOverviewv2
-                        Total={'$' + Total.toFixed(2)}
-                        title={'Balance'}
-                        title1v={'Prepago'}
-                        title2v={'Credito'}
+                    {(isLoading) ?
+                        <CircularProgress disableShrink />
+                        :
+                        <SalesOverviewv2
+                            Total={'$' + Total.toFixed(2)}
+                            title={'Balance'}
+                            title1v={'Prepago'}
+                            title2v={'Credito'}
 
-                        //letras pequenas
-                        SubStotal={TotalCredit.toFixed(2)}
-                        SubVtotal={TotalPrepaid.toFixed(2)}
+                            //letras pequenas
+                            SubStotal={TotalCredit.toFixed(2)}
+                            SubVtotal={TotalPrepaid.toFixed(2)}
 
-                        //Porcentajes
-                        porcertaje=''
-                        SubSporcertaje={'%' + CreditPercentage.toFixed(1)}
-                        SubVporcertaje={'%' + PrepaidPercentage.toFixed(1)}
-                        valor={PrepaidPercentage}
-                    />
+                            //Porcentajes
+                            porcertaje=''
+                            SubSporcertaje={'%' + CreditPercentage.toFixed(1)}
+                            SubVporcertaje={'%' + PrepaidPercentage.toFixed(1)}
+                            valor={PrepaidPercentage}
+                        />
+                    }
                 </Grid>
                 <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <LineAreaDailySalesChart
-                        series={[{ data: AllITBIByMonths }]}
-                        avatarIcon='tabler-premium-rights'
-                        title={'Impuesto'/*TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual*/}
-                        avatarColor={theme.palette.Slider.errorTrack}
-                        Porcertanje={Number(ITBIsSummed.toFixed(2)) /*dataCards.estadosCard?.compraDelAnio?.reduce((sum, item) => sum + item.total, 0) ?? 0*/}
-                        coloricon='error'
-                        height={300}
-                        noProcentaje={true}
-                    ></LineAreaDailySalesChart>
+                    {(isLoading) ?
+                        <CircularProgress disableShrink />
+                        :
+                        <LineAreaDailySalesChart
+                            series={[{ data: AllITBIByMonths }]}
+                            avatarIcon='tabler-premium-rights'
+                            title={'Impuesto'/*TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual*/}
+                            avatarColor={theme.palette.Slider.errorTrack}
+                            Porcertanje={Number(ITBIsSummed.toFixed(2)) /*dataCards.estadosCard?.compraDelAnio?.reduce((sum, item) => sum + item.total, 0) ?? 0*/}
+                            coloricon='error'
+                            height={300}
+                            noProcentaje={true}
+                        ></LineAreaDailySalesChart>
+                    }
                 </Grid>
                 <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <LineAreaDailySalesChart
-                        series={[{ data: AllProductsByMonths }]}
-                        avatarIcon='tabler-brand-producthunt'
-                        title={'Productos' /*TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual*/}
-                        avatarColor={theme.palette.Slider.successTrack}
-                        Porcertanje={Number(TotalProducts.toFixed(2))  /*dataCards.estadosCard?.compraDelAnio?.reduce((sum, item) => sum + item.total, 0) ?? 0*/}
-                        coloricon='success'
-                        height={300}
-                        noProcentaje={true}
-                    ></LineAreaDailySalesChart>
+                    {(isLoading) ?
+                        <CircularProgress disableShrink />
+                        :
+                        <LineAreaDailySalesChart
+                            series={[{ data: AllProductsByMonths }]}
+                            avatarIcon='tabler-brand-producthunt'
+                            title={'Productos' /*TraduccionPages(useParams()).Giftcard.GiftCardMenu.Labels.ComprasAnual*/}
+                            avatarColor={theme.palette.Slider.successTrack}
+                            Porcertanje={Number(TotalProducts.toFixed(2))  /*dataCards.estadosCard?.compraDelAnio?.reduce((sum, item) => sum + item.total, 0) ?? 0*/}
+                            coloricon='success'
+                            height={300}
+                            noProcentaje={true}
+                        ></LineAreaDailySalesChart>
+                    }
                 </Grid>
             </Grid>
         </>
