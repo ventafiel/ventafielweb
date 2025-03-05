@@ -122,6 +122,7 @@ export const InsertVendedor = async params => {
       secondLastName: params.employee.secondLastName,
       secondName: params.employee.secondName,
       sex: params.employee.sex, // REQUERED
+      cellType: params.employee.cellType,
       startDate: new Date(), // REQUERED
       status: 'ACT', // Requered
       superVisorID: params.employee.superVisorID, // Requered
