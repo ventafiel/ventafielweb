@@ -275,8 +275,6 @@ const ClientsTable = ({ isTickets }: ClientsTableProps) => {
       const response = await GetClientes(params);
 
       setData(response.clientes);
-
-      // setOldData(response.clientes || []);
     } catch (error) {
       console.error(error);
     }

@@ -170,6 +170,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const [pagos, setpagos] = useState(false)
   const [CxcDialog, setCxcDialog] = useState(false)
+  const [dataDialog, setdataDialog] = useState<any>([])
 
   const [status, setstatus] = useState<any>()
   const [date, setDate] = useState<Date | null>();
@@ -304,6 +305,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                           empresaId: Number(params.empresaid),
                           rnc_cliente: String(row.original.clienteRnc)
                         });
+                        setdataDialog(row.original)
+                        setvisible(false)
+                        setvisibleinfo(true)
                       }
 
                     }
@@ -317,6 +321,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+
+                        setmodificar(true)
                       }
                     }
                   },
@@ -329,6 +336,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setrecargabalance(true)
+                        setdataDialog(row.original)
                       }
                     }
                   },
@@ -341,6 +350,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdisminuirbalance(true)
+                        setdataDialog(row.original)
                       }
                     }
                   },
@@ -353,6 +364,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+                        setCxcDialog(true)
                       }
                     }
                   },
@@ -365,6 +378,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+                        setpagos(true)
                       }
                     }
                   },
@@ -724,34 +739,39 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </Alert>
         </div>
       )}
+
       <CreateNewClientDIalog open={create} onClose={handleClose} onFinish={handleFinish} />
-      <ModificarClienteDIalog dataDialog={() => { }} open={modificar} onClose={handleClosemodificar} />
+      <ModificarClienteDIalog dataDialog={dataDialog} open={modificar} onClose={handleClosemodificar} />
       <FuncionPagoClientes
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={pagos}
         onClose={() => {
           setpagos(false)
+          _getClientes()
         }}
       />
       <DisminuirBalanceCliente
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={disminuirbalance}
         onClose={() => {
           setdisminuirbalance(false)
+          _getClientes()
         }}
       />
       <RecargaBalance
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={recargabalance}
         onClose={() => {
-          setrecargabalance(false)
+          setrecargabalance(false);
+          _getClientes();
         }}
       />
       <AjusteCxC
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={CxcDialog}
         onClose={() => {
-          setCxcDialog(false)
+          setCxcDialog(false);
+          _getClientes();
         }}
       />
       <Grid container spacing={6}>

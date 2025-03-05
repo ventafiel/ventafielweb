@@ -36,7 +36,8 @@
 
 // export const MagyNetApi = "http://localhost:44308/api"
 
-//export const lineacredito = 'https://localhost:7144/api'
+export const lineacredito = 'https://localhost:7144/api'
+
 //export const lineacredito = 'https://localhost:7144/api'
 
 //export const lineacredito = 'https://localhost:7247/api'
@@ -55,7 +56,7 @@ export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
 export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
 
-export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
+//export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
 
 export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/api'
 
@@ -66,8 +67,6 @@ export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 
 export const UploadFile = 'https://localhost:7155/api'
-
-export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
 export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 

@@ -337,7 +337,7 @@ export const GenerarTicketsAPi = async params => {
 
 export const DisminuirCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/DisminuirCliente`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/DisminuirCliente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -353,7 +353,7 @@ export const DisminuirCliente = async params => {
 
 export const RecargaCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/RecargaCliente`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/RecargaCliente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -369,7 +369,7 @@ export const RecargaCliente = async params => {
 
 export const AjusteCxc = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/AjusteCxc`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/AjusteCxc`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -385,7 +385,7 @@ export const AjusteCxc = async params => {
 
 export const PagoCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/consumos/PagoCliente`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/PagoCliente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'

@@ -54,7 +54,6 @@ import tableStyles from '@core/styles/table.module.css'
 import React from 'react'
 import Alert from '@mui/material/Alert'
 
-import OptionMenu from '@/@core/components/option-menu'
 import Button from '@mui/material/Button'
 import RecargaBalance from '@/components/Tickets/RecargaBalance'
 import ModificarClienteDIalog from '@/components/Tickets/ModificarClienteDIalog'
@@ -220,24 +219,6 @@ const ConsumoGPS = () => {
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
-                options={[
-                  {
-                    text: ' Detalle Cliente',
-                    icon: 'tabler-calendar text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                      }
-
-                    }
-                  }
-                ]}
-              />
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
