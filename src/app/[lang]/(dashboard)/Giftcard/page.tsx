@@ -28,7 +28,7 @@ export default function Giftcard() {
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
-
+  
   const DataRequestCards = UseFidelizacionHook(GetAllCardsClients, empresaId)
 
   const [datos] = useState({

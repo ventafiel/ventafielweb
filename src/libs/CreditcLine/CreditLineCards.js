@@ -97,6 +97,156 @@ export const ReporteEstadoDeCuentaClienteDetalle = async params => {
   }
 }
 
+//GetCierreResumido
+
+// consumeApi.js - actualizado para mejor manejo de errores
+export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
+  const token = localStorage.getItem('Token')
+
+  try {
+    const url = `${lineacredito}/perfilProveedor/GetCierres?fecha=${encodeURIComponent(fecha)}&Empresaid=${encodeURIComponent(empresaid)}`;
+
+
+    console.log('URL de la API:', url)
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text()
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+    }
+
+    const resp = await respuesta.json()
+
+    console.log('Esto es la respuesta: ', resp)
+
+    return resp
+  } catch (error) {
+    console.error('Error al obtener el reporte de cierre de turno:', error)
+    throw new Error(`Hubo un problema al obtener el reporte: ${error.message}`)
+  }
+}
+
+//PostReporteTerminales
+
+export const ReporteConsumoTerminales = async (params) => {
+  const token = localStorage.getItem('Token')
+
+  if (!params.rnc_empresa || !params.fecha_desde || !params.fecha_hasta) {
+    throw new Error('Faltan parámetros obligatorios');
+  }
+
+  try {
+    const body = {
+      rnc_empresa: params.rnc_empresa,
+      fecha_desde: new Date(params.fecha_desde).toISOString(), 
+      fecha_hasta: new Date(params.fecha_hasta).toISOString(),
+    };
+
+console.log(body)
+
+   // if (params.terminal) body.terminal = params.terminal;
+    //if (typeof params.clienteid === 'number') body.clienteid = params.clienteid;
+    
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosTerminales`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+         Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!respuesta.ok) {
+      let errorBody;
+
+      try {
+        errorBody = await respuesta.json();
+      } catch {
+        errorBody = await respuesta.text();
+      }
+
+      throw new Error(`Error en la solicitud: ${respuesta.status} - ${JSON.stringify(errorBody)}`);
+    }
+
+    const datos = await respuesta.json();
+
+    console.log("esto datos vienen de API:", datos);
+
+    return datos;
+  } catch (error) {
+    console.error('Error en ReporteConsumoTerminales:', error);
+    throw new Error(`No se pudo obtener el reporte: ${error.message}`);
+  }
+};
+
+
+
+//PostReporteTerminales
+
+export const ReporteConsumo = async (params) => {
+  const token = localStorage.getItem('Token')
+
+  if (!params.rnc_empresa || !params.fecha_desde || !params.fecha_hasta) {
+    throw new Error('Faltan parámetros obligatorios')
+  }
+
+  try {
+    const body = {
+      clienteid: params.clienteid, 
+      rnc_empresa: params.rnc_empresa,
+      fecha_desde: new Date(params.fecha_desde).toISOString(), 
+      fecha_hasta: new Date(params.fecha_hasta).toISOString()
+    };
+
+    console.log(body)
+
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteConsumos?pageNumber=${1}&pageSize=${153}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(body)
+    });
+
+
+    if (!respuesta.ok) {
+      let errorBody;
+
+      try {
+        errorBody = await respuesta.json();
+      } catch {
+        errorBody = await respuesta.text();
+      }
+
+      throw new Error(`Error en la solicitud: ${respuesta.status} - ${JSON.stringify(errorBody)}`);
+    }
+
+    const datos = await respuesta.json();
+
+    console.log("esto datos vienen de API:", datos);
+
+    return datos;
+  } catch (error) {
+    console.error('Error en ReporteConsumoTerminales:', error);
+    throw new Error(`No se pudo obtener el reporte: ${error.message}`);
+  }
+};
+
+
+
+
+
+
+
 export const ReporteCalificaciones = async params => {
   try {
     const respuesta = await fetch(

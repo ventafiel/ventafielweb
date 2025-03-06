@@ -30,9 +30,9 @@ const LOGIN_PAGE_URL = '/login'
 const getEmpresaid = () => {
   // You can use the store's getState method to get the current state
   const { empresaid } = useDataEmpresa.getState()
-
+ 
+  
   // const bears = useStore((state) => state.empresaid)
-
   return empresaid
 }
 
