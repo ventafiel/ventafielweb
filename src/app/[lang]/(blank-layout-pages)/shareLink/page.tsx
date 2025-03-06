@@ -21,6 +21,7 @@ const SharePage = () => {
     if (!securityKey || !securityKey.includes('-')) return null;
 
     const [usuarioId, empresaId] = securityKey.split('-').map((id) => id.replace(/\D/g, ''));
+
     return { usuarioId, empresaId };
   };
 
@@ -44,7 +45,8 @@ const SharePage = () => {
 
     if (!ids || !ids.usuarioId || !ids.empresaId) {
       setAlert({ message: 'La clave de seguridad no es válida o los IDs están incompletos.', severity: 'error' });
-      return;
+      
+return;
     }
 
     const { usuarioId, empresaId } = ids;

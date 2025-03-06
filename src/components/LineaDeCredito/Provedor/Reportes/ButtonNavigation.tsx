@@ -41,10 +41,10 @@ export default function ButtonNavigation({ tabContentList }: props) {
                         <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
                             <StyledMenu
 
-                                label='Resumen de Consumo'
+                                label='Reporte de Consumo'
                                 options={[
-                                    { label: 'Resumen de Consumos', value: 'ReportesConsumo' },
-                                    { label: 'Reporte Consumo Terminal', value: 'ReporteConsumoTerminal' }
+                                    { label: 'Reporte de Consumos', value: 'ReportesConsumo' },
+                                    { label: 'Resumen de Consumos', value: 'ResumenConsumos' }
                                 ]}
                                 onSelect={handleDropdownSelect}
                             />

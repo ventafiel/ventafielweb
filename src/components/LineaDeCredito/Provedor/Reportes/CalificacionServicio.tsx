@@ -16,16 +16,12 @@ import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 
 
-import { Grid, CircularProgress } from '@mui/material'
 import React from 'react'
-import { useTheme } from '@mui/material/styles'
-import LineAreaDailySalesChartv2 from '@/components/support/LineAreaDailySalesChart'
 
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
-    createColumnHelper,
     flexRender,
     getCoreRowModel,
     useReactTable,
@@ -34,7 +30,8 @@ import {
     getFacetedUniqueValues,
     getFacetedMinMaxValues,
     getPaginationRowModel,
-    getSortedRowModel
+    getSortedRowModel,
+    createColumnHelper
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
@@ -44,17 +41,16 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import CustomTextField from '@core/components/mui/TextField'
 
 
-import type { EstadoDeCuenta } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
-
-
 import tableStyles from '@core/styles/table.module.css'
 
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { useAtom } from 'jotai'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { ReporteEstadoDeCuentaClienteDetalle } from '@/libs/CreditcLine/CreditLineCards'
-import { paramsNavigationLc } from '../Cliente/atoms'
+import { GetSucursalesByRncReal, ReporteCalificaciones } from '@/libs/CreditcLine/CreditLineCards'
+import type { TextFieldProps } from '@mui/material';
+import { CircularProgress } from '@mui/material'
+import type { CalificacionServicioType, Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
+import OptionMenu from '@/@core/components/option-menu'
+
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -65,7 +61,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = EstadoDeCuenta & {
+type TerminalsTypeWithAction = CalificacionServicioType & {
     action?: string
 }
 
@@ -82,20 +78,48 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
+const DebouncedInput = ({
+    value: initialValue,
+    onChange,
+    debounce = 500,
+    ...props
+}: {
+    value: string | number
+    onChange: (value: string | number) => void
+    debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+    // States
+    const [value, setValue] = useState(initialValue)
+
+    useEffect(() => {
+        setValue(initialValue)
+    }, [initialValue])
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            onChange(value)
+        }, debounce)
+
+        return () => clearTimeout(timeout)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value])
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const CalificacionServicio = () => {
-    const theme = useTheme()
     const [rowSelection, setRowSelection] = useState({})
 
     //filters
-    const [initDate, setinitDate] = useState<Date | null>(() => new Date())
-    const [endDate, setendDate] = useState<Date | null>(() => new Date())
 
     //data
-    const [params] = useAtom(paramsNavigationLc)
+    const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [data, setData] = useState<EstadoDeCuenta[]>([]);
+    //const [params] = useAtom(paramsNavigationLc)
+
+    const [data, setData] = useState<CalificacionServicioType[]>([]);
 
     //pagination
     const [page, setPage] = useState(1)
@@ -103,31 +127,46 @@ const CalificacionServicio = () => {
 
     const [isLoading, setIsLoading] = useState<Boolean>(false)
 
+    const [sucursales, setSucursales] = useState<Sucursal[]>()
+    const [sucursal, setSucursal] = useState('');
+    const [search, setSearch] = useState('')
+
 
     //cards
     const [total, setTotal] = useState(0)
-    const [balance, setBalance] = useState(0)
-    const [debito, setDebito] = useState(0)
-    const [credito, setCredito] = useState(0)
+
+    const getSucursales = async () => {
+        try {
+            setIsLoading(true);
+
+            const sucursales = await GetSucursalesByRncReal({
+                rnc_real: valor.rnc
+            });
+
+            setSucursales(sucursales as Sucursal[])
+
+
+        } catch (error) {
+            console.error(error)
+            setIsLoading(false);
+            setSucursales([]);
+        }
+    }
 
     const getData = async () => {
         try {
             setIsLoading(true);
 
-            const res = await ReporteEstadoDeCuentaClienteDetalle({
-                clienteid: params.clienteId,
-                empresaid: params.empresaId,
-                fechaDesde: initDate,
-                fechaHasta: endDate,
+            const res = await ReporteCalificaciones({
+                rnc_sucursal: (sucursal == 'Todos') ? '' : sucursal,
+                rnc_empresa: valor.rnc,
+                search: search,
                 rows: rows,
                 page: page
             });
 
-            setData(res.data as EstadoDeCuenta[]);
-            setTotal(res.cards[0].total || 0)
-            setBalance(res.cards[0].totalBalance || 0)
-            setDebito(res.cards[0].totalDebito || 0)
-            setCredito(res.cards[0].totalCredito || 0)
+            setData(res.data as CalificacionServicioType[]);
+            setTotal(res.total || 0)
             setIsLoading(false);
 
 
@@ -141,6 +180,7 @@ const CalificacionServicio = () => {
     }
 
     useEffect(() => {
+        getSucursales();
         getData();
     }, [page, rows])
 
@@ -171,65 +211,61 @@ const CalificacionServicio = () => {
                     />
                 )
             },
+            {
+                id: 'select',
+                header: () => (
+                    ''
+                ),
+                cell: ({ row }) => (
+                    <div>
+                        <div style={{ display: 'inline-block', marginRight: '10px' }}>
+                            <OptionMenu
+                                iconClassName='text-[22px] text-textSecondary'
+                                options={[
+                                    {
+                                        text: ' Ver empresa',
+                                        icon: 'tabler-calendar text-[22px]',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                console.error(row)
+                                            }
 
-            columnHelper.accessor('fecha', {
-                header: 'FECHA',
+                                        }
+                                    }
+                                ]}
+                            />
+                        </div>
+                        <div style={{ display: 'inline-block' }}>
+                            <Typography className='font-medium' color='text.primary'></Typography>
+                        </div>
+                    </div>
+                )
+            },
+
+            columnHelper.accessor('sucursal', {
+                header: 'SUCURSAL',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.fecha}
+                                {row.original.sucursal}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
 
-            columnHelper.accessor('documento', {
-                header: 'DOCUMENTO',
+            columnHelper.accessor('rating', {
+                header: 'CALIFICACIÓN',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.documento}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-
-            columnHelper.accessor('concepto', {
-                header: 'CONCEPTO',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.concepto}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-
-            columnHelper.accessor('debito', {
-                header: 'DEBITO',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.debito}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('credito', {
-                header: 'CREDITO',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.credito}
+                                {row.original.rating}
                             </Typography>
                         </div>
                     </div>
@@ -239,8 +275,9 @@ const CalificacionServicio = () => {
         []
     )
 
+
     const table = useReactTable({
-        data: data as EstadoDeCuenta[],
+        data: data as CalificacionServicioType[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -270,56 +307,10 @@ const CalificacionServicio = () => {
 
     return (
         <div>
-            <Grid container spacing={4}>
-                <Grid item xs={4} sm={2} md={3}>
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-credit-card'
-                        title={'Crédito'}
-                        avatarColor={theme.palette.Slider.primaryTrack}
-                        Porcertanje={credito}
-                        noProcentaje={true}
-                        coloricon='primary'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-                <Grid item xs={4} sm={2} md={3}>
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-shopping-cart'
-                        title={'Débito'}
-                        avatarColor={theme.palette.Slider.warningTrack}
-                        Porcertanje={debito}
-                        noProcentaje={true}
-                        coloricon='warning'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-                <Grid item xs={4} sm={2} md={3} >
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-credit-card'
-                        title={'Balance'}
-                        avatarColor={theme.palette.Slider.primaryTrack}
-                        Porcertanje={balance}
-                        noProcentaje={true}
-                        coloricon='primary'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-                <Grid item xs={4} sm={2} md={3}>
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-shopping-cart'
-                        title={'Transacciones'}
-                        avatarColor={theme.palette.Slider.warningTrack}
-                        Porcertanje={total}
-                        noProcentaje={true}
-                        coloricon='warning'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-            </Grid>
             <Card className='mt-5'>
                 <CardContent className='mt-5'>
                     <Typography variant='h2' component='h2'>
-                        Estado de Cuenta
+                        Calificación de Servicio
                     </Typography>
                 </CardContent>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -344,28 +335,31 @@ const CalificacionServicio = () => {
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
 
-                        <AppReactDatepicker
-                            selected={initDate}
-                            id='select-initDate'
-                            onChange={(date: Date) => setinitDate(date)}
-                            placeholderText={'Fecha inicio'}
-                            customInput={
-                                <CustomTextField label={'Fecha inicio'} required fullWidth />
-                            }
+                        <CustomTextField
+                            select
+                            label='Sucursales'
+                            variant='outlined'
+                            defaultValue={'Todos'}
+                            className='is-[250px]'
+                            onChange={(e) => { setSucursal(e.target.value) }}
+                        >
+                            <MenuItem key='all' value='Todos'>Todos</MenuItem>
+
+                            {sucursales?.map(x => (
+                                <MenuItem key={x.rnc} value={x.rnc}>
+                                    {x.nombre}
+                                </MenuItem>
+                            ))}
+                        </CustomTextField>
+                        <DebouncedInput
+                            value={globalFilter ?? ''}
+                            onChange={(value) => {
+                                setSearch(String(value))
+                            }}
+                            placeholder='Buscar'
+                            className='is-[250px]'
                         />
-
-
-                        <AppReactDatepicker
-                            selected={endDate}
-                            id='select-endDate'
-                            onChange={(date: Date) => setendDate(date)}
-                            placeholderText={'Fecha fin'}
-                            customInput={
-                                <CustomTextField label={'Fecha fin'} required fullWidth />
-                            }
-                        />
-
-                        <Button variant='contained' onClick={() => { getData() }}>Aplicar</Button>
+                        <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
                         <Buttonexport data={{ ...data }} />
                     </div>
                 </CardContent>

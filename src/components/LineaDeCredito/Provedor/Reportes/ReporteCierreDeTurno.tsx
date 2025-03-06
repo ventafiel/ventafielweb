@@ -45,7 +45,7 @@ const ReporteCierreDeTurno = () => {
         empresaid: UserInfo.empresaId
       });
       
-      console.log({response})
+      //console.log({response})
 
       if (response && Array.isArray(response)) {
         const formattedData: CierreDeTurnoData[] = response.map((item, index) => ({

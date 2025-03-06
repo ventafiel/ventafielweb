@@ -21,8 +21,8 @@ import { ReporteConsumoTerminales } from '@/libs/CreditcLine/CreditLineCards'
 
 
 const mockDataPorTerminal: ConsumoPorTerminalData[] = [
-  { terminal: 'Tennos', cantidad: 10, monto: 1500.75 },
-  { terminal: 'Terminal B', cantidad: 5, monto: 850.00 },
+  {  terminal_nombre: 'Tennos', cantidad: 10, monto: 1500.75 },
+  
 
 ]
 
@@ -60,8 +60,8 @@ const ReportePorTerminal = () => {
             clienteid: cliente ? Number(cliente) : 0
           })
 
-          console.log("fecha:",fechaDesde)
-          console.log("Datos del reporte:", reporte)
+          //console.log("fecha:",fechaDesde)
+          //console.log("Datos del reporte:", reporte)
           setData(reporte)
         } catch (error) {
           console.error("Error al obtener el reporte:", error)

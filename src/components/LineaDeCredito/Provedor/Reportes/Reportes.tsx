@@ -118,7 +118,7 @@ const Reportesdeconsumo = () => {
 
       const result = await ReporteConsumo(apiParams)
 
-      console.log("Resultado de la api ",result)
+        //console.log("Resultado de la api ",result)
       
       setData(result.consumos || [])
       setParams(prev => ({ 

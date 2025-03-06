@@ -16,7 +16,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { FilterFn } from '@tanstack/react-table'
+import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
@@ -43,8 +43,8 @@ const columnHelper = createColumnHelper<ConsumoPorTerminalData>()
 // 4. Interfaz para las props
 interface ConsumoTablePorTerminalProps {
   data: ConsumoPorTerminalData[]
-  globalFilter: string
-  setGlobalFilter: (value: string) => void
+  globalFilter?: string
+  setGlobalFilter?: (value: string) => void
   params: {
     rows: number
     page: number
@@ -95,9 +95,10 @@ const ConsumoTablePorTerminal: React.FC<ConsumoTablePorTerminalProps> = ({
     data,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
+    
     state: {
       rowSelection,
-      globalFilter
+      globalFilter: globalFilter ?? '' 
     },
     initialState: {
       pagination: {
@@ -108,7 +109,7 @@ const ConsumoTablePorTerminal: React.FC<ConsumoTablePorTerminalProps> = ({
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
+    onGlobalFilterChange: setGlobalFilter ? setGlobalFilter : undefined,
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -178,7 +179,7 @@ const ConsumoTablePorTerminal: React.FC<ConsumoTablePorTerminalProps> = ({
       <TablePagination
         component={() => (
           <TablePaginationComponentv2
-            table={table}
+          table={table as unknown as Table<unknown>}
             total={Number(params.total)}
             onChange={(newPage) => setParams(prev => ({ ...prev, page: newPage }))}
             selectedPage={params.page}

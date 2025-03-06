@@ -16,7 +16,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { FilterFn } from '@tanstack/react-table'
+import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
@@ -126,14 +126,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('nombre', {
-      header: 'NOMBRE',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.nombre}
-        </Typography>
-      )
-    }),
+
     columnHelper.accessor('referencia', {
       header: 'REFERENCIA',
       cell: ({ row }) => (
@@ -190,14 +183,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('impuesto', {
-      header: 'IMPUESTO',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          ${(row.original.impuesto??0).toFixed(2)}
-        </Typography>
-      )
-    }),
+
     columnHelper.accessor('total', {
       header: 'TOTAL',
       cell: ({ row }) => (
@@ -247,14 +233,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('est', {
-      header: 'EST',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.est}
-        </Typography>
-      )
-    }),
+ 
     columnHelper.accessor('identificacion', {
       header: 'CÉDULA',
       cell: ({ row }) => (
@@ -263,14 +242,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('consumidorFisico', {
-      header: 'CONSUMIDOR FÍSICO',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.consumidorFisico ? 'Sí' : 'No'}
-        </Typography>
-      )
-    })
+  
   ], [])
 
   // Instancia de la tabla
@@ -363,7 +335,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       <TablePagination
         component={() => (
           <TablePaginationComponentv2
-            table={table}
+          table={table as unknown as Table<unknown>}
             total={Number(params.total)}
             onChange={(e) => setParams(prev => ({ ...prev, page: e }))}
             selectedPage={params.page}
