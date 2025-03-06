@@ -178,32 +178,19 @@ const TicketsClientes = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('clienteNombre', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.ClienteTickets,
+            columnHelper.accessor('secuencia', {
+                header: 'Secuencia',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.clienteNombre}
+                                {row.original.secuencia}
                             </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
-
-            columnHelper.accessor('estado', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.estado}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-
             columnHelper.accessor('factura', {
                 header: TraduccionPages(useParams).Tickets.TicketsClientes.factura,
                 cell: ({ row }) => (
@@ -217,6 +204,121 @@ const TicketsClientes = () => {
                 )
             }),
 
+            columnHelper.accessor('valor', {
+                header: 'Valor',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.valor}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('estado', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.estado}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('clienteNombre', {
+                header: 'Nombre',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.clienteNombre}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('ordenid', {
+                header: 'Orden #',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.ordenid}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('fecha_emision', {
+                header: 'Fecha emision',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.fecha_emision ? row.original.fecha_emision.split('T')[0] : ''}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('fecha_vence', {
+                header: 'Fecha vence',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.fecha_vence ? row.original.fecha_vence.split('T')[0] : ''}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('fechaCancelado', {
+                header: 'Fecha Cancelado',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.fechaCancelado ? row.original.fechaCancelado.split('T')[0] : ''}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('ncf', {
+                header: 'NCF',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.ncf}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('consumo_fecha', {
+                header: TraduccionPages(useParams).Tickets.TicketsClientes.consumofecha,
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.consumo_fecha ? row.original.consumo_fecha.split('T')[0] : ''}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
             columnHelper.accessor('sucursalConsumo', {
                 header: TraduccionPages(useParams).Tickets.TicketsClientes.sucursalconsumo,
                 cell: ({ row }) => (
@@ -229,18 +331,78 @@ const TicketsClientes = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('consumo_fecha', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.consumofecha,
+            columnHelper.accessor('consumo_producto', {
+                header: 'Producto Consumo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {convertirFecha(row.original.consumo_fecha)}
+                                {row.original.consumo_producto}
                             </Typography>
                         </div>
                     </div>
                 )
-            })
+            }),
+            columnHelper.accessor('consumo_cantidad', {
+                header: 'Cantidad Consumo',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.consumo_cantidad}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('consumo_usuario', {
+                header: 'Usuario Consumo',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.consumo_usuario}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('terminal', {
+                header: 'Terminal',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.terminal}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('cedula', {
+                header: 'Cedula',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.cedula}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('consumidor_fisico', {
+                header: 'Consumidor Fisico',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.consumidor_fisico}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
         ],
         []
     )
