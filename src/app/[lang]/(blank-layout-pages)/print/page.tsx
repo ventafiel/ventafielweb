@@ -16,7 +16,7 @@ import { DatosPdfGeneracionTickets } from '@/libs/Tickets/TicketsMain'
 
 const PrintTickets = () => {
   const Values = JSON.parse(localStorage.getItem('Values')!)
-
+  
   const [datos, setDatos] = useState<any>({})
   const [loading, setLoading] = useState<boolean>(true)
 
@@ -26,6 +26,7 @@ const PrintTickets = () => {
         console.log(respuesta)
         setDatos(respuesta)
         setLoading(false)
+       
       })
       .catch(error => {
         console.error('Error fetching data:', error)
