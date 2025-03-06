@@ -59,6 +59,7 @@ import { useAtom } from 'jotai'
 import { paramsNavigationLc } from './atoms'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { formatNumber } from '@/utils/formatNumber'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -515,7 +516,7 @@ const TicketsClientes = () => {
                 <Grid item xs={12} sm={6} md={4} lg={3}>
                     <BarChartDailyTraffic
                         Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
-                        Total={totalCards.totalTickets}
+                        Total={formatNumber(totalCards.totalTickets)}
                         subtitulo={TraduccionPages(useParams).Tickets.TicketsClientes.totaltickets}
                     />
                 </Grid>
@@ -523,12 +524,12 @@ const TicketsClientes = () => {
                 <Grid item xs={12} sm={6} md={4} lg={3}>
                     <SalesOverview
                         title='Total de Consumos'
-                        Total={totalCards.totalConsumos.toString()}
+                        Total={formatNumber(totalCards.totalConsumos)}
                         title1v='Cantidad'
                         title2v='Monto'
                         porcertaje='0'
                         SubVporcertaje='0'
-                        SubVtotal={totalCards.ticketsConsumos.toString()}
+                        SubVtotal={formatNumber(totalCards.ticketsConsumos)}
                         SubSporcertaje='0'
                         SubStotal='0'
                         valor={10}
@@ -537,12 +538,12 @@ const TicketsClientes = () => {
                 <Grid item xs={12} sm={6} md={4} lg={3}>
                     <SalesOverview
                         title='Total Pendientes'
-                        Total={totalCards.totalPendientes.toString()}
+                        Total={formatNumber(totalCards.totalPendientes)}
                         title1v='Cantidad'
                         title2v='Monto'
                         porcertaje='0'
                         SubVporcertaje='0'
-                        SubVtotal={totalCards.ticketsPendientes.toString()}
+                        SubVtotal={formatNumber(totalCards.ticketsPendientes)}
                         SubSporcertaje='0'
                         SubStotal='0'
                         valor={10}
@@ -552,7 +553,7 @@ const TicketsClientes = () => {
                     <CardStatVertical
                         title={TraduccionPages(useParams).Tickets.TicketsClientes.Activo}
                         subtitle={TraduccionPages(useParams).Tickets.TicketsClientes.ActivoSub}
-                        stats={totalCards.TicketsActivos.toString()}
+                        stats={formatNumber(totalCards.TicketsActivos)}
                         avatarColor='success'
                         avatarIcon='tabler-currency-dollar'
                         avatarSkin='light'
