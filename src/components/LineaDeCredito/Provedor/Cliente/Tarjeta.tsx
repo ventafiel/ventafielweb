@@ -134,8 +134,6 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 const TableSupport = () => {
   //const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [estado, setEstado] = useState(0)
-
   const [rowSelection, setRowSelection] = useState({})
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
