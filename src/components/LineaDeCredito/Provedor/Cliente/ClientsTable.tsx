@@ -78,6 +78,7 @@ import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
 import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 import type { paramsNavigationLC } from './atoms'
 import CreateNewClientDIalog from './CreateNewClientDIalog'
+import GenerarUsuario from '@/components/Tickets/GenerarUsuario'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -169,6 +170,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [disminuirbalance, setdisminuirbalance] = useState(false)
 
   const [pagos, setpagos] = useState(false)
+  const [usuarioDialog, setUsuarioDialog] = useState(false)
   const [CxcDialog, setCxcDialog] = useState(false)
   const [dataDialog, setdataDialog] = useState<any>([])
 
@@ -357,7 +359,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   },
                   {
                     text: ' Ajuste Cuenta por Cobrar',
-                    icon: 'tabler-settings text-[22px]',
+                    icon: 'tabler-arrows-down-up text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -370,8 +372,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     }
                   },
                   {
-                    text: ' Registar Cobro',
-                    icon: 'tabler-settings text-[22px] margin-right-[10px]',
+                    text: ' Realizar Cobro',
+                    icon: 'tabler-currency-dollar text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -384,29 +386,21 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     }
                   },
                   {
-                    text: ' Roles & Permissions',
-                    icon: 'tabler-settings text-[22px]',
+                    text: ' Generar Usuario',
+                    icon: 'tabler-user text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                      }
-                    }
-                  },
-                  {
-                    text: ' Roles & Permissions',
-                    icon: 'tabler-settings text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
+                        setdataDialog(row.original)
+
+                        setUsuarioDialog(true)
                       }
                     }
                   }
+
                 ]}
               />
             </div>
@@ -639,6 +633,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const handleClose = () => {
     setCreate(false)
+    _getClientes();
   }
 
   const handleFinish = () => {
@@ -649,6 +644,12 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const handleClosemodificar = () => {
     setmodificar(false)
+    _getClientes()
+  }
+
+  const handleCloseUsuarioD = () => {
+    setUsuarioDialog(false)
+    _getClientes();
   }
 
 
@@ -742,6 +743,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
       <CreateNewClientDIalog open={create} onClose={handleClose} onFinish={handleFinish} />
       <ModificarClienteDIalog dataDialog={dataDialog} open={modificar} onClose={handleClosemodificar} />
+      <GenerarUsuario dataDialog={dataDialog} open={usuarioDialog} onClose={handleCloseUsuarioD} />
       <FuncionPagoClientes
         dataDialog={dataDialog}
         open={pagos}

@@ -390,6 +390,30 @@ export const PagoCliente = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        clienteid: params.clienteid,
+        monto: Number(params.monto),
+        tipo: params.tipo,
+        concepto: params.concepto,
+        formaPago: params.formaPago,
+        referencia: params.referencia
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const CrearUsuario = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/perfilProveedor/CrearUsuarioSinoExisteParaCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify(params)
     })
 
@@ -402,6 +426,22 @@ export const PagoCliente = async params => {
 export const CrearCliente = async params => {
   try {
     const response = await fetch(`${lineacredito}/perfilProveedor/CrearCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ModificarCliente = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/perfilProveedor/ModificarCliente`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -430,7 +470,7 @@ export const BuscarRazonSocial = async params => {
 export const GetClienteSingle = async params => {
   try {
     const response = await fetch(
-      `${lineacredito}/consumos/GetClienteSingle?empresaid=${params.empresaId}&clienteid=${params.clienteid}`,
+      `${lineacredito}/perfilProveedor/GetClienteSingle?empresaid=${params.empresaId}&clienteid=${params.clienteid}`,
       {
         method: 'GET'
       }

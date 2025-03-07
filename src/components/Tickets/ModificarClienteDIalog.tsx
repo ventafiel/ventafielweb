@@ -18,7 +18,7 @@ import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import { GetClienteSingle } from '@/libs/Tickets/TicketsMain'
+import { GetClienteSingle, ModificarCliente } from '@/libs/Tickets/TicketsMain'
 
 type Prop = {
   open: boolean
@@ -122,16 +122,40 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    //if (alert) window.location.reload()
     setAlert(null)
   }, 5000)
 
-  const InsertarData = () => {
-    console.log(data)
-  }
-
   const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setChecked(event.target.checked)
+  }
+
+  const modificarCliente = async () => {
+    ModificarCliente({
+      clienteid: data.clienteid,
+      empresaid: data.empresaid,
+      nombre: data.nombrerazon,
+      email: data.correo,
+      referencia: data.referencia,
+      tipoConsumo: data.tipocliente,
+      tipoComprobante: data.tipo_consumo,
+      limite_credito: data.limite_credito
+    })
+      .then(resp => {
+        if (resp != '1') {
+          setAlert({ message: resp, severity: 'success' })
+        } else {
+          setAlert({ message: 'Error al modificar cliente', severity: 'error' })
+        }
+
+        // console.log(resp, 'respuesta de creacion de clientes')
+      })
+      .catch(error => {
+        setAlert({ message: error, severity: 'error' })
+      })
+      .finally(() => {
+        handleClose()
+      })
   }
 
   useEffect(() => {
@@ -150,7 +174,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
       grupoid: dataDialog.grupo,
       tipocliente: '',
       fechalimite: dataDialog.fecha_limite,
-      limite_credito: 0,
+      limite_credito: Number(dataDialog.l),
       status: statusCliete,
       genera_ncf: false,
       activarcredito: false,
@@ -185,9 +209,37 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
     GetClienteSingle(params).then(resp => {
       const generaNcf = resp.genera_ncf === 'S' ? true : false
 
+      setData((prevValue) => ({
+        ...prevValue,
+        limite_credito: Number(resp?.limite_credito) || 0
+      }))
+
       handleInputChange('genera_ncf', generaNcf.toString())
     })
   }, [dataDialog])
+
+  const listTipoComprobante = [
+    {
+      name: ' SIN COMPROBANTE ',
+      valor: '0',
+      key: '0'
+    },
+    {
+      name: ' CON VALOR FISCAL ',
+      valor: '1',
+      key: '0'
+    },
+    {
+      name: ' GUBERNAMENTAL ',
+      valor: '2',
+      key: '0'
+    },
+    {
+      name: ' REGIMEN ESPECIAL ',
+      valor: '3',
+      key: '0'
+    }
+  ]
 
   return (
     <>
@@ -298,7 +350,13 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   select
                   value={data.tipo_consumo}
                   onChange={e => handleInputChange('tipo_consumo', e.target.value)}
-                />
+                >
+                  {listTipoComprobante.map(item => (
+                    <MenuItem key={item.key} value={item.valor !== null ? item.valor : ''}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
@@ -382,7 +440,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                   {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
                 </Button>
-                <Button onClick={InsertarData} variant='tonal'>
+                <Button onClick={modificarCliente} variant='tonal'>
                   {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
                 </Button>
               </Grid>

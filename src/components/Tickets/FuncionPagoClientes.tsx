@@ -287,8 +287,8 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.AjusteCliente.MontoPago}
                   fullWidth
                   variant='outlined'
-                  value={data.MontoPago}
-                  onChange={e => handleInputChange('MontoPago', String(e.target.value))}
+                  value={data.monto}
+                  onChange={e => handleInputChange('monto', String(e.target.value))}
                 />
               </Grid>
               <Grid item xs={4}>
