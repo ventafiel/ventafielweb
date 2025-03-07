@@ -24,7 +24,7 @@ const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexChart
 
 type props = {
   Datos: any
-  Total: number
+  Total: string
   subtitulo: string
 }
 
@@ -109,7 +109,7 @@ const BarChartDailyTraffic = ({ Datos, Total, subtitulo }: props) => {
       <CardContent>
         <div className='flex items-start justify-between'>
           <div className='flex flex-col items-start'>
-            <Typography variant='h4'>{Total}k</Typography>
+            <Typography variant='h4'>{Total}</Typography>
             <Typography variant='subtitle2' color='text.secondary'>
               {subtitulo}
             </Typography>

@@ -19,6 +19,7 @@ export type ProspectosTableTypes = {
   surName?: string
   sellerId?: number
   sellerName?: string
+  sellerCellType?: number
   supportSellerImageUrl?: string
   salesPersonName?: string
   salesPersonCode?: string

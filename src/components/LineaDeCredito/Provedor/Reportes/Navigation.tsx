@@ -12,16 +12,20 @@ import dynamic from 'next/dynamic'
 import UserRight from './ButtonNavigation'
 
 const Reportesdeconsumo = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/Reportes'))
+const ReporteConsumoTerminal = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteConsumoTerminal'))
 const ResumenConsumos = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/ResumenConsumos'))
 const CalificacionServicio = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/CalificacionServicio'))
+const ReporteCierreDeTurno = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteCierreDeTurno'))
+
 const ConsumoGPS = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ConsumoGPS'))
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
     ReportesConsumo: <Reportesdeconsumo />,
-    ResumenConsumos: <ResumenConsumos />,
+    ReporteConsumoTerminal: <ReporteConsumoTerminal />,
     CalificacionServicio: <CalificacionServicio />,
-    ConsumoGPS: <ConsumoGPS />
+    ReporteCierreDeTurno: <ReporteCierreDeTurno />,
+    ResumenConsumos: <ResumenConsumos />
 })
 
 const UserViewTab = () => {

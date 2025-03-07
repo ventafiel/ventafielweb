@@ -225,6 +225,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         secondLastName: '',
         secondName: '',
         sex: 0, /// REQUERED
+        cellType: 0,
         startDate: null, /// REQUERED
         status: '', /// Requered
         superVisorID: null, /// requered
@@ -304,6 +305,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
           secondLastName: data.employee.secondLastName,
           secondName: data.employee.secondName,
           sex: data.employee.sex, // REQUERED
+          cellType: data.employee.cellType,
           startDate: new Date(), // REQUERED
           status: data.employee.status, // Requered
           superVisorID: Number(valor.sellerId), // Requered
@@ -575,9 +577,9 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       />
                     </Grid>
                     <Grid item xs={12} sm={8} md={4} lg={4}>
-                      <Typography>Sexo</Typography>
+                      <Typography>Tipo de SmartPhone</Typography>
                       <Controller
-                        name='employee.sex'
+                        name='employee.cellType'
                         control={control}
                         rules={{ required: true }}
                         render={({ field }) => (
@@ -585,13 +587,14 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                             {...field}
                             fullWidth
                             select
-                            {...(errors.employee?.sex && {
+                            {...(errors.employee?.cellType && {
                               error: true,
                               helperText: 'This field is required.'
                             })}
                           >
-                            <MenuItem value={0}>Masculino</MenuItem>
-                            <MenuItem value={1}>Femenino</MenuItem>
+                            <MenuItem value={0}>Android</MenuItem>
+                            <MenuItem value={1}>IOS</MenuItem>
+                            <MenuItem value={2}>Ambos</MenuItem>
                           </CustomTextField>
                         )}
                       />
@@ -799,10 +802,32 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                         )}
                       />
                     </Grid>
+                    <Grid item xs={12} sm={8} md={4} lg={4}>
+                      <Typography>Sexo</Typography>
+                      <Controller
+                        name='employee.sex'
+                        control={control}
+                        rules={{ required: true }}
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            select
+                            {...(errors.employee?.sex && {
+                              error: true,
+                              helperText: 'This field is required.'
+                            })}
+                          >
+                            <MenuItem value={0}>Masculino</MenuItem>
+                            <MenuItem value={1}>Femenino</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
                     {
                       valor.sellerId === '4' && (
                         <>
-                          <Grid item xs={12} sm={8} md={2} lg={2}>
+                          <Grid item xs={12} sm={8} md={4} lg={4}>
                             <Typography>Puede crear mas vendedores?</Typography>
                             <Controller
                               name='puedeCrearVendedor'
@@ -831,7 +856,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                             />
                             {errors.puedeCrearVendedor && <Typography color='error'>This field is required.</Typography>}
                           </Grid>
-                          <Grid item xs={12} sm={8} md={2} lg={2}>
+                          <Grid item xs={12} sm={8} md={4} lg={4}>
                             <Typography>Cantidad de vendedores</Typography>
                             <Controller
                               name='cantidadVendedores'
