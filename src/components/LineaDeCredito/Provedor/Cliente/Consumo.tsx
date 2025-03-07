@@ -42,7 +42,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 
 import CustomTextField from '@core/components/mui/TextField'
 
-import type { Consumos, Ticket } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+import type { Consumos } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
@@ -51,16 +51,15 @@ import { CircularProgress, Grid, useTheme } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
-import { useParams } from 'next/navigation'
+
 import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
 import { useAtom } from 'jotai'
 import { paramsNavigationLc } from './atoms'
-import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
-import { format } from 'path'
+
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -507,7 +506,6 @@ const TableSupport = () => {
                         title={'Credito'}
                         avatarColor={useTheme().palette.Slider.warningTrack}
                         Porcertanje={formatNumber(totalCards.creditoCard)}
-                        // noProcentaje={true}
                         coloricon='warning'
                     ></LineAreaDailySalesChartv2>
                 </Grid>
@@ -518,7 +516,6 @@ const TableSupport = () => {
                         title={'Prepago'}
                         avatarColor={useTheme().palette.error.main}
                         Porcertanje={formatNumber(totalCards.prepagoCard)}
-                        // noProcentaje={true}
                         coloricon='error'
                     ></LineAreaDailySalesChartv2>
                 </Grid>
@@ -529,7 +526,6 @@ const TableSupport = () => {
                         title={'Tickets'}
                         avatarColor={useTheme().palette.Slider.successTrack}
                         Porcertanje={formatNumber(totalCards.ticketCard)}
-                        // noProcentaje={true}
                         coloricon='success'
                     ></LineAreaDailySalesChartv2>
                 </Grid>
