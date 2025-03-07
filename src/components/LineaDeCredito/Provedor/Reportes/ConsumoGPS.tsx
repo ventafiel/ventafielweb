@@ -52,24 +52,19 @@ import tableStyles from '@core/styles/table.module.css'
 //import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import React from 'react'
-import Alert from '@mui/material/Alert'
 
 import OptionMenu from '@/@core/components/option-menu'
 import Button from '@mui/material/Button'
-import RecargaBalance from '@/components/Tickets/RecargaBalance'
-import ModificarClienteDIalog from '@/components/Tickets/ModificarClienteDIalog'
-import DisminuirBalanceCliente from '@/components/Tickets/DisminuirBalanceCliente'
-import { GetClientesLc } from '@/libs/CreditcLine/ticketsClientes'
-
-import FuncionPagoClientes from '@/components/Tickets/FuncionPagoClientes'
-import AjusteCxC from '@/components/Tickets/AjusteCxC'
 
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetEmpresasByEmpresaid } from '@/libs/UserData'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 import ConsumoGPSCards from './Cards/ConsumoGPSCards'
+import { type SubGrupo, type Empresas, type Grupo, type ClienteGPS, type Operario, type SucursalGPS, type Terminal, type TarjetaHabiente } from '@/types/apps/LineaDeCredito/Reportes';
+
+
+
+import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -102,115 +97,98 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-/*const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-*/
-
 
 const columnHelper = createColumnHelper<ClienteWithAction>()
 
 const ConsumoGPS = () => {
+  const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
+
+  const [terminales, setTerminales] = useState<Terminal[]>([]);
+  const [operarios, setOperarios] = useState<Operario[]>([]);
+  const [tarjetasHabientes, setTarjetasHabientes] = useState<TarjetaHabiente[]>([]);
+  const [clientes, setClientes] = useState<ClienteGPS[]>([]);
+  const [grupos, setGrupos] = useState<Grupo[]>([]);
+  const [empresas, setEmpresas] = useState<Empresas[]>([]);
+  const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
+
+  const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
+  const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
+
+  const [filtros, setFiltros] = useState({
+    sucursal: 'Todos',
+    terminal: 0,
+    operario: 0,
+    tarjetaHabienteId: 0,
+    grupo: 0,
+    cliente: 0,
+    empresa: 0,
+    fechaInicio: '',
+    fechaTermino: '',
+    busqueda: '',
+    subGrupo: 0,
+    consumoxPagina: 30,
+    tipoConsumo: '0',
+    formaConsumo: 0,
+    estatus: 0
+  })
+
   const [rowSelection, setRowSelection] = useState({})
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, valor.empresaId).data as optionsEmpresas
-
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
-    null
-  )
 
   const [data, setData] = useState<Cliente[]>([])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [modificar, setmodificar] = useState(false)
-  const [recargabalance, setrecargabalance] = useState(false)
-  const [disminuirbalance, setdisminuirbalance] = useState(false)
-
-  const [pagos, setpagos] = useState(false)
-  const [CxcDialog, setCxcDialog] = useState(false)
+  const [clienteId, setClienteId] = useState<number>(0)
 
 
-  const _getClientes = async () => {
-
-    setData(Array(10).fill({
-      clienteid: 0,
-      empresaid: 0,
-      nombreCliente: "Cargando...",
-      nombreEmpresa: "Cargando...",
-      clienteRnc: "Cargando...",
-      empresaRnc: "Cargando...",
-      status: "Cargando...",
-      balance_credito: 0,
-      balance_prepago: 0,
-      balance: 0,
-      limite_credito: 0,
-      fecha_limite: null,
-      termino: "Cargando...",
-      balance_cxc: 0,
-      grupo: null,
-      referencia: null,
-      tipo: null,
-      balance_tarjetas: 0,
-      disponible_distribuir: 0,
-    }));
-
+  const getConsumosFiltros = async () => {
     try {
+      const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: clienteId });
 
-      const response = await GetClientesLc({});
-
-      setData(response.clientes);
-    } catch (error) {
-      setData([]);
-      console.error(error);
-    }
-  };
-
-  const _getGrupoClientes = async () => {
-    try {
-      ;
+      setSucursales(res.sucursales || [])
+      setClientes(res.clientes || [])
+      setOperarios(res.operarios || [])
+      setGrupos(res.grupos || [])
+      setTerminales(res.terminales || [])
+      setTarjetasHabientes(res.tarjetasHabiente || [])
+      setEmpresas(res.empresas || [])
+      setSubgrupos(res.subgrupos || [])
 
     } catch (error) {
-      console.error(error);
+      console.error(error)
     }
-  };
+  }
+
+  const getFiltrosByCliente = async () => {
+    try {
+      const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: clienteId });
+
+      const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
+      const sGrupos = res.subGrupos as SubGrupo[] || []
+
+      setTarjetasHabientes(tarjetas)
+      setSubgrupos(sGrupos)
+
+      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
+      filtros.subGrupo = sGrupos[0].subgrupoid
+
+    } catch (error) {
+      console.error(error)
+    }
+  }
 
 
   useEffect(() => {
-    _getClientes();
-    _getGrupoClientes();
-
+    setData([])
+    getConsumosFiltros();
   }, [])
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 8000)
+
+  useEffect(() => {
+    getFiltrosByCliente()
+  }, [filtros.cliente])
+
 
 
   const columns = useMemo<ColumnDef<ClienteWithAction, any>[]>(
@@ -461,61 +439,8 @@ const ConsumoGPS = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-
-  const handleClosemodificar = () => {
-    setmodificar(false)
-  }
-
   return (
     <>
-      {alert && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 9999,
-            padding: '10px',
-            display: 'flex',
-            justifyContent: 'center',
-            pointerEvents: 'none'
-          }}
-        >
-          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
-            {alert.message}
-          </Alert>
-        </div>
-      )}
-      <ModificarClienteDIalog dataDialog={() => { }} open={modificar} onClose={handleClosemodificar} />
-      <FuncionPagoClientes
-        dataDialog={() => { }}
-        open={pagos}
-        onClose={() => {
-          setpagos(false)
-        }}
-      />
-      <DisminuirBalanceCliente
-        dataDialog={() => { }}
-        open={disminuirbalance}
-        onClose={() => {
-          setdisminuirbalance(false)
-        }}
-      />
-      <RecargaBalance
-        dataDialog={() => { }}
-        open={recargabalance}
-        onClose={() => {
-          setrecargabalance(false)
-        }}
-      />
-      <AjusteCxC
-        dataDialog={() => { }}
-        open={CxcDialog}
-        onClose={() => {
-          setCxcDialog(false)
-        }}
-      />
       <Grid container>
         <ConsumoGPSCards />
       </Grid>
@@ -527,7 +452,7 @@ const ConsumoGPS = () => {
           <Grid item>
             <CardContent>
               <Typography variant='h2' component='h2'>
-                Clientes
+                Consumo GPS
               </Typography>
             </CardContent>
           </Grid>
@@ -540,7 +465,6 @@ const ConsumoGPS = () => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  _getClientes();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -550,31 +474,361 @@ const ConsumoGPS = () => {
           </Grid>
         </Grid>
 
+
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6} md={4}>
               <CustomTextField
                 select
-                value={''}
+                value={filtros.empresa}
                 fullWidth
                 label='Empresa'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    empresa: Number(e.target.value)
+                  }))
+                }}
               >
-                {optionsEmpresas.map(option => (
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {empresas?.map(option => (
                   <MenuItem key={option.empresaid} value={option.empresaid}>
-                    {option.nombre}
+                    {option.nombreEmpresa}
                   </MenuItem>
                 ))}
               </CustomTextField>
             </Grid>
 
             <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                select
+                value={filtros.sucursal}
+                fullWidth
+                label='Sucursal'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    sucursal: e.target.value
+                  }))
+                }}
+              >
+                <MenuItem key={'Todos'} value={'Todos'}>
+                  Todos
+                </MenuItem>
+                {sucursales?.map(option => (
+                  <MenuItem key={option.rncSucursal} value={option.rncSucursal}>
+                    {option.sucursal}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                select
+                value={filtros.cliente}
+                fullWidth
+                label='Cliente'
+                onChange={(e) => {
+                  setClienteId(Number(e.target.value))
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    cliente: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {clientes?.map(option => (
+                  <MenuItem key={option.clienteId} value={option.clienteId}>
+                    {option.clienteN}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.operario}
+                fullWidth
+                label='Operario'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    operario: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {operarios?.map(option => (
+                  <MenuItem key={option.operarioId} value={option.operarioId}>
+                    {option.operario}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
               <AppReactDatepicker
-                selected={new Date()}
+                placeholderText='Ingrese la fecha de Inicio'
+                selected={fechaInicio}
                 boxProps={{ className: 'is-full' }}
                 id='payment-date'
-                onChange={() => { }}
-                customInput={<CustomTextField fullWidth label='Fecha Corte CXC' />}
+                onChange={(e) => {
+                  setFechaInicio(e as Date)
+
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    fechaInicio: String(e)
+                  }))
+                }}
+                customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
               />
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <AppReactDatepicker
+                placeholderText='Ingrese la fecha de Termino'
+                selected={fechaTermino}
+                boxProps={{ className: 'is-full' }}
+                id='payment-date'
+                onChange={(e) => {
+                  setFechaTermino(e as Date)
+
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    fechaTermino: String(e)
+                  }))
+                }}
+                customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                value={filtros.busqueda}
+                placeholder='Ingrese su busqueda'
+                fullWidth
+                label='Busqueda'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    busqueda: e.target.value
+                  }))
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.estatus}
+                fullWidth
+                label='Estatus'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    estatus: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                <MenuItem key={1} value={1}>
+                  Sin Facturar
+                </MenuItem>
+                <MenuItem key={2} value={2}>
+                  Facturados
+                </MenuItem>
+                <MenuItem key={3} value={3}>
+                  Anulados
+                </MenuItem>
+
+              </CustomTextField>
+            </Grid>
+
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.grupo}
+                fullWidth
+                label='Grupo'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    grupo: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {grupos?.map(option => (
+                  <MenuItem key={option.idGrupo} value={option.idGrupo}>
+                    {option.grupo}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.subGrupo}
+                fullWidth
+                label='SubGrupo'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    subGrupo: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {subGrupos?.map(option => (
+                  <MenuItem key={option.subgrupoid} value={option.subgrupoid}>
+                    {option.subGrupo}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.tarjetaHabienteId}
+                fullWidth
+                label='Tarjeta Habiente'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    tarjetaHabienteId: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {tarjetasHabientes?.map(option => (
+                  <MenuItem key={option.tarjetahabienteid} value={option.tarjetahabienteid}>
+                    {option.tarjeta}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.tipoConsumo}
+                fullWidth
+                label='Tipo de consumo'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    tipoConsumo: e.target.value
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={'0'}>
+                  Todos
+                </MenuItem>
+                <MenuItem key={1} value={'C'}>
+                  Crédito
+                </MenuItem>
+                <MenuItem key={1} value={'P'}>
+                  Prepago
+                </MenuItem>
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.formaConsumo}
+                fullWidth
+                label='Forma de consumir'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    formaConsumo: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                <MenuItem key={1} value={1}>
+                  Tarjeta
+                </MenuItem>
+                <MenuItem key={2} value={2}>
+                  Tickets
+                </MenuItem>
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.terminal}
+                fullWidth
+                label='Terminal'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    terminal: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={0} value={0}>
+                  Todos
+                </MenuItem>
+                {terminales.map(option => (
+                  <MenuItem key={option.idTerminal} value={option.idTerminal}>
+                    {option.terminal}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <CustomTextField
+                select
+                value={filtros.consumoxPagina}
+                fullWidth
+                label='Consumos por página'
+                onChange={(e) => {
+                  setFiltros((prevValue) => ({
+                    ...prevValue,
+                    consumoxPagina: Number(e.target.value)
+                  }))
+                }}
+              >
+                <MenuItem key={1} value={30}>
+                  30
+                </MenuItem>
+                <MenuItem key={2} value={50}>
+                  50
+                </MenuItem>
+                <MenuItem key={3} value={100}>
+                  100
+                </MenuItem>
+                <MenuItem key={4} value={200}>
+                  200
+                </MenuItem>
+                <MenuItem key={5} value={300}>
+                  300
+                </MenuItem>
+              </CustomTextField>
             </Grid>
           </Grid>
         </CardContent>
@@ -598,7 +852,7 @@ const ConsumoGPS = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { _getClientes() }}>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { }}>
               Buscar
             </Button>
             <Buttonexport data={data} />
