@@ -34,30 +34,26 @@ export type Ticket = {
 }
 
 export type Consumos = {
-  ticketid: string
-  secuencia: number
-  factura: string
+  numero: string
+  fecha: string
+  rnc: string
   valor: number
-  estado: string
   clienteNombre: string
-  ordenid: number //
-  fecha_emision: string // ISO date string
-  fecha_vence: string // ISO date string
-  fechaCancelado: string | null // ISO date string
-  ncf: string | null
-  consumo_fecha: string // ISO date string
-  sucursalConsumo: string
-  consumo_producto: string | null
-  consumo_cantidad: number
-  consumo_usuario: string
-  terminal: string
-  cedula: string | null
-  consumidor_fisico: string | null
-  clienteid: number
-  empresaid: number
-  densecuencia: string | null
-  ordencapturada: string | null
   referencia: string | null
+  TarjetaHabiente: number //
+  Identificacion: string // ISO date string
+  consumo_producto: string | null
+  Tarjeta: string // ISO date string
+  consumo_cantidad: number
+  monto: string | null // ISO date string
+  impuesto: string | null
+  total: string // ISO date string
+  terminal: string
+  operario: string
+  grupo: string
+  Kilometraje: string | null
+  rendimiento: string | null
+  estado: string
 }
 
 export interface EstadoDeCuenta {

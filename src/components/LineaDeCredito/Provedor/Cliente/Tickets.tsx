@@ -492,10 +492,6 @@ const TicketsClientes = () => {
         fetchdatacard();
     }, [])
 
-    useEffect(() => {
-        console.log('totalCards', totalCards)
-    }, [totalCards])
-
     return (
         <div>
             <Grid container spacing={6}>

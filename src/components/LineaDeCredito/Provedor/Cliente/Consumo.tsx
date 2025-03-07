@@ -50,9 +50,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid, useTheme } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
-import CardStatVertical from '@/components/card-statistics/Vertical'
-import { ReporteTicketDetalleCliente, ReporteTicketDetalleClienteCards } from '@/libs/Tickets/TicketsMain'
-import { TraduccionPages } from '@/utils/TraduccionPages'
+
 import { useParams } from 'next/navigation'
 import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
 import { useAtom } from 'jotai'
@@ -62,6 +60,7 @@ import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
+import { format } from 'path'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -120,7 +119,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TicketsClientes = () => {
+const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
 
     const [data, setData] = useState<Consumos[]>([])
@@ -154,45 +153,43 @@ const TicketsClientes = () => {
                 )
             },
 
-            columnHelper.accessor('ticketid', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.idTicket,
+            columnHelper.accessor('numero', {
+                header: 'Numero',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.ticketid}
+                                {row.original.numero}
                             </Typography>
                             {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('secuencia', {
-                header: 'Secuencia',
+            columnHelper.accessor('fecha', {
+                header: 'Fecha',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.secuencia}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('factura', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.factura,
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.factura}
+                                {row.original.fecha ? row.original.fecha.split('T')[0] : ''}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-
+            columnHelper.accessor('rnc', {
+                header: 'RNC',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.rnc}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
             columnHelper.accessor('valor', {
                 header: 'Valor',
                 cell: ({ row }) => (
@@ -200,19 +197,6 @@ const TicketsClientes = () => {
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.valor}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('estado', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.estado}
                             </Typography>
                         </div>
                     </div>
@@ -226,95 +210,41 @@ const TicketsClientes = () => {
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.clienteNombre}
                             </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('ordenid', {
-                header: 'Orden #',
+            columnHelper.accessor('referencia', {
+                header: 'Referencia',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.ordenid}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('fecha_emision', {
-                header: 'Fecha emision',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.fecha_emision ? row.original.fecha_emision.split('T')[0] : ''}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('fecha_vence', {
-                header: 'Fecha vence',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.fecha_vence ? row.original.fecha_vence.split('T')[0] : ''}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('fechaCancelado', {
-                header: 'Fecha Cancelado',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.fechaCancelado ? row.original.fechaCancelado.split('T')[0] : ''}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('ncf', {
-                header: 'NCF',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.ncf}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('consumo_fecha', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.consumofecha,
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.consumo_fecha ? row.original.consumo_fecha.split('T')[0] : ''}
+                                {row.original.referencia}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('sucursalConsumo', {
-                header: TraduccionPages(useParams).Tickets.TicketsClientes.sucursalconsumo,
+            columnHelper.accessor('TarjetaHabiente', {
+                header: 'Tarjeta Habiente',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.sucursalConsumo}
+                                {row.original.TarjetaHabiente}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('Identificacion', {
+                header: 'Identificación',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.Identificacion}
                             </Typography>
                         </div>
                     </div>
@@ -332,6 +262,18 @@ const TicketsClientes = () => {
                     </div>
                 )
             }),
+            columnHelper.accessor('Tarjeta', {
+                header: 'Tarjeta',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.Tarjeta}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
             columnHelper.accessor('consumo_cantidad', {
                 header: 'Cantidad Consumo',
                 cell: ({ row }) => (
@@ -344,13 +286,37 @@ const TicketsClientes = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('consumo_usuario', {
-                header: 'Usuario Consumo',
+            columnHelper.accessor('monto', {
+                header: 'Monto',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.consumo_usuario}
+                                {row.original.monto}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('impuesto', {
+                header: 'Impuesto',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.impuesto}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('total', {
+                header: 'Total',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.total}
                             </Typography>
                         </div>
                     </div>
@@ -368,25 +334,61 @@ const TicketsClientes = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('cedula', {
-                header: 'Cedula',
+            columnHelper.accessor('operario', {
+                header: 'Operario',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.cedula}
+                                {row.original.operario}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('consumidor_fisico', {
-                header: 'Consumidor Fisico',
+            columnHelper.accessor('grupo', {
+                header: 'Grupo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.consumidor_fisico}
+                                {row.original.grupo}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('Kilometraje', {
+                header: 'Kilometraje',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.Kilometraje}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('rendimiento', {
+                header: 'Rendimiento',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.rendimiento}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('estado', {
+                header: 'Estado',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.estado}
                             </Typography>
                         </div>
                     </div>
@@ -397,7 +399,7 @@ const TicketsClientes = () => {
     )
 
     const table = useReactTable({
-        data: data as Ticket[],
+        data: data as Consumos[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -433,21 +435,17 @@ const TicketsClientes = () => {
     const [total, setTotal] = useState(0)
 
     interface TotalCardsResponse {
-        totalTickets: number
-        totalConsumos: number
-        ticketsConsumos: number
-        totalPendientes: number
-        ticketsPendientes: number
-        TicketsActivos: number
+        totalConsumosPorMeses: number
+        creditoCard: number
+        prepagoCard: number
+        ticketCard: number
     }
 
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
-        totalTickets: 0,
-        totalConsumos: 0,
-        ticketsConsumos: 0,
-        totalPendientes: 0,
-        ticketsPendientes: 0,
-        TicketsActivos: 0
+        totalConsumosPorMeses: 0,
+        creditoCard: 0,
+        prepagoCard: 0,
+        ticketCard: 0,
     })
 
     const fetchData = async () => {
@@ -459,8 +457,8 @@ const TicketsClientes = () => {
                 },
                 params);
 
-            setData(response.ticket as Ticket[]);
-
+            setData(response.ticket as Consumos[]);
+            console.log("Payload enviado al backend:", JSON.stringify(params, null, 2));
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err);
@@ -472,12 +470,10 @@ const TicketsClientes = () => {
             const response = await ReporteConsumosClientesDetalleCards(params);
 
             setTotalCards({
-                totalTickets: response.totalTicket?.[0]?.totalTickets ?? 0,
-                totalConsumos: response.consumos?.totalConsumo ?? 0,
-                ticketsConsumos: response.consumos?.totalTicketsConsumo ?? 0,
-                totalPendientes: response.pendientes?.totalPendiente ?? 0,
-                ticketsPendientes: response.pendientes?.totalTicketsPendientes ?? 0,
-                TicketsActivos: response.activos ?? 0
+                totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
+                creditoCard: response.creditoCard?.[0]?.creditoCard ?? 0,
+                prepagoCard: response.prepagoCard?.[0]?.prepagoCard ?? 0,
+                ticketCard: response.ticketCard?.[0]?.ticketCard ?? 0,
             });
         } catch (err) {
             console.error("Error fetching data:", err);
@@ -494,17 +490,13 @@ const TicketsClientes = () => {
         fetchdatacard();
     }, [])
 
-    useEffect(() => {
-        console.log('totalCards', totalCards)
-    }, [totalCards])
-
     return (
         <div>
             <Grid container spacing={4}>
                 <Grid item xs={12} sm={6} md={4} lg={3}>
                     <BarChartDailyTraffic
                         Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
-                        Total={formatNumber(totalCards.totalTickets)}
+                        Total={formatNumber(totalCards.totalConsumosPorMeses)}
                         subtitulo={'Total'}
                     />
                 </Grid>
@@ -514,7 +506,7 @@ const TicketsClientes = () => {
                         avatarIcon='tabler-credit-card'
                         title={'Credito'}
                         avatarColor={useTheme().palette.Slider.warningTrack}
-                        Porcertanje={'97.5k'}
+                        Porcertanje={formatNumber(totalCards.creditoCard)}
                         // noProcentaje={true}
                         coloricon='warning'
                     ></LineAreaDailySalesChartv2>
@@ -525,7 +517,7 @@ const TicketsClientes = () => {
                         avatarIcon='tabler-shopping-cart'
                         title={'Prepago'}
                         avatarColor={useTheme().palette.error.main}
-                        Porcertanje={'36.5%'}
+                        Porcertanje={formatNumber(totalCards.prepagoCard)}
                         // noProcentaje={true}
                         coloricon='error'
                     ></LineAreaDailySalesChartv2>
@@ -536,7 +528,7 @@ const TicketsClientes = () => {
                         avatarIcon='tabler-ticket'
                         title={'Tickets'}
                         avatarColor={useTheme().palette.Slider.successTrack}
-                        Porcertanje={'95k'}
+                        Porcertanje={formatNumber(totalCards.ticketCard)}
                         // noProcentaje={true}
                         coloricon='success'
                     ></LineAreaDailySalesChartv2>
@@ -659,4 +651,4 @@ const TicketsClientes = () => {
     )
 }
 
-export default TicketsClientes
+export default TableSupport
