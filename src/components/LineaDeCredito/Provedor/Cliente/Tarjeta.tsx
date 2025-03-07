@@ -494,20 +494,7 @@ const TableSupport = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <CustomTextField
-              select
-              id='select-sucursal'
-              value={estado}
-              onChange={e => setEstado(parseInt(e.target.value))}
-              className='is-[200px]'
-            >
-              <MenuItem value={0}>Nuevos</MenuItem>
-              <MenuItem value={3}>En progreso</MenuItem>
-              <MenuItem value={4}>Cerrada</MenuItem>
-              <MenuItem value={5}>Validada</MenuItem>
-              <MenuItem value={9}>Cancelada</MenuItem>
-              <MenuItem value={14}>Completada</MenuItem>
-            </CustomTextField>
+
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}

@@ -61,6 +61,7 @@ import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverv
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
+import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -451,7 +452,7 @@ const TicketsClientes = () => {
 
     const fetchData = async () => {
         try {
-            const response = await ReporteTicketDetalleCliente(
+            const response = await ReporteConsumosDetalleCliente(
                 {
                     pageNumber: page,
                     pageSize: rows
@@ -468,7 +469,7 @@ const TicketsClientes = () => {
 
     const fetchdatacard = async () => {
         try {
-            const response = await ReporteTicketDetalleClienteCards(params);
+            const response = await ReporteConsumosClientesDetalleCards(params);
 
             setTotalCards({
                 totalTickets: response.totalTicket?.[0]?.totalTickets ?? 0,
