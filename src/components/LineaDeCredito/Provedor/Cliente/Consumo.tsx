@@ -42,12 +42,12 @@ import Buttonexport from '@/components/utils/Buttonexport'
 
 import CustomTextField from '@core/components/mui/TextField'
 
-import type { Ticket } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+import type { Consumos, Ticket } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
+import { CircularProgress, Grid, useTheme } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 import CardStatVertical from '@/components/card-statistics/Vertical'
@@ -60,6 +60,7 @@ import { paramsNavigationLc } from './atoms'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
+import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -70,7 +71,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = Ticket & {
+type TerminalsTypeWithAction = Consumos & {
     action?: string
 }
 
@@ -121,7 +122,7 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 const TicketsClientes = () => {
     const [rowSelection, setRowSelection] = useState({})
 
-    const [data, setData] = useState<Ticket[]>([])
+    const [data, setData] = useState<Consumos[]>([])
 
     useEffect(() => { }, [])
 
@@ -498,57 +499,46 @@ const TicketsClientes = () => {
 
     return (
         <div>
-            <Grid container spacing={6}>
+            <Grid container spacing={4}>
                 <Grid item xs={12} sm={6} md={4} lg={3}>
                     <BarChartDailyTraffic
                         Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
                         Total={formatNumber(totalCards.totalTickets)}
-                        subtitulo={TraduccionPages(useParams).Tickets.TicketsClientes.totaltickets}
+                        subtitulo={'Total'}
                     />
                 </Grid>
-
-                <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <SalesOverview
-                        title='Total de Consumos'
-                        Total={formatNumber(totalCards.totalConsumos)}
-                        title1v='Cantidad'
-                        title2v='Monto'
-                        porcertaje='0'
-                        SubVporcertaje='0'
-                        SubVtotal={formatNumber(totalCards.ticketsConsumos)}
-                        SubSporcertaje='0'
-                        SubStotal='0'
-                        valor={10}
-                    />
+                <Grid item xs={4} sm={2} md={3}>
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
+                        avatarIcon='tabler-credit-card'
+                        title={'Credito'}
+                        avatarColor={useTheme().palette.Slider.warningTrack}
+                        Porcertanje={'97.5k'}
+                        // noProcentaje={true}
+                        coloricon='warning'
+                    ></LineAreaDailySalesChartv2>
                 </Grid>
-                <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <SalesOverview
-                        title='Total Pendientes'
-                        Total={formatNumber(totalCards.totalPendientes)}
-                        title1v='Cantidad'
-                        title2v='Monto'
-                        porcertaje='0'
-                        SubVporcertaje='0'
-                        SubVtotal={formatNumber(totalCards.ticketsPendientes)}
-                        SubSporcertaje='0'
-                        SubStotal='0'
-                        valor={10}
-                    />
+                <Grid item xs={4} sm={2} md={3} >
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
+                        avatarIcon='tabler-shopping-cart'
+                        title={'Prepago'}
+                        avatarColor={useTheme().palette.error.main}
+                        Porcertanje={'36.5%'}
+                        // noProcentaje={true}
+                        coloricon='error'
+                    ></LineAreaDailySalesChartv2>
                 </Grid>
-                <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <CardStatVertical
-                        title={TraduccionPages(useParams).Tickets.TicketsClientes.Activo}
-                        subtitle={TraduccionPages(useParams).Tickets.TicketsClientes.ActivoSub}
-                        stats={formatNumber(totalCards.TicketsActivos)}
-                        avatarColor='success'
-                        avatarIcon='tabler-currency-dollar'
-                        avatarSkin='light'
-                        avatarSize={44}
-                        avatarIconSize={28}
-                        chipText=''
-                        chipColor='success'
-                        chipVariant='tonal'
-                    />
+                <Grid item xs={4} sm={2} md={3}>
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
+                        avatarIcon='tabler-ticket'
+                        title={'Tickets'}
+                        avatarColor={useTheme().palette.Slider.successTrack}
+                        Porcertanje={'95k'}
+                        // noProcentaje={true}
+                        coloricon='success'
+                    ></LineAreaDailySalesChartv2>
                 </Grid>
             </Grid>
             <Card className='mt-5'>
