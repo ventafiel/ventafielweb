@@ -17,3 +17,36 @@ export const GetConsumosReportes = async params => {
     throw new Error(error)
   }
 }
+
+export const GetConsumosGPS = async params => {
+  try {
+    if (params.sucursal == 'Todos') params.sucursal = ''
+
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosGPS`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetConsumosGPSCards = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosGPSCards?rnc_empresa=${params.empresa}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

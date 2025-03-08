@@ -45,6 +45,7 @@ export interface Grupo {
 
 export interface Empresas {
   nombreEmpresa: string
+  rnc_empresa: string
   empresaid: number
 }
 
@@ -63,21 +64,32 @@ export interface SubGrupo {
 }
 
 export interface ConsumoGPS {
-  numero: number
+  numero: string
   fecha: string
-  rnc: string
-  nombre: string
+  rnc_empresa: string
+  nombre_cliente: string
   referencia: string
   tarjetahabiente: string
   identificacion: string
-  tarjeta: string
+  tarjetaid: string
   producto: string
   balanceAnterior: number
-  cantidadDespachada: number
+  cantidad: number
   lecturaGps: string
   monto: number
-  impuesto: number
+  itbis: number
   total: number
-  terminal: string
+  terminal_nombre: string
+  grupo_terminal: string
   operario: string
+  grupo: string
+  vehiculo: string
+  placa: string
+  kilometraje: string
+  est: string
+  zona: string
+  status: string
+  rendimiento: string
+  visible_tarjeta_cero: string
+  tarjeta_cero: string
 }
