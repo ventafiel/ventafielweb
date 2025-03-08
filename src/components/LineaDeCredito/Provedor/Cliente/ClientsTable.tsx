@@ -177,6 +177,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [status, setstatus] = useState<any>()
   const [date, setDate] = useState<Date | null>();
 
+  const [total, setTotal] = useState<number>(0);
+  const [rows, setRows] = useState<number>(10);
+  const [page, setPage] = useState<number>(1);
 
   const [params, setparams] = useState({
     empresaid: valor.empresaId,
@@ -185,10 +188,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
     estado: null,
     fechaCreacion: null,
     Tipo: '',
-    rows: 10,
-    page: 1,
     clienteid: valor.clienteId,
-    total: '',
     fechaCorteCxc: ''
   })
 
@@ -246,11 +246,22 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
     try {
 
-      const response = await GetClientesLc(params);
+      const response = await GetClientesLc({
+        empresaid: params.empresaid,
+        usuarioid: params.usuarioid,
+        cxcFilter: params.cxcFilter,
+        estado: params.estado,
+        fechaCreacion: params.fechaCreacion,
+        Tipo: params.Tipo,
+        clienteid: params.clienteid,
+        fechaCorteCxc: params.fechaCorteCxc,
+        rows: rows,
+        page: page
+      });
 
       setData(response.clientes);
 
-      params.total = response.count;
+      setTotal(response.count);
 
     } catch (error) {
       setData([]);
@@ -274,7 +285,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
     _getClientes();
     _getGrupoClientes();
 
-  }, [params.rows, params.page])
+  }, [rows, page])
 
   setTimeout(() => {
     setAlert(null)
@@ -917,8 +928,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 value={table.getState().pagination.pageSize}
                 onChange={(e) => {
                   table.setPageSize(Number(e.target.value))
-                  params.rows = Number(e.target.value)
-                  params.page = 1
+                  setRows(Number(e.target.value))
+                  setPage(1)
                 }
                 }
                 className='is-[70px]'
@@ -1005,18 +1016,18 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           component={() =>
             <TablePaginationComponentv2
               table={table}
-              total={Number(params.total)}
+              total={Number(total)}
               onChange={(e) => {
-                params.page = e
+                setPage(Number(e))
               }}
-              selectedPage={params.page}
+              selectedPage={page}
             />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
-            params.page = page
+            setPage(page)
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
