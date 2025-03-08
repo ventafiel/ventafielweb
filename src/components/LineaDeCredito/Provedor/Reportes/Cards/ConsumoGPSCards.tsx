@@ -1,8 +1,7 @@
-import CustomAvatar from '@/@core/components/mui/Avatar'
+
 import SalesOverviewv2 from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
-import { Card, CardContent, Grid, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import { Grid } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 
 interface props {
@@ -22,7 +21,6 @@ interface props {
 
 const ConsumoGPSCards = ({ dataC }: props) => {
     const theme = useTheme()
-    const [series, setSeries] = useState<{ data: number[] }[]>()
 
 
     function formatNumber(num: number): string {
@@ -55,13 +53,6 @@ const ConsumoGPSCards = ({ dataC }: props) => {
 
         return { firstNumber, secondNumber, higher }
     }
-
-    useEffect(() => {
-
-        const series: { data: number[] }[] = [{ data: [0] }]
-
-        setSeries(series)
-    }, [dataC])
 
     return (
         <>
