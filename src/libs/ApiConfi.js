@@ -66,6 +66,8 @@ export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 
 export const UploadFile = 'https://localhost:7155/api'
 
+export const AuditoriaTicketsApi = 'https://localhost:32768/api'
+
 export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
