@@ -173,6 +173,7 @@ const TableClientes = ({ param }: Props) => {
   const [dataDialog, setdataDialog] = useState<any>([])
   const [filtroCXC, setfiltroCXC] = useState<any>()
   const [status, setstatus] = useState<any>()
+  const [dataCards, setDataCards] = useState<any>()
 
   const [params, setparams] = useState({
     empresaid: valor.empresaId,
@@ -254,6 +255,7 @@ const TableClientes = ({ param }: Props) => {
       const response = await GetClientes(params);
 
       setData(response.clientes);
+      setDataCards(response);
 
       // setOldData(response.clientes);
       params.total = response.count;
@@ -736,7 +738,7 @@ const TableClientes = ({ param }: Props) => {
         }}
       />
       <Grid container spacing={6}>
-        <ChartPagesListClient isTickets={true} />
+        <ChartPagesListClient data={dataCards} isTickets={true} />
       </Grid>
 
       <br />

@@ -3,11 +3,14 @@ import { lineacredito, TicketsApi } from '../ApiConfi'
 
 export const GetClientesLc = async params => {
   try {
+    if (params.Tipo == '0') params.Tipo = null
+
     const respuesta = await fetch(`${TicketsApi}/tickets/GetClientes`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
+
       body: JSON.stringify({
         empresaid: params.empresaid,
         clienteid: params.clienteid,
@@ -18,7 +21,8 @@ export const GetClientesLc = async params => {
         page: params.page,
         cxcFilter: params.cxcFilter,
         fechaCorteCxc: params.fechaCorteCxc,
-        Tipo: params.Tipo == 'todos' ? null : params.Tipo
+        Tipo: params.Tipo == 'todos' ? null : params.Tipo,
+        search: params.search
       })
     })
 

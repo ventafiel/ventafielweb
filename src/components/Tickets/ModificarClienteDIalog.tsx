@@ -18,7 +18,9 @@ import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import { GetClienteSingle } from '@/libs/Tickets/TicketsMain'
+import { GetClienteSingle, GetGruposClientes, ModificarCliente } from '@/libs/Tickets/TicketsMain'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
 
 type Prop = {
   open: boolean
@@ -69,6 +71,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
   // const data2 = response.data
 
   const [Checked, setChecked] = useState<boolean>()
+  const [fechaLimite, setFechaLimite] = useState<Date>(new Date())
 
   // if (data2) {
   //   ultimoId = data2 as unknown as MiObjeto
@@ -96,18 +99,18 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
     rncCliente: '',
     nombreEmpresa: '',
     correo: '',
-    terminos: '',
+    terminos: 0,
     referencia: '',
     nombrerazon: '',
     tipo_consumo: 0,
-    grupoid: '',
-    tipocliente: '',
+    grupoid: 0,
+    tipocliente: '0',
     fechalimite: '',
     limite_credito: 0,
     status: false,
     genera_ncf: false,
     activarcredito: false,
-    tolerancia: false
+    tolerancia: 0.00
   })
 
   const handleInputChange = (field: keyof Cliente, value: string | number) => {
@@ -122,19 +125,53 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    //if (alert) window.location.reload()
     setAlert(null)
   }, 5000)
 
-  const InsertarData = () => {
-    console.log(data)
+  const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setChecked(Boolean(event.target.checked))
   }
 
-  const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setChecked(event.target.checked)
+  const [grupos, setgrupos] = useState<GrupoCliente[]>([])
+
+  const modificarCliente = async () => {
+    ModificarCliente({
+      clienteid: data.clienteid,
+      empresaid: data.empresaid,
+      nombre: data.nombrerazon,
+      email: data.correo,
+      referencia: data.referencia,
+      tipoConsumo: data.tipocliente,
+      tipoComprobante: data.tipo_consumo,
+      limite_credito: data.limite_credito,
+      status: data.status,
+      genera_ncf: data.genera_ncf,
+      activarcredito: data.activarcredito,
+      tolerancia: data.tolerancia,
+      fecha_limite: String(data.fechalimite),
+      terminos: Number(data.terminos),
+      grupoid: data.grupoid
+    })
+      .then(resp => {
+        if (resp != '1') {
+          setAlert({ message: resp, severity: 'success' })
+        } else {
+          setAlert({ message: 'Error al modificar cliente', severity: 'error' })
+        }
+
+        // console.log(resp, 'respuesta de creacion de clientes')
+      })
+      .catch(error => {
+        setAlert({ message: error, severity: 'error' })
+      })
+      .finally(() => {
+        handleClose()
+      })
   }
 
   useEffect(() => {
+
     const statusCliete = dataDialog.status === 'ACT' ? true : false
 
     setData({
@@ -143,18 +180,18 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
       rncCliente: dataDialog.clienteRnc,
       nombreEmpresa: dataDialog.nombreEmpresa,
       correo: '',
-      terminos: dataDialog.termino,
+      terminos: Number(dataDialog.termino),
       referencia: dataDialog.referencia,
       nombrerazon: dataDialog.nombreCliente,
       tipo_consumo: 0,
-      grupoid: dataDialog.grupo,
-      tipocliente: '',
-      fechalimite: dataDialog.fecha_limite,
-      limite_credito: 0,
+      grupoid: Number(dataDialog.grupo),
+      tipocliente: '0',
+      fechalimite: String(dataDialog.fecha_limite),
+      limite_credito: Number(dataDialog.l),
       status: statusCliete,
       genera_ncf: false,
       activarcredito: false,
-      tolerancia: false
+      tolerancia: 0.00
     })
 
     // setData({
@@ -177,17 +214,61 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
     //   tolerancia: false
     // })
 
-    const params = {
-      empresaId: 8,
-      clienteid: dataDialog.clienteid
-    }
+  }, [dataDialog])
 
-    GetClienteSingle(params).then(resp => {
+  useEffect(() => {
+    GetClienteSingle({ empresaId: dataDialog.empresaid, clienteid: dataDialog.clienteid }).then(resp => {
       const generaNcf = resp.genera_ncf === 'S' ? true : false
 
-      handleInputChange('genera_ncf', generaNcf.toString())
+      setData((prevValue) => ({
+        ...prevValue,
+        limite_credito: Number(resp?.limite_credito) || 0
+      }))
+
+      setData((prevValue) => ({
+        ...prevValue,
+        genera_ncf: generaNcf
+      }))
     })
   }, [dataDialog])
+
+  const listTipoComprobante = [
+    {
+      name: ' SIN COMPROBANTE ',
+      valor: '0',
+      key: '0'
+    },
+    {
+      name: ' CON VALOR FISCAL ',
+      valor: '1',
+      key: '0'
+    },
+    {
+      name: ' GUBERNAMENTAL ',
+      valor: '2',
+      key: '0'
+    },
+    {
+      name: ' REGIMEN ESPECIAL ',
+      valor: '3',
+      key: '0'
+    }
+  ]
+
+  const _getGrupoClientes = async () => {
+    try {
+      const response = await GetGruposClientes({ empresaid: data.empresaid });
+
+      setgrupos(response as GrupoCliente[]);
+
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    _getGrupoClientes();
+  }, [data.empresaid])
 
   return (
     <>
@@ -268,10 +349,34 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
 
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
+                  select
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.terminos}
                   fullWidth
-                  value={data.correo}
-                />
+                  value={data.terminos}
+                  onChange={e => handleInputChange('terminos', e.target.value)}
+                >
+                  <MenuItem key={0} value={0}>
+                    Sin definir
+                  </MenuItem>
+                  <MenuItem key={1} value={7}>
+                    1 semana
+                  </MenuItem>
+                  <MenuItem key={2} value={15}>
+                    15 días
+                  </MenuItem>
+                  <MenuItem key={3} value={30}>
+                    30 días
+                  </MenuItem>
+                  <MenuItem key={4} value={45}>
+                    45 días
+                  </MenuItem>
+                  <MenuItem key={5} value={60}>
+                    60 días
+                  </MenuItem>
+                  <MenuItem key={6} value={90}>
+                    90 días
+                  </MenuItem>
+                </CustomTextField>
               </Grid>
 
               <Grid item xs={12} sm={2} md={6} lg={6}>
@@ -298,7 +403,13 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   select
                   value={data.tipo_consumo}
                   onChange={e => handleInputChange('tipo_consumo', e.target.value)}
-                />
+                >
+                  {listTipoComprobante.map(item => (
+                    <MenuItem key={item.key} value={item.valor !== null ? item.valor : ''}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
@@ -307,7 +418,16 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   select
                   value={data.grupoid}
                   onChange={e => handleInputChange('grupoid', e.target.value)}
-                />
+                >
+                  <MenuItem key='0' value='0'>
+                    Todos
+                  </MenuItem>
+                  {grupos.map(item => (
+                    <MenuItem key={item.Id} value={item.Id}>
+                      {item.nombre}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
@@ -322,7 +442,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                 >
                   <MenuItem key='1' value='0'>
                     Tarjeta
-                  </MenuItem>{' '}
+                  </MenuItem>
                   <MenuItem key='2' value='1'>
                     Tickets
                   </MenuItem>
@@ -330,11 +450,20 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
               </Grid>
 
               <Grid item xs={12} sm={2} md={6} lg={4}>
-                <CustomTextField
-                  label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.FechaLC}
-                  fullWidth
-                  value={data.fechalimite}
-                  onChange={e => handleInputChange('fechalimite', e.target.value)}
+                <AppReactDatepicker
+                  selected={fechaLimite}
+                  id='select-endDate'
+                  onChange={(e) => {
+                    setFechaLimite(e as Date)
+                    setData((prevValue) => ({
+                      ...prevValue,
+                      fechalimite: String((e as Date).toISOString().split('T')[0])
+                    }))
+                  }}
+                  placeholderText={'Fecha límite de crédito'}
+                  customInput={
+                    <CustomTextField label={'Fecha límite de crédito'} required fullWidth />
+                  }
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={4}>
@@ -355,7 +484,11 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <FormControlLabel
-                  control={<Switch checked={Checked} onChange={handleChangeCheck} />}
+                  control={<Switch checked={Checked} onChange={
+                    () => {
+
+                    }
+                  } />}
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.SwitchEstado}
                   labelPlacement='start'
                   sx={{ display: 'flex', alignItems: 'center', marginLeft: 1, marginRight: 1 }}
@@ -382,7 +515,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                   {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
                 </Button>
-                <Button onClick={InsertarData} variant='tonal'>
+                <Button onClick={modificarCliente} variant='tonal'>
                   {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
                 </Button>
               </Grid>

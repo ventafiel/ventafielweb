@@ -153,14 +153,12 @@ const CreateNewClientDIalog = ({ open, onClose }: Prop) => {
     CrearCliente(data)
       .then(resp => {
         setAlert({ message: resp, severity: 'success' })
-
-        // console.log(resp, 'respuesta de creacion de clientes')
       })
       .catch(error => {
         setAlert({ message: error, severity: 'error' })
       })
       .finally(() => {
-        window.location.reload()
+        handleClose()
       })
   }
 
