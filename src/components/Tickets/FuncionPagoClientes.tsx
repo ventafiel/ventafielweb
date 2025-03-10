@@ -38,7 +38,7 @@ type Recarga = {
   rncCliente: string
 
   nombrerazon: string
-  tiporecarga: number
+  tipo: number
   concepto: string
   monto: number
 
@@ -73,7 +73,8 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
     nombreEmpresa: dataDialog.nombreEmpresa,
     rncCliente: dataDialog.clienteRnc,
     nombrerazon: dataDialog.nombreCliente,
-    tiporecarga: '',
+    clienteid: dataDialog.clienteid,
+    tipo: '',
     concepto: '',
     monto: '',
     comprobante: false,
@@ -101,7 +102,7 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    //if (alert) window.location.reload()
     setAlert(null)
   }, 5000)
 
@@ -114,7 +115,8 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
         setAlert({ message: error, severity: 'success' })
       })
     handleClose()
-    window.location.reload
+
+    //    window.location.reload
   }
 
   useEffect(() => {
@@ -123,7 +125,8 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
       nombreEmpresa: dataDialog.nombreEmpresa,
       rncCliente: dataDialog.clienteRnc,
       nombrerazon: dataDialog.nombreCliente,
-      tiporecarga: '',
+      clienteid: dataDialog.clienteid,
+      tipo: '',
       concepto: '',
       monto: '',
       comprobante: false,
@@ -284,8 +287,8 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.AjusteCliente.MontoPago}
                   fullWidth
                   variant='outlined'
-                  value={data.MontoPago}
-                  onChange={e => handleInputChange('MontoPago', String(e.target.value))}
+                  value={data.monto}
+                  onChange={e => handleInputChange('monto', String(e.target.value))}
                 />
               </Grid>
               <Grid item xs={4}>

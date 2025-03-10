@@ -78,6 +78,7 @@ import type { GrupoCliente } from '@/types/apps/Tickets/GrupoClientes'
 import ChartPagesListClient from '@/components/Tickets/ChartPagesListClient'
 import type { paramsNavigationLC } from './atoms'
 import CreateNewClientDIalog from './CreateNewClientDIalog'
+import GenerarUsuario from '@/components/Tickets/GenerarUsuario'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -142,7 +143,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 interface props {
   isTickets: boolean
   setTable: (visible: boolean) => void
-  setClienteId: (paramsNavigationLc: paramsNavigationLC) => void
+  setClienteId?: (paramsNavigationLc: paramsNavigationLC) => void
 }
 
 const columnHelper = createColumnHelper<ClienteWithAction>()
@@ -169,11 +170,18 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [disminuirbalance, setdisminuirbalance] = useState(false)
 
   const [pagos, setpagos] = useState(false)
+  const [usuarioDialog, setUsuarioDialog] = useState(false)
   const [CxcDialog, setCxcDialog] = useState(false)
+  const [dataDialog, setdataDialog] = useState<any>([])
 
   const [status, setstatus] = useState<any>()
   const [date, setDate] = useState<Date | null>();
 
+  const [total, setTotal] = useState<number>(0);
+  const [rows, setRows] = useState<number>(10);
+  const [page, setPage] = useState<number>(1);
+
+  const [dataCards, setDataCards] = useState<any>()
 
   const [params, setparams] = useState({
     empresaid: valor.empresaId,
@@ -182,11 +190,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
     estado: null,
     fechaCreacion: null,
     Tipo: '',
-    rows: 10,
-    page: 1,
     clienteid: valor.clienteId,
-    total: '',
-    fechaCorteCxc: ''
+    fechaCorteCxc: '',
+    search: ''
   })
 
   const handleInputChange = (field: keyof any, value: string | number | boolean | Date) => {
@@ -243,11 +249,23 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
     try {
 
-      const response = await GetClientesLc(params);
+      const response = await GetClientesLc({
+        empresaid: params.empresaid,
+        usuarioid: params.usuarioid,
+        cxcFilter: params.cxcFilter,
+        estado: params.estado,
+        fechaCreacion: params.fechaCreacion,
+        Tipo: params.Tipo,
+        clienteid: params.clienteid,
+        fechaCorteCxc: params.fechaCorteCxc,
+        rows: rows,
+        page: page,
+        search: params.search
+      });
 
       setData(response.clientes);
-
-      params.total = response.count;
+      setDataCards(response);
+      setTotal(response.count);
 
     } catch (error) {
       setData([]);
@@ -271,7 +289,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
     _getClientes();
     _getGrupoClientes();
 
-  }, [params.rows, params.page])
+  }, [rows, page])
 
   setTimeout(() => {
     setAlert(null)
@@ -297,13 +315,25 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                        setTable(false);
 
-                        setClienteId({
-                          clienteId: Number(row.original.clienteid),
-                          empresaId: Number(params.empresaid),
-                          rnc_cliente: String(row.original.clienteRnc)
-                        });
+                        if (isTickets) {
+                          setdataDialog(row.original)
+                          setvisible(false)
+                          setvisibleinfo(true)
+                        } else {
+
+                          setTable(false);
+
+                          if (setClienteId != undefined) {
+                            setClienteId({
+                              clienteId: Number(row.original.clienteid),
+                              empresaId: Number(params.empresaid),
+                              rnc_cliente: String(row.original.clienteRnc)
+                            });
+                          }
+                        }
+
+
                       }
 
                     }
@@ -317,6 +347,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+
+                        setmodificar(true)
                       }
                     }
                   },
@@ -329,6 +362,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setrecargabalance(true)
+                        setdataDialog(row.original)
                       }
                     }
                   },
@@ -341,57 +376,55 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdisminuirbalance(true)
+                        setdataDialog(row.original)
                       }
                     }
                   },
                   {
                     text: ' Ajuste Cuenta por Cobrar',
-                    icon: 'tabler-settings text-[22px]',
+                    icon: 'tabler-arrows-down-up text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+                        setCxcDialog(true)
                       }
                     }
                   },
                   {
-                    text: ' Registar Cobro',
-                    icon: 'tabler-settings text-[22px] margin-right-[10px]',
+                    text: ' Realizar Cobro',
+                    icon: 'tabler-currency-dollar text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
+                        setdataDialog(row.original)
+                        setpagos(true)
                       }
                     }
                   },
                   {
-                    text: ' Roles & Permissions',
-                    icon: 'tabler-settings text-[22px]',
+                    text: ' Generar Usuario',
+                    icon: 'tabler-user text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                      }
-                    }
-                  },
-                  {
-                    text: ' Roles & Permissions',
-                    icon: 'tabler-settings text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
+                        setdataDialog(row.original)
+
+                        setUsuarioDialog(true)
                       }
                     }
                   }
+
                 ]}
               />
             </div>
@@ -624,6 +657,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const handleClose = () => {
     setCreate(false)
+    _getClientes();
   }
 
   const handleFinish = () => {
@@ -634,6 +668,12 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const handleClosemodificar = () => {
     setmodificar(false)
+    _getClientes()
+  }
+
+  const handleCloseUsuarioD = () => {
+    setUsuarioDialog(false)
+    _getClientes();
   }
 
 
@@ -724,38 +764,45 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </Alert>
         </div>
       )}
+
       <CreateNewClientDIalog open={create} onClose={handleClose} onFinish={handleFinish} />
-      <ModificarClienteDIalog dataDialog={() => { }} open={modificar} onClose={handleClosemodificar} />
+      <ModificarClienteDIalog dataDialog={dataDialog} open={modificar} onClose={handleClosemodificar} />
+      <GenerarUsuario dataDialog={dataDialog} open={usuarioDialog} onClose={handleCloseUsuarioD} />
       <FuncionPagoClientes
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={pagos}
         onClose={() => {
           setpagos(false)
+          _getClientes()
         }}
       />
       <DisminuirBalanceCliente
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={disminuirbalance}
         onClose={() => {
           setdisminuirbalance(false)
+          _getClientes()
         }}
       />
       <RecargaBalance
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={recargabalance}
         onClose={() => {
-          setrecargabalance(false)
+          setrecargabalance(false);
+          _getClientes();
         }}
       />
       <AjusteCxC
-        dataDialog={() => { }}
+        dataDialog={dataDialog}
         open={CxcDialog}
         onClose={() => {
-          setCxcDialog(false)
+          setCxcDialog(false);
+          _getClientes();
         }}
       />
       <Grid container spacing={6}>
         <ChartPagesListClient
+          data={dataCards}
           isTickets={isTickets}
         />
       </Grid>
@@ -884,6 +931,18 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 customInput={<CustomTextField fullWidth label='Fecha Corte CXC' />}
               />
             </Grid>
+            <Grid item xs={12} sm={6} md={4}>
+              <CustomTextField
+                value={params.search}
+                onChange={(e) => {
+                  handleInputChange('search', e.target.value);
+                }}
+                fullWidth
+                placeholder='Ingrese una busqueda'
+                label='Buscar'
+              />
+
+            </Grid>
           </Grid>
         </CardContent>
 
@@ -895,8 +954,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 value={table.getState().pagination.pageSize}
                 onChange={(e) => {
                   table.setPageSize(Number(e.target.value))
-                  params.rows = Number(e.target.value)
-                  params.page = 1
+                  setRows(Number(e.target.value))
+                  setPage(1)
                 }
                 }
                 className='is-[70px]'
@@ -908,7 +967,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { _getClientes() }}>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { setPage(1); _getClientes(); }}>
               Buscar
             </Button>
             <Buttonexport data={data} />
@@ -983,18 +1042,18 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           component={() =>
             <TablePaginationComponentv2
               table={table}
-              total={Number(params.total)}
+              total={Number(total)}
               onChange={(e) => {
-                params.page = e
+                setPage(Number(e))
               }}
-              selectedPage={params.page}
+              selectedPage={page}
             />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
-            params.page = page
+            setPage(page)
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />

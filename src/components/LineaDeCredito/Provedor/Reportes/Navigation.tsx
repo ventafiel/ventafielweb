@@ -17,6 +17,7 @@ const ResumenConsumos = dynamic(() => import('@/components/LineaDeCredito/Proved
 const CalificacionServicio = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/CalificacionServicio'))
 const ReporteCierreDeTurno = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteCierreDeTurno'))
 
+const ConsumoGPS = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ConsumoGPS'))
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
@@ -25,6 +26,7 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
     CalificacionServicio: <CalificacionServicio />,
     ReporteCierreDeTurno: <ReporteCierreDeTurno />,
     ResumenConsumos: <ResumenConsumos />,
+    ConsumoGPS: <ConsumoGPS />
 })
 
 const UserViewTab = () => {

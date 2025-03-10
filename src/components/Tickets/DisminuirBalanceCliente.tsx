@@ -33,7 +33,7 @@ type Recarga = {
   rncCliente: string
 
   nombrerazon: string
-  tiporecarga: number
+  tipo: number
   concepto: string
   monto: number
 
@@ -51,13 +51,14 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
     onClose()
   }
 
+
   const [Checked, setChecked] = useState(false)
 
   const [data, setData] = useState({
     empresaid: 0,
     rncCliente: '',
     nombrerazon: '',
-    tiporecarga: '',
+    tipo: '',
     concepto: '',
     monto: '',
     comprobante: false,
@@ -78,21 +79,23 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    //if (alert) window.location.reload()
     setAlert(null)
   }, 5000)
 
   const InsertarData = () => {
-    DisminuirCliente(data)
-      .then(resp => {
-        setAlert({ message: resp, severity: 'success' })
-      })
-      .catch(error => {
-        setAlert({ message: error, severity: 'success' })
-      })
-    handleClose()
-
-    window.location.reload
+    if (Number(data.monto) >= 1) {
+      DisminuirCliente(data)
+        .then(resp => {
+          setAlert({ message: resp, severity: 'success' })
+        })
+        .catch(error => {
+          setAlert({ message: error, severity: 'success' })
+        })
+      handleClose()
+    } else {
+      setAlert({ message: 'La disminución no puede ser negativa', severity: 'error' })
+    }
   }
 
   const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -103,7 +106,7 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
 
   useEffect(() => {
     const data = {
-      tiporecarga: '',
+      tipo: '',
       concepto: '',
       monto: '',
       comprobante: false,
@@ -129,12 +132,12 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
     {
       name: TraduccionPages(useParams())!.Tickets.AjusteCliente.tipodisminucion1,
       key: '0',
-      values: 'P'
+      values: 'C'
     },
     {
       name: TraduccionPages(useParams())!.Tickets.AjusteCliente.tipodisminucion2,
       key: '1',
-      values: 'C'
+      values: 'P'
     }
   ]
 
@@ -238,8 +241,8 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.AjusteCliente.tipoDismi}
                   fullWidth
                   select
-                  value={data.tiporecarga}
-                  onChange={e => handleInputChange('tiporecarga', e.target.value)}
+                  value={data.tipo}
+                  onChange={e => handleInputChange('tipo', e.target.value)}
                 >
                   {listtipo.map(item => (
                     <MenuItem key={item.key} value={item.values}>
