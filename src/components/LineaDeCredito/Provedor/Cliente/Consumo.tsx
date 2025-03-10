@@ -152,15 +152,27 @@ const TableSupport = () => {
                 )
             },
 
-            columnHelper.accessor('numero', {
+            columnHelper.accessor('ncf', {
                 header: 'Numero',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.numero}
+                                {row.original.ncf}
                             </Typography>
                             {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('terminal_nombre', {
+                header: 'Terminal',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.terminal_nombre}
+                            </Typography>
                         </div>
                     </div>
                 )
@@ -177,13 +189,13 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('rnc', {
+            columnHelper.accessor('rnc_cliente', {
                 header: 'RNC',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.rnc}
+                                {row.original.rnc_cliente}
                             </Typography>
                         </div>
                     </div>
@@ -201,13 +213,13 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('clienteNombre', {
+            columnHelper.accessor('nombre_cliente', {
                 header: 'Nombre',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.clienteNombre}
+                                {row.original.nombre_cliente}
                             </Typography>
                         </div>
                     </div>
@@ -225,13 +237,13 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('TarjetaHabiente', {
+            columnHelper.accessor('nombre_tarjeta', {
                 header: 'Tarjeta Habiente',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.TarjetaHabiente}
+                                {row.original.nombre_tarjeta}
                             </Typography>
                         </div>
                     </div>
@@ -249,37 +261,37 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('consumo_producto', {
+            columnHelper.accessor('producto', {
                 header: 'Producto Consumo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.consumo_producto}
+                                {row.original.producto}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('Tarjeta', {
+            columnHelper.accessor('tarjetaid', {
                 header: 'Tarjeta',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.Tarjeta}
+                                {row.original.tarjetaid}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('consumo_cantidad', {
+            columnHelper.accessor('cantidad', {
                 header: 'Cantidad Consumo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.consumo_cantidad}
+                                {row.original.cantidad}
                             </Typography>
                         </div>
                     </div>
@@ -297,13 +309,13 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('impuesto', {
+            columnHelper.accessor('itbis', {
                 header: 'Impuesto',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.impuesto}
+                                {row.original.itbis}
                             </Typography>
                         </div>
                     </div>
@@ -321,18 +333,18 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('terminal', {
-                header: 'Terminal',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.terminal}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
+            // columnHelper.accessor('terminal', {
+            //     header: 'Terminal',
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <div className='flex flex-col'>
+            //                 <Typography className='font-medium' color='text.primary'>
+            //                     {row.original.terminal}
+            //                 </Typography>
+            //             </div>
+            //         </div>
+            //     )
+            // }),
             columnHelper.accessor('operario', {
                 header: 'Operario',
                 cell: ({ row }) => (
@@ -381,13 +393,13 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('estado', {
+            columnHelper.accessor('status', {
                 header: 'Estado',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.estado}
+                                {row.original.status}
                             </Typography>
                         </div>
                     </div>
@@ -456,11 +468,18 @@ const TableSupport = () => {
                 },
                 params);
 
-            setData(response.ticket as Consumos[]);
-            console.log("Payload enviado al backend:", JSON.stringify(params, null, 2));
+            if (!response || !response.consumos) {
+                setData([]);
+                setTotal(0);
+                return;
+            }
+
+            setData(response.consumos as Consumos[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err);
+            setData([]);
+            setTotal(0);
         }
     };
 
@@ -600,7 +619,13 @@ const TableSupport = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        <CircularProgress disableShrink />
+                                        {data.length === 0 ? (
+                                            <Typography variant='h6' color='textSecondary'>
+                                                NO DATA FOUND
+                                            </Typography>
+                                        ) : (
+                                            <CircularProgress disableShrink />
+                                        )}
                                     </td>
                                 </tr>
                             </tbody>
