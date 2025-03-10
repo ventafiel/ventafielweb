@@ -44,12 +44,12 @@ export default function ButtonNavigation({ tabContentList }: props) {
                                 label='Reporte de Consumo'
                                 options={[
                                     { label: 'Reporte de Consumos', value: 'ReportesConsumo' },
-                                    { label: 'Resumen de Consumos', value: 'ResumenConsumos' }
+                                    { label: 'Resumen de Consumos', value: 'ResumenConsumos' },
+                                    { label: 'Consumo y Lectura de GPS', value: 'ConsumoGPS' }
                                 ]}
                                 onSelect={handleDropdownSelect}
                             />
                             <Tab value='ReporteCierreDeTurno' label='Reporte de Cierre de Turno' className='ml-2 mr-2' />
-                            <Tab value='Reporte de consumo' label='Cambien estoo' className='ml-2 mr-2' />
 
                             <Tab value='CalificacionServicio' label='Calificación de Servicios' className='mr-2' />
                         </CustomTabList>

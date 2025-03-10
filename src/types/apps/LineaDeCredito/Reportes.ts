@@ -6,3 +6,90 @@ export interface Sucursal {
   nombre: string
   rnc: string
 }
+export interface EstadoDeCuenta {
+  fecha: string
+  documento?: string
+  concepto?: string
+  debito?: number
+  credito?: number
+  tarjeta?: string
+  nombre?: string
+  placa?: string
+  vehiculo?: string
+}
+
+export interface SucursalGPS {
+  rncSucursal: string
+  sucursal: string
+}
+
+export interface Operario {
+  operario: string
+  operarioId: number
+}
+
+export interface Terminal {
+  idTerminal: number
+  terminal: string
+}
+
+export interface ClienteGPS {
+  clienteN: string
+  clienteId: number
+}
+
+export interface Grupo {
+  idGrupo: number
+  grupo: string
+}
+
+export interface Empresas {
+  nombreEmpresa: string
+  rnc_empresa: string
+  empresaid: number
+}
+
+export interface TarjetaHabiente {
+  tarjetahabienteid: number
+  tarjeta: string
+  identificacion: string
+  correo: string
+  status: string
+}
+
+export interface SubGrupo {
+  grupoid: number
+  subgrupoid: number
+  subGrupo: string
+}
+
+export interface ConsumoGPS {
+  numero: string
+  fecha: string
+  rnc_empresa: string
+  nombre_cliente: string
+  referencia: string
+  tarjetahabiente: string
+  identificacion: string
+  tarjetaid: string
+  producto: string
+  balanceAnterior: number
+  cantidad: number
+  lecturaGps: string
+  monto: number
+  itbis: number
+  total: number
+  terminal_nombre: string
+  grupo_terminal: string
+  operario: string
+  grupo: string
+  vehiculo: string
+  placa: string
+  kilometraje: string
+  est: string
+  zona: string
+  status: string
+  rendimiento: string
+  visible_tarjeta_cero: string
+  tarjeta_cero: string
+}
