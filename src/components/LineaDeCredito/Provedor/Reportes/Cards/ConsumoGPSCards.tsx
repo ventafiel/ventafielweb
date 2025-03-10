@@ -1,13 +1,27 @@
-import CustomAvatar from '@/@core/components/mui/Avatar'
+
 import SalesOverviewv2 from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
-import { Card, CardContent, Grid, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import { Grid } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 
-const ConsumoGPSCards = () => {
+interface props {
+    dataC: {
+        total: number[],
+        totalDispo:
+        {
+            balance: number,
+            total_credito: number,
+            total_prepago: number
+        }
+        ,
+        productos: number,
+        impuesto: number[],
+    }
+}
+
+const ConsumoGPSCards = ({ dataC }: props) => {
     const theme = useTheme()
-    const [series, setSeries] = useState<{ data: number[] }[]>()
+
 
     function formatNumber(num: number): string {
 
@@ -24,6 +38,8 @@ const ConsumoGPSCards = () => {
         }
     }
 
+
+
     function getPercentage(firstNumber: number, secondNumber: number): { firstNumber: number, secondNumber: number, higher: number } {
         const div = firstNumber + secondNumber;
 
@@ -38,79 +54,59 @@ const ConsumoGPSCards = () => {
         return { firstNumber, secondNumber, higher }
     }
 
-    useEffect(() => {
-        const series: { data: number[] }[] = [{ data: [0] }]
-
-        setSeries(series)
-    }, [])
-
     return (
         <>
             <Grid container spacing={4} sx={{ mb: 6 }}>
                 {/* Total Card */}
-                <Grid item xs={2} >
-                    <Card sx={{ height: '100%' }}>
-                        <CardContent>
-                            <Grid container spacing={2}>
-                                <Grid item xs={12}>
-                                    <CustomAvatar skin='light' color='error' variant='rounded' size={42}>
-                                        <i className='tabler-shopping-cart text-[26px]' />
-                                    </CustomAvatar>
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <Typography variant='h5'>36.5%</Typography>
-                                    <Typography variant='body2' color='text.secondary'>Total</Typography>
-                                </Grid>
-                            </Grid>
-                        </CardContent>
-                        <div style={{ height: '80px' }}>
-                            {/* Red Line Chart */}
-                            <svg width="100%" height="100%" viewBox="0 0 300 80" preserveAspectRatio="none">
-                                <path d="M0,40 C30,10 60,60 90,40 C120,20 150,70 180,30 C210,50 240,20 270,40 C285,50 300,30 300,30"
-                                    fill="none" stroke="#f44336" strokeWidth="2" />
-                            </svg>
-                        </div>
-                    </Card>
+                <Grid item xs={4} sm={4} md={2}>
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: dataC.total }]}
+                        avatarIcon='tabler-shopping-cart'
+                        title={'Total'}
+                        avatarColor={theme.palette.Slider.errorTrack}
+                        Porcertanje={formatNumber(dataC.total.reduce((acc, item) => acc + item, 0))}
+                        coloricon='error'
+                    ></LineAreaDailySalesChartv2>
                 </Grid>
 
                 {/*Balance Card */}
                 <Grid item xs={4} sm={4} md={4}>
                     <SalesOverviewv2
-                        Total={formatNumber(10)}
-                        title={'Total Dispo'}
+                        Total={formatNumber(dataC.totalDispo.balance)}
+                        title={'Total Disponible'}
                         title1v={'Disponible Prepago'}
                         title2v={'Disponible Credito'}
 
                         //letras pequenas
-                        SubStotal={formatNumber(50)}
-                        SubVtotal={formatNumber(40)}
+                        SubStotal={String(dataC.totalDispo.total_credito)}
+                        SubVtotal={String(dataC.totalDispo.total_prepago)}
 
                         //Porcentajes
                         porcertaje=''
-                        SubSporcertaje={`${getPercentage(Number(50), Number(80)).firstNumber}%`}
-                        SubVporcertaje={`${getPercentage(Number(70), Number(10)).firstNumber}%`}
-                        valor={getPercentage(Number(12), Number(40)).higher}
+                        SubSporcertaje={`${getPercentage(Number(dataC.totalDispo.total_prepago), Number(dataC.totalDispo.total_credito)).firstNumber}%`}
+                        SubVporcertaje={`${getPercentage(Number(dataC.totalDispo.total_credito), Number(dataC.totalDispo.total_prepago)).firstNumber}%`}
+                        valor={getPercentage(Number(dataC.totalDispo.total_credito), Number(dataC.totalDispo.total_prepago)).higher}
                     />
                 </Grid>
 
                 <Grid item xs={4} sm={4} md={3}>
                     <LineAreaDailySalesChartv2
-                        series={series!}
+                        series={[{ data: dataC.impuesto }]}
                         avatarIcon='tabler-users'
                         title={'Impuestos'}
-                        avatarColor={theme.palette.Slider.primaryTrack}
-                        Porcertanje={formatNumber(90)}
-                        coloricon='primary'
+                        avatarColor={theme.palette.Slider.errorTrack}
+                        Porcertanje={formatNumber(dataC.impuesto.reduce((acc, item) => acc + item))}
+                        coloricon='error'
                     ></LineAreaDailySalesChartv2>
                 </Grid>
                 <Grid item xs={4} sm={4} md={3}>
                     <LineAreaDailySalesChartv2
-                        series={series!}
+                        series={[{ data: [...Array(Number(dataC.productos))].map((_, i) => i + 1) }]}
                         avatarIcon='tabler-users'
                         title={'Productos'}
-                        avatarColor={theme.palette.Slider.primaryTrack}
-                        Porcertanje={formatNumber(90)}
-                        coloricon='primary'
+                        avatarColor={theme.palette.Slider.successTrack}
+                        Porcertanje={formatNumber(dataC.productos)}
+                        coloricon='success'
                     ></LineAreaDailySalesChartv2>
                 </Grid>
             </Grid>

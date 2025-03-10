@@ -25,7 +25,8 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
     ReporteConsumoTerminal: <ReporteConsumoTerminal />,
     CalificacionServicio: <CalificacionServicio />,
     ReporteCierreDeTurno: <ReporteCierreDeTurno />,
-    ResumenConsumos: <ResumenConsumos />
+    ResumenConsumos: <ResumenConsumos />,
+    ConsumoGPS: <ConsumoGPS />
 })
 
 const UserViewTab = () => {
