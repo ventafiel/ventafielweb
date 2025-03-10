@@ -333,18 +333,6 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            // columnHelper.accessor('terminal', {
-            //     header: 'Terminal',
-            //     cell: ({ row }) => (
-            //         <div className='flex items-center gap-3'>
-            //             <div className='flex flex-col'>
-            //                 <Typography className='font-medium' color='text.primary'>
-            //                     {row.original.terminal}
-            //                 </Typography>
-            //             </div>
-            //         </div>
-            //     )
-            // }),
             columnHelper.accessor('operario', {
                 header: 'Operario',
                 cell: ({ row }) => (
@@ -471,7 +459,9 @@ const TableSupport = () => {
             if (!response || !response.consumos) {
                 setData([]);
                 setTotal(0);
+
                 return;
+
             }
 
             setData(response.consumos as Consumos[]);
@@ -484,6 +474,7 @@ const TableSupport = () => {
     };
 
     const fetchdatacard = async () => {
+
         try {
             const response = await ReporteConsumosClientesDetalleCards(params);
 
