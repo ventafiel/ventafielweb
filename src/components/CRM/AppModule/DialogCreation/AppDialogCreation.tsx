@@ -18,7 +18,7 @@ import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector } from '@/types/apps/CRM/AppCRMTypes';
 import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
-import { Icon, Typography } from '@mui/material';
+import { Icon, Typography, TextField } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
 import { TraduccionPages } from '@/utils/TraduccionPages';
@@ -135,6 +135,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [formValidation, setFormValidation] = useAtom<AppCRMValidationTypes>(initialvalidation)
     const resetFormValidation = useResetAtom(initialvalidation)
     const params = useParams();
+    const [searchTerm, setSearchTerm] = useState('');
 
     // const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
     const [prospectSelect, setProspectSelect] = useState<ProspectsSelector[]>([])
@@ -190,7 +191,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             currentUserEmail: "abalaguer@tennosbusiness.com"
         };
 
-        await GetProspectosList(param).then((resp) => {
+        await GetProspectosList(param).then((resp: ProspectsSelector[]) => {
+            resp.sort((a, b) => {
+                if (!!a.companyName && !!b.companyName) {
+                    return a.companyName.localeCompare(b.companyName)
+
+                }
+                else {
+                    return 0;
+                }
+            })
             setProspectSelect(resp)
         })
     }
@@ -411,6 +421,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
     }
 
+    const filteredProspects = prospectSelect.filter(prospect =>
+        prospect.companyName?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <React.Fragment>
             {/* <Button variant="outlined" onClick={handleClickOpen}>
@@ -569,35 +583,46 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             />
                                         </Grid>
                                         <Grid item xs={3}>
-                                            <CustomTextField select
-                                                label={'Prospecto'/*TraduccionPages(params).AppModule.Tabla.Encabezados[3]*/}
+                                            <CustomTextField
+                                                select
+                                                label={'Prospecto'}
                                                 size='small'
                                                 style={{ width: '100%' }}
                                                 fullWidth
                                                 defaultValue={formData.prospectCode}
                                                 value={formData.prospectCode}
-                                                onChange={e => { setFormData({ ...formData, prospectCode: e.target.value }) }} className='is-[250px]'
+                                                onChange={e => setFormData({ ...formData, prospectCode: e.target.value })}
+                                                onInput={e => e.stopPropagation()}
+                                                onKeyDown={e => e.stopPropagation()}
+                                                onKeyDownCapture={e => e.stopPropagation()}
+                                                onKeyUp={e => e.stopPropagation()}
+                                                onKeyUpCapture={e => e.stopPropagation()}
+                                                className='is-[250px]'
                                                 disabled={disableProspectSelector}
-
+                                                SelectProps={{
+                                                    MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                                                }}
                                             >
-                                                {
-                                                    prospectSelect.map((prospect) => (
-                                                        <MenuItem key={prospect.contactCode} value={prospect.contactCode} >
-                                                            {prospect.companyName}
-                                                        </MenuItem>
-                                                    ))
-                                                }
+                                                {/* Campo de búsqueda */}
+                                                <MenuItem>
+                                                    <TextField
+                                                        autoFocus
+                                                        placeholder="Buscar..."
+                                                        size="small"
+                                                        fullWidth
+                                                        value={searchTerm}
+                                                        onChange={e => setSearchTerm(e.target.value)}
+                                                        onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                                                        onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                                                    />
+                                                </MenuItem>
 
-                                                {/* {supervisores.map(option => (
-                                            <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
-                                                <div className='flex items-center'>
-                                                    <div className='mr-2'>
-                                                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                                                    </div>
-                                                    <span>{option.supervisorData.nombre}</span>
-                                                </div>
-                                            </MenuItem>
-                                        ))} */}
+                                                {/* Opciones filtradas */}
+                                                {filteredProspects.map((prospect) => (
+                                                    <MenuItem key={prospect.contactCode} value={prospect.contactCode}>
+                                                        {prospect.companyName}
+                                                    </MenuItem>
+                                                ))}
                                             </CustomTextField>
                                         </Grid>
                                         <Grid item xs={3}>

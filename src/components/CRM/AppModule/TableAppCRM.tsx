@@ -17,7 +17,7 @@ import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
 import {
-    Button, CircularProgress,/*, Grid*//*, Icon */
+    CircularProgress,/*, Grid*//*, Icon */
     Grid
 
     // , TextField
@@ -285,10 +285,10 @@ const TableAppCRM = () => {
     }, [AppStatus, MonthFilter, YearFilter, CreatorId, ResponsibleId])
 
 
-    const handleNuevoOpen = (WhatIsThisFor: number = 0) => {
-        setwhatIsThisFor(WhatIsThisFor)
-        setOpenNuevo(true);
-    };
+    // const handleNuevoOpen = (WhatIsThisFor: number = 0) => {
+    //     setwhatIsThisFor(WhatIsThisFor)
+    //     setOpenNuevo(true);
+    // };
 
     // const handleEditOpen = (rowdata: AppCRMTypes) => {
     //     setOpenNuevo(true);
@@ -1085,9 +1085,9 @@ const TableAppCRM = () => {
                                     <MenuItem value={100}>100</MenuItem>
                                 </CustomTextField>
                                 <Buttonexport data={data} />
-                                <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
+                                {/* <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
                                     <i className='tabler-plus text-[24px]'></i> {TraduccionPages(params).AppModule.Btn_new}
-                                </Button>
+                                </Button> */}
                             </div>
                         </Grid>
                     </Grid>
