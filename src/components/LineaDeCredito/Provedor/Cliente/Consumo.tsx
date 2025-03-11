@@ -60,6 +60,8 @@ import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { ClienteGPS, Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
+import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 
 
 declare module '@tanstack/table-core' {
@@ -453,7 +455,22 @@ const TableSupport = () => {
             const response = await ReporteConsumosDetalleCliente(
                 {
                     pageNumber: page,
-                    pageSize: rows
+                    pageSize: rows,
+                    sucursal: filtros.sucursal,
+                    terminal: filtros.terminal,
+                    operario: filtros.operario,
+                    tarjetaHabienteId: filtros.tarjetaHabienteId,
+                    grupo: filtros.grupo,
+                    cliente: filtros.cliente,
+                    empresa: filtros.empresa,
+                    fechaInicio: filtros.fechaInicio,
+                    fechaTermino: filtros.fechaTermino,
+                    busqueda: filtros.busqueda,
+                    subGrupo: filtros.subGrupo,
+                    consumoxPagina: filtros.consumoxPagina,
+                    formaPago: filtros.formaPago,
+                    tipoConsumo: filtros.tipoConsumo,
+                    status: filtros.status
                 },
                 params);
 
@@ -507,39 +524,76 @@ const TableSupport = () => {
         status: '0'
     })
 
-    const [fechaInicio, setFechaInicio] = useState<Date | null>(null);
-    const [fechaTermino, setFechaTermino] = useState<Date | null>(null);
-    const [empresas, setEmpresas] = useState<any[]>([]);
-    const [sucursales, setSucursales] = useState<any[]>([]);
-    const [clientes, setClientes] = useState<any[]>([]);
-    const [operarios, setOperarios] = useState<any[]>([]);
-    const [grupos, setGrupos] = useState<any[]>([]);
-    const [subGrupos, setSubGrupos] = useState<any[]>([]);
-    const [tarjetasHabientes, setTarjetasHabientes] = useState<any[]>([]);
-    const [terminales, setTerminales] = useState<any[]>([]);
-    const [clienteId, setClienteId] = useState<number>(0);
+
+    const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
+
+    const [terminales, setTerminales] = useState<Terminal[]>([]);
+    const [operarios, setOperarios] = useState<Operario[]>([]);
+    const [tarjetasHabientes, setTarjetasHabientes] = useState<TarjetaHabiente[]>([]);
+    const [clientes, setClientes] = useState<ClienteGPS[]>([]);
+    const [grupos, setGrupos] = useState<Grupo[]>([]);
+    const [empresas, setEmpresas] = useState<Empresas[]>([]);
+    const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
+
+    const [fechaInicio, setFechaInicio] = useState<Date>(new Date(2017, 1, 1));
+    const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
+    const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const handleFilterSubmit = () => {
-        setPage(1); // Reset to first page when applying new filters
+        setPage(1);
         fetchData();
     };
 
-    function handleInputChange(field: string, value: string | number): void {
-        setFiltros(prevValue => ({
-            ...prevValue,
-            [field]: value
-        }));
-    }
-    useEffect(() => {
+    const getConsumosFiltros = async () => {
+        try {
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
 
+            setSucursales(res.sucursales || [])
+            setClientes(res.clientes || [])
+            setOperarios(res.operarios || [])
+            setGrupos(res.grupos || [])
+            setTerminales(res.terminales || [])
+            setTarjetasHabientes(res.tarjetasHabiente || [])
+            setEmpresas(res.empresas || [])
+            setSubgrupos(res.subgrupos || [])
+
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const getFiltrosByCliente = async () => {
+        try {
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+
+            const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
+            const sGrupos = res.subGrupos as SubGrupo[] || []
+
+            setTarjetasHabientes(tarjetas)
+            setSubgrupos(sGrupos)
+
+            filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
+            filtros.subGrupo = sGrupos[0].subgrupoid
+
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    useEffect(() => {
+        getConsumosFiltros();
         fetchData();
 
     }, [rows, page]);
 
     useEffect(() => {
         fetchdatacard();
-        // fetchFilterOptions();
+
     }, [])
+
+    useEffect(() => {
+        getFiltrosByCliente()
+    }, [filtros.cliente])
 
 
     return (
@@ -920,7 +974,12 @@ const TableSupport = () => {
                             placeholder='Buscar'
                             className='is-[250px]'
                         />
-                        <Button variant='contained'>Aceptar</Button>
+                        <Button
+                            variant='contained'
+                            onClick={handleFilterSubmit}
+                        >
+                            Aceptar
+                        </Button>
                         <Buttonexport data={data} />
                     </div>
                 </CardContent>
