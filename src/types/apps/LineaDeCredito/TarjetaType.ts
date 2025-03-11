@@ -1,7 +1,7 @@
 export type TarjetaType = {
   nombre: string
-  numero: string
-  tarjetahabiente: string
+  tarjetaid: string
+  TarjetaHabienteNombre: string
   balance: number
   controlada: string
   tipoConsumo: string
@@ -10,7 +10,7 @@ export type TarjetaType = {
   placa: string
   kilometraje: string
   status: string
-  vence: string
+  fecha_Vence: string
   pin: number
   action: string
 }

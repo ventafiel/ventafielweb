@@ -181,7 +181,7 @@ const TableSupport = () => {
 
     try {
       setIsLoading(true)
-      const data = await getTarjetasPorClienteID(params.clienteId);
+      const data = await getTarjetasPorClienteID(2330);
 
       setTarjetas(data);
       setIsLoading(false);
@@ -223,26 +223,26 @@ const TableSupport = () => {
           />
         )
       },
-      columnHelper.accessor('numero', {
+      columnHelper.accessor('tarjetaid', {
         header: 'Tarjeta ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.numero}
+                {row.original.tarjetaid}
               </Typography>
             </div>
           </div>
         )
       }),
 
-      columnHelper.accessor('tarjetahabiente', {
+      columnHelper.accessor('TarjetaHabienteNombre', {
         header: 'Tarjeta habiente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tarjetahabiente}
+                {row.original.TarjetaHabienteNombre}
               </Typography>
             </div>
           </div>
@@ -287,7 +287,7 @@ const TableSupport = () => {
         )
       }),
       columnHelper.accessor('celular', {
-        header: 'Placa',
+        header: 'Celular',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -346,13 +346,25 @@ const TableSupport = () => {
           </div>
         )
       }),
-      columnHelper.accessor('vence', {
+      columnHelper.accessor('fecha_Vence', {
         header: 'Vence',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.vence}
+                {row.original.fecha_Vence ? new Date(row.original.fecha_Vence).getFullYear() >= 2000 ? row.original.fecha_Vence.split('T')[0] : '' : ''}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('pin', {
+        header: 'PIN',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.pin}
               </Typography>
             </div>
           </div>
