@@ -1,16 +1,16 @@
 export type TarjetaType = {
   nombre: string
-  numero: string
-  tarjetahabiente: string
+  tarjetaid: string
+  TarjetaHabienteNombre: string
   balance: number
-  controlada: string
+  controlada: boolean
   tipoConsumo: string
   celular: string
   vehiculo: string
   placa: string
   kilometraje: string
   status: string
-  vence: string
+  fecha_Vence: string
   pin: number
   action: string
 }
