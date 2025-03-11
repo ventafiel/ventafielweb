@@ -236,13 +236,13 @@ const TableSupport = () => {
         )
       }),
 
-      columnHelper.accessor('TarjetaHabienteNombre', {
+      columnHelper.accessor('tarjetaHabienteNombre', {
         header: 'Tarjeta habiente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.TarjetaHabienteNombre}
+                {row.original.tarjetaHabienteNombre}
               </Typography>
             </div>
           </div>
