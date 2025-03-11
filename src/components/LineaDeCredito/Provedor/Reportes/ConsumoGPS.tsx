@@ -718,7 +718,7 @@ const ConsumoGPS = () => {
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    operario: e.target.value
+                    operario: String(e.target.value)
                   }))
                 }}
               >
@@ -988,7 +988,8 @@ const ConsumoGPS = () => {
                   setFiltros((p) => ({
                     ...p,
                     tarjetaHabienteId: 0,
-                    subGrupo: 0
+                    subGrupo: 0,
+                    grupo: 0
                   }))
                 }
 
