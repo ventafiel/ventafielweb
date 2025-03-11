@@ -20,8 +20,6 @@ export const GetConsumosReportes = async params => {
 
 export const GetConsumosGPS = async params => {
   try {
-    if (params.sucursal == 'Todos') params.sucursal = ''
-
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosGPS`, {
       method: 'POST',
       headers: {

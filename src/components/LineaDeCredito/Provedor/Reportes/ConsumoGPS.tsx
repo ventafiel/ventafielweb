@@ -138,24 +138,24 @@ const ConsumoGPS = () => {
   })
 
   const [filtros, setFiltros] = useState({
-    sucursal: 'Todos',
+    sucursal: '0',
     terminal: 0,
-    operario: 0,
+    operario: '0',
     tarjetaHabienteId: 0,
     grupo: 0,
     cliente: 0,
     empresa: valor.rnc,
-    fechaInicio: '',
-    fechaTermino: '',
+    fechaInicio: String(fechaInicio?.toISOString().split('T')[0]),
+    fechaTermino: String(fechaTermino?.toISOString().split('T')[0]),
     busqueda: '',
     subGrupo: 0,
-    consumoxPagina: 30,
     formaPago: '0',
-    tipoConsumo: 0,
+    tipoConsumo: '0',
     status: '0',
     rows: 10,
     page: 1
   })
+
 
   const [rowSelection, setRowSelection] = useState({})
 
@@ -169,6 +169,8 @@ const ConsumoGPS = () => {
   const getConsumosGPS = async () => {
     try {
       if (filtros.empresa == '0') filtros.empresa = valor.rnc
+      if (filtros.fechaInicio == "undefined") filtros.fechaInicio = ''
+      if (filtros.fechaTermino == "undefined") filtros.fechaTermino = ''
 
       const res = await GetConsumosGPS(filtros);
       const cards = await GetConsumosGPSCards({ empresa: filtros.empresa });
@@ -189,7 +191,7 @@ const ConsumoGPS = () => {
       setSucursales(res.sucursales || [])
       setClientes(res.clientes || [])
       setOperarios(res.operarios || [])
-      setGrupos(res.grupos || [])
+      setGrupos(res?.grupos || [])
       setTerminales(res.terminales || [])
       setTarjetasHabientes(res.tarjetasHabiente || [])
       setEmpresas(res.empresas || [])
@@ -206,12 +208,15 @@ const ConsumoGPS = () => {
 
       const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
       const sGrupos = res.subGrupos as SubGrupo[] || []
+      const grupos = res.grupos as Grupo[] || []
 
       setTarjetasHabientes(tarjetas)
       setSubgrupos(sGrupos)
+      setGrupos(grupos)
 
-      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
-      filtros.subGrupo = sGrupos[0].subgrupoid
+      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid || 0
+      filtros.subGrupo = sGrupos[0].subgrupoid || 0
+      filtros.grupo = grupos[0].idGrupo || 0
 
     } catch (error) {
       console.error(error)
@@ -619,7 +624,6 @@ const ConsumoGPS = () => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  getConsumosGPS();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -669,7 +673,7 @@ const ConsumoGPS = () => {
                   }))
                 }}
               >
-                <MenuItem key={'Todos'} value={'Todos'}>
+                <MenuItem key={0} value={'0'}>
                   Todos
                 </MenuItem>
                 {sucursales?.map(option => (
@@ -714,7 +718,7 @@ const ConsumoGPS = () => {
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    operario: Number(e.target.value)
+                    operario: String(e.target.value)
                   }))
                 }}
               >
@@ -722,7 +726,7 @@ const ConsumoGPS = () => {
                   Todos
                 </MenuItem>
                 {operarios?.map(option => (
-                  <MenuItem key={option.operarioId} value={option.operarioId}>
+                  <MenuItem key={option.operarioId} value={option.operario}>
                     {option.operario}
                   </MenuItem>
                 ))}
@@ -740,7 +744,7 @@ const ConsumoGPS = () => {
 
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    fechaInicio: String(e)
+                    fechaInicio: String((e as Date)?.toISOString().split('T')[0])
                   }))
                 }}
                 customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
@@ -758,7 +762,7 @@ const ConsumoGPS = () => {
 
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    fechaTermino: String(e)
+                    fechaTermino: String((e as Date)?.toISOString().split('T')[0])
                   }))
                 }}
                 customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
@@ -795,13 +799,10 @@ const ConsumoGPS = () => {
                 <MenuItem key={0} value={'0'}>
                   Todos
                 </MenuItem>
-                <MenuItem key={1} value={'1'}>
-                  Sin Facturar
+                <MenuItem key={2} value={'EMI'}>
+                  Emitidos
                 </MenuItem>
-                <MenuItem key={2} value={'2'}>
-                  Facturados
-                </MenuItem>
-                <MenuItem key={3} value={'3'}>
+                <MenuItem key={3} value={'ANU'}>
                   Anulados
                 </MenuItem>
 
@@ -885,13 +886,13 @@ const ConsumoGPS = () => {
             <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
                 select
-                value={filtros.formaPago}
+                value={filtros.tipoConsumo}
                 fullWidth
                 label='Tipo de consumo'
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    formaPago: e.target.value
+                    tipoConsumo: e.target.value
                   }))
                 }}
               >
@@ -909,23 +910,23 @@ const ConsumoGPS = () => {
             <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
                 select
-                value={filtros.tipoConsumo}
+                value={filtros.formaPago}
                 fullWidth
                 label='Forma de consumir'
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    tipoConsumo: Number(e.target.value)
+                    formaPago: e.target.value
                   }))
                 }}
               >
-                <MenuItem key={0} value={0}>
+                <MenuItem key={0} value={'0'}>
                   Todos
                 </MenuItem>
-                <MenuItem key={1} value={1}>
+                <MenuItem key={1} value={'1'}>
                   Tarjeta
                 </MenuItem>
-                <MenuItem key={2} value={2}>
+                <MenuItem key={2} value={'2'}>
                   Tickets
                 </MenuItem>
               </CustomTextField>
@@ -955,36 +956,6 @@ const ConsumoGPS = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <CustomTextField
-                select
-                value={filtros.consumoxPagina}
-                fullWidth
-                label='Consumos por página'
-                onChange={(e) => {
-                  setFiltros((prevValue) => ({
-                    ...prevValue,
-                    consumoxPagina: Number(e.target.value)
-                  }))
-                }}
-              >
-                <MenuItem key={1} value={30}>
-                  30
-                </MenuItem>
-                <MenuItem key={2} value={50}>
-                  50
-                </MenuItem>
-                <MenuItem key={3} value={100}>
-                  100
-                </MenuItem>
-                <MenuItem key={4} value={200}>
-                  200
-                </MenuItem>
-                <MenuItem key={5} value={300}>
-                  300
-                </MenuItem>
-              </CustomTextField>
-            </Grid>
           </Grid>
         </CardContent>
 
@@ -1011,7 +982,20 @@ const ConsumoGPS = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { getConsumosGPS() }}>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto'
+              onClick={() => {
+                if (filtros.cliente == 0) {
+                  setFiltros((p) => ({
+                    ...p,
+                    tarjetaHabienteId: 0,
+                    subGrupo: 0,
+                    grupo: 0
+                  }))
+                }
+
+                getConsumosGPS();
+
+              }}>
               Buscar
             </Button>
             <Buttonexport data={data} />

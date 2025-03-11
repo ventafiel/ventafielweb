@@ -2,8 +2,7 @@
 
 import Image from 'next/image';
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Alert from '@mui/material/Alert';
 import { useEffect, useState } from 'react';
 import { PostReferidosInvitado } from '@/libs/MiEmpresaApi/ReferidosInvitado';
@@ -35,7 +34,7 @@ const SharePage = () => {
 
     if (!securityKey || !ids) {
       setAlert({ message: 'La clave de seguridad no es válida.', severity: 'error' });
-      router.push('/'); 
+      router.push('/');
     }
   }, [params, router]);
 
@@ -45,8 +44,8 @@ const SharePage = () => {
 
     if (!ids || !ids.usuarioId || !ids.empresaId) {
       setAlert({ message: 'La clave de seguridad no es válida o los IDs están incompletos.', severity: 'error' });
-      
-return;
+
+      return;
     }
 
     const { usuarioId, empresaId } = ids;
