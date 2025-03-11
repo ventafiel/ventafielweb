@@ -34,7 +34,7 @@ type Recarga = {
 
   nombrerazon: string
 
-  tiporecarga: number
+  tipo: number
   concepto: string
   tipoOperacion: string
   monto: number
@@ -61,7 +61,7 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
     clienteid: 0,
     rncCliente: '',
     nombrerazon: '',
-    tiporecarga: '',
+    tipo: '',
     concepto: '',
     monto: '',
     tipoOperacion: '',
@@ -83,20 +83,25 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    //if (alert) window.location.reload()
     setAlert(null)
   }, 5000)
 
   const InsertarData = () => {
-    AjusteCxc(data)
-      .then(resp => {
-        setAlert({ message: resp, severity: 'success' })
-      })
-      .catch(error => {
-        setAlert({ message: error, severity: 'success' })
-      })
-    handleClose()
-    window.location.reload
+    if (Number(data.monto) >= 1) {
+      AjusteCxc(data)
+        .then(resp => {
+          setAlert({ message: resp, severity: 'success' })
+        })
+        .catch(error => {
+          setAlert({ message: error, severity: 'success' })
+        })
+      handleClose()
+    } else {
+      setAlert({ message: 'El monto no puede ser negativo', severity: 'error' })
+    }
+
+    //window.location.reload
   }
 
   // const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -121,7 +126,7 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
       cxc: dataDialog.balance_cxc,
       tipoOperacion: '',
       concepto: '',
-      tiporecarga: '',
+      tipo: '',
       comprobante: false,
 
       monto: ''
@@ -165,7 +170,7 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            {TraduccionPages(useParams())!.Tickets.DisminuirBalance}
+            Ajuste de Cuentas por Cobrar
           </Typography>
 
           <DialogCloseButton
@@ -214,7 +219,7 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
                   value={data.tipoOperacion}
                   onChange={e => handleInputChange('tipoOperacion', e.target.value)}
                 >
-                  <MenuItem value='A'>Anumentar</MenuItem>
+                  <MenuItem value='A'>Aumentar</MenuItem>
                   <MenuItem value='D'>Disminuir</MenuItem>
                 </CustomTextField>
               </Grid>

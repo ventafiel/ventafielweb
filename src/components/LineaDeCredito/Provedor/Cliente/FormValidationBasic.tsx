@@ -81,9 +81,9 @@ const FormValidationBasic = ({ params }: props) => {
   const getInfo = async () => {
 
     try {
-      const response = await GetSingleCliente(params) as ClienteSingleDTO;
+      const response = await GetSingleCliente(params);
 
-      setCliente(response)
+      setCliente(response as ClienteSingleDTO)
 
     } catch (error) {
 

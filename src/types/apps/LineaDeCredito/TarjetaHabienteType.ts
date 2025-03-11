@@ -8,29 +8,52 @@ export type TarjetaHabiente = {
 
 export type Ticket = {
   ticketid: string
-  clienteid: number
-  empresaid: number
   secuencia: number
-  densecuencia: string | null
   factura: string
   valor: number
-  clienteNombre: string
-  sucursalConsumo: string
-  consumo_fecha: string // ISO date string
-  consumo_usuario: string
-  consumo_producto: string | null
-  consumo_cantidad: number
-  fecha_emision: string // ISO date string
   estado: string
-  ordenid: number
-  ncf: string | null
-  terminal: string
+  clienteNombre: string
+  ordenid: number //
+  fecha_emision: string // ISO date string
   fecha_vence: string // ISO date string
   fechaCancelado: string | null // ISO date string
-  ordencapturada: string | null
-  referencia: string | null
+  ncf: string | null
+  consumo_fecha: string // ISO date string
+  sucursalConsumo: string
+  consumo_producto: string | null
+  consumo_cantidad: number
+  consumo_usuario: string
+  terminal: string
   cedula: string | null
   consumidor_fisico: string | null
+  clienteid: number
+  empresaid: number
+  densecuencia: string | null
+  ordencapturada: string | null
+  referencia: string | null
+}
+
+export type Consumos = {
+  ncf: string
+  fecha: string
+  rnc_cliente: string
+  valor: number
+  nombre_cliente: string
+  referencia: string | null
+  nombre_tarjeta: number //
+  Identificacion: string // ISO date string
+  producto: string | null
+  tarjetaid: string // ISO date string
+  cantidad: number
+  monto: string | null // ISO date string
+  itbis: string | null
+  total: string // ISO date string
+  terminal_nombre: string
+  operario: string
+  grupo: string
+  Kilometraje: string | null
+  rendimiento: string | null
+  status: string
 }
 
 export interface EstadoDeCuenta {

@@ -31,7 +31,7 @@ type Recarga = {
   rncCliente: string
 
   nombrerazon: string
-  tiporecarga: number
+  tipo: number
   concepto: string
   monto: number
 
@@ -51,7 +51,7 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
     empresaid: 0,
     rncCliente: '',
     nombrerazon: '',
-    tiporecarga: '',
+    tipo: '',
     concepto: '',
     monto: '',
     comprobante: false
@@ -69,19 +69,24 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
   )
 
   setTimeout(() => {
-    if (alert) window.location.reload()
+    //if (alert) window.location.reload()
     setAlert(null)
   }, 10000)
 
   const InsertarData = () => {
-    RecargaCliente(data)
-      .then(resp => {
-        setAlert({ message: resp, severity: 'success' })
-      })
-      .catch(error => {
-        setAlert({ message: error, severity: 'success' })
-      })
-    handleClose()
+    if (Number(data.monto) >= 1) {
+      RecargaCliente(data)
+        .then(resp => {
+          setAlert({ message: resp, severity: 'success' })
+        })
+        .catch(error => {
+          setAlert({ message: error, severity: 'success' })
+        })
+      handleClose()
+    } else {
+      setAlert({ message: 'La recarga no puede ser negativa', severity: 'error' })
+    }
+
   }
 
   const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,7 +101,7 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
       rncCliente: dataDialog.clienteRnc,
       nombrerazon: dataDialog.nombreCliente,
       clienteid: dataDialog.clienteid,
-      tiporecarga: '',
+      tipo: '',
       concepto: '',
       monto: '',
       comprobante: false
@@ -109,12 +114,12 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
     {
       name: TraduccionPages(useParams())!.Tickets.AjusteCliente.tipodisminucion1,
       key: '0',
-      values: 'P'
+      values: 'C'
     },
     {
       name: TraduccionPages(useParams())!.Tickets.AjusteCliente.tipodisminucion2,
       key: '1',
-      values: 'C'
+      values: 'P'
     }
   ]
 
@@ -191,8 +196,8 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.AjusteCliente.tipoRecarga}
                   fullWidth
                   select
-                  value={data.tiporecarga}
-                  onChange={e => handleInputChange('tiporecarga', e.target.value)}
+                  value={data.tipo}
+                  onChange={e => handleInputChange('tipo', e.target.value)}
                 >
                   {listtipo.map(item => (
                     <MenuItem key={item.key} value={item.values}>
