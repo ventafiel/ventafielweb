@@ -34,45 +34,32 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
-
-// import {
-//   getAllCustomers,
-//   getAllCountries,
-//   getAllStates,
-//   getAllCities
-// } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// import type { ThemeColor } from '@core/types'
-//import type { Locale } from '@configs/i18n'
-
-// import { getInitials } from '@/utils/getInitials'
-
-// Component Imports
-
-// import { UserData } from '@views/Login'
+// import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 
-// Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
-import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
+import type { Consumos } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
-import HorizontalWithSubtitle from './Cards/HorizontalWithSubtitle'
-import { paramsNavigationLc } from './atoms'
+import { CircularProgress, Grid, useTheme } from '@mui/material'
+
+// import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
+
+
+import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
 import { useAtom } from 'jotai'
+import { paramsNavigationLc } from './atoms'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { formatNumber } from '@/utils/formatNumber'
+import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
+import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
+
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -83,7 +70,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = TarjetaType & {
+type TerminalsTypeWithAction = Consumos & {
     action?: string
 }
 
@@ -132,74 +119,13 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
-    //const valor = JSON.parse(localStorage.getItem('Values')!)
-
-    const [estado, setEstado] = useState(0)
-
     const [rowSelection, setRowSelection] = useState({})
 
-    //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
+    const [data, setData] = useState<Consumos[]>([])
 
-    //const [data, setData] = useState([])
-    // esto se debe cambiar luego
-
-    useEffect(() => { })
+    useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
-
-    // if (true) {
-    //   setData(fakeTerminalsData)
-    // }
-
-    // Función para obtener la lista de 5 años con el año actual primero
-    /* function getYearsList() {
-      const currentYear = new Date().getFullYear() // Año actual
-  
-      // Crea una lista de 5 años, comenzando por el año actual
-      const yearsList = []
-  
-      for (let i = 0; i < 5; i++) {
-        yearsList.push(currentYear - i)
-      }
-  
-      return yearsList
-    } */
-
-    // Hooks
-    // const { lang: locale } = useParams()
-
-
-
-    const [params] = useAtom(paramsNavigationLc);
-
-    const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
-
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-
-
-
-
-    const fetchTarjetas = async () => {
-
-        try {
-            setIsLoading(true)
-            const data = await getTarjetasPorClienteID(params.clienteId);
-
-            setTarjetas(data);
-            setIsLoading(false);
-        } catch (error) {
-            setIsLoading(false)
-            setTarjetas([]);
-            console.error(error);
-        }
-    }
-
-
-    useEffect(() => {
-        fetchTarjetas();
-    }, []);
-
-
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -225,112 +151,231 @@ const TableSupport = () => {
                     />
                 )
             },
-            columnHelper.accessor('numero', {
-                header: 'Tarjeta ID',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.numero}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
 
-            columnHelper.accessor('tarjetahabiente', {
-                header: 'Tarjeta habiente',
+            columnHelper.accessor('ncf', {
+                header: 'Numero',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.tarjetahabiente}
+                                {row.original.ncf}
+                            </Typography>
+                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('terminal_nombre', {
+                header: 'Terminal',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.terminal_nombre}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-
-            columnHelper.accessor('balance', {
-                header: 'Balance',
+            columnHelper.accessor('fecha', {
+                header: 'Fecha',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.balance}
+                                {row.original.fecha ? row.original.fecha.split('T')[0] : ''}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-
-            columnHelper.accessor('controlada', {
-                header: 'Controlada',
+            columnHelper.accessor('rnc_cliente', {
+                header: 'RNC',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.controlada}
+                                {row.original.rnc_cliente}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('tipoConsumo', {
-                header: 'Tipo Consumo',
+            columnHelper.accessor('valor', {
+                header: 'Valor',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.tipoConsumo}
+                                {row.original.valor}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('celular', {
-                header: 'Placa',
+            columnHelper.accessor('nombre_cliente', {
+                header: 'Nombre',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.celular}
+                                {row.original.nombre_cliente}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('vehiculo', {
-                header: 'Vehiculo',
+            columnHelper.accessor('referencia', {
+                header: 'Referencia',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.vehiculo}
+                                {row.original.referencia}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('placa', {
-                header: 'Placa',
+            columnHelper.accessor('nombre_tarjeta', {
+                header: 'Tarjeta Habiente',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.placa}
+                                {row.original.nombre_tarjeta}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('kilometraje', {
+            columnHelper.accessor('Identificacion', {
+                header: 'Identificación',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.Identificacion}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('producto', {
+                header: 'Producto Consumo',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.producto}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('tarjetaid', {
+                header: 'Tarjeta',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.tarjetaid}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('cantidad', {
+                header: 'Cantidad Consumo',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.cantidad}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('monto', {
+                header: 'Monto',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.monto}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('itbis', {
+                header: 'Impuesto',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.itbis}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('total', {
+                header: 'Total',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.total}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('operario', {
+                header: 'Operario',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.operario}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('grupo', {
+                header: 'Grupo',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.grupo}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('Kilometraje', {
                 header: 'Kilometraje',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.kilometraje}
+                                {row.original.Kilometraje}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('rendimiento', {
+                header: 'Rendimiento',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.rendimiento}
                             </Typography>
                         </div>
                     </div>
@@ -348,24 +393,12 @@ const TableSupport = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('vence', {
-                header: 'Vence',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.vence}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
         ],
         []
     )
 
     const table = useReactTable({
-        data: tarjetas,
+        data: data as Consumos[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -392,89 +425,125 @@ const TableSupport = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    interface TarjetasInfoResponse {
-        totalTarjetas: number
-        tarjetasACT: number
-        tarjetasINA: number
-        porcentajeCambioTotal: number
-        porcentajeCambioACT?: number
-        porcentajeCambioINA?: number
+    const [params] = useAtom(paramsNavigationLc);
+
+
+    const [rows, setRows] = useState(10)
+    const [page, setPage] = useState(1)
+
+    const [total, setTotal] = useState(0)
+
+    interface TotalCardsResponse {
+        totalConsumosPorMeses: number
+        creditoCard: number
+        prepagoCard: number
+        ticketCard: number
     }
 
-    const [tarjetasInfo, setTarjetasInfo] = useState<TarjetasInfoResponse>({
-        totalTarjetas: 0,
-        tarjetasACT: 0,
-        tarjetasINA: 0,
-        porcentajeCambioTotal: 0,
-        porcentajeCambioACT: 0,
-        porcentajeCambioINA: 0,
-    });
+    const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
+        totalConsumosPorMeses: 0,
+        creditoCard: 0,
+        prepagoCard: 0,
+        ticketCard: 0,
+    })
 
-    const _GetInfoTarjetasParaCards = async () => {
+    const fetchData = async () => {
         try {
-            const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId });
+            const response = await ReporteConsumosDetalleCliente(
+                {
+                    pageNumber: page,
+                    pageSize: rows
+                },
+                params);
 
-            setTarjetasInfo({
-                totalTarjetas: data[0].totalTarjetas ?? 0,
-                tarjetasACT: data[0].tarjetasACT ?? 0,
-                tarjetasINA: data[0].tarjetasINA ?? 0,
-                porcentajeCambioTotal: data[0].porcentajeCambioTotal ?? 0,
-                porcentajeCambioACT: data[0].porcentajeCambioACT ?? 0,
-                porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0,
+            if (!response || !response.consumos) {
+                setData([]);
+                setTotal(0);
+
+                return;
+
+            }
+
+            setData(response.consumos as Consumos[]);
+            setTotal(Number(response.numberOfPages));
+        } catch (err) {
+            console.error("Error fetching data:", err);
+            setData([]);
+            setTotal(0);
+        }
+    };
+
+    const fetchdatacard = async () => {
+
+        try {
+            const response = await ReporteConsumosClientesDetalleCards(params);
+
+            setTotalCards({
+                totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
+                creditoCard: response.creditoCard?.[0]?.creditoCard ?? 0,
+                prepagoCard: response.prepagoCard?.[0]?.prepagoCard ?? 0,
+                ticketCard: response.ticketCard?.[0]?.ticketCard ?? 0,
             });
-
-        } catch (error) {
-            console.error(error);
+        } catch (err) {
+            console.error("Error fetching data:", err);
         }
     }
 
     useEffect(() => {
-        _GetInfoTarjetasParaCards();
-    }, []);
 
+        fetchData();
 
-    const dataCards = tarjetasInfo ? [
-        {
-            title: 'Total',
-            value: tarjetasInfo.totalTarjetas.toString(),
-            porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
-            porcentajeSubtitle: 'than last week',
-            avatarIcon: 'tabler-truck',
+    }, [rows, page]);
 
-        },
-        {
-            title: 'Activos',
-            value: tarjetasInfo.tarjetasACT.toString(),
-            porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
-            porcentajeSubtitle: 'than last week',
-            avatarIcon: 'tabler-truck',
+    useEffect(() => {
+        fetchdatacard();
+    }, [])
 
-        },
-        {
-            title: 'Inactivos',
-            value: tarjetasInfo.tarjetasINA.toString(),
-            porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
-            porcentajeSubtitle: 'than last week',
-            avatarIcon: 'tabler-truck',
-
-        }
-    ] : [];
-
-
-    // ! cards de tarjeta
     return (
         <div>
             <Grid container spacing={4}>
-                {dataCards.map((item, i) => (
-                    <Grid key={i} item xs={4}>
-                        <HorizontalWithSubtitle {...item} />
-                    </Grid>
-                ))}
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                    <BarChartDailyTraffic
+                        Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
+                        Total={formatNumber(totalCards.totalConsumosPorMeses)}
+                        subtitulo={'Total'}
+                    />
+                </Grid>
+                <Grid item xs={4} sm={2} md={3}>
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
+                        avatarIcon='tabler-credit-card'
+                        title={'Credito'}
+                        avatarColor={useTheme().palette.Slider.warningTrack}
+                        Porcertanje={formatNumber(totalCards.creditoCard)}
+                        coloricon='warning'
+                    ></LineAreaDailySalesChartv2>
+                </Grid>
+                <Grid item xs={4} sm={2} md={3} >
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
+                        avatarIcon='tabler-shopping-cart'
+                        title={'Prepago'}
+                        avatarColor={useTheme().palette.error.main}
+                        Porcertanje={formatNumber(totalCards.prepagoCard)}
+                        coloricon='error'
+                    ></LineAreaDailySalesChartv2>
+                </Grid>
+                <Grid item xs={4} sm={2} md={3}>
+                    <LineAreaDailySalesChartv2
+                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
+                        avatarIcon='tabler-ticket'
+                        title={'Tickets'}
+                        avatarColor={useTheme().palette.Slider.successTrack}
+                        Porcertanje={formatNumber(totalCards.ticketCard)}
+                        coloricon='success'
+                    ></LineAreaDailySalesChartv2>
+                </Grid>
             </Grid>
-            <Card>
+            <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Tarjeta
+                        Consumos
                     </Typography>
                 </CardContent>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -484,7 +553,11 @@ const TableSupport = () => {
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
-                                onChange={e => table.setPageSize(Number(e.target.value))}
+                                onChange={(e) => {
+                                    table.setPageSize(Number(e.target.value))
+                                    setRows(Number(e.target.value))
+                                }
+                                }
                                 className='is-[70px]'
                             >
                                 <MenuItem value='10'>10</MenuItem>
@@ -494,20 +567,6 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <CustomTextField
-                            select
-                            id='select-sucursal'
-                            value={estado}
-                            onChange={e => setEstado(parseInt(e.target.value))}
-                            className='is-[200px]'
-                        >
-                            <MenuItem value={0}>Nuevos</MenuItem>
-                            <MenuItem value={3}>En progreso</MenuItem>
-                            <MenuItem value={4}>Cerrada</MenuItem>
-                            <MenuItem value={5}>Validada</MenuItem>
-                            <MenuItem value={9}>Cancelada</MenuItem>
-                            <MenuItem value={14}>Completada</MenuItem>
-                        </CustomTextField>
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}
@@ -515,7 +574,7 @@ const TableSupport = () => {
                             className='is-[250px]'
                         />
                         <Button variant='contained'>Aceptar</Button>
-                        <Buttonexport data={tarjetas} />
+                        <Buttonexport data={data} />
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
@@ -551,11 +610,13 @@ const TableSupport = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {(isLoading) ?
+                                        {data.length === 0 ? (
+                                            <Typography variant='h6' color='textSecondary'>
+                                                NO DATA FOUND
+                                            </Typography>
+                                        ) : (
                                             <CircularProgress disableShrink />
-                                            :
-                                            <p>NO DATA FOUND</p>
-                                        }
+                                        )}
                                     </td>
                                 </tr>
                             </tbody>
@@ -578,12 +639,22 @@ const TableSupport = () => {
                     </table>
                 </div>
                 <TablePagination
-                    component={() => <TablePaginationComponent table={table} />}
+                    component={() =>
+
+                        <TablePaginationComponentv2
+                            table={table}
+                            total={total}
+                            onChange={value => {
+                                setPage(value)
+                            }}
+                            selectedPage={page}
+                        />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
+                        setPage(page)
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />

@@ -81,6 +81,7 @@ export type Employee = {
   secondLastName: string
   secondName: string
   sex: number
+  cellType: number
   startDate: Date | null
   status: string
   superVisorID: number | null

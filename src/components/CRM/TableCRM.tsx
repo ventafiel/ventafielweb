@@ -697,6 +697,31 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
+      columnHelper.accessor('sellerCellType', {
+        header: 'Tipo Celular',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              {
+                row.original.sellerCellType === 0 &&
+                <Chip color='success' label='Android' variant='outlined' />
+              }
+              {
+                row.original.sellerCellType === 1 &&
+                <Chip color='info' label='IOS' variant='outlined' />
+              }
+              {
+                row.original.sellerCellType === 2 &&
+                <Chip color='secondary' label='Ambos' variant='outlined' />
+              }
+              {
+                row.original.sellerCellType === null &&
+                <Chip color='error' label='sin tipo' variant='outlined' />
+              }
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('email', {
         header: 'Correo',
         cell: ({ row }) => (

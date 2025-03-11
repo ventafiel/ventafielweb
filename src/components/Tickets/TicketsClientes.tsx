@@ -289,7 +289,7 @@ const TicketsClientes = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <BarChartDailyTraffic
             Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
-            Total={10}
+            Total={String(10)}
             subtitulo={TraduccionPages(useParams).Tickets.TicketsClientes.totaltickets}
           />
         </Grid>
