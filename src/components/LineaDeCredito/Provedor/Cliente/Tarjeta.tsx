@@ -181,7 +181,7 @@ const TableSupport = () => {
 
     try {
       setIsLoading(true)
-      const data = await getTarjetasPorClienteID(2330);
+      const data = await getTarjetasPorClienteID(params.clienteId);
 
       setTarjetas(data);
       setIsLoading(false);
