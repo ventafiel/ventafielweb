@@ -11,6 +11,6 @@ export type TarjetaType = {
   kilometraje: string
   status: string
   fecha_Vence: string
-  pin: number
+  pin: string
   action: string
 }
