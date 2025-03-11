@@ -3,7 +3,7 @@ export type TarjetaType = {
   tarjetaid: string
   TarjetaHabienteNombre: string
   balance: number
-  controlada: string
+  controlada: boolean
   tipoConsumo: string
   celular: string
   vehiculo: string
