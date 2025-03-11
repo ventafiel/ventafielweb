@@ -1395,7 +1395,8 @@
         "Tiempo transcurrido",
         "Id",
         "Total Días",
-        "Días en estado"
+        "Días en estado",
+        "Vendedor"
       ]
     },
     "Encabezado": {

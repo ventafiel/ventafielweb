@@ -110,6 +110,8 @@ const ConsumoGPS = () => {
   const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
   const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [total, setTotal] = useState(0)
+
 
   const [cards, setCards] = useState<{
     total: number[],
@@ -150,7 +152,9 @@ const ConsumoGPS = () => {
     consumoxPagina: 30,
     formaPago: '0',
     tipoConsumo: 0,
-    status: '0'
+    status: '0',
+    rows: 10,
+    page: 1
   })
 
   const [rowSelection, setRowSelection] = useState({})
@@ -169,7 +173,8 @@ const ConsumoGPS = () => {
       const res = await GetConsumosGPS(filtros);
       const cards = await GetConsumosGPSCards({ empresa: filtros.empresa });
 
-      setData(res as ConsumoGPS[]);
+      setData(res.data as ConsumoGPS[]);
+      setTotal(Number(res.total))
       setCards(cards);
 
     } catch (error) {
@@ -215,10 +220,9 @@ const ConsumoGPS = () => {
 
 
   useEffect(() => {
-    setData([])
     getConsumosFiltros();
     getConsumosGPS();
-  }, [])
+  }, [filtros.page, filtros.rows])
 
 
   useEffect(() => {
@@ -615,6 +619,7 @@ const ConsumoGPS = () => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
+                  getConsumosGPS();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -991,6 +996,10 @@ const ConsumoGPS = () => {
                 value={table.getState().pagination.pageSize}
                 onChange={(e) => {
                   table.setPageSize(Number(e.target.value))
+                  setFiltros((prev) => ({
+                    ...prev,
+                    rows: Number(e.target.value)
+                  }))
                 }
                 }
                 className='is-[70px]'
@@ -1076,18 +1085,24 @@ const ConsumoGPS = () => {
           component={() =>
             <TablePaginationComponentv2
               table={table}
-              total={Number(7)}
-              onChange={() => {
-                //params.page = e
+              total={total}
+              onChange={(e) => {
+                setFiltros((prev) => ({
+                  ...prev,
+                  page: e
+                }))
               }}
-              selectedPage={1}
+              selectedPage={filtros.page}
             />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
-            page
+            setFiltros((prev) => ({
+              ...prev,
+              page: page
+            }))
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
