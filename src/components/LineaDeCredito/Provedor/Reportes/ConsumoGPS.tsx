@@ -204,12 +204,15 @@ const ConsumoGPS = () => {
 
       const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
       const sGrupos = res.subGrupos as SubGrupo[] || []
+      const grupos = res.grupos as Grupo[] || []
 
       setTarjetasHabientes(tarjetas)
       setSubgrupos(sGrupos)
+      setGrupos(grupos)
 
       filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
       filtros.subGrupo = sGrupos[0].subgrupoid
+      filtros.grupo = grupos[0].idGrupo
 
     } catch (error) {
       console.error(error)
@@ -636,11 +639,8 @@ const ConsumoGPS = () => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-<<<<<<< Updated upstream
-=======
                   getConsumosFiltros();
                   getConsumosGPS();
->>>>>>> Stashed changes
                 }}
               >
                 <i className='tabler-refresh text-xl' />
