@@ -179,7 +179,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
       clienteid: dataDialog.clienteid,
       rncCliente: dataDialog.clienteRnc,
       nombreEmpresa: dataDialog.nombreEmpresa,
-      correo: '',
+      correo: dataDialog.correo,
       terminos: Number(dataDialog.termino),
       referencia: dataDialog.referencia,
       nombrerazon: dataDialog.nombreCliente,
@@ -193,6 +193,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
       activarcredito: false,
       tolerancia: 0.00
     })
+    if (dataDialog.fechalimite != null && dataDialog.fechalimite != undefined) { setFechaLimite(new Date(data?.fechalimite)) }
 
     // setData({
     //   empresaid: dataDialog.empresaid,
@@ -222,13 +223,14 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
 
       setData((prevValue) => ({
         ...prevValue,
-        limite_credito: Number(resp?.limite_credito) || 0
+        limite_credito: Number(resp?.limite_credito) || 0,
+        correo: resp?.correo,
+        referencia: resp?.referido,
+        genera_ncf: generaNcf,
+        fechalimite: resp?.fecha_limite
+
       }))
 
-      setData((prevValue) => ({
-        ...prevValue,
-        genera_ncf: generaNcf
-      }))
     })
   }, [dataDialog])
 
