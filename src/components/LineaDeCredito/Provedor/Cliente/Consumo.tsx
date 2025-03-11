@@ -518,51 +518,6 @@ const TableSupport = () => {
     const [tarjetasHabientes, setTarjetasHabientes] = useState<any[]>([]);
     const [terminales, setTerminales] = useState<any[]>([]);
     const [clienteId, setClienteId] = useState<number>(0);
-    const fetchFilterOptions = async () => {
-        try {
-            // Fetch empresas
-            const empresasResponse = await fetch('/api/linea-credito/empresas');
-            const empresasData = await empresasResponse.json();
-            setEmpresas(empresasData);
-
-            // Fetch sucursales
-            const sucursalesResponse = await fetch('/api/linea-credito/sucursales');
-            const sucursalesData = await sucursalesResponse.json();
-            setSucursales(sucursalesData);
-
-            // Fetch clientes
-            const clientesResponse = await fetch('/api/linea-credito/clientes');
-            const clientesData = await clientesResponse.json();
-            setClientes(clientesData);
-
-            // Fetch operarios
-            const operariosResponse = await fetch('/api/linea-credito/operarios');
-            const operariosData = await operariosResponse.json();
-            setOperarios(operariosData);
-
-            // Fetch grupos
-            const gruposResponse = await fetch('/api/linea-credito/grupos');
-            const gruposData = await gruposResponse.json();
-            setGrupos(gruposData);
-
-            // Fetch subgrupos
-            const subGruposResponse = await fetch('/api/linea-credito/subgrupos');
-            const subGruposData = await subGruposResponse.json();
-            setSubGrupos(subGruposData);
-
-            // Fetch tarjetas habientes
-            const tarjetasResponse = await fetch('/api/linea-credito/tarjetas-habientes');
-            const tarjetasData = await tarjetasResponse.json();
-            setTarjetasHabientes(tarjetasData);
-
-            // Fetch terminales
-            const terminalesResponse = await fetch('/api/linea-credito/terminales');
-            const terminalesData = await terminalesResponse.json();
-            setTerminales(terminalesData);
-        } catch (error) {
-            console.error("Error fetching filter options:", error);
-        }
-    };
 
     const handleFilterSubmit = () => {
         setPage(1); // Reset to first page when applying new filters
@@ -583,7 +538,7 @@ const TableSupport = () => {
 
     useEffect(() => {
         fetchdatacard();
-        fetchFilterOptions();
+        // fetchFilterOptions();
     }, [])
 
 
