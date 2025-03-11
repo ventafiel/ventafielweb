@@ -13,11 +13,12 @@ import { useEffect, useState } from 'react'
 import { GetClientes, GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
 
 // import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
+//import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
 
 // import LineAreaDailySalesChart from '@/components/Tickets/LineAreaDailySalesChart'
-import TableClientes from '@/components/Tickets/TableClientes'
+//import TableClientes from '@/components/Tickets/TableClientes'
+import ClientsTable from '@/components/LineaDeCredito/Provedor/Cliente/ClientsTable'
 
 type TicketData = {
   ticketsActivos: number
@@ -82,6 +83,8 @@ export default function Tickets() {
     setSeries(series)
   }, [ticketsCardsRequest])
 
+  const [, setTable] = useState<boolean>(true)
+
   return (
     <>
       <Grid container spacing={6}>
@@ -142,7 +145,8 @@ export default function Tickets() {
         </Grid> */}
 
         <Grid item xs={12}>
-          <TableClientes param={useParams()} />
+          <ClientsTable isTickets={true} setTable={setTable} />
+          {/*<TableClientes param={useParams()} />*/}
         </Grid>
       </Grid>
     </>

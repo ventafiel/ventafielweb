@@ -34,26 +34,26 @@ export type Ticket = {
 }
 
 export type Consumos = {
-  numero: string
+  ncf: string
   fecha: string
-  rnc: string
+  rnc_cliente: string
   valor: number
-  clienteNombre: string
+  nombre_cliente: string
   referencia: string | null
-  TarjetaHabiente: number //
+  nombre_tarjeta: number //
   Identificacion: string // ISO date string
-  consumo_producto: string | null
-  Tarjeta: string // ISO date string
-  consumo_cantidad: number
+  producto: string | null
+  tarjetaid: string // ISO date string
+  cantidad: number
   monto: string | null // ISO date string
-  impuesto: string | null
+  itbis: string | null
   total: string // ISO date string
-  terminal: string
+  terminal_nombre: string
   operario: string
   grupo: string
   Kilometraje: string | null
   rendimiento: string | null
-  estado: string
+  status: string
 }
 
 export interface EstadoDeCuenta {

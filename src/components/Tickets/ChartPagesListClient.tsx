@@ -6,7 +6,7 @@ import { Grid } from '@mui/material'
 // import ChartsStatus from '@/components/Tickets/'
 
 import { useEffect, useState } from 'react'
-import { GetClientes, GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
+import { GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -32,17 +32,14 @@ type SeriesData = {
 }
 interface props {
   isTickets: boolean
+  data?: any
 }
 
-export default function ChartPagesListClient({ isTickets }: props) {
+export default function ChartPagesListClient({ isTickets, data }: props) {
   const params = useParams()
   const theme = useTheme()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const params2 = {
-    empresaid: valor.empresaId
-  }
 
   const [series, setSeries] = useState<SeriesData[] | undefined>(undefined)
   const [cxc, setCxc] = useState(0)
@@ -69,32 +66,30 @@ export default function ChartPagesListClient({ isTickets }: props) {
   const [ticketsCardsRequest, setticketsCardsRequest] = useState<TicketData>(initialTicketsResponse)
 
   useEffect(() => {
+    const totalCxc = data?.totalCxc ?? 0;
+
+    setCxc(totalCxc);
+
+    if (totalCxc >= 1000000) {
+      setPercentageCxC(`${(totalCxc / 1000000).toFixed(0)}%`);
+    } else if (totalCxc >= 1000) {
+      setPercentageCxC(`${(totalCxc / 1000).toFixed(0)}%`);
+    } else {
+      setPercentageCxC("0%");
+    }
+
+    setTCredito(`${data?.totalCredito ?? 0}`);
+    setTPrepago(`${data?.totalPrepago ?? 0}`);
+    setTotalDisponible(`${data?.totalDisponible ?? 0}`);
+    setTotalLimiteC(data?.totalLimiteCredito ?? 0);
+    setTotalClientes(data?.total ?? 0);
+  }, [data])
+
+  useEffect(() => {
     GetClientesCards(valor.empresaId).then(resp => {
       setticketsCardsRequest(resp)
     })
   }, [])
-
-  useEffect(() => {
-    GetClientes(params2).then(resp => {
-      const totalCxc = resp.totalCxc ?? 0;
-
-      setCxc(totalCxc);
-
-      if (totalCxc >= 1000000) {
-        setPercentageCxC(`${(totalCxc / 1000000).toFixed(0)}%`);
-      } else if (totalCxc >= 1000) {
-        setPercentageCxC(`${(totalCxc / 1000).toFixed(0)}%`);
-      } else {
-        setPercentageCxC("0%");
-      }
-
-      setTCredito(`${resp.totalCredito ?? 0}`);
-      setTPrepago(`${resp.totalPrepago ?? 0}`);
-      setTotalDisponible(`${resp.totalDisponible ?? 0}`);
-      setTotalLimiteC(resp.totalLimiteCredito ?? 0);
-      setTotalClientes(resp.total ?? 0);
-    });
-  }, [params2]);
 
 
   useEffect(() => {

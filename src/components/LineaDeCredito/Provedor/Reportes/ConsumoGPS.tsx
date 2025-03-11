@@ -50,7 +50,6 @@ import tableStyles from '@core/styles/table.module.css'
 
 import React from 'react'
 
-import OptionMenu from '@/@core/components/option-menu'
 import Button from '@mui/material/Button'
 
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -111,6 +110,8 @@ const ConsumoGPS = () => {
   const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
   const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [total, setTotal] = useState(0)
+
 
   const [cards, setCards] = useState<{
     total: number[],
@@ -144,8 +145,8 @@ const ConsumoGPS = () => {
     grupo: 0,
     cliente: 0,
     empresa: valor.rnc,
-    fechaInicio: '',
-    fechaTermino: '',
+    fechaInicio: String(fechaInicio?.toISOString().split('T')[0]),
+    fechaTermino: String(fechaTermino?.toISOString().split('T')[0]),
     busqueda: '',
     subGrupo: 0,
     formaPago: '0',
@@ -168,11 +169,14 @@ const ConsumoGPS = () => {
   const getConsumosGPS = async () => {
     try {
       if (filtros.empresa == '0') filtros.empresa = valor.rnc
+      if (filtros.fechaInicio == "undefined") filtros.fechaInicio = ''
+      if (filtros.fechaTermino == "undefined") filtros.fechaTermino = ''
 
       const res = await GetConsumosGPS(filtros);
       const cards = await GetConsumosGPSCards({ empresa: filtros.empresa });
 
-      setData(res as ConsumoGPS[]);
+      setData(res.data as ConsumoGPS[]);
+      setTotal(Number(res.total))
       setCards(cards);
 
     } catch (error) {
@@ -187,7 +191,7 @@ const ConsumoGPS = () => {
       setSucursales(res.sucursales || [])
       setClientes(res.clientes || [])
       setOperarios(res.operarios || [])
-      setGrupos(res.grupos || [])
+      setGrupos(res?.grupos || [])
       setTerminales(res.terminales || [])
       setTarjetasHabientes(res.tarjetasHabiente || [])
       setEmpresas(res.empresas || [])
@@ -210,9 +214,9 @@ const ConsumoGPS = () => {
       setSubgrupos(sGrupos)
       setGrupos(grupos)
 
-      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
-      filtros.subGrupo = sGrupos[0].subgrupoid
-      filtros.grupo = grupos[0].idGrupo
+      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid || 0
+      filtros.subGrupo = sGrupos[0].subgrupoid || 0
+      filtros.grupo = grupos[0].idGrupo || 0
 
     } catch (error) {
       console.error(error)
@@ -221,10 +225,9 @@ const ConsumoGPS = () => {
 
 
   useEffect(() => {
-    setData([])
     getConsumosFiltros();
     getConsumosGPS();
-  }, [])
+  }, [filtros.page, filtros.rows])
 
 
   useEffect(() => {
@@ -240,24 +243,6 @@ const ConsumoGPS = () => {
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
-                options={[
-                  {
-                    text: ' Detalle Cliente',
-                    icon: 'tabler-calendar text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                      }
-
-                    }
-                  }
-                ]}
-              />
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
@@ -639,8 +624,6 @@ const ConsumoGPS = () => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  getConsumosFiltros();
-                  getConsumosGPS();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -761,7 +744,7 @@ const ConsumoGPS = () => {
 
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    fechaInicio: String((e as Date).toISOString().split('T')[0])
+                    fechaInicio: String((e as Date)?.toISOString().split('T')[0])
                   }))
                 }}
                 customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
@@ -779,7 +762,7 @@ const ConsumoGPS = () => {
 
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    fechaTermino: String((e as Date).toISOString().split('T')[0])
+                    fechaTermino: String((e as Date)?.toISOString().split('T')[0])
                   }))
                 }}
                 customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
@@ -984,6 +967,10 @@ const ConsumoGPS = () => {
                 value={table.getState().pagination.pageSize}
                 onChange={(e) => {
                   table.setPageSize(Number(e.target.value))
+                  setFiltros((prev) => ({
+                    ...prev,
+                    rows: Number(e.target.value)
+                  }))
                 }
                 }
                 className='is-[70px]'
@@ -1081,18 +1068,24 @@ const ConsumoGPS = () => {
           component={() =>
             <TablePaginationComponentv2
               table={table}
-              total={Number(7)}
-              onChange={() => {
-                //params.page = e
+              total={total}
+              onChange={(e) => {
+                setFiltros((prev) => ({
+                  ...prev,
+                  page: e
+                }))
               }}
-              selectedPage={1}
+              selectedPage={filtros.page}
             />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
-            page
+            setFiltros((prev) => ({
+              ...prev,
+              page: page
+            }))
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />

@@ -135,6 +135,20 @@ const initialDataToEdit: AppCRMTypes | undefined = {
     responsibleId: 0,
     responsibleName: "",
     responsiblePhoto: "",
+    seller: {
+        name: "",
+        photo: "",
+        SellerId: 0,
+        CellType: 0,
+        email: "",
+        phone: ""
+    },
+    sellerName: "",
+    sellerPhoto: "",
+    sellerCellType: 0,
+    sellerPhonenumber: "",
+    sellerEmail: "",
+    SellerId: 0,
     lastStausUpdatedDate: new Date(),
     prospectCode: "",
     internalCategory: 0,
@@ -725,6 +739,78 @@ const TableAppCRM = () => {
 
                 )
             }),
+            columnHelper.accessor('sellerName', {
+                header: 'Vendedor'/*TraduccionPages(params).AppModule.Tabla.Encabezados[4]*/,
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div>
+                            {getAvatar({ avatar: row.original.sellerPhoto || 'person' })}
+                        </div>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.sellerName}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
+
+            columnHelper.accessor('sellerCellType', {
+                header: 'Tipo de Celular',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            {
+                                row.original.sellerCellType === 0 &&
+                                <Chip color='success' label='Android' variant='outlined' />
+                            }
+                            {
+                                row.original.sellerCellType === 1 &&
+                                <Chip color='info' label='IOS' variant='outlined' />
+                            }
+                            {
+                                row.original.sellerCellType === 2 &&
+                                <Chip color='secondary' label='Ambos' variant='outlined' />
+                            }
+                            {
+                                row.original.sellerCellType === null &&
+                                <Chip color='error' label='sin tipo' variant='outlined' />
+                            }
+                        </div>
+                    </div>
+
+                )
+            }),
+
+            columnHelper.accessor('sellerPhonenumber', {
+                header: 'Telefono',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.sellerPhonenumber}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
+            columnHelper.accessor('sellerEmail', {
+                header: 'Correo',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.sellerEmail}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
             columnHelper.accessor('DaysSinceItsCreation', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
                 cell: ({ row }) => (
@@ -905,10 +991,10 @@ const TableAppCRM = () => {
                             <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[2]} supervisor={4} onSellerSelect={handleCreatorSellerSelect} creator={true} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[11]} supervisor={0} onSellerSelect={handleCreatorSellerSelect} creator={true} />
                         </Grid>
                         <Grid item xs={2} sx={{ mr: 10 }}>
-                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} />
+                            <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} isProgramerOrDesigner={true} />
                         </Grid>
                         <Grid item xs={4} >
                             <div className='flex items-center justify-between gap-4'>
