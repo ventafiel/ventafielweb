@@ -6,7 +6,9 @@ export const GetAppsList = async (params) => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppInfosList?AppStatus=${params.AppStatus}`
     
-    url += `&creatorId=${params.CreatorId}`
+    //url += `&creatorId=${params.CreatorId}`
+
+    url += `&sellerId=${params.CreatorId}`
 
     url += `&responsibleId=${params.ResponsibleId}`
 
