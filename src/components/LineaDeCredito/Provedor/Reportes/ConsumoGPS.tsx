@@ -52,7 +52,6 @@ import React from 'react'
 
 import Button from '@mui/material/Button'
 
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 import ConsumoGPSCards from './Cards/ConsumoGPSCards'
@@ -61,6 +60,8 @@ import { type ConsumoGPS, type SubGrupo, type Empresas, type Grupo, type Cliente
 
 
 import { GetConsumosGPS, GetConsumosGPSCards, GetConsumosReportes } from '@/libs/CreditcLine/reportes'
+import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
+import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -106,9 +107,6 @@ const ConsumoGPS = () => {
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [empresas, setEmpresas] = useState<Empresas[]>([]);
   const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
-
-  const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
-  const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [total, setTotal] = useState(0)
 
@@ -145,8 +143,8 @@ const ConsumoGPS = () => {
     grupo: 0,
     cliente: 0,
     empresa: valor.rnc,
-    fechaInicio: String(fechaInicio?.toISOString().split('T')[0]),
-    fechaTermino: String(fechaTermino?.toISOString().split('T')[0]),
+    mes: 1,
+    year: new Date().getFullYear(),
     busqueda: '',
     subGrupo: 0,
     formaPago: '0',
@@ -169,8 +167,6 @@ const ConsumoGPS = () => {
   const getConsumosGPS = async () => {
     try {
       if (filtros.empresa == '0') filtros.empresa = valor.rnc
-      if (filtros.fechaInicio == "undefined") filtros.fechaInicio = ''
-      if (filtros.fechaTermino == "undefined") filtros.fechaTermino = ''
 
       const res = await GetConsumosGPS(filtros);
       const cards = await GetConsumosGPSCards({ empresa: filtros.empresa });
@@ -734,39 +730,22 @@ const ConsumoGPS = () => {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <AppReactDatepicker
-                placeholderText='Ingrese la fecha de Inicio'
-                selected={fechaInicio}
-                boxProps={{ className: 'is-full' }}
-                id='payment-date'
-                onChange={(e) => {
-                  setFechaInicio(e as Date)
-
-                  setFiltros((prevValue) => ({
-                    ...prevValue,
-                    fechaInicio: String((e as Date)?.toISOString().split('T')[0])
-                  }))
-                }}
-                customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-              />
+              <MonthSelector2
+                onMonthChange={
+                  (e) => {
+                    setFiltros((prev) => ({
+                      ...prev,
+                      mes: e
+                    }))
+                  }} />
             </Grid>
-
             <Grid item xs={12} sm={6} md={3}>
-              <AppReactDatepicker
-                placeholderText='Ingrese la fecha de Termino'
-                selected={fechaTermino}
-                boxProps={{ className: 'is-full' }}
-                id='payment-date'
-                onChange={(e) => {
-                  setFechaTermino(e as Date)
-
-                  setFiltros((prevValue) => ({
-                    ...prevValue,
-                    fechaTermino: String((e as Date)?.toISOString().split('T')[0])
-                  }))
-                }}
-                customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-              />
+              <YearSelector2 onYearChange={(e) => {
+                setFiltros((prev) => ({
+                  ...prev,
+                  year: e
+                }))
+              }} />
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
