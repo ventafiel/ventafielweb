@@ -512,7 +512,7 @@ const TableSupport = () => {
         consumoxPagina: 30,
         formaPago: '0',
         tipoConsumo: 0,
-        status: '0'
+        estatus: '0'
     })
 
     const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
@@ -527,6 +527,7 @@ const TableSupport = () => {
     const [tipoConsumo, setTipoConsumo] = useState<[]>([]);
     const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
     const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
+
 
 
     const handleFilterSubmit = async () => {
@@ -687,7 +688,7 @@ const TableSupport = () => {
                                     }))
                                 }}
                             >
-                                <MenuItem key={'Todos'} value={'Todos'}>
+                                <MenuItem key={0} value={'0'}>
                                     Todos
                                 </MenuItem>
                                 {sucursales?.map(option => (
@@ -750,18 +751,16 @@ const TableSupport = () => {
                                 placeholder='Ingrese su busqueda'
                                 fullWidth
                                 label='Busqueda'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        busqueda: e.target.value
-                                    }))
-                                }}
+                                onChange={(e) => setFiltros((prevValue) => ({
+                                    ...prevValue,
+                                    busqueda: e.target.value
+                                }))}
                             />
                         </Grid>
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.status}
+                                value={filtros.estatus}
                                 fullWidth
                                 label='Estatus'
                                 onChange={(e) => {
@@ -774,13 +773,10 @@ const TableSupport = () => {
                                 <MenuItem key={0} value={'0'}>
                                     Todos
                                 </MenuItem>
-                                <MenuItem key={1} value={'1'}>
-                                    Sin Facturar
+                                <MenuItem key={2} value={'EMI'}>
+                                    Emitidos
                                 </MenuItem>
-                                <MenuItem key={2} value={'2'}>
-                                    Facturados
-                                </MenuItem>
-                                <MenuItem key={3} value={'3'}>
+                                <MenuItem key={3} value={'ANU'}>
                                     Anulados
                                 </MenuItem>
 
