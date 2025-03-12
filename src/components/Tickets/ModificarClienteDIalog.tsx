@@ -98,14 +98,14 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
     terminos: 0,
     referencia: '',
     nombrerazon: '',
-    tipo_consumo: 0,
+    tipo_consumo: '0',
     grupoid: 0,
     tipocliente: '0',
     fechalimite: '',
     limite_credito: 0,
-    status: false,
+    status: '',
     genera_ncf: '',
-    activarcredito: '',
+    activarcredito: 'NA',
     tolerancia: 0.00
   })
 
@@ -135,13 +135,13 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
       nombre: data.nombrerazon,
       email: data.correo,
       referencia: data.referencia,
-      tipoConsumo: data.tipocliente,
-      tipoComprobante: data.tipo_consumo,
-      limite_credito: data.limite_credito,
+      tipoConsumo: data.tipo_consumo,
+      tipocliente: data.tipocliente,
+      limite_credito: Number(data.limite_credito),
       status: data.status,
       genera_ncf: data.genera_ncf,
       activarcredito: data.activarcredito,
-      tolerancia: data.tolerancia,
+      tolerancia: Number(data.tolerancia),
       fecha_limite: String(data.fechalimite),
       terminos: Number(data.terminos),
       grupoid: data.grupoid
@@ -165,8 +165,6 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
 
   useEffect(() => {
 
-    const statusCliete = dataDialog.status === 'ACT' ? true : false
-
     setData({
       empresaid: dataDialog.empresaid,
       clienteid: dataDialog.clienteid,
@@ -176,14 +174,14 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
       terminos: Number(dataDialog.termino),
       referencia: dataDialog.referencia,
       nombrerazon: dataDialog.nombreCliente,
-      tipo_consumo: 0,
+      tipo_consumo: '0',
       grupoid: Number(dataDialog.grupo),
       tipocliente: '0',
       fechalimite: (dataDialog.fecha_limite == null) ? String(new Date()?.toISOString().split('T')[0]) : dataDialog.fecha_limite,
       limite_credito: Number(dataDialog.l),
-      status: statusCliete,
+      status: dataDialog.status,
       genera_ncf: '',
-      activarcredito: '',
+      activarcredito: 'NA',
       tolerancia: 0.00
     })
 
@@ -192,6 +190,16 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
   useEffect(() => {
     GetClienteSingle({ empresaId: dataDialog.empresaid, clienteid: dataDialog.clienteid }).then(resp => {
 
+      function tipoCliente(): string {
+        if (String(resp.tipo).includes('Consumo Ticket')) {
+          return 'Consumo Ticket'
+        } else if (String(resp.tipo).includes('Consumo Tarjeta')) {
+          return 'Consumo Tarjeta'
+        } else {
+          return '0'
+        }
+      }
+
       setData((prevValue) => ({
         ...prevValue,
         limite_credito: Number(resp?.limite_credito) || 0,
@@ -199,8 +207,10 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
         referencia: resp?.referencia,
         genera_ncf: (resp?.genera_ncf == 'S' || resp?.genera_ncf == 'N') ? resp?.genera_ncf : '',
         fechalimite: (resp.fecha_limite == null) ? String(new Date()?.toISOString().split('T')[0]) : resp.fecha_limite,
-        status: (resp?.status == 'ACT' || resp?.status == 'INA') ? resp?.status : '',
-        terminos: ((Number(resp?.terminoid) == null)) ? 0 : resp.terminoid
+        status: (resp?.status == 'ACT' || resp?.status == 'INA') ? resp?.status : '0',
+        terminos: ((Number(resp?.terminoid) == null)) ? 0 : resp.terminoid,
+        tipo_consumo: (resp?.tipo_consumo_value == 'P' || resp?.tipo_consumo_value == 'C') ? resp?.tipo_consumo_value : '0',
+        tipoCliente: tipoCliente()
       }))
 
     })
@@ -277,7 +287,6 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.Nombre}
                   fullWidth
                   value={data.nombreEmpresa}
-                  onChange={e => handleInputChange('nombreEmpresa', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={4}>
@@ -286,7 +295,6 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   fullWidth
                   disabled
                   value={data.rncCliente}
-                  onChange={e => handleInputChange('rncCliente', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={4}>
@@ -304,7 +312,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.terminos}
                   fullWidth
                   value={data.terminos}
-                  onChange={e => handleInputChange('terminos', e.target.value)}
+                  onChange={e => handleInputChange('terminos', Number(e.target.value))}
                 >
                   <MenuItem value={0}>
                     Sin definir
@@ -359,12 +367,12 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   onChange={e => handleInputChange('tipo_consumo', e.target.value)}
                 >
                   <MenuItem key='0' value='0'>
-                    Todos
+                    Seleccionar
                   </MenuItem>
-                  <MenuItem key='1' value='1'>
+                  <MenuItem key='1' value='C'>
                     Crédito
                   </MenuItem>
-                  <MenuItem key='2' value='2'>
+                  <MenuItem key='2' value='P'>
                     Prepago
                   </MenuItem>
                 </CustomTextField>
@@ -377,8 +385,8 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   value={data.grupoid}
                   onChange={e => handleInputChange('grupoid', e.target.value)}
                 >
-                  <MenuItem key='0' value='0'>
-                    Todos
+                  <MenuItem key={0} value={0}>
+                    Seleccionar
                   </MenuItem>
                   {grupos.map(item => (
                     <MenuItem key={item.Id} value={item.Id}>
@@ -398,10 +406,13 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   value={data.tipocliente}
                   onChange={e => handleInputChange('tipocliente', String(e.target.value))}
                 >
-                  <MenuItem key='1' value='0'>
+                  <MenuItem key='0' value='0'>
+                    Seleccionar
+                  </MenuItem>
+                  <MenuItem key='1' value='Consumo Tarjeta'>
                     Consumo Tarjeta
                   </MenuItem>
-                  <MenuItem key='2' value='1'>
+                  <MenuItem key='2' value='Consumo Ticket'>
                     Consumo Tickets
                   </MenuItem>
                 </CustomTextField>
@@ -446,8 +457,11 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   fullWidth
                   select
                   value={data.status}
-                  onChange={() => { }}
+                  onChange={(e) => { setData((prev) => ({ ...prev, status: String(e.target.value) })) }}
                 >
+                  <MenuItem value='0'>
+                    Seleccionar
+                  </MenuItem>
                   <MenuItem value='ACT'>
                     Activo
                   </MenuItem>
@@ -458,11 +472,11 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField
-                  label={'Generar NFC al consumir'}
+                  label={'Generar NCF al consumir'}
                   fullWidth
                   select
                   value={data.genera_ncf}
-                  onChange={() => { }}
+                  onChange={e => handleInputChange('genera_ncf', e.target.value)}
                 >
                   <MenuItem value='NA'>
                     Seleccionar
@@ -481,7 +495,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   fullWidth
                   select
                   value={data.activarcredito}
-                  onChange={() => { }}
+                  onChange={e => handleInputChange('activarcredito', e.target.value)}
                 >
                   <MenuItem value='NA'>
                     Seleccionar
