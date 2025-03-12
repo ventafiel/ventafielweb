@@ -11,12 +11,13 @@ import { useAtom } from 'jotai'
 interface props {
   selectedSeller?: string | undefined,
   creator?: boolean,
+  isProgramerOrDesigner?: boolean
   supervisor: number,
   onSellerSelect: (sellerId: string) => void,
   label: string | null | undefined
 }
 
-function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, onSellerSelect, label = "" }: props) {
+function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, isProgramerOrDesigner = false, onSellerSelect, label = "" }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
 
 
@@ -50,7 +51,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, o
 
           let usuarios: SellerType[] = response;
 
-          if (moduleFrom === "App") {
+          if (moduleFrom === "App" && isProgramerOrDesigner === true) {
             usuarios = response.filter(resp => resp.rolid === 1 || resp.rolid === 13 || resp.rolid === 14)
           }
 
@@ -114,10 +115,17 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, o
   return (
     <>
       <CustomTextField label={label} select defaultValue={selectedSeller} value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
+        {
+          moduleFrom === "App" ?
+            <MenuItem value="todos">
+              Todos
+            </MenuItem>
+            :
+            <MenuItem value="todos">
+              Todos los Vendedores
+            </MenuItem>
+        }
 
-        <MenuItem value="todos">
-          Todos los Vendedores
-        </MenuItem>
 
         {data.map(option => (
           <MenuItem key={option.usuarioid} value={option.sellerId}>

@@ -18,6 +18,14 @@ export type AppCRMTypes = {
   responsibleId?: number
   responsibleName?: string
   responsiblePhoto?: string
+  seller?: seller
+  sellerName?: string
+  sellerPhoto?: string
+  sellerCellType?: number
+  sellerPhonenumber?: string
+  sellerEmail?: string
+  SellerId?: number
+
   lastStausUpdatedDate?: Date
   prospectCode?: string | undefined
   internalCategory?: number
@@ -112,6 +120,13 @@ type User = {
 type Creator = User
 
 type Responsible = User
+
+type seller = User & {
+  SellerId?: number
+  CellType?: number
+  email?: string
+  phone?: string
+}
 
 export type AppsStoresCategories = {
   id: number
