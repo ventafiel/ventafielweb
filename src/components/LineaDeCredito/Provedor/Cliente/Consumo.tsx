@@ -456,21 +456,7 @@ const TableSupport = () => {
                 {
                     pageNumber: page,
                     pageSize: rows,
-                    sucursal: filtros.sucursal,
-                    terminal: filtros.terminal,
-                    operario: filtros.operario,
-                    tarjetaHabienteId: filtros.tarjetaHabienteId,
-                    grupo: filtros.grupo,
-                    cliente: filtros.cliente,
-                    empresa: filtros.empresa,
-                    fechaInicio: filtros.fechaInicio,
-                    fechaTermino: filtros.fechaTermino,
-                    busqueda: filtros.busqueda,
-                    subGrupo: filtros.subGrupo,
-                    consumoxPagina: filtros.consumoxPagina,
-                    formaPago: filtros.formaPago,
-                    tipoConsumo: filtros.tipoConsumo,
-                    status: filtros.status
+                    ...filtros,
                 },
                 params);
 
@@ -524,7 +510,6 @@ const TableSupport = () => {
         status: '0'
     })
 
-
     const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
 
     const [terminales, setTerminales] = useState<Terminal[]>([]);
@@ -534,7 +519,7 @@ const TableSupport = () => {
     const [grupos, setGrupos] = useState<Grupo[]>([]);
     const [empresas, setEmpresas] = useState<Empresas[]>([]);
     const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
-
+    const [tipoConsumo, setTipoConsumo] = useState<[]>([]);
     const [fechaInicio, setFechaInicio] = useState<Date>(new Date(2017, 1, 1));
     const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
     const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -557,28 +542,29 @@ const TableSupport = () => {
             setEmpresas(res.empresas || [])
             setSubgrupos(res.subgrupos || [])
 
-        } catch (error) {
-            console.error(error)
-        }
-    }
-
-    const getFiltrosByCliente = async () => {
-        try {
-            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
-
-            const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
-            const sGrupos = res.subGrupos as SubGrupo[] || []
-
-            setTarjetasHabientes(tarjetas)
-            setSubgrupos(sGrupos)
-
-            filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
-            filtros.subGrupo = sGrupos[0].subgrupoid
 
         } catch (error) {
             console.error(error)
         }
     }
+
+    // const getFiltrosByCliente = async () => {
+    //     try {
+    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+
+    //         const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
+    //         const sGrupos = res.subGrupos as SubGrupo[] || []
+
+    //         setTarjetasHabientes(tarjetas)
+    //         setSubgrupos(sGrupos)
+
+    //         filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
+    //         filtros.subGrupo = sGrupos[0].subgrupoid
+
+    //     } catch (error) {
+    //         console.error(error)
+    //     }
+    // }
 
     useEffect(() => {
         getConsumosFiltros();
@@ -591,9 +577,9 @@ const TableSupport = () => {
 
     }, [])
 
-    useEffect(() => {
-        getFiltrosByCliente()
-    }, [filtros.cliente])
+    // useEffect(() => {
+    //     getFiltrosByCliente()
+    // }, [filtros.cliente])
 
 
     return (
