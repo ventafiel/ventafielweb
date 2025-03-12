@@ -451,29 +451,12 @@ const TableSupport = () => {
     })
 
 
-    const buscarPorFecha = async (nuevaFecha: Date) => {
-        setFechaInicio(nuevaFecha);
 
-        const nuevosFiltros = {
-            ...filtros,
-            fechaInicio: nuevaFecha.toISOString().split('T')[0] // Formatear a YYYY-MM-DD
-        };
-
-        setFiltros(nuevosFiltros);
-
-        try {
-            const data = await ReporteConsumosDetalleCliente({ pageNumber: 1, pageSize: 10 }, nuevosFiltros);
-            console.log('Datos obtenidos:', data);
-            // Aquí puedes actualizar el estado de la tabla con los nuevos datos
-        } catch (error) {
-            console.error('Error al obtener los datos:', error);
-        }
-    };
     const fetchData = async () => {
         try {
             if (filtros.empresa == '0') filtros.empresa = valor.rnc
-            if (filtros.fechaInicio == "undefined") filtros.fechaInicio = '2025-01-01'
-            if (filtros.fechaTermino == "undefined") filtros.fechaTermino = ''
+            if (filtros.fecha_desde == "undefined") filtros.fecha_desde = ''
+            if (filtros.fecha_hasta == "undefined") filtros.fecha_hasta = ''
             const response = await ReporteConsumosDetalleCliente(
                 {
                     pageNumber: page,
@@ -522,8 +505,8 @@ const TableSupport = () => {
         grupo: 0,
         cliente: 0,
         empresa: valor.rnc,
-        fechaInicio: '',
-        fechaTermino: '',
+        fecha_desde: '',
+        fecha_hasta: '',
         busqueda: '',
         subGrupo: 0,
         consumoxPagina: 30,
@@ -542,13 +525,26 @@ const TableSupport = () => {
     const [empresas, setEmpresas] = useState<Empresas[]>([]);
     const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
     const [tipoConsumo, setTipoConsumo] = useState<[]>([]);
-    const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
-    const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
+    const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
+    const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
 
 
-    const handleFilterSubmit = () => {
-        setPage(1);
-        fetchData();
+    const handleFilterSubmit = async () => {
+        const nuevosFiltros = {
+            ...filtros,
+            fecha_desde: fecha_desde.toISOString().split('T')[0], // Formato YYYY-MM-DD
+            fecha_hasta: fecha_hasta.toISOString().split('T')[0]
+        };
+
+        setFiltros(nuevosFiltros);
+
+        try {
+            const data = await ReporteConsumosDetalleCliente({ pageNumber: 1, pageSize: 10 }, nuevosFiltros);
+            console.log('Datos obtenidos:', data);
+            setData(data); // Guarda los datos en el estado para exportar
+        } catch (error) {
+            console.error('Error al obtener los datos:', error);
+        }
     };
 
     const getConsumosFiltros = async () => {
@@ -729,10 +725,10 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <AppReactDatepicker
                                 placeholderText='Ingrese la fecha de Inicio'
-                                selected={fechaInicio}
+                                selected={fecha_desde}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => buscarPorFecha(e as Date)}
+                                onChange={(e) => setfecha_desde(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
                             />
                         </Grid>
@@ -740,17 +736,10 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <AppReactDatepicker
                                 placeholderText='Ingrese la fecha de Termino'
-                                selected={fechaTermino}
+                                selected={fecha_hasta}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => {
-                                    setFechaTermino(e as Date)
-
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        fechaTermino: String(e)
-                                    }))
-                                }}
+                                onChange={(e) => setFecha_hasta(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
                             />
                         </Grid>
@@ -975,6 +964,7 @@ const TableSupport = () => {
                             placeholder='Buscar'
                             className='is-[250px]'
                         />
+
                         <Button
                             variant='contained'
                             onClick={handleFilterSubmit}
