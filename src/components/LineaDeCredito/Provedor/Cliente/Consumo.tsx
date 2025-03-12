@@ -123,7 +123,7 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
-
+    const valor = JSON.parse(localStorage.getItem('Values')!)
     const [data, setData] = useState<Consumos[]>([])
 
     useEffect(() => { }, [])
@@ -450,8 +450,30 @@ const TableSupport = () => {
         ticketCard: 0,
     })
 
+
+    const buscarPorFecha = async (nuevaFecha: Date) => {
+        setFechaInicio(nuevaFecha);
+
+        const nuevosFiltros = {
+            ...filtros,
+            fechaInicio: nuevaFecha.toISOString().split('T')[0] // Formatear a YYYY-MM-DD
+        };
+
+        setFiltros(nuevosFiltros);
+
+        try {
+            const data = await ReporteConsumosDetalleCliente({ pageNumber: 1, pageSize: 10 }, nuevosFiltros);
+            console.log('Datos obtenidos:', data);
+            // Aquí puedes actualizar el estado de la tabla con los nuevos datos
+        } catch (error) {
+            console.error('Error al obtener los datos:', error);
+        }
+    };
     const fetchData = async () => {
         try {
+            if (filtros.empresa == '0') filtros.empresa = valor.rnc
+            if (filtros.fechaInicio == "undefined") filtros.fechaInicio = '2025-01-01'
+            if (filtros.fechaTermino == "undefined") filtros.fechaTermino = ''
             const response = await ReporteConsumosDetalleCliente(
                 {
                     pageNumber: page,
@@ -499,7 +521,7 @@ const TableSupport = () => {
         tarjetaHabienteId: 0,
         grupo: 0,
         cliente: 0,
-        empresa: 0,
+        empresa: valor.rnc,
         fechaInicio: '',
         fechaTermino: '',
         busqueda: '',
@@ -520,9 +542,9 @@ const TableSupport = () => {
     const [empresas, setEmpresas] = useState<Empresas[]>([]);
     const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
     const [tipoConsumo, setTipoConsumo] = useState<[]>([]);
-    const [fechaInicio, setFechaInicio] = useState<Date>(new Date(2017, 1, 1));
+    const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
     const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
-    const valor = JSON.parse(localStorage.getItem('Values')!)
+
 
     const handleFilterSubmit = () => {
         setPage(1);
@@ -710,14 +732,7 @@ const TableSupport = () => {
                                 selected={fechaInicio}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => {
-                                    setFechaInicio(e as Date)
-
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        fechaInicio: String(e)
-                                    }))
-                                }}
+                                onChange={(e) => buscarPorFecha(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
                             />
                         </Grid>
