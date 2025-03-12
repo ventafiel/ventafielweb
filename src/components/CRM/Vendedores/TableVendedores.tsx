@@ -191,7 +191,7 @@ const TableVendedores = () => {
 
   useEffect(() => {
     if (valor.sellerId !== '4') {
-      console.log("Entre")
+
       setSupervisorId(valor.sellerId)
     }
   }, [valor.sellerId, supervisorId])
@@ -263,6 +263,7 @@ const TableVendedores = () => {
   useEffect(() => {
     if ((seller == valor.sellerId || seller == "" || seller == "0") && valor.sellerId == '4') {
       GetVendedoresList(valor.sellerId).then(response => {
+        // console.log("respuesta de vendedores: ", response)
 
         if (Array.isArray(response)) {
           setData(response)
@@ -369,6 +370,7 @@ const TableVendedores = () => {
 
   const handleClickOpen = (row: VendedoresTableTypes, type: number) => {
     if (type == 0) {
+      // console.log("Row in Edit: ", row)
       setDataEdit(row)
       setOpenEdit(true)
     } else if (type == 1) {
