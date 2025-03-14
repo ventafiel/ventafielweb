@@ -432,15 +432,14 @@ const TicketsClientes = () => {
     const [total, setTotal] = useState(0)
     const [fechaInicio, setFechaInicio] = useState<Date | null>(null);
     const [fechaTermino, setFechaTermino] = useState<Date | null>(null);
-    const [empresas, setEmpresas] = useState<any[]>([]);
-    const [sucursales, setSucursales] = useState<any[]>([]);
-    const [clientes, setClientes] = useState<any[]>([]);
-    const [operarios, setOperarios] = useState<any[]>([]);
-    const [grupos, setGrupos] = useState<any[]>([]);
-    const [subGrupos, setSubGrupos] = useState<any[]>([]);
-    const [tarjetasHabientes, setTarjetasHabientes] = useState<any[]>([]);
-    const [terminales, setTerminales] = useState<any[]>([]);
-    const [clienteId, setClienteId] = useState<number>(0);
+    const [empresas] = useState<any[]>([]);
+    const [sucursales] = useState<any[]>([]);
+    const [operarios] = useState<any[]>([]);
+    const [grupos] = useState<any[]>([]);
+    const [subGrupos] = useState<any[]>([]);
+    const [tarjetasHabientes] = useState<any[]>([]);
+    const [terminales] = useState<any[]>([]);
+
     const [filtros, setFiltros] = useState({
         sucursal: 'Todos',
         terminal: 0,
