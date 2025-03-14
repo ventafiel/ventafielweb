@@ -321,16 +321,13 @@ export async function getResumenConsumoCards(params) {
 
 export const ReporteConsumosDetalleCliente = async params => {
   try {
-    const response = await fetch(
-      `${lineacredito}/perfilProveedor/ReporteConsumosDetalleCliente?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(params)
-      }
-    )
+    const response = await fetch(`${lineacredito}/perfilProveedor/ReporteConsumosDetalleCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
 
     return await response.json()
   } catch (err) {

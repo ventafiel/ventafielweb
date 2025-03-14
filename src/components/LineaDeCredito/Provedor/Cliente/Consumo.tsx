@@ -505,8 +505,8 @@ const TableSupport = () => {
         tipoConsumo: '0',
         formaConsumo: 0,
         status: '0',
-        pageSize: rows,
-        pageNumber: page
+        rows: 10,
+        page: 1
     })
 
     const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
@@ -598,7 +598,7 @@ const TableSupport = () => {
     useEffect(() => {
         getConsumosFiltros();
         fetchData();
-    }, [rows, page, filtros]);
+    }, [page, rows, filtros]);
 
     useEffect(() => {
         fetchdatacard();
