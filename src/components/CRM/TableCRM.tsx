@@ -602,6 +602,196 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
+      columnHelper.accessor('appStatus', {
+        header: "Apps", //TraduccionPages(params).AppModule.Tabla.Encabezados[3],
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3' style={{ width: 200 }}>
+            <div className='flex flex-col m2'>
+              {
+                row.original.appStatus === 5 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[1]} style={{ color: 'grey' }} variant='tonal' />
+                    {/* <Grid item>
+                              <Typography className='font-medium' color='text.secundary'>
+                                {'USD 2,000'}
+                              </Typography>
+                            </Grid> */}
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 0 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[2]} color='info' variant='tonal' />
+                    {/* <Grid item>
+                              <Typography className='font-medium' color='text.secundary'>
+                                {'USD 2,000'}
+                              </Typography>
+                            </Grid> */}
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 1 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[3]} color='warning' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 2 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[4]} color='success' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 3 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[5]} color='primary' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 4 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[10]} style={{
+                      backgroundColor: "#2196F3",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 6 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[6]} style={{
+                      backgroundColor: "#4CAF50",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 7 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
+                      backgroundColor: "#FF9800",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 8 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
+                      backgroundColor: "#9C27B0",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                row.original.appStatus === 9 &&
+                (
+                  <>
+
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
+                      backgroundColor: "#E91E63",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('facturacionTransaccion', {
         header: 'Facturación por transacciones',
         cell: ({ row }) => (
