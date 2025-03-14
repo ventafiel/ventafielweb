@@ -454,17 +454,16 @@ const TableSupport = () => {
 
     const fetchData = async () => {
         try {
-            // if (filtros.empresa == '0') filtros.empresa = valor.rnc
-            if (filtros.fecha_desde == "undefined") filtros.fecha_desde = ''
-            if (filtros.fecha_hasta == "undefined") filtros.fecha_hasta = ''
-            const response = await ReporteConsumosDetalleCliente(filtros, params);
+            const filtrosCopy = { ...filtros };
+            if (filtrosCopy.fecha_desde == "undefined") filtrosCopy.fecha_desde = ''
+            if (filtrosCopy.fecha_hasta == "undefined") filtrosCopy.fecha_hasta = ''
+
+            const response = await ReporteConsumosDetalleCliente(filtrosCopy);
 
             if (!response || !response.consumos) {
                 setData([]);
                 setTotal(0);
-
                 return;
-
             }
 
             setData(response.consumos as Consumos[]);
@@ -528,20 +527,29 @@ const TableSupport = () => {
     const handleFilterSubmit = async () => {
         const nuevosFiltros = {
             ...filtros,
-            fecha_desde: fecha_desde.toISOString().split('T')[0], // Formato YYYY-MM-DD
+            fecha_desde: fecha_desde.toISOString().split('T')[0],
             fecha_hasta: fecha_hasta.toISOString().split('T')[0]
         };
 
         setFiltros(nuevosFiltros);
 
         try {
-            const data = await ReporteConsumosDetalleCliente(nuevosFiltros);
-            console.log('Datos obtenidos:', data);
-            setData(data); // Guarda los datos en el estado para exportar
-            fetchData()
-            // fetchdatacard()
+            const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
+            console.log('Datos obtenidos:', response);
+
+            if (!response || !response.consumos) {
+                setData([]);
+                setTotal(0);
+                return;
+            }
+
+            setData(response.consumos as Consumos[]);
+            setTotal(Number(response.numberOfPages));
+            // No es necesario llamar a fetchData() aquí porque ya estás haciendo la misma petición
         } catch (error) {
             console.error('Error al obtener los datos:', error);
+            setData([]);
+            setTotal(0);
         }
     };
 
@@ -574,9 +582,13 @@ const TableSupport = () => {
             setTarjetasHabientes(tarjetas)
             setSubgrupos(sGrupos)
 
-            filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid || 0
-            filtros.subgrupos = sGrupos[0].subgrupoid || 0
-            filtros.grupo = grupos[0].idGrupo || 0
+            // Crear un nuevo objeto para actualizar filtros
+            setFiltros(prevFiltros => ({
+                ...prevFiltros,
+                tarjetaHabienteId: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
+                subgrupos: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
+                grupo: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
+            }));
 
         } catch (error) {
             console.error(error)
@@ -586,8 +598,7 @@ const TableSupport = () => {
     useEffect(() => {
         getConsumosFiltros();
         fetchData();
-
-    }, [rows, page]);
+    }, [rows, page, filtros]);
 
     useEffect(() => {
         fetchdatacard();
