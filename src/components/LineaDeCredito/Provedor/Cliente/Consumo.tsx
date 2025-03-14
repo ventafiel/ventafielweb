@@ -59,7 +59,7 @@ import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
+import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
 import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 
 
