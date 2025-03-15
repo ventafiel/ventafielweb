@@ -15,7 +15,6 @@ import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
 
-import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -60,7 +59,7 @@ import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { ClienteGPS, Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
+import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
 import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 
 
@@ -90,34 +89,34 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const DebouncedInput = ({
-    value: initialValue,
-    onChange,
-    debounce = 500,
-    ...props
-}: {
-    value: string | number
-    onChange: (value: string | number) => void
-    debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-    // States
-    const [value, setValue] = useState(initialValue)
+// const DebouncedInput = ({
+//     value: initialValue,
+//     onChange,
+//     debounce = 500,
+//     ...props
+// }: {
+//     value: string | number
+//     onChange: (value: string | number) => void
+//     debounce?: number
+// } & Omit<TextFieldProps, 'onChange'>) => {
+//     // States
+//     const [value, setValue] = useState(initialValue)
 
-    useEffect(() => {
-        setValue(initialValue)
-    }, [initialValue])
+//     useEffect(() => {
+//         setValue(initialValue)
+//     }, [initialValue])
 
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            onChange(value)
-        }, debounce)
+//     useEffect(() => {
+//         const timeout = setTimeout(() => {
+//             onChange(value)
+//         }, debounce)
 
-        return () => clearTimeout(timeout)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value])
+//         return () => clearTimeout(timeout)
+//         // eslint-disable-next-line react-hooks/exhaustive-deps
+//     }, [value])
 
-    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
+//     return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+// }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
@@ -432,7 +431,7 @@ const TableSupport = () => {
 
 
     const [rows, setRows] = useState(10)
-    const [page, setPage] = useState(1)
+    const [page] = useState(1)
 
     const [total, setTotal] = useState(0)
 
@@ -454,7 +453,9 @@ const TableSupport = () => {
 
     const fetchData = async () => {
         try {
+            if (filtros.empresa == '0') filtros.empresa = valor.rnc
             const filtrosCopy = { ...filtros };
+
             if (filtrosCopy.fecha_desde == "undefined") filtrosCopy.fecha_desde = ''
             if (filtrosCopy.fecha_hasta == "undefined") filtrosCopy.fecha_hasta = ''
 
@@ -463,7 +464,9 @@ const TableSupport = () => {
             if (!response || !response.consumos) {
                 setData([]);
                 setTotal(0);
+
                 return;
+
             }
 
             setData(response.consumos as Consumos[]);
@@ -490,6 +493,7 @@ const TableSupport = () => {
             console.error("Error fetching data:", err);
         }
     }
+
     const [filtros, setFiltros] = useState({
         sucursales: '0',
         terminal: 0,
@@ -497,7 +501,7 @@ const TableSupport = () => {
         tarjetaHabienteId: 0,
         grupo: 0,
         clienteId: params.clienteId,
-        empresa: params.empresaId,
+        empresa: valor.rnc,
         fecha_desde: '',
         fecha_hasta: '',
         busqueda: '',
@@ -514,11 +518,9 @@ const TableSupport = () => {
     const [terminales, setTerminales] = useState<Terminal[]>([]);
     const [operarios, setOperarios] = useState<Operario[]>([]);
     const [tarjetasHabientes, setTarjetasHabientes] = useState<TarjetaHabiente[]>([]);
-    const [clientes, setClientes] = useState<ClienteGPS[]>([]);
     const [grupos, setGrupos] = useState<Grupo[]>([]);
     const [empresas, setEmpresas] = useState<Empresas[]>([]);
     const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
-    const [formaConsumo, setformaConsumo] = useState<[]>([]);
     const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
     const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
 
@@ -535,17 +537,18 @@ const TableSupport = () => {
 
         try {
             const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
-            console.log('Datos obtenidos:', response);
 
             if (!response || !response.consumos) {
                 setData([]);
                 setTotal(0);
+
                 return;
+
             }
 
             setData(response.consumos as Consumos[]);
             setTotal(Number(response.numberOfPages));
-            // No es necesario llamar a fetchData() aquí porque ya estás haciendo la misma petición
+
         } catch (error) {
             console.error('Error al obtener los datos:', error);
             setData([]);
@@ -558,7 +561,6 @@ const TableSupport = () => {
             const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
 
             setSucursales(res.sucursales || [])
-            setClientes(res.clientes || [])
             setOperarios(res.operarios || [])
             setGrupos(res.grupos || [])
             setTerminales(res.terminales || [])
@@ -1046,17 +1048,23 @@ const TableSupport = () => {
                         <TablePaginationComponentv2
                             table={table}
                             total={total}
-                            onChange={value => {
-                                setPage(value)
+                            onChange={(e) => {
+                                setFiltros((prev) => ({
+                                    ...prev,
+                                    page: e
+                                }))
                             }}
-                            selectedPage={page}
+                            selectedPage={filtros.page}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setPage(page)
+                        setFiltros((prev) => ({
+                            ...prev,
+                            page: page
+                        }))
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
