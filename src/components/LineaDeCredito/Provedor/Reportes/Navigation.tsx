@@ -27,7 +27,7 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
     CalificacionServicio: <CalificacionServicio />,
     ReporteCierreDeTurno: <ReporteCierreDeTurno />,
     ResumenConsumos: <ResumenConsumos />,
-    ReporteRecargas: <ReporteRecargas />,
+    ReporteRecargas: <ReporteRecargas serverMode={'light'} />,
     ConsumoGPS: <ConsumoGPS />
 })
 
