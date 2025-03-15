@@ -431,7 +431,7 @@ const TableSupport = () => {
 
 
     const [rows, setRows] = useState(10)
-    const [page, setPage] = useState(1)
+    const [page] = useState(1)
 
     const [total, setTotal] = useState(0)
 
