@@ -453,6 +453,7 @@ const TableSupport = () => {
 
     const fetchData = async () => {
         try {
+            if (filtros.empresa == '0') filtros.empresa = valor.rnc
             const filtrosCopy = { ...filtros };
 
             if (filtrosCopy.fecha_desde == "undefined") filtrosCopy.fecha_desde = ''
@@ -500,7 +501,7 @@ const TableSupport = () => {
         tarjetaHabienteId: 0,
         grupo: 0,
         clienteId: params.clienteId,
-        empresa: params.empresaId,
+        empresa: valor.rnc,
         fecha_desde: '',
         fecha_hasta: '',
         busqueda: '',
@@ -1047,17 +1048,23 @@ const TableSupport = () => {
                         <TablePaginationComponentv2
                             table={table}
                             total={total}
-                            onChange={value => {
-                                setPage(value)
+                            onChange={(e) => {
+                                setFiltros((prev) => ({
+                                    ...prev,
+                                    page: e
+                                }))
                             }}
-                            selectedPage={page}
+                            selectedPage={filtros.page}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setPage(page)
+                        setFiltros((prev) => ({
+                            ...prev,
+                            page: page
+                        }))
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
