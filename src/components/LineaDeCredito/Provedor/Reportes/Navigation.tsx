@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic'
 
 // Component Imports
 import UserRight from './ButtonNavigation'
+import ReportePorTerminal from '@/components/LineaDeCredito/Provedor/Reportes/ReporteConsumoTerminal'
 
 const Reportesdeconsumo = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/Reportes'))
 const ReporteConsumoTerminal = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteConsumoTerminal'))
@@ -23,6 +24,7 @@ const ConsumoGPS = dynamic(() => import('@/components/LineaDeCredito/Provedor/Re
 const tabContentList = (): { [key: string]: ReactElement } => ({
     ReportesConsumo: <Reportesdeconsumo />,
     ReporteConsumoTerminal: <ReporteConsumoTerminal />,
+    ReportePorTerminal:<ReportePorTerminal/>,
     CalificacionServicio: <CalificacionServicio />,
     ReporteCierreDeTurno: <ReporteCierreDeTurno />,
     ResumenConsumos: <ResumenConsumos />,
