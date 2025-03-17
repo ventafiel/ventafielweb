@@ -11,7 +11,7 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
-import MenuItem from '@mui/material/MenuItem'
+
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -56,7 +56,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 
 // import { UserData } from '@views/Login'
 
-import CustomTextField from '@core/components/mui/TextField'
+
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
@@ -65,9 +65,9 @@ import type { RecargasType } from '@/types/apps/LineaDeCredito/RecargasType'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { Chip, CircularProgress, Grid, useColorScheme, useTheme } from '@mui/material'
+import { CircularProgress, useColorScheme, useTheme } from '@mui/material'
 
-import { GetCreditLineRechargeCards, ReporteRecarga, ReporteRecargaGeneral } from '@/libs/CreditcLine/CreditLineCards'
+import { ReporteRecargaGeneral } from '@/libs/CreditcLine/CreditLineCards'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 import { useAtom } from 'jotai'
@@ -76,7 +76,7 @@ import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSele
 import AppReactApexCharts from '@/libs/AppReactApexCharts'
 import { rgbaToHex } from '@/utils/rgbaToHex'
 import { ApexOptions } from 'apexcharts'
-import { SystemMode } from '@/@core/types'
+import type { SystemMode } from '@/@core/types'
 import theme from '@/@core/theme'
 import { paramsNavigationLc } from '../Cliente/atoms'
 
@@ -142,10 +142,10 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
 
     const [params] = useAtom(paramsNavigationLc)
 
-    const [recargasHoy, setRecargasHoy] = useState<day[]>([{ hora: 0, monto: 0.0 }]);
-    const [recargasMes, setRecargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
-    const [totalRecargas, setTotalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
-    const [recargaSemana, setRecargaSemana] = useState<week[]>([{ diaSemana: 0, monto: 0.0 }]);
+
+    const [recargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
+    const [totalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
+
     const [isLoading, setLoading] = useState<boolean>()
 
 
@@ -183,7 +183,6 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
                     empresaid: valor.empresaId,
                     mes: mes,
                     year: year,
-                    // usuarioSeleccionadoId: params.clienteId,
                     rnc_cliente: params.rnc_cliente,
                     total: total,
                     rows: rows,
@@ -409,6 +408,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
             series: [{ data: [...Array(31)].map((_, i) => getMonto(recargasMes, 'dia', i + 1)) }]
         },
     ]
+
     const { mode } = useColorScheme()
 
     // Vars
@@ -417,6 +417,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
     // Vars
     const theme = useTheme()
     const successColorWithOpacity = rgbaToHex(`rgb(${theme.palette.success.mainChannel} / 0.16)`)
+
     const options: ApexOptions = {
         chart: {
             parentHeightOffset: 0,
