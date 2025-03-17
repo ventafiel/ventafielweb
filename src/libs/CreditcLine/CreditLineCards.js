@@ -106,7 +106,7 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
   try {
     const url = `${lineacredito}/perfilProveedor/GetCierres?fecha=${encodeURIComponent(fecha)}&Empresaid=${encodeURIComponent(empresaid)}`
 
-    console.log('URL de la API:', url)
+   // console.log('URL de la API:', url)
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -124,7 +124,7 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
 
     const resp = await respuesta.json()
 
-    console.log('Esto es la respuesta: ', resp)
+  //console.log('Esto es la respuesta: ', resp)
 
     return resp
   } catch (error) {
@@ -151,7 +151,7 @@ export const ReporteConsumoTerminales = async (params) => {
     if (params.terminal) body.terminal = params.terminal;
     if (typeof params.clienteid === "number") body.clienteid = params.clienteid;
 
-    console.log(body);
+   // console.log(body);
 
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/GetConsumosTerminales`,
@@ -181,7 +181,7 @@ export const ReporteConsumoTerminales = async (params) => {
 
     const datos = await respuesta.json();
 
-    console.log("esto datos vienen de API:", datos);
+    //console.log("esto datos vienen de API:", datos);
 
     return datos;
   } catch (error) {
@@ -208,7 +208,7 @@ export const ReporteConsumo = async params => {
       fecha_hasta: new Date(params.fecha_hasta).toISOString()
     }
 
-    console.log(body)
+    //console.log(body)
 
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteConsumos?pageNumber=${1}&pageSize=${153}`, {
       method: 'POST',
@@ -233,7 +233,7 @@ export const ReporteConsumo = async params => {
 
     const datos = await respuesta.json()
 
-    console.log('esto datos vienen de API:', datos)
+    //console.log('esto datos vienen de API:', datos)
 
     return datos
   } catch (error) {
