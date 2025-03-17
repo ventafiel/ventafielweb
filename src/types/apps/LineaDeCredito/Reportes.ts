@@ -121,6 +121,16 @@ export interface Sucursales {
   nombre: string;
 }
 
+export interface OperarioAndTerminales {
+  terminales: Terminale[];
+  operarios:  Operario[];
+}
+
+
+export interface Terminale {
+  idTerminal: number;
+  terminal:   null | string;
+}
 
 
 
