@@ -125,3 +125,41 @@ export const GetClientesReporteConsumo = async (rnc) => {
   }
 };
 
+
+///-------------------OperarioAndTerminales-----------------------////
+
+export const GetOperarioAndTerminales = async (rnc) => {
+  const { token } = localStorage.getItem('Token');
+
+  try {
+    const url = `${lineacredito}/perfilCliente/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
+
+    console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text();
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+    }
+
+    const resp = await respuesta.json();
+
+    return resp;
+  } catch (error) {
+    console.error('Error al obtener los operarios y terminales:', error);
+    throw new Error(`Hubo un problema al obtener los operarios y terminales: ${error.message}`);
+  }
+};
+
+
+
+
+
