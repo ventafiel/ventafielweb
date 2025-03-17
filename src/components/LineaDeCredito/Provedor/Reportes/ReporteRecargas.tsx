@@ -123,27 +123,28 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
     //     hora: number;
     //     monto: number;
     // }
-
+/*
     interface month {
         dia: number;
         monto: number;
-    }
+    }*/
 
     interface year {
         mes: number;
         monto: number;
     }
 
+/*
     interface week {
         diaSemana: number;
         monto: number;
-    }
+    }*/
 
     const [params] = useAtom(paramsNavigationLc)
 
 
-    const [recargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
-    const [totalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
+    //const [recargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
+    //const [totalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
 
     const [isLoading, setLoading] = useState<boolean>()
 
@@ -387,9 +388,10 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
+    /*
     function getMonto(list: any[], property: keyof any, search: number): number {
         return list.find(m => m[property] === search)?.monto ?? 0
-    }
+    }*/
 
 
     // const dataCards = [
