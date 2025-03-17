@@ -60,6 +60,7 @@ import { paramsNavigationLc } from './atoms'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -429,6 +430,33 @@ const TicketsClientes = () => {
     const [page, setPage] = useState(1)
 
     const [total, setTotal] = useState(0)
+    const [fechaInicio, setFechaInicio] = useState<Date | null>(null);
+    const [fechaTermino, setFechaTermino] = useState<Date | null>(null);
+    const [empresas] = useState<any[]>([]);
+    const [sucursales] = useState<any[]>([]);
+    const [operarios] = useState<any[]>([]);
+    const [grupos] = useState<any[]>([]);
+    const [subGrupos] = useState<any[]>([]);
+    const [tarjetasHabientes] = useState<any[]>([]);
+    const [terminales] = useState<any[]>([]);
+
+    const [filtros, setFiltros] = useState({
+        sucursal: 'Todos',
+        terminal: 0,
+        operario: 0,
+        tarjetaHabienteId: 0,
+        grupo: 0,
+        cliente: 0,
+        empresa: 0,
+        fechaInicio: '',
+        fechaTermino: '',
+        busqueda: '',
+        subGrupo: 0,
+        consumoxPagina: 30,
+        formaPago: '0',
+        tipoConsumo: 0,
+        status: '0'
+    })
 
     interface TotalCardsResponse {
         totalTickets: number
@@ -553,6 +581,315 @@ const TicketsClientes = () => {
                         Tickets
                     </Typography>
                 </CardContent>
+
+                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={4}>
+                            <CustomTextField
+                                select
+                                value={filtros.empresa}
+                                fullWidth
+                                label='Empresa'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        empresas: e.target.value
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                {empresas?.map(option => (
+                                    <MenuItem key={option.empresaid} value={option.rnc_empresa}>
+                                        {option.nombreEmpresa}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4}>
+                            <CustomTextField
+                                select
+                                value={filtros.sucursal}
+                                fullWidth
+                                label='Sucursal'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        sucursal: e.target.value
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={'Todos'} value={'Todos'}>
+                                    Todos
+                                </MenuItem>
+                                {sucursales?.map(option => (
+                                    <MenuItem key={option.rncSucursal} value={option.rncSucursal}>
+                                        {option.sucursal}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.operario}
+                                fullWidth
+                                label='Operario'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        operario: Number(e.target.value)
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                {operarios?.map(option => (
+                                    <MenuItem key={option.operarioId} value={option.operarioId}>
+                                        {option.operario}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <AppReactDatepicker
+                                placeholderText='Ingrese la fecha de Inicio'
+                                selected={fechaInicio}
+                                boxProps={{ className: 'is-full' }}
+                                id='payment-date'
+                                onChange={(e) => {
+                                    setFechaInicio(e as Date)
+
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        fechaInicio: String(e)
+                                    }))
+                                }}
+                                customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <AppReactDatepicker
+                                placeholderText='Ingrese la fecha de Termino'
+                                selected={fechaTermino}
+                                boxProps={{ className: 'is-full' }}
+                                id='payment-date'
+                                onChange={(e) => {
+                                    setFechaTermino(e as Date)
+
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        fechaTermino: String(e)
+                                    }))
+                                }}
+                                customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                value={filtros.busqueda}
+                                placeholder='Ingrese su busqueda'
+                                fullWidth
+                                label='Busqueda'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        busqueda: e.target.value
+                                    }))
+                                }}
+                            />
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.status}
+                                fullWidth
+                                label='Estatus'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        status: e.target.value
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={'0'}>
+                                    Todos
+                                </MenuItem>
+                                <MenuItem key={1} value={'1'}>
+                                    Activos
+                                </MenuItem>
+                                <MenuItem key={2} value={'2'}>
+                                    Inactivos
+                                </MenuItem>
+                                <MenuItem key={3} value={'3'}>
+                                    Consumidos
+                                </MenuItem>
+                                <MenuItem key={4} value={'4'}>
+                                    Cancelados
+                                </MenuItem>
+                                <MenuItem key={5} value={'5'}>
+                                    Validados
+                                </MenuItem>
+
+                            </CustomTextField>
+                        </Grid>
+
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.grupo}
+                                fullWidth
+                                label='Grupo'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        grupo: Number(e.target.value)
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                {grupos?.map(option => (
+                                    <MenuItem key={option.idGrupo} value={option.idGrupo}>
+                                        {option.grupo}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.subGrupo}
+                                fullWidth
+                                label='SubGrupo'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        subGrupo: Number(e.target.value)
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                {subGrupos?.map(option => (
+                                    <MenuItem key={option.subgrupoid} value={option.subgrupoid}>
+                                        {option.subGrupo}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.tarjetaHabienteId}
+                                fullWidth
+                                label='Tarjeta Habiente'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        tarjetaHabienteId: Number(e.target.value)
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                {tarjetasHabientes?.map(option => (
+                                    <MenuItem key={option.tarjetahabienteid} value={option.tarjetahabienteid}>
+                                        {option.tarjeta}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.formaPago}
+                                fullWidth
+                                label='Tipo de consumo'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        formaPago: e.target.value
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={'0'}>
+                                    Todos
+                                </MenuItem>
+                                <MenuItem key={1} value={'C'}>
+                                    Crédito
+                                </MenuItem>
+                                <MenuItem key={1} value={'P'}>
+                                    Prepago
+                                </MenuItem>
+                            </CustomTextField>
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.tipoConsumo}
+                                fullWidth
+                                label='Forma de consumir'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        tipoConsumo: Number(e.target.value)
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                <MenuItem key={1} value={1}>
+                                    Tarjeta
+                                </MenuItem>
+                                <MenuItem key={2} value={2}>
+                                    Tickets
+                                </MenuItem>
+                            </CustomTextField>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.terminal}
+                                fullWidth
+                                label='Terminal'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        terminal: Number(e.target.value)
+                                    }))
+                                }}
+                            >
+                                <MenuItem key={0} value={0}>
+                                    Todos
+                                </MenuItem>
+                                {terminales.map(option => (
+                                    <MenuItem key={option.idTerminal} value={option.idTerminal}>
+                                        {option.terminal}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
+                    </Grid>
+                </CardContent>
+
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>

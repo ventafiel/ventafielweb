@@ -17,9 +17,8 @@ import type { ApexOptions } from 'apexcharts'
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
 
 // Vars
-const series = [{ data: [40, 10, 65, 45] }]
 
-const LineAreaYearlySalesChart = ({ title, subheader, percentage, value }: { title: string, subheader: string, value: string, percentage: string }) => {
+const LineAreaYearlySalesChart = ({ title, subheader, percentage, value, series }: { title: string, subheader: string, value: string, percentage: string, series: Array<{ data: number[] }> }) => {
   // Hooks
   const theme = useTheme()
 
@@ -87,7 +86,7 @@ const LineAreaYearlySalesChart = ({ title, subheader, percentage, value }: { tit
   return (
     <Card>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
-      <AppReactApexCharts type='area' height={84} width='100%' options={options} series={series} />
+      <AppReactApexCharts type='area' height={165} width='100%' options={options} series={series} />
       <CardContent className='flex flex-col pbs-0'>
         <div className='flex items-center justify-between flex-wrap gap-x-4 gap-y-0.5'>
           <Typography variant='h4' color='text.primary'>

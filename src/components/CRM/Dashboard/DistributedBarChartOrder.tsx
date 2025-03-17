@@ -17,9 +17,9 @@ import type { ApexOptions } from 'apexcharts'
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
 
 // Vars
-const series = [{ data: [77, 55, 23, 43, 77, 55, 89] }]
 
-const DistributedBarChartOrder = ({ title, subheader, percentage, value }: { title: string, subheader: string, value: string, percentage: string }) => {
+
+const DistributedBarChartOrder = ({ title, subheader, percentage, value, series }: { title: string, subheader: string, value: string, percentage: string, series: Array<{ data: number[] }> }) => {
   // Hooks
   const theme = useTheme()
 
@@ -30,7 +30,7 @@ const DistributedBarChartOrder = ({ title, subheader, percentage, value }: { tit
     chart: {
       type: 'bar',
       stacked: false,
-      parentHeightOffset: 0,
+      parentHeightOffset: 2,
       toolbar: { show: false },
       sparkline: { enabled: true }
     },
@@ -110,7 +110,7 @@ const DistributedBarChartOrder = ({ title, subheader, percentage, value }: { tit
     <Card>
       <CardHeader title={title} subheader={subheader} className='pbe-0' />
       <CardContent className='flex flex-col'>
-        <AppReactApexCharts type='bar' height={84} width='100%' options={options} series={series} />
+        <AppReactApexCharts type='bar' height={165} width='100%' options={options} series={series} />
         <div className='flex items-center justify-between flex-wrap gap-x-4 gap-y-0.5'>
           <Typography variant='h4' color='text.primary'>
             {value}

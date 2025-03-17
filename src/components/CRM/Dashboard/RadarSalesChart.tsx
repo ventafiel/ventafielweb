@@ -25,12 +25,8 @@ import { rgbaToHex } from '@/utils/rgbaToHex'
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'))
 
 // Vars
-const series = [
-  { name: 'Sales', data: [32, 27, 27, 30, 25, 25] },
-  { name: 'Visits', data: [25, 35, 20, 20, 20, 20] }
-]
 
-const RadarSalesChart = ({ serverMode }: { serverMode: SystemMode }) => {
+const RadarSalesChart = ({ serverMode, series, labels, title, subheader }: { serverMode: SystemMode, series: Array<{ name: string, data: number[] }>, labels: string[], title: string, subheader: string }) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
@@ -58,7 +54,7 @@ const RadarSalesChart = ({ serverMode }: { serverMode: SystemMode }) => {
     fill: {
       opacity: [1, 0.85]
     },
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    labels: labels,
     markers: { size: 0 },
     legend: {
       fontSize: '13px',
@@ -92,8 +88,8 @@ const RadarSalesChart = ({ serverMode }: { serverMode: SystemMode }) => {
   return (
     <Card>
       <CardHeader
-        title='Sales'
-        subheader='Last 6 Months'
+        title={title}
+        subheader={subheader}
         action={<OptionMenu options={['Last Month', 'Last 6 months', 'Last Year']} />}
       />
       <CardContent>

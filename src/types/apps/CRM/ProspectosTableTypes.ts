@@ -75,4 +75,5 @@ export type ProspectosTableTypes = {
   daily_transactions?: number
   superviorName?: string
   supervisorFoto?: string
+  appStatus?: number
 }

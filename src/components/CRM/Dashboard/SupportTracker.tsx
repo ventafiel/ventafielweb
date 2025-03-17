@@ -35,28 +35,9 @@ type DataType = {
 }
 
 // Vars
-const data: DataType[] = [
-  {
-    title: 'New Tickets',
-    subtitle: '142',
-    avatarColor: 'primary',
-    avatarIcon: 'tabler-ticket'
-  },
-  {
-    title: 'Open Tickets',
-    subtitle: '28',
-    avatarColor: 'info',
-    avatarIcon: 'tabler-check'
-  },
-  {
-    title: 'Response Time',
-    subtitle: '1 Day',
-    avatarColor: 'warning',
-    avatarIcon: 'tabler-clock'
-  }
-]
 
-const SupportTracker = ({ serverMode }: { serverMode: SystemMode }) => {
+const SupportTracker = ({ serverMode, data, title, subheader, headertitle, total, series, percentageTitle }:
+  { serverMode: SystemMode, data: DataType[], title: string, subheader: string, headertitle: string, total: string, series: number[], percentageTitle: string }) => {
   // Hooks
   const theme = useTheme()
   const { mode } = useColorScheme()
@@ -67,7 +48,7 @@ const SupportTracker = ({ serverMode }: { serverMode: SystemMode }) => {
 
   const options: ApexOptions = {
     stroke: { dashArray: 10 },
-    labels: ['Completed Task'],
+    labels: [percentageTitle],
     colors: [theme.palette.primary.main],
     states: {
       hover: {
@@ -185,15 +166,15 @@ const SupportTracker = ({ serverMode }: { serverMode: SystemMode }) => {
   return (
     <Card>
       <CardHeader
-        title='Support Tracker'
-        subheader='Last 7 Days'
+        title={headertitle}
+        subheader={subheader}
         action={<OptionMenu options={['Refresh', 'Edit', 'Share']} />}
       />
       <CardContent className='flex flex-col sm:flex-row items-center justify-between gap-7'>
         <div className='flex flex-col gap-6 is-full sm:is-[unset]'>
           <div className='flex flex-col'>
-            <Typography variant='h2'>164</Typography>
-            <Typography>Total Tickets</Typography>
+            <Typography variant='h2'>{total}</Typography>
+            <Typography>{title}</Typography>
           </div>
           <div className='flex flex-col gap-4 is-full'>
             {data.map((item, index) => (
@@ -211,7 +192,7 @@ const SupportTracker = ({ serverMode }: { serverMode: SystemMode }) => {
             ))}
           </div>
         </div>
-        <AppReactApexCharts type='radialBar' height={350} width='100%' series={[85]} options={options} />
+        <AppReactApexCharts type='radialBar' height={350} width='100%' series={series} options={options} />
       </CardContent>
     </Card>
   )

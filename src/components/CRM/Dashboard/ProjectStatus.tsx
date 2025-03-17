@@ -28,25 +28,24 @@ type DataType = {
 }
 
 // Vars
-const series = [
-  { data: [2000, 2000, 4000, 4000, 3050, 3050, 2050, 2050, 3050, 3050, 4700, 4700, 2750, 2750, 5700, 5700] }
-]
+
 
 const data: DataType[] = [
   {
-    title: 'Donates',
+    title: '',
     trend: 'negative',
-    amount: '$756.26',
-    trendDiff: 139.34
+    amount: '',
+    trendDiff: 0
   },
   {
-    title: 'Podcasts',
-    trendDiff: 576.24,
-    amount: '$2,207.03'
+    title: '',
+    trendDiff: 0,
+    amount: ''
   }
 ]
 
-const ProjectStatus = () => {
+
+const ProjectStatus = ({ series, title, total, percentage, subheader }: { series: Array<{ data: number[] }>, title: string, total: string, percentage: string, subheader: string }) => {
   // Hooks
   const theme = useTheme()
 
@@ -117,7 +116,7 @@ const ProjectStatus = () => {
 
   return (
     <Card>
-      <CardHeader title='Project Status' action={<OptionMenu options={['Share', 'Refresh', 'Update']} />} />
+      <CardHeader title={title} action={<OptionMenu options={['Share', 'Refresh', 'Update']} />} />
       <CardContent className='flex flex-col gap-6'>
         <div className='flex items-center gap-4'>
           <CustomAvatar skin='light' variant='rounded' color='warning'>
@@ -126,12 +125,12 @@ const ProjectStatus = () => {
           <div className='flex justify-between items-center is-full'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                $4,3742
+                {total}
               </Typography>
-              <Typography variant='body2'>Your Earnings</Typography>
+              <Typography variant='body2'>{subheader}</Typography>
             </div>
             <Typography className='font-medium' color='success.main'>
-              +10.2%
+              {percentage}
             </Typography>
           </div>
         </div>
