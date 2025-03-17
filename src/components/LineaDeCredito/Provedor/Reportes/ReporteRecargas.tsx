@@ -75,9 +75,8 @@ import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelect
 import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
 import AppReactApexCharts from '@/libs/AppReactApexCharts'
 import { rgbaToHex } from '@/utils/rgbaToHex'
-import { ApexOptions } from 'apexcharts'
+import type { ApexOptions } from 'apexcharts'
 import type { SystemMode } from '@/@core/types'
-import theme from '@/@core/theme'
 import { paramsNavigationLc } from '../Cliente/atoms'
 
 declare module '@tanstack/table-core' {
@@ -113,17 +112,17 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
 
     const [rowSelection, setRowSelection] = useState({})
 
-    interface week {
-        diaSemana: number,
-        monto: number
-    }
+    // interface week {
+    //     diaSemana: number,
+    //     monto: number
+    // }
 
     const [data, setData] = useState<RecargasType[]>([])
 
-    interface day {
-        hora: number;
-        monto: number;
-    }
+    // interface day {
+    //     hora: number;
+    //     monto: number;
+    // }
 
     interface month {
         dia: number;
@@ -149,7 +148,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
     const [isLoading, setLoading] = useState<boolean>()
 
 
-    const [rows, setRows] = useState(10)
+    const [rows] = useState(10)
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
     const [mes, setMes] = useState<number>(1)
@@ -393,21 +392,21 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
     }
 
 
-    const dataCards = [
-        {
-            title: 'Total de Recargas',
-            subheader: 'año actual',
-            total: totalRecargas.reduce((acc, item) => acc + item.monto, 0),
-            series: [{ data: [...Array(12)].map((_, i) => getMonto(totalRecargas, 'mes', i + 1)) }]
+    // const dataCards = [
+    //     {
+    //         title: 'Total de Recargas',
+    //         subheader: 'año actual',
+    //         total: totalRecargas.reduce((acc, item) => acc + item.monto, 0),
+    //         series: [{ data: [...Array(12)].map((_, i) => getMonto(totalRecargas, 'mes', i + 1)) }]
 
-        },
-        {
-            title: 'Recargas del Mes',
-            subheader: 'año actual',
-            total: recargasMes.reduce((acc, item) => acc + item.monto, 0),
-            series: [{ data: [...Array(31)].map((_, i) => getMonto(recargasMes, 'dia', i + 1)) }]
-        },
-    ]
+    //     },
+    //     {
+    //         title: 'Recargas del Mes',
+    //         subheader: 'año actual',
+    //         total: recargasMes.reduce((acc, item) => acc + item.monto, 0),
+    //         series: [{ data: [...Array(31)].map((_, i) => getMonto(recargasMes, 'dia', i + 1)) }]
+    //     },
+    // ]
 
     const { mode } = useColorScheme()
 
