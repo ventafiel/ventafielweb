@@ -93,3 +93,52 @@ export interface ConsumoGPS {
   visible_tarjeta_cero: string
   tarjeta_cero: string
 }
+
+
+
+
+
+
+export interface EmpresasReporteConsumo {
+  empresas: Empresa[];
+}
+
+export interface Empresa {
+  rnc:    string;
+  nombre: string;
+}
+
+
+
+
+
+export interface SucursalEmpresasReporteConsumo {
+  sucursal: Sucursales[];
+}
+
+export interface Sucursales {
+  rnc:    string;
+  nombre: string;
+}
+
+
+
+
+export interface ClientesDeSucursales {
+  clientes: Cliente[];
+}
+
+export interface Cliente {
+  clienteid: number;
+  nombre:    string;
+}
+
+
+export interface IConsumoTerminales {
+  rnc_empresa: string;
+  fecha_desde: Date;
+  fecha_hasta: Date;
+  terminal:    string;
+  clienteid:   number;
+}
+
