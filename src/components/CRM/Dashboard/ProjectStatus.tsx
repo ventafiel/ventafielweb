@@ -120,7 +120,7 @@ const ProjectStatus = ({ series, title, total, percentage, subheader }: { series
       <CardContent className='flex flex-col gap-6'>
         <div className='flex items-center gap-4'>
           <CustomAvatar skin='light' variant='rounded' color='warning'>
-            <i className='tabler-currency-dollar' />
+            <i className='tabler-user-check' />
           </CustomAvatar>
           <div className='flex justify-between items-center is-full'>
             <div className='flex flex-col'>

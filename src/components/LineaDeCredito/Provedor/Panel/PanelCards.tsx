@@ -66,7 +66,6 @@ const PanelCards = ({ serverMode }: { serverMode: SystemMode }) => {
 
     //nuevos clientes
     const [newClientesLy, setNewClientesLy] = useState<ClientsPanel[]>([])
-    const [newClientesCy, setNewClientesCy] = useState<ClientsPanel[]>([])
     const [newClients, setNewClients] = useState<number>(0)
 
     const getData = async () => {
@@ -114,9 +113,8 @@ const PanelCards = ({ serverMode }: { serverMode: SystemMode }) => {
         //nuevos clientes
         const ncli = res.newClientsLy as ClientsPanel[]
 
-        setClientsCy(res.newClientsCy as ClientsPanel[])
-        setNewClients(tck_lw.reduce((acc, i) => i.valor + acc, 0) || 0)
-        setClientsCy(res.clients_currentYear as ClientsPanel[])
+        setNewClients(ncli.reduce((acc, i) => i.valor + acc, 0) || 0)
+        setNewClientesLy(res.newClientsLy as ClientsPanel[])
     }
 
 
@@ -251,11 +249,11 @@ const PanelCards = ({ serverMode }: { serverMode: SystemMode }) => {
                 {/*Nuevos Clientes*/}
                 <Grid item xs={12} md={6} lg={4}>
                     <ProjectStatus
-                        series={[{ data: [...Array(12)].map((_, i) => getMonto(clientsLy, 'mes', i + 1)) }]}
-                        subheader=''
-                        total={formatNumber(clients)}
+                        series={[{ data: [...Array(12)].map((_, i) => getMonto(newClientesLy, 'mes', i + 1)) }]}
+                        subheader='Mes actual'
+                        total={formatNumber(newClients)}
                         title='Nuevos Clientes'
-                        percentage=''
+                        percentage='+10.2'
                     />
                 </Grid>
                 {/*Ventas por cliente*/}
