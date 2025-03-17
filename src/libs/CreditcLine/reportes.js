@@ -60,7 +60,7 @@ export const ReporteGetEmpresasPrepago = async () => {
   try {
     const url = `${lineacredito}/perfilCliente/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
 
-    console.log('URL de la API:', url);
+   // console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -98,7 +98,7 @@ export const GetClientesReporteConsumo = async (rnc) => {
   try {
     const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
 
-    console.log('URL de la API:', url);
+  //  console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -134,7 +134,7 @@ export const GetOperarioAndTerminales = async (rnc) => {
   try {
     const url = `${lineacredito}/perfilCliente/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
 
-    console.log('URL de la API:', url);
+  //  console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'POST',
