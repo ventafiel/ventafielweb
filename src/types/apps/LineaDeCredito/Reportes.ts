@@ -93,3 +93,85 @@ export interface ConsumoGPS {
   visible_tarjeta_cero: string
   tarjeta_cero: string
 }
+
+
+//--------------------------------ReporteConsumo------------------------//
+
+
+
+export interface EmpresasReporteConsumo {
+  empresas: Empresa[];
+}
+
+export interface Empresa {
+  rnc:    string;
+  nombre: string;
+}
+
+
+
+export interface SucursalEmpresasReporteConsumo {
+  sucursal: Sucursales[];
+}
+
+export interface Sucursales {
+  rnc:    string;
+  nombre: string;
+}
+
+
+
+
+export interface ClientesDeSucursales {
+  clientes: Cliente[];
+}
+
+export interface Cliente {
+  clienteid: number;
+  nombre:    string;
+}
+
+
+
+
+
+export interface OperarioAndTerminales {
+  terminales: Terminale[];
+  operarios:  Operario[];
+}
+
+
+export interface Terminale {
+  idTerminal: number;
+  terminal:   null | string;
+}
+
+
+
+export interface GrupoClientes {
+  clienteid:  number;
+  grupoid:    number;
+  subgrupoid: number;
+  nombre:     string;
+}
+
+
+
+export interface SubGrupoReporte {
+  subgrupo: Subgrupo[];
+}
+
+export interface Subgrupo {
+  subareaid: number;
+  nombre:    string;
+}
+
+
+export interface TarjetabienteCliente {
+  tarjetabiente: Tarjetabiente[];
+}
+
+export interface Tarjetabiente {
+  tarjetahabienteid: number;
+  nombre:            string;
+}

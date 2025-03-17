@@ -189,21 +189,35 @@ export const ReporteConsumoTerminales = async params => {
 //PostReporteTerminales
 
 export const ReporteConsumo = async params => {
-  const token = localStorage.getItem('Token')
+  const token = localStorage.getItem('Token');
 
   if (!params.rnc_empresa || !params.fecha_desde || !params.fecha_hasta) {
-    throw new Error('Faltan parámetros obligatorios')
+    throw new Error('Faltan parámetros obligatorios');
   }
 
   try {
+    // Construir el body solo con los parámetros que tienen valores
     const body = {
-      clienteid: params.clienteid,
+      clienteid: Number(params.clienteid) || null,
       rnc_empresa: params.rnc_empresa,
       fecha_desde: new Date(params.fecha_desde).toISOString(),
       fecha_hasta: new Date(params.fecha_hasta).toISOString()
-    }
+    };
 
-    console.log(body)
+    // Agregar parámetros opcionales solo si tienen valores
+    if (params.rnc_sucursal) body.rnc_sucursal = params.rnc_sucursal;
+    if (params.operario) body.operario = params.operario;
+    if (params.terminal) body.terminal = params.terminal;
+    if (params.producto) body.producto = params.producto;
+    if (params.grupoid) body.grupoid = Number(params.grupoid);
+    if (params.subgrupoid) body.subgrupoid = Number(params.subgrupoid);
+    if (params.tarjetahabienteid) body.tarjetahabienteid = Number(params.tarjetahabienteid);
+    if (params.estado) body.estado = Number(params.estado);
+    if (params.formaConsumir) body.formaConsumir = params.formaConsumir;
+    if (params.tipoconsumo) body.tipoconsumo = params.tipoconsumo;
+    if (params.busqueda) body.busqueda = params.busqueda;
+
+    console.log(body);
 
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteConsumos?pageNumber=${1}&pageSize=${153}`, {
       method: 'POST',
@@ -212,30 +226,28 @@ export const ReporteConsumo = async params => {
         Authorization: `Bearer ${token}`
       },
       body: JSON.stringify(body)
-    })
-
+    });
+   
     if (!respuesta.ok) {
-      let errorBody
+      let errorBody;
 
       try {
-        errorBody = await respuesta.json()
+        errorBody = await respuesta.json();
       } catch {
-        errorBody = await respuesta.text()
+        errorBody = await respuesta.text();
       }
 
-      throw new Error(`Error en la solicitud: ${respuesta.status} - ${JSON.stringify(errorBody)}`)
+      throw new Error(`Error en la solicitud: ${respuesta.status} - ${JSON.stringify(errorBody)}`);
     }
 
-    const datos = await respuesta.json()
-
-    console.log('esto datos vienen de API:', datos)
-
-    return datos
+    const datos = await respuesta.json();
+    console.log('esto datos vienen de API:', datos);
+    return datos;
   } catch (error) {
-    console.error('Error en ReporteConsumoTerminales:', error)
-    throw new Error(`No se pudo obtener el reporte: ${error.message}`)
+    console.error('Error en ReporteConsumoTerminales:', error);
+    throw new Error(`No se pudo obtener el reporte: ${error.message}`);
   }
-}
+};
 
 export const ReporteCalificaciones = async params => {
   try {
