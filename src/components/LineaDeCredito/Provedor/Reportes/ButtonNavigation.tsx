@@ -50,6 +50,8 @@ export default function ButtonNavigation({ tabContentList }: props) {
                                 ]}
                                 onSelect={handleDropdownSelect}
                             />
+                            <Tab value='ReporteRecargas' label='Reporte de recargas' className='ml-2 mr-2' />
+
                             <Tab value='ReporteCierreDeTurno' label='Reporte de Cierre de Turno' className='ml-2 mr-2' />
 
                             <Tab value='CalificacionServicio' label='Calificación de Servicios' className='mr-2' />

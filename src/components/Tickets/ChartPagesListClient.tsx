@@ -14,6 +14,8 @@ import CardStatVertical from '@/components/card-statistics/Vertical'
 import LineAreaYearlySalesChartv2 from '../LoyaltyComponents/Clientes/LineAreaMonthlySalesChartv2'
 import SalesOverviewv2 from '../MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaDailySalesChartv2 from './LineAreaDailySalesChartv2'
+import { getPercentage } from '@/utils/getPercentage'
+import { formatNumber } from '@/utils/formatNumber'
 
 type TicketData = {
   ticketsActivos: number
@@ -102,35 +104,6 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
   const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
   const traduccionParams = useParams();
-
-  function formatNumber(num: number): string {
-
-    if (num >= 1000000) {
-      return `${(num / 1000000).toFixed(0)}M`
-
-    } else if (num >= 1000) {
-      return `${(num / 1000).toFixed(0)}K`
-
-    } else if (num >= 1000000) {
-      return `${(num / 1000000).toFixed(0)}B`
-    } else {
-      return String(num)
-    }
-  }
-
-  function getPercentage(firstNumber: number, secondNumber: number): { firstNumber: number, secondNumber: number, higher: number } {
-    const div = firstNumber + secondNumber;
-
-    firstNumber = ((firstNumber) / div) * 100
-    firstNumber = Math.round(firstNumber * 10) / 10
-
-    secondNumber = ((secondNumber) / div) * 100
-    secondNumber = Math.round(secondNumber * 10) / 10
-
-    const higher = (firstNumber >= secondNumber) ? firstNumber : secondNumber
-
-    return { firstNumber, secondNumber, higher }
-  }
 
   return (
     <>
