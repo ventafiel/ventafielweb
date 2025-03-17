@@ -241,8 +241,11 @@ export const ReporteConsumo = async params => {
     }
 
     const datos = await respuesta.json();
+
     console.log('esto datos vienen de API:', datos);
+    
     return datos;
+
   } catch (error) {
     console.error('Error en ReporteConsumoTerminales:', error);
     throw new Error(`No se pudo obtener el reporte: ${error.message}`);

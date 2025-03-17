@@ -126,11 +126,11 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('nombre_empresa', {
+    columnHelper.accessor('nombre_cliente', {
       header: 'Nombre',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
-          {row.original.referencia}
+          {row.original.nombre_cliente}
         </Typography>
       )
     }),
