@@ -48,3 +48,80 @@ export const GetConsumosGPSCards = async params => {
     throw new Error(error)
   }
 }
+
+
+///-------Empresa-----//////
+
+export const ReporteGetEmpresasPrepago = async () => {
+  //const { usuarioId } = params;
+  const {token}= localStorage.getItem('Token');
+  const {usuarioid} = JSON.parse(localStorage.getItem('Values') || '{}')
+
+  try {
+    const url = `${lineacredito}/perfilCliente/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
+
+    console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text();
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+    }
+
+    const resp = await respuesta.json();
+
+    console.log('Esto es la respuesta: ', resp);
+
+    return resp;
+  } catch (error) {
+    console.error('Error al obtener las empresas prepago:', error);
+    throw new Error(`Hubo un problema al obtener las empresas prepago: ${error.message}`);
+  }
+};
+
+
+
+///-------Filtro Cliente de reporte consumo-----//////
+
+export const GetClientesReporteConsumo = async (rnc) => {
+  const { token } = localStorage.getItem('Token');
+  const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}');
+
+  try {
+    const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
+
+    console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text();
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+    }
+
+    const resp = await respuesta.json();
+
+    console.log('Esto es la respuesta: ', resp);
+
+    return resp;
+  } catch (error) {
+    console.error('Error al obtener los clientes del reporte de consumo:', error);
+    throw new Error(`Hubo un problema al obtener los clientes: ${error.message}`);
+  }
+};
+
