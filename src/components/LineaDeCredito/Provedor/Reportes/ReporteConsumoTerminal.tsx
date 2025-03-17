@@ -9,28 +9,19 @@ import MenuItem from '@mui/material/MenuItem'
 import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
 
-
-
-
 import { BalanceCard, ProductsCard, StatisticsCard } from './Cards'
-
-
 import type { ConsumoPorTerminalData } from './TableReporte/ConsumoTablePorTerminal'
 import ConsumoTablePorTerminal from './TableReporte/ConsumoTablePorTerminal'
 import { ReporteConsumoTerminales } from '@/libs/CreditcLine/CreditLineCards'
-
-
-const mockDataPorTerminal: ConsumoPorTerminalData[] = [
-  {  terminal_nombre: 'Tennos', cantidad: 10, monto: 1500.75 },
-  
-
-]
+import { ReporteGetEmpresasPrepago, GetClientesReporteConsumo } from '@/libs/CreditcLine/reportes'
 
 const ReportePorTerminal = () => {
-
-  const [data, setData] = useState<ConsumoPorTerminalData[]>(mockDataPorTerminal)
-  const [empresa, setEmpresa] = useState('')
-  const [cliente, setCliente] = useState('')
+  const [data, setData] = useState<ConsumoPorTerminalData[]>([])
+  const [empresas, setEmpresas] = useState([])
+  const [clientes, setClientes] = useState([])
+  const [selectedRnc, setSelectedRnc] = useState('')
+  const [selectedEmpresa, setSelectedEmpresa] = useState('')
+  const [selectedCliente, setSelectedCliente] = useState('')
   const [fechaDesde, setFechaDesde] = useState('')
   const [fechaHasta, setFechaHasta] = useState(new Date().toISOString().split('T')[0])
   const [terminal, setTerminal] = useState('')
@@ -38,31 +29,57 @@ const ReportePorTerminal = () => {
   const [params, setParams] = useState({
     rows: 10,
     page: 1,
-    total: mockDataPorTerminal.length.toString()
+    total: '0'
   })
 
-  // Limpiar datos al iniciar (puedes omitirlo si prefieres)
+  // Cargar empresas al iniciar el componente
   useEffect(() => {
-    setData([])
+    const fetchEmpresas = async () => {
+      try {
+        const resp = await ReporteGetEmpresasPrepago()
+        setEmpresas(resp.empresas || [])
+      } catch (error) {
+        console.error('Error obteniendo empresas:', error)
+      }
+    }
+
+    fetchEmpresas()
   }, [])
-  const { rnc } = JSON.parse(localStorage.getItem('Values')!)
 
+  // Cargar clientes cuando cambia la empresa seleccionada
   useEffect(() => {
+    const fetchClientes = async () => {
+      if (selectedRnc) {
+        try {
+          const resp = await GetClientesReporteConsumo(selectedRnc)
+          setClientes(resp.clientes || [])
+        } catch (error) {
+          console.error('Error obteniendo clientes:', error)
+          setClientes([])
+        }
+      } else {
+        setClientes([])
+      }
+    }
 
-    if (empresa && fechaDesde && fechaHasta) {
+    fetchClientes()
+  }, [selectedRnc])
+
+  // Cargar datos del reporte cuando cambian los filtros
+  useEffect(() => {
+    if (selectedRnc && fechaDesde && fechaHasta) {
       const fetchReport = async () => {
         try {
           const reporte = await ReporteConsumoTerminales({
-            rnc_empresa: rnc,
+            rnc_empresa: selectedRnc,
             fecha_desde: fechaDesde,
             fecha_hasta: fechaHasta,
             terminal: terminal,
-            clienteid: cliente ? Number(cliente) : 0
+            clienteid: selectedCliente ? Number(selectedCliente) : 0
           })
 
-          //console.log("fecha:",fechaDesde)
-          //console.log("Datos del reporte:", reporte)
-          setData(reporte)
+          setData(reporte || [])
+          setParams(prev => ({ ...prev, total: (reporte?.length || 0).toString() }))
         } catch (error) {
           console.error("Error al obtener el reporte:", error)
         }
@@ -70,7 +87,23 @@ const ReportePorTerminal = () => {
 
       fetchReport()
     }
-  }, [empresa, fechaDesde, fechaHasta, terminal, cliente, rnc])
+  }, [selectedRnc, fechaDesde, fechaHasta, terminal, selectedCliente])
+
+  // Manejar cambio de empresa
+  const handleEmpresaChange = (value) => {
+    setSelectedEmpresa(value)
+    
+    // Encontrar la empresa seleccionada y obtener su RNC
+    const empresaSeleccionada = empresas.find(emp => emp.nombre === value)
+    if (empresaSeleccionada) {
+      setSelectedRnc(empresaSeleccionada.rnc)
+    } else {
+      setSelectedRnc('')
+    }
+    
+    // Resetear cliente
+    setSelectedCliente('')
+  }
 
   return (
     <div>
@@ -137,13 +170,16 @@ const ReportePorTerminal = () => {
               <CustomTextField
                 select
                 label="Empresa"
-                value={empresa}
-                onChange={e => setEmpresa(e.target.value)}
+                value={selectedEmpresa}
+                onChange={e => handleEmpresaChange(e.target.value)}
                 fullWidth
               >
-                <MenuItem value="Empresa 1">Temenos Business (1222)</MenuItem>
-                <MenuItem value="Empresa 2">Empresa 2</MenuItem>
-                <MenuItem value="Empresa 3">Empresa 3</MenuItem>
+                <MenuItem value="">Seleccionar empresa</MenuItem>
+                {empresas.map(empresa => (
+                  <MenuItem key={empresa.rnc} value={empresa.nombre}>
+                    {empresa.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
@@ -151,13 +187,17 @@ const ReportePorTerminal = () => {
               <CustomTextField
                 select
                 label="Cliente"
-                value={cliente}
-                onChange={e => setCliente(e.target.value)}
+                value={selectedCliente}
+                onChange={e => setSelectedCliente(e.target.value)}
                 fullWidth
+                disabled={!selectedRnc || clientes.length === 0}
               >
-                <MenuItem value="1">Cliente A</MenuItem>
-                <MenuItem value="2">Cliente B</MenuItem>
-                <MenuItem value="3">Cliente C</MenuItem>
+                <MenuItem value="">Todos</MenuItem>
+                {clientes.map(cliente => (
+                  <MenuItem key={cliente.clienteid} value={cliente.clienteid.toString()}>
+                    {cliente.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
@@ -191,6 +231,7 @@ const ReportePorTerminal = () => {
                 onChange={e => setTerminal(e.target.value)}
                 fullWidth
               >
+                <MenuItem value="">Todas</MenuItem>
                 <MenuItem value="Terminal A">Terminal A</MenuItem>
                 <MenuItem value="Terminal B">Terminal B</MenuItem>
                 <MenuItem value="Terminal C">Terminal C</MenuItem>
