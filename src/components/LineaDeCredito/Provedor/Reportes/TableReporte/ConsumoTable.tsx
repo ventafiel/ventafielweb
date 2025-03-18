@@ -126,6 +126,14 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
+    columnHelper.accessor('nombre_cliente', {
+      header: 'Nombre',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.nombre_cliente}
+        </Typography>
+      )
+    }),
 
     columnHelper.accessor('referencia', {
       header: 'REFERENCIA',
@@ -143,8 +151,10 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
+
     columnHelper.accessor('identificacion', {
       header: 'IDENTIFICACIÓN',
+      id: 'identificacion_id',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.identificacion}
@@ -183,6 +193,14 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
+    columnHelper.accessor('itbis', {
+      header: 'Inpuesto',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.cantidad.toFixed(2)}
+        </Typography>
+      )
+    }),
 
     columnHelper.accessor('total', {
       header: 'TOTAL',
@@ -201,14 +219,14 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
     columnHelper.accessor('usuario', {
-      header: 'OPERADOR',
+      header: 'OPERADORIO',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.usuario}
         </Typography>
       )
     }),
-   
+  
     columnHelper.accessor('grupo', {
       header: 'GRUPO',
       cell: ({ row }) => (
@@ -233,16 +251,31 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
- 
-    columnHelper.accessor('identificacion', {
-      header: 'CÉDULA',
+    columnHelper.accessor('status', {
+      header: 'EST',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
-          {row.original.identificacion}
+          {row.original.status}
         </Typography>
       )
     }),
-  
+ 
+    columnHelper.accessor('cedula', {
+      header: 'CÉDULA',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.cedula}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('consumidor_fisico', {
+      header: 'CONSUMIDOR FISICO',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.consumidor_fisico}
+        </Typography>
+      )
+    }),
   ], [])
 
   // Instancia de la tabla
