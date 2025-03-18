@@ -1,13 +1,12 @@
-//import FormValidationBasic from '@/components/LineaDeCredito/Provedor/Cliente/FormValidationBasic'
-// import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
+import PanelCards from "@/components/LineaDeCredito/Provedor/Panel/PanelCards";
+import { getServerMode } from '@/@core/utils/serverHelpers'
 
 export default function CreditLine() {
+  const serverMode = getServerMode();
+
+
   return (
-    <div>
-      {/* <FormValidationBasic /> */}
-      <div className='mt-5'>
-        {/* <Navigation /> */}
-      </div>
-    </div>
+    <PanelCards serverMode={serverMode} />
   )
 }
+

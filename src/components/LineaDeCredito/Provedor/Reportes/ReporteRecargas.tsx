@@ -345,9 +345,10 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
+    /*
     function getMonto(list: any[], property: keyof any, search: number): number {
         return list.find(m => m[property] === search)?.monto ?? 0
-    }
+    }*/
 
     const { mode } = useColorScheme()
 
