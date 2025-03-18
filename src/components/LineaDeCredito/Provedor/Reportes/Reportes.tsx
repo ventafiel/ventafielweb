@@ -20,12 +20,23 @@ import type { Empresa, Sucursales, Cliente, Operario, Terminale, GrupoClientes, 
 
 
 const Reportesdeconsumo = () => {
+
+
+  const today = new Date()
+
+  const formatDateForApi = (date) => {
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
+
   // Estados
   const [data, setData] = useState<ConsumoData[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [dateCorte, setDateCorte] = useState<Date | null>(null)
-  const [dateInicio, setDateInicio] = useState<Date | null>(null)
-  const [dateFin, setDateFin] = useState<Date | null>(null)
+  const [dateInicio, setDateInicio] = useState<Date | null>(today)
+  const [dateFin, setDateFin] = useState<Date | null>(today)
   const [empresas, setEmpresas] = useState<Empresa[]>([])
   const [selectedRnc, setSelectedRnc] = useState<string>('')
   const [sucursales, setSucursales] = useState<Sucursales[]>([])
@@ -35,7 +46,7 @@ const Reportesdeconsumo = () => {
   const [operarios, setOperarios] = useState<Operario[]>([])
   const [terminales, setTerminales] = useState<Terminale[]>([])
   const [subGrupos, setSubGrupos] = useState<Subgrupo[]>([])
-  const [tarjetahabientes, setTarjetahabientes] = useState<Tarjetabiente[]>([]) // Nuevo estado para tarjetahabientes
+  const [tarjetahabientes, setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
 
   // Parámetros para filtrar
   const [params, setParams] = useState({
@@ -43,8 +54,8 @@ const Reportesdeconsumo = () => {
     sucursal: '',
     cliente: '',
     operario: '',
-    fechaInicio: '',
-    fechaFin: '',
+    fechaInicio: formatDateForApi(today),
+    fechaFin: formatDateForApi(today),
     grupoCliente: '',
     subGrupo: '',
     tarjetahabiente: '',
@@ -176,7 +187,9 @@ const Reportesdeconsumo = () => {
         setParams(prev => ({ ...prev, fechaInicio: '' }))
         setDateInicio(null)
       } else {
-        setParams(prev => ({ ...prev, fechaInicio: String(value) }))
+        const formattedDate = value instanceof Date ? formatDateForApi(value) : String(value)
+
+        setParams(prev => ({ ...prev, fechaInicio: formattedDate }))
         setDateInicio(value instanceof Date ? value : null)
       }
     }
@@ -186,7 +199,9 @@ const Reportesdeconsumo = () => {
         setParams(prev => ({ ...prev, fechaFin: '' }))
         setDateFin(null)
       } else {
-        setParams(prev => ({ ...prev, fechaFin: String(value) }))
+        const formattedDate = value instanceof Date ? formatDateForApi(value) : String(value)
+        
+        setParams(prev => ({ ...prev, fechaFin: formattedDate }))
         setDateFin(value instanceof Date ? value : null)
       }
     }
@@ -304,11 +319,11 @@ const Reportesdeconsumo = () => {
       if (response && response.subgrupo) {
         setSubGrupos(response.subgrupo)
       } else {
-       // console.warn("No subgrupos found or unexpected response format")
+      
         setSubGrupos([])
       }
     } catch (error) {
-      //console.error('Error obtaining subgrupos:', error)
+      
       setSubGrupos([])
     }
   }
@@ -324,11 +339,11 @@ const Reportesdeconsumo = () => {
       if (response && response.tarjetabiente) {
         setTarjetahabientes(response.tarjetabiente)
       } else {
-        //console.warn("No tarjetahabientes found or unexpected response format")
+     
         setTarjetahabientes([])
       }
     } catch (error) {
-     //console.error('Error obtaining tarjetahabientes:', error)
+     
       setTarjetahabientes([])
     }
   }
@@ -386,6 +401,13 @@ const Reportesdeconsumo = () => {
   const productsCount = '0.0k'
   const totalChartData = [40, 20, 60, 30, 70, 40, 50]
   const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
+
+  // Ejecutar búsqueda inicial al cargar el componente si tiene RNC seleccionado
+  useEffect(() => {
+    if (selectedRnc && params.fechaInicio && params.fechaFin) {
+      fetchData();
+    }
+  }, []);
 
   return (
     <div>
@@ -473,7 +495,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('sucursal', e.target.value)}
                 disabled={!selectedRnc || sucursales.length === 0}
               >
-                <MenuItem value=''>Todas</MenuItem>
+                <MenuItem value='0'>Todas</MenuItem>
                 {sucursales.map((sucursal) => (
                   <MenuItem key={sucursal.rnc} value={sucursal.rnc}>
                     {sucursal.nombre}
@@ -492,7 +514,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('cliente', e.target.value)}
                 disabled={!selectedRnc || clientes.length === 0}
               >
-                <MenuItem value=''>Todos</MenuItem>
+                <MenuItem value='0'>Todos</MenuItem>
                 {clientes.map((cliente) => (
                   <MenuItem key={cliente.clienteid} value={cliente.clienteid.toString()}>
                     {cliente.nombre}
@@ -511,7 +533,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('operario', e.target.value)}
                 disabled={!selectedSucursal?.rnc || operarios.length === 0}
               >
-                <MenuItem value=''>Todos</MenuItem>
+                <MenuItem value='0'>Todos</MenuItem>
                 {operarios.map((op) => (
                   <MenuItem key={op.operarioId} value={op.operarioId.toString()}>
                     {op.operario}
@@ -569,7 +591,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('grupoCliente', e.target.value)}
                 disabled={params.cliente === ''}
               >
-                <MenuItem value=''>Todos</MenuItem>
+                <MenuItem value={0}>Todos</MenuItem>
                 {gruposClientes.map((grupo) => (
                   <MenuItem key={grupo.grupoid} value={grupo.grupoid.toString()}>
                     {grupo.nombre}
@@ -588,7 +610,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('subGrupo', e.target.value)}
                 disabled={params.grupoCliente === '' || subGrupos.length === 0}
               >
-                <MenuItem value=''>Todos</MenuItem>
+                <MenuItem value={0}>Todos</MenuItem>
                 {subGrupos.map((subgrupo) => (
                   <MenuItem key={subgrupo.subareaid} value={subgrupo.subareaid.toString()}>
                     {subgrupo.nombre}
@@ -607,7 +629,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('tarjetahabiente', e.target.value)}
                 disabled={params.cliente === '' || tarjetahabientes.length === 0}
               >
-                <MenuItem value=''>Todos</MenuItem>
+                <MenuItem value={0}>Todos</MenuItem>
                 {tarjetahabientes.map((tarjetahabiente) => (
                   <MenuItem key={tarjetahabiente.tarjetahabienteid} value={tarjetahabiente.tarjetahabienteid.toString()}>
                     {tarjetahabiente.nombre}
@@ -657,7 +679,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => handleInputChange('terminal', e.target.value)}
                 disabled={!selectedSucursal?.rnc || terminales.length === 0}
               >
-                <MenuItem value=''>Todas</MenuItem>
+                <MenuItem value='0'>Todas</MenuItem>
                 {terminales.map((term, index) => (
                   <MenuItem key={`terminal-${term.idTerminal}-${index}`} value={term.idTerminal.toString()}>
                     {term.terminal || `Terminal ${term.idTerminal}`}

@@ -29,10 +29,10 @@ const ReportePorTerminal = () => {
 
   const [params, setParams] = useState({
     rows: 10,
-    page: 0, 
+    page: 0,
     total: '0'
-  })
-
+  })            
+         
   // Cargar empresas al iniciar el componente
   useEffect(() => {
     const fetchEmpresas = async () => {
@@ -223,7 +223,7 @@ const ReportePorTerminal = () => {
                 fullWidth
                 disabled={!selectedRnc}
               >
-                <MenuItem value="">Todos</MenuItem>
+                <MenuItem value={0}>Todos</MenuItem>
                 {clientes.map((cliente, idx) => (
                   <MenuItem key={`cliente-${cliente.clienteid}-${idx}`} value={cliente.clienteid.toString()}>
                     {cliente.nombre}
@@ -263,7 +263,7 @@ const ReportePorTerminal = () => {
                 fullWidth
                 disabled={!selectedRnc}
               >
-                <MenuItem value="">Todas</MenuItem>
+                <MenuItem value="0">Todas</MenuItem>
                 {terminales.map((term, idx) => (
                   <MenuItem key={`terminal-${term.idTerminal}-${idx}`} value={term.idTerminal.toString()}>
                     {term.terminal || `Terminal ${term.idTerminal}`}

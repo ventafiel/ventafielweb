@@ -201,7 +201,7 @@ export const GetGrupoReporteConsumo = async (clienteid) => {
   const { token } = localStorage.getItem('Token');
 
   try {
-    const url = `${lineacredito}/perfilProveedor/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`;
+    const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`;
 
     //console.log('URL de la API:', url);
 
@@ -221,7 +221,7 @@ export const GetGrupoReporteConsumo = async (clienteid) => {
 
     const resp = await respuesta.json();
 
-    //console.log('Esto es la respuesta: ', resp);
+    console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {
@@ -257,7 +257,7 @@ export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
 
     const resp = await respuesta.json();
 
-    //console.log('Esto es la respuesta: ', resp);
+   // console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {

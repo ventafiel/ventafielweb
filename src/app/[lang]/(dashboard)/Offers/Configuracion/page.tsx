@@ -415,13 +415,13 @@ const UserListTable = () => {
             )}
           </table>
         </div>
-                  <TablePaginationComponent table={table} />
-          <TablePagination
-            component="div" // Aquí se usa un valor válido
-            count={table.getFilteredRowModel().rows.length}
-            rowsPerPage={table.getState().pagination.pageSize}
-            page={table.getState().pagination.pageIndex}
-            onPageChange={(_, page) => table.setPageIndex(page)}
+                <TablePaginationComponent table={table} />
+        <TablePagination
+          component="div" // Aquí se usa un valor válido
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => table.setPageIndex(page)}
 />
 
       </Card>
