@@ -131,39 +131,40 @@ export const ReporteEstadoDeCuentaClienteDetalle = async params => {
 
 //GetCierreResumido
 
-// consumeApi.js - actualizado para mejor manejo de errores
-export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
-  const token = localStorage.getItem('Token')
+export const ReporteGetCierreTurno = async ({ fecha, empresaid, rnc, }) => {
+  const token = localStorage.getItem('Token');
+  const {usuarioid} = JSON.parse(localStorage.getItem('Values') || '{}')
+
+  if (!token) {
+    throw new Error('Token no encontrado en el almacenamiento local.');
+  }
 
   try {
-    const url = `${lineacredito}/perfilProveedor/GetCierres?fecha=${encodeURIComponent(fecha)}&Empresaid=${encodeURIComponent(empresaid)}`
-
-   // console.log('URL de la API:', url)
+    const url = `${lineacredito}/perfilProveedor/GetCierres?Rnc=${encodeURIComponent(rnc)}&fecha=${encodeURIComponent(fecha)}&usuario=${encodeURIComponent(usuarioid)}&Empresaid=${encodeURIComponent(empresaid)}`;
 
     const respuesta = await fetch(url, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      }
-    })
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    
+    //console.log(url)
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text()
+      const errorText = await respuesta.text();
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
     }
 
-    const resp = await respuesta.json()
-
-  //console.log('Esto es la respuesta: ', resp)
-
-    return resp
+    return await respuesta.json();
   } catch (error) {
-    console.error('Error al obtener el reporte de cierre de turno:', error)
-    throw new Error(`Hubo un problema al obtener el reporte: ${error.message}`)
+    console.error('Error al obtener el reporte de cierre de turno:', error);
+    throw new Error(`Hubo un problema al obtener el reporte: ${error.message}`);
   }
-}
+};
+
 
 //PostReporteTerminales
 export const ReporteConsumoTerminales = async (params) => {
@@ -217,7 +218,7 @@ export const ReporteConsumoTerminales = async (params) => {
 
     return datos;
   } catch (error) {
-    console.error("Error en ReporteConsumoTerminales:", error);
+    //console.error("Error en ReporteConsumoTerminales:", error);
     throw new Error(`No se pudo obtener el reporte: ${error.message}`);
   }
 };
@@ -254,7 +255,7 @@ export const ReporteConsumo = async params => {
     if (params.tipoconsumo) body.tipoconsumo = params.tipoconsumo;
     if (params.busqueda) body.busqueda = params.busqueda;
 
-    console.log(body);
+    //console.log(body);
 
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteConsumos?pageNumber=${1}&pageSize=${153}`, {
       method: 'POST',
@@ -279,7 +280,7 @@ export const ReporteConsumo = async params => {
 
     const datos = await respuesta.json();
 
-    console.log('esto datos vienen de API:', datos);
+    //console.log('esto datos vienen de API:', datos);
     
     return datos;
 

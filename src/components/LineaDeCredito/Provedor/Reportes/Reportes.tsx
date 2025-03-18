@@ -72,7 +72,7 @@ const Reportesdeconsumo = () => {
             setSucursales([])
           }
         } catch (error) {
-          console.error('Error obteniendo sucursales:', error)
+          //console.error('Error obteniendo sucursales:', error)
           setSucursales([])
         }
       } else {
@@ -96,7 +96,7 @@ const Reportesdeconsumo = () => {
             setClientes([])
           }
         } catch (error) {
-          console.error('Error obteniendo clientes:', error)
+          //console.error('Error obteniendo clientes:', error)
           setClientes([])
         }
       } else {
@@ -122,7 +122,7 @@ const Reportesdeconsumo = () => {
             setTerminales([])
           }
         } catch (error) {
-          console.error('Error obteniendo operarios y terminales:', error)
+          //console.error('Error obteniendo operarios y terminales:', error)
           setOperarios([])
           setTerminales([])
         }
@@ -143,7 +143,7 @@ const Reportesdeconsumo = () => {
 
         setEmpresas(resp.empresas || [])
       } catch (error) {
-        console.error('Error obteniendo empresas:', error)
+       //console.error('Error obteniendo empresas:', error)
       }
     }
 
@@ -274,21 +274,21 @@ const Reportesdeconsumo = () => {
   // Fetch para grupos
   const fetchGruposCliente = async (clienteid: number) => {
     try {
-      console.log("Fetching groups for client ID:", clienteid)
+     // console.log("Fetching groups for client ID:", clienteid)
       const response = await GetGrupoReporteConsumo(clienteid)
       
-      console.log("Groups response:", response)
+      //console.log("Groups response:", response)
 
       if (response && Array.isArray(response)) {
         setGruposClientes(response)
       } else if (response && response.grupos) {
         setGruposClientes(response.grupos)
       } else {
-        console.warn("No groups found or unexpected response format")
+        //console.warn("No groups found or unexpected response format")
         setGruposClientes([])
       }
     } catch (error) {
-      console.error('Error obtaining client groups:', error)
+      //console.error('Error obtaining client groups:', error)
       setGruposClientes([])
     }
   }
@@ -296,19 +296,19 @@ const Reportesdeconsumo = () => {
   // Fetch para subgrupos
   const fetchSubGrupos = async (clienteid: number, areaid: number) => {
     try {
-      console.log("Fetching subgrupos for clienteid:", clienteid, "and areaid:", areaid)
+      //console.log("Fetching subgrupos for clienteid:", clienteid, "and areaid:", areaid)
       const response = await GetSubGrupoReporteConsumo(clienteid, areaid)
 
-      console.log("Subgrupos response:", response)
+      //console.log("Subgrupos response:", response)
 
       if (response && response.subgrupo) {
         setSubGrupos(response.subgrupo)
       } else {
-        console.warn("No subgrupos found or unexpected response format")
+       // console.warn("No subgrupos found or unexpected response format")
         setSubGrupos([])
       }
     } catch (error) {
-      console.error('Error obtaining subgrupos:', error)
+      //console.error('Error obtaining subgrupos:', error)
       setSubGrupos([])
     }
   }
@@ -316,19 +316,19 @@ const Reportesdeconsumo = () => {
   // Fetch para tarjetahabientes
   const fetchTarjetahabientes = async (clienteid: number) => {
     try {
-      console.log("Fetching tarjetahabientes for clienteid:", clienteid)
+      //console.log("Fetching tarjetahabientes for clienteid:", clienteid)
       const response = await GetReporteTarjetBienteConsumo(clienteid)
 
-      console.log("Tarjetahabientes response:", response)
+      //console.log("Tarjetahabientes response:", response)
 
       if (response && response.tarjetabiente) {
         setTarjetahabientes(response.tarjetabiente)
       } else {
-        console.warn("No tarjetahabientes found or unexpected response format")
+        //console.warn("No tarjetahabientes found or unexpected response format")
         setTarjetahabientes([])
       }
     } catch (error) {
-      console.error('Error obtaining tarjetahabientes:', error)
+     //console.error('Error obtaining tarjetahabientes:', error)
       setTarjetahabientes([])
     }
   }
@@ -341,7 +341,7 @@ const Reportesdeconsumo = () => {
       }
   
       // Construir objeto de parámetros solo con valores existentes
-      const apiParams = {
+      const apiParams:any = {
         clienteid: params.cliente ? Number(params.cliente) : 0,
         rnc_empresa: selectedRnc,
         fecha_desde: params.fechaInicio,
@@ -371,12 +371,10 @@ const Reportesdeconsumo = () => {
         total: (result.consumos?.length || 0).toString()
       }));
     } catch (error) {
-      console.error('Error fetching report data:', error);
+      //console.error('Error fetching report data:', error);
     }
   };
 
- console.log(selectedSucursal?.rnc)
- console.log(operarios)
 
   // Datos para las tarjetas
   const totalPercentage = '0.0%'

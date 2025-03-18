@@ -29,7 +29,7 @@ const ReportePorTerminal = () => {
 
   const [params, setParams] = useState({
     rows: 10,
-    page: 1,
+    page: 0, 
     total: '0'
   })
 
@@ -87,18 +87,32 @@ const ReportePorTerminal = () => {
             rnc_empresa: selectedRnc,
             fecha_desde: fechaDesde,
             fecha_hasta: fechaHasta,
-            terminal: terminal || undefined,// filtro por terminar funciona por Id
+            terminal: terminal || undefined, // filtro por terminar funciona por Id
             clienteid: selectedCliente ? Number(selectedCliente) : 0
           })
 
-          setData(reporte || [])
-          setParams(prev => ({ ...prev, total: (reporte?.length || 0).toString() }))
+          // Add unique IDs to each item
+          const uniqueData = reporte ? reporte.map((item: { idTerminal: any }, index: any) => ({
+            ...item,
+            uniqueId: `item-${index}-${item.idTerminal || ''}-${Date.now()}`
+          })) : []
+
+          setData(uniqueData)
+          
+          // Reset pagination when data changes
+          setParams(prev => ({ 
+            ...prev, 
+            total: (uniqueData.length || 0).toString(),
+            page: 0 // Reset to first page (0-based)
+          }))
         } catch (error) {
           console.error("Error al obtener el reporte:", error)
-          setData([]) // Asegurar que data se vacíe si hay error
+          setData([])
+          setParams(prev => ({ ...prev, total: "0", page: 0 }))
         }
       } else {
-        setData([]) // Vaciar datos si faltan parámetros requeridos
+        setData([])
+        setParams(prev => ({ ...prev, total: "0", page: 0 }))
       }
     }
 
@@ -192,8 +206,8 @@ const ReportePorTerminal = () => {
                 fullWidth
               >
                 <MenuItem value="">Seleccionar empresa</MenuItem>
-                {empresas.map(empresa => (
-                  <MenuItem key={empresa.rnc} value={empresa.nombre}>
+                {empresas.map((empresa, idx) => (
+                  <MenuItem key={`empresa-${empresa.rnc}-${idx}`} value={empresa.nombre}>
                     {empresa.nombre}
                   </MenuItem>
                 ))}
@@ -207,11 +221,11 @@ const ReportePorTerminal = () => {
                 value={selectedCliente}
                 onChange={e => setSelectedCliente(e.target.value)}
                 fullWidth
-                disabled={!selectedRnc} // Solo depende de selectedRnc
+                disabled={!selectedRnc}
               >
                 <MenuItem value="">Todos</MenuItem>
-                {clientes.map(cliente => (
-                  <MenuItem key={cliente.clienteid} value={cliente.clienteid.toString()}>
+                {clientes.map((cliente, idx) => (
+                  <MenuItem key={`cliente-${cliente.clienteid}-${idx}`} value={cliente.clienteid.toString()}>
                     {cliente.nombre}
                   </MenuItem>
                 ))}
@@ -247,11 +261,11 @@ const ReportePorTerminal = () => {
                 value={terminal}
                 onChange={e => setTerminal(e.target.value)}
                 fullWidth
-                disabled={!selectedRnc} // Solo depende de selectedRnc
+                disabled={!selectedRnc}
               >
                 <MenuItem value="">Todas</MenuItem>
-                {terminales.map(term => (
-                  <MenuItem key={term.idTerminal} value={term.idTerminal.toString()}>
+                {terminales.map((term, idx) => (
+                  <MenuItem key={`terminal-${term.idTerminal}-${idx}`} value={term.idTerminal.toString()}>
                     {term.terminal || `Terminal ${term.idTerminal}`}
                   </MenuItem>
                 ))}

@@ -63,7 +63,7 @@ export const ReporteGetEmpresasPrepago = async () => {
   try {
     const url = `${lineacredito}/perfilProveedor/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
 
-    console.log('URL de la API:', url);
+    //console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -81,7 +81,7 @@ export const ReporteGetEmpresasPrepago = async () => {
 
     const resp = await respuesta.json();
 
-    console.log('Esto es la respuesta: ', resp);
+    //console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {
@@ -100,7 +100,7 @@ export const GetSucursarEmpresa = async () => {
   try {
     const url = `${lineacredito}/perfilProveedor/GetSucursarEmpresa?rnc=${encodeURIComponent(rnc)}`;
 
-    console.log('URL de la API:', url);
+    //console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -120,7 +120,7 @@ export const GetSucursarEmpresa = async () => {
 
     return resp;
   } catch (error) {
-    console.error('Error al obtener las sucursales de la empresa:', error);
+    //console.error('Error al obtener las sucursales de la empresa:', error);
     throw new Error(`Hubo un problema al obtener las sucursales de la empresa: ${error.message}`);
   }
 };
@@ -134,7 +134,7 @@ export const GetClientesReporteConsumo = async (rnc) => {
   try {
     const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
 
-    console.log('URL de la API:', url);
+   // console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -152,7 +152,7 @@ export const GetClientesReporteConsumo = async (rnc) => {
 
     const resp = await respuesta.json();
 
-    console.log('Esto es la respuesta: ', resp);
+    //console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {
@@ -169,7 +169,7 @@ export const GetOperarioAndTerminales = async (rnc) => {
   try {
     const url = `${lineacredito}/perfilProveedor/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
 
-    console.log('URL de la API:', url);
+    //console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'POST',
@@ -203,7 +203,7 @@ export const GetGrupoReporteConsumo = async (clienteid) => {
   try {
     const url = `${lineacredito}/perfilProveedor/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`;
 
-    console.log('URL de la API:', url);
+    //console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -221,7 +221,7 @@ export const GetGrupoReporteConsumo = async (clienteid) => {
 
     const resp = await respuesta.json();
 
-    console.log('Esto es la respuesta: ', resp);
+    //console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {
@@ -239,7 +239,7 @@ export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
   try {
     const url = `${lineacredito}/perfilProveedor/ReporteSubgrupoConsumo?clienteid=${encodeURIComponent(clienteid)}&areaid=${encodeURIComponent(areaid)}`;
 
-    console.log('URL de la API:', url);
+    //console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -257,7 +257,7 @@ export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
 
     const resp = await respuesta.json();
 
-    console.log('Esto es la respuesta: ', resp);
+    //console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {
@@ -274,7 +274,7 @@ export const GetReporteTarjetBienteConsumo = async (clienteid) => {
   try {
     const url = `${lineacredito}/perfilProveedor/GetReporteTarjetBienteConsumo?clienteid=${encodeURIComponent(clienteid)}`;
 
-    console.log('URL de la API:', url);
+    //console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -292,7 +292,7 @@ export const GetReporteTarjetBienteConsumo = async (clienteid) => {
 
     const resp = await respuesta.json();
 
-    console.log('Esto es la respuesta: ', resp);
+    //console.log('Esto es la respuesta: ', resp);
 
     return resp;
   } catch (error) {
