@@ -97,14 +97,13 @@ export const ReporteRecargaGeneral = async params => {
   }
 }
 
-export const ReporteRecargaGeneralCards = async params => {
+export const ReporteRecargaGeneralCards = async empresaid => {
   try {
-    const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargaGeneralCards`, {
-      method: 'POST',
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargaGeneralCards?empresaid=${empresaid}`, {
+      method: 'GET',
       headers: {
         'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(params)
+      }
     })
 
     return respuesta.json()

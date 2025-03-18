@@ -33,41 +33,14 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// import {
-//   getAllCustomers,
-//   getAllCountries,
-//   getAllStates,
-//   getAllCities
-// } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
-
 import Buttonexport from '@/components/utils/Buttonexport'
 
-// Type Imports
-
-// import type { ThemeColor } from '@core/types'
-//import type { Locale } from '@configs/i18n'
-
-// import { getInitials } from '@/utils/getInitials'
-
-// Component Imports
-
-// import { UserData } from '@views/Login'
-
-
-
-// Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
 import type { RecargasType } from '@/types/apps/LineaDeCredito/RecargasType'
-
-// Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, useColorScheme, useTheme } from '@mui/material'
 
-import { ReporteRecargaGeneral } from '@/libs/CreditcLine/CreditLineCards'
+import { ReporteRecargaGeneral, ReporteRecargaGeneralCards } from '@/libs/CreditcLine/CreditLineCards'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 import { useAtom } from 'jotai'
@@ -93,15 +66,14 @@ type TerminalsTypeWithAction = RecargasType & {
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-    // Rank the item
+
     const itemRank = rankItem(row.getValue(columnId), value)
 
-    // Store the itemRank info
+
     addMeta({
         itemRank
     })
 
-    // Return if the item should be filtered in/out
     return itemRank.passed
 }
 
@@ -112,38 +84,14 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
 
     const [rowSelection, setRowSelection] = useState({})
 
-    // interface week {
-    //     diaSemana: number,
-    //     monto: number
-    // }
-
     const [data, setData] = useState<RecargasType[]>([])
-
-    // interface day {
-    //     hora: number;
-    //     monto: number;
-    // }
-
-    interface month {
-        dia: number;
-        monto: number;
-    }
 
     interface year {
         mes: number;
         monto: number;
     }
 
-    interface week {
-        diaSemana: number;
-        monto: number;
-    }
-
     const [params] = useAtom(paramsNavigationLc)
-
-
-    const [recargasMes] = useState<month[]>([{ dia: 0, monto: 0.0 }]);
-    const [totalRecargas] = useState<year[]>([{ mes: 0, monto: 0.0 }]);
 
     const [isLoading, setLoading] = useState<boolean>()
 
@@ -154,24 +102,36 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
     const [mes, setMes] = useState<number>(1)
     const [year, setYear] = useState<number>(new Date().getFullYear())
 
-    // const _getCreditLineRechargeCards = async () => {
-    //     setLoading(true)
+    interface TarjetasInfoResponse {
+        total_monto: number
+        total_usuarios: number
 
-    //     try {
-    //         const res = await GetCreditLineRechargeCards({ empresaid: valor.empresaId });
+    }
 
-    //         setRecargasHoy(res.recargasHoy || [{ hora: 0, monto: 0.0 }]);
-    //         setRecargasMes(res.recargasMes || [{ dia: 0, monto: 0.0 }]);
-    //         setTotalRecargas(res.totalRecargas || [{ mes: 0, monto: 0.0 }]);
-    //         setRecargaSemana(res.recargaSemana || [{ diaSemana: 0, monto: 0.0 }]);
-    //         setLoading(false)
-    //     } catch (error) {
-    //         setLoading(false)
-    //         console.error("Error al obtener datos de recargas:", error);
-    //     }
-    // }
+    const [tarjetasInfo, setTarjetasInfo] = useState<TarjetasInfoResponse>({
+        total_monto: 0,
+        total_usuarios: 0,
+
+    });
 
 
+    const getCards = async () => {
+        try {
+            const res = await ReporteRecargaGeneralCards(valor.empresaId);
+
+            const data = res.totalUserMonto[0];
+
+            setTarjetasInfo({
+                total_monto: data.total_monto ?? 0,
+                total_usuarios: data.total_usuarios ?? 0,
+            });
+
+            console.log(res); // Verifica la estructura de la respuesta en consola
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
     const GetRecarga = async () => {
         setLoading(true)
@@ -192,11 +152,8 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
             setTotal(res.total)
 
             setLoading(false)
-
         } catch (error) {
-            console.error(error
-
-            )
+            console.error(error)
         }
     }
 
@@ -235,6 +192,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
 
     useEffect(() => {
         // _getCreditLineRechargeCards();
+        getCards();
         initData();
     }, []);
 
@@ -391,29 +349,10 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
         return list.find(m => m[property] === search)?.monto ?? 0
     }
 
-
-    // const dataCards = [
-    //     {
-    //         title: 'Total de Recargas',
-    //         subheader: 'año actual',
-    //         total: totalRecargas.reduce((acc, item) => acc + item.monto, 0),
-    //         series: [{ data: [...Array(12)].map((_, i) => getMonto(totalRecargas, 'mes', i + 1)) }]
-
-    //     },
-    //     {
-    //         title: 'Recargas del Mes',
-    //         subheader: 'año actual',
-    //         total: recargasMes.reduce((acc, item) => acc + item.monto, 0),
-    //         series: [{ data: [...Array(31)].map((_, i) => getMonto(recargasMes, 'dia', i + 1)) }]
-    //     },
-    // ]
-
     const { mode } = useColorScheme()
 
-    // Vars
     const _mode = (mode === 'system' ? serverMode : mode) || serverMode
 
-    // Vars
     const theme = useTheme()
     const successColorWithOpacity = rgbaToHex(`rgb(${theme.palette.success.mainChannel} / 0.16)`)
 
@@ -519,7 +458,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
                                 {/* <Typography>Weekly Report</Typography> */}
                             </div>
                             <div className="flex flex-col gap-y-2 items-start">
-                                <Typography variant="h3">{data.length}</Typography>
+                                <Typography variant="h3">{tarjetasInfo.total_usuarios}</Typography>
                                 {/* <Chip variant="tonal" size="small" color="success" label="" /> */}
                             </div>
                         </div>
@@ -535,7 +474,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
                                 <Typography></Typography>
                             </div>
                             <div className="flex flex-col gap-y-2 items-start">
-                                <Typography variant="h3">${total}</Typography>
+                                <Typography variant="h3">${tarjetasInfo.total_monto}</Typography>
                                 {/* <Chip variant="tonal" size="small" color="success" label="+15.2%" /> */}
                             </div>
                         </div>
@@ -552,23 +491,6 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            {/* <Typography className='hidden sm:block'>Show</Typography>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setRows(Number(e.target.value))
-                                    setPage(1)
-                                }
-                                }
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField> */}
-
 
                             <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} />
                             <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} />
