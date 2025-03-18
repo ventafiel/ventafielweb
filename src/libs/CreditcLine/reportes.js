@@ -134,7 +134,7 @@ export const GetClientesReporteConsumo = async (rnc) => {
   const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}');
 
   try {
-    const url = `${lineacredito}/perfilProveedor/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
 
     console.log('URL de la API:', url);
 
