@@ -63,7 +63,7 @@ export const ReporteGetEmpresasPrepago = async () => {
   const {usuarioid} = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
+    const url = `${lineacredito}/perfilProveedor/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
 
     console.log('URL de la API:', url);
 
@@ -100,7 +100,7 @@ export const GetSucursarEmpresa = async () => {
   const { rnc } = JSON.parse(localStorage.getItem('Values') || '{}');
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetSucursarEmpresa?rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilProveedor/GetSucursarEmpresa?rnc=${encodeURIComponent(rnc)}`;
 
     console.log('URL de la API:', url);
 
@@ -134,7 +134,7 @@ export const GetClientesReporteConsumo = async (rnc) => {
   const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}');
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilProveedor/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
 
     console.log('URL de la API:', url);
 
@@ -169,7 +169,7 @@ export const GetOperarioAndTerminales = async (rnc) => {
   const { token } = localStorage.getItem('Token');
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilProveedor/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
 
     console.log('URL de la API:', url);
 
@@ -203,7 +203,7 @@ export const GetGrupoReporteConsumo = async (clienteid) => {
   const { token } = localStorage.getItem('Token');
 
   try {
-    const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`;
+    const url = `${lineacredito}/perfilProveedor/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`;
 
     console.log('URL de la API:', url);
 
@@ -239,7 +239,7 @@ export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
   const { token } = localStorage.getItem('Token');
 
   try {
-    const url = `${lineacredito}/perfilCliente/ReporteSubgrupoConsumo?clienteid=${encodeURIComponent(clienteid)}&areaid=${encodeURIComponent(areaid)}`;
+    const url = `${lineacredito}/perfilProveedor/ReporteSubgrupoConsumo?clienteid=${encodeURIComponent(clienteid)}&areaid=${encodeURIComponent(areaid)}`;
 
     console.log('URL de la API:', url);
 
@@ -274,7 +274,7 @@ export const GetReporteTarjetBienteConsumo = async (clienteid) => {
   const { token } = localStorage.getItem('Token');
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetReporteTarjetBienteConsumo?clienteid=${encodeURIComponent(clienteid)}`;
+    const url = `${lineacredito}/perfilProveedor/GetReporteTarjetBienteConsumo?clienteid=${encodeURIComponent(clienteid)}`;
 
     console.log('URL de la API:', url);
 
