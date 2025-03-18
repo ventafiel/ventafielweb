@@ -49,6 +49,9 @@ export const GetConsumosGPSCards = async params => {
   }
 }
 
+//---------------------------
+//-----Reporte consumo-----//
+
 ///-------Empresa-----//////
 
 export const ReporteGetEmpresasPrepago = async () => {
@@ -152,46 +155,5 @@ export const GetOperarioAndTerminales = async rnc => {
   } catch (error) {
     console.error('Error al obtener los operarios y terminales:', error)
     throw new Error(`Hubo un problema al obtener los operarios y terminales: ${error.message}`)
-  }
-}
-
-// Recargas y pagos
-export const GetRecargasPagoCards = async params => {
-  try {
-    const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargasYPagoCards`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        empresaid: params.empresaid
-      })
-    })
-
-    return respuesta.json()
-  } catch (error) {
-    throw new Error(error)
-  }
-}
-
-export const GetRecargasPagos = async params => {
-  try {
-    const respuesta = await fetch(
-      `${lineacredito}/perfilCliente/ReporteRecargasPagos?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          empresaid: params.empresaid,
-          clienteid: 162
-        })
-      }
-    )
-
-    return respuesta.json()
-  } catch (error) {
-    throw new Error(error)
   }
 }
