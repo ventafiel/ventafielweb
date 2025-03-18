@@ -58,7 +58,7 @@ export const ReporteGetEmpresasPrepago = async () => {
   const {usuarioid} = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
+    const url = `${lineacredito}/perfilProveedor/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
 
    // console.log('URL de la API:', url);
 
@@ -132,7 +132,7 @@ export const GetOperarioAndTerminales = async (rnc) => {
   const { token } = localStorage.getItem('Token');
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilProveedor/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
 
   //  console.log('URL de la API:', url);
 
