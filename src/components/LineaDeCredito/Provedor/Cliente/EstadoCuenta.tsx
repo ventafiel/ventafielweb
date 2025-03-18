@@ -53,8 +53,9 @@ import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { ReporteEstadoDeCuentaClienteDetalle } from '@/libs/CreditcLine/CreditLineCards'
+import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
+import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -89,8 +90,8 @@ const EstadoCuenta = () => {
     const [rowSelection, setRowSelection] = useState({})
 
     //filters
-    const [initDate, setinitDate] = useState<Date | null>(() => new Date())
-    const [endDate, setendDate] = useState<Date | null>(() => new Date())
+    const [mes, setMes] = useState<number>(1)
+    const [year, setYear] = useState<number>(new Date().getFullYear())
 
     //data
     const [params] = useAtom(paramsNavigationLc)
@@ -117,8 +118,8 @@ const EstadoCuenta = () => {
             const res = await ReporteEstadoDeCuentaClienteDetalle({
                 clienteid: params.clienteId,
                 empresaid: params.empresaId,
-                fechaDesde: initDate,
-                fechaHasta: endDate,
+                mes: mes,
+                year: year,
                 rows: rows,
                 page: page
             });
@@ -344,26 +345,8 @@ const EstadoCuenta = () => {
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
 
-                        <AppReactDatepicker
-                            selected={initDate}
-                            id='select-initDate'
-                            onChange={(date: Date) => setinitDate(date)}
-                            placeholderText={'Fecha inicio'}
-                            customInput={
-                                <CustomTextField label={'Fecha inicio'} required fullWidth />
-                            }
-                        />
-
-
-                        <AppReactDatepicker
-                            selected={endDate}
-                            id='select-endDate'
-                            onChange={(date: Date) => setendDate(date)}
-                            placeholderText={'Fecha fin'}
-                            customInput={
-                                <CustomTextField label={'Fecha fin'} required fullWidth />
-                            }
-                        />
+                        <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} />
+                        <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} />
 
                         <Button variant='contained' onClick={() => { getData() }}>Aplicar</Button>
                         <Buttonexport data={{ ...data }} />

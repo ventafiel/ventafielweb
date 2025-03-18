@@ -175,3 +175,12 @@ export interface Tarjetabiente {
   tarjetahabienteid: number;
   nombre:            string;
 }
+
+
+export interface IConsumoTerminales {
+  rnc_empresa: string;
+  fecha_desde: Date;
+  fecha_hasta: Date;
+  terminal:    string;
+  clienteid:   number;
+}

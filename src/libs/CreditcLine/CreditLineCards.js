@@ -81,6 +81,38 @@ export const ReporteRecarga = async params => {
   }
 }
 
+export const ReporteRecargaGeneral = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargaGeneral`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ReporteRecargaGeneralCards = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargaGeneralCards`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const ReporteEstadoDeCuentaClienteDetalle = async params => {
   try {
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteEstadoDeCuentaClienteDetalle`, {
@@ -106,7 +138,7 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
   try {
     const url = `${lineacredito}/perfilProveedor/GetCierres?fecha=${encodeURIComponent(fecha)}&Empresaid=${encodeURIComponent(empresaid)}`
 
-    console.log('URL de la API:', url)
+   // console.log('URL de la API:', url)
 
     const respuesta = await fetch(url, {
       method: 'GET',
@@ -124,7 +156,7 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
 
     const resp = await respuesta.json()
 
-    console.log('Esto es la respuesta: ', resp)
+  //console.log('Esto es la respuesta: ', resp)
 
     return resp
   } catch (error) {
@@ -134,57 +166,62 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid }) => {
 }
 
 //PostReporteTerminales
-
-export const ReporteConsumoTerminales = async params => {
-  const token = localStorage.getItem('Token')
+export const ReporteConsumoTerminales = async (params) => {
+  const token = localStorage.getItem("Token");
 
   if (!params.rnc_empresa || !params.fecha_desde || !params.fecha_hasta) {
-    throw new Error('Faltan parámetros obligatorios')
+    throw new Error("Faltan parámetros obligatorios");
   }
 
   try {
     const body = {
       rnc_empresa: params.rnc_empresa,
       fecha_desde: new Date(params.fecha_desde).toISOString(),
-      fecha_hasta: new Date(params.fecha_hasta).toISOString()
-    }
+      fecha_hasta: new Date(params.fecha_hasta).toISOString(),
+    };
 
-    console.log(body)
+    if (params.terminal) body.terminal = params.terminal;
+    if (typeof params.clienteid === "number") body.clienteid = params.clienteid;
 
-    // if (params.terminal) body.terminal = params.terminal;
-    //if (typeof params.clienteid === 'number') body.clienteid = params.clienteid;
+   // console.log(body);
 
-    const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosTerminales`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify(body)
-    })
+    const respuesta = await fetch(
+      `${lineacredito}/perfilProveedor/GetConsumosTerminales`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      }
+    );
 
     if (!respuesta.ok) {
-      let errorBody
+      let errorBody;
 
       try {
-        errorBody = await respuesta.json()
+        errorBody = await respuesta.json();
       } catch {
-        errorBody = await respuesta.text()
+        errorBody = await respuesta.text();
       }
 
-      throw new Error(`Error en la solicitud: ${respuesta.status} - ${JSON.stringify(errorBody)}`)
+      throw new Error(
+        `Error en la solicitud: ${respuesta.status} - ${JSON.stringify(errorBody)}`
+      );
     }
 
-    const datos = await respuesta.json()
+    const datos = await respuesta.json();
 
-    console.log('esto datos vienen de API:', datos)
+    //console.log("esto datos vienen de API:", datos);
 
-    return datos
+    return datos;
   } catch (error) {
-    console.error('Error en ReporteConsumoTerminales:', error)
-    throw new Error(`No se pudo obtener el reporte: ${error.message}`)
+    console.error("Error en ReporteConsumoTerminales:", error);
+    throw new Error(`No se pudo obtener el reporte: ${error.message}`);
   }
-}
+};
+
 
 //PostReporteTerminales
 
@@ -334,20 +371,17 @@ export async function getResumenConsumoCards(params) {
   }
 }
 
-export const ReporteConsumosDetalleCliente = async (paramsSize, params) => {
+export const ReporteConsumosDetalleCliente = async params => {
   try {
-    const response = await fetch(
-      `${lineacredito}/perfilProveedor/ReporteConsumosDetalleCliente?pageNumber=${paramsSize.pageNumber}&pageSize=${paramsSize.pageSize}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ...params })
-      }
-    )
+    const response = await fetch(`${lineacredito}/perfilProveedor/ReporteConsumosDetalleCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
 
-    return response.json()
+    return await response.json()
   } catch (err) {
     throw new Error(err)
   }

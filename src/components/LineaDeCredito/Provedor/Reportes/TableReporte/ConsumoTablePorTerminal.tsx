@@ -23,6 +23,10 @@ import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 // 1. Definimos el tipo de dato para esta tabla
 export type ConsumoPorTerminalData = {
+  cantidadProductos: number
+  totalConsumo: number
+  impuesto: number
+  tipoConsumo: string
   terminal_nombre: string
   cantidad: number
   monto: number

@@ -1400,7 +1400,8 @@
         "Elapsed time",
         "Id",
         "Total Days",
-        "Days in State"
+        "Days in State",
+        "Seller"
       ]
     },
     "Encabezado": {

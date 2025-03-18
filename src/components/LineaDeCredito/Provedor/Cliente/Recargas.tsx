@@ -69,9 +69,10 @@ import { CircularProgress, Grid } from '@mui/material'
 import LineAreaYearlySalesChart from './Cards/LineAreaYearlySalesChartLinea'
 import { GetCreditLineRechargeCards, ReporteRecarga } from '@/libs/CreditcLine/CreditLineCards'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
+import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
+import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -103,9 +104,6 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const [desde, setDesde] = useState<Date>(new Date())
-  const [hasta, setHasta] = useState<Date>(new Date())
 
   const [rowSelection, setRowSelection] = useState({})
 
@@ -148,6 +146,8 @@ const TableSupport = () => {
   const [rows, setRows] = useState(10)
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
+  const [mes, setMes] = useState<number>(1)
+  const [year, setYear] = useState<number>(new Date().getFullYear())
 
   const _getCreditLineRechargeCards = async () => {
     setLoading(true)
@@ -175,8 +175,8 @@ const TableSupport = () => {
       const res = await ReporteRecarga(
         {
           empresaid: valor.empresaId,
-          fechadesde: desde,
-          fechahasta: hasta,
+          mes: mes,
+          year: year,
           usuarioSeleccionadoId: params.clienteId,
           rnc_cliente: params.rnc_cliente,
           total: total,
@@ -203,8 +203,8 @@ const TableSupport = () => {
       const res = await ReporteRecarga(
         {
           empresaid: valor.empresaId,
-          fechadesde: null,
-          fechahasta: null,
+          mes: mes,
+          year: year,
           usuarioSeleccionadoId: params.clienteId,
           rnc_cliente: params.rnc_cliente,
           total: total,
@@ -460,22 +460,10 @@ const TableSupport = () => {
               </CustomTextField>
 
 
-              <AppReactDatepicker
-                selected={desde}
-                id='select-initDate'
-                onChange={(date: Date) => setDesde(date)}
-                placeholderText='Seleccione la fecha de inicio'
-                customInput={<CustomTextField fullWidth />}
-              />
+              <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} />
+              <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} />
 
 
-              <AppReactDatepicker
-                selected={hasta}
-                id='select-endDate'
-                onChange={(date: Date) => setHasta(date)}
-                placeholderText='Seleccione la fecha de Fin'
-                customInput={<CustomTextField fullWidth />}
-              />
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

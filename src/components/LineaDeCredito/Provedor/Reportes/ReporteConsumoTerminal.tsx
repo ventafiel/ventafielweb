@@ -8,29 +8,21 @@ import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
-
-
-
-
 import { BalanceCard, ProductsCard, StatisticsCard } from './Cards'
-
-
 import type { ConsumoPorTerminalData } from './TableReporte/ConsumoTablePorTerminal'
 import ConsumoTablePorTerminal from './TableReporte/ConsumoTablePorTerminal'
 import { ReporteConsumoTerminales } from '@/libs/CreditcLine/CreditLineCards'
-
-
-const mockDataPorTerminal: ConsumoPorTerminalData[] = [
-  {  terminal_nombre: 'Tennos', cantidad: 10, monto: 1500.75 },
-  
-
-]
+import { ReporteGetEmpresasPrepago, GetClientesReporteConsumo, GetOperarioAndTerminales } from '@/libs/CreditcLine/reportes'
+import type { Empresa, Cliente, Terminale } from '@/types/apps/LineaDeCredito/Reportes'
 
 const ReportePorTerminal = () => {
-
-  const [data, setData] = useState<ConsumoPorTerminalData[]>(mockDataPorTerminal)
-  const [empresa, setEmpresa] = useState('')
-  const [cliente, setCliente] = useState('')
+  const [data, setData] = useState<ConsumoPorTerminalData[]>([])
+  const [empresas, setEmpresas] = useState<Empresa[]>([])
+  const [clientes, setClientes] = useState<Cliente[]>([])
+  const [terminales, setTerminales] = useState<Terminale[]>([])
+  const [selectedRnc, setSelectedRnc] = useState('')
+  const [selectedEmpresa, setSelectedEmpresa] = useState('')
+  const [selectedCliente, setSelectedCliente] = useState('')
   const [fechaDesde, setFechaDesde] = useState('')
   const [fechaHasta, setFechaHasta] = useState(new Date().toISOString().split('T')[0])
   const [terminal, setTerminal] = useState('')
@@ -38,39 +30,97 @@ const ReportePorTerminal = () => {
   const [params, setParams] = useState({
     rows: 10,
     page: 1,
-    total: mockDataPorTerminal.length.toString()
+    total: '0'
   })
 
-  // Limpiar datos al iniciar (puedes omitirlo si prefieres)
+  // Cargar empresas al iniciar el componente
   useEffect(() => {
-    setData([])
+    const fetchEmpresas = async () => {
+      try {
+        const resp = await ReporteGetEmpresasPrepago()
+
+        setEmpresas(resp.empresas || [])
+      } catch (error) {
+        console.error('Error obteniendo empresas:', error)
+      }
+    }
+
+    fetchEmpresas()
   }, [])
-  const { rnc } = JSON.parse(localStorage.getItem('Values')!)
 
+  // Cargar clientes y terminales cuando cambia selectedRnc
   useEffect(() => {
+    const fetchClientesAndTerminales = async () => {
+      if (selectedRnc) {
+        try {
+          // Fetch clientes
+          const clientesResp = await GetClientesReporteConsumo(selectedRnc)
 
-    if (empresa && fechaDesde && fechaHasta) {
-      const fetchReport = async () => {
+          setClientes(clientesResp.clientes || [])
+
+          // Fetch terminales
+          const terminalesResp = await GetOperarioAndTerminales(selectedRnc)
+          
+          setTerminales(terminalesResp.terminales || [])
+        } catch (error) {
+          console.error('Error obteniendo clientes o terminales:', error)
+          setClientes([])
+          setTerminales([])
+        }
+      } else {
+        setClientes([])
+        setTerminales([])
+        setSelectedCliente('') // Resetear cliente cuando no hay RNC
+        setTerminal('') // Resetear terminal cuando no hay RNC
+      }
+    }
+
+    fetchClientesAndTerminales()
+  }, [selectedRnc])
+
+  // Cargar datos del reporte automáticamente cuando cambian los filtros
+  useEffect(() => {
+    const fetchReport = async () => {
+      if (selectedRnc && fechaDesde && fechaHasta) {
         try {
           const reporte = await ReporteConsumoTerminales({
-            rnc_empresa: rnc,
+            rnc_empresa: selectedRnc,
             fecha_desde: fechaDesde,
             fecha_hasta: fechaHasta,
-            terminal: terminal,
-            clienteid: cliente ? Number(cliente) : 0
+            terminal: terminal || undefined,// filtro por terminar funciona por Id
+            clienteid: selectedCliente ? Number(selectedCliente) : 0
           })
 
-          //console.log("fecha:",fechaDesde)
-          //console.log("Datos del reporte:", reporte)
-          setData(reporte)
+          setData(reporte || [])
+          setParams(prev => ({ ...prev, total: (reporte?.length || 0).toString() }))
         } catch (error) {
           console.error("Error al obtener el reporte:", error)
+          setData([]) // Asegurar que data se vacíe si hay error
         }
+      } else {
+        setData([]) // Vaciar datos si faltan parámetros requeridos
       }
-
-      fetchReport()
     }
-  }, [empresa, fechaDesde, fechaHasta, terminal, cliente, rnc])
+
+    fetchReport()
+  }, [selectedRnc, fechaDesde, fechaHasta, terminal, selectedCliente])
+
+  // Manejar cambio de empresa
+  const handleEmpresaChange = (value: string) => {
+    setSelectedEmpresa(value)
+    
+    const empresaSeleccionada = empresas.find(emp => emp.nombre === value)
+
+    if (empresaSeleccionada) {
+      setSelectedRnc(empresaSeleccionada.rnc)
+    } else {
+      setSelectedRnc('')
+    }
+    
+    // Resetear cliente y terminal al cambiar empresa
+    setSelectedCliente('')
+    setTerminal('')
+  }
 
   return (
     <div>
@@ -79,11 +129,11 @@ const ReportePorTerminal = () => {
         <Grid item xs={12} md={3}>
           <StatisticsCard 
             title="Total"
-            value="0.0%"
+            value={data.length > 0 ? `${((data.length / params.rows) * 100).toFixed(1)}%` : '0.0%'}
             icon="shopping-cart"
             iconColor="error"
             chartColor="#f44336"
-            chartData={[40, 20, 60, 30, 70, 40, 50]}
+            chartData={data.map(d => d.totalConsumo || 0)}
           />
         </Grid>
 
@@ -92,34 +142,34 @@ const ReportePorTerminal = () => {
             title="Balance"
             title1v="Prepago"
             title2v="Crédito"
-            Total="$42.5k"
-            SubVtotal="6,440"
-            SubStotal="12,749"
-            porcertaje="18.2%"
-            SubVporcertaje="62.2%"
-            SubSporcertaje="25.5%"
-            valor={62.2} 
+            Total={data.length > 0 ? `$${data.reduce((acc, curr) => acc + (curr.totalConsumo || 0), 0).toFixed(1)}k` : '$0.0k'}
+            SubVtotal={data.filter(d => d.tipoConsumo === 'P').length.toString()}
+            SubStotal={data.filter(d => d.tipoConsumo === 'C').length.toString()}
+            porcertaje={data.length > 0 ? `${(data.reduce((acc, curr) => acc + (curr.totalConsumo || 0), 0) / 100).toFixed(1)}%` : '0.0%'}
+            SubVporcertaje={data.length > 0 ? `${((data.filter(d => d.tipoConsumo === 'P').length / data.length) * 100).toFixed(1)}%` : '0.0%'}
+            SubSporcertaje={data.length > 0 ? `${((data.filter(d => d.tipoConsumo === 'C').length / data.length) * 100).toFixed(1)}%` : '0.0%'}
+            valor={data.length > 0 ? data.reduce((acc, curr) => acc + (curr.totalConsumo || 0), 0) / data.length : 0}
           />
         </Grid>
 
         <Grid item xs={12} md={3}>
           <StatisticsCard 
             title="Impuesto"
-            value="0.0%"
+            value={data.length > 0 ? `${(data.reduce((acc, curr) => acc + (curr.impuesto || 0), 0) / data.length).toFixed(1)}%` : '0.0%'}
             icon="activity"
             iconColor="warning"
             chartColor="#ff9800"
-            chartData={[30, 50, 20, 40, 60, 50, 70]}
+            chartData={data.map(d => d.impuesto || 0)}
           />
         </Grid>
 
         <Grid item xs={12} md={3}>
           <ProductsCard 
             title="Productos"
-            value="0.0k"
+            value={data.length > 0 ? `${(data.reduce((acc, curr) => acc + (curr.cantidadProductos || 0), 0) / 1000).toFixed(1)}k` : '0.0k'}
             icon="chart-pie"
             chartColor="#4caf50"
-            chartData={[60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]}
+            chartData={data.map(d => d.cantidadProductos || 0)}
           />
         </Grid>
       </Grid>
@@ -137,13 +187,16 @@ const ReportePorTerminal = () => {
               <CustomTextField
                 select
                 label="Empresa"
-                value={empresa}
-                onChange={e => setEmpresa(e.target.value)}
+                value={selectedEmpresa}
+                onChange={e => handleEmpresaChange(e.target.value)}
                 fullWidth
               >
-                <MenuItem value="Empresa 1">Temenos Business (1222)</MenuItem>
-                <MenuItem value="Empresa 2">Empresa 2</MenuItem>
-                <MenuItem value="Empresa 3">Empresa 3</MenuItem>
+                <MenuItem value="">Seleccionar empresa</MenuItem>
+                {empresas.map(empresa => (
+                  <MenuItem key={empresa.rnc} value={empresa.nombre}>
+                    {empresa.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
@@ -151,13 +204,17 @@ const ReportePorTerminal = () => {
               <CustomTextField
                 select
                 label="Cliente"
-                value={cliente}
-                onChange={e => setCliente(e.target.value)}
+                value={selectedCliente}
+                onChange={e => setSelectedCliente(e.target.value)}
                 fullWidth
+                disabled={!selectedRnc} // Solo depende de selectedRnc
               >
-                <MenuItem value="1">Cliente A</MenuItem>
-                <MenuItem value="2">Cliente B</MenuItem>
-                <MenuItem value="3">Cliente C</MenuItem>
+                <MenuItem value="">Todos</MenuItem>
+                {clientes.map(cliente => (
+                  <MenuItem key={cliente.clienteid} value={cliente.clienteid.toString()}>
+                    {cliente.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
@@ -190,11 +247,14 @@ const ReportePorTerminal = () => {
                 value={terminal}
                 onChange={e => setTerminal(e.target.value)}
                 fullWidth
+                disabled={!selectedRnc} // Solo depende de selectedRnc
               >
-                <MenuItem value="Terminal A">Terminal A</MenuItem>
-                <MenuItem value="Terminal B">Terminal B</MenuItem>
-                <MenuItem value="Terminal C">Terminal C</MenuItem>
-                <MenuItem value="Terminal D">Terminal D</MenuItem>
+                <MenuItem value="">Todas</MenuItem>
+                {terminales.map(term => (
+                  <MenuItem key={term.idTerminal} value={term.idTerminal.toString()}>
+                    {term.terminal || `Terminal ${term.idTerminal}`}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 

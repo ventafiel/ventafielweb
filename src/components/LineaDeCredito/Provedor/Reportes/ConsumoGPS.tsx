@@ -52,7 +52,6 @@ import React from 'react'
 
 import Button from '@mui/material/Button'
 
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 import ConsumoGPSCards from './Cards/ConsumoGPSCards'
@@ -61,6 +60,8 @@ import { type ConsumoGPS, type SubGrupo, type Empresas, type Grupo, type Cliente
 
 
 import { GetConsumosGPS, GetConsumosGPSCards, GetConsumosReportes } from '@/libs/CreditcLine/reportes'
+import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
+import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -106,9 +107,6 @@ const ConsumoGPS = () => {
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [empresas, setEmpresas] = useState<Empresas[]>([]);
   const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
-
-  const [fechaInicio, setFechaInicio] = useState<Date>(new Date());
-  const [fechaTermino, setFechaTermino] = useState<Date>(new Date());
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [total, setTotal] = useState(0)
 
@@ -138,24 +136,24 @@ const ConsumoGPS = () => {
   })
 
   const [filtros, setFiltros] = useState({
-    sucursal: 'Todos',
+    sucursal: '0',
     terminal: 0,
-    operario: 0,
+    operario: '0',
     tarjetaHabienteId: 0,
     grupo: 0,
     cliente: 0,
     empresa: valor.rnc,
-    fechaInicio: '',
-    fechaTermino: '',
+    mes: 1,
+    year: new Date().getFullYear(),
     busqueda: '',
     subGrupo: 0,
-    consumoxPagina: 30,
     formaPago: '0',
-    tipoConsumo: 0,
+    tipoConsumo: '0',
     status: '0',
     rows: 10,
     page: 1
   })
+
 
   const [rowSelection, setRowSelection] = useState({})
 
@@ -189,7 +187,7 @@ const ConsumoGPS = () => {
       setSucursales(res.sucursales || [])
       setClientes(res.clientes || [])
       setOperarios(res.operarios || [])
-      setGrupos(res.grupos || [])
+      setGrupos(res?.grupos || [])
       setTerminales(res.terminales || [])
       setTarjetasHabientes(res.tarjetasHabiente || [])
       setEmpresas(res.empresas || [])
@@ -206,12 +204,15 @@ const ConsumoGPS = () => {
 
       const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
       const sGrupos = res.subGrupos as SubGrupo[] || []
+      const grupos = res.grupos as Grupo[] || []
 
       setTarjetasHabientes(tarjetas)
       setSubgrupos(sGrupos)
+      setGrupos(grupos)
 
-      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid
-      filtros.subGrupo = sGrupos[0].subgrupoid
+      filtros.tarjetaHabienteId = tarjetas[0].tarjetahabienteid || 0
+      filtros.subGrupo = sGrupos[0].subgrupoid || 0
+      filtros.grupo = grupos[0].idGrupo || 0
 
     } catch (error) {
       console.error(error)
@@ -619,7 +620,6 @@ const ConsumoGPS = () => {
                 size='medium'
                 variant='contained'
                 onClick={() => {
-                  getConsumosGPS();
                 }}
               >
                 <i className='tabler-refresh text-xl' />
@@ -669,7 +669,7 @@ const ConsumoGPS = () => {
                   }))
                 }}
               >
-                <MenuItem key={'Todos'} value={'Todos'}>
+                <MenuItem key={0} value={'0'}>
                   Todos
                 </MenuItem>
                 {sucursales?.map(option => (
@@ -714,7 +714,7 @@ const ConsumoGPS = () => {
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    operario: Number(e.target.value)
+                    operario: String(e.target.value)
                   }))
                 }}
               >
@@ -722,7 +722,7 @@ const ConsumoGPS = () => {
                   Todos
                 </MenuItem>
                 {operarios?.map(option => (
-                  <MenuItem key={option.operarioId} value={option.operarioId}>
+                  <MenuItem key={option.operarioId} value={option.operario}>
                     {option.operario}
                   </MenuItem>
                 ))}
@@ -730,39 +730,22 @@ const ConsumoGPS = () => {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <AppReactDatepicker
-                placeholderText='Ingrese la fecha de Inicio'
-                selected={fechaInicio}
-                boxProps={{ className: 'is-full' }}
-                id='payment-date'
-                onChange={(e) => {
-                  setFechaInicio(e as Date)
-
-                  setFiltros((prevValue) => ({
-                    ...prevValue,
-                    fechaInicio: String(e)
-                  }))
-                }}
-                customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-              />
+              <MonthSelector2
+                onMonthChange={
+                  (e) => {
+                    setFiltros((prev) => ({
+                      ...prev,
+                      mes: e
+                    }))
+                  }} />
             </Grid>
-
             <Grid item xs={12} sm={6} md={3}>
-              <AppReactDatepicker
-                placeholderText='Ingrese la fecha de Termino'
-                selected={fechaTermino}
-                boxProps={{ className: 'is-full' }}
-                id='payment-date'
-                onChange={(e) => {
-                  setFechaTermino(e as Date)
-
-                  setFiltros((prevValue) => ({
-                    ...prevValue,
-                    fechaTermino: String(e)
-                  }))
-                }}
-                customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-              />
+              <YearSelector2 onYearChange={(e) => {
+                setFiltros((prev) => ({
+                  ...prev,
+                  year: e
+                }))
+              }} />
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
@@ -795,13 +778,10 @@ const ConsumoGPS = () => {
                 <MenuItem key={0} value={'0'}>
                   Todos
                 </MenuItem>
-                <MenuItem key={1} value={'1'}>
-                  Sin Facturar
+                <MenuItem key={2} value={'EMI'}>
+                  Emitidos
                 </MenuItem>
-                <MenuItem key={2} value={'2'}>
-                  Facturados
-                </MenuItem>
-                <MenuItem key={3} value={'3'}>
+                <MenuItem key={3} value={'ANU'}>
                   Anulados
                 </MenuItem>
 
@@ -885,13 +865,13 @@ const ConsumoGPS = () => {
             <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
                 select
-                value={filtros.formaPago}
+                value={filtros.tipoConsumo}
                 fullWidth
                 label='Tipo de consumo'
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    formaPago: e.target.value
+                    tipoConsumo: e.target.value
                   }))
                 }}
               >
@@ -909,23 +889,23 @@ const ConsumoGPS = () => {
             <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
                 select
-                value={filtros.tipoConsumo}
+                value={filtros.formaPago}
                 fullWidth
                 label='Forma de consumir'
                 onChange={(e) => {
                   setFiltros((prevValue) => ({
                     ...prevValue,
-                    tipoConsumo: Number(e.target.value)
+                    formaPago: e.target.value
                   }))
                 }}
               >
-                <MenuItem key={0} value={0}>
+                <MenuItem key={0} value={'0'}>
                   Todos
                 </MenuItem>
-                <MenuItem key={1} value={1}>
+                <MenuItem key={1} value={'1'}>
                   Tarjeta
                 </MenuItem>
-                <MenuItem key={2} value={2}>
+                <MenuItem key={2} value={'2'}>
                   Tickets
                 </MenuItem>
               </CustomTextField>
@@ -955,36 +935,6 @@ const ConsumoGPS = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <CustomTextField
-                select
-                value={filtros.consumoxPagina}
-                fullWidth
-                label='Consumos por página'
-                onChange={(e) => {
-                  setFiltros((prevValue) => ({
-                    ...prevValue,
-                    consumoxPagina: Number(e.target.value)
-                  }))
-                }}
-              >
-                <MenuItem key={1} value={30}>
-                  30
-                </MenuItem>
-                <MenuItem key={2} value={50}>
-                  50
-                </MenuItem>
-                <MenuItem key={3} value={100}>
-                  100
-                </MenuItem>
-                <MenuItem key={4} value={200}>
-                  200
-                </MenuItem>
-                <MenuItem key={5} value={300}>
-                  300
-                </MenuItem>
-              </CustomTextField>
-            </Grid>
           </Grid>
         </CardContent>
 
@@ -1011,7 +961,20 @@ const ConsumoGPS = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { getConsumosGPS() }}>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto'
+              onClick={() => {
+                if (filtros.cliente == 0) {
+                  setFiltros((p) => ({
+                    ...p,
+                    tarjetaHabienteId: 0,
+                    subGrupo: 0,
+                    grupo: 0
+                  }))
+                }
+
+                getConsumosGPS();
+
+              }}>
               Buscar
             </Button>
             <Buttonexport data={data} />

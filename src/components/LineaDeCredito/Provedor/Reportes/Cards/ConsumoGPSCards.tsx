@@ -1,6 +1,8 @@
 
 import SalesOverviewv2 from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
+import { formatNumber } from '@/utils/formatNumber'
+import { getPercentage } from '@/utils/getPercentage'
 import { Grid } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 
@@ -21,38 +23,6 @@ interface props {
 
 const ConsumoGPSCards = ({ dataC }: props) => {
     const theme = useTheme()
-
-
-    function formatNumber(num: number): string {
-
-        if (num >= 1000000) {
-            return `${(num / 1000000).toFixed(0)}M`
-
-        } else if (num >= 1000) {
-            return `${(num / 1000).toFixed(0)}K`
-
-        } else if (num >= 1000000) {
-            return `${(num / 1000000).toFixed(0)}B`
-        } else {
-            return String(num)
-        }
-    }
-
-
-
-    function getPercentage(firstNumber: number, secondNumber: number): { firstNumber: number, secondNumber: number, higher: number } {
-        const div = firstNumber + secondNumber;
-
-        firstNumber = ((firstNumber) / div) * 100
-        firstNumber = Math.round(firstNumber * 10) / 10
-
-        secondNumber = ((secondNumber) / div) * 100
-        secondNumber = Math.round(secondNumber * 10) / 10
-
-        const higher = (firstNumber >= secondNumber) ? firstNumber : secondNumber
-
-        return { firstNumber, secondNumber, higher }
-    }
 
     return (
         <>
