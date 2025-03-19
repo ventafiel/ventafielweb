@@ -137,18 +137,14 @@ const CalificacionServicio = () => {
 
     const getSucursales = async () => {
         try {
-            setIsLoading(true);
-
             const sucursales = await GetSucursalesByRncReal({
                 rnc_real: valor.rnc
             });
 
             setSucursales(sucursales as Sucursal[])
 
-
         } catch (error) {
             console.error(error)
-            setIsLoading(false);
             setSucursales([]);
         }
     }

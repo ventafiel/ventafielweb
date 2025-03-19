@@ -30,11 +30,13 @@ export function Compras(locale: string): RouteItem[] {
   return [
     { name: translations.Compras.Ordenes, route: '/Shopping/Ordenes' },
     { name: translations.Compras.Clientes, route: '/Shopping/Clientes' },
+    { name: translations.Compras.Usuarios, route: '/Shopping/Usuarios' },
 
     // { name: translations.Compras.Crear, route: '/Shopping' },
     { name: translations.Compras.Categoria, route: '/Shopping/Categoria' },
     { name: translations.Compras.Productos, route: '/Shopping/Productos' },
     { name: translations.Compras.Reportes, route: '/Shopping/Reportes' },
+
     { name: translations.Compras.Satisfaccion, route: '/Shopping/Satisfaccion' },
     { name: translations.Compras.Delivery, route: '/Shopping/Delivery' },
 

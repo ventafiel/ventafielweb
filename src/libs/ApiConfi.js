@@ -20,7 +20,7 @@
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
-// export const Ecommerce = 'https://localhost:7061/api'
+export const Ecommerce = 'https://localhost:7061/api'
 
 //export const CrmApi = 'https://localhost:7161/api'
 
@@ -30,13 +30,13 @@
 
 // export const SorteoApI = 'https://localhost:7015/api'
 
-// export const EmpresaApI = 'https://localhost:7060/api'
+//export const EmpresaApI = 'https://localhost:7060/api'
 
 // export const CardNetApi = 'https://localhost:7169/api'
 
 // export const MagyNetApi = "http://localhost:44308/api"
 
-export const lineacredito = 'https://localhost:7144/api'
+//export const lineacredito = 'https://localhost:7144/api'
 
 //export const lineacredito = 'https://localhost:7144/api'
 
@@ -54,7 +54,7 @@ export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
 export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
 
-//export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
+export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
 
 export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/api'
 
@@ -70,7 +70,7 @@ export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
 export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
-export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
+//export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
 export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
