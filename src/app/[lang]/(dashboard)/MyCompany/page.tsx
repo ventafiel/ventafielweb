@@ -73,14 +73,14 @@ export default function MyCompany() {
       <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '1000px' }}>
         <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
           <Tab label='Generales' {...a11yProps(0)} />
-          <Tab
+          {/* <Tab
             label='Metodos De Pagos'
             {...a11yProps(1)}
             className='step-3'
             onClick={() => {
               setCurrentStep(3)
             }}
-          />
+          /> */}
           <Tab
             label='Contactos'
             {...a11yProps(2)}
