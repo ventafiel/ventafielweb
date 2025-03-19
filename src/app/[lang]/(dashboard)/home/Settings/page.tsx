@@ -14,7 +14,8 @@ import {
   Alert,
   Snackbar,
   Typography,
-  InputAdornment
+  InputAdornment,
+  MenuItem
 } from '@mui/material'
 
 // import{  Button} from '@mui/material'
@@ -38,6 +39,7 @@ import { useParams } from 'next/navigation'
 
 //TOUR
 import { useTour } from '@reactour/tour'
+import CustomTextField from '@/@core/components/mui/TextField'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -341,8 +343,27 @@ const Page = () => {
                       }}
                     ></TextField>
                   </div>
+
                   <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
+                      Limpieza y vencimiento de Puntos
+                    </Typography>
+                    <CustomTextField
+                      select
+                      className='is-[150px]'
+                      value={'0'}
+                      onChange={() => { }}
+                    >
+                      <MenuItem value='0'>Mensual</MenuItem>
+                      <MenuItem value='1'>Trimestral</MenuItem>
+                      <MenuItem value='2'>Semestral</MenuItem>
+                      <MenuItem value='3'>Anual</MenuItem>
+                    </CustomTextField>
+                  </div>
+
+
+                  {/* <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  <Typography className='font-medium' color='text.primary'>
                       {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .FechaParaLimpiarPuntos
@@ -355,7 +376,6 @@ const Page = () => {
                       onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
                     ></TextField>
                   </div>
-
                   <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer}
@@ -366,7 +386,7 @@ const Page = () => {
                       value={value?.dias_vencer_puntos || 0}
                       onChange={e => setValue({ ...value, dias_vencer_puntos: Number(e.target.value) })}
                     ></TextField>
-                  </div>
+                  </div>*/}
                 </CardContent>
               </Card>
             </Grid>
