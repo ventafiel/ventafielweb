@@ -1,27 +1,37 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
-// Next Imports
+// // Next Imports
+// import Link from 'next/link'
+// import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
+
+// import CardHeader from '@mui/material/CardHeader'
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
+
+// import Grid from
+// import Chip from '@mui/material/Chip'
+// import Checkbox from '@mui/material/Checkbox'
+
+// import IconButton from '@mui/material/IconButton'
+
+// import { styled } from '@mui/material/styles'
+import TablePagination from '@mui/material/TablePagination'
+import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 
-import TablePagination from '@mui/material/TablePagination'
-
-
-import React from 'react'
+// import Grid from '@mui/material/Grid'
 
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
+    createColumnHelper,
     flexRender,
     getCoreRowModel,
     useReactTable,
@@ -30,26 +40,58 @@ import {
     getFacetedUniqueValues,
     getFacetedMinMaxValues,
     getPaginationRowModel,
-    getSortedRowModel,
-    createColumnHelper
+    getSortedRowModel
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-import Buttonexport from '@/components/utils/Buttonexport'
+// Type Imports
+// import type { ThemeColor } from '@core/types'
+// import type { UsersType } from '@/types/apps/userTypes'
 
+// import type { Locale } from '@configs/i18n'
+
+// Component Imports
+//import TableFilters from './TableFilters'
+//import AddUserDrawer from './AddUserDrawer'
+// import OptionMenu from '@core/components/option-menu'
+import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
+import CustomAvatar from '@core/components/mui/Avatar'
 
+// // Util Imports
+// import { getInitials } from '@/utils/getInitials'
+
+// import { getLocalizedUrl } from '@/utils/i18n'
+
+// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
+//import FiltersGanadoresSorteo from '@/app/[lang]/(dashboard)/Sorteo/GanadoresSorteo/filtersGamdoresSorteo'
+import { Button, CardHeader, Chip } from '@mui/material'
+import Buttonexport from '@/components/utils/Buttonexport'
+import DialogCrearCliente from './DialogCrearCliente'
+import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
 
-import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { CircularProgress } from '@mui/material'
-import type { OrdersByClientsType } from '@/types/apps/Shopping/ClientesTypes'
+// import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
 import OptionMenu from '@/@core/components/option-menu'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import Alert from '@mui/material/Alert'
 
-import { GetOrdersByClients } from '@/libs/Ecommerce/UsersPurchasesApi'
+// import CustomAvatar from '@/@core/components/mui/Avatar'
+// import { getInitials } from '@/utils/getInitials'
+
+// import { TraduccionPages } from '@/utils/TraduccionPages'
+// import Buttonexport from '../utils/Buttonexport'
+
+// import AddNewProductDialog from './AddNewProduct'
+
+// import CardsGanadoresSorteo from './cardsGanadoresSorteo'
+// import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
+// import Table from '@mui/material/Table'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -60,9 +102,20 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = OrdersByClientsType & {
+type UsersTypeWithAction = any & {
     action?: string
 }
+
+// type UserRoleType = {
+//   [key: string]: { icon: string; color: string }
+// }
+
+// type UserStatusType = {
+//   [key: string]: ThemeColor
+// }
+
+// Styled Components
+// const Icon = styled('i')({})
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     // Rank the item
@@ -77,178 +130,249 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
+const DebouncedInput = ({
+    value: initialValue,
+    onChange,
+    debounce = 500,
+    ...props
+}: {
+    value: string | number
+    onChange: (value: string | number) => void
+    debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+    // States
+    const [value, setValue] = useState(initialValue)
 
-const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
+    useEffect(() => {
+        setValue(initialValue)
+    }, [initialValue])
 
-const TableUsuarios = () => {
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            onChange(value)
+        }, debounce)
+
+        return () => clearTimeout(timeout)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value])
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
+// Column Definitions
+const columnHelper = createColumnHelper<UsersTypeWithAction>()
+
+const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
+    const params = useParams()
+    const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+
+    // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
+
+    // States
+    // const [addUserOpen, setAddUserOpen] = useState(false)
     const [rowSelection, setRowSelection] = useState({})
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [data, setData] = useState(...[tableData])
+    const [globalFilter, setGlobalFilter] = useState('')
+    const [updateTrigger, setUpdateTrigger] = useState(false)
 
-    //filters
+    const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+        null
+    )
 
-    //data
-    const valor = JSON.parse(localStorage.getItem('Values')!)
+    const [open, setOpen] = useState<boolean>(false)
 
-    //const [params] = useAtom(paramsNavigationLc)
+    const handleClose = () => {
+        setOpen(false)
+    }
 
-    const [data, setData] = useState<OrdersByClientsType[]>([]);
+    const handleCloseUpdate = () => {
+        setUpdateTrigger(!updateTrigger)
+        setOpen(false)
+    }
 
-    //pagination
-    const [page, setPage] = useState(1)
-    const [rows, setRows] = useState(10)
+    const [type, setType] = useState<number>(0)
+    const [dataCliente, setDataCliente] = useState<ClientesTypes>()
 
-    const [isLoading, setIsLoading] = useState<Boolean>(false)
-    const [search, setSearch] = useState('')
-
-
-    //cards
-    const [total, setTotal] = useState(0)
-
-    const getData = async () => {
-        try {
-            setIsLoading(true);
-
-            const res = await GetOrdersByClients({
-                empresaid: valor.empresaId,
-                search: search,
-                rows: rows,
-                page: page
-            });
-
-            setData(res.clientes as OrdersByClientsType[]);
-            setTotal(res.total || 0)
-            setIsLoading(false);
-
-
-        } catch (error) {
-            console.error(error)
-            setData([]);
-            setIsLoading(false);
-        }
-
-
+    const handleClickOpen = (rowdata: any, type: number) => {
+        setType(type)
+        setOpen(true)
+        setDataCliente(rowdata)
     }
 
     useEffect(() => {
-        getData();
-    }, [page, rows])
+        const params = {
+            empresaid: empresaId
+        }
+
+        GetClientes(params)
+            .then(result => {
+                setData(result)
+            })
+            .catch(error => {
+                console.error('Error fetching states:', error)
+            })
+    }, [empresaId, updateTrigger])
 
 
-    const [globalFilter, setGlobalFilter] = useState('')
+    const EditHabilitar = async (row: ClientesTypes) => {
+        try {
+            const nuevoEstado = !row.isEnable
 
-    const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
+            await EditIsEnable({
+                idProfile: row.idProfile,
+                empresaId: row.empresaId,
+                nombre: row.nombre,
+                Apellido: row.apellido,
+                correo: row.correo,
+                password: row.contraseña,
+                confirmPassword: row.contraseña,
+                imageUrl: row.imageUrl,
+                Direccion: row.direccion,
+                Telefono: row.telefono,
+                cedula: row.cedula,
+                isEnable: nuevoEstado
+            }).then(resp => {
+
+                setAlert({ severity: 'success', message: (resp) })
+                window.location.reload()
+            })
+
+
+        } catch (error) {
+            console.error('Error al actualizar el estado habilitado:', error)
+        }
+    }
+
+
+
+    const columns = useMemo<ColumnDef<UsersTypeWithAction, ClientesTypes>[]>(
         () => [
-            {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
-                cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
-                    />
-                )
-            },
-            {
-                id: 'select',
+            columnHelper.accessor('acciones', {
                 header: () => (
-                    ''
+                    <div className='flex items-center'>
+                        <i className='tabler-dots-vertical text-[22px]' />
+                    </div>
                 ),
+
                 cell: ({ row }) => (
-                    <div>
-                        <div style={{ display: 'inline-block', marginRight: '10px' }}>
-                            <OptionMenu
-                                iconClassName='text-[22px] text-textSecondary'
-                                options={[
-                                    {
-                                        text: ' Ver empresa',
-                                        icon: 'tabler-calendar text-[22px]',
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                        },
-                                        menuItemProps: {
-                                            disabled: false,
-                                            onClick: () => {
-                                                console.error(row)
-                                            }
+                    <div className='flex items-center'>
+                        <OptionMenu
+                            iconClassName='text-[22px] text-textSecondary step-12'
+                            tourClass='step-13'
+                            tourProps={12}
+                            options={[
+                                {
+                                    text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
+                                    icon: 'tabler-edit text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary ',
+                                        onClick: async () => {
+                                            handleClickOpen(row.original, 1)
+                                        }
+                                    }
+                                },
+                                {
+                                    text: row.original.isEnable
+                                        ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Deshabilitar
+                                        : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
+                                    icon: row.original.isEnable
+                                        ? 'tabler-user-off text-[22px]'
+                                        : 'tabler-user-check text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+
+                                            await EditHabilitar(row.original);
 
                                         }
                                     }
-                                ]}
-                            />
-                        </div>
-                        <div style={{ display: 'inline-block' }}>
-                            <Typography className='font-medium' color='text.primary'></Typography>
-                        </div>
+                                }
+                            ]}
+                        />
                     </div>
                 )
-            },
 
-            columnHelper.accessor('nombreCliente', {
-                header: 'NOMBRE',
+            }),
+
+            columnHelper.accessor('nombre', {
+                header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre,
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
+                    <div className='flex items-center gap-4'>
+                        {getAvatar({ imageUrl: row.original.imageUrl, nombre: row.original.nombre })}
                         <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombreCliente}
+                            <Typography color='text.primary' className='font-medium'>
+                                {row.original.nombre} {row.original.apellido}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('cantidadCompras', {
-                header: 'CANTIDAD DE COMPRAS',
+            columnHelper.accessor('correo', {
+                header: 'Correo',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
+                    <div className='flex items-center gap-4'>
                         <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.cantidadCompras}
+                            <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                                {row.original.correo}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('montoComprado', {
-                header: 'MONTO COMPRADO',
+            columnHelper.accessor('telefono', {
+                header: 'Telefono',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
+                    <div className='flex items-center gap-4'>
                         <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                ${row.original.montoComprado}
+                            <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                                {row.original.telefono}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('ultimaCompra', {
-                header: 'ULTIMA COMPRA',
+            columnHelper.accessor('direccion', {
+                header: 'Direccion',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
+                    <div className='flex items-center gap-4'>
                         <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.ultimaCompra}
+                            <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                                {/* {row.original.pais}
+                <br />
+                {row.original.estado}
+                <br /> */}
+                                {row.original.direccion}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('isEnable', {
+                header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitado,
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-4'>
+                        <div className='flex flex-col'>
+                            <Typography color='text.primary' className='font-medium'>
+                                {row.original.isEnable === true ? (
+                                    <Chip label='Si' color='success' size='small' variant='tonal' />
+                                ) : row.original.isEnable === false ? (
+                                    <Chip label='No' color='secondary' size='small' variant='tonal' />
+                                ) : (
+                                    <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
+                                )}
                             </Typography>
                         </div>
                     </div>
                 )
             })
         ],
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         []
     )
 
-
     const table = useReactTable({
-        data: data as OrdersByClientsType[],
+        data: data as ClientesTypes[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -262,7 +386,8 @@ const TableUsuarios = () => {
                 pageSize: 10
             }
         },
-        enableRowSelection: true,
+        enableRowSelection: true, //enable row selection for all rows
+        // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
         globalFilterFn: fuzzyFilter,
         onRowSelectionChange: setRowSelection,
         getCoreRowModel: getCoreRowModel(),
@@ -275,48 +400,80 @@ const TableUsuarios = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
+    const getAvatar = (params: Pick<ClientesTypes, 'imageUrl' | 'nombre'>) => {
+        const { imageUrl } = params
+
+        if (imageUrl) {
+            return <CustomAvatar src={imageUrl} skin='light' size={34} />
+        } else {
+            return (
+                <CustomAvatar skin='light' size={34}>
+                    {/* {getInitials(nombre as string)} */}
+                </CustomAvatar>
+            )
+        }
+    }
+
     return (
-
         <>
-            <Card className='mt-5'>
-                <CardContent className='mt-5'>
+            {alert && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        zIndex: 9999,
+                        padding: '10px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        pointerEvents: 'none'
+                    }}
+                >
+                    <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+                        {alert.message}
+                    </Alert>
+                </div>
+            )}
+            <Card>
+                <DialogCrearCliente
+                    open={open}
+                    onCloseUpdate={handleCloseUpdate}
+                    onClose={handleClose}
+                    data={dataCliente}
+                    type={type}
+                />
+                <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.ListadoClientes} />
+                <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
+                    <DebouncedInput
+                        value={globalFilter ?? ''}
+                        onChange={value => setGlobalFilter(String(value))}
+                        placeholder='Buscar'
+                        className='is-full sm:is-auto'
+                    />
 
-                </CardContent>
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setPage(1)
-                                    setRows(Number(e.target.value))
-                                }}
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
-                        </div>
-                    </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
                         <CustomTextField
-                            label='Buscar'
-                            variant='outlined'
-                            placeholder='Ingrese una busqueda'
-                            className='is-[250px]'
-                            onChange={(e) => { setSearch(e.target.value) }}
-                        />
-
-
-                        <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
-                        <Buttonexport data={{ ...data }} />
+                            select
+                            value={table.getState().pagination.pageSize}
+                            onChange={e => table.setPageSize(Number(e.target.value))}
+                            className='is-[70px]'
+                        >
+                            <MenuItem value='10'>10</MenuItem>
+                            <MenuItem value='25'>25</MenuItem>
+                            <MenuItem value='50'>50</MenuItem>
+                        </CustomTextField>
+                        <Buttonexport data={data != null ? data : []} />
+                        <Button
+                            className='step-9'
+                            variant='contained'
+                            startIcon={<i className='tabler-plus' />}
+                            onClick={() => handleClickOpen(null, 0)}
+                        >
+                            {TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Crear}
+                        </Button>
                     </div>
-                </CardContent>
+                </div>
                 <div className='overflow-x-auto'>
                     <table className={tableStyles.table}>
                         <thead>
@@ -350,7 +507,7 @@ const TableUsuarios = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {(isLoading) ? <CircularProgress disableShrink /> : 'No data'}
+                                        No data available
                                     </td>
                                 </tr>
                             </tbody>
@@ -373,25 +530,16 @@ const TableUsuarios = () => {
                     </table>
                 </div>
                 <TablePagination
-                    component={() =>
-                        <TablePaginationComponentv2
-                            table={table}
-                            total={total}
-                            onChange={(e) => {
-                                setPage(Number(e))
-                            }}
-                            selectedPage={page}
-                        />}
+                    component={() => <TablePaginationComponent table={table} />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setPage(page)
                     }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
+            {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
         </>
     )
 }
