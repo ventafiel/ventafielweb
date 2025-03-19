@@ -114,6 +114,15 @@ export interface Sucursales {
   nombre: string
 }
 
+export interface ClientesDeSucursales {
+  clientes: Cliente[]
+}
+
+export interface Cliente {
+  clienteid: number
+  nombre: string
+}
+
 export interface OperarioAndTerminales {
   terminales: Terminale[]
   operarios: Operario[]
@@ -124,12 +133,28 @@ export interface Terminale {
   terminal: null | string
 }
 
-export interface ClientesDeSucursales {
-  clientes: Cliente[]
+export interface GrupoClientes {
+  clienteid: number
+  grupoid: number
+  subgrupoid: number
+  nombre: string
 }
 
-export interface Cliente {
-  clienteid: number
+export interface SubGrupoReporte {
+  subgrupo: Subgrupo[]
+}
+
+export interface Subgrupo {
+  subareaid: number
+  nombre: string
+}
+
+export interface TarjetabienteCliente {
+  tarjetabiente: Tarjetabiente[]
+}
+
+export interface Tarjetabiente {
+  tarjetahabienteid: number
   nombre: string
 }
 
@@ -139,9 +164,4 @@ export interface IConsumoTerminales {
   fecha_hasta: Date
   terminal: string
   clienteid: number
-}
-
-export interface RecargasPagoCards {
-  productos: number
-  monto: number
 }
