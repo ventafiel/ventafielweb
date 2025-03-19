@@ -266,7 +266,7 @@ const Page = () => {
                     ></TextField>
                   </div>
 
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  {/*               <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
@@ -279,9 +279,9 @@ const Page = () => {
                       value={value.cantidad_punto_regalar}
                       onChange={e => setValue({ ...value, cantidad_punto_regalar: Number(e.target.value) })}
                     ></TextField>
-                  </div>
+                  </div>*/}
 
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  {/*                 <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
@@ -294,7 +294,7 @@ const Page = () => {
                       value={value?.puntos_referimiento || 0}
                       onChange={e => setValue({ ...value, puntos_referimiento: Number(e.target.value) })}
                     ></TextField>
-                  </div>
+                  </div>*/}
                   <FormControlLabel
                     control={
                       <Switch
