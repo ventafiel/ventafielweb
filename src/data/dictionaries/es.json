@@ -75,8 +75,8 @@
         "Año": "Año",
         "Mes": "Mes",
         "Sucursal": "Sucursal",
-        "Montoparacalcularpuntos": "Monto Mínimo de Consumo para emisión de Puntos",
-        "Cantidaddepuntosregalar": "Cantidad de puntos a regalar",
+        "Montoparacalcularpuntos": "Monto para calcular puntos",
+        "Cantidaddepuntosregalar": "Puntos a regalar",
         "PuntosporReferimiento": "Puntos por referimiento",
         "ValordeCadaPunto": "Valor de cada punto",
         "MontoparaEmitirBoletos": "Monto para emitir boletos",
@@ -740,6 +740,7 @@
   },
   "Compras": {
     "Crear": "Crear",
+    "Usuarios": "Usuarios",
     "Clientes": "Clientes",
     "telefono": "Telefrono",
     "sexo": "Sexo",
@@ -910,7 +911,7 @@
         "Repetir": "Repetir Contraseña",
         "Habilitar": "Habilitar",
         "Deshabilitar": "Deshabilitar",
-        "ListadoClientes": "Listado de Clientes",
+        "ListadoClientes": "Listado de Usuarios",
         "Esunacategoriaprincipal": "Es una categoria principal?"
       },
       "Reportes": {
