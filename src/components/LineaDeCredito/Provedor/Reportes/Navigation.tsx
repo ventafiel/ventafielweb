@@ -19,7 +19,6 @@ const CalificacionServicio = dynamic(() => import('@/components/LineaDeCredito/P
 const ReporteCierreDeTurno = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteCierreDeTurno'))
 const ReporteRecargas = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteRecargas'))
 const ConsumoGPS = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ConsumoGPS'))
-const RecargasPagos = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/RecargasPagos'))
 
 
 // Vars
@@ -31,9 +30,7 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
     ReporteCierreDeTurno: <ReporteCierreDeTurno />,
     ResumenConsumos: <ResumenConsumos />,
     ReporteRecargas: <ReporteRecargas serverMode={'light'} />,
-    ConsumoGPS: <ConsumoGPS />,
-    RecargasPago: <RecargasPagos />
-
+    ConsumoGPS: <ConsumoGPS />
 })
 
 const UserViewTab = () => {
