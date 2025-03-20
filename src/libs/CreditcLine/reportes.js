@@ -52,16 +52,15 @@ export const GetConsumosGPSCards = async params => {
 //---------------------------
 //-----Reporte consumo-----//
 
-
 ///-------Empresa-----//////
 
 export const ReporteGetEmpresasPrepago = async () => {
   //const { usuarioId } = params;
-  const {token}= localStorage.getItem('Token');
-  const {usuarioid} = JSON.parse(localStorage.getItem('Values') || '{}')
+  const { token } = localStorage.getItem('Token')
+  const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
-    const url = `${lineacredito}/perfilProveedor/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`;
+    const url = `${lineacredito}/perfilProveedor/GetEmpresasPrepago?usuarioId=${encodeURIComponent(usuarioid)}`
 
     //console.log('URL de la API:', url);
 
@@ -69,36 +68,35 @@ export const ReporteGetEmpresasPrepago = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
     //console.log('Esto es la respuesta: ', resp);
 
-    return resp;
+    return resp
   } catch (error) {
-    console.error('Error al obtener las empresas prepago:', error);
-    throw new Error(`Hubo un problema al obtener las empresas prepago: ${error.message}`);
+    console.error('Error al obtener las empresas prepago:', error)
+    throw new Error(`Hubo un problema al obtener las empresas prepago: ${error.message}`)
   }
-};
-
+}
 
 ///-------sucursal-----//////
 
 export const GetSucursarEmpresa = async () => {
-  const { token } = localStorage.getItem('Token');
-  const { rnc } = JSON.parse(localStorage.getItem('Values') || '{}');
+  const { token } = localStorage.getItem('Token')
+  const { rnc } = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
-    const url = `${lineacredito}/perfilProveedor/GetSucursarEmpresa?rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilProveedor/GetSucursarEmpresa?rnc=${encodeURIComponent(rnc)}`
 
     //console.log('URL de la API:', url);
 
@@ -106,68 +104,68 @@ export const GetSucursarEmpresa = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
-    return resp;
+    return resp
   } catch (error) {
     //console.error('Error al obtener las sucursales de la empresa:', error);
-    throw new Error(`Hubo un problema al obtener las sucursales de la empresa: ${error.message}`);
+    throw new Error(`Hubo un problema al obtener las sucursales de la empresa: ${error.message}`)
   }
-};
+}
 
 ///-------Filtro Cliente de reporte consumo-----//////
 
-export const GetClientesReporteConsumo = async (rnc) => {
-  const { token } = localStorage.getItem('Token');
-  const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}');
+export const GetClientesReporteConsumo = async rnc => {
+  const { token } = localStorage.getItem('Token')
+  const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
-    const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`
 
-   // console.log('URL de la API:', url);
+    // console.log('URL de la API:', url);
 
     const respuesta = await fetch(url, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
     //console.log('Esto es la respuesta: ', resp);
 
-    return resp;
+    return resp
   } catch (error) {
-    console.error('Error al obtener los clientes del reporte de consumo:', error);
-    throw new Error(`Hubo un problema al obtener los clientes: ${error.message}`);
+    console.error('Error al obtener los clientes del reporte de consumo:', error)
+    throw new Error(`Hubo un problema al obtener los clientes: ${error.message}`)
   }
-};
+}
 
 ///----------------------------------------------------////
 
-export const GetOperarioAndTerminales = async (rnc) => {
-  const { token } = localStorage.getItem('Token');
+export const GetOperarioAndTerminales = async rnc => {
+  const { token } = localStorage.getItem('Token')
 
   try {
-    const url = `${lineacredito}/perfilProveedor/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`;
+    const url = `${lineacredito}/perfilProveedor/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`
 
     //console.log('URL de la API:', url);
 
@@ -175,33 +173,32 @@ export const GetOperarioAndTerminales = async (rnc) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
-    return resp;
+    return resp
   } catch (error) {
-    console.error('Error al obtener los operarios y terminales:', error);
-    throw new Error(`Hubo un problema al obtener los operarios y terminales: ${error.message}`);
+    console.error('Error al obtener los operarios y terminales:', error)
+    throw new Error(`Hubo un problema al obtener los operarios y terminales: ${error.message}`)
   }
-};
-
+}
 
 ///----------///
 
-export const GetGrupoReporteConsumo = async (clienteid) => {
-  const { token } = localStorage.getItem('Token');
+export const GetGrupoReporteConsumo = async clienteid => {
+  const { token } = localStorage.getItem('Token')
 
   try {
-    const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`;
+    const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
 
@@ -209,35 +206,34 @@ export const GetGrupoReporteConsumo = async (clienteid) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
-    console.log('Esto es la respuesta: ', resp);
+    console.log('Esto es la respuesta: ', resp)
 
-    return resp;
+    return resp
   } catch (error) {
-    console.error('Error al obtener el reporte de grupo:', error);
-    throw new Error(`Hubo un problema al obtener el reporte de grupo: ${error.message}`);
-  }  
-};
+    console.error('Error al obtener el reporte de grupo:', error)
+    throw new Error(`Hubo un problema al obtener el reporte de grupo: ${error.message}`)
+  }
+}
 
 ///----------------///
-
 
 export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
-  const { token } = localStorage.getItem('Token');
+  const { token } = localStorage.getItem('Token')
 
   try {
-    const url = `${lineacredito}/perfilProveedor/ReporteSubgrupoConsumo?clienteid=${encodeURIComponent(clienteid)}&areaid=${encodeURIComponent(areaid)}`;
+    const url = `${lineacredito}/perfilProveedor/ReporteSubgrupoConsumo?clienteid=${encodeURIComponent(clienteid)}&areaid=${encodeURIComponent(areaid)}`
 
     //console.log('URL de la API:', url);
 
@@ -245,34 +241,34 @@ export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
-   // console.log('Esto es la respuesta: ', resp);
+    // console.log('Esto es la respuesta: ', resp);
 
-    return resp;
+    return resp
   } catch (error) {
-    console.error('Error al obtener el reporte de subgrupo de consumo:', error);
-    throw new Error(`Hubo un problema al obtener el reporte de subgrupo de consumo: ${error.message}`);
-  }  
-};
+    console.error('Error al obtener el reporte de subgrupo de consumo:', error)
+    throw new Error(`Hubo un problema al obtener el reporte de subgrupo de consumo: ${error.message}`)
+  }
+}
 
 ///----------------///
 
-export const GetReporteTarjetBienteConsumo = async (clienteid) => { 
-  const { token } = localStorage.getItem('Token');
+export const GetReporteTarjetBienteConsumo = async clienteid => {
+  const { token } = localStorage.getItem('Token')
 
   try {
-    const url = `${lineacredito}/perfilProveedor/GetReporteTarjetBienteConsumo?clienteid=${encodeURIComponent(clienteid)}`;
+    const url = `${lineacredito}/perfilProveedor/GetReporteTarjetBienteConsumo?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
 
@@ -280,23 +276,23 @@ export const GetReporteTarjetBienteConsumo = async (clienteid) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        Authorization: `Bearer ${token}`
+      }
+    })
 
     if (!respuesta.ok) {
-      const errorText = await respuesta.text();
+      const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
-    const resp = await respuesta.json();
+    const resp = await respuesta.json()
 
     //console.log('Esto es la respuesta: ', resp);
 
-    return resp;
+    return resp
   } catch (error) {
-    console.error('Error al obtener el reporte de tarjeta biente consumo:', error);
-    throw new Error(`Hubo un problema al obtener el reporte de tarjeta biente consumo: ${error.message}`);
-  }  
-};
+    console.error('Error al obtener el reporte de tarjeta biente consumo:', error)
+    throw new Error(`Hubo un problema al obtener el reporte de tarjeta biente consumo: ${error.message}`)
+  }
+}
