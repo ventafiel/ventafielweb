@@ -22,3 +22,11 @@ export type CountryMap = {
   country?: string
   countryCode?: string
 }[]
+
+export interface OrdersByClientsType {
+  clienteId: number
+  nombreCliente?: string
+  cantidadCompras: number
+  montoComprado: number
+  ultimaCompra?: string
+}

@@ -25,7 +25,7 @@ const ConsumoGPS = dynamic(() => import('@/components/LineaDeCredito/Provedor/Re
 const tabContentList = (): { [key: string]: ReactElement } => ({
     ReportesConsumo: <Reportesdeconsumo />,
     ReporteConsumoTerminal: <ReporteConsumoTerminal />,
-    ReportePorTerminal:<ReportePorTerminal/>,
+    ReportePorTerminal: <ReportePorTerminal />,
     CalificacionServicio: <CalificacionServicio />,
     ReporteCierreDeTurno: <ReporteCierreDeTurno />,
     ResumenConsumos: <ResumenConsumos />,
