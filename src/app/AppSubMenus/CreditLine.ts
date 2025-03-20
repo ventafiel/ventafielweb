@@ -23,6 +23,7 @@ export function CreditLine(locale: string): RouteItem[] {
     //   translations = arTranslations
     //   break
     default:
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       translations = enTranslations
       break
   }

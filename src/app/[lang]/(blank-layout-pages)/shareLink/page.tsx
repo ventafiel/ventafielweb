@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Alert from '@mui/material/Alert';
 import { useEffect, useState } from 'react';
 import { PostReferidosInvitado } from '@/libs/MiEmpresaApi/ReferidosInvitado';
@@ -29,8 +30,6 @@ const SharePage = () => {
     const securityKey = params.get('securityKey');
     const ids = extractIdsFromKey(securityKey);
 
-    console.log('Security Key:', securityKey); // Depuración
-    console.log('Extracted IDs:', ids); // Depuración
 
     if (!securityKey || !ids) {
       setAlert({ message: 'La clave de seguridad no es válida.', severity: 'error' });
