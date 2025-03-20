@@ -1,5 +1,5 @@
 
-import { ReferidosApi } from '../ApiConfi'
+import { EmpresaApI } from '../ApiConfi'
 
 export const PostReferidosInvitado = async (payload) => {
   try {
@@ -19,7 +19,7 @@ export const PostReferidosInvitado = async (payload) => {
     }
 
     // Realizar la petición al API
-    const response = await fetch(`${ReferidosApi}/Referidos/InsertLinkReferidos`, {
+    const response = await fetch(`${EmpresaApI}/Referidos/InsertLinkReferidos`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
