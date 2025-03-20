@@ -174,13 +174,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
           </MenuSection>
         ) : (
           <>
-            <MenuSection label={dictionary['navigation'].Productos}>
+            <MenuSection label={"Ventas"}>
               <MenuItem
-                href={`/${locale}/home`}
-                icon={<i className='tabler-heart' />}
-                style={{ display: !VerificarMen('/home') ? 'none' : 'flex' }}
+                href={`/${locale}/Shopping`}
+                icon={<i className='tabler-shopping-cart' />}
+                style={{ display: !VerificarMen('/Shopping') ? 'none' : 'flex' }}
               >
-                {dictionary['navigation'].Fidelizacion}
+                {dictionary['navigation'].Compras}
               </MenuItem>
               <MenuItem
                 href={`/${locale}/Giftcard`}
@@ -190,19 +190,30 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 {dictionary['navigation'].GiftCard}
               </MenuItem>
               <MenuItem
-                href={`/${locale}/Offers`}
-                icon={<i className='tabler-discount' />}
-                style={{ display: !VerificarMen('/Offers') ? 'none' : 'flex' }}
+                href={`/${locale}/Reservaciones`}
+                icon={<i className='tabler-calendar-time' />}
+                style={{ display: !VerificarMen('/Reservaciones') ? 'none' : 'flex' }}
               >
-                {dictionary['navigation'].Ofertas}
-              </MenuItem>
+                {dictionary['navigation'].Reservaciones}
+              </MenuItem>{' '}
               <MenuItem
-                href={`/${locale}/Shopping`}
-                icon={<i className='tabler-shopping-cart' />}
-                style={{ display: !VerificarMen('/Shopping') ? 'none' : 'flex' }}
+                href={`/${locale}/Suscripciones`}
+                icon={<i className='tabler-refresh-dot' />}
+                style={{ display: !VerificarMen('/Suscripciones') ? 'none' : 'flex' }}
               >
-                {dictionary['navigation'].Compras}
+                {dictionary['navigation'].Suscripciones}
               </MenuItem>
+
+            </MenuSection>
+            <MenuSection label={"Fidelizacion"}>
+              <MenuItem
+                href={`/${locale}/home`}
+                icon={<i className='tabler-heart' />}
+                style={{ display: !VerificarMen('/home') ? 'none' : 'flex' }}
+              >
+                {dictionary['navigation'].Fidelizacion}
+              </MenuItem>
+
               <MenuItem
                 href={`/${locale}/Sorteo`}
                 icon={
@@ -226,19 +237,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 {dictionary['navigation'].Referimientos}
               </MenuItem>
               <MenuItem
-                href={`/${locale}/Reservaciones`}
-                icon={<i className='tabler-calendar-time' />}
-                style={{ display: !VerificarMen('/Reservaciones') ? 'none' : 'flex' }}
+                href={`/${locale}/Offers`}
+                icon={<i className='tabler-discount' />}
+                style={{ display: !VerificarMen('/Offers') ? 'none' : 'flex' }}
               >
-                {dictionary['navigation'].Reservaciones}
-              </MenuItem>{' '}
-              <MenuItem
-                href={`/${locale}/Suscripciones`}
-                icon={<i className='tabler-refresh-dot' />}
-                style={{ display: !VerificarMen('/Suscripciones') ? 'none' : 'flex' }}
-              >
-                {dictionary['navigation'].Suscripciones}
+                {dictionary['navigation'].Ofertas}
               </MenuItem>
+            </MenuSection>
+            <MenuSection label={"Otros Servicios"}>
               <MenuItem
                 href={`/${locale}/CreditLine`}
                 icon={<i className='tabler-chart-line' />}
@@ -246,6 +252,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               >
                 {dictionary['navigation'].Linesacredito}
               </MenuItem>
+
               <MenuItem
                 href={`/${locale}/Vouchers`}
                 icon={<i className='tabler-square-check' />}
@@ -253,6 +260,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               >
                 {dictionary['navigation'].Comprobantes}
               </MenuItem>
+
               <MenuItem
                 href={`/${locale}/Tickets`}
                 icon={<i className='tabler-ticket' />}
@@ -260,21 +268,21 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               >
                 {dictionary['navigation'].Tickets}
               </MenuItem>
-              {/* <MenuItem
+
+            </MenuSection>
+
+            {/* <MenuSection label={dictionary['navigation'].Productos}> */}
+
+
+            {/* <MenuItem
                   href={`/${locale}/CRM`}
                   icon={<i className='tabler-ticket' />}
                   style={{ display: !VerificarMen('/CRM') ? 'none' : 'flex' }}
                 >
                   {dictionary['navigation'].CRM}
                 </MenuItem> */}
-              <MenuItem
-                href={`/${locale}/Support`}
-                icon={<i className='tabler-headset' />}
-                style={{ display: !VerificarMen('/Support') ? 'none' : 'flex' }}
-              >
-                {dictionary['navigation'].Soporte}
-              </MenuItem>
-            </MenuSection>
+
+            {/* </MenuSection> */}
             <MenuSection label={dictionary['navigation'].Administracion}>
               <MenuItem
                 href={`/${locale}/MyCompany`}
@@ -283,6 +291,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 style={{ display: !VerificarMen('/MyCompany') ? 'none' : 'flex' }}
               >
                 {dictionary['navigation'].MiEmpresa}
+              </MenuItem>
+              <MenuItem
+                href={`/${locale}/Support`}
+                icon={<i className='tabler-headset' />}
+                style={{ display: !VerificarMen('/Support') ? 'none' : 'flex' }}
+              >
+                {dictionary['navigation'].Soporte}
               </MenuItem>
               <MenuItem href={`/${locale}/login`} icon={<i className='tabler-logout' />}>
                 {dictionary['navigation'].Salir}
