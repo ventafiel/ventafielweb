@@ -34,6 +34,7 @@ export function getGiftcard(locale: string): RouteItem[] {
 
     { name: translations.Giftcard.Transferencias, route: '/Giftcard/Transferencias' },
     { name: translations.Giftcard.Configuracion, route: '/Giftcard/Configuracion' },
-    { name: translations.FidelizacionSubmenu.Tutorial, route: '/Giftcard/Tutoriales' }
+    { name: translations.FidelizacionSubmenu.Tutorial, route: '/Giftcard/Tutoriales' },
+    { name: translations.FidelizacionSubmenu.Usuarios, route: '/Giftcard/Usuarios' }
   ]
 }
