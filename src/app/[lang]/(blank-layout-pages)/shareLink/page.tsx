@@ -30,8 +30,6 @@ const SharePage = () => {
     const securityKey = params.get('securityKey');
     const ids = extractIdsFromKey(securityKey);
 
-    console.log('Security Key:', securityKey);
-    console.log('Extracted IDs:', ids);
 
     if (!securityKey || !ids) {
       setAlert({ message: 'La clave de seguridad no es válida.', severity: 'error' });
