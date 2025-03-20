@@ -86,7 +86,7 @@ const ReporteCierreDeTurno = () => {
         rnc: selectedRnc // Passing the selected RNC with the parameter name matching the function definition
       });
       
-      //console.log({response})
+     
 
       if (response && Array.isArray(response)) {
         const formattedData: CierreDeTurnoData[] = response.map((item, index) => ({
