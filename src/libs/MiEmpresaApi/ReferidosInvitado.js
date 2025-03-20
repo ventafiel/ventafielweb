@@ -64,7 +64,7 @@ export const PostReferidosInvitado = async (payload) => {
   
       return {
         status: 200,
-        message: 'Te Has registrado como referido 🤝'
+        message: 'Te Has registrado como referido '
       };
     }
   } catch (error) {
