@@ -290,21 +290,21 @@ const Reportesdeconsumo = () => {
   // Fetch para grupos
   const fetchGruposCliente = async (clienteid: number) => {
     try {
-     // console.log("Fetching groups for client ID:", clienteid)
+    
       const response = await GetGrupoReporteConsumo(clienteid)
       
-      //console.log("Groups response:", response)
+ 
 
       if (response && Array.isArray(response)) {
         setGruposClientes(response)
       } else if (response && response.grupos) {
         setGruposClientes(response.grupos)
       } else {
-        //console.warn("No groups found or unexpected response format")
+        
         setGruposClientes([])
       }
     } catch (error) {
-      //console.error('Error obtaining client groups:', error)
+      
       setGruposClientes([])
     }
   }
@@ -312,10 +312,10 @@ const Reportesdeconsumo = () => {
   // Fetch para subgrupos
   const fetchSubGrupos = async (clienteid: number, areaid: number) => {
     try {
-      //console.log("Fetching subgrupos for clienteid:", clienteid, "and areaid:", areaid)
+      
       const response = await GetSubGrupoReporteConsumo(clienteid, areaid)
 
-      //console.log("Subgrupos response:", response)
+      
 
       if (response && response.subgrupo) {
         setSubGrupos(response.subgrupo)
@@ -332,10 +332,10 @@ const Reportesdeconsumo = () => {
   // Fetch para tarjetahabientes
   const fetchTarjetahabientes = async (clienteid: number) => {
     try {
-      //console.log("Fetching tarjetahabientes for clienteid:", clienteid)
+      
       const response = await GetReporteTarjetBienteConsumo(clienteid)
 
-      //console.log("Tarjetahabientes response:", response)
+      
 
       if (response && response.tarjetabiente) {
         setTarjetahabientes(response.tarjetabiente)
