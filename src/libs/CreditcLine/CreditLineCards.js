@@ -149,7 +149,6 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid, rnc, }) => {
       },
     });
     
-   
 
     if (!respuesta.ok) {
       const errorText = await respuesta.text();
@@ -183,7 +182,6 @@ export const ReporteConsumoTerminales = async (params) => {
     if (params.terminal) body.terminal = params.terminal;
     if (typeof params.clienteid === "number") body.clienteid = params.clienteid;
 
- 
 
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/GetConsumosTerminales`,
@@ -213,7 +211,6 @@ export const ReporteConsumoTerminales = async (params) => {
 
     const datos = await respuesta.json();
 
-    
 
     return datos;
   } catch (error) {
@@ -254,7 +251,6 @@ export const ReporteConsumo = async params => {
     if (params.tipoconsumo) body.tipoconsumo = params.tipoconsumo;
     if (params.busqueda) body.busqueda = params.busqueda;
 
-   
 
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteConsumos?pageNumber=${1}&pageSize=${153}`, {
       method: 'POST',
@@ -279,7 +275,6 @@ export const ReporteConsumo = async params => {
 
     const datos = await respuesta.json();
 
-    
     
     return datos;
 
