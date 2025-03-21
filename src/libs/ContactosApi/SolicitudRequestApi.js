@@ -21,7 +21,7 @@ export const getToken = async () => {
 
     return tokenData.access_token
   } catch (error) {
-    console.log(error)
+    throw new Error(error)
   }
 }
 
@@ -77,6 +77,6 @@ export const CancelSolicitud = async params => {
 
     return response.json()
   } catch (error) {
-    console.log(error)
+    throw new Error(error)
   }
 }

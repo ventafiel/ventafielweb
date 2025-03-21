@@ -14,6 +14,7 @@ export const PostReferidosInvitado = async (payload) => {
           token = JSON.parse(tokenData).token;
         } catch (e) {
           
+          throw new Error('Error al parsear el token', e)
         }
       }
     }
@@ -58,8 +59,8 @@ export const PostReferidosInvitado = async (payload) => {
         ...data
       };
     } catch (jsonError) {
-   
-
+     
+      throw new Error('La respuesta no pudo ser parseada como JSON, pero la operación fue exitosa ', jsonError)
     
   
       return {
@@ -68,7 +69,7 @@ export const PostReferidosInvitado = async (payload) => {
       };
     }
   } catch (error) {
- ;
+    // Error general en la petición
     
 return {
       status: 500,
@@ -76,6 +77,7 @@ return {
     };
   }
 };
+
 
 
 
@@ -89,7 +91,6 @@ export const GetEmpresaLinkID = async ({ empresaid }) => {
 
   try {
     const url = `${CrmApi}/CRM/Vendedores/GetEmpresaLinkID?EmpresaID=${encodeURIComponent(empresaid)}`;
-    
     
     const respuesta = await fetch(url, {
       method: 'GET',
