@@ -110,16 +110,16 @@ export default function MyCompany() {
       <CustomTabPanel value={value} index={0}>
         <FormCompany params={useParams()} />
       </CustomTabPanel>
-      {/* <CustomTabPanel value={value} index={1}>
-        <MetodoPago></MetodoPago>
-      </CustomTabPanel> */}
       <CustomTabPanel value={value} index={1}>
-        <ContactosMyCompany params={useParams()} />
+        <MetodoPago></MetodoPago>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={2}>
-        <FormApp></FormApp>
+        <ContactosMyCompany params={useParams()} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={3}>
+        <FormApp></FormApp>
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={4}>
         <KeysCompany params={useParams()} />
       </CustomTabPanel>
     </div>
