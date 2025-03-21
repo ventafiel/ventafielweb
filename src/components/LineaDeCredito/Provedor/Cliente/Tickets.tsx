@@ -60,7 +60,11 @@ import { paramsNavigationLc } from './atoms'
 import SalesOverview from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+// import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
+import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
+import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
+import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -205,13 +209,13 @@ const TicketsClientes = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('estado', {
+            columnHelper.accessor('status', {
                 header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.estado}
+                                {row.original.status}
                             </Typography>
                         </div>
                     </div>
@@ -426,36 +430,40 @@ const TicketsClientes = () => {
     const [params] = useAtom(paramsNavigationLc);
 
 
-    const [rows, setRows] = useState(10)
+    const [rows] = useState(10)
     const [page, setPage] = useState(1)
-
+    const [mes, setMes] = useState<number>(1)
+    const [year, setYear] = useState<number>(new Date().getFullYear())
     const [total, setTotal] = useState(0)
-    const [fechaInicio, setFechaInicio] = useState<Date | null>(null);
-    const [fechaTermino, setFechaTermino] = useState<Date | null>(null);
-    const [empresas] = useState<any[]>([]);
-    const [sucursales] = useState<any[]>([]);
-    const [operarios] = useState<any[]>([]);
-    const [grupos] = useState<any[]>([]);
-    const [subGrupos] = useState<any[]>([]);
-    const [tarjetasHabientes] = useState<any[]>([]);
-    const [terminales] = useState<any[]>([]);
+    const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
+    const [terminales, setTerminales] = useState<Terminal[]>([]);
+    const [operarios, setOperarios] = useState<Operario[]>([]);
+    const [grupos, setGrupos] = useState<Grupo[]>([]);
+    const [empresas] = useState<Empresas[]>([]);
+    const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+    const [loading, setLoading] = useState(false);
+
+    interface year {
+        mes: number;
+        monto: number;
+    }
 
     const [filtros, setFiltros] = useState({
-        sucursal: 'Todos',
-        terminal: 0,
-        operario: 0,
-        tarjetaHabienteId: 0,
+        sucursales: '0',
+        operario: "0",
         grupo: 0,
-        cliente: 0,
-        empresa: 0,
-        fechaInicio: '',
-        fechaTermino: '',
-        busqueda: '',
+        clienteId: params.clienteId,
+        empresaId: params.empresaId,
+        mes: mes,
+        year: year,
         subGrupo: 0,
-        consumoxPagina: 30,
         formaPago: '0',
-        tipoConsumo: 0,
-        status: '0'
+        status: '0',
+        terminal: 0,
+        busqueda: '',
+        rows: 10,
+        page: 1
     })
 
     interface TotalCardsResponse {
@@ -476,25 +484,60 @@ const TicketsClientes = () => {
         TicketsActivos: 0
     })
 
-    const fetchData = async () => {
+    const handleFilterSubmit = async () => {
+        const nuevosFiltros = {
+            ...filtros,
+        };
+
+        setFiltros(nuevosFiltros);
+        setLoading(true);
+
         try {
-            const response = await ReporteTicketDetalleCliente(
-                {
-                    pageNumber: page,
-                    pageSize: rows
-                },
-                params);
+            const response = await ReporteTicketDetalleCliente(nuevosFiltros);
+
+            if (!response || !response.ticket) {
+                setData([]);
+                setTotal(0);
+
+                return;
+
+            }
 
             setData(response.ticket as Ticket[]);
+            setTotal(Number(response.numberOfPages));
 
+        } catch (error) {
+            console.error('Error al obtener los datos:', error);
+            setData([]);
+            setTotal(0);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchData = async () => {
+        try {
+            setLoading(true); // Activamos la carga
+
+            if (filtros.empresaId == 0) filtros.empresaId = params.empresaId;
+            const filtrosCopy = { ...filtros };
+
+            const response = await ReporteTicketDetalleCliente(filtrosCopy);
+
+            setData(response.ticket as Ticket[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err);
+            setData([]);
+            setTotal(0);
+        } finally {
+            setLoading(false); // Desactivamos la carga después de obtener los datos
         }
     };
 
     const fetchdatacard = async () => {
         try {
+
             const response = await ReporteTicketDetalleClienteCards(params);
 
             setTotalCards({
@@ -510,14 +553,53 @@ const TicketsClientes = () => {
         }
     }
 
+    const getConsumosFiltros = async () => {
+        try {
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+
+            setSucursales(res.sucursales || [])
+            setOperarios(res.operarios || [])
+            setGrupos(res.grupos || [])
+            setTerminales(res.terminales || [])
+            setSubgrupos(res.subgrupos || [])
+
+
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const getFiltrosByCliente = async () => {
+        try {
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+
+            const sGrupos = res.subGrupos as SubGrupo[] || []
+
+            setSubgrupos(sGrupos)
+
+            // Crear un nuevo objeto para actualizar filtros
+            setFiltros(prevFiltros => ({
+                ...prevFiltros,
+                subgrupos: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
+                grupo: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
+            }));
+
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
     useEffect(() => {
-
+        getConsumosFiltros();
         fetchData();
-
-    }, [rows, page]);
+    }, [page, rows]);
 
     useEffect(() => {
         fetchdatacard();
+    }, [])
+
+    useEffect(() => {
+        getFiltrosByCliente()
     }, [])
 
     return (
@@ -587,7 +669,7 @@ const TicketsClientes = () => {
                         <Grid item xs={12} sm={6} md={4}>
                             <CustomTextField
                                 select
-                                value={filtros.empresa}
+                                value={filtros.empresaId}
                                 fullWidth
                                 label='Empresa'
                                 onChange={(e) => {
@@ -611,7 +693,7 @@ const TicketsClientes = () => {
                         <Grid item xs={12} sm={6} md={4}>
                             <CustomTextField
                                 select
-                                value={filtros.sucursal}
+                                value={filtros.sucursales}
                                 fullWidth
                                 label='Sucursal'
                                 onChange={(e) => {
@@ -641,7 +723,7 @@ const TicketsClientes = () => {
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        operario: Number(e.target.value)
+                                        operario: String(e.target.value)
                                     }))
                                 }}
                             >
@@ -649,49 +731,12 @@ const TicketsClientes = () => {
                                     Todos
                                 </MenuItem>
                                 {operarios?.map(option => (
-                                    <MenuItem key={option.operarioId} value={option.operarioId}>
+                                    <MenuItem key={option.operarioId} value={option.operario}>
                                         {option.operario}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
                         </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <AppReactDatepicker
-                                placeholderText='Ingrese la fecha de Inicio'
-                                selected={fechaInicio}
-                                boxProps={{ className: 'is-full' }}
-                                id='payment-date'
-                                onChange={(e) => {
-                                    setFechaInicio(e as Date)
-
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        fechaInicio: String(e)
-                                    }))
-                                }}
-                                customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <AppReactDatepicker
-                                placeholderText='Ingrese la fecha de Termino'
-                                selected={fechaTermino}
-                                boxProps={{ className: 'is-full' }}
-                                id='payment-date'
-                                onChange={(e) => {
-                                    setFechaTermino(e as Date)
-
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        fechaTermino: String(e)
-                                    }))
-                                }}
-                                customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-                            />
-                        </Grid>
-
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 value={filtros.busqueda}
@@ -722,19 +767,19 @@ const TicketsClientes = () => {
                                 <MenuItem key={0} value={'0'}>
                                     Todos
                                 </MenuItem>
-                                <MenuItem key={1} value={'1'}>
+                                <MenuItem key={1} value={'ACT'}>
                                     Activos
                                 </MenuItem>
-                                <MenuItem key={2} value={'2'}>
+                                <MenuItem key={2} value={'INA'}>
                                     Inactivos
                                 </MenuItem>
-                                <MenuItem key={3} value={'3'}>
+                                <MenuItem key={3} value={'CON'}>
                                     Consumidos
                                 </MenuItem>
-                                <MenuItem key={4} value={'4'}>
-                                    Cancelados
+                                <MenuItem key={4} value={'ANU'}>
+                                    Anulados
                                 </MenuItem>
-                                <MenuItem key={5} value={'5'}>
+                                <MenuItem key={5} value={'VAL'}>
                                     Validados
                                 </MenuItem>
 
@@ -790,31 +835,6 @@ const TicketsClientes = () => {
                             </CustomTextField>
                         </Grid>
 
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.tarjetaHabienteId}
-                                fullWidth
-                                label='Tarjeta Habiente'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        tarjetaHabienteId: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {tarjetasHabientes?.map(option => (
-                                    <MenuItem key={option.tarjetahabienteid} value={option.tarjetahabienteid}>
-                                        {option.tarjeta}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -836,30 +856,6 @@ const TicketsClientes = () => {
                                 </MenuItem>
                                 <MenuItem key={1} value={'P'}>
                                     Prepago
-                                </MenuItem>
-                            </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.tipoConsumo}
-                                fullWidth
-                                label='Forma de consumir'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        tipoConsumo: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem key={1} value={1}>
-                                    Tarjeta
-                                </MenuItem>
-                                <MenuItem key={2} value={2}>
-                                    Tickets
                                 </MenuItem>
                             </CustomTextField>
                         </Grid>
@@ -893,21 +889,18 @@ const TicketsClientes = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setRows(Number(e.target.value))
-                                }
-                                }
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
+
+                            <YearSelector2 onYearChange={(e) => {
+                                setYear(Number(e));
+                                setFiltros(prev => ({ ...prev, year: Number(e) }));
+                            }} />
+                            <MonthSelector2 onMonthChange={(e) => {
+                                setMes(Number(e));
+                                setFiltros(prev => ({ ...prev, mes: Number(e) }));
+                            }} />
+
+
+
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -917,7 +910,9 @@ const TicketsClientes = () => {
                             placeholder='Buscar'
                             className='is-[250px]'
                         />
-                        <Button variant='contained'>Aceptar</Button>
+                        <Button variant='contained' onClick={handleFilterSubmit} disabled={loading}>
+                            {loading ? <CircularProgress size={24} /> : 'Buscar'}
+                        </Button>
                         <Buttonexport data={data} />
                     </div>
                 </CardContent>
@@ -929,53 +924,58 @@ const TicketsClientes = () => {
                                     {headerGroup.headers.map(header => (
                                         <th key={header.id}>
                                             {header.isPlaceholder ? null : (
-                                                <>
-                                                    <div
-                                                        className={classnames({
-                                                            'flex items-center': header.column.getIsSorted(),
-                                                            'cursor-pointer select-none': header.column.getCanSort()
-                                                        })}
-                                                        onClick={header.column.getToggleSortingHandler()}
-                                                    >
-                                                        {flexRender(header.column.columnDef.header, header.getContext())}
-                                                        {{
-                                                            asc: <i className='tabler-chevron-up text-xl' />,
-                                                            desc: <i className='tabler-chevron-down text-xl' />
-                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                                    </div>
-                                                </>
+                                                <div
+                                                    className={classnames({
+                                                        'flex items-center': header.column.getIsSorted(),
+                                                        'cursor-pointer select-none': header.column.getCanSort()
+                                                    })}
+                                                    onClick={header.column.getToggleSortingHandler()}
+                                                >
+                                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                                    {{
+                                                        asc: <i className='tabler-chevron-up text-xl' />,
+                                                        desc: <i className='tabler-chevron-down text-xl' />
+                                                    }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                </div>
                                             )}
                                         </th>
                                     ))}
                                 </tr>
                             ))}
                         </thead>
-                        {table.getFilteredRowModel().rows.length === 0 ? (
-                            <tbody>
+
+                        <tbody>
+                            {loading ? (
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
                                         <CircularProgress disableShrink />
                                     </td>
                                 </tr>
-                            </tbody>
-                        ) : (
-                            <tbody>
-                                {table
+                            ) : !data || data.length === 0 ? ( // Validación para evitar que data sea undefined
+                                <tr>
+                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                        <Typography variant='h6' color='textSecondary'>
+                                            NO DATA FOUND
+                                        </Typography>
+                                    </td>
+                                </tr>
+                            ) : (
+                                table
                                     .getRowModel()
                                     .rows.slice(0, table.getState().pagination.pageSize)
-                                    .map(row => {
-                                        return (
-                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                                                {row.getVisibleCells().map(cell => (
-                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                                ))}
-                                            </tr>
-                                        )
-                                    })}
-                            </tbody>
-                        )}
+                                    .map(row => (
+                                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                            {row.getVisibleCells().map(cell => (
+                                                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                            ))}
+                                        </tr>
+                                    ))
+                            )}
+                        </tbody>
                     </table>
                 </div>
+
+
                 <TablePagination
                     component={() =>
 
