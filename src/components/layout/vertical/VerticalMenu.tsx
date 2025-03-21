@@ -244,6 +244,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 {dictionary['navigation'].Ofertas}
               </MenuItem>
             </MenuSection>
+
             <MenuSection label={"Otros Servicios"}>
               <MenuItem
                 href={`/${locale}/CreditLine`}
