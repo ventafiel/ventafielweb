@@ -9,7 +9,9 @@ import ContactosMyCompany from '@/components/MyCompanyComponets/ContactosMyCompa
 import KeysCompany from '@/components/MyCompanyComponets/KeysCompany'
 
 import FormApp from '@/components/MyCompanyComponets/FormApp'
+
 // import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
+
 import { useTour } from '@reactour/tour'
 
 interface TabPanelProps {
