@@ -1,5 +1,5 @@
 
-import { EmpresaApI } from '../ApiConfi'
+import { EmpresaApI,CrmApi } from '../ApiConfi'
 
 export const PostReferidosInvitado = async (payload) => {
   try {
@@ -13,7 +13,8 @@ export const PostReferidosInvitado = async (payload) => {
         try {
           token = JSON.parse(tokenData).token;
         } catch (e) {
-          console.warn('Error al parsear el token', e);
+          
+          throw new Error('Error al parsear el token', e)
         }
       }
     }
@@ -58,8 +59,8 @@ export const PostReferidosInvitado = async (payload) => {
         ...data
       };
     } catch (jsonError) {
-      console.warn('La respuesta no pudo ser parseada como JSON, pero la operación fue exitosa');
-
+     
+      throw new Error('La respuesta no pudo ser parseada como JSON, pero la operación fue exitosa ', jsonError)
     
   
       return {
@@ -69,7 +70,6 @@ export const PostReferidosInvitado = async (payload) => {
     }
   } catch (error) {
     // Error general en la petición
-    console.error('Error al enviar referido:', error);
     
 return {
       status: 500,
@@ -78,3 +78,36 @@ return {
   }
 };
 
+
+
+
+
+export const GetEmpresaLinkID = async ({ empresaid }) => {
+  const token = localStorage.getItem('Token');
+
+  if (!token) {
+    throw new Error('Token no encontrado en el almacenamiento local.');
+  }
+
+  try {
+    const url = `${CrmApi}/CRM/Vendedores/GetEmpresaLinkID?EmpresaID=${encodeURIComponent(empresaid)}`;
+    
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text();
+      
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`);
+    }
+
+    return await respuesta.json();
+  } catch (error) {
+    throw new Error(`Hubo un problema al obtener la APP ${error.message}`);
+  }
+};

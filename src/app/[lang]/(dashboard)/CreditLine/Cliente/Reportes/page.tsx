@@ -2,7 +2,7 @@ import React from 'react'
 
 const page = () => {
     return (
-        <div>{`Si no sabe de diseño no opine :)`}</div>
+        <div>page</div>
     )
 }
 

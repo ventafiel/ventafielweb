@@ -9,7 +9,7 @@ import ContactosMyCompany from '@/components/MyCompanyComponets/ContactosMyCompa
 import KeysCompany from '@/components/MyCompanyComponets/KeysCompany'
 
 import FormApp from '@/components/MyCompanyComponets/FormApp'
-import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
+// import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
 import { useTour } from '@reactour/tour'
 
 interface TabPanelProps {
@@ -110,16 +110,16 @@ export default function MyCompany() {
       <CustomTabPanel value={value} index={0}>
         <FormCompany params={useParams()} />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={1}>
+      {/* <CustomTabPanel value={value} index={1}>
         <MetodoPago></MetodoPago>
-      </CustomTabPanel>
-      <CustomTabPanel value={value} index={2}>
+      </CustomTabPanel> */}
+      <CustomTabPanel value={value} index={1}>
         <ContactosMyCompany params={useParams()} />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={3}>
+      <CustomTabPanel value={value} index={2}>
         <FormApp></FormApp>
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={4}>
+      <CustomTabPanel value={value} index={3}>
         <KeysCompany params={useParams()} />
       </CustomTabPanel>
     </div>
