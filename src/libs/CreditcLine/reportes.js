@@ -296,3 +296,32 @@ export const GetReporteTarjetBienteConsumo = async clienteid => {
     throw new Error(`Hubo un problema al obtener el reporte de tarjeta biente consumo: ${error.message}`)
   }
 }
+
+// Recargas y pagos
+export const GetRecargasPagos = async params => {
+  try {
+    if (params.tipoRecarga == '0') params.tipoRecarga = null
+
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/ReporteRecargasPagos?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          empresaid: params.empresaid,
+          mes: params.mes,
+          year: params.year,
+          clienteid: params.clienteid,
+          formaPago: params.formaPago,
+          tipoRecarga: params.tipoRecarga
+        })
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

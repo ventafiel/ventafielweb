@@ -46,12 +46,11 @@ import { CircularProgress, Grid } from '@mui/material'
 import type { RecargaPagos, RecargasPagoCards } from '@/types/apps/LineaDeCredito/Reportes'
 
 import OptionMenu from '@/@core/components/option-menu'
-import StatisticsCard from './StatisticsCard'
-import { GetRecargasPagoCards, GetRecargasPagos } from '@/libs/CreditcLine/reportes'
+import StatisticsCard from '../Provedor/Reportes/StatisticsCard'
+import { GetRecargasPagos } from '@/libs/CreditcLine/reportes'
 import { formatNumber } from '@/utils/formatNumber'
 import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
 import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
-import type { formasPago } from '@/components/Comprobantes/atom'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -104,63 +103,37 @@ const RecargasPagos = () => {
 
     const [isLoading, setIsLoading] = useState<Boolean>(false)
 
-    const metodosPago: formasPago[] = [
-        {
-            valor: '1',
-            metodo: 'Efectivo',
-            allSelected: true
-        },
-        {
-            valor: '2',
-            metodo: 'Cheque/Transferencia/Depósito',
-            allSelected: true
-        },
-        {
-            valor: '3',
-            metodo: 'Tarjeta de Débito/Credito',
-            allSelected: true
-        },
-        {
-            valor: '4',
-            metodo: 'Venta a crédito',
-            allSelected: true
-        },
-        {
-            valor: '6',
-            metodo: 'Nota de crédito',
-            allSelected: true
-        },
-        {
-            valor: '7',
-            metodo: 'MIXTO',
-            allSelected: true
-        }
-    ]
+    const [formaPago, setFormaPago] = useState('0')
+    const [tipo, setTipo] = useState('0')
 
-    const getCards = async () => {
-        try {
-            const res = await GetRecargasPagoCards({ empresaid: valor.empresaId, mes: mes, year: year })
-
-            setDataCard(res.cards as RecargasPagoCards)
-        } catch (error) {
-            setData([]);
-        }
-
-
-    }
 
     const getData = async () => {
         try {
             setIsLoading(true);
 
-            const res = await GetRecargasPagos({ empresaid: valor.empresaId, pageNumber: page, pageSize: rows })
+            const res = await GetRecargasPagos({
+                empresaid: valor.empresaId,
+                pageNumber: page,
+                pageSize: rows,
+                mes: mes,
+                year: year,
+                clienteid: valor.clienteId,
+                formaPago: formaPago,
+                tipoRecarga: tipo
+            })
 
             setData(res.reporteRecargasPagos as RecargaPagos[])
-            setTotal(Number(res.cantidadTotal))
-            setDataCard((prev) => ({
+            setTotal(Number(res.numberOfPages) * rows)
+            setDataCard({
+                monto: Number(res.montoTotal),
+                productos: Number(res.cantidadTotal)
+            })
+
+            /*setDataCard((prev) => ({
                 ...prev,
                 monto: Number(res.montoTotal)
-            }))
+            }))*/
+
             setIsLoading(false);
 
 
@@ -173,12 +146,13 @@ const RecargasPagos = () => {
     }
 
     useEffect(() => {
-        getCards();
         getData();
     }, [rows, page])
 
 
     useEffect(() => {
+
+        // getCards();
         getData();
     }, [])
 
@@ -415,14 +389,20 @@ const RecargasPagos = () => {
                     </CardContent>
                     <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                         <Grid container spacing={2}>
+                            <Grid item xs={6} sm={4} md={2} className='min-is-[300px]'>
+                                <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} />
+                            </Grid>
+                            <Grid item xs={6} sm={4} md={2} className='min-is-[300px]'>
+                                <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} />
+                            </Grid>
                             <Grid item xs={6} sm={4} md={2}>
                                 <CustomTextField
                                     select
-                                    value={'0'}
+                                    value={tipo}
                                     fullWidth
                                     label='‎'
-                                    onChange={() => {
-
+                                    onChange={(e) => {
+                                        setTipo(e.target.value)
                                     }}
                                 >
                                     <MenuItem key={0} value={'0'}>
@@ -443,26 +423,31 @@ const RecargasPagos = () => {
                                     label='Formas de pagos'
                                     variant='outlined'
                                     className='min-is-[300px]'
-                                    defaultValue={'Todos'}
+                                    value={formaPago}
                                     onChange={e => {
-                                        console.log(e)
+                                        setFormaPago(e.target.value)
                                     }}
                                 >
-                                    <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                    {metodosPago.map(x => (
-                                        <MenuItem key={x.valor} value={`${x.valor},${x.metodo}`} >
-                                            {x.metodo}
-                                        </MenuItem>
-                                    ))}
+                                    <MenuItem value={'0'}>
+                                        Tipo de Recarga
+                                    </MenuItem>
+                                    <MenuItem value={'TAR'}>
+                                        Tarjeta
+                                    </MenuItem>
+                                    <MenuItem value={'EFE'}>
+                                        Efectivo
+                                    </MenuItem>
+                                    <MenuItem value={'TRA'}>
+                                        Transferencia
+                                    </MenuItem>
+                                    <MenuItem value={'CK'}>
+                                        Cheque
+                                    </MenuItem>
+                                    <MenuItem value={'OTR'}>
+                                        Otra
+                                    </MenuItem>
                                 </CustomTextField>
 
-                            </Grid>
-                            <Grid item xs={6} sm={4} md={2}>
-                                <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} />
-                            </Grid>
-                            <Grid item xs={6} sm={4} md={2}>
-                                <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} />
                             </Grid>
                         </Grid>
                     </CardContent>
