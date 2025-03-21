@@ -136,10 +136,13 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
           if (Type == 'p') {
             router.push('/MyCompany')
+          } else if (Type == 'c') {
+            router.push('/CreditLine/Reportes')
           } else {
 
             modulos.some((mod: any) => mod.moduloid === 28) && router.push("/CRM")
             modulos.some((mod: any) => mod.moduloid === 34) && router.push("/AppModule")
+
 
             // if (modulos.filter((m: any) => m.moduloid === 28)[0].moduloid === 28) {
 
