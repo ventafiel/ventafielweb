@@ -23,6 +23,7 @@ export function CreditLine(locale: string): RouteItem[] {
     //   translations = arTranslations
     //   break
     default:
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       translations = enTranslations
       break
   }
@@ -31,6 +32,6 @@ export function CreditLine(locale: string): RouteItem[] {
     { name: 'Panel', route: '/CreditLine' },
     { name: 'Clientes', route: '/CreditLine/Clientes' },
     { name: 'Reportes', route: '/CreditLine/Reportes' },
-    { name: translations.CreditLine.Panel, route: '/CreditLine/Tutorial' }
+    { name: 'Tutorial', route: '/CreditLine/Tutorial' }
   ]
 }

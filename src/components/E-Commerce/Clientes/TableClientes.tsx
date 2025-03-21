@@ -175,7 +175,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [updateTrigger, setUpdateTrigger] = useState(false)
-  
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
@@ -232,13 +232,13 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
         Telefono: row.telefono,
         cedula: row.cedula,
         isEnable: nuevoEstado
-      }).then(resp=>{
+      }).then(resp => {
 
         setAlert({ severity: 'success', message: (resp) })
         window.location.reload()
       })
 
-    
+
     } catch (error) {
       console.error('Error al actualizar el estado habilitado:', error)
     }
@@ -277,14 +277,14 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
                     ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Deshabilitar
                     : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
                   icon: row.original.isEnable
-                    ? 'tabler-user-off text-[22px]' 
-                    : 'tabler-user-check text-[22px]',  
+                    ? 'tabler-user-off text-[22px]'
+                    : 'tabler-user-check text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-       
-                        await EditHabilitar(row.original);
-                      
+
+                      await EditHabilitar(row.original);
+
                     }
                   }
                 }
@@ -292,7 +292,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
             />
           </div>
         )
-        
+
       }),
 
       columnHelper.accessor('nombre', {
@@ -416,7 +416,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
 
   return (
     <>
-          {alert && (
+      {alert && (
         <div
           style={{
             position: 'fixed',
@@ -443,7 +443,7 @@ const TableClientes = ({ tableData }: { tableData?: any[] }) => {
           data={dataCliente}
           type={type}
         />
-        <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.ListadoClientes} />
+        <CardHeader title={'Lista de usuarios'} />
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}

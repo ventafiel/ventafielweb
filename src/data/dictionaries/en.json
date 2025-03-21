@@ -22,6 +22,7 @@
     "AppModule": "App"
   },
   "FidelizacionSubmenu": {
+    "Usuarios": "Users",
     "Clientes": "Customers",
     "ClientesMenu": {
       "chartPuntosEmitidos": {
@@ -740,6 +741,7 @@
   },
   "Compras": {
     "Crear": "Create",
+    "Usuarios": "Users",
     "Clientes": "Customers",
     "Categoria": "Category",
     "telefono": "Phone",
@@ -1148,6 +1150,7 @@
     }
   },
   "Suscripciones": {
+    "Usuarios": "users",
     "Clientes": "Clients",
     "Configuracion": "Configuration",
     "Tutoriales": "Tutorials",

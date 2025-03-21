@@ -30,6 +30,7 @@ export function Suscripciones(locale: string): RouteItem[] {
   return [
     { name: translations.Suscripciones.Clientes, route: '/Suscripciones' },
     { name: translations.Suscripciones.Configuracion, route: '/Suscripciones/Configuracion' },
-    { name: translations.Suscripciones.Tutoriales, route: '/Suscripciones/Tutoriales' }
+    { name: translations.Suscripciones.Tutoriales, route: '/Suscripciones/Tutoriales' },
+    { name: translations.Suscripciones.Usuarios, route: '/Suscripciones/Usuarios' }
   ]
 }

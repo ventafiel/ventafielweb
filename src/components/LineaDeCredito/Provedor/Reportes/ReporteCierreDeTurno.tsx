@@ -10,11 +10,12 @@ import MenuItem from '@mui/material/MenuItem'
 
 import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { BalanceCard, ProductsCard, StatisticsCard } from './Cards'
 
 import type { CierreDeTurnoData } from './TableCierreDeTurno'
 import TableCierreDeTurno from './TableCierreDeTurno'
 import { ReporteGetCierreTurno } from '@/libs/CreditcLine/CreditLineCards'
+import { ReporteGetEmpresasPrepago } from '@/libs/CreditcLine/reportes'
+import type { Empresa } from '@/types/apps/LineaDeCredito/Reportes'
 
 const ReporteCierreDeTurno = () => {
   const [data, setData] = useState<CierreDeTurnoData[]>([])
@@ -30,10 +31,49 @@ const ReporteCierreDeTurno = () => {
 
   const UserInfo = JSON.parse(localStorage.getItem('Userinfo')!)
 
-  const [selectedEmpresa, setSelectedEmpresa] = useState('Temenos Business (122)')
-  const [operador, setOperador] = useState('')
+  // Add state for companies
+  const [empresas, setEmpresas] = useState<Empresa[]>([])
+  const [selectedEmpresa, setSelectedEmpresa] = useState('')
+  const [selectedRnc, setSelectedRnc] = useState('')
+
+  //const [operador, setOperador] = useState('')
   const [fechaCierre, setFechaCierre] = useState(new Date().toISOString().split('T')[0])
   const [turno, setTurno] = useState('Todos')
+
+  // Fetch companies when component mounts
+  useEffect(() => {
+    const fetchEmpresas = async () => {
+      try {
+        const resp = await ReporteGetEmpresasPrepago()
+
+        setEmpresas(resp.empresas || [])
+        
+        // Set default selected company if available
+        if (resp.empresas && resp.empresas.length > 0) {
+          setSelectedEmpresa(resp.empresas[0].nombre)
+          setSelectedRnc(resp.empresas[0].rnc)
+        }
+      } catch (error) {
+        console.error('Error obteniendo empresas:', error)
+        setEmpresas([])
+      }
+    }
+
+    fetchEmpresas()
+  }, [])
+
+  // Handle empresa change to update RNC
+  const handleEmpresaChange = (value: string) => {
+    setSelectedEmpresa(value)
+    
+    const empresaSeleccionada = empresas.find(emp => emp.nombre === value)
+
+    if (empresaSeleccionada) {
+      setSelectedRnc(empresaSeleccionada.rnc)
+    } else {
+      setSelectedRnc('')
+    }
+  }
 
   const obtenerReporte = async () => {
     setLoading(true)
@@ -42,10 +82,11 @@ const ReporteCierreDeTurno = () => {
     try {
       const response = await ReporteGetCierreTurno({
         fecha: fechaCierre,
-        empresaid: UserInfo.empresaId
+        empresaid: UserInfo.empresaId,
+        rnc: selectedRnc // Passing the selected RNC with the parameter name matching the function definition
       });
       
-      //console.log({response})
+     
 
       if (response && Array.isArray(response)) {
         const formattedData: CierreDeTurnoData[] = response.map((item, index) => ({
@@ -78,74 +119,15 @@ const ReporteCierreDeTurno = () => {
     }
   };
 
+  // Update useEffect to include selectedRnc in dependencies
   useEffect(() => {
-    obtenerReporte();
-  }, [fechaCierre, UserInfo.empresaId]);
-
-/*
-  const handleCrearCierre = () => {
-    console.log('Crear Cierre')
-  }*/
-
-  const totalPercentage = '0.0%'
-  const balanceAmount = '$0.0k'
-  const growthPercentage = '0.0%'
-  const prepagoData = { percentage: '0.0%', count: '0,0' }
-  const creditoData = { percentage: '0.0%', count: '0,0' }
-  const impuestoPercentage = '0.0%'
-  const productsCount = '0.0k'
-
-  const totalChartData = [40, 20, 60, 30, 70, 40, 50]
-  const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
+    if (selectedRnc) {
+      obtenerReporte();
+    }
+  }, [fechaCierre, UserInfo.empresaId, selectedRnc]);
 
   return (
     <div>
-      <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid item xs={12} md={3}>
-          <StatisticsCard
-            title='Total'
-            value={totalPercentage}
-            icon='shopping-cart'
-            iconColor='error'
-            chartColor='#f44336'
-            chartData={totalChartData}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <BalanceCard
-            title='Balance'
-            title1v='Prepago'
-            title2v='Crédito'
-            Total={balanceAmount}
-            SubVtotal={prepagoData.count}
-            SubStotal={creditoData.count}
-            porcertaje={growthPercentage}
-            SubVporcertaje={prepagoData.percentage}
-            SubSporcertaje={creditoData.percentage}
-            valor={62.2}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <StatisticsCard
-            title='Impuesto'
-            value={impuestoPercentage}
-            icon='activity'
-            iconColor='warning'
-            chartColor='#ff9800'
-            chartData={[30, 50, 20, 40, 60, 50, 70]}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <ProductsCard
-            title='Productos'
-            value={productsCount}
-            icon='chart-pie'
-            chartColor='#4caf50'
-            chartData={productsChartData}
-          />
-        </Grid>
-      </Grid>
-
       <Card>
         <CardContent>
           <Typography variant='h4' component='h2' sx={{ mb: 4 }}>
@@ -158,17 +140,18 @@ const ReporteCierreDeTurno = () => {
                 select
                 label='Empresa'
                 value={selectedEmpresa}
-                onChange={e => setSelectedEmpresa(e.target.value)}
+                onChange={e => handleEmpresaChange(e.target.value)}
                 fullWidth
               >
-                <MenuItem value='Temenos Business (122)'>
-                  Temenos Business (122)
-                </MenuItem>
-                <MenuItem value='Empresa 2'>Empresa 2</MenuItem>
+                {empresas.map(empresa => (
+                  <MenuItem key={empresa.rnc} value={empresa.nombre}>
+                    {empresa.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
+          {/*  <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
                 label='Operador'
                 placeholder='Buscar...'
@@ -176,7 +159,7 @@ const ReporteCierreDeTurno = () => {
                 onChange={e => setOperador(e.target.value)}
                 fullWidth
               />
-            </Grid>
+            </Grid>*/}
 
             <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
@@ -204,14 +187,6 @@ const ReporteCierreDeTurno = () => {
               </CustomTextField>
             </Grid>
           </Grid>
-
-        {/*<Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item>
-              <Button variant='contained' color='primary' onClick={handleCrearCierre}>
-                Crear Cierre
-              </Button>
-            </Grid>
-          </Grid>*/}
 
           <Grid container spacing={2} justifyContent="flex-end"  sx={{ mb: 3 }}>
             <Grid item xs={12} sm={6} md={3}>

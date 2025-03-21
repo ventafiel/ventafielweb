@@ -1,31 +1,80 @@
 
-import { ReferidosApi } from '../ApiConfi'
+import { EmpresaApI } from '../ApiConfi'
 
-export const PostReferidosInvitado = async (params) => {
+export const PostReferidosInvitado = async (payload) => {
   try {
-    const response = await fetch(`${ReferidosApi}/Referidos/Referidos/InsertLinkReferidos`, {
+    // Obtener el token del localStorage (solo en el cliente)
+    let token = null;
+
+    if (typeof window !== 'undefined') {
+      const tokenData = localStorage.getItem('Token');
+
+      if (tokenData) {
+        try {
+          token = JSON.parse(tokenData).token;
+        } catch (e) {
+          console.warn('Error al parsear el token', e);
+        }
+      }
+    }
+
+    // Realizar la petición al API
+    const response = await fetch(`${EmpresaApI}/Referidos/InsertLinkReferidos`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
-      body: JSON.stringify({
-        usuarioId: params.usuarioId,
-        empresaId: params.empresaId,
-        nombre: params.nombre,
-        email: params.email, 
-      }),
+      body: JSON.stringify(payload)
     });
 
+    // Si la respuesta no es exitosa (códigos 200-299), manejamos el error
     if (!response.ok) {
-        const errorMessage = await response.text();
+      const errorText = await response.text();
 
-        throw new Error(`Error ${response.status}: ${errorMessage}`);
-      }
+      return {
+        status: response.status,
+        message: `Error del servidor: ${errorText || response.statusText}`
+      };
+    }
 
-    // Retornar el JSON de la respuesta si es exitoso
-    return await response.json();
+    // Si la respuesta está vacía o no es JSON, devolvemos éxito sin intentar parsear
+    const contentType = response.headers.get('content-type');
+    const contentLength = response.headers.get('content-length');
+    
+    if (!contentType || !contentType.includes('application/json') || contentLength === '0') {
+      return {
+        status: 200,
+        message: 'Operación completada exitosamente'
+      };
+    }
+    
+    // Intentamos parsear la respuesta como JSON
+    try {
+      const data = await response.json();
+
+      return {
+        status: 200,
+        ...data
+      };
+    } catch (jsonError) {
+      console.warn('La respuesta no pudo ser parseada como JSON, pero la operación fue exitosa');
+
+    
+  
+      return {
+        status: 200,
+        message: 'Te Has registrado como referido '
+      };
+    }
   } catch (error) {
-    console.error('Error en PostReferidosInvitado:', error);
-    throw error; 
+    // Error general en la petición
+    console.error('Error al enviar referido:', error);
+    
+return {
+      status: 500,
+      message: 'Error de conexión. Por favor, inténtalo de nuevo más tarde.'
+    };
   }
 };
+

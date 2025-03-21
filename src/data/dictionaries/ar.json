@@ -22,6 +22,7 @@
     "AppModule": "التطبيق"
   },
   "FidelizacionSubmenu": {
+    "Usuarios": "العملاء",
     "Clientes": "الزبائن",
     "ClientesMenu": {
       "chartPuntosEmitidos": {
@@ -740,6 +741,7 @@
   },
   "Compras": {
     "Crear": "إنشاء",
+    "Usuarios": "العملاء",
     "Clientes": "العملاء",
     "Categoria": "فئة",
     "telefono": "هاتف",
@@ -1143,6 +1145,7 @@
     }
   },
   "Suscripciones": {
+    "Usuarios": "العملاء",
     "Clientes": "العملاء",
     "Configuracion": "الإعدادات",
     "Tutoriales": "الدروس",
