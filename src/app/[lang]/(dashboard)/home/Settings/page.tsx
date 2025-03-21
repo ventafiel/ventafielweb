@@ -349,7 +349,7 @@ const Page = () => {
 
                   <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
-                      Limpieza y vencimiento de Puntos
+                      Periodicidad
                     </Typography>
                     <CustomTextField
                       select
@@ -368,8 +368,8 @@ const Page = () => {
                   </div>
 
 
-                  {/* <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
-                  <Typography className='font-medium' color='text.primary'>
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
                       {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                           .FechaParaLimpiarPuntos
@@ -382,7 +382,7 @@ const Page = () => {
                       onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
                     ></TextField>
                   </div>
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  {/*              <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer}
                     </Typography>
