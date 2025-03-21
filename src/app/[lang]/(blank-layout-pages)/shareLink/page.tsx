@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
+
 import Alert from '@mui/material/Alert';
 import { useEffect, useState } from 'react';
 import { PostReferidosInvitado } from '@/libs/MiEmpresaApi/ReferidosInvitado';
@@ -25,11 +25,12 @@ const SharePage = () => {
     return { usuarioId, empresaId };
   };
 
-
   useEffect(() => {
     const securityKey = params.get('securityKey');
     const ids = extractIdsFromKey(securityKey);
 
+    console.log('Security Key:', securityKey);
+    console.log('Extracted IDs:', ids);
 
     if (!securityKey || !ids) {
       setAlert({ message: 'La clave de seguridad no es válida.', severity: 'error' });
@@ -62,7 +63,8 @@ const SharePage = () => {
       if (result.status === 200) {
         setAlert({ message: 'Agregado correctamente', severity: 'success' });
         setTimeout(() => {
-          router.push('/');
+
+          router.push(`/shareLink/dowloads/${empresaId}`);
         }, 3000);
       } else {
         setAlert({
