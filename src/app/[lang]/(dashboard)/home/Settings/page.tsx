@@ -103,7 +103,7 @@ const Page = () => {
     dias_vencer_puntos: 0,
     generar_boletos_puntos: 0,
     imprime_boletos: false,
-    fid_periodo_vencimiento: '0'
+    fid_periodo_vencimiento: 'T'
   })
 
   const [valueTap, setValueTap] = useState(0)
@@ -161,7 +161,7 @@ const Page = () => {
     generar_boletos_puntos: data.generar_boletos_puntos,
     imprime_boletos: data.imprime_boletos,
     empresaid: valor.empresaId,
-    fid_periodo_vencimiento: '0'
+    fid_periodo_vencimiento: 'T'
   }
 
   const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
@@ -207,7 +207,7 @@ const Page = () => {
   }
 
   const reponseMessage = () => {
-    setAlert({ message: 'Los cambios de han guardado exitosamente', severity: 'success' })
+    setAlert({ message: 'Los cambios se han guardado exitosamente', severity: 'success' })
     setOpen(true)
   }
 
@@ -354,16 +354,16 @@ const Page = () => {
                     <CustomTextField
                       select
                       className='is-[150px]'
-                      value={value?.fid_periodo_vencimiento}
+                      value={value?.fid_periodo_vencimiento || 'T'}
                       onChange={(e) => setValue((prev) => ({ ...prev, fid_periodo_vencimiento: e.target.value }))}
                     >
-                      <MenuItem value='0'>Seleccionar</MenuItem>
-                      <MenuItem value='SEMANAL'>Semanal</MenuItem>
-                      <MenuItem value='MENSUAL'>Mensual</MenuItem>
-                      <MenuItem value='TRIMESTRAL'>Trimestral</MenuItem>
-                      <MenuItem value='CUATRIMESTRAL'>Cuatrimestral</MenuItem>
-                      <MenuItem value='SEMESTRAL'>Semestral</MenuItem>
-                      <MenuItem value='ANUAL'>Anual</MenuItem>
+                      <MenuItem value='T'>Seleccionar</MenuItem>
+                      <MenuItem value='0'>Semanal</MenuItem>
+                      <MenuItem value='1'>Mensual</MenuItem>
+                      <MenuItem value='3'>Trimestral</MenuItem>
+                      <MenuItem value='4'>Cuatrimestral</MenuItem>
+                      <MenuItem value='6'>Semestral</MenuItem>
+                      <MenuItem value='7'>Anual</MenuItem>
                     </CustomTextField>
                   </div>
 
