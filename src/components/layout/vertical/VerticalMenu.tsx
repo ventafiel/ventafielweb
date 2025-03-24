@@ -29,6 +29,7 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 // Style Imports
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type RenderExpandIconProps = {
   open?: boolean
@@ -84,6 +85,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
     }
   }
 
+  const VerificarLabel = (Path: string) => {
+    if (modulos) {
+      return modulos.some((item: string) => String(item.link) === Path);
+    } else {
+      return false;
+    }
+  };
 
   const VerificarMenVendedor = (Path: string) => {
     if (datos.tipoUsuariO == 'v') {
@@ -95,6 +103,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
   }
 
   return (
+
     // eslint-disable-next-line lines-around-comment
     /* Custom scrollbar instead of browser scroll, remove if you want browser scroll only */
     <ScrollWrapper
@@ -175,7 +184,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
         ) : (
           <>
             {modulos && datos.tipoUsuariO !== 'c' && (
-              <MenuSection label={"Ventas"}>
+              <MenuSection label={dictionary['navigation'].Ventas}>
                 <MenuItem
                   href={`/${locale}/Shopping`}
                   icon={<i className='tabler-shopping-cart' />}
@@ -210,7 +219,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
 
             {modulos && datos.tipoUsuariO !== 'c' && (
-              <MenuSection label={"Fidelizacion"}>
+              <MenuSection label={dictionary['navigation'].Fidelizacion}>
                 <MenuItem
                   href={`/${locale}/home`}
                   icon={<i className='tabler-heart' />}
@@ -251,33 +260,35 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               </MenuSection>
             )}
 
-            <MenuSection label={"Otros Servicios"}>
-              <MenuItem
-                href={`/${locale}/CreditLine`}
-                icon={<i className='tabler-chart-line' />}
-                style={{ display: !VerificarMen('/CreditLine') ? 'none' : 'flex' }}
-              >
-                {dictionary['navigation'].Linesacredito}
-              </MenuItem>
 
-              <MenuItem
-                href={`/${locale}/Vouchers`}
-                icon={<i className='tabler-square-check' />}
-                style={{ display: !VerificarMen('/Vouchers') ? 'none' : 'flex' }}
-              >
-                {dictionary['navigation'].Comprobantes}
-              </MenuItem>
+            {(VerificarLabel('/CreditLine') || VerificarLabel('/Vouchers') || VerificarLabel('/Tickets')) && (
+              <MenuSection label={"Otros Servicios"}>
+                <MenuItem
+                  href={`/${locale}/CreditLine`}
+                  icon={<i className='tabler-chart-line' />}
+                  style={{ display: !VerificarMen('/CreditLine') ? 'none' : 'flex' }}
+                >
+                  {dictionary['navigation'].Linesacredito}
+                </MenuItem>
 
-              <MenuItem
-                href={`/${locale}/Tickets`}
-                icon={<i className='tabler-ticket' />}
-                style={{ display: !VerificarMen('/Tickets') ? 'none' : 'flex' }}
-              >
-                {dictionary['navigation'].Tickets}
-              </MenuItem>
+                <MenuItem
+                  href={`/${locale}/Vouchers`}
+                  icon={<i className='tabler-square-check' />}
+                  style={{ display: !VerificarMen('/Vouchers') ? 'none' : 'flex' }}
+                >
+                  {dictionary['navigation'].Comprobantes}
+                </MenuItem>
 
-            </MenuSection>
+                <MenuItem
+                  href={`/${locale}/Tickets`}
+                  icon={<i className='tabler-ticket' />}
+                  style={{ display: !VerificarMen('/Tickets') ? 'none' : 'flex' }}
+                >
+                  {dictionary['navigation'].Tickets}
+                </MenuItem>
 
+              </MenuSection>
+            )}
             {/* <MenuSection label={dictionary['navigation'].Productos}> */}
 
 
