@@ -29,7 +29,8 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 // Style Imports
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
-import { TraduccionPages } from '@/utils/TraduccionPages'
+
+//import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type RenderExpandIconProps = {
   open?: boolean

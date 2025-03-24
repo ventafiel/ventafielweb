@@ -46,7 +46,10 @@ export default function ButtonNavigation({ tabContentList }: props) {
                                     { label: 'Reporte de Consumos', value: 'ReportesConsumo' },
                                     { label: 'Reporte Por Terminal', value: 'ReportePorTerminal' },
                                     { label: 'Resumen de Consumos', value: 'ResumenConsumos' },
-                                    { label: 'Consumo y Lectura de GPS', value: 'ConsumoGPS' }
+                                    { label: 'Consumo y Lectura de GPS', value: 'ConsumoGPS' },
+                                    { label: 'TarjetahabienteCliente', value: 'TarjetabienteCliente' },
+                                    { label: 'GrupoTarjetaCliente', value: 'GrupoTarjetaCliente' },
+                                    { label: 'SubGrupoTarjetaCliente', value: 'SubGrupoTarjetaCliente' }
                                 ]}
                                 onSelect={handleDropdownSelect}
                             />
