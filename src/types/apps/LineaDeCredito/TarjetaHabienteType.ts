@@ -67,3 +67,25 @@ export interface EstadoDeCuenta {
   placa?: string
   vehiculo?: string
 }
+
+
+
+export interface TarjetaHabienteCliente {
+  tarjetahabienteid: number;
+  nombre:            string;
+  identificacion:    string;
+  correo:            null | string;
+  status:            Status;
+}
+
+export enum Status {
+  Act = "ACT",
+  Int = "INT"
+}
+
+
+export interface TarjetabienteClienCartd {
+  tarjetasActivas:   number;
+  tarjetasInactivas: number;
+  total:             number;
+}

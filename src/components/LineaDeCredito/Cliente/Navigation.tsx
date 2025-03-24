@@ -11,12 +11,19 @@ import dynamic from 'next/dynamic'
 // Component Imports
 import UserRight from '../Cliente/ButtonNavigation'
 
+
+
 const RecargasPago = dynamic(() => import('@/components/LineaDeCredito/Cliente/RecargasPagos'))
+const TarjetaHabiente = dynamic(() => import('@/components/LineaDeCredito/Cliente/TarjetabienteCliente'))
+const GrupoTarjetaCliente = dynamic(() => import('@/components/LineaDeCredito/Cliente/GrupoTarjetaCliente'))
+
 
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
-    RecargasPago: <RecargasPago />
+    RecargasPago: <RecargasPago />,
+    TarjetaHabiente: <TarjetaHabiente/>,
+    GrupoTarjetaCliente: <GrupoTarjetaCliente/>
 })
 
 const UserViewTab = () => {
