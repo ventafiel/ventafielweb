@@ -14,7 +14,8 @@ import {
   Alert,
   Snackbar,
   Typography,
-  InputAdornment
+  InputAdornment,
+  MenuItem
 } from '@mui/material'
 
 // import{  Button} from '@mui/material'
@@ -38,6 +39,7 @@ import { useParams } from 'next/navigation'
 
 //TOUR
 import { useTour } from '@reactour/tour'
+import CustomTextField from '@/@core/components/mui/TextField'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -100,7 +102,8 @@ const Page = () => {
     redimir_boletos: false,
     dias_vencer_puntos: 0,
     generar_boletos_puntos: 0,
-    imprime_boletos: false
+    imprime_boletos: false,
+    fid_periodo_vencimiento: 'T'
   })
 
   const [valueTap, setValueTap] = useState(0)
@@ -136,6 +139,7 @@ const Page = () => {
     generar_boletos_puntos?: number
     imprime_boletos?: boolean
     empresaid: number
+    fid_periodo_vencimiento?: string
   }
 
   type AddGeneralsDataProps = {
@@ -156,7 +160,8 @@ const Page = () => {
     dias_vencer_puntos: data.dias_vencer_puntos,
     generar_boletos_puntos: data.generar_boletos_puntos,
     imprime_boletos: data.imprime_boletos,
-    empresaid: valor.empresaId
+    empresaid: valor.empresaId,
+    fid_periodo_vencimiento: 'T'
   }
 
   const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
@@ -202,7 +207,7 @@ const Page = () => {
   }
 
   const reponseMessage = () => {
-    setAlert({ message: 'Los cambios de han guardado exitosamente', severity: 'success' })
+    setAlert({ message: 'Los cambios se han guardado exitosamente', severity: 'success' })
     setOpen(true)
   }
 
@@ -266,7 +271,7 @@ const Page = () => {
                     ></TextField>
                   </div>
 
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  {/*               <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
@@ -279,9 +284,9 @@ const Page = () => {
                       value={value.cantidad_punto_regalar}
                       onChange={e => setValue({ ...value, cantidad_punto_regalar: Number(e.target.value) })}
                     ></TextField>
-                  </div>
+                  </div>*/}
 
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  {/*                 <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {
                         TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
@@ -294,7 +299,7 @@ const Page = () => {
                       value={value?.puntos_referimiento || 0}
                       onChange={e => setValue({ ...value, puntos_referimiento: Number(e.target.value) })}
                     ></TextField>
-                  </div>
+                  </div>*/}
                   <FormControlLabel
                     control={
                       <Switch
@@ -341,6 +346,28 @@ const Page = () => {
                       }}
                     ></TextField>
                   </div>
+
+                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                    <Typography className='font-medium' color='text.primary'>
+                      Periodicidad
+                    </Typography>
+                    <CustomTextField
+                      select
+                      className='is-[150px]'
+                      value={value?.fid_periodo_vencimiento || 'T'}
+                      onChange={(e) => setValue((prev) => ({ ...prev, fid_periodo_vencimiento: e.target.value }))}
+                    >
+                      <MenuItem value='T'>Seleccionar</MenuItem>
+                      <MenuItem value='1'>Semanal</MenuItem>
+                      <MenuItem value='2'>Mensual</MenuItem>
+                      <MenuItem value='3'>Trimestral</MenuItem>
+                      <MenuItem value='4'>Cuatrimestral</MenuItem>
+                      <MenuItem value='5'>Semestral</MenuItem>
+                      <MenuItem value='6'>Anual</MenuItem>
+                    </CustomTextField>
+                  </div>
+
+
                   <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {
@@ -355,8 +382,7 @@ const Page = () => {
                       onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
                     ></TextField>
                   </div>
-
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                  {/*              <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
                       {TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.DiasParaVencer}
                     </Typography>
@@ -366,7 +392,7 @@ const Page = () => {
                       value={value?.dias_vencer_puntos || 0}
                       onChange={e => setValue({ ...value, dias_vencer_puntos: Number(e.target.value) })}
                     ></TextField>
-                  </div>
+                  </div>*/}
                 </CardContent>
               </Card>
             </Grid>
