@@ -1,7 +1,8 @@
 {
   "navigation": {
+    "Ventas": "Ventas",
     "Productos": "Productos",
-    "Fidelizacion": "Fidelizacion",
+    "Fidelizacion": "Fidelizacíon",
     "GiftCard": "Tarjeta de regalo",
     "Ofertas": "Contenido",
     "Compras": "Compras",
@@ -9,7 +10,7 @@
     "Linesacredito": "Linea de Credito",
     "Comprobantes": "Comprobantes",
     "Tickets": "Tickets",
-    "Administracion": "Administracion",
+    "Administracion": "Administracíon",
     "MiEmpresa": "Mi Empresa",
     "Sorteo": "Sorteo",
     "Soporte": "Soporte",
