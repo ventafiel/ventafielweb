@@ -12,72 +12,89 @@ import CustomTextField from '@core/components/mui/TextField'
 import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import RemoveIcon from '@mui/icons-material/Remove'
-import AddIcon from '@mui/icons-material/Add'
+//import AddIcon from '@mui/icons-material/Add'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
-import SubGrupoTarjetaClienteTable from './TableReporte/SubGrupoTarjetaClienteTable'
+import SubGrupoTarjetaClienteTable from './TableCliente/SubGrupoTarjetaClienteTable'
+import { GetReporteSubGrupoCliente } from '@/libs/CreditcLine/reportes'
+import { SubGrupoTarjetaCliente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+
 
 const SubGrupoTarjetaCliente = () => {
   const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
   const [selectedGrupo, setSelectedGrupo] = useState('Administracion')
   const [searchTerm, setSearchTerm] = useState('')
-  const [totalSubgrupos, setTotalSubgrupos] = useState(11)
-  
-  // Simulated data for subgrupos table
-  const [subgrupos, setSubgrupos] = useState([
-    { 
-      id: 1, 
-      codigo: 1, 
-      nombre: 'Contabilidad'
-    },
-    { 
-      id: 2, 
-      codigo: 2, 
-      nombre: 'Cleaners'
-    },
-    { 
-      id: 3, 
-      codigo: 3, 
-      nombre: 'PRUEBA'
-    },
-    { 
-      id: 4, 
-      codigo: 4, 
-      nombre: 'prueba 2'
-    }
-  ])
-  
-  // Simulated clients list
+  const [totalSubgrupos, setTotalSubgrupos] = useState(0)
+  const [subgrupos, setSubgrupos] = useState<SubGrupoTarjetaCliente[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  /*
   const clientes = [
     'LEUDI ROSARIO',
     'EMPRESA ABC',
     'CORPORACIÓN XYZ',
     'GRUPO DELTA'
-  ]
-  
-  // Simulated grupos list
+  ] */
+
   const grupos = [
     'Administracion',
     'Desarrollo',
     'Contabilidad',
     'Recursos Humanos',
     'Ventas'
-  ]
-  
+  ] 
+
+  const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+  const fetchSubGrupos = async (clienteid: number) => {
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await GetReporteSubGrupoCliente(clienteid)
+      
+
+      if (Array.isArray(response)) {
+        setSubgrupos(response)
+        setTotalSubgrupos(response.length)
+      } else {
+        console.warn('La respuesta no es un array:', response)
+        setSubgrupos([])
+        setTotalSubgrupos(0)
+      }
+    } catch (error) {
+      console.error('Error al obtener subgrupos:', error)
+      setSubgrupos([])
+      setTotalSubgrupos(0)
+      setError('Error al cargar los datos. Por favor, intenta de nuevo.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (valor.clienteId) {
+      fetchSubGrupos(valor.clienteId)
+    } else {
+      console.warn('No se encontró clienteId en localStorage')
+      setError('No se pudo cargar los datos: clienteId no disponible.')
+      setLoading(false)
+    }
+  }, [valor.clienteId])
+
   const handleExport = () => {
     console.log('Exportando datos...')
-    
-    // Crear CSV
-    const headers = ["CÓDIGO", "NOMBRE DEL SUB-GRUPO"]
+    const headers = ["CLIENTE ID", "GRUPO ID", "SUBGRUPO ID", "NOMBRE"]
 
     const csvContent = [
       headers.join(','),
       ...subgrupos.map(row => [
-        row.codigo,
+        row.clienteid,
+        row.grupoid,
+        row.subgrupoid,
         row.nombre
       ].join(','))
     ].join('\n')
-    
-    // Crear blob y descargar
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -89,13 +106,19 @@ const SubGrupoTarjetaCliente = () => {
     link.click()
     document.body.removeChild(link)
   }
-  
-  const handleCreateSubGrupo = () => {
-    console.log('Crear nuevo subgrupo')
 
-    // Aquí iría la lógica para crear un nuevo subgrupo
-  }
+  /*
+  const handleCreateSubGrupo = () => {
   
+    // Aquí iría la lógica para crear un nuevo subgrupo
+  }*/
+
+  const handleRefresh = () => {
+    if (valor.clienteId) {
+      fetchSubGrupos(valor.clienteId)
+    }
+  }
+
   return (
     <div>
       {/* Header */}
@@ -108,7 +131,6 @@ const SubGrupoTarjetaCliente = () => {
           </Grid>
           <Grid item xs />
           
-          {/* Subgrupos Count Card */}
           <Grid item>
             <Card 
               sx={{ 
@@ -134,7 +156,6 @@ const SubGrupoTarjetaCliente = () => {
           </Grid>
         </Grid>
         
-        {/* Table Controls */}
         <Grid container spacing={2} alignItems="center">
           <Grid item>
             <CustomTextField
@@ -169,6 +190,7 @@ const SubGrupoTarjetaCliente = () => {
             <Button 
               variant="outlined" 
               startIcon={<SearchIcon />}
+              onClick={() => console.log('Buscando:', searchTerm)}
             >
               Buscar
             </Button>
@@ -185,14 +207,14 @@ const SubGrupoTarjetaCliente = () => {
           </Grid>
           
           <Grid item>
-            <Button 
+           {/* <Button 
               variant="contained" 
               color="primary" 
               startIcon={<AddIcon />}
               onClick={handleCreateSubGrupo}
             >
-              Crear Grupo
-            </Button>
+              Crear Subgrupo
+            </Button> */}
           </Grid>
         </Grid>
       </Box>
@@ -214,7 +236,7 @@ const SubGrupoTarjetaCliente = () => {
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Cliente
               </Typography>
-              <CustomTextField
+             {/* <CustomTextField
                 select
                 fullWidth
                 value={selectedCliente}
@@ -225,7 +247,7 @@ const SubGrupoTarjetaCliente = () => {
                     {cliente}
                   </MenuItem>
                 ))}
-              </CustomTextField>
+              </CustomTextField> */}
             </Grid>
             
             <Grid item xs={12} md={6}>
@@ -248,6 +270,10 @@ const SubGrupoTarjetaCliente = () => {
           </Grid>
         </CardContent>
       </Card>
+      
+      {/* Mostrar estado de carga o error */}
+      {loading && <Typography>Cargando datos...</Typography>}
+      {error && <Typography color="error">{error}</Typography>}
       
       {/* Table Section */}
       <SubGrupoTarjetaClienteTable data={subgrupos} />

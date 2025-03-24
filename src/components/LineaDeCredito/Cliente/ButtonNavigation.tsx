@@ -33,6 +33,7 @@ export default function ButtonNavigation({ tabContentList }: props) {
               <Tab value='RecargasPago' label='Recargas y Pagos' className='mr-2' />
               <Tab value='TarjetaHabiente' label='TarjetaHabiente' className='mr-2' />
               <Tab value='GrupoTarjetaCliente' label='Grupos' className='mr-2' />
+              <Tab value='SubGrupoTarjetaCliente' label='SubGrupos' className='mr-2' />
             </CustomTabList>
           </Grid>
           <Grid item xs={12}>

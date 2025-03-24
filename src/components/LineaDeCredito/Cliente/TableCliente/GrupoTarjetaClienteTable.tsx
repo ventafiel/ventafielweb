@@ -1,9 +1,8 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
-import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import Checkbox from '@mui/material/Checkbox'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -24,25 +23,25 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
-// Define the data type
 export type GrupoData = {
-  id: number
-  codigo: number
+  clienteid: number
+  grupoid: number
+  subgrupoid: number
   nombre: string
-  cantidadSubgrupos: number
 }
 
 // Fuzzy filter for global search
 export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(String(row.getValue(columnId)), String(value))
+
   addMeta({ itemRank })
+
   return itemRank.passed
 }
 
 // Column Helper
 const columnHelper = createColumnHelper<GrupoData>()
 
-// Props interface
 interface GrupoTarjetaClienteTableProps {
   data: GrupoData[]
 }
@@ -52,12 +51,19 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
   const [globalFilter, setGlobalFilter] = useState('')
 
   const [params, setParams] = useState({
+
     rows: 10,
     page: 0,
-    total: data.length.toString()
+    total: '0'
   })
-  
-  // Define columns
+
+  useEffect(() => {
+    setParams(prev => ({
+      ...prev,
+      total: data.length.toString()
+    }))
+  }, [data])
+
   const columns = useMemo(() => [
     {
       id: 'select',
@@ -76,11 +82,27 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
       ),
       enableSorting: false
     },
-    columnHelper.accessor('codigo', {
-      header: 'CÓDIGO',
+    columnHelper.accessor('clienteid', {
+      header: 'CLIENTE ID',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
-          {row.original.codigo}
+          {row.original.clienteid}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('grupoid', {
+      header: 'GRUPO ID',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.grupoid}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('subgrupoid', {
+      header: 'SUBGRUPO ID',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.subgrupoid}
         </Typography>
       )
     }),
@@ -91,18 +113,9 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
           {row.original.nombre}
         </Typography>
       )
-    }),
-    columnHelper.accessor('cantidadSubgrupos', {
-      header: 'CANTIDAD SUBGRUPOS',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.cantidadSubgrupos}
-        </Typography>
-      )
     })
   ], [])
 
-  // Table configuration
   const table = useReactTable({
     data,
     columns,
@@ -131,7 +144,6 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
 
   return (
     <Card>
-      {/* Table */}
       <div className='overflow-x-auto'>
         <table className={tableStyles.table}>
           <thead>
@@ -172,21 +184,18 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
               {table
                 .getRowModel()
                 .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
+                .map(row => (
+                  <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))}
             </tbody>
           )}
         </table>
       </div>
 
-      {/* Pagination */}
       <TablePagination
         component={() => (
           <TablePaginationComponentv2
@@ -205,6 +214,7 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
         }}
         onRowsPerPageChange={e => {
           const newSize = Number(e.target.value)
+          
           table.setPageSize(newSize)
           setParams(prev => ({ ...prev, rows: newSize }))
         }}

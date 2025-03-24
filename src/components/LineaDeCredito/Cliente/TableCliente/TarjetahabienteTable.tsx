@@ -43,6 +43,7 @@ export type TarjetahabienteData = {
 export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(String(row.getValue(columnId)), String(value))
   addMeta({ itemRank })
+  
   return itemRank.passed
 }
 
@@ -206,7 +207,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
             onChange={(e) => setStatusFilter(e.target.value)}
             sx={{ minWidth: '120px' }}
           >
-            <MenuItem value="Todos">Todos</MenuItem>
+            <MenuItem value={""}>Todos</MenuItem>
             <MenuItem value="ACT">Activo</MenuItem>
             <MenuItem value="INT">Inactivo</MenuItem>
           </CustomTextField>

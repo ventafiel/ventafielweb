@@ -78,14 +78,32 @@ export interface TarjetaHabienteCliente {
   status:            Status;
 }
 
-export enum Status {
-  Act = "ACT",
-  Int = "INT"
-}
-
 
 export interface TarjetabienteClienCartd {
   tarjetasActivas:   number;
   tarjetasInactivas: number;
   total:             number;
+}
+
+
+export interface GrupoTarjetaCliente {
+  clienteid:  number;
+  grupoid:    number;
+  subgrupoid: number;
+  nombre:     string;
+}
+
+
+  
+  export enum Status {
+    Act = "ACT",
+    Int = "INT"
+  }
+
+
+  export interface SubGrupoTarjetaCliente {
+    clienteid:  number;
+    grupoid:    number;
+    subgrupoid: number;
+    nombre:     string;
 }

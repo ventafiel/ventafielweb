@@ -15,71 +15,84 @@ import RemoveIcon from '@mui/icons-material/Remove'
 import AddIcon from '@mui/icons-material/Add'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import { GrupoTarjetaClienteTable } from './TableCliente/GrupoTarjetaClienteTable'
+import { GetReporteGrupoCliente } from '@/libs/CreditcLine/reportes'
+import { GrupoTarjetaCliente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+
 
 const GrupoTarjetaCliente = () => {
   const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
   const [searchTerm, setSearchTerm] = useState('')
-  const [totalGrupos, setTotalGrupos] = useState(5)
-  const [totalSubgrupos, setTotalSubgrupos] = useState(11)
-  
-  // Simulated data for grupos table
-  const [grupos, setGrupos] = useState([
-    { 
-      id: 1, 
-      codigo: 1, 
-      nombre: 'Administración', 
-      cantidadSubgrupos: 4
-    },
-    { 
-      id: 2, 
-      codigo: 2, 
-      nombre: 'Desarrollo', 
-      cantidadSubgrupos: 3
-    },
-    { 
-      id: 3, 
-      codigo: 3, 
-      nombre: 'Contabilidad', 
-      cantidadSubgrupos: 2
-    },
-    { 
-      id: 4, 
-      codigo: 4, 
-      nombre: 'Recursos Humanos', 
-      cantidadSubgrupos: 1
-    },
-    { 
-      id: 5, 
-      codigo: 5, 
-      nombre: 'Ventas', 
-      cantidadSubgrupos: 1
-    }
-  ])
-  
-  // Simulated clients list
-  const clientes = [
+  const [totalGrupos, setTotalGrupos] = useState(0)
+  const [totalSubgrupos, setTotalSubgrupos] = useState(0)
+  const [grupos, setGrupos] = useState<GrupoTarjetaCliente[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  /*const clientes = [
     'LEUDI ROSARIO',
     'EMPRESA ABC',
     'CORPORACIÓN XYZ',
     'GRUPO DELTA'
-  ]
+  ]*/
+
+  const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+
+  const fetchGrupos = async (clienteid: number) => {
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await GetReporteGrupoCliente(clienteid)
+
+     
+
+      if (Array.isArray(response)) {
+        setGrupos(response)
+        // Calcular estadísticas desde los datos
+        const uniqueGrupos = new Set(response.map(g => g.grupoid)).size
+        const uniqueSubgrupos = new Set(response.map(g => g.subgrupoid)).size
+        setTotalGrupos(uniqueGrupos)
+        setTotalSubgrupos(uniqueSubgrupos)
+      } else {
   
+        setGrupos([])
+        setTotalGrupos(0)
+        setTotalSubgrupos(0)
+      }
+    } catch (error) {
+     
+      setGrupos([])
+      setTotalGrupos(0)
+      setTotalSubgrupos(0)
+      setError('Error al cargar los datos. Por favor, intenta de nuevo.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (valor.clienteId) {
+      fetchGrupos(valor.clienteId)
+    } else {
+     
+      setError('No se pudo cargar los datos: clienteId no disponible.')
+      setLoading(false)
+    }
+  }, [valor.clienteId])
+
   const handleExport = () => {
-    // Implementación de exportación
-    console.log('Exportando datos...')
     
-    // Crear CSV
-    const headers = ["CÓDIGO", "NOMBRE DEL GRUPO", "CANTIDAD SUBGRUPOS"]
+    const headers = ["CLIENTE ID", "GRUPO ID", "SUBGRUPO ID", "NOMBRE"]
     const csvContent = [
       headers.join(','),
       ...grupos.map(row => [
-        row.codigo,
-        row.nombre,
-        row.cantidadSubgrupos
+        row.clienteid,
+        row.grupoid,
+        row.subgrupoid,
+        row.nombre
       ].join(','))
     ].join('\n')
-    
-    // Crear blob y descargar
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -90,12 +103,18 @@ const GrupoTarjetaCliente = () => {
     link.click()
     document.body.removeChild(link)
   }
-  
+
   const handleCreateGrupo = () => {
-    console.log('Crear nuevo grupo')
+   
     // Aquí iría la lógica para crear un nuevo grupo
   }
-  
+
+  const handleRefresh = () => {
+    if (valor.clienteId) {
+      fetchGrupos(valor.clienteId)
+    }
+  }
+
   return (
     <div>
       {/* Header Cards */}
@@ -108,7 +127,6 @@ const GrupoTarjetaCliente = () => {
           </Grid>
           <Grid item xs />
           
-          {/* Grupos Card */}
           <Grid item>
             <Card 
               sx={{ 
@@ -133,7 +151,6 @@ const GrupoTarjetaCliente = () => {
             </Card>
           </Grid>
           
-          {/* Subgrupos Card */}
           <Grid item>
             <Card 
               sx={{ 
@@ -159,7 +176,6 @@ const GrupoTarjetaCliente = () => {
           </Grid>
         </Grid>
         
-        {/* Table Controls */}
         <Grid container spacing={2} alignItems="center">
           <Grid item>
             <CustomTextField
@@ -175,7 +191,7 @@ const GrupoTarjetaCliente = () => {
           </Grid>
           
           <Grid item xs>
-            <CustomTextField
+           {/* <CustomTextField
               placeholder="Buscar"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -187,13 +203,14 @@ const GrupoTarjetaCliente = () => {
                   </IconButton>
                 )
               }}
-            />
+            />*/}
           </Grid>
           
           <Grid item>
             <Button 
               variant="outlined" 
               startIcon={<SearchIcon />}
+              onClick={handleRefresh}
             >
               Buscar
             </Button>
@@ -210,19 +227,18 @@ const GrupoTarjetaCliente = () => {
           </Grid>
           
           <Grid item>
-            <Button 
+                  {/*      <Button 
               variant="contained" 
               color="primary" 
               startIcon={<AddIcon />}
               onClick={handleCreateGrupo}
             >
               Crear Grupo
-            </Button>
+            </Button>*/}
           </Grid>
         </Grid>
       </Box>
       
-      {/* Filter Section */}
       <Card sx={{ mb: 4 }}>
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -239,7 +255,7 @@ const GrupoTarjetaCliente = () => {
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Cliente
               </Typography>
-              <CustomTextField
+             {/* <CustomTextField
                 select
                 fullWidth
                 value={selectedCliente}
@@ -250,13 +266,15 @@ const GrupoTarjetaCliente = () => {
                     {cliente}
                   </MenuItem>
                 ))}
-              </CustomTextField>
+              </CustomTextField>*/}
             </Grid>
           </Grid>
         </CardContent>
       </Card>
       
-      {/* Table Section */}
+      {loading && <Typography>Cargando datos...</Typography>}
+      {error && <Typography color="error">{error}</Typography>}
+      
       <GrupoTarjetaClienteTable data={grupos} />
     </div>
   )

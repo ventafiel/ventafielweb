@@ -29,21 +29,23 @@ export interface TarjetabienteClienCartd {
 const TarjetabienteCliente = () => {
   const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
   const [searchTerm, setSearchTerm] = useState('')
+
   const [cardStats, setCardStats] = useState<TarjetabienteClienCartd>({
     tarjetasActivas: 0,
     tarjetasInactivas: 0,
     total: 0
   })
+
   const [tarjetahabientes, setTarjetahabientes] = useState<TarjetaHabienteCliente[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const clientes = [
+  /*const clientes = [
     'LEUDI ROSARIO',
     'EMPRESA ABC',
     'CORPORACIÓN XYZ',
     'GRUPO DELTA'
-  ]
+  ]*/
 
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
  
@@ -111,7 +113,7 @@ const TarjetabienteCliente = () => {
     <div>
       {/* Header Cards */}
       <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" component="h1" sx={{ color: '#0288d1', mb: 3 }}>
+        <Typography variant="h4" component="h1"  color="text.secondary" sx={{  mb: 3 }}>
           Tarjetahabientes
         </Typography>
 
@@ -192,7 +194,7 @@ const TarjetabienteCliente = () => {
 
           <Grid container spacing={3} alignItems="flex-end">
             <Grid item xs={12} md={4}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
+             {/* <Typography variant="body2" sx={{ mb: 1 }}>
                 Cliente
               </Typography>
               <CustomTextField
@@ -206,11 +208,11 @@ const TarjetabienteCliente = () => {
                     {cliente}
                   </MenuItem>
                 ))}
-              </CustomTextField>
-            </Grid>
+              </CustomTextField>*/}
+            </Grid> 
 
             <Grid item xs={12} md={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
+             {/* <Typography variant="body2" sx={{ mb: 1 }}>
                 Búsqueda
               </Typography>
               <CustomTextField
@@ -224,8 +226,8 @@ const TarjetabienteCliente = () => {
                       <SearchIcon />
                     </IconButton>
                   ),
-                }}
-              />
+                }} 
+              />*/}
             </Grid>
 
             <Grid item xs={12} md={2}>
