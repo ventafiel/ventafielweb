@@ -1,10 +1,11 @@
 
+import React from 'react'
 import Navigation from '@/components/LineaDeCredito/Cliente/grupos/Navigation'
 
-export const page = () => {
+const page = () => {
   return (
-    < Navigation/>
-    
+   <Navigation></Navigation>
   )
 }
 
+export default page

@@ -12,19 +12,23 @@ import CustomTextField from '@core/components/mui/TextField'
 import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import RemoveIcon from '@mui/icons-material/Remove'
+
 //import AddIcon from '@mui/icons-material/Add'
+
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import SubGrupoTarjetaClienteTable from './TableCliente/SubGrupoTarjetaClienteTable'
 import { GetReporteSubGrupoCliente } from '@/libs/CreditcLine/reportes'
-import { SubGrupoTarjetaCliente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+import type { SubGrupoTarjetaCliente as SubGrupoTarjetaClienteType } from '@/types/apps/LineaDeCredito/TarjetaHabienteType';
+
+
 
 
 const SubGrupoTarjetaCliente = () => {
-  const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
+ // const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
   const [selectedGrupo, setSelectedGrupo] = useState('Administracion')
   const [searchTerm, setSearchTerm] = useState('')
   const [totalSubgrupos, setTotalSubgrupos] = useState(0)
-  const [subgrupos, setSubgrupos] = useState<SubGrupoTarjetaCliente[]>([])
+  const [subgrupos, setSubgrupos] = useState<SubGrupoTarjetaClienteType[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -113,11 +117,11 @@ const SubGrupoTarjetaCliente = () => {
     // Aquí iría la lógica para crear un nuevo subgrupo
   }*/
 
-  const handleRefresh = () => {
+ /* const handleRefresh = () => {
     if (valor.clienteId) {
       fetchSubGrupos(valor.clienteId)
     }
-  }
+  } */
 
   return (
     <div>

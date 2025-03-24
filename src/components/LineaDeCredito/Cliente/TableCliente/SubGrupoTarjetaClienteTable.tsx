@@ -34,6 +34,7 @@ export type SubGrupoData = {
 // Fuzzy filter for global search
 export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(String(row.getValue(columnId)), String(value))
+
   addMeta({ itemRank })
 
   return itemRank.passed
@@ -66,14 +67,14 @@ const SubGrupoTarjetaClienteTable: React.FC<SubGrupoTarjetaClienteTableProps> = 
   const columns = useMemo(() => [
     {
       id: 'select',
-      header: ({ table }) => (
+      header: ({ table }: { table: any }) => (
         <Checkbox
           checked={table.getIsAllRowsSelected()}
           indeterminate={table.getIsSomeRowsSelected()}
           onChange={table.getToggleAllRowsSelectedHandler()}
         />
       ),
-      cell: ({ row }) => (
+      cell: ({ row }: { row: any }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onChange={row.getToggleSelectedHandler()}

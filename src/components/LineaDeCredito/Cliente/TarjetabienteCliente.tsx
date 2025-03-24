@@ -6,14 +6,21 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
+
 //import MenuItem from '@mui/material/MenuItem'
+
 import Button from '@mui/material/Button'
+
 //import CustomTextField from '@core/components/mui/TextField'
+
+
 import Avatar from '@mui/material/Avatar'
 import IconButton from '@mui/material/IconButton'
+
 //import SearchIcon from '@mui/icons-material/Search'
 import RemoveIcon from '@mui/icons-material/Remove'
 import PersonIcon from '@mui/icons-material/Person'
+
 //import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import TarjetahabienteTable from './TableCliente/TarjetahabienteTable'
 import { GetReporteTarjetBienteCliente, GetReporteTarjetBienteClienteCard } from '@/libs/CreditcLine/reportes'
@@ -27,8 +34,8 @@ export interface TarjetabienteClienCartd {
 }
 
 const TarjetabienteCliente = () => {
-  const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
-  const [searchTerm, setSearchTerm] = useState('')
+  /*const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
+  const [searchTerm, setSearchTerm] = useState('')*/
 
   const [cardStats, setCardStats] = useState<TarjetabienteClienCartd>({
     tarjetasActivas: 0,

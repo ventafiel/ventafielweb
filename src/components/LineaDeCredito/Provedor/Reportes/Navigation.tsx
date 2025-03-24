@@ -20,9 +20,6 @@ const CalificacionServicio = dynamic(() => import('@/components/LineaDeCredito/P
 const ReporteCierreDeTurno = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteCierreDeTurno'))
 const ReporteRecargas = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ReporteRecargas'))
 const ConsumoGPS = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/ConsumoGPS'))
-const TarjetabienteCliente = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/TarjetabienteCliente'))
-const GrupoTarjetaCliente = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/GrupoTarjetaCliente'))
-const SubGrupoTarjetaCliente = dynamic(() => import('@/components/LineaDeCredito/Provedor/Reportes/SubGrupoTarjetaCliente'))
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
@@ -34,9 +31,6 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
     ResumenConsumos: <ResumenConsumos />,
     ReporteRecargas: <ReporteRecargas serverMode={'light'} />,
     ConsumoGPS: <ConsumoGPS />,
-    TarjetabienteCliente: <TarjetabienteCliente />,
-    GrupoTarjetaCliente: <GrupoTarjetaCliente />,
-    SubGrupoTarjetaCliente:<SubGrupoTarjetaCliente/>
 })
 
 const UserViewTab = () => {

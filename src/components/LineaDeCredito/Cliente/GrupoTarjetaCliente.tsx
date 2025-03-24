@@ -12,19 +12,19 @@ import CustomTextField from '@core/components/mui/TextField'
 import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import RemoveIcon from '@mui/icons-material/Remove'
-import AddIcon from '@mui/icons-material/Add'
+
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import { GrupoTarjetaClienteTable } from './TableCliente/GrupoTarjetaClienteTable'
 import { GetReporteGrupoCliente } from '@/libs/CreditcLine/reportes'
-import { GrupoTarjetaCliente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+import type { GrupoTarjetaCliente as GrupoTarjetaClienteType } from '@/types/apps/LineaDeCredito/TarjetaHabienteType';
 
 
 const GrupoTarjetaCliente = () => {
-  const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
-  const [searchTerm, setSearchTerm] = useState('')
+ // const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
+ // const [searchTerm, setSearchTerm] = useState('')
   const [totalGrupos, setTotalGrupos] = useState(0)
   const [totalSubgrupos, setTotalSubgrupos] = useState(0)
-  const [grupos, setGrupos] = useState<GrupoTarjetaCliente[]>([])
+  const [grupos, setGrupos] = useState<GrupoTarjetaClienteType[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -48,9 +48,12 @@ const GrupoTarjetaCliente = () => {
 
       if (Array.isArray(response)) {
         setGrupos(response)
+        
         // Calcular estadísticas desde los datos
+
         const uniqueGrupos = new Set(response.map(g => g.grupoid)).size
         const uniqueSubgrupos = new Set(response.map(g => g.subgrupoid)).size
+
         setTotalGrupos(uniqueGrupos)
         setTotalSubgrupos(uniqueSubgrupos)
       } else {
@@ -83,6 +86,7 @@ const GrupoTarjetaCliente = () => {
   const handleExport = () => {
     
     const headers = ["CLIENTE ID", "GRUPO ID", "SUBGRUPO ID", "NOMBRE"]
+
     const csvContent = [
       headers.join(','),
       ...grupos.map(row => [
@@ -96,6 +100,7 @@ const GrupoTarjetaCliente = () => {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
+
     link.setAttribute('href', url)
     link.setAttribute('download', 'grupos.csv')
     link.style.visibility = 'hidden'
@@ -104,10 +109,10 @@ const GrupoTarjetaCliente = () => {
     document.body.removeChild(link)
   }
 
-  const handleCreateGrupo = () => {
+ /* const handleCreateGrupo = () => {
    
     // Aquí iría la lógica para crear un nuevo grupo
-  }
+  }*/
 
   const handleRefresh = () => {
     if (valor.clienteId) {

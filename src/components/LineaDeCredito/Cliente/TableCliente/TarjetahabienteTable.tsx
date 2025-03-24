@@ -42,6 +42,7 @@ export type TarjetahabienteData = {
 // Fuzzy filter for global search
 export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(String(row.getValue(columnId)), String(value))
+
   addMeta({ itemRank })
   
   return itemRank.passed
@@ -93,6 +94,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
+
     link.setAttribute('href', url)
     link.setAttribute('download', 'tarjetahabientes.csv')
     link.style.visibility = 'hidden'
@@ -150,6 +152,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
   const filteredData = useMemo(() => {
     if (!data || data.length === 0) return []
     if (!statusFilter) return data
+    
     return data.filter(item => item.status === statusFilter)
   }, [data, statusFilter])
 
@@ -312,6 +315,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
         }}
         onRowsPerPageChange={e => {
           const newSize = Number(e.target.value)
+
           table.setPageSize(newSize)
           setParams(prev => ({ ...prev, rows: newSize }))
         }}
