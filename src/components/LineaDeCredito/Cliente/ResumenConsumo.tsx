@@ -11,7 +11,8 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
-import MenuItem from '@mui/material/MenuItem'
+
+// import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -52,15 +53,17 @@ import { CircularProgress, Grid, useTheme } from '@mui/material'
 
 
 import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
-import { useAtom } from 'jotai'
+
+// import { useAtom } from 'jotai'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
-import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
+
+// import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
+// import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 
 
 declare module '@tanstack/table-core' {
@@ -400,7 +403,7 @@ const TableSupport = () => {
     })
 
 
-    const [rows, setRows] = useState(10)
+    const [rows] = useState(10)
     const [page] = useState(1)
 
     const [total, setTotal] = useState(0)
@@ -484,14 +487,14 @@ const TableSupport = () => {
         page: 1
     })
 
-    const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
+    // const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
 
-    const [terminales, setTerminales] = useState<Terminal[]>([]);
-    const [operarios, setOperarios] = useState<Operario[]>([]);
-    const [tarjetasHabientes, setTarjetasHabientes] = useState<TarjetaHabiente[]>([]);
-    const [grupos, setGrupos] = useState<Grupo[]>([]);
-    const [empresas, setEmpresas] = useState<Empresas[]>([]);
-    const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
+    // const [terminales, setTerminales] = useState<Terminal[]>([]);
+    // const [operarios, setOperarios] = useState<Operario[]>([]);
+    // const [tarjetasHabientes, setTarjetasHabientes] = useState<TarjetaHabiente[]>([]);
+    // const [grupos, setGrupos] = useState<Grupo[]>([]);
+    // const [empresas, setEmpresas] = useState<Empresas[]>([]);
+    // const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
     const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
     const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
 
@@ -527,49 +530,49 @@ const TableSupport = () => {
         }
     };
 
-    const getConsumosFiltros = async () => {
-        try {
-            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
+    // const getConsumosFiltros = async () => {
+    //     try {
+    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
 
-            setSucursales(res.sucursales || [])
-            setOperarios(res.operarios || [])
-            setGrupos(res.grupos || [])
-            setTerminales(res.terminales || [])
-            setTarjetasHabientes(res.tarjetasHabiente || [])
-            setEmpresas(res.empresas || [])
-            setSubgrupos(res.subgrupos || [])
+    //         setSucursales(res.sucursales || [])
+    //         setOperarios(res.operarios || [])
+    //         setGrupos(res.grupos || [])
+    //         setTerminales(res.terminales || [])
+    //         setTarjetasHabientes(res.tarjetasHabiente || [])
+    //         setEmpresas(res.empresas || [])
+    //         setSubgrupos(res.subgrupos || [])
 
 
-        } catch (error) {
-            console.error(error)
-        }
-    }
+    //     } catch (error) {
+    //         console.error(error)
+    //     }
+    // }
 
-    const getFiltrosByCliente = async () => {
-        try {
-            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
+    // const getFiltrosByCliente = async () => {
+    //     try {
+    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
 
-            const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
-            const sGrupos = res.subGrupos as SubGrupo[] || []
+    //         const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
+    //         const sGrupos = res.subGrupos as SubGrupo[] || []
 
-            setTarjetasHabientes(tarjetas)
-            setSubgrupos(sGrupos)
+    //         setTarjetasHabientes(tarjetas)
+    //         setSubgrupos(sGrupos)
 
-            // Crear un nuevo objeto para actualizar filtros
-            setFiltros(prevFiltros => ({
-                ...prevFiltros,
-                tarjetaHabienteId: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
-                subgrupos: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
-                grupo: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
-            }));
+    //         // Crear un nuevo objeto para actualizar filtros
+    //         setFiltros(prevFiltros => ({
+    //             ...prevFiltros,
+    //             tarjetaHabienteId: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
+    //             subgrupos: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
+    //             grupo: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
+    //         }));
 
-        } catch (error) {
-            console.error(error)
-        }
-    }
+    //     } catch (error) {
+    //         console.error(error)
+    //     }
+    // }
 
     useEffect(() => {
-        getConsumosFiltros();
+        // getConsumosFiltros();
         fetchData();
     }, [page, rows, filtros]);
 
@@ -578,9 +581,9 @@ const TableSupport = () => {
 
     }, [])
 
-    useEffect(() => {
-        getFiltrosByCliente()
-    }, [])
+    // useEffect(() => {
+    //     getFiltrosByCliente()
+    // }, [])
 
 
     return (
@@ -918,7 +921,7 @@ const TableSupport = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                            {/* <Typography className='hidden sm:block'>Show</Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -932,7 +935,7 @@ const TableSupport = () => {
                                 <MenuItem value='10'>10</MenuItem>
                                 <MenuItem value='25'>25</MenuItem>
                                 <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
+                            </CustomTextField> */}
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
