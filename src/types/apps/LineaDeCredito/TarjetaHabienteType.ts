@@ -11,7 +11,7 @@ export type Ticket = {
   secuencia: number
   factura: string
   valor: number
-  estado: string
+  status: string
   clienteNombre: string
   ordenid: number //
   fecha_emision: string // ISO date string

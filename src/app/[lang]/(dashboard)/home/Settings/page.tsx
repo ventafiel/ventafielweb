@@ -358,12 +358,12 @@ const Page = () => {
                       onChange={(e) => setValue((prev) => ({ ...prev, fid_periodo_vencimiento: e.target.value }))}
                     >
                       <MenuItem value='T'>Seleccionar</MenuItem>
-                      <MenuItem value='0'>Semanal</MenuItem>
-                      <MenuItem value='1'>Mensual</MenuItem>
+                      <MenuItem value='1'>Semanal</MenuItem>
+                      <MenuItem value='2'>Mensual</MenuItem>
                       <MenuItem value='3'>Trimestral</MenuItem>
                       <MenuItem value='4'>Cuatrimestral</MenuItem>
-                      <MenuItem value='6'>Semestral</MenuItem>
-                      <MenuItem value='7'>Anual</MenuItem>
+                      <MenuItem value='5'>Semestral</MenuItem>
+                      <MenuItem value='6'>Anual</MenuItem>
                     </CustomTextField>
                   </div>
 

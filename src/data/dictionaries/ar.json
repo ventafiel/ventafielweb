@@ -22,6 +22,7 @@
     "AppModule": "التطبيق"
   },
   "FidelizacionSubmenu": {
+    "Usuarios": "العملاء",
     "Clientes": "الزبائن",
     "ClientesMenu": {
       "chartPuntosEmitidos": {
@@ -1144,6 +1145,7 @@
     }
   },
   "Suscripciones": {
+    "Usuarios": "العملاء",
     "Clientes": "العملاء",
     "Configuracion": "الإعدادات",
     "Tutoriales": "الدروس",

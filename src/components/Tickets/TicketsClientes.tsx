@@ -187,13 +187,13 @@ const TicketsClientes = () => {
         )
       }),
 
-      columnHelper.accessor('estado', {
+      columnHelper.accessor('status', {
         header: TraduccionPages(useParams).Tickets.TicketsClientes.statusTickets,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
+                {row.original.status}
               </Typography>
             </div>
           </div>
@@ -274,12 +274,12 @@ const TicketsClientes = () => {
     pageNumber: table.getState().pagination.pageIndex + 1
   }
 
-  const paramsCliente = {
-    clienteid: 3158,
-    empresaid: 8
-  }
+  // const paramsCliente = {
+  //   clienteid: 3158,
+  //   empresaid: 8
+  // }
 
-  ReporteTicketDetalleCliente(params, paramsCliente).then(rep => {
+  ReporteTicketDetalleCliente(params).then(rep => {
     setData(rep)
   })
 
