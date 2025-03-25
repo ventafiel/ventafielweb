@@ -562,10 +562,13 @@ const TableSupport = () => {
 
             // Crear un nuevo objeto para actualizar filtros
             setFiltros(prevFiltros => ({
+
                 ...prevFiltros,
+
                 // tarjetahabienteid: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
                 // subgrupoid: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
                 grupoid: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
+
             }));
 
         } catch (error) {
