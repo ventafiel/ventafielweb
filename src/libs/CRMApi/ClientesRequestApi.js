@@ -274,6 +274,7 @@ export const CreateAppForm = async (params) => {
         "paginaWeb": params.AppSite,
         "categoria": params.AppCategory,
         "politicaPrivacidad": params.AppPrivacyPolicy,
+        "AppInstagram": params.AppInstagram,
         "descripcionBreve": params.AppShortDescription,
         "descripcionCompleta": params.AppDescription,
         "linkAppStore": params.AppLinkStore,

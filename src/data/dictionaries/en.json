@@ -1263,7 +1263,8 @@
       "AppWebLink": "Página Web (Opcional)",
       "AppShortDescription": "Descripción Breve de la Aplicación",
       "AppDescription": "Descripción Completa de la Aplicación",
-      "AppPrivacyPolices": "Enlace a Política de Privacidad"
+      "AppPrivacyPolices": "Enlace a Política de Privacidad",
+      "AppInstagram": "Enlace a Página de Instagram"
     },
     "FormProducts": {
       "ProductType": "Tipo de Producto",
