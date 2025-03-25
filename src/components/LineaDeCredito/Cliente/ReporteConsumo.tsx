@@ -58,11 +58,11 @@ import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
-import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente, ReporteConsumosParaCliente } from '@/libs/CreditcLine/CreditLineCards'
+import { ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
 import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
-import Productos from '@/app/[lang]/(dashboard)/Shopping/Productos/page'
+import { ReporteConsumosParaCliente } from '@/libs/CreditcLine/Clientes'
 
 
 declare module '@tanstack/table-core' {
