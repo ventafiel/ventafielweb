@@ -524,18 +524,15 @@ export const AuditoriaCliente = async params => {
   }
 }
 
-export const ReporteTicketDetalleCliente = async (paramsSize, params) => {
+export const ReporteTicketDetalleCliente = async params => {
   try {
-    const response = await fetch(
-      `${lineacredito}/perfilProveedor/ReporteTicketDetalleCliente?pageNumber=${paramsSize.pageNumber}&pageSize=${paramsSize.pageSize}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ...params })
-      }
-    )
+    const response = await fetch(`${lineacredito}/perfilProveedor/ReporteTicketDetalleCliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ...params })
+    })
 
     return response.json()
   } catch (err) {

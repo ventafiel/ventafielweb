@@ -165,3 +165,20 @@ export interface IConsumoTerminales {
   terminal: string
   clienteid: number
 }
+
+export interface RecargasPagoCards {
+  productos: number
+  monto: number
+}
+
+export interface RecargaPagos {
+  nombre?: string
+  recargaid: number
+  fecha?: string
+  monto?: number
+  status?: string
+  tipo?: string
+  concepto?: string
+  formapago?: string
+  documento?: string
+}

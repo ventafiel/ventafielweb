@@ -296,3 +296,178 @@ export const GetReporteTarjetBienteConsumo = async clienteid => {
     throw new Error(`Hubo un problema al obtener el reporte de tarjeta biente consumo: ${error.message}`)
   }
 }
+
+// Recargas y pagos
+export const GetRecargasPagos = async params => {
+  try {
+    if (params.tipoRecarga == '0') params.tipoRecarga = null
+
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/ReporteRecargasPagos?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          empresaid: params.empresaid,
+          mes: params.mes,
+          year: params.year,
+          clienteid: params.clienteid,
+          formaPago: params.formaPago,
+          tipoRecarga: params.tipoRecarga
+        })
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
+//tarjetaHabienteCliente 
+
+
+
+export const GetReporteTarjetBienteCliente= async clienteid => {
+  const { token } = localStorage.getItem('Token')
+
+  try {
+    const url = `${lineacredito}/perfilCliente/ReporteTarjetaHabiente?clienteid=${encodeURIComponent(clienteid)}`
+
+    //console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text()
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+    }
+
+    const resp = await respuesta.json()
+
+    //console.log('Esto es la respuesta: ', resp);
+
+    return resp
+  } catch (error) {
+    
+    throw new Error(`Hubo un problema al obtener Tarjetahabiente: ${error.message}`)
+  }
+}
+
+//tarjetaHabienteCliente saber activos
+
+export const GetReporteTarjetBienteClienteCard= async clienteid => {
+  const { token } = localStorage.getItem('Token')
+
+  try {
+    const url = `${lineacredito}/perfilCliente/ReporteTarjetaHabienteCards?clienteid=${encodeURIComponent(clienteid)}`
+
+    //console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text()
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+    }
+
+    const resp = await respuesta.json()
+
+    //console.log('Esto es la respuesta: ', resp);
+
+    return resp
+  } catch (error) {
+    throw new Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
+  }
+}
+
+
+
+//GrupoClientes 
+
+export const GetReporteGrupoCliente= async clienteid => {
+  const { token } = localStorage.getItem('Token')
+
+  try {
+    const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`
+
+    //console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text()
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+    }
+
+    const resp = await respuesta.json()
+
+    //console.log('Esto es la respuesta: ', resp);
+
+    return resp
+  } catch (error) {
+    throw new Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
+  }
+}
+
+
+
+//SubGrupoCliente
+
+export const GetReporteSubGrupoCliente= async clienteid => {
+  const { token } = localStorage.getItem('Token')
+
+  try {
+    const url = `${lineacredito}/perfilCliente/ReporteSubgrupo?clienteid=${encodeURIComponent(clienteid)}`
+
+    //console.log('URL de la API:', url);
+
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text()
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+    }
+
+    const resp = await respuesta.json()
+
+    //console.log('Esto es la respuesta: ', resp);
+
+    return resp
+  } catch (error) {
+    throw new Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
+  }
+}
+

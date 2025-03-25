@@ -32,6 +32,10 @@ export function CreditLine(locale: string): RouteItem[] {
     { name: 'Panel', route: '/CreditLine' },
     { name: 'Clientes', route: '/CreditLine/Clientes' },
     { name: 'Reportes', route: '/CreditLine/Reportes' },
-    { name: 'Tutorial', route: '/CreditLine/Tutorial' }
+    { name: 'Tutorial', route: '/CreditLine/Tutorial' },
+    { name: 'Reportes', route: '/CreditLine/Cliente/Reportes' },
+    { name: 'Tarjeta Habiente', route: '/CreditLine/Cliente/TarjetaHabiente' },
+    { name: 'Grupo', route: '/CreditLine/Cliente/Grupo' },
+    { name: 'Recargas', route: '/CreditLine/Cliente/Recargas' }
   ]
 }

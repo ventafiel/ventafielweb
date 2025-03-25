@@ -11,7 +11,7 @@ export type Ticket = {
   secuencia: number
   factura: string
   valor: number
-  estado: string
+  status: string
   clienteNombre: string
   ordenid: number //
   fecha_emision: string // ISO date string
@@ -66,4 +66,44 @@ export interface EstadoDeCuenta {
   nombre?: string
   placa?: string
   vehiculo?: string
+}
+
+
+
+export interface TarjetaHabienteCliente {
+  tarjetahabienteid: number;
+  nombre:            string;
+  identificacion:    string;
+  correo:            null | string;
+  status:            Status;
+}
+
+
+export interface TarjetabienteClienCartd {
+  tarjetasActivas:   number;
+  tarjetasInactivas: number;
+  total:             number;
+}
+
+
+export interface GrupoTarjetaCliente {
+  clienteid:  number;
+  grupoid:    number;
+  subgrupoid: number;
+  nombre:     string;
+}
+
+
+  
+  export enum Status {
+    Act = "ACT",
+    Int = "INT"
+  }
+
+
+  export interface SubGrupoTarjetaCliente {
+    clienteid:  number;
+    grupoid:    number;
+    subgrupoid: number;
+    nombre:     string;
 }

@@ -35,7 +35,8 @@ export const UpdateEmpresaConfiguracion = async params => {
           monto_calcular_puntos: params.monto_calcular_puntos,
           puntos_referimiento: params.puntos_referimiento,
           puntos_valor: params.puntos_valor,
-          redimir_boletos: params.redimir_boletos
+          redimir_boletos: params.redimir_boletos,
+          fid_periodo_vencimiento: params.fid_periodo_vencimiento == 'T' ? null : Number(params.fid_periodo_vencimiento)
         })
       }
     )
