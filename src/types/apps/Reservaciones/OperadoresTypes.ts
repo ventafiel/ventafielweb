@@ -19,6 +19,13 @@ export type Servicios = {
   Nombre: string
 }
 
+
+export interface IReservacionHorarios {
+  horario:        Horarios[];
+  disponibilidad: Disponibilidad[];
+}
+
+
 export type Disponibilidad = {
   Lunes: boolean
   Martes: boolean
@@ -44,4 +51,11 @@ export type Horarios = {
   HoraFin_Sabado: string
   HoraInicio_Domingo: string
   HoraFin_Domingo: string
+}
+
+
+export interface IDisponibilidadIntervalo {
+  intervaloMinutos: number;
+  horaInicio:       Date;
+  horaFin:          Date;
 }

@@ -39,6 +39,45 @@ export const GetDisponibilidad = async params => {
   }
 }
 
+
+//Post
+
+export const GetAllDisponibilidadIntervalo = async (params) => {
+  try {
+    if (!params?.IntervaloMinutos || !params?.HoraInicio || !params?.HoraFin) {
+      throw new Error("Faltan parámetros requeridos");
+    }
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetAllDisponibilidadIntervalo`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        intervaloMinutos: params.IntervaloMinutos,
+        horaInicio: params.HoraInicio,
+        horaFin: params.HoraFin,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
+    }
+
+    const responseBody = await response.json();
+
+    console.log("respuesta APISS :"+responseBody);
+
+    return responseBody;
+  } catch (error) {
+    console.error("Error en GetAllDisponibilidadIntervalo:", error);
+    throw error;
+  }
+};
+
+
+
+
 export const CreateServices = async params => {
   try {
     await fetch(`${ReservacionesApi}/Services/CreateServices`, {
