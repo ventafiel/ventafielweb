@@ -7,14 +7,14 @@ import { useParams } from 'next/navigation'
 // MUI Imports
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
-import { 
-  Divider, 
-  Drawer, 
-  IconButton, 
-  MenuItem, 
-  Typography, 
-  Box, 
-  Select, 
+import {
+  Divider,
+  Drawer,
+  IconButton,
+  MenuItem,
+  Typography,
+  Box,
+  Select,
   CircularProgress,
   Snackbar,
   Alert
@@ -27,8 +27,7 @@ import { CreateReservaciones_Disponibles, UpdateReservacionDisponible } from '@/
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
-import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
-import { GetAllDisponibilidadIntervalo } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetAllDisponibilidadIntervalo } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 // Types
 type ArticulosType = {
@@ -60,16 +59,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
-  
+
   // Estados
   const [Localidad, SetLocalidades] = useState<Localidades>({})
-  const [selectedHorario, setSelectedHorario] = useState('')
+  const [selectedHorario, setSelectedHorario] = useState<string[]>([])
   const [selectedOption, setSelectedOption] = useState<'hora' | 'minuto'>('minuto')
   const [tiempoPromedio, setTiempoPromedio] = useState<number>(0)
   const [tiempoConvertido, setTiempoConvertido] = useState<number | null>(null)
   const [horariosDisponibles, setHorariosDisponibles] = useState<string[]>([])
   const [horasDisponiblesHoy, setHorasDisponiblesHoy] = useState<{ inicio: string; fin: string } | null>(null)
-  
+
   // Estados de UI
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -119,7 +118,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     const determinarHorasDiaActual = async () => {
       try {
         const diasSemana = [
-          'Domingo', 'Lunes', 'Martes', 'Miercoles', 
+          'Domingo', 'Lunes', 'Martes', 'Miercoles',
           'Jueves', 'Viernes', 'Sabado'
         ]
 
@@ -131,6 +130,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
         if (datosDisponibilidad?.horario?.length > 0) {
           const horarioHoy = datosDisponibilidad.horario[0]
+
           const horasDelDia = {
             inicio: horarioHoy[`HoraInicio_${diaActual}`],
             fin: horarioHoy[`HoraFin_${diaActual}`]
@@ -158,7 +158,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const calcularTiempoConvertido = async () => {
     setErrorMessage(null)
     setHorariosDisponibles([])
-    setSelectedHorario('')
+    setSelectedHorario([])
 
     if (!horasDisponiblesHoy) {
       setErrorMessage('No hay horarios disponibles para hoy')
@@ -170,17 +170,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
     try {
       setIsLoading(true)
+
       const result = await GetAllDisponibilidadIntervalo({
         IntervaloMinutos: valorConvertido,
         HoraInicio: horasDisponiblesHoy.inicio,
         HoraFin: horasDisponiblesHoy.fin
       })
-      
-      // Formatear horarios según el formato recibido ("HH:mm:ss")
-      const horariosFormateados = result.map(horario => 
-        horario.substring(0, 5) // Toma solo "HH:mm" de "HH:mm:ss"
+
+      const horariosFormateados = result.map(horario =>
+        horario.substring(0, 5)
       )
-      
+
       if (horariosFormateados.length === 0) {
         setErrorMessage('No hay horarios disponibles con el tiempo seleccionado')
       } else {
@@ -194,9 +194,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
   }
 
+  const handleHorarioClick = (hora: string) => {
+    setSelectedHorario(prev =>
+      prev.includes(hora)
+        ? prev.filter(h => h !== hora)
+        : [...prev, hora]
+    )
+  }
+
   const handleCreate = async () => {
-    if (!selectedHorario) {
-      setErrorMessage('Debe seleccionar un horario')
+    if (selectedHorario.length === 0) {
+      setErrorMessage('Debe seleccionar al menos un horario')
       return
     }
 
@@ -212,7 +220,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       CantidadPersona: formData.CantidadPersonas,
       Localidad: formData.Localidad || Localidad.localidad?.[0].ID,
       Price: formData.Price,
-      Horarios: [selectedHorario],
+      Horarios: selectedHorario,
       TiempoPromedio: tiempoConvertido,
       TipoTiempo: selectedOption
     }
@@ -234,7 +242,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const handleClose = () => {
     setOpen(false)
     setFormData(initialData)
-    setSelectedHorario('')
+    setSelectedHorario([])
     setTiempoPromedio(0)
     setTiempoConvertido(null)
     setHorariosDisponibles([])
@@ -244,6 +252,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const horariosNoSeleccionados = horariosDisponibles.filter(
+      horario => !selectedHorario.includes(horario)
+    )
+    console.log('Horarios no seleccionados:', horariosNoSeleccionados)
     handleCreate()
   }
 
@@ -316,33 +328,33 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               value={formData.Price}
               onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
             />
-<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-  <Select
-    fullWidth
-    value={selectedOption}
-    onChange={(e) => setSelectedOption(e.target.value as 'hora' | 'minuto')}
-    sx={{
-      '& .MuiSelect-select': {
-        paddingTop: '14px',  // Lower the text
-        paddingBottom: '10px'
-      }
-    }}
-  >
-    <MenuItem value="hora">Hora</MenuItem>
-    <MenuItem value="minuto">Minuto</MenuItem>
-  </Select>
-  <CustomTextField
-    fullWidth
-    label={'Tiempo Promedio'}
-    variant='outlined'
-    type='number'
-    value={tiempoPromedio}
-    onChange={(e) => setTiempoPromedio(Number(e.target.value))}
-  />
-</Box>
-            <Button 
-              variant='outlined' 
-              color='primary' 
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Select
+                fullWidth
+                value={selectedOption}
+                onChange={(e) => setSelectedOption(e.target.value as 'hora' | 'minuto')}
+                sx={{
+                  '& .MuiSelect-select': {
+                    paddingTop: '14px',
+                    paddingBottom: '10px'
+                  }
+                }}
+              >
+                <MenuItem value="hora">Hora</MenuItem>
+                <MenuItem value="minuto">Minuto</MenuItem>
+              </Select>
+              <CustomTextField
+                fullWidth
+                label={'Tiempo Promedio'}
+                variant='outlined'
+                type='number'
+                value={tiempoPromedio}
+                onChange={(e) => setTiempoPromedio(Number(e.target.value))}
+              />
+            </Box>
+            <Button
+              variant='outlined'
+              color='primary'
               onClick={calcularTiempoConvertido}
               disabled={isLoading}
               sx={{ mt: 2 }}
@@ -355,13 +367,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 Tiempo Convertido: {tiempoConvertido} minutos
               </Typography>
             )}
-           
+
             {horariosDisponibles.length > 0 && (
               <Box>
                 <Typography variant='subtitle1' sx={{ mb: 2 }}>Horarios Disponibles</Typography>
-                <Box sx={{ 
-                  display: 'flex', 
-                  flexWrap: 'wrap', 
+                <Box sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
                   gap: 1.5,
                   justifyContent: 'flex-start'
                 }}>
@@ -372,21 +384,21 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                         width: 60,
                         height: 40,
                         border: '2px solid',
-                        borderColor: selectedHorario === hora ? 'primary.main' : 'grey.700',
+                        borderColor: selectedHorario.includes(hora) ? 'primary.main' : 'grey.700',
                         borderRadius: 1,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        backgroundColor: selectedHorario === hora ? 'primary.main' : 'WELLgrey.900',
-                        color: selectedHorario === hora ? 'white' : 'black.900', 
+                        backgroundColor: selectedHorario.includes(hora) ? 'primary.main' : 'grey.900',
+                        color: selectedHorario.includes(hora) ? 'white' : 'black.900',
                         '&:hover': {
                           borderColor: 'primary.dark',
                           backgroundColor: 'primary.light',
                           color: 'white'
                         }
                       }}
-                      onClick={() => setSelectedHorario(hora)}
+                      onClick={() => handleHorarioClick(hora)}
                     >
                       <Typography variant='body2' sx={{ fontSize: '0.8rem' }}>{hora}</Typography>
                     </Box>
@@ -396,17 +408,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
             )}
 
             <div className='flex items-center gap-4'>
-              <Button 
-                variant='tonal' 
-                color='error' 
+              <Button
+                variant='tonal'
+                color='error'
                 onClick={handleClose}
               >
                 {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
               </Button>
-              <Button 
-                variant='contained' 
+              <Button
+                variant='contained'
                 type='submit'
-                disabled={!selectedHorario || isLoading}
+                disabled={selectedHorario.length === 0 || isLoading}
               >
                 {TraduccionPages(params).Compras.CategoriaDrawer.add}
               </Button>
@@ -415,15 +427,15 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         </div>
       </Drawer>
 
-      <Snackbar 
-        open={!!errorMessage} 
-        autoHideDuration={6000} 
+      <Snackbar
+        open={!!errorMessage}
+        autoHideDuration={6000}
         onClose={() => setErrorMessage(null)}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        <Alert 
-          onClose={() => setErrorMessage(null)} 
-          severity="error" 
+        <Alert
+          onClose={() => setErrorMessage(null)}
+          severity="error"
           sx={{ width: '100%' }}
         >
           {errorMessage}

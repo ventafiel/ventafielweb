@@ -222,3 +222,38 @@ export const DeleteService = async (params) => {
     console.log('Error: ', error)
   }
 }
+
+
+export const GetUltimaMesa = async (empresaId) => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetUltimaMesa?empresaid=${empresaId}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}
+
+
+export const PostCreateHorarioDisponibilidad = async (params) => {
+  try {
+    await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        mesaId: params.mesaId,
+        empresaId: params.empresaId,
+        disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()] 
+      })
+    });
+  } catch (error) {
+    console.error('Error: ', error);
+    throw new Error(error);
+  }
+};
+
