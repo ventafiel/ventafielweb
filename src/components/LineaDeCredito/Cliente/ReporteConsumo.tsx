@@ -403,7 +403,7 @@ const TableSupport = () => {
 
 
     const [rows, setRows] = useState(10)
-    const [page] = useState(1)
+    const [page, setPage] = useState(1)
 
     const [total, setTotal] = useState(0)
 
@@ -483,8 +483,8 @@ const TableSupport = () => {
         formaConsumir: '0',
         estado: 0,
         producto: '0',
-        offSet: 1,
-        pageSize: 10
+        offSet: page,
+        pageSize: rows
     });
 
 
@@ -506,7 +506,9 @@ const TableSupport = () => {
         const nuevosFiltros = {
             ...filtros,
             fecha_desde: fecha_desde.toISOString().split('T')[0],
-            fecha_hasta: fecha_hasta.toISOString().split('T')[0]
+            fecha_hasta: fecha_hasta.toISOString().split('T')[0],
+            offSet: page,
+            pageSize: rows
         };
 
         setFiltros(nuevosFiltros);
@@ -577,13 +579,13 @@ const TableSupport = () => {
     }
 
     useEffect(() => {
-        getConsumosFiltros();
-        fetchData();
-    }, [page, rows, filtros]);
+        handleFilterSubmit();
+    }, [rows, page]);
 
     useEffect(() => {
         fetchdatacard();
-
+        getConsumosFiltros();
+        fetchData();
     }, [])
 
     useEffect(() => {
@@ -932,6 +934,7 @@ const TableSupport = () => {
                                 value={table.getState().pagination.pageSize}
                                 onChange={(e) => {
                                     table.setPageSize(Number(e.target.value))
+                                    setPage(1)
                                     setRows(Number(e.target.value))
                                 }
                                 }
@@ -1028,22 +1031,16 @@ const TableSupport = () => {
                             table={table}
                             total={total}
                             onChange={(e) => {
-                                setFiltros((prev) => ({
-                                    ...prev,
-                                    pageSize: e
-                                }))
+                                setPage(Number(e))
                             }}
-                            selectedPage={filtros.pageSize}
+                            selectedPage={page}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setFiltros((prev) => ({
-                            ...prev,
-                            pageSize: page
-                        }))
+                        setPage(page)
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
