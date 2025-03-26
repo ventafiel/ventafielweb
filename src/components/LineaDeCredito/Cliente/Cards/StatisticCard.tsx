@@ -32,8 +32,8 @@ const EmptyData: DataType =
 
 const StatisticCard = ({ data = EmptyData }: Readonly<props>) => {
     return (
-        <Card className="rounded-2xl shadow-md w-auto min-w-[150px] max-w-[250px]">
-            <CardContent className="flex items-center gap-4">
+        <Card className="rounded-2xl shadow-md w-auto min-w-[120px] max-w-[250px]">
+            <CardContent className="flex items-center gap-2">
                 <div className="flex flex-col pr-20">
                     <Typography variant="h5" className="text-lg font-semibold">
                         {data.stats}

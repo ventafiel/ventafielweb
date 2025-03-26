@@ -1224,7 +1224,50 @@
     "Panel": "Panneau",
     "Client": "Client",
     "Reports": "Rapports",
-    "Tutorials": "Tutoriels"
+    "Tutorials": "Tutoriels",
+    "Cliente": {
+      "recargas": {
+        "recargaAutomatica": {
+          "recargaAutomatica": "Rechargement automatique",
+          "crearRecargaAutomatica": "Créer un rechargement automatique",
+          "editarRecargaAutomatica": "Éditer un rechargement automatique",
+          "eliminarRecargaAutomatica": "Supprimer un rechargement automatique",
+          "recargaType": {
+            "dia": "Jour",
+            "accion": {
+              "accion": "Action",
+              "Aumentar": "Augmenter",
+              "Reemplazar": "Remplacer",
+              "Completar": "Completar"
+            },
+            "tipo": {
+              "tipo": "Type",
+              "monto": "Montant",
+              "asignacionFija": "Allocation fixe"
+            },
+            "monto": "Montant",
+            "grupo": "Groupe",
+            "subgrupo": "Sub-groupe",
+            "empresa": "Entreprise",
+            "status": {
+              "status": "Status",
+              "activo": "Actif",
+              "inactivo": "Inactif"
+            }
+          },
+          "opciones": {
+            "Salir": "Quitter",
+            "Guardar": "Enregistrer",
+            "crearRecargaAutomatica": "Créer un rechargement automatique",
+            "Editar": "Éditer un rechargement automatique",
+            "Buscar": "Rechercher",
+            "grupos": "Grupos",
+            "subgrupos": "Subgrupos",
+            "tarjetas": "Tarjetas"
+          }
+        }
+      }
+    }
   },
   "CRM": {
     "prospecto": "prospect",
