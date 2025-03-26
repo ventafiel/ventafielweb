@@ -1,4 +1,4 @@
-import { TicketsApi } from '../ApiConfi'
+import { lineacredito, TicketsApi } from '../ApiConfi'
 
 export const GetClientesLineacredito = async params => {
   try {
