@@ -47,7 +47,7 @@ import type { Consumos } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid, useTheme } from '@mui/material'
+import { CircularProgress, Grid, MenuItem, useTheme } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
@@ -61,6 +61,8 @@ import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
 import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { ConsumosParaClienteResumen } from '@/libs/CreditcLine/Clientes'
+import { ResumenConsumoType } from '@/types/apps/LineaDeCredito/ResumenConsumo'
 
 // import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
 // import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
@@ -75,7 +77,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = Consumos & {
+type TerminalsTypeWithAction = ResumenConsumoType & {
     action?: string
 }
 
@@ -98,7 +100,7 @@ const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const clienteId = valor.clienteId
-    const [data, setData] = useState<Consumos[]>([])
+    const [data, setData] = useState<ResumenConsumoType[]>([])
 
     useEffect(() => { }, [])
 
@@ -129,242 +131,86 @@ const TableSupport = () => {
                 )
             },
 
-            columnHelper.accessor('ncf', {
-                header: 'Numero',
+            columnHelper.accessor('rnc', {
+                header: 'RNC',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.ncf}
+                                {row.original.rnc}
                             </Typography>
                             {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('terminal_nombre', {
-                header: 'Terminal',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.terminal_nombre}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('fecha', {
-                header: 'Fecha',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.fecha ? row.original.fecha.split('T')[0] : ''}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('rnc_cliente', {
-                header: 'RNC',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.rnc_cliente}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('valor', {
-                header: 'Valor',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.valor}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('nombre_cliente', {
+            columnHelper.accessor('nombre', {
                 header: 'Nombre',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombre_cliente}
+                                {row.original.nombre}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('referencia', {
-                header: 'Referencia',
+            columnHelper.accessor('GASOLINA_REGULAR', {
+                header: 'Gasolina Regular',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.referencia}
+                                {row.original.GASOLINA_REGULAR}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('nombre_tarjeta', {
-                header: 'Tarjeta Habiente',
+            columnHelper.accessor('GASOLINA_PREMIUM', {
+                header: 'Gasolina Premium',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombre_tarjeta}
+                                {row.original.GASOLINA_PREMIUM}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('Identificacion', {
-                header: 'Identificación',
+            columnHelper.accessor('DIESEL_REGULAR', {
+                header: 'Diesel Regular',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.Identificacion}
+                                {row.original.DIESEL_REGULAR}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('producto', {
-                header: 'Producto Consumo',
+            columnHelper.accessor('DIESEL_OPTIMO', {
+                header: 'Diesel Optimo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.producto}
+                                {row.original.DIESEL_OPTIMO}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('tarjetaid', {
-                header: 'Tarjeta',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.tarjetaid}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('cantidad', {
-                header: 'Cantidad Consumo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.cantidad}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('monto', {
-                header: 'Monto',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.monto}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('itbis', {
-                header: 'Impuesto',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.itbis}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('total', {
+            columnHelper.accessor('TOTAL', {
                 header: 'Total',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.total}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('operario', {
-                header: 'Operario',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.operario}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('grupo', {
-                header: 'Grupo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.grupo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('Kilometraje', {
-                header: 'Kilometraje',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.Kilometraje}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('rendimiento', {
-                header: 'Rendimiento',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.rendimiento}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('status', {
-                header: 'Estado',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.status}
+                                {row.original.TOTAL}
                             </Typography>
                         </div>
                     </div>
@@ -375,7 +221,7 @@ const TableSupport = () => {
     )
 
     const table = useReactTable({
-        data: data as Consumos[],
+        data: data as ResumenConsumoType[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -403,8 +249,8 @@ const TableSupport = () => {
     })
 
 
-    const [rows] = useState(10)
-    const [page] = useState(1)
+    const [rows, setRows] = useState(10)
+    const [page, setPage] = useState(1)
 
     const [total, setTotal] = useState(0)
 
@@ -426,14 +272,13 @@ const TableSupport = () => {
 
     const fetchData = async () => {
         try {
-            if (filtros.empresa == '0') filtros.empresa = valor.rnc
-            if (filtros.clienteId == 0) filtros.clienteId = clienteId
+            if (filtros.rncCliente == '0') filtros.rncCliente = valor.rnc
             const filtrosCopy = { ...filtros };
 
-            if (filtrosCopy.fecha_desde == "undefined") filtrosCopy.fecha_desde = ''
-            if (filtrosCopy.fecha_hasta == "undefined") filtrosCopy.fecha_hasta = ''
+            if (filtrosCopy.fechaDesde == "undefined") filtrosCopy.fechaDesde = ''
+            if (filtrosCopy.fechaHasta == "undefined") filtrosCopy.fechaHasta = ''
 
-            const response = await ReporteConsumosDetalleCliente(filtrosCopy);
+            const response = await ConsumosParaClienteResumen(filtrosCopy);
 
             if (!response || !response.consumos) {
                 setData([]);
@@ -443,7 +288,7 @@ const TableSupport = () => {
 
             }
 
-            setData(response.consumos as Consumos[]);
+            setData(response.consumos as ResumenConsumoType[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err);
@@ -452,65 +297,44 @@ const TableSupport = () => {
         }
     };
 
-    const fetchdatacard = async () => {
+    // const fetchdatacard = async () => {
 
-        try {
-            const response = await ReporteConsumosClientesDetalleCards(filtros);
+    //     try {
+    //         const response = await ReporteConsumosClientesDetalleCards(filtros);
 
-            setTotalCards({
-                totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
-                creditoCard: response.creditoCard?.[0]?.creditoCard ?? 0,
-                prepagoCard: response.prepagoCard?.[0]?.prepagoCard ?? 0,
-                ticketCard: response.ticketCard?.[0]?.ticketCard ?? 0,
-            });
-        } catch (err) {
-            console.error("Error fetching data:", err);
-        }
-    }
+    //         setTotalCards({
+    //             totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
+    //             creditoCard: response.creditoCard?.[0]?.creditoCard ?? 0,
+    //             prepagoCard: response.prepagoCard?.[0]?.prepagoCard ?? 0,
+    //             ticketCard: response.ticketCard?.[0]?.ticketCard ?? 0,
+    //         });
+    //     } catch (err) {
+    //         console.error("Error fetching data:", err);
+    //     }
+    // }
 
     const [filtros, setFiltros] = useState({
-        sucursales: '0',
-        terminal: 0,
-        operario: '0',
-        tarjetaHabienteId: 0,
-        grupo: 0,
-        clienteId: valor.clienteId,
-        empresa: valor.rnc,
-        fecha_desde: '',
-        fecha_hasta: '',
-        busqueda: '',
-        subgrupos: 0,
-        tipoConsumo: '0',
-        formaConsumo: 0,
-        status: '0',
-        rows: 10,
-        page: 1
+        rncCliente: valor.rnc,
+        fechaDesde: new Date().toISOString().split('T')[0],
+        fechaHasta: new Date().toISOString().split('T')[0],
     })
 
-    // const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
-
-    // const [terminales, setTerminales] = useState<Terminal[]>([]);
-    // const [operarios, setOperarios] = useState<Operario[]>([]);
-    // const [tarjetasHabientes, setTarjetasHabientes] = useState<TarjetaHabiente[]>([]);
-    // const [grupos, setGrupos] = useState<Grupo[]>([]);
-    // const [empresas, setEmpresas] = useState<Empresas[]>([]);
-    // const [subGrupos, setSubgrupos] = useState<SubGrupo[]>([]);
-    const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
-    const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
+    const [fechaDesde, setFechaDesde] = useState<Date>(new Date());
+    const [fechaHasta, setFechaHasta] = useState<Date>(new Date());
 
 
 
     const handleFilterSubmit = async () => {
         const nuevosFiltros = {
             ...filtros,
-            fecha_desde: fecha_desde.toISOString().split('T')[0],
-            fecha_hasta: fecha_hasta.toISOString().split('T')[0]
+            fechaDesde: fechaDesde.toISOString().split('T')[0],
+            fechaHasta: fechaHasta.toISOString().split('T')[0]
         };
 
         setFiltros(nuevosFiltros);
 
         try {
-            const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
+            const response = await ConsumosParaClienteResumen(nuevosFiltros);
 
             if (!response || !response.consumos) {
                 setData([]);
@@ -520,7 +344,7 @@ const TableSupport = () => {
 
             }
 
-            setData(response.consumos as Consumos[]);
+            setData(response.consumos as ResumenConsumoType[]);
             setTotal(Number(response.numberOfPages));
 
         } catch (error) {
@@ -530,103 +354,23 @@ const TableSupport = () => {
         }
     };
 
-    // const getConsumosFiltros = async () => {
-    //     try {
-    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
-
-    //         setSucursales(res.sucursales || [])
-    //         setOperarios(res.operarios || [])
-    //         setGrupos(res.grupos || [])
-    //         setTerminales(res.terminales || [])
-    //         setTarjetasHabientes(res.tarjetasHabiente || [])
-    //         setEmpresas(res.empresas || [])
-    //         setSubgrupos(res.subgrupos || [])
-
-
-    //     } catch (error) {
-    //         console.error(error)
-    //     }
-    // }
-
-    // const getFiltrosByCliente = async () => {
-    //     try {
-    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
-
-    //         const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
-    //         const sGrupos = res.subGrupos as SubGrupo[] || []
-
-    //         setTarjetasHabientes(tarjetas)
-    //         setSubgrupos(sGrupos)
-
-    //         // Crear un nuevo objeto para actualizar filtros
-    //         setFiltros(prevFiltros => ({
-    //             ...prevFiltros,
-    //             tarjetaHabienteId: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
-    //             subgrupos: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
-    //             grupo: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
-    //         }));
-
-    //     } catch (error) {
-    //         console.error(error)
-    //     }
-    // }
 
     useEffect(() => {
-        // getConsumosFiltros();
         fetchData();
-    }, [page, rows, filtros]);
-
-    useEffect(() => {
-        fetchdatacard();
-
-    }, [])
+    }, []);
 
     // useEffect(() => {
-    //     getFiltrosByCliente()
+    //     fetchdatacard();
     // }, [])
+
+    useEffect(() => {
+        handleFilterSubmit();
+    }, [rows, page]);
 
 
     return (
         <div>
-            <Grid container spacing={4}>
-                <Grid item xs={12} sm={6} md={4} lg={3}>
-                    <BarChartDailyTraffic
-                        Datos={[{ data: [40, 53, 66, 79, 92, 105, 118] }]}
-                        Total={formatNumber(totalCards.totalConsumosPorMeses)}
-                        subtitulo={'Total'}
-                    />
-                </Grid>
-                <Grid item xs={4} sm={2} md={3}>
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-credit-card'
-                        title={'Credito'}
-                        avatarColor={useTheme().palette.Slider.warningTrack}
-                        Porcertanje={formatNumber(totalCards.creditoCard)}
-                        coloricon='warning'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-                <Grid item xs={4} sm={2} md={3} >
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-shopping-cart'
-                        title={'Prepago'}
-                        avatarColor={useTheme().palette.error.main}
-                        Porcertanje={formatNumber(totalCards.prepagoCard)}
-                        coloricon='error'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-                <Grid item xs={4} sm={2} md={3}>
-                    <LineAreaDailySalesChartv2
-                        series={[{ data: [1, 10, 1, 10, 1, 10] }]}
-                        avatarIcon='tabler-ticket'
-                        title={'Tickets'}
-                        avatarColor={useTheme().palette.Slider.successTrack}
-                        Porcertanje={formatNumber(totalCards.ticketCard)}
-                        coloricon='success'
-                    ></LineAreaDailySalesChartv2>
-                </Grid>
-            </Grid>
+
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
@@ -636,85 +380,14 @@ const TableSupport = () => {
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                     <Grid container spacing={2}>
-                        {/* <Grid item xs={12} sm={6} md={4}>
-                            <CustomTextField
-                                select
-                                value={filtros.empresa}
-                                fullWidth
-                                label='Empresa'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        empresa: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {empresas?.map(option => (
-                                    <MenuItem key={option.empresaid} value={option.rnc_empresa}>
-                                        {option.nombreEmpresa}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={4}>
-                            <CustomTextField
-                                select
-                                value={filtros.sucursales}
-                                fullWidth
-                                label='Sucursal'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        sucursales: e.target.value
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={'0'}>
-                                    Todos
-                                </MenuItem>
-                                {sucursales?.map(option => (
-                                    <MenuItem key={option.rncSucursal} value={option.rncSucursal}>
-                                        {option.sucursal}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.operario}
-                                fullWidth
-                                label='Operario'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        operario: String(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {operarios?.map(option => (
-                                    <MenuItem key={option.operarioId} value={option.operario}>
-                                        {option.operario}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid> */}
 
                         <Grid item xs={12} sm={6} md={3}>
                             <AppReactDatepicker
                                 placeholderText='Ingrese la fecha de Inicio'
-                                selected={fecha_desde}
+                                selected={fechaDesde}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => setfecha_desde(e as Date)}
+                                onChange={(e) => setFechaDesde(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
                             />
                         </Grid>
@@ -722,198 +395,13 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <AppReactDatepicker
                                 placeholderText='Ingrese la fecha de Termino'
-                                selected={fecha_hasta}
+                                selected={fechaHasta}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => setFecha_hasta(e as Date)}
+                                onChange={(e) => setFechaHasta(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
                             />
                         </Grid>
-
-                        {/* <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                value={filtros.busqueda}
-                                placeholder='Ingrese su busqueda'
-                                fullWidth
-                                label='Busqueda'
-                                onChange={(e) => setFiltros((prevValue) => ({
-                                    ...prevValue,
-                                    busqueda: e.target.value
-                                }))}
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.status}
-                                fullWidth
-                                label='Estatus'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        status: e.target.value
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={'0'}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem key={2} value={'EMI'}>
-                                    Emitidos
-                                </MenuItem>
-                                <MenuItem key={3} value={'ANU'}>
-                                    Anulados
-                                </MenuItem>
-
-                            </CustomTextField>
-                        </Grid>
-
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.grupo}
-                                fullWidth
-                                label='Grupo'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        grupo: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {grupos?.map(option => (
-                                    <MenuItem key={option.idGrupo} value={option.idGrupo}>
-                                        {option.grupo}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.subgrupos}
-                                fullWidth
-                                label='SubGrupo'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        subgrupos: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {subGrupos?.map(option => (
-                                    <MenuItem key={option.subgrupoid} value={option.subgrupoid}>
-                                        {option.subGrupo}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.tarjetaHabienteId}
-                                fullWidth
-                                label='Tarjeta Habiente'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        tarjetaHabienteId: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {tarjetasHabientes?.map(option => (
-                                    <MenuItem key={option.tarjetahabienteid} value={option.tarjetahabienteid}>
-                                        {option.tarjeta}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.tipoConsumo}
-                                fullWidth
-                                label='Tipo de consumo'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        tipoConsumo: e.target.value
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={'0'}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem key={1} value={'C'}>
-                                    Crédito
-                                </MenuItem>
-                                <MenuItem key={1} value={'P'}>
-                                    Prepago
-                                </MenuItem>
-                            </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.formaConsumo}
-                                fullWidth
-                                label='Forma de consumir'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        formaConsumo: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem key={1} value={6}>
-                                    Tarjeta
-                                </MenuItem>
-                                <MenuItem key={2} value={7}>
-                                    Tickets
-                                </MenuItem>
-                            </CustomTextField>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.terminal}
-                                fullWidth
-                                label='Terminal'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        terminal: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {terminales.map(option => (
-                                    <MenuItem key={option.idTerminal} value={option.idTerminal}>
-                                        {option.terminal}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid> */}
 
                     </Grid>
                 </CardContent>
@@ -921,12 +409,13 @@ const TableSupport = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            {/* <Typography className='hidden sm:block'>Show</Typography>
+                            <Typography className='hidden sm:block'>Show</Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
                                 onChange={(e) => {
                                     table.setPageSize(Number(e.target.value))
+                                    setPage(1)
                                     setRows(Number(e.target.value))
                                 }
                                 }
@@ -935,16 +424,10 @@ const TableSupport = () => {
                                 <MenuItem value='10'>10</MenuItem>
                                 <MenuItem value='25'>25</MenuItem>
                                 <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField> */}
+                            </CustomTextField>
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        {/* <DebouncedInput
-                            value={filtros.busqueda}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar ticket'
-                            className='is-[250px]'
-                        /> */}
 
                         <Button
                             variant='contained'
@@ -1023,22 +506,16 @@ const TableSupport = () => {
                             table={table}
                             total={total}
                             onChange={(e) => {
-                                setFiltros((prev) => ({
-                                    ...prev,
-                                    page: e
-                                }))
+                                setPage(Number(e))
                             }}
-                            selectedPage={filtros.page}
+                            selectedPage={page}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setFiltros((prev) => ({
-                            ...prev,
-                            page: page
-                        }))
+                        setPage(page)
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
