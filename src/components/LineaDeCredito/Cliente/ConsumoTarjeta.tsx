@@ -535,8 +535,8 @@ const TableSupport = () => {
             <Grid container spacing={3}>
                 <Grid item xs={12} sm={6} md={4} lg={2}>
                     <CardStatsVertical
-                        title='Tarjetas'
-                        subtitle='Última semana'
+                        title='Transacciones'
+                        subtitle='Último mes'
                         stats={''}
                         avatarColor='error'
                         avatarIcon='tabler-credit-card'
@@ -553,7 +553,7 @@ const TableSupport = () => {
                 <Grid item xs={12} sm={6} md={4} lg={6}>
                     <SalesOverviewv2
                         Total={'0'}
-                        title={'Total Disponible'}
+                        title={'Total de consumo'}
                         title1v={'Disponible Prepago'}
                         title2v={'Disponible Credito'}
                         SubStotal={'0'}
