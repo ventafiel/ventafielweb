@@ -1,10 +1,8 @@
 'use client'
 
-// React Imports
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 
-// MUI Imports
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import {
@@ -23,11 +21,15 @@ import {
 // Style Imports
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
-import { CreateReservaciones_Disponibles, UpdateReservacionDisponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { 
+  CreateReservaciones_Disponibles, 
+  UpdateReservacionDisponible,
+  
+} from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
-import { GetDisponibilidad, GetAllDisponibilidadIntervalo } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 // Types
 type ArticulosType = {
@@ -77,6 +79,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const getValidLocalidad = (localidadFromData: number | undefined) => {
     if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
     const isValid = Localidad.localidad.some(loc => loc.ID === localidadFromData)
+    
     return isValid ? localidadFromData || Localidad.localidad[0].ID : Localidad.localidad[0].ID
   }
 
@@ -209,8 +212,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
 
     const tiempoConvertido = convertirTiempo(tiempoPromedio, selectedOption)
-
-    const params = {
+    
+    // Parámetros para crear/actualizar la mesa
+    const mesaParams = {
       Id: data?.id,
       empresaid: InfoUser.empresaId,
       Nombre: formData.Nombre,
@@ -226,16 +230,56 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
 
     try {
+      setIsLoading(true)
+
       if (title.includes('Editar')) {
-        await UpdateReservacionDisponible(params)
+        // Caso de edición: solo actualiza la mesa existente
+        await UpdateReservacionDisponible(mesaParams)
+        console.log('Mesa actualizada con éxito:', mesaParams)
       } else {
-        await CreateReservaciones_Disponibles(params)
+        // Paso 1: Crear la nueva mesa
+        await CreateReservaciones_Disponibles(mesaParams)
+        console.log('Mesa creada con éxito:', mesaParams)
+
+        // Paso 2: Obtener el ID de la última mesa creada
+        const ultimaMesa = await GetUltimaMesa(InfoUser.empresaId)
+        const mesaId = ultimaMesa.MesaID
+        console.log('Último MesaID obtenido:', mesaId)
+
+        // Obtener horarios no seleccionados
+        const horariosNoSeleccionados = horariosDisponibles.filter(
+          horario => !selectedHorario.includes(horario)
+        )
+        console.log('Horarios no seleccionados:', horariosNoSeleccionados)
+
+        // Convertir horarios a formato ISO usando la fecha actual
+        const hoy = new Date()
+        const disponibilidadIntervalo = horariosNoSeleccionados.map(horario => {
+          const [horas, minutos] = horario.split(':')
+          hoy.setHours(parseInt(horas), parseInt(minutos), 0, 0)
+          return hoy.toISOString()
+        })
+        console.log('Horarios convertidos a ISO:', disponibilidadIntervalo)
+
+        
+        const horarioParams = {
+          mesaId: mesaId,
+          empresaId: InfoUser.empresaId,
+          disponibilidadIntervalo: disponibilidadIntervalo
+        }
+
+        await PostCreateHorarioDisponibilidad(horarioParams)
+        console.log('Horarios de disponibilidad creados con éxito:', horarioParams)
       }
 
+      // Recargar la página y actualizar el tour
       location.reload()
       setCurrentStep(title.includes('Editar') ? 15 : 11)
     } catch (error) {
-      setErrorMessage('Error al guardar la reservación')
+      setErrorMessage('Error al procesar la operación de reservación')
+      console.error('Error en handleCreate:', error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -252,10 +296,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const horariosNoSeleccionados = horariosDisponibles.filter(
-      horario => !selectedHorario.includes(horario)
-    )
-    console.log('Horarios no seleccionados:', horariosNoSeleccionados)
     handleCreate()
   }
 

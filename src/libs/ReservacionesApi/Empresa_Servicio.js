@@ -66,8 +66,6 @@ export const GetAllDisponibilidadIntervalo = async (params) => {
 
     const responseBody = await response.json();
 
-    console.log("respuesta APISS :"+responseBody);
-
     return responseBody;
   } catch (error) {
     console.error("Error en GetAllDisponibilidadIntervalo:", error);
@@ -232,7 +230,7 @@ export const GetUltimaMesa = async (empresaId) => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+   console.log(error)
     throw new Error(error)
   }
 }
