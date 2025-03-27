@@ -1225,7 +1225,50 @@
     "Panel": "Panel",
     "Client": "Clientes",
     "Reports": "Reportes",
-    "Tutorials": "Tutoriales"
+    "Tutorials": "Tutoriales",
+    "Cliente": {
+      "recargas": {
+        "recargaAutomatica": {
+          "recargaAutomatica": "Recarga Automática",
+          "crearRecargaAutomatica": "Crear Recarga Automática",
+          "editarRecargaAutomatica": "Editar Recarga Automática",
+          "eliminarRecargaAutomatica": "Eliminar Recarga Automática",
+          "recargaType": {
+            "dia": "Día",
+            "accion": {
+              "accion": "Acción",
+              "Aumentar": "Aumentar",
+              "Reemplazar": "Reemplazar",
+              "Completar": "Completar"
+            },
+            "tipo": {
+              "tipo": "Tipo",
+              "monto": "Monto",
+              "asignacionFija": "Asignación Fija"
+            },
+            "monto": "Monto",
+            "grupo": "Grupo",
+            "subgrupo": "Subgrupo",
+            "empresa": "Empresa",
+            "status": {
+              "status": "Estado",
+              "activo": "Activo",
+              "inactivo": "Inactivo"
+            }
+          },
+          "opciones": {
+            "Salir": "Cancelar",
+            "Guardar": "Guardar",
+            "crearRecargaAutomatica": "Crear Recarga Automática",
+            "Editar": "Editar",
+            "Buscar": "Buscar",
+            "grupos": "Grupos",
+            "subgrupos": "Subgrupos",
+            "tarjetas": "Tarjetas"
+          }
+        }
+      }
+    }
   },
   "CRM": {
     "prospecto": "prospecto",
@@ -1265,7 +1308,8 @@
       "AppWebLink": "Página Web (Opcional)",
       "AppShortDescription": "Descripción Breve de la Aplicación",
       "AppDescription": "Descripción Completa de la Aplicación",
-      "AppPrivacyPolices": "Enlace a Política de Privacidad"
+      "AppPrivacyPolices": "Enlace a Política de Privacidad",
+      "AppInstagram": "Enlace a Página de Instagram"
     },
     "FormProducts": {
       "ProductType": "Tipo de Producto",

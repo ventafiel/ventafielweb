@@ -70,8 +70,8 @@ export const InsertProspecto = async params => {
     phoneNumber: params.phoneNumber,
     email: params.email,
     vatRegistrationNumber: params.vatRegistrationNumber,
-    salesPersonCode: String(params.sellerId) || String(params.salesPersonCode),
-    TypePlan: String(params.TypePlan),
+    salesPersonCode: params.sellerId ?? params.salesPersonCode,
+    TypePlan: params.TypePlan,
     salesPersonName: params.salesPersonName,
     daily_transactions: params.daily_transactions,
     SucursalesAmount: params.SucursalesAmount

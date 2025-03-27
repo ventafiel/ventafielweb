@@ -121,6 +121,7 @@ const OptionMenu = (props: MenuPropos) => {
                         >
                           <MenuItemWrapper option={option}>
                             {(typeof option.icon === 'string' ? <i className={option.icon} /> : option.icon) || null}
+                            {'  '}
                             {option.text}
                           </MenuItemWrapper>
                         </MenuItem>

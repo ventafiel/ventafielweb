@@ -1264,7 +1264,8 @@
       "AppWebLink": "Página Web (Opcional)",
       "AppShortDescription": "Descripción Breve de la Aplicación",
       "AppDescription": "Descripción Completa de la Aplicación",
-      "AppPrivacyPolices": "Enlace a Política de Privacidad"
+      "AppPrivacyPolices": "Enlace a Política de Privacidad",
+      "AppInstagram": "Enlace a Página de Instagram"
     },
     "FormProducts": {
       "ProductType": "Tipo de Producto",
@@ -1290,7 +1291,50 @@
     "Panel": "Panel",
     "Client": "Clients",
     "Reports": "Reports",
-    "Tutorials": "Tutorials"
+    "Tutorials": "Tutorials",
+    "Cliente": {
+      "recargas": {
+        "recargaAutomatica": {
+          "recargaAutomatica": "Automatic Recharge",
+          "crearRecargaAutomatica": "Create an automatic recharge",
+          "editarRecargaAutomatica": "Edit an automatic recharge",
+          "eliminarRecargaAutomatica": "Delete an automatic recharge",
+          "recargaType": {
+            "dia": "Day",
+            "accion": {
+              "accion": "Action",
+              "Aumentar": "Increase",
+              "Reemplazar": "Replace",
+              "Completar": "Complete"
+            },
+            "tipo": {
+              "tipo": "Type",
+              "monto": "Amount",
+              "asignacionFija": "Fixed Allocation"
+            },
+            "monto": "Amount",
+            "grupo": "Group",
+            "subgrupo": "Sub-group",
+            "empresa": "Company",
+            "status": {
+              "status": "Status",
+              "activo": "Active",
+              "inactivo": "Inactive"
+            }
+          },
+          "opciones": {
+            "Salir": "Quit",
+            "Guardar": "Save",
+            "crearRecargaAutomatica": "Create an automatic recharge",
+            "Editar": "Edit an automatic recharge",
+            "Buscar": "Search",
+            "grupos": "Groups",
+            "subgrupos": "Sub-groups",
+            "tarjetas": "Cards"
+          }
+        }
+      }
+    }
   },
   "botonExportar": "Export",
   "FrequentlyAskedQuestions": {
