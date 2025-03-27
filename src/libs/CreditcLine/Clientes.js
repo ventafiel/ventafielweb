@@ -42,3 +42,19 @@ export const ReporteConsumosParaCliente = async params => {
     throw new Error(err)
   }
 }
+
+export const ConsumosParaClienteResumen = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/perfilCliente/ReporteResumenConsumos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return await response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
