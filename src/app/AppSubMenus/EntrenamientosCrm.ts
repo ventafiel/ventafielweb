@@ -26,9 +26,9 @@ export function EntrenamientosCrm(locale: string): RouteItem[] {
   }
 
   return [
-    { name: 'Ventas de Producto', route: '/EntrenamientosCrm/VentasProducto' },
-    { name: 'Videos uso Ventafiael', route: '/EntrenamientosCrm/VideosVentafiel' },
-    { name: translations.CRM.submenu.entrenamiento, route: '/EntrenamientosCrm/Entrenamientos' },
+    { name: 'CRM', route: '/EntrenamientosCrm/VentasProducto' },
+    { name: 'Ventafiel', route: '/EntrenamientosCrm/VideosVentafiel' },
+    { name: 'Cursos de ventas', route: '/EntrenamientosCrm/Entrenamientos' },
     { name: translations.CRM.prospecto, route: '/EntrenamientosCrm/VideosVentafiel2' }
   ]
 }
