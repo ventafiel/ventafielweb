@@ -139,6 +139,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
+  const [dataForClient, setDataForClient] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [contador, setContador] = useState(1);
   const [isLoading, setIsLoading] = useState(true)
@@ -298,6 +299,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const handleClickOpenAppCreationDialog = (rowdata: ProspectosTableTypes) => {
 
     setContactCode(rowdata.contactCode)
+    setDataForClient(rowdata)
     setwhatIsThisFor(0)
     setOpenAppCreationDialog(true);
   }
@@ -1130,7 +1132,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
-      <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} />
+      <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} dataForClient={dataForClient} />
     </div>
   );
 };
