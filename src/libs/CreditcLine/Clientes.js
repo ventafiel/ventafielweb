@@ -58,3 +58,35 @@ export const ConsumosParaClienteResumen = async params => {
     throw new Error(err)
   }
 }
+
+export const ReporteConsumosTarjeta = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosTarjeta`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return await response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ReporteConsumosTarjetasCards = async params => {
+  try {
+    const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosTarjetasCards`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return await response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
