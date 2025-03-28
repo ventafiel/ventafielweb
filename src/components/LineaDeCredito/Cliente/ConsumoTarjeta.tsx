@@ -59,7 +59,6 @@ import { ReporteConsumosTarjeta, ReporteConsumosTarjetasCards } from '@/libs/Cre
 import CardStatsVertical from '@/components/card-statistics/Vertical'
 import SalesOverviewv2 from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaYearlySalesChart from '@/components/CRM/Dashboard/LineAreaYearlySalesChart'
-import { TraduccionPages } from '@/utils/TraduccionPages'
 
 
 declare module '@tanstack/table-core' {
@@ -80,6 +79,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
     // Store the itemRank info
+
     addMeta({
         itemRank
     })
@@ -101,6 +101,7 @@ const TableSupport = () => {
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
     const [globalFilter, setGlobalFilter] = useState('')
+
     const [filtros, setFiltros] = useState({
         rnc_sucursal: '0',
         clienteid: clienteId,
@@ -111,12 +112,20 @@ const TableSupport = () => {
         offSet: page,
         pageSize: rows
     });
+
+    const paramsCard = {
+        clienteid: clienteId,
+        empresaid: valor.empresaId
+    }
+
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
         totalConsumosPorMeses: 0,
         creditoCard: 0,
         prepagoCard: 0,
         ticketCard: 0,
+
     })
+
     useEffect(() => { }, [])
 
 
@@ -464,7 +473,7 @@ const TableSupport = () => {
     const fetchdatacard = async () => {
 
         try {
-            const response = await ReporteConsumosTarjetasCards(filtros);
+            const response = await ReporteConsumosTarjetasCards(paramsCard);
 
             setTotalCards({
                 totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
@@ -537,7 +546,7 @@ const TableSupport = () => {
                     <CardStatsVertical
                         title='Transacciones'
                         subtitle='Último mes'
-                        stats={''}
+                        stats={totalCards.totalConsumosPorMeses.toString()}
                         avatarColor='error'
                         avatarIcon='tabler-credit-card'
                         avatarSkin='light'
@@ -552,12 +561,12 @@ const TableSupport = () => {
 
                 <Grid item xs={12} sm={6} md={4} lg={6}>
                     <SalesOverviewv2
-                        Total={'0'}
+                        Total={totalCards.totalConsumosPorMeses.toString()}
                         title={'Total de consumo'}
                         title1v={'Disponible Prepago'}
                         title2v={'Disponible Credito'}
-                        SubStotal={'0'}
-                        SubVtotal={'0'}
+                        SubStotal={totalCards.creditoCard.toString()}
+                        SubVtotal={totalCards.prepagoCard.toString()}
                         porcertaje=''
                         SubSporcertaje={'0%'}
                         SubVporcertaje={'0%'}
@@ -568,9 +577,9 @@ const TableSupport = () => {
                     <LineAreaYearlySalesChart
                         title='Transacciones'
                         subheader='Totales'
-                        value={'0'}
+                        value={totalCards.totalConsumosPorMeses.toString()}
                         percentage={'0%'}
-                        series={[{ data: [...Array(12)].map((_, i) => 0) }]}
+                        series={[{ data: [...Array(12)].map(() => 0) }]}
                     />
                 </Grid>
                 {/* </Card> */}

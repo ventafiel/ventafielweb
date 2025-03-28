@@ -75,18 +75,24 @@ export const ReporteConsumosTarjeta = async params => {
   }
 }
 
-export const ReporteConsumosTarjetasCards = async params => {
+export const ReporteConsumosTarjetasCards = async paramsCard => {
   try {
-    const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosTarjetasCards`, {
+    const queryParams = new URLSearchParams(paramsCard).toString() // Convertir params a query string
+
+    const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosTarjetasCards?${queryParams}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(params)
+      }
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} - ${response.statusText}`)
+    }
 
     return await response.json()
   } catch (err) {
-    throw new Error(err)
+    console.error('Error en ReporteConsumosTarjetasCards:', err)
+    throw err
   }
 }
