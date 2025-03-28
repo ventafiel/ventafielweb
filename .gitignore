@@ -52,3 +52,5 @@ src/assets/iconify-icons/generated-icons.css
 /pnpm-lock.yaml
 /env
 /.env.example
+.vscode/settings.json
+.gitignore
