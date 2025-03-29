@@ -21,7 +21,6 @@ import { useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import Checkbox from '@mui/material/Checkbox'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -88,8 +87,8 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
     const params = useParams()
     const [data, setData] = useState<EventoTarjeta[]>([]);
     const [isLoading, setIsLoading] = useState<Boolean>(false)
-    const [month, setMonth] = useState(3)
-    const [year, setYear] = useState(2018)
+    const [month, setMonth] = useState(new Date().getMonth() + 1)
+    const [year, setYear] = useState(new Date().getFullYear())
 
     const handleClose = () => {
         onClose()
@@ -101,8 +100,8 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
 
             const res = await ReporteAuditoriaTarjetaEstado({
                 tarjetaid: tarjetaId,
-                fechaDesde: "2018-03-28T20:32:35.847Z",
-                fechaHasta: "2025-03-28T20:32:35.847Z"
+                mes: month,
+                year: year
             })
 
             setData(res as EventoTarjeta[])
