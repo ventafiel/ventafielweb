@@ -21,15 +21,19 @@ import {
 // Style Imports
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
-import { 
-  CreateReservaciones_Disponibles, 
+import {
+  CreateReservaciones_Disponibles,
+  GetDisponibilidad,
   UpdateReservacionDisponible,
-  
+  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora 
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
-import { GetDisponibilidad, GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
+
+
+
+
 
 // Types
 type ArticulosType = {
@@ -56,6 +60,18 @@ type RoleDialogProps = {
   title: string
 }
 
+export interface IGetMesaDisponible {
+  horarioDisponible: HorarioDisponible[]
+}
+
+export interface HorarioDisponible {
+  Id: number
+  MesaId: number
+  EmpresaId: number
+  Hora: string
+  StatusMesa: string
+}
+
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
   const params = useParams()
@@ -64,12 +80,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   // Estados
   const [Localidad, SetLocalidades] = useState<Localidades>({})
-  const [selectedHorario, setSelectedHorario] = useState<string[]>([])
+  const [tempSelectedHorario, setTempSelectedHorario] = useState<string[]>([])
   const [selectedOption, setSelectedOption] = useState<'hora' | 'minuto'>('minuto')
   const [tiempoPromedio, setTiempoPromedio] = useState<number>(0)
   const [tiempoConvertido, setTiempoConvertido] = useState<number | null>(null)
   const [horariosDisponibles, setHorariosDisponibles] = useState<string[]>([])
   const [horasDisponiblesHoy, setHorasDisponiblesHoy] = useState<{ inicio: string; fin: string } | null>(null)
+  const [horariosStatus, setHorariosStatus] = useState<HorarioDisponible[]>([])
+  const [isNewTimeCalculated, setIsNewTimeCalculated] = useState(false)
 
   // Estados de UI
   const [isLoading, setIsLoading] = useState(false)
@@ -79,7 +97,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const getValidLocalidad = (localidadFromData: number | undefined) => {
     if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
     const isValid = Localidad.localidad.some(loc => loc.ID === localidadFromData)
-    
+
     return isValid ? localidadFromData || Localidad.localidad[0].ID : Localidad.localidad[0].ID
   }
 
@@ -150,8 +168,46 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       }
     }
 
-    if (open) determinarHorasDiaActual()
-  }, [open, InfoUser.empresaId])
+    const cargarHorariosEdicion = async () => {
+      try {
+        await determinarHorasDiaActual()
+
+        if (data?.id) {
+          const mesaId = data.id
+          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(InfoUser.empresaId, mesaId)
+
+          if (mesaDisponible?.horarioDisponible?.length > 0) {
+            setHorariosStatus(mesaDisponible.horarioDisponible)
+            const horariosFormateados = mesaDisponible.horarioDisponible.map(h => h.Hora.substring(0, 5))
+
+            setHorariosDisponibles(horariosFormateados)
+
+            const horariosNoDisponibles = horariosFormateados.filter(h => 
+              mesaDisponible.horarioDisponible.find(hs => hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
+            )
+
+            setTempSelectedHorario(horariosNoDisponibles)
+          } else {
+            setHorariosStatus([])
+            setHorariosDisponibles([])
+            setTempSelectedHorario([])
+          }
+        } else {
+          setHorariosStatus([])
+          setHorariosDisponibles([])
+          setTempSelectedHorario([])
+        }
+      } catch (error) {
+        console.error('Error al cargar horarios en modo edición:', error)
+        setErrorMessage('No se pudieron cargar los horarios existentes')
+      }
+    }
+
+    if (open) {
+      cargarHorariosEdicion()
+      setIsNewTimeCalculated(false)
+    }
+  }, [open, data?.id, InfoUser.empresaId])
 
   // Funciones
   const convertirTiempo = (tiempo: number, tipo: 'hora' | 'minuto'): number => {
@@ -160,8 +216,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   const calcularTiempoConvertido = async () => {
     setErrorMessage(null)
-    setHorariosDisponibles([])
-    setSelectedHorario([])
 
     if (!horasDisponiblesHoy) {
       setErrorMessage('No hay horarios disponibles para hoy')
@@ -169,6 +223,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
 
     const valorConvertido = convertirTiempo(tiempoPromedio, selectedOption)
+
     setTiempoConvertido(valorConvertido)
 
     try {
@@ -180,14 +235,19 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         HoraFin: horasDisponiblesHoy.fin
       })
 
-      const horariosFormateados = result.map(horario =>
-        horario.substring(0, 5)
-      )
+      const horariosFormateados = result.map(horario => horario.substring(0, 5))
 
       if (horariosFormateados.length === 0) {
         setErrorMessage('No hay horarios disponibles con el tiempo seleccionado')
       } else {
         setHorariosDisponibles(horariosFormateados)
+        setTempSelectedHorario([])
+        if (data?.id) {
+
+          setHorariosStatus([])
+          
+          setIsNewTimeCalculated(true)
+        }
       }
     } catch (error) {
       console.error('Error al obtener horarios:', error)
@@ -198,22 +258,23 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   }
 
   const handleHorarioClick = (hora: string) => {
-    setSelectedHorario(prev =>
-      prev.includes(hora)
-        ? prev.filter(h => h !== hora)
-        : [...prev, hora]
-    )
+    if (data?.id && !isNewTimeCalculated) {
+      setTempSelectedHorario(prev =>
+        prev.includes(hora)
+          ? prev.filter(h => h !== hora)
+          : [...prev, hora]
+      )
+    }
   }
 
   const handleCreate = async () => {
-    if (selectedHorario.length === 0) {
-      setErrorMessage('Debe seleccionar al menos un horario')
+    if (data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated) {
+      setErrorMessage('Debe seleccionar al menos un horario en modo edición antes de calcular un nuevo tiempo')
       return
     }
 
     const tiempoConvertido = convertirTiempo(tiempoPromedio, selectedOption)
-    
-    // Parámetros para crear/actualizar la mesa
+
     const mesaParams = {
       Id: data?.id,
       empresaid: InfoUser.empresaId,
@@ -224,7 +285,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       CantidadPersona: formData.CantidadPersonas,
       Localidad: formData.Localidad || Localidad.localidad?.[0].ID,
       Price: formData.Price,
-      Horarios: selectedHorario,
+      Horarios: data?.id && !isNewTimeCalculated ? tempSelectedHorario : horariosDisponibles,
       TiempoPromedio: tiempoConvertido,
       TipoTiempo: selectedOption
     }
@@ -232,47 +293,82 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     try {
       setIsLoading(true)
 
-      if (title.includes('Editar')) {
-        // Caso de edición: solo actualiza la mesa existente
+      if (data?.id) {
         await UpdateReservacionDisponible(mesaParams)
         console.log('Mesa actualizada con éxito:', mesaParams)
+
+        if (!isNewTimeCalculated) {
+          // Actualizar horarios existentes
+          for (const horario of horariosStatus) {
+            const horaFormateada = horario.Hora.substring(0, 5)
+            const nuevoStatus = tempSelectedHorario.includes(horaFormateada) ? 'ND' : 'D'
+            if (horario.StatusMesa !== nuevoStatus) {
+              await UpdateDisponibilidadDeHorario({
+                Id: horario.Id,
+                horaStatus: nuevoStatus,
+                empresaId: InfoUser.empresaId
+              })
+              console.log(`Horario ${horaFormateada} actualizado a ${nuevoStatus}`)
+            }
+          }
+        } else {
+          // Eliminar horarios anteriores
+          const deleteSuccess = await DeleteReseatearHora({
+            empresaid: InfoUser.empresaId,
+            mesasId: data.id
+          })
+
+          if (!deleteSuccess) {
+            throw new Error('No se pudieron eliminar los horarios anteriores')
+          }
+
+          console.log('Horarios anteriores eliminados con éxito')
+
+          // Crear nuevos horarios
+          const horariosNuevosNoSeleccionados = horariosDisponibles
+
+          if (horariosNuevosNoSeleccionados.length > 0) {
+            const disponibilidadD = horariosNuevosNoSeleccionados.map(horario => {
+              const [horas, minutos] = horario.split(':')
+              return `${new Date().toISOString().split('T')[0]}T${horario}:00.000Z`
+            })
+            await PostCreateHorarioDisponibilidad({
+              mesaId: data.id,
+              empresaId: InfoUser.empresaId,
+              disponibilidadIntervalo: disponibilidadD,
+              status: 'D'
+            })
+            console.log('Nuevos horarios D creados:', horariosNuevosNoSeleccionados)
+          }
+        }
       } else {
-        // Paso 1: Crear la nueva mesa
         await CreateReservaciones_Disponibles(mesaParams)
         console.log('Mesa creada con éxito:', mesaParams)
 
-        // Paso 2: Obtener el ID de la última mesa creada
         const ultimaMesa = await GetUltimaMesa(InfoUser.empresaId)
         const mesaId = ultimaMesa.MesaID
+
         console.log('Último MesaID obtenido:', mesaId)
 
-        // Obtener horarios no seleccionados
-        const horariosNoSeleccionados = horariosDisponibles.filter(
-          horario => !selectedHorario.includes(horario)
-        )
-        console.log('Horarios no seleccionados:', horariosNoSeleccionados)
-
-        // Convertir horarios a formato ISO usando la fecha actual
         const hoy = new Date()
-        const disponibilidadIntervalo = horariosNoSeleccionados.map(horario => {
+        const disponibilidadIntervalo = horariosDisponibles.map(horario => {
           const [horas, minutos] = horario.split(':')
-          hoy.setHours(parseInt(horas), parseInt(minutos), 0, 0)
-          return hoy.toISOString()
+          return `${hoy.toISOString().split('T')[0]}T${horario}:00.000Z`
         })
+
         console.log('Horarios convertidos a ISO:', disponibilidadIntervalo)
 
-        
         const horarioParams = {
           mesaId: mesaId,
           empresaId: InfoUser.empresaId,
-          disponibilidadIntervalo: disponibilidadIntervalo
+          disponibilidadIntervalo: disponibilidadIntervalo,
+          status: 'D'
         }
 
         await PostCreateHorarioDisponibilidad(horarioParams)
         console.log('Horarios de disponibilidad creados con éxito:', horarioParams)
       }
 
-      // Recargar la página y actualizar el tour
       location.reload()
       setCurrentStep(title.includes('Editar') ? 15 : 11)
     } catch (error) {
@@ -286,11 +382,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const handleClose = () => {
     setOpen(false)
     setFormData(initialData)
-    setSelectedHorario([])
+    setTempSelectedHorario([])
     setTiempoPromedio(0)
     setTiempoConvertido(null)
     setHorariosDisponibles([])
+    setHorariosStatus([])
     setErrorMessage(null)
+    setIsNewTimeCalculated(false)
     setCurrentStep(data == undefined ? 11 : 15)
   }
 
@@ -410,39 +508,47 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
             {horariosDisponibles.length > 0 && (
               <Box>
-                <Typography variant='subtitle1' sx={{ mb: 2 }}>Horarios Disponibles</Typography>
+                <Typography variant='subtitle1' sx={{ mb: 2 }}>
+                  {data?.id ? 'Horarios Existentes' : 'Horarios Disponibles'}
+                </Typography>
                 <Box sx={{
                   display: 'flex',
                   flexWrap: 'wrap',
                   gap: 1.5,
                   justifyContent: 'flex-start'
                 }}>
-                  {horariosDisponibles.map((hora, index) => (
-                    <Box
-                      key={index}
-                      sx={{
-                        width: 60,
-                        height: 40,
-                        border: '2px solid',
-                        borderColor: selectedHorario.includes(hora) ? 'primary.main' : 'grey.700',
-                        borderRadius: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        backgroundColor: selectedHorario.includes(hora) ? 'primary.main' : 'grey.900',
-                        color: selectedHorario.includes(hora) ? 'white' : 'black.900',
-                        '&:hover': {
-                          borderColor: 'primary.dark',
-                          backgroundColor: 'primary.light',
-                          color: 'white'
-                        }
-                      }}
-                      onClick={() => handleHorarioClick(hora)}
-                    >
-                      <Typography variant='body2' sx={{ fontSize: '0.8rem' }}>{hora}</Typography>
-                    </Box>
-                  ))}
+                  {horariosDisponibles.map((hora, index) => {
+                    const isNotActive = data?.id && !isNewTimeCalculated ? tempSelectedHorario.includes(hora) : false
+
+                    return (
+                      <Box
+                        key={index}
+                        sx={{
+                          width: 60,
+                          height: 40,
+                          border: '2px solid',
+                          borderColor: isNotActive ? '#ed5a5a' : 'grey.700',
+                          borderRadius: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: data?.id && !isNewTimeCalculated ? 'pointer' : 'not-allowed',
+                          backgroundColor: isNotActive ? '#f48fb1' : 'grey.900',
+                          color: isNotActive ? 'white' : 'black.900',
+                          opacity: (data?.id && !isNewTimeCalculated) ? 1 : 0.6,
+                          pointerEvents: data?.id && !isNewTimeCalculated ? 'auto' : 'none',
+                          '&:hover': data?.id && !isNewTimeCalculated ? {
+                            borderColor: '#d32f2f',
+                            backgroundColor: '#f48fb1',
+                            color: 'white'
+                          } : {}
+                        }}
+                        onClick={() => handleHorarioClick(hora)}
+                      >
+                        <Typography variant='body2' sx={{ fontSize: '0.8rem' }}>{hora}</Typography>
+                      </Box>
+                    )
+                  })}
                 </Box>
               </Box>
             )}
@@ -458,7 +564,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               <Button
                 variant='contained'
                 type='submit'
-                disabled={selectedHorario.length === 0 || isLoading}
+                disabled={isLoading || (data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated)}
               >
                 {TraduccionPages(params).Compras.CategoriaDrawer.add}
               </Button>

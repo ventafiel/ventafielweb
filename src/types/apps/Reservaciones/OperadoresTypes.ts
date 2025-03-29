@@ -59,3 +59,16 @@ export interface IDisponibilidadIntervalo {
   horaInicio:       Date;
   horaFin:          Date;
 }
+
+
+export interface IGetMesaDisponible {
+  horarioDisponible: HorarioDisponible[];
+}
+
+export interface HorarioDisponible {
+  Id:         number;
+  MesaId:     number;
+  EmpresaId:  number;
+  Hora:       string;
+  StatusMesa: string;
+}

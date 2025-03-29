@@ -782,7 +782,7 @@
       "descripcion": "Descripción",
       "descripcionPlaceholder": "Ingrese la descripción de la categoría...",
       "estado": "Seleccionar estado de categoría",
-      "add": "Añadir",
+      "add": "Agregar",
       "descartar": "Descartar"
     },
     "CategoriaDropDown": {

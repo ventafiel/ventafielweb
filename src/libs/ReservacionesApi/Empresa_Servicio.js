@@ -26,55 +26,6 @@ export const GetService = async params => {
   }
 }
 
-export const GetDisponibilidad = async params => {
-  try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
-      method: 'GET'
-    })
-
-    return response.json()
-  } catch (error) {
-    console.log('Error: ', error)
-    throw new Error(error)
-  }
-}
-
-
-//Post
-
-export const GetAllDisponibilidadIntervalo = async (params) => {
-  try {
-    if (!params?.IntervaloMinutos || !params?.HoraInicio || !params?.HoraFin) {
-      throw new Error("Faltan parámetros requeridos");
-    }
-
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetAllDisponibilidadIntervalo`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        intervaloMinutos: params.IntervaloMinutos,
-        horaInicio: params.HoraInicio,
-        horaFin: params.HoraFin,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
-    }
-
-    const responseBody = await response.json();
-
-    return responseBody;
-  } catch (error) {
-    console.error("Error en GetAllDisponibilidadIntervalo:", error);
-    throw error;
-  }
-};
-
-
-
 
 export const CreateServices = async params => {
   try {
@@ -222,36 +173,7 @@ export const DeleteService = async (params) => {
 }
 
 
-export const GetUltimaMesa = async (empresaId) => {
-  try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetUltimaMesa?empresaid=${empresaId}`, {
-      method: 'GET'
-    })
-
-    return response.json()
-  } catch (error) {
-   console.log(error)
-    throw new Error(error)
-  }
-}
 
 
-export const PostCreateHorarioDisponibilidad = async (params) => {
-  try {
-    await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        mesaId: params.mesaId,
-        empresaId: params.empresaId,
-        disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()] 
-      })
-    });
-  } catch (error) {
-    console.error('Error: ', error);
-    throw new Error(error);
-  }
-};
+
 
