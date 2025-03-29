@@ -45,7 +45,7 @@ import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes';
 import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import {
     CreateClient, CreateEmpresaInVentafiel, CreateContactoInEmpresaVentafiel,
-    CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories
+    CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories, CreateMagynetNotification
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -638,6 +638,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         contactCode: client.Primary_Contact_No
                     }
 
+                    const NewNoticficationParams = {
+                        Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+                        RelatedEntityID: `Odigo Cliente: ${client.No}`,
+                        DepartmentFor: "Contabilidad",
+                        Motivo: "Creacion Cliente"
+                    }
+
+                    await CreateMagynetNotification(NewNoticficationParams)
+
                     await fn_CreateEmpresaInVentafiel(clientParams)
                 })
 
@@ -777,7 +786,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
         await CreateAppForm(params).then(async () => {
 
-            await PostNewApp(formData).then(() => {
+            await PostNewApp(formData).then(async () => {
+                const NewNoticficationParams = {
+                    Description: `Nueva App Creada: ${formData.appName}; Para su Diseño`,
+                    DepartmentFor: "Mercadeo",
+                    RelatedEntityID: `RNC: ${formData.appRNC}`,
+                    Motivo: "Creacion de App"
+                }
+
+                await CreateMagynetNotification(NewNoticficationParams)
 
                 Swal.fire({
                     icon: 'success',
