@@ -123,7 +123,8 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId }: Prop) => {
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
                 >
                     <Typography variant='h3' component='span'>
-                        {isDisminuir ? 'Disminuir Balance' : 'Recargar'}
+                        {isDisminuir ? TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.disminuirBalance
+                            : TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.recargar}
                     </Typography>
 
                     <DialogCloseButton
@@ -140,7 +141,9 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId }: Prop) => {
                         <Grid container spacing={6} >
                             <Grid item xs={4} sm={4} md={4} lg={4}>
                                 <CustomTextField
-                                    label={(isDisminuir ? 'Monto a disminuir' : 'Monto a recargar')}
+                                    label={(isDisminuir ? TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.montoADisminuir
+                                        :
+                                        TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.montoArecargar)}
                                     fullWidth
                                     required
                                     type='number'
@@ -157,28 +160,28 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId }: Prop) => {
                                 <Grid item xs={4} sm={4} md={4} lg={4}>
                                     <CustomTextField
                                         select
-                                        label={'Acción'}
+                                        label={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.Accion}
                                         fullWidth
                                         value={data.accion}
                                         onChange={e => handleInputChange('accion', e.target.value)}
                                     >
-                                        <MenuItem value="A">Aumentar</MenuItem>
-                                        <MenuItem value="C">Completar</MenuItem>
-                                        <MenuItem value="R">Reemplazar</MenuItem>
+                                        <MenuItem value="A">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.A}</MenuItem>
+                                        <MenuItem value="C">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.C}</MenuItem>
+                                        <MenuItem value="R">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.R}</MenuItem>
                                     </CustomTextField>
                                 </Grid>
                             )}
 
                             <Grid item xs={12} sm={12} md={12} lg={12}>
                                 <CustomTextField
-                                    label={'Concepto'}
+                                    label={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.Concepto}
                                     fullWidth
                                     className='h-56'
                                     multiline
                                     rows={4}
                                     required
                                     value={data.concepto}
-                                    placeholder='Ingrese el concepto'
+                                    placeholder={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.Concepto}
                                     onChange={e => handleInputChange('concepto', String(e.target.value))}
                                 />
                             </Grid>

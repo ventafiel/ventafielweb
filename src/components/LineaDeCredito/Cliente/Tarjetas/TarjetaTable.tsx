@@ -246,7 +246,7 @@ const TarjetaTable = () => {
                                 iconClassName='text-[22px] text-textSecondary'
                                 options={[
                                     {
-                                        text: '  Recargar Balance ',
+                                        text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.RecargarBalance,
                                         icon: 'tabler-refresh text-[20px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -260,7 +260,7 @@ const TarjetaTable = () => {
                                         }
                                     },
                                     {
-                                        text: '  Activar APP Balance ',
+                                        text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.ActivarAPPBalance,
                                         icon: 'tabler-device-mobile text-[20px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -274,7 +274,7 @@ const TarjetaTable = () => {
                                         }
                                     },
                                     {
-                                        text: '  Disminuir Balance ',
+                                        text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.DisminuirBalance,
                                         icon: 'tabler-trending-down text-[20px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -289,7 +289,7 @@ const TarjetaTable = () => {
                                         }
                                     },
                                     {
-                                        text: '  Cancelar Tarjeta ',
+                                        text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.CancelarTarjeta,
                                         icon: 'tabler-trash text-[20px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -302,7 +302,7 @@ const TarjetaTable = () => {
                                         }
                                     },
                                     {
-                                        text: '  Reporte de Auditoria ',
+                                        text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.ReporteAuditoria,
                                         icon: 'tabler-clipboard-list text-[20px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'

@@ -87,7 +87,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
     const params = useParams()
     const [data, setData] = useState<EventoTarjeta[]>([]);
     const [isLoading, setIsLoading] = useState<Boolean>(false)
-    const [month, setMonth] = useState(new Date().getMonth() + 1)
+    const [month, setMonth] = useState(1)
     const [year, setYear] = useState(new Date().getFullYear())
 
     const handleClose = () => {
@@ -128,7 +128,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             columnHelper.accessor('evento', {
-                header: 'EVENTOID',
+                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.Auditoria.evento).toUpperCase(),
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -140,7 +140,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                 )
             }),
             columnHelper.accessor('tarjeta', {
-                header: 'TARJETA',
+                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.Auditoria.tarjeta).toUpperCase(),
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -152,7 +152,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                 )
             }),
             columnHelper.accessor('fecha', {
-                header: 'FECHA',
+                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.Auditoria.fecha).toUpperCase(),
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -164,7 +164,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                 )
             }),
             columnHelper.accessor('usuario', {
-                header: 'USUARIO',
+                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.Auditoria.usuario).toUpperCase(),
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -176,7 +176,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                 )
             }),
             columnHelper.accessor('evento', {
-                header: 'ESTADO',
+                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.Auditoria.evento).toUpperCase(),
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -240,7 +240,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
                 >
                     <Typography variant='h3' component='span'>
-                        Eventos Tarjeta
+                        {TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.EventosTarjeta}
                     </Typography>
 
                     <DialogCloseButton
@@ -257,6 +257,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                         <Grid container spacing={2}>
                             <Grid item xs={3} sm={3} md={3}>
                                 <MonthSelector2
+                                    language={String(params.lang)}
                                     onMonthChange={
                                         (e) => {
                                             setMonth(e)
@@ -334,7 +335,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                     </CardContent>
                     <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                         <Button onClick={getData} variant='tonal' color='primary'>
-                            Consultar Eventos
+                            {TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.Consultar}
                         </Button>
                         <Button onClick={handleClose} variant='tonal' color='secondary'>
                             {TraduccionPages(params)!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Salir}

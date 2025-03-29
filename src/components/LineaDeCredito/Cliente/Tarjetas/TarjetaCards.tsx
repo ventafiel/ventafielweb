@@ -7,6 +7,8 @@ import { formatNumber } from '@/utils/formatNumber'
 import { getPercentage } from '@/utils/getPercentage'
 import { Grid } from '@mui/material'
 import React, { useEffect, useState } from 'react'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 interface TarjetaCards {
     total_prepago: number;
@@ -24,6 +26,8 @@ interface TarjetaCards {
 }
 
 const TarjetaCards = () => {
+    const params = useParams()
+
     const [cards, setDataCard] = useState<TarjetaCards>({
         total_prepago: 0,
         total_credito: 0,
@@ -38,6 +42,7 @@ const TarjetaCards = () => {
         porcentaje_tarjetas_inactivas: 0,
         limiteCredito: 0
     })
+
 
     const getCards = async () => {
         const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -69,9 +74,9 @@ const TarjetaCards = () => {
                         altura={'288px'}
 
                         Total={formatNumber(cards.total)}
-                        title={'Total Disponible'}
-                        title1v={'Disponible Prepago'}
-                        title2v={'Disponible Credito'}
+                        title={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.TotalDisponible}
+                        title1v={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.DisponiblePrepago}
+                        title2v={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.DisponibleCredito}
 
                         //letras pequenas
                         SubStotal={String(cards.total_credito)}
@@ -92,7 +97,7 @@ const TarjetaCards = () => {
                                 progress: 85,
                                 chipText: `${(cards.cxcTotal > 0 ? '+' : '-') + String(formatNumber(cards.cxcTotal))}`,
                                 chipColor: 'success',
-                                title: 'Cuentas por pagar',
+                                title: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.CuentasPorPagar,
                                 subtitle: ''
                             },
                             {
@@ -100,7 +105,7 @@ const TarjetaCards = () => {
                                 chipText: `${(cards.limiteCredito > 0 ? '+' : '-') + String(formatNumber(cards.limiteCredito))}`,
                                 chipColor: 'success',
                                 progressColor: 'info',
-                                title: 'Límite de crédito',
+                                title: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.LimiteCredito,
                                 subtitle: ''
                             }]
                         }
@@ -112,9 +117,9 @@ const TarjetaCards = () => {
                         altura={'288px'}
 
                         Total={formatNumber(cards.totalTarjetas)}
-                        title={'Balance en tarjetas'}
-                        title1v={'Activas'}
-                        title2v={'Inactivas'}
+                        title={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.BalanceEnTarjetas}
+                        title1v={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.Activas}
+                        title2v={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.cards.Inactivas}
 
                         //letras pequenas
                         SubStotal={String(cards.tarjetasInactivasBalance)}

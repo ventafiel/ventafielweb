@@ -1344,7 +1344,13 @@
           "Buscar": "Search",
           "grupos": "Groups",
           "subgrupos": "Sub-groups",
-          "tarjetas": "Cards"
+          "Consultar": "Consult",
+          "tarjetas": "Cards",
+          "RecargarBalance": "Recharge Balance",
+          "ActivarAPPBalance": "Activate APP Balance",
+          "DisminuirBalance": "Reduce Balance",
+          "CancelarTarjeta": "Cancel Card",
+          "ReporteAuditoria": "Audit Report"
         },
         "tarjetaType": {
           "numero": "Number",
@@ -1364,7 +1370,39 @@
           "Kilometraje": "Kilometer",
           "Status": "Status",
           "Emision": "Issue Date",
-          "Vence": "Expiry Date"
+          "Vence": "Expiry Date",
+          "Concepto": "Concept",
+          "Accion": "Action",
+          "A": "Increase",
+          "C": "Complete",
+          "R": "Replace"
+        },
+        "cards": {
+          "TotalDisponible": "Total Available",
+          "DisponiblePrepago": "Total prepaid",
+          "DisponibleCredito": "Total credit",
+          "CuentasPorPagar": "Accounts payable",
+          "LimiteCredito": "Credit limit",
+          "Activas": "Active",
+          "Inactivas": "Inactive",
+          "BalanceEnTarjetas": "Balance in Cards"
+        },
+        "dialogs": {
+          "montoADisminuir": "Amount to decrease",
+          "montoArecargar": "Amount to reload",
+          "disminuirBalance": "Decrease Balance",
+          "recargar": "Recharge",
+          "cerrar": "Close",
+          "codigoActivacion": "Activation Code",
+          "codigoActivacionAppBalance": "App Balance Activation Code",
+          "EventosTarjeta": "Card Events",
+          "Auditoria": {
+            "eventoId": "EventID",
+            "tarjeta": "Card",
+            "usuario": "User",
+            "fecha": "Date",
+            "evento": "Event"
+          }
         }
       }
     }

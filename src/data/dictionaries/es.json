@@ -1278,7 +1278,13 @@
           "Buscar": "Buscar",
           "grupos": "Grupos",
           "subgrupos": "Subgrupos",
-          "tarjetas": "Tarjetas"
+          "tarjetas": "Tarjetas",
+          "Consultar": "Consultar",
+          "RecargarBalance": "Recargar Balance",
+          "ActivarAPPBalance": "Activar APP Balance",
+          "DisminuirBalance": "Disminuir Balance",
+          "CancelarTarjeta": "Cancelar Tarjeta",
+          "ReporteAuditoria": "Reporte de Auditoria"
         },
         "tarjetaType": {
           "numero": "Numero",
@@ -1298,7 +1304,39 @@
           "Kilometraje": "Kilometraje",
           "Status": "Estado",
           "Emision": "Emisión",
-          "Vence": "Vence"
+          "Vence": "Vence",
+          "Concepto": "Concepto",
+          "Accion": "Acción",
+          "A": "Aumentar",
+          "C": "Completar",
+          "R": "Reemplazar"
+        },
+        "cards": {
+          "TotalDisponible": "Total Disponible",
+          "DisponiblePrepago": "Disponible Prepago",
+          "DisponibleCredito": "Disponible Credito",
+          "CuentasPorPagar": "Cuentas por pagar",
+          "LimiteCredito": "Límite de crédito",
+          "Activas": "Activas",
+          "Inactivas": "Inactivas",
+          "BalanceEnTarjetas": "Balance en Tarjetas"
+        },
+        "dialogs": {
+          "montoADisminuir": "Monto a disminuir",
+          "montoArecargar": "Monto a recargar",
+          "disminuirBalance": "Disminuir Balance",
+          "recargar": "Recargar",
+          "cerrar": "Cerrar",
+          "codigoActivacion": "Código de Activación",
+          "codigoActivacionAppBalance": "Código de Activación App Balance",
+          "EventosTarjeta": "Eventos Tarjeta",
+          "Auditoria": {
+            "eventoId": "EventoID",
+            "tarjeta": "Tarjeta",
+            "usuario": "Usuario",
+            "fecha": "Fecha",
+            "evento": "Estado"
+          }
         }
       }
     }

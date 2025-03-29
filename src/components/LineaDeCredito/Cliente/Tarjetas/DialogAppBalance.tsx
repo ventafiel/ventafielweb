@@ -10,9 +10,9 @@ import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 
-//import { TraduccionPages } from '@/utils/TraduccionPages'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
-//import { useParams } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import { ActivarAppBalance } from '@/libs/CreditcLine/Cliente/Tarjeta'
 
 type Prop = {
@@ -25,7 +25,7 @@ const DialogAppBalance = ({ open, onClose, tarjetaId }: Prop) => {
     const Values = JSON.parse(localStorage.getItem('Values')!)
     const [codigo, setCodigo] = useState('')
 
-    //const params = useParams()
+    const params = useParams()
 
     const handleClose = () => {
         onClose()
@@ -64,7 +64,7 @@ const DialogAppBalance = ({ open, onClose, tarjetaId }: Prop) => {
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
                 >
                     <Typography variant='h3' component='span'>
-                        Código de Activación App Balance
+                        {TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.codigoActivacion}
                     </Typography>
 
                     <DialogCloseButton
@@ -79,7 +79,7 @@ const DialogAppBalance = ({ open, onClose, tarjetaId }: Prop) => {
                 <DialogContent >
                     <CardContent className='flex justify-center flex-col '>
                         <Typography variant='h5' component='span'>
-                            Código de activación:
+                            {TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.codigoActivacion}
                         </Typography>
                         <Typography variant='h5' component='span' className='mt-4'>
                             {codigo}
@@ -87,7 +87,7 @@ const DialogAppBalance = ({ open, onClose, tarjetaId }: Prop) => {
                     </CardContent>
                     <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                         <Button onClick={handleClose} variant='tonal' color='primary'>
-                            Cerrar
+                            {TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.cerrar}
                         </Button>
                     </Grid>
                 </DialogContent>
