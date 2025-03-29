@@ -1267,6 +1267,77 @@
             "tarjetas": "Tarjetas"
           }
         }
+      },
+      "Tarjetas": {
+        "title": "Mes Tarjets",
+        "opciones": {
+          "Salir": "Quitter",
+          "Guardar": "Enregistrer",
+          "solicitarNuevaTarjeta": "Solicitar nueva Card",
+          "Editar": "Éditer un rechargement automatique",
+          "Buscar": "Rechercher",
+          "grupos": "Grupos",
+          "subgrupos": "Subgrupos",
+          "tarjetas": "Tarjetas",
+          "Consultar": "Consult",
+          "RecargarBalance": "Solde de recharge",
+          "ActivarAPPBalance": "Activer APP Balance",
+          "DisminuirBalance": "Diminuer le solde",
+          "CancelarTarjeta": "Annuler la carte",
+          "ReporteAuditoria": "Rapport d'audit"
+        },
+        "tarjetaType": {
+          "numero": "Nombre",
+          "tarjetahabiente": "Titulaire de la carte",
+          "balance": "équilibre",
+          "tanque": "Réservoir",
+          "controlada": "Contrôlée",
+          "asignacion": "Affectation",
+          "tipoConsumo": "type de consommation",
+          "tipoAutorizacion": "type d'autorisation",
+          "montoTope": "montant maximum",
+          "Grupo": "Groupe",
+          "Subgrupo": "Sub-groupe",
+          "Celular": "Mobile",
+          "Vehiculo": "Vehicle",
+          "Placa": "assiette",
+          "Kilometraje": "Kilométrage",
+          "Status": "État",
+          "Emision": "Date d'expédition",
+          "Vence": "Date d'expiration",
+          "Concepto": "Concept",
+          "Accion": "Action",
+          "A": "Augmenter",
+          "C": "Compléter",
+          "R": "Remplacer"
+        },
+        "cards": {
+          "TotalDisponible": "Total Disponible",
+          "DisponiblePrepago": "Disponible Prépayé",
+          "DisponibleCredito": "Crédit disponible",
+          "CuentasPorPagar": "Comptes à payer",
+          "LimiteCredito": "Límite de crédit",
+          "Activas": "Actifs",
+          "Inactivas": "Inactifs",
+          "BalanceEnTarjetas": "Solde des cartes"
+        },
+        "dialogs": {
+          "montoADisminuir": "Montant à diminuer",
+          "montoArecargar": "Montant à recharger",
+          "disminuirBalance": "Solde à diminuer",
+          "recargar": "Recharge",
+          "cerrar": "Fermer",
+          "codigoActivacion": "Code d'activation",
+          "codigoActivacionAppBalance": "Code d'activation App Balance",
+          "EventosTarjeta": "Carte d'événements",
+          "Auditoria": {
+            "eventoId": "EventID",
+            "tarjeta": "Carte",
+            "usuario": "Utilisateur",
+            "fecha": "Date",
+            "evento": "État"
+          }
+        }
       }
     }
   },

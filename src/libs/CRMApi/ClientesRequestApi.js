@@ -9,6 +9,10 @@ export const GetClientesList = async params => {
       }
     )
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json()
   } catch (error) {
     throw new Error(error)
@@ -43,6 +47,10 @@ export const CreateClient = async params => {
       })
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json()
   } catch (error) {
     throw new Error(error)
@@ -76,6 +84,10 @@ export const UpdateClient = async params => {
         }
       })
     })
+
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
 
     return response.json()
   } catch (error) {
@@ -133,6 +145,10 @@ export const DisableClient = async params => {
       })
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json()
   } catch (error) {
     throw new Error(error)
@@ -182,6 +198,10 @@ export const CreateEmpresaInVentafiel = async params => {
       })
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json()
   }
   catch (error) {
@@ -216,6 +236,10 @@ export const CreateContactoInEmpresaVentafiel = async params => {
         }
       })
     })
+
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
 
     return response.json()
   }
@@ -253,6 +277,10 @@ export const UpdateContactoInEmpresaVentafiel = async params => {
       })
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json()
   }
   catch (error) {
@@ -282,6 +310,10 @@ export const CreateAppForm = async (params) => {
       })
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json()
   }
   catch (error) {
@@ -309,7 +341,11 @@ export const UpdateAppForm = async (params) => {
          "empresaid": params.EmpresaId
        })
      })
- 
+     
+     if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
      return response.json()
    }
    catch (error) {
@@ -322,6 +358,10 @@ export const GetAllProducts = async () => {
     const response = await fetch(`${CrmApi}/CRM/Clientes/GetAllProducts`, {
       method: 'GET'
     })
+
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
 
     return response.json();
   }
@@ -336,6 +376,10 @@ export const GetReservationTypes = async () => {
       method: 'GET'
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json();
   }
   catch (error) {
@@ -349,7 +393,44 @@ export const GetAppCategories = async () => {
       method: 'GET'
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
     return response.json();
+  }
+  catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CreateMagynetNotification = async (params) => {
+  try{
+   
+    const response = await fetch(`${CrmApi}/CRM/Clientes/CreateNotification`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        "CreatedAt":params.CreatedAt,
+        "ReceiverID":params.ReceiverID,
+        "Description":params.Description,
+        "NotificationFrom":params.NotificationFrom,
+        "RelatedEntityID":params.RelatedEntityID,
+        "Type":params.Type,
+        "IsRead":params.IsRead,
+        "ReadAt":params.ReadAt,
+        "DepartmentFor" : params.DepartmentFor,
+        "Motivo" : params.Motivo
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+
+    return response.json()
   }
   catch (error) {
     throw new Error(error)
