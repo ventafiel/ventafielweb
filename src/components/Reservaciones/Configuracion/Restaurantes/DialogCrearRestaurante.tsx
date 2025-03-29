@@ -219,6 +219,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
     if (!horasDisponiblesHoy) {
       setErrorMessage('No hay horarios disponibles para hoy')
+
       return
     }
 
@@ -235,13 +236,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         HoraFin: horasDisponiblesHoy.fin
       })
 
-      const horariosFormateados = result.map(horario => horario.substring(0, 5))
+      const horariosFormateados = result.map((horario: any)=> horario.substring(0, 5))
 
       if (horariosFormateados.length === 0) {
         setErrorMessage('No hay horarios disponibles con el tiempo seleccionado')
       } else {
         setHorariosDisponibles(horariosFormateados)
         setTempSelectedHorario([])
+
         if (data?.id) {
 
           setHorariosStatus([])
@@ -270,6 +272,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const handleCreate = async () => {
     if (data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated) {
       setErrorMessage('Debe seleccionar al menos un horario en modo edición antes de calcular un nuevo tiempo')
+      
       return
     }
 
@@ -301,6 +304,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
           for (const horario of horariosStatus) {
             const horaFormateada = horario.Hora.substring(0, 5)
             const nuevoStatus = tempSelectedHorario.includes(horaFormateada) ? 'ND' : 'D'
+
             if (horario.StatusMesa !== nuevoStatus) {
               await UpdateDisponibilidadDeHorario({
                 Id: horario.Id,
@@ -325,9 +329,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
           if (horariosNuevosNoSeleccionados.length > 0) {
             const disponibilidadD = horariosNuevosNoSeleccionados.map(horario => {
-              const [horas, minutos] = horario.split(':')
+              //const [horas, minutos] = horario.split(':')
+
               return `${new Date().toISOString().split('T')[0]}T${horario}:00.000Z`
             })
+
             await PostCreateHorarioDisponibilidad({
               mesaId: data.id,
               empresaId: InfoUser.empresaId,
@@ -342,8 +348,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         const ultimaMesa = await GetUltimaMesa(InfoUser.empresaId)
         const mesaId = ultimaMesa.MesaID
         const hoy = new Date()
+
         const disponibilidadIntervalo = horariosDisponibles.map(horario => {
-          const [horas, minutos] = horario.split(':')
+          //const [horas, minutos] = horario.split(':')
+
           return `${hoy.toISOString().split('T')[0]}T${horario}:00.000Z`
         })
 
