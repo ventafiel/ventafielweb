@@ -30,6 +30,7 @@ type Props = {
     SubVporcertaje: string
     SubSporcertaje: string
     valor: number
+    altura?: string
 }
 
 const SalesOverview = ({
@@ -42,10 +43,11 @@ const SalesOverview = ({
     valor,
     title,
     title1v,
-    title2v
+    title2v,
+    altura
 }: Props) => {
     return (
-        <Card style={{ height: '300px' }}>
+        <Card style={{ height: (altura) ? altura : '300px' }}>
             <CardContent>
                 <div className='flex items-start justify-between gap-3'>
                     <div>

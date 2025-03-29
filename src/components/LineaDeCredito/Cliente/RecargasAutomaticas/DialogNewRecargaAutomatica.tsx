@@ -8,8 +8,6 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
-import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-import { UltimaSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -23,17 +21,6 @@ type Prop = {
     onClose: () => void
     isEdit: boolean
     recargaId: number
-}
-
-type DatosPais = {
-    pais: string
-    estado: string
-    ciudad: string
-}
-
-type MiObjeto = {
-    id: number[]
-    datospais: DatosPais[]
 }
 
 type Grupo = {
@@ -51,35 +38,11 @@ const DialogNewRecargaAutomatica = ({ open, onClose, isEdit, recargaId }: Prop) 
     const [grupos, setGrupos] = useState<Grupo[]>([])
     const [subGrupos, setSubGrupos] = useState<SubGrupo[]>([])
 
-    let ultimoId: MiObjeto | undefined
-
-    const response = UseFidelizacionRequestApi(UltimaSucursal, Values.rnc)
-    const data2 = response.data
-
-    if (data2) {
-        ultimoId = data2 as unknown as MiObjeto
-        console.log(ultimoId)
-    } else {
-        console.error('Data is undefined or null')
-    }
-
-    const id = Number(ultimoId?.id) + 1
-    const idsucursal = id + Values.rnc
     const params = useParams()
 
     const handleClose = () => {
         onClose()
     }
-
-    useEffect(() => {
-        setData(prevData => ({
-            ...prevData,
-            nombreEmpresa: String(idsucursal),
-            pais: ultimoId && ultimoId.datospais && ultimoId.datospais.length > 0 ? ultimoId.datospais[0].pais : '',
-            estado: ultimoId && ultimoId.datospais && ultimoId.datospais.length > 0 ? ultimoId.datospais[0].estado : '',
-            ciudad: ultimoId && ultimoId.datospais && ultimoId.datospais.length > 0 ? ultimoId.datospais[0].ciudad : ''
-        }))
-    }, [idsucursal, Values.rnc])
 
     const [data, setData] = useState<NewRecargaAutomatica>({
         recargaid: recargaId,
