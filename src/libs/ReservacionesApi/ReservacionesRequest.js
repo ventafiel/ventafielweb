@@ -14,7 +14,7 @@ export const GetReservaciones = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
+        throw new Error(error)
     }
 }
 
@@ -30,7 +30,6 @@ export const GetTipoNegocio = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
         throw new Error(error)
     }
 }
@@ -47,7 +46,6 @@ export const GetReservaciones_Disponibles = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
         throw new Error(error)
     }
 }
@@ -64,7 +62,6 @@ export const GetReservaciones_Disponible = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
         throw new Error(error)
     }
 }
@@ -72,8 +69,6 @@ export const GetReservaciones_Disponible = async (params) => {
 
 export const CreateReservaciones_Espacio = async (params) => {
     try {
-
-        console.log(params)
 
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
             {
@@ -106,7 +101,7 @@ export const CreateReservaciones_Espacio = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+        
         throw new Error(error)
     }
 }
@@ -134,7 +129,7 @@ export const CreateReservaciones_Disponibles = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+        
         throw new Error(error)
     }
 }
@@ -148,7 +143,7 @@ export const InsertTipoNegocio = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+       
         throw new Error(error)
     }
 }
@@ -192,14 +187,14 @@ export const CreateReservacion_Personal = async (params) => {
     }
 
     catch(error){
-        console.log('Error: ', error)
+        
         throw new Error(error)
     }
 }
 
 export const UpdateReservacionDisponible = async (params) => {
     try {
-        console.log(params)
+        
      await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, 
             {
                 method: 'PUT',
@@ -222,7 +217,7 @@ export const UpdateReservacionDisponible = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+       
         throw new Error(error)
     }
 }
@@ -236,7 +231,7 @@ export const UpdateReservacionDisponibleStatus = async (params) => {
         )        
     }
     catch(error){
-        console.log('Error: ', error)
+      
         throw new Error(error)
     }
 }
@@ -263,7 +258,7 @@ export const ValidReservacion = async (params) => {
         return response.json()
     }
     catch(error){
-        console.log('Error: ', error)
+      
         throw new Error(error)
     }
 }
@@ -280,7 +275,7 @@ export const GetUltimaMesa = async (empresaId) => {
   
       return response.json()
     } catch (error) {
-     console.log(error)
+     
       throw new Error(error)
     }
   }
@@ -316,7 +311,7 @@ export const GetUltimaMesa = async (empresaId) => {
   
       return response.json()
     } catch (error) {
-      console.log('Error: ', error)
+      
       throw new Error(error)
     }
   }
