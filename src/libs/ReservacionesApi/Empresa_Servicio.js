@@ -24,6 +24,18 @@ export const GetService = async params => {
   }
 }
 
+export const GetDisponibilidad = async params => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    
+    throw new Error(error)
+  }
+}
 
 export const CreateServices = async params => {
   try {

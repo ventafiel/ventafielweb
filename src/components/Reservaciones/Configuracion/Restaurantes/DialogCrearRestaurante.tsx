@@ -20,7 +20,9 @@ import {
 
 // Style Imports
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
+
+//mport type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
+
 import {
   CreateReservaciones_Disponibles,
   GetDisponibilidad,
@@ -70,6 +72,19 @@ export interface HorarioDisponible {
   EmpresaId: number
   Hora: string
   StatusMesa: string
+}
+
+type RestauranteType = {
+  id?: number;
+  nombre?: string;
+  descripcion?: string;
+  cantidad?: number;
+  cantidad_Persona?: number;
+  localidad?: number;
+  precio?: number;
+  horarios?: string[];
+  tiempoPromedio?: number;
+  tipoTiempo?: 'hora' | 'minuto';
 }
 
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
@@ -561,7 +576,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               <Button
                 variant='contained'
                 type='submit'
-                disabled={isLoading || (data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated)}
+                disabled={isLoading || !!(data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated)}
               >
                 {TraduccionPages(params).Compras.CategoriaDrawer.add}
               </Button>
