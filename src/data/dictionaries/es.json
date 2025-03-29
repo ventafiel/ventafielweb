@@ -1267,6 +1267,39 @@
             "tarjetas": "Tarjetas"
           }
         }
+      },
+      "Tarjetas": {
+        "title": "Mis Tarjetas",
+        "opciones": {
+          "Salir": "Cancelar",
+          "Guardar": "Guardar",
+          "solicitarNuevaTarjeta": "Solicitar nueva Tarjeta",
+          "Editar": "Editar",
+          "Buscar": "Buscar",
+          "grupos": "Grupos",
+          "subgrupos": "Subgrupos",
+          "tarjetas": "Tarjetas"
+        },
+        "tarjetaType": {
+          "numero": "Numero",
+          "tarjetahabiente": "Tarjeta Habiente",
+          "balance": "Balance",
+          "tanque": "Tanque",
+          "controlada": "Controlada",
+          "asignacion": "Asignación",
+          "tipoConsumo": "Tipo Consumo",
+          "tipoAutorizacion": "Tipo Autorización",
+          "montoTope": "Monto Tope",
+          "Grupo": "Grupo",
+          "Subgrupo": "Subgrupo",
+          "Celular": "Celular",
+          "Vehiculo": "Vehículo",
+          "Placa": "Placa",
+          "Kilometraje": "Kilometraje",
+          "Status": "Estado",
+          "Emision": "Emisión",
+          "Vence": "Vence"
+        }
       }
     }
   },

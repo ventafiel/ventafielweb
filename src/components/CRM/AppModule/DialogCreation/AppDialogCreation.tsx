@@ -22,7 +22,7 @@ import TabPanel from '@mui/lab/TabPanel';
 //import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector } from '@/types/apps/CRM/AppCRMTypes';
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes.ts'
+import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography, TextField } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';

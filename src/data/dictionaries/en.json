@@ -1333,6 +1333,39 @@
             "tarjetas": "Cards"
           }
         }
+      },
+      "Tarjetas": {
+        "title": "My Cards",
+        "opciones": {
+          "Salir": "Cancel",
+          "Guardar": "Save",
+          "solicitarNuevaTarjeta": "Request new Card",
+          "Editar": "Edit",
+          "Buscar": "Search",
+          "grupos": "Groups",
+          "subgrupos": "Sub-groups",
+          "tarjetas": "Cards"
+        },
+        "tarjetaType": {
+          "numero": "Number",
+          "tarjetahabiente": "Card Holder",
+          "balance": "Balance",
+          "tanque": "Tank",
+          "controlada": "Controlled",
+          "asignacion": "Assignment",
+          "tipoConsumo": "Type of Consumption",
+          "tipoAutorizacion": "Type of Authorization",
+          "montoTope": "Maximum Amount",
+          "Grupo": "Group",
+          "Subgrupo": "Sub-group",
+          "Celular": "Cellular",
+          "Vehiculo": "Vehicle",
+          "Placa": "Plate",
+          "Kilometraje": "Kilometer",
+          "Status": "Status",
+          "Emision": "Issue Date",
+          "Vence": "Expiry Date"
+        }
       }
     }
   },
