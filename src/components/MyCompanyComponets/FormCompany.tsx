@@ -31,13 +31,12 @@ import { useDebounce } from 'react-use'
 import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-
-import type { PrimaryColorConfigType } from '@/configs/primaryColorConfig'
-import type { Settings } from '@core/contexts/settingsContext'
-import type { Breakpoint, Direction } from '@mui/material'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { UpdateEmpresasContacsInfo } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
+
+type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+type Direction = 'ltr' | 'rtl';
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
@@ -45,6 +44,14 @@ type CustomizerProps = {
   disableDirection?: boolean
   params: any
 }
+type Settings = {
+  theme: string;
+  primaryColor: string;
+  darkMode: boolean;
+};
+type PrimaryColorConfigType = 'default' | 'custom';
+
+
 
 type FileProp = {
   name: string
@@ -59,30 +66,31 @@ interface Country {
 }
 
 type DebouncedColorPickerProps = {
-  settings: Settings
-  isColorFromPrimaryConfig: PrimaryColorConfigType | undefined
-  handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void
+  settings: Partial<{  
+    theme: string;
+    primaryColor: string;
+    darkMode: boolean;
+  }>;
+  isColorFromPrimaryConfig: PrimaryColorConfigType;
+  handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void;
 }
 
 const FormCompany = ({ params }: CustomizerProps) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
   const countryOptions = UseFidelizacionHook(getAllCountries).data as Country[]
-
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
-    null
-  )
-
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
   const [files, setFiles] = useState<File[]>([])
-
-  // const [logo, SetLogo] = useState(null)
   const [UpFile, SetUpFile] = useState('')
   const [Image, setImage] = useState(false)
-
   const { settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  const isColorFromPrimaryConfig = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
+  const isColorFromPrimaryConfig: PrimaryColorConfigType = PrimaryColorConfig.find(item => item.main === settings.primaryColor) 
+  ? 'default' 
+  : 'custom';
+  
+
+
 
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
@@ -104,25 +112,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
       return (
-        <div
-          style={{
-            width: '200px',
-            height: '50px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            overflow: 'hidden'
-          }}
-        >
-          <img
-            alt={file.name}
-            src={URL.createObjectURL(file as any)}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain'
-            }}
-          />
+        <div style={{ width: '200px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
+          <img alt={file.name} src={URL.createObjectURL(file as any)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         </div>
       )
     } else {
@@ -141,7 +132,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
   useEffect(() => {
     if (valor.imageURL != '') {
       setImage(true)
-      console.log('hola')
     }
   }, [valor.imageURL])
 
@@ -150,13 +140,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
   }
 
   const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
-    // Props
     const { settings, isColorFromPrimaryConfig, handleChange } = props
-
-    // States
     const [debouncedColor, setDebouncedColor] = useState(settings.primaryColor ?? PrimaryColorConfig[0].main)
 
-    // Hooks
     useDebounce(() => handleChange('primaryColor', debouncedColor), 200, [debouncedColor])
 
     return (
@@ -200,95 +186,81 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const anchorRef = useRef<HTMLDivElement | null>(null)
 
   const [data] = useState({
-    infoEmpresa: [
-      {
-        nombre: '',
-        empresaid: 0,
-        rnc: '',
-        direccion1: '',
-        telofono: '',
-        status: '',
-        pais: '',
-        ciudad: '',
-        estado: '',
-        direccion3: '',
-        colorWeb: '',
-        ImagUrl: null,
-        email: ''
-      }
-    ],
-    countryes: [
-      {
-        countryId: 0,
-        country: '',
-        countryCode: ''
-      }
-    ]
+    infoEmpresa: [{
+      nombre: '',
+      empresaid: 0,
+      rnc: '',
+      direccion1: '',
+      telofono: '',
+      status: '',
+      pais: '',
+      ciudad: '',
+      estado: '',
+      direccion3: '',
+      colorWeb: '',
+      ImagUrl: null,
+      email: ''
+    }],
+    countryes: [{
+      countryId: 0,
+      country: '',
+      countryCode: ''
+    }]
   })
 
   type AddGeneralsData = {
-    infoEmpresa: [
-      {
-        nombre?: string
-        empresaid?: number
-        rnc?: string
-        direccion1?: string
-        telefono?: string
-        status?: string
-        pais?: string
-        ciudad?: string
-        estado?: string
-        direccion3?: string
-        email?: string
-        colorWeb?: string
-        ImagUrl?: string
-      }
-    ]
-
-    countryes: [
-      {
-        countryId?: number
-        country?: string
-        countryCode?: string
-      }
-    ]
+    infoEmpresa: [{
+      nombre?: string
+      empresaid?: number
+      rnc?: string
+      direccion1?: string
+      telefono?: string
+      status?: string
+      pais?: string
+      ciudad?: string
+      estado?: string
+      direccion3?: string
+      email?: string
+      colorWeb?: string
+      ImagUrl?: string
+    }]
+    countryes: [{
+      countryId?: number
+      country?: string
+      countryCode?: string
+    }]
   }
 
   type AddGeneralsDatainfoEmpresa = {
     data?: AddGeneralsData
   }
+
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
 
   const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
-    infoEmpresa: [
-      {
-        nombre: data.infoEmpresa[0].nombre,
-        empresaid: data.infoEmpresa[0].empresaid,
-        rnc: data.infoEmpresa[0].rnc,
-        direccion1: data.infoEmpresa[0].direccion1,
-        telefono: data.infoEmpresa[0].telofono,
-        status: data.infoEmpresa[0].status,
-        pais: data.infoEmpresa[0].pais,
-        ciudad: data.infoEmpresa[0].ciudad,
-        estado: data.infoEmpresa[0].estado,
-        direccion3: data.infoEmpresa[0].direccion3,
-        email: data.infoEmpresa[0].email,
-        ImagUrl: valor.imageURL,
-        colorWeb: valor.colorWeb
-      }
-    ],
-
-    countryes: [
-      {
-        countryId: Number(data.countryes.map(x => x.countryId)),
-        country: String(data.countryes.map(x => x.country)),
-        countryCode: String(data.countryes.map(x => x.countryCode))
-      }
-    ]
+    infoEmpresa: [{
+      nombre: data.infoEmpresa[0].nombre,
+      empresaid: data.infoEmpresa[0].empresaid,
+      rnc: data.infoEmpresa[0].rnc,
+      direccion1: data.infoEmpresa[0].direccion1,
+      telefono: data.infoEmpresa[0].telofono,
+      status: data.infoEmpresa[0].status,
+      pais: data.infoEmpresa[0].pais,
+      ciudad: data.infoEmpresa[0].ciudad,
+      estado: data.infoEmpresa[0].estado,
+      direccion3: data.infoEmpresa[0].direccion3,
+      email: data.infoEmpresa[0].email,
+      ImagUrl: valor.imageURL,
+      colorWeb: valor.colorWeb
+    }],
+    countryes: [{
+      countryId: Number(data.countryes.map(x => x.countryId)),
+      country: String(data.countryes.map(x => x.country)),
+      countryCode: String(data.countryes.map(x => x.countryCode))
+    }]
   }
 
   const DataRequest = UseFidelizacionHook(GetEmpresaInfo, valor.empresaId)
-
   const [infoEmpresa, setinfoEmpresa] = useState<AddGeneralsData>(initialgenearlData)
   const [pais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
@@ -297,8 +269,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
   useEffect(() => {
     if (DataRequest.data && typeof DataRequest.data === 'object') {
       setinfoEmpresa(prevState => ({ ...prevState, ...DataRequest.data }))
-
-      // handleChange('primaryColor', '#000000')
     }
   }, [DataRequest.data])
 
@@ -309,13 +279,9 @@ const FormCompany = ({ params }: CustomizerProps) => {
   }
 
   const handleChange = (field: keyof Settings | 'direction', value: Settings[keyof Settings] | Direction) => {
-    // Update direction state
     if (field === 'direction') {
     } else {
       handleInputChange('colorWeb', value)
-      console.log(infoEmpresa.infoEmpresa[0])
-
-      // Update settings in cookie
       updateSettings({ [field]: value })
     }
   }
@@ -331,37 +297,19 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const handlerVision = (event: any) => () => {
     event.preventDefault()
     SetUpFile('none')
-    console.log(UpFile, 'asdasd')
   }
 
   useEffect(() => {
-    // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
     getAllCities(infoEmpresa.infoEmpresa[0].pais)
-      .then(result => {
-        setCiudadOptions(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
+      .then(result => setCiudadOptions(result))
+      .catch(error => console.error('Error fetching cities:', error))
 
     getAllStates(infoEmpresa.infoEmpresa[0].pais)
-      .then(result => {
-        setEstadoOptions(result)
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
+      .then(result => setEstadoOptions(result))
+      .catch(error => console.error('Error fetching states:', error))
 
     setPrevPais(pais)
-
-    // setData(filteredData)
   }, [infoEmpresa.infoEmpresa[0].pais, prevPais])
-
-  // useEffect(() => {
-  //   if (DataRequest.data && typeof DataRequest.data === 'object') {
-  //     SetDataContacto(prevState => ({ ...prevState, ...DataRequest.data }))
-  //   }
-  // }, [DataRequest.data])
 
   const handleInputChange = (field: keyof any, value: any) => {
     setinfoEmpresa(prevState => ({
@@ -376,9 +324,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const UploadFile = async () => {
     if (files.length > 0 && files.length == 1) {
       const file = files[0]
-
       const formulario = new FormData()
-
+      
       formulario.append('file', file)
 
       const resp = await fetch('/api/Empresa', {
@@ -390,44 +337,40 @@ const FormCompany = ({ params }: CustomizerProps) => {
       const { url } = res
 
       if (url) {
-        // localStorage.setItem('Values', url);
-
-
         setAlert({ message: 'El Logo se a subida correctamente', severity: 'success' })
       } else {
         setAlert({ message: 'ERROR', severity: 'error' })
       }
 
       handleInputChange('ImagUrl', url)
-
-      //TODO: guardar la imagen url en la base de datos
     }
   }
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
+  const saveCompanyInfo = () => {
+    UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
+      .then(response => {
+        setAlert({ message: response, severity: 'success' })
+        const values = localStorage.getItem('Values')
 
-  // useEffect(() => {
-  //   handleInputChange('ImagUrl', valor.imageURL)
-  // }, [])
+        if (values) {
+          const valueRequest = JSON.parse(values)
+
+          valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl
+          localStorage.setItem('Values', JSON.stringify(valueRequest))
+          window.location.reload()
+        } else {
+          console.error('El objeto Values no existe en localStorage.')
+        }
+      })
+      .catch(error => setAlert({ message: error, severity: 'error' }))
+  }
+
+  setTimeout(() => setAlert(null), 5000)
 
   return (
-    <div style={{ display: 'flex' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', paddingTop: '40px', gap: '20px' }}>
       {alert && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 9999,
-            padding: '10px',
-            display: 'flex',
-            justifyContent: 'center',
-            pointerEvents: 'none'
-          }}
-        >
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999, padding: '10px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
           <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
             {alert.message}
           </Alert>
@@ -435,6 +378,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       )}
 
       <Grid>
+        {/* Company General Information Card */}
         <Card>
           <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.InformacionGeneral} />
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-1'>
@@ -449,11 +393,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='Busness Name'
                   value={infoEmpresa.infoEmpresa[0].nombre}
                   onChange={e => handleInputChange('nombre', e.target.value)}
-
-                  //className={'is-[650px]'}
-                ></CustomTextField>
+                />
               </Grid>
-
               <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
@@ -464,7 +405,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='PIN Code'
                   value={infoEmpresa.infoEmpresa[0].rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
-                ></CustomTextField>
+                />
               </Grid>
               <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
@@ -475,9 +416,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='Telefono'
                   value={infoEmpresa.infoEmpresa[0].direccion3}
                   onChange={e => handleInputChange('direccion3', e.target.value)}
-                ></CustomTextField>
+                />
               </Grid>
-
               <Grid item xs={6} sm={6} md={4} lg={3}>
                 <CustomTextField
                   fullWidth
@@ -487,9 +427,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='Email'
                   value={infoEmpresa.infoEmpresa[0].email}
                   onChange={e => handleInputChange('email', e.target.value)}
-                ></CustomTextField>
+                />
               </Grid>
-
               <Grid item xs={12}></Grid>
               <Grid item xs={4} sm={6} md={4} lg={3}>
                 <CustomTextField
@@ -541,7 +480,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   <MenuItem value=''>
                     {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                   </MenuItem>
-
                   {estadoOptions?.map(option => (
                     <MenuItem key={option.regionId} value={option.regionId}>
                       {option.region}
@@ -558,246 +496,221 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='Address'
                   value={infoEmpresa.infoEmpresa[0].direccion1}
                   onChange={e => handleInputChange('direccion1', e.target.value)}
-                ></CustomTextField>
+                />
               </Grid>
             </Grid>
           </CardContent>
         </Card>
-        <br />
-        <Card className='step-2'>
-          <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloCardLogo} />
-          <CardContent style={{ marginTop: '40px' }}>
-            <Grid container spacing={{ xs: 2, md: 8 }}>
-              <Grid
-                item
-                display='flex'
-                justifyContent='center'
-                marginLeft={50}
-                alignItems='center'
-                style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F', width: '293px', height: '274px' }}
-              >
-                {Image ? (
-                  <>
+
+        {/* Contenedor para Logo y Color lado a lado con espacio arriba */}
+        <Grid container spacing={3} style={{ marginTop: '20px' }}>
+          {/* Logo Card */}
+          <Grid item xs={12} md={6}>
+            <Card className='step-2'>
+              <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloCardLogo} />
+              <CardContent>
+                <Grid container spacing={3} justifyContent="center">
+                  <Grid item xs={12}>
                     <div
                       style={{
-                        width: '200px',
-                        height: '50px',
+                        borderRadius: '20px',
+                        border: 'dashed 3px #2F2B3D1F',
+                        width: '100%',
+                        height: '274px',
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
-                        overflow: 'hidden'
+                        position: 'relative',
+                        overflow: 'hidden',
                       }}
                     >
-                      <img
-                        src={valor.imageURL}
-                        alt='Logo'
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'contain'
-                        }}
-                      />
+                      {Image ? (
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <img
+                            src={valor.imageURL}
+                            alt="Logo"
+                            style={{
+                              maxWidth: '200px',
+                              maxHeight: '50px',
+                              objectFit: 'contain',
+                            }}
+                          />
+                          <IconButton
+                            onClick={() => handleRemoveImag()}
+                            style={{ position: 'absolute', top: '10px', right: '10px' }}
+                          >
+                            <i className="tabler-x text-xl" />
+                          </IconButton>
+                        </div>
+                      ) : null}
+
+                      {UpFile.length === 0 && !Image ? (
+                        <div
+                          {...getRootProps({ className: 'dropzone' })}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            textAlign: 'center',
+                          }}
+                        >
+                          <input {...getInputProps()} />
+                          <div className="flex items-center flex-col">
+                            <Avatar variant="rounded" className="bs-12 is-12 mbe-9">
+                              <i className="tabler-upload" />
+                            </Avatar>
+                            <Typography variant="h5" className="mbe-2.5">
+                              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.STituloCardLogo}
+                            </Typography>
+                            <Typography>
+                              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.SubTituloCardLogo}
+                            </Typography>
+                            <br />
+                            <Button onClick={(e) => handlerVision(e)} className="btn-label-primary btn-sm">
+                              Browse Image
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {files.length ? <List>{fileList}</List> : null}
                     </div>
 
-                    {/* <img src={valor.imageURL} width={200} height={50} alt='Logo' /> */}
-                    <IconButton onClick={() => handleRemoveImag()}>
-                      <i className='tabler-x text-xl' />
-                    </IconButton>
-                  </>
-                ) : null}
-
-                {UpFile.length == 0 && !Image ? (
-                  <div {...getRootProps({ className: 'dropzone' })}>
-                    <input {...getInputProps()} />
-                    <div
-                      className='flex items-center flex-col'
-                      style={{ alignItems: 'center', alignContent: 'center', display: UpFile }}
-                    >
-                      <Avatar
-                        variant='rounded'
-                        className='bs-12 is-12 mbe-9'
-                        style={{ alignItems: 'center', alignContent: 'center' }}
-                      >
-                        <i className='tabler-upload' />
-                      </Avatar>
-                      <Typography
-                        variant='h5'
-                        className='mbe-2.5'
-                        style={{ alignItems: 'center', alignContent: 'center' }}
-                      >
-                        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.STituloCardLogo}
-                      </Typography>
-                      <Typography style={{ alignItems: 'center', alignContent: 'center' }}>
-                        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.SubTituloCardLogo}
-                        <a href='/' onClick={e => handlerVision(e)} className='text-textPrimary no-underline'></a>{' '}
-                      </Typography>
-                      <br />
-                      <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>
-                        Browse Image
-                      </Button>
-                      <br />
-                    </div>
-                  </div>
-                ) : null}
-
-                {files.length ? (
-                  <>
-                    <Grid container spacing={2}>
-                      <Grid item xs={6} md={8}>
-                        <List>{fileList}</List>
-                      </Grid>
-                    </Grid>
-                  </>
-                ) : null}
-              </Grid>
-
-              <Grid
-                item
-                xs={4}
-                marginLeft={10}
-                marginBottom={40}
-                alignItems={'center'}
-                style={{ alignItems: 'center', alignContent: 'center' }}
-              >
-                <Typography variant='h5'>
-                  {' '}
-                  {/* {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloColores} */}
-                </Typography>
-                <br />
-                <div className='flex items-center justify-between'>
-                  {PrimaryColorConfig.map(item => (
-                    <div
-                      key={item.main}
-                      className={classNames(styles.primaryColorWrapper, {
-                        [styles.active]: settings.primaryColor === item.main
-                      })}
-                      onClick={() => handleChange('primaryColor', item.main)}
-                    >
-                      <div className={styles.primaryColor} style={{ backgroundColor: item.main }} />
-                    </div>
-                  ))}
-                  <div
-                    ref={anchorRef}
-                    className={classNames(styles.primaryColorWrapper, {
-                      [styles.active]: !isColorFromPrimaryConfig
-                    })}
-                    onClick={() => setIsMenuOpen(prev => !prev)}
-                  >
-                    <div
-                      className={classNames(styles.primaryColor, 'flex items-center justify-center')}
-                      style={{
-                        backgroundColor: !isColorFromPrimaryConfig
-                          ? settings.primaryColor
-                          : 'var(--mui-palette-action-selected)',
-                        color: isColorFromPrimaryConfig
-                          ? 'var(--mui-palette-text-primary)'
-                          : 'var(--mui-palette-primary-contrastText)'
-                      }}
-                    >
-                      <i className='tabler-color-picker text-xl' />
-                    </div>
-                  </div>
-                  <Popper
-                    transition
-                    open={isMenuOpen}
-                    disablePortal
-                    anchorEl={anchorRef.current}
-                    placement='bottom-end'
-                    className='z-[1]'
-                  >
-                    {({ TransitionProps }) => (
-                      <Fade {...TransitionProps} style={{ transformOrigin: 'right top' }}>
-                        <Paper elevation={6} className={styles.colorPopup}>
-                          <ClickAwayListener onClickAway={handleMenuClose}>
-                            <div>
-                              <DebouncedColorPicker
-                                settings={settings}
-                                isColorFromPrimaryConfig={isColorFromPrimaryConfig}
-                                handleChange={handleChange}
-                              />
-                            </div>
-                          </ClickAwayListener>
-                        </Paper>
-                      </Fade>
-                    )}
-                  </Popper>
-                </div>
-                <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3, marginTop: 10 }}>
-                  <Button
-                    size='large'
-                    variant='contained'
-                    className={classNames('min-is-[200px]')}
-                    onClick={() => {
- 
-                      UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
-                        .then(response => {
-                          setAlert({ message: response, severity: 'success' })
-  
-                            const values = localStorage.getItem('Values');
-
-                            if (values) {
-                                const valueRequest = JSON.parse(values);
-
-                                valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl; 
-
-                                localStorage.setItem('Values', JSON.stringify(valueRequest));
-                                window.location.reload()
-                            } else {
-                                console.error('El objeto Values no existe en localStorage.');
-                            }
-
-
-                        })
-                        .catch(error => {
-                          setAlert({ message: error, severity: 'error' })
-                        })
-                    }}
-                    disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
-                  >
-                    {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.BotonAceptar}
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
-
-            {files.length ? (
-              <>
-                <Grid
-                  container
-                  spacing={2}
-                  justifyContent='flex-start'
-                  alignItems='center'
-                  style={{ marginLeft: '190px' }}
-                >
-                  <Grid item xs={6} md={4}>
-                    <div
-                      className='buttons'
-                      style={{
-                        marginTop: '-20px',
-                        display: 'flex',
-                        justifyContent: 'flex-start',
-                        paddingRight: '20px'
-                      }}
-                    >
+                    {files.length ? (
+                      <div className="buttons" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+                        <Button color="error" variant="outlined" onClick={handleRemoveAllFiles}>
+                          Remove All
+                        </Button>
+                        <Button variant="contained" onClick={UploadFile}>
+                          Upload Files
+                        </Button>
+                      </div>
+                    ) : null}
+                    
+                    {/* New button container styled similarly to the image */}
+                    <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
                       <Button
-                        color='error'
-                        variant='outlined'
-                        onClick={handleRemoveAllFiles}
-                        className={classNames('min-is-[100px]')}
+                        color="error"
+                        variant="outlined"
+                        onClick={handleRemoveImag}
+                        style={{ minWidth: '140px' }}
+                        disabled={!Image && files.length === 0}
                       >
-                        Remove All
+                        Eliminar Logo
                       </Button>
-                      <Button variant='contained' onClick={UploadFile} className={classNames('min-is-[100px]')}>
-                        Upload Files
+                      <Button
+                        variant="contained"
+                        onClick={saveCompanyInfo}
+                        style={{ minWidth: '140px' }}
+                        disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
+                      >
+                        Guardar
                       </Button>
                     </div>
                   </Grid>
                 </Grid>
-              </>
-            ) : null}
-          </CardContent>
-        </Card>
-        <br />
+              </CardContent>
+            </Card>
+          </Grid>
+
+          {/* Color Selection Card */}
+          <Grid item xs={12} md={6}>
+            <Card>
+              <CardHeader title="Personalización de tu página" />
+              <CardContent>
+                <Grid container spacing={3} justifyContent="center">
+                  <Grid item xs={12} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <Typography variant='h6' gutterBottom align="center">
+                      Selecciona un color para tu página
+                    </Typography>
+                    <div className='flex items-center justify-center gap-2 flex-wrap'>
+                      {PrimaryColorConfig.map(item => (
+                        <div
+                          key={item.main}
+                          className={classNames(styles.primaryColorWrapper, {
+                            [styles.active]: settings.primaryColor === item.main
+                          })}
+                          onClick={() => handleChange('primaryColor', item.main)}
+                        >
+                          <div className={styles.primaryColor} style={{ backgroundColor: item.main }} />
+                        </div>
+                      ))}
+                      <div
+                        ref={anchorRef}
+                        className={classNames(styles.primaryColorWrapper, {
+                          [styles.active]: !isColorFromPrimaryConfig
+                        })}
+                        onClick={() => setIsMenuOpen(prev => !prev)}
+                      >
+                        <div
+                          className={classNames(styles.primaryColor, 'flex items-center justify-center')}
+                          style={{
+                            backgroundColor: !isColorFromPrimaryConfig
+                              ? settings.primaryColor
+                              : 'var(--mui-palette-action-selected)',
+                            color: isColorFromPrimaryConfig
+                              ? 'var(--mui-palette-text-primary)'
+                              : 'var(--mui-palette-primary-contrastText)'
+                          }}
+                        >
+                          <i className='tabler-color-picker text-xl' />
+                        </div>
+                      </div>
+                      <Popper
+                        transition
+                        open={isMenuOpen}
+                        disablePortal
+                        anchorEl={anchorRef.current}
+                        placement='bottom-end'
+                        className='z-[1]'
+                      >
+                        {({ TransitionProps }) => (
+                          <Fade {...TransitionProps} style={{ transformOrigin: 'right top' }}>
+                            <Paper elevation={6} className={styles.colorPopup}>
+                              <ClickAwayListener onClickAway={handleMenuClose}>
+                                <div>
+                                  <DebouncedColorPicker
+                                    settings={settings}
+                                    isColorFromPrimaryConfig={isColorFromPrimaryConfig}
+                                    handleChange={handleChange}
+                                  />
+                                </div>
+                              </ClickAwayListener>
+                            </Paper>
+                          </Fade>
+                        )}
+                      </Popper>
+                    </div>
+                    
+                    {/* Updated longer button matching the screenshot */}
+                    <div style={{ marginTop: '40px', width: '100%', display: 'flex', justifyContent: 'center' }}>
+                      <Button
+                        size='large'
+                        fullWidth
+                        variant='contained'
+                        onClick={saveCompanyInfo}
+                        disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
+                        style={{ maxWidth: '400px' }}
+                      >
+                        Guardar
+                      </Button>
+                    </div>
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
       </Grid>
     </div>
   )
