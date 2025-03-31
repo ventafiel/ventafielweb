@@ -782,7 +782,7 @@
       "descripcion": "Descripción",
       "descripcionPlaceholder": "Ingrese la descripción de la categoría...",
       "estado": "Seleccionar estado de categoría",
-      "add": "Añadir",
+      "add": "Agregar",
       "descartar": "Descartar"
     },
     "CategoriaDropDown": {
@@ -1089,7 +1089,7 @@
       "mesa": "Mesas",
       "cantidadMesas": "Cantidad de mesas",
       "cantidadPersonas": "Cantidad  de Personas",
-      "localizacion": "Localizacion",
+      "localizacion": "Zona",
       "tipo": "Tipo",
       "precio": "Precio"
     },

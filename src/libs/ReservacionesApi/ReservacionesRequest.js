@@ -14,7 +14,7 @@ export const GetReservaciones = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
+        throw new Error(error)
     }
 }
 
@@ -30,7 +30,6 @@ export const GetTipoNegocio = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
         throw new Error(error)
     }
 }
@@ -47,7 +46,6 @@ export const GetReservaciones_Disponibles = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
         throw new Error(error)
     }
 }
@@ -64,7 +62,6 @@ export const GetReservaciones_Disponible = async (params) => {
         
     }
     catch(error){
-        console.log('Error: ', error)
         throw new Error(error)
     }
 }
@@ -72,8 +69,6 @@ export const GetReservaciones_Disponible = async (params) => {
 
 export const CreateReservaciones_Espacio = async (params) => {
     try {
-
-        console.log(params)
 
      await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
             {
@@ -106,7 +101,7 @@ export const CreateReservaciones_Espacio = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+        
         throw new Error(error)
     }
 }
@@ -134,7 +129,7 @@ export const CreateReservaciones_Disponibles = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+        
         throw new Error(error)
     }
 }
@@ -148,7 +143,7 @@ export const InsertTipoNegocio = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+       
         throw new Error(error)
     }
 }
@@ -192,14 +187,14 @@ export const CreateReservacion_Personal = async (params) => {
     }
 
     catch(error){
-        console.log('Error: ', error)
+        
         throw new Error(error)
     }
 }
 
 export const UpdateReservacionDisponible = async (params) => {
     try {
-        console.log(params)
+        
      await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, 
             {
                 method: 'PUT',
@@ -222,7 +217,7 @@ export const UpdateReservacionDisponible = async (params) => {
         )
     }
     catch(error){
-        console.log('Error: ', error)
+       
         throw new Error(error)
     }
 }
@@ -236,7 +231,7 @@ export const UpdateReservacionDisponibleStatus = async (params) => {
         )        
     }
     catch(error){
-        console.log('Error: ', error)
+      
         throw new Error(error)
     }
 }
@@ -263,8 +258,162 @@ export const ValidReservacion = async (params) => {
         return response.json()
     }
     catch(error){
-        console.log('Error: ', error)
+      
         throw new Error(error)
     }
 }
 
+//reserva
+
+
+
+export const GetUltimaMesa = async (empresaId) => {
+    try {
+      const response = await fetch(`${ReservacionesApi}/Reservas/GetUltimaMesa?empresaid=${empresaId}`, {
+        method: 'GET'
+      })
+  
+      return response.json()
+    } catch (error) {
+     
+      throw new Error(error)
+    }
+  }
+  
+  
+  export const PostCreateHorarioDisponibilidad = async (params) => {
+    try {
+      await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          mesaId: params.mesaId,
+          empresaId: params.empresaId,
+          disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()] 
+        })
+      });
+    } catch (error) {
+      console.error('Error: ', error);
+      throw new Error(error);
+    }
+  };
+  
+  
+  //ver la reservas disponible
+  
+  export const GetDisponibilidad = async params => {
+    try {
+      const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
+        method: 'GET'
+      })
+  
+      return response.json()
+    } catch (error) {
+      
+      throw new Error(error)
+    }
+  }
+  
+
+
+  
+  export const GetMesaDisponible = async (empresaId, mesaId) => {
+    try {
+      const response = await fetch(`${ReservacionesApi}/Reservas/GetMesaDisponible?MesaId=${mesaId}&empresaid=${empresaId}`, {
+        method: 'GET'
+      });
+  
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+  
+      return await response.json();
+    } catch (error) {
+      console.error('Error al obtener la mesa disponible:', error);
+      throw error;
+    }
+  };
+  
+  
+  
+  export const UpdateDisponibilidadDeHorario = async (params) => {
+    try {
+      
+      if (!["D", "ND"].includes(params.horaStatus)) {
+        throw new Error("horaStatus debe ser 'D' o 'ND'");
+      }
+  
+      const url = `${ReservacionesApi}/Reservas/UpdateDisponibilidadDeHorario?Id=${params.Id}&horaStatus=${params.horaStatus}`;
+  
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          empresaId: params.empresaId,
+          disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()]
+        })
+      });
+    } catch (error) {
+      console.error('Error: ', error);
+      throw new Error(error);
+    }
+  };
+  
+  
+  export const DeleteReseatearHora = async (params) => {
+    try {
+      const response = await fetch(
+        `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}`, 
+        {
+          method: 'DELETE',
+        }
+      );
+  
+      if (!response.ok) {
+        throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
+      }
+  
+      return true;
+    } catch (error) {
+  
+      return false;
+    }
+  };
+
+  
+
+  
+  export const GetAllDisponibilidadIntervalo = async (params) => {
+    try {
+      if (!params?.IntervaloMinutos || !params?.HoraInicio || !params?.HoraFin) {
+        throw new Error("Faltan parámetros requeridos");
+      }
+  
+      const response = await fetch(`${ReservacionesApi}/Reservas/GetAllDisponibilidadIntervalo`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          intervaloMinutos: params.IntervaloMinutos,
+          horaInicio: params.HoraInicio,
+          horaFin: params.HoraFin,
+        }),
+      });
+  
+      if (!response.ok) {
+        throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
+      }
+  
+      const responseBody = await response.json();
+  
+      return responseBody;
+    } catch (error) {
+      console.error("Error en GetAllDisponibilidadIntervalo:", error);
+      throw error;
+    }
+  };

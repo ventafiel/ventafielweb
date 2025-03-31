@@ -107,7 +107,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
-        <Typography variant='h5'>{title || 'Crear Articulo'}</Typography>
+        <Typography variant='h5'>{title || 'Crear Mesa'}</Typography>
         <IconButton onClick={handleClose}>
           <i className='tabler-x text-textPrimary' />
         </IconButton>
