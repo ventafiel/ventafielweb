@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "Renta",
     "Ventas": "Ventas",
     "Productos": "Productos",
     "Fidelizacion": "Fidelizacíon",
@@ -98,6 +99,12 @@
     "Tutorial": "Tutorial",
     "Tour": "Tour",
     "Configuracion": "Configuracion"
+  },
+  "renta": {
+    "Renta": "Renta",
+    "Clientes": "Clientes",
+    "Ordenes": "Ordenes",
+    "Sucursales": "Sucursales"
   },
   "Empresa": {
     "Generales": "Generales",

@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "الإيجار",
     "Ventas": "Ventas",
     "Productos": "المنتجات",
     "Fidelizacion": "الولاء",
@@ -21,6 +22,12 @@
     "CRMModule": "CRM",
     "Suscripciones": "اشتراكات ",
     "AppModule": "التطبيق"
+  },
+  "renta": {
+    "Renta": "الإيجار",
+    "Clientes": "الزبائن",
+    "Ordenes": "الحجوزات",
+    "Sucursales": "الفروع"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "العملاء",
