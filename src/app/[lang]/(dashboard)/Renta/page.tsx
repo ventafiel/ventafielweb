@@ -1,7 +1,8 @@
+import TableSupport from "./Ordenes/page";
 
 export default function Renta() {
 
     return (
-        <div>pagina nueva</div>
+        <TableSupport />
     )
 }

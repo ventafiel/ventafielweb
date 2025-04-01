@@ -497,54 +497,54 @@ const TableSupport = () => {
         fetchdatacard();
     }, [])
 
-    type DataType = {
-        stats: string
-        title: string
-        progress: number
-        avatarIcon: string
-        avatarColor?: ThemeColor
-        progressColor?: ThemeColor
-    }
+    // type DataType = {
+    //     stats: string
+    //     title: string
+    //     progress: number
+    //     avatarIcon: string
+    //     avatarColor?: ThemeColor
+    //     progressColor?: ThemeColor
+    // }
 
-    const data2: DataType[] = [
-        {
-            title: 'Pago pendiente',
-            progress: 64,
-            stats: '$0',
-            progressColor: 'primary',
-            avatarColor: 'primary',
-            avatarIcon: 'tabler-calendar-stats'
-        },
-        {
-            title: 'Completo',
-            progress: 59,
-            stats: '$0',
-            progressColor: 'info',
-            avatarColor: 'info',
-            avatarIcon: 'tabler-checks'
-        },
-        {
-            title: 'Reintegrado',
-            progress: 22,
-            stats: '$0',
-            progressColor: 'warning',
-            avatarColor: 'warning',
-            avatarIcon: 'tabler-wallet'
-        },
-        {
-            title: 'Fallida',
-            progress: 22,
-            stats: `${totalCards.totalConsumosPorMeses}`,
-            progressColor: 'error',
-            avatarColor: 'error',
-            avatarIcon: 'tabler-alert-octagon'
-        }
-    ]
+    // const data2: DataType[] = [
+    //     {
+    //         title: 'Pago pendiente',
+    //         progress: 64,
+    //         stats: '$0',
+    //         progressColor: 'primary',
+    //         avatarColor: 'primary',
+    //         avatarIcon: 'tabler-calendar-stats'
+    //     },
+    //     {
+    //         title: 'Completo',
+    //         progress: 59,
+    //         stats: '$0',
+    //         progressColor: 'info',
+    //         avatarColor: 'info',
+    //         avatarIcon: 'tabler-checks'
+    //     },
+    //     {
+    //         title: 'Reintegrado',
+    //         progress: 22,
+    //         stats: '$0',
+    //         progressColor: 'warning',
+    //         avatarColor: 'warning',
+    //         avatarIcon: 'tabler-wallet'
+    //     },
+    //     {
+    //         title: 'Fallida',
+    //         progress: 22,
+    //         stats: `${totalCards.totalConsumosPorMeses}`,
+    //         progressColor: 'error',
+    //         avatarColor: 'error',
+    //         avatarIcon: 'tabler-alert-octagon'
+    //     }
+    // ]
 
     return (
         <div>
 
-            <Card>
+            {/* <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
                     {data2.map((item, index) => (
                         <div key={index} className='flex flex-col gap-2 is-full'>
@@ -560,7 +560,7 @@ const TableSupport = () => {
                         </div>
                     ))}
                 </div>
-            </Card>
+            </Card> */}
 
             <Card className='mt-5'>
                 <CardContent>
