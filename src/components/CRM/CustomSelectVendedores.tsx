@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material'
+import { MenuItem, TextField } from '@mui/material'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { useDataSeller } from '@/store/datafilterStore'
 import { moduleFromAtom } from './AppModule/Atoms';
@@ -26,6 +26,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
 
   const [sellerId, setsellerId] = useState<string>("todos")
   const [moduleFrom,] = useAtom<string>(moduleFromAtom)
+  const [searchTerm, setSearchTerm] = useState('');
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -111,10 +112,37 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
     }
   }
 
+  const filteredData = data.filter((option) =>
+    option.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <>
-      <CustomTextField label={label} select defaultValue={selectedSeller} value={sellerId} onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1} >
+      <CustomTextField label={label} select defaultValue={selectedSeller} value={sellerId}
+        onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1}
+        onInput={e => e.stopPropagation()}
+        onKeyDown={e => e.stopPropagation()}
+        onKeyDownCapture={e => e.stopPropagation()}
+        onKeyUp={e => e.stopPropagation()}
+        onKeyUpCapture={e => e.stopPropagation()}
+        SelectProps={{
+          MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+        }}
+      >
+        {/* Campo de búsqueda */}
+        <MenuItem>
+          <TextField
+            autoFocus
+            placeholder="Buscar..."
+            size="small"
+            fullWidth
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+            onMouseDown={e => e.stopPropagation()} // También evita el cierre
+
+          />
+        </MenuItem>
         {
           moduleFrom === "App" ?
             <MenuItem value="todos">
@@ -127,7 +155,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
         }
 
 
-        {data.map(option => (
+        {filteredData.map(option => (
           <MenuItem key={option.usuarioid} value={option.sellerId}>
             <div className='flex items-center'>
               <div className='mr-2'>

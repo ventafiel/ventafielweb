@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useState } from 'react';
 
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material';
+import { MenuItem, TextField } from '@mui/material';
 
 type props = {
     label: string
@@ -19,6 +19,7 @@ type monthObject = {
 const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"] }: props) => {
     const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth())
     const [, setThisMonthLabel] = useState<string>(month[new Date().getMonth()])
+    const [searchTerm, setSearchTerm] = useState('');
 
     const setActualMonth = (event: string) => {
         setMonth(Number(event))
@@ -37,10 +38,34 @@ const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", 
 
     }
 
+    const filteredMonths = getMonths().filter(month => month.month.toLowerCase().includes(searchTerm.toLowerCase()))
+
     return (
-        <CustomTextField select label={label} fullWidth value={ThisMonth} onChange={e => setActualMonth(e.target.value)} >
+        <CustomTextField select label={label} fullWidth value={ThisMonth} onChange={e => setActualMonth(e.target.value)}
+            onInput={e => e.stopPropagation()}
+            onKeyDown={e => e.stopPropagation()}
+            onKeyDownCapture={e => e.stopPropagation()}
+            onKeyUp={e => e.stopPropagation()}
+            onKeyUpCapture={e => e.stopPropagation()}
+            SelectProps={{
+                MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+            }}
+        >
+            {/* Campo de búsqueda */}
+            <MenuItem>
+                <TextField
+                    autoFocus
+                    placeholder="Buscar..."
+                    size="small"
+                    fullWidth
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                    onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                />
+            </MenuItem>
             <MenuItem key={-1} value={-1}>Todos los Meses</MenuItem>
-            {getMonths().map((month, i) => {
+            {filteredMonths.map((month, i) => {
                 return <MenuItem key={i} value={month.monthId}>{month.month}</MenuItem>
             })}
         </CustomTextField>

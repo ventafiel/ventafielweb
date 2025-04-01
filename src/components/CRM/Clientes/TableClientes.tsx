@@ -58,7 +58,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { CircularProgress, Grid, IconButton } from '@mui/material'
+import { CircularProgress, Grid, IconButton, TextField } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
@@ -180,6 +180,7 @@ const TableCRM = () => {
   //const [FormType, setFormType] = useAtom(ClientCreationFormTypeAtom)
 
   const [DisableClient, setDisableClient] = useState<boolean>(false)
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     if (!openClientCreation) {
@@ -563,6 +564,10 @@ const TableCRM = () => {
     setSeller(selectedSellerId)
   }
 
+  const filteredSupervisors = supervisores.filter(option =>
+    option.supervisorData.nombre?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div>
       <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
@@ -580,11 +585,33 @@ const TableCRM = () => {
               />
               {
                 valor.sellerId == '4' ? (
-                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'
+                    onInput={e => e.stopPropagation()}
+                    onKeyDown={e => e.stopPropagation()}
+                    onKeyDownCapture={e => e.stopPropagation()}
+                    onKeyUp={e => e.stopPropagation()}
+                    onKeyUpCapture={e => e.stopPropagation()}
+                    SelectProps={{
+                      MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                    }}
+                  >
+                    {/* Campo de búsqueda */}
+                    <MenuItem>
+                      <TextField
+                        autoFocus
+                        placeholder="Buscar..."
+                        size="small"
+                        fullWidth
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
+                        onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                        onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                      />
+                    </MenuItem>
                     <MenuItem value={0} >
                       Todos los Supervisores
                     </MenuItem>
-                    {supervisores.map(option => (
+                    {filteredSupervisors.map(option => (
                       <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                         <div className='flex items-center'>
                           <div className='mr-2'>
