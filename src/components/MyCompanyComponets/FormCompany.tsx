@@ -66,7 +66,7 @@ interface Country {
 }
 
 type DebouncedColorPickerProps = {
-  settings: Partial<{  
+  settings: Partial<{
     theme: string;
     primaryColor: string;
     darkMode: boolean;
@@ -85,10 +85,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const { settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  const isColorFromPrimaryConfig: PrimaryColorConfigType = PrimaryColorConfig.find(item => item.main === settings.primaryColor) 
-  ? 'default' 
-  : 'custom';
-  
+  const isColorFromPrimaryConfig: PrimaryColorConfigType = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
+    ? 'default'
+    : 'custom';
+
 
 
 
@@ -210,6 +210,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   type AddGeneralsData = {
     infoEmpresa: [{
+      xPage: string
+      webPage: string
+      facebookPage: string
+      instagramPage: string
+      contactPhone: string
+      contactEmail: string
+      contactAddress: string
       nombre?: string
       empresaid?: number
       rnc?: string
@@ -251,7 +258,14 @@ const FormCompany = ({ params }: CustomizerProps) => {
       direccion3: data.infoEmpresa[0].direccion3,
       email: data.infoEmpresa[0].email,
       ImagUrl: valor.imageURL,
-      colorWeb: valor.colorWeb
+      colorWeb: valor.colorWeb,
+      webPage: '',
+      facebookPage: '',
+      instagramPage: '',
+      contactPhone: '',
+      contactEmail: '',
+      contactAddress: '',
+      xPage: ''
     }],
     countryes: [{
       countryId: Number(data.countryes.map(x => x.countryId)),
@@ -325,7 +339,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
     if (files.length > 0 && files.length == 1) {
       const file = files[0]
       const formulario = new FormData()
-      
+
       formulario.append('file', file)
 
       const resp = await fetch('/api/Empresa', {
@@ -501,7 +515,102 @@ const FormCompany = ({ params }: CustomizerProps) => {
             </Grid>
           </CardContent>
         </Card>
-
+        {/* Contact Information Card */}
+        <Card style={{ marginTop: '20px' }}>
+          <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.VisualizacionContacto || "Visualización de contacto dentro de App (Servicio al Cliente/Soporte)"} />
+          <CardContent>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion || "Dirección"}
+                  name="contactAddress"
+                  variant="outlined"
+                  placeholder="Dirección"
+                  value={infoEmpresa.infoEmpresa[0].contactAddress || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactAddress', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CorreoContacto || "Correo Electrónico de Contacto"}
+                  name="contactEmail"
+                  variant="outlined"
+                  placeholder="Correo de contacto"
+                  value={infoEmpresa.infoEmpresa[0].contactEmail || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactEmail', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NumeroTelefono || "Número de Teléfono"}
+                  name="contactPhone"
+                  variant="outlined"
+                  placeholder="Número de teléfono"
+                  value={infoEmpresa.infoEmpresa[0].contactPhone || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactPhone', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12}></Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaInstagram || "Página de Instagram"}
+                  name="instagramPage"
+                  variant="outlined"
+                  placeholder="URL de Instagram"
+                  value={infoEmpresa.infoEmpresa[0].instagramPage || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('instagramPage', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaFacebook || "Página de Facebook"}
+                  name="facebookPage"
+                  variant="outlined"
+                  placeholder="URL de Facebook"
+                  value={infoEmpresa.infoEmpresa[0].facebookPage || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('facebookPage', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaX || "Página de X"}
+                  name="xPage"
+                  variant="outlined"
+                  placeholder="URL de X"
+                  value={infoEmpresa.infoEmpresa[0].xPage || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('xPage', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaWeb || "Página Web (opcional)"}
+                  name="webPage"
+                  variant="outlined"
+                  placeholder="URL de página web"
+                  value={infoEmpresa.infoEmpresa[0].webPage || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('webPage', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  onClick={saveCompanyInfo}
+                  disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
+                >
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Guardar || "Guardar"}
+                </Button>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
         {/* Contenedor para Logo y Color lado a lado con espacio arriba */}
         <Grid container spacing={3} style={{ marginTop: '20px' }}>
           {/* Logo Card */}
@@ -596,7 +705,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                         </Button>
                       </div>
                     ) : null}
-                    
+
                     {/* New button container styled similarly to the image */}
                     <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
                       <Button
@@ -691,7 +800,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                         )}
                       </Popper>
                     </div>
-                    
+
                     {/* Updated longer button matching the screenshot */}
                     <div style={{ marginTop: '40px', width: '100%', display: 'flex', justifyContent: 'center' }}>
                       <Button
