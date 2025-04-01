@@ -3,7 +3,6 @@ import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 import type { RouteItem } from '@/types/apps/RouteItemType'
-import Configuracion from '../[lang]/(dashboard)/Suscripciones/Configuracion/page'
 
 export function Renta(locale: string): RouteItem[] {
   let translations

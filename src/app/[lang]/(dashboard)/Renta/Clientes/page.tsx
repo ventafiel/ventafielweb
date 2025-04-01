@@ -54,13 +54,9 @@ import { CircularProgress, Grid } from '@mui/material'
 // import { useAtom } from 'jotai'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { ReporteConsumosTarjeta, ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
-import CardStatsVertical from '@/components/card-statistics/Vertical'
-import SalesOverviewv2 from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
-import LineAreaYearlySalesChart from '@/components/CRM/Dashboard/LineAreaYearlySalesChart'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { ThemeColor } from '@/@core/types'
+import type { ThemeColor } from '@/@core/types'
 
 
 declare module '@tanstack/table-core' {
@@ -97,8 +93,9 @@ const TableSupport = () => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const clienteId = valor.clienteId
     const [data, setData] = useState<Consumos[]>([])
-    const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
-    const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
+
+    // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
+    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
     const [rows, setRows] = useState(10)
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
@@ -445,8 +442,9 @@ const TableSupport = () => {
 
             const nuevosFiltros = {
                 ...filtros,
-                fecha_desde: fecha_desde.toISOString().split('T')[0],
-                fecha_hasta: fecha_hasta.toISOString().split('T')[0],
+
+                // fecha_desde: fecha_desde.toISOString().split('T')[0],
+                // fecha_hasta: fecha_hasta.toISOString().split('T')[0],
                 offSet: page,
                 pageSize: rows
             };
@@ -536,7 +534,7 @@ const TableSupport = () => {
         {
             title: 'Fallida',
             progress: 22,
-            stats: '$0',
+            stats: `${totalCards.totalConsumosPorMeses}`,
             progressColor: 'error',
             avatarColor: 'error',
             avatarIcon: 'tabler-alert-octagon'
