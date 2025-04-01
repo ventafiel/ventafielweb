@@ -1,34 +1,54 @@
 'use client'
 
-// React Imports
+import { useState, useEffect } from 'react'
+import { useParams } from 'next/navigation'
 
-// MUI Imports
 import Button from '@mui/material/Button'
-
 import CustomTextField from '@core/components/mui/TextField'
+import {
+  Divider,
+  Drawer,
+  IconButton,
+  MenuItem,
+  Typography,
+  Box,
+  Select,
+  CircularProgress,
+  Snackbar,
+  Alert
+} from '@mui/material'
 
 // Style Imports
-import { Divider, Drawer, IconButton, MenuItem, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
-import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
-import { useEffect, useState } from 'react'
+
+//mport type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
+
 import {
   CreateReservaciones_Disponibles,
-  UpdateReservacionDisponible
+  GetDisponibilidad,
+  UpdateReservacionDisponible,
+  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora 
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
 
+
+
+
+
+// Types
 type ArticulosType = {
   Nombre: string
   Descripcion: string
   Img_url: string
   Cantidad: number
   CantidadPersonas: number
-  Localidad: number
+  Localidad: number | ''
   Price: number
+  Horarios?: string[]
+  TiempoPromedio?: number
+  TipoTiempo?: 'hora' | 'minuto'
 }
 
 type Localidades = {
@@ -42,26 +62,59 @@ type RoleDialogProps = {
   title: string
 }
 
+export interface IGetMesaDisponible {
+  horarioDisponible: HorarioDisponible[]
+}
+
+export interface HorarioDisponible {
+  Id: number
+  MesaId: number
+  EmpresaId: number
+  Hora: string
+  StatusMesa: string
+}
+
+type RestauranteType = {
+  id?: number;
+  nombre?: string;
+  descripcion?: string;
+  cantidad?: number;
+  cantidad_Persona?: number;
+  localidad?: number;
+  precio?: number;
+  horarios?: string[];
+  tiempoPromedio?: number;
+  tipoTiempo?: 'hora' | 'minuto';
+}
+
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
-
-  useEffect(() => {
-    if (open && data == undefined) {
-      setCurrentStep(10)
-    } else if (open) {
-      setCurrentStep(14)
-    }
-  })
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
-
   const DataRequest: any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
 
-  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
+  // Estados
+  const [Localidad, SetLocalidades] = useState<Localidades>({})
+  const [tempSelectedHorario, setTempSelectedHorario] = useState<string[]>([])
+  const [selectedOption, setSelectedOption] = useState<'hora' | 'minuto'>('minuto')
+  const [tiempoPromedio, setTiempoPromedio] = useState<number>(0)
+  const [tiempoConvertido, setTiempoConvertido] = useState<number | null>(null)
+  const [horariosDisponibles, setHorariosDisponibles] = useState<string[]>([])
+  const [horasDisponiblesHoy, setHorasDisponiblesHoy] = useState<{ inicio: string; fin: string } | null>(null)
+  const [horariosStatus, setHorariosStatus] = useState<HorarioDisponible[]>([])
+  const [isNewTimeCalculated, setIsNewTimeCalculated] = useState(false)
 
-  useEffect(() => {
-    SetLocalidades(DataRequest.data as Localidades)
-  }, [DataRequest.data, SetLocalidades])
+  // Estados de UI
+  const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  // Inicialización del formulario
+  const getValidLocalidad = (localidadFromData: number | undefined) => {
+    if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
+    const isValid = Localidad.localidad.some(loc => loc.ID === localidadFromData)
+
+    return isValid ? localidadFromData || Localidad.localidad[0].ID : Localidad.localidad[0].ID
+  }
 
   const initialData: ArticulosType = {
     Nombre: data?.nombre || '',
@@ -69,14 +122,178 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     Img_url: '',
     Cantidad: data?.cantidad || 0,
     CantidadPersonas: data?.cantidad_Persona || 0,
-    Localidad: 1,
-    Price: data?.precio || 0
+    Localidad: getValidLocalidad(data?.localidad),
+    Price: data?.precio || 0,
+    Horarios: data?.horarios || [],
+    TiempoPromedio: data?.tiempoPromedio || 0,
+    TipoTiempo: data?.tipoTiempo || 'minuto'
   }
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
 
+  // Efectos
+  useEffect(() => {
+    if (open && data == undefined) setCurrentStep(10)
+    else if (open) setCurrentStep(14)
+  }, [open, data, setCurrentStep])
+
+  useEffect(() => {
+    SetLocalidades(DataRequest.data as Localidades)
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    if (Localidad.localidad && Localidad.localidad.length > 0) {
+      setFormData(prev => ({
+        ...prev,
+        Localidad: getValidLocalidad(data?.localidad)
+      }))
+    }
+  }, [Localidad.localidad, data?.localidad])
+
+  useEffect(() => {
+    const determinarHorasDiaActual = async () => {
+      try {
+        const diasSemana = [
+          'Domingo', 'Lunes', 'Martes', 'Miercoles',
+          'Jueves', 'Viernes', 'Sabado'
+        ]
+
+        const hoy = new Date()
+        const diaActual = diasSemana[hoy.getDay()]
+
+        const empresaId = InfoUser.empresaId
+        const datosDisponibilidad = await GetDisponibilidad(empresaId)
+
+        if (datosDisponibilidad?.horario?.length > 0) {
+          const horarioHoy = datosDisponibilidad.horario[0]
+
+          const horasDelDia = {
+            inicio: horarioHoy[`HoraInicio_${diaActual}`],
+            fin: horarioHoy[`HoraFin_${diaActual}`]
+          }
+
+          setHorasDisponiblesHoy(horasDelDia)
+          
+        } else {
+          setErrorMessage(`No se encontraron horarios para ${diaActual}`)
+        }
+      } catch (error) {
+        console.error('Error al obtener las horas disponibles:', error)
+        setErrorMessage('No se pudieron obtener los horarios disponibles')
+      }
+    }
+
+    const cargarHorariosEdicion = async () => {
+      try {
+        await determinarHorasDiaActual()
+
+        if (data?.id) {
+          const mesaId = data.id
+          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(InfoUser.empresaId, mesaId)
+
+          if (mesaDisponible?.horarioDisponible?.length > 0) {
+            setHorariosStatus(mesaDisponible.horarioDisponible)
+            const horariosFormateados = mesaDisponible.horarioDisponible.map(h => h.Hora.substring(0, 5))
+
+            setHorariosDisponibles(horariosFormateados)
+
+            const horariosNoDisponibles = horariosFormateados.filter(h => 
+              mesaDisponible.horarioDisponible.find(hs => hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
+            )
+
+            setTempSelectedHorario(horariosNoDisponibles)
+          } else {
+            setHorariosStatus([])
+            setHorariosDisponibles([])
+            setTempSelectedHorario([])
+          }
+        } else {
+          setHorariosStatus([])
+          setHorariosDisponibles([])
+          setTempSelectedHorario([])
+        }
+      } catch (error) {
+        console.error('Error al cargar horarios en modo edición:', error)
+        setErrorMessage('No se pudieron cargar los horarios existentes')
+      }
+    }
+
+    if (open) {
+      cargarHorariosEdicion()
+      setIsNewTimeCalculated(false)
+    }
+  }, [open, data?.id, InfoUser.empresaId])
+
+  // Funciones
+  const convertirTiempo = (tiempo: number, tipo: 'hora' | 'minuto'): number => {
+    return tipo === 'hora' ? tiempo * 60 : tiempo
+  }
+
+  const calcularTiempoConvertido = async () => {
+    setErrorMessage(null)
+
+    if (!horasDisponiblesHoy) {
+      setErrorMessage('No hay horarios disponibles para hoy')
+
+      return
+    }
+
+    const valorConvertido = convertirTiempo(tiempoPromedio, selectedOption)
+
+    setTiempoConvertido(valorConvertido)
+
+    try {
+      setIsLoading(true)
+
+      const result = await GetAllDisponibilidadIntervalo({
+        IntervaloMinutos: valorConvertido,
+        HoraInicio: horasDisponiblesHoy.inicio,
+        HoraFin: horasDisponiblesHoy.fin
+      })
+
+      const horariosFormateados = result.map((horario: any)=> horario.substring(0, 5))
+
+      if (horariosFormateados.length === 0) {
+        setErrorMessage('No hay horarios disponibles con el tiempo seleccionado')
+      } else {
+        setHorariosDisponibles(horariosFormateados)
+        setTempSelectedHorario([])
+
+        if (data?.id) {
+
+          setHorariosStatus([])
+          
+          setIsNewTimeCalculated(true)
+        }
+      }
+    } catch (error) {
+      console.error('Error al obtener horarios:', error)
+      setErrorMessage('No se pudieron obtener los horarios disponibles')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleHorarioClick = (hora: string) => {
+    if (data?.id && !isNewTimeCalculated) {
+      setTempSelectedHorario(prev =>
+        prev.includes(hora)
+          ? prev.filter(h => h !== hora)
+          : [...prev, hora]
+      )
+    }
+  }
+
   const handleCreate = async () => {
-    const params = {
+    if (data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated) {
+      setErrorMessage('Debe seleccionar al menos un horario en modo edición antes de calcular un nuevo tiempo')
+      
+      return
+    }
+
+    const tiempoConvertido = convertirTiempo(tiempoPromedio, selectedOption)
+
+    const mesaParams = {
       Id: data?.id,
       empresaid: InfoUser.empresaId,
       Nombre: formData.Nombre,
@@ -84,149 +301,305 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       imgUrl: formData.Img_url,
       Cantidad: formData.Cantidad,
       CantidadPersona: formData.CantidadPersonas,
-      Localidad: formData.Localidad,
-      Price: formData.Price
+      Localidad: formData.Localidad || Localidad.localidad?.[0].ID,
+      Price: formData.Price,
+      Horarios: data?.id && !isNewTimeCalculated ? tempSelectedHorario : horariosDisponibles,
+      TiempoPromedio: tiempoConvertido,
+      TipoTiempo: selectedOption
     }
 
-    if (title != null) {
-      await UpdateReservacionDisponible(params)
-    } else {
-      await CreateReservaciones_Disponibles(params)
-    }
+    try {
+      setIsLoading(true)
 
-    location.reload()
+      if (data?.id) {
+        await UpdateReservacionDisponible(mesaParams)
 
-    if (data == undefined || null) {
-      setCurrentStep(11)
-    } else {
-      setCurrentStep(15)
+        if (!isNewTimeCalculated) {
+          // Actualizar horarios existentes
+          for (const horario of horariosStatus) {
+            const horaFormateada = horario.Hora.substring(0, 5)
+            const nuevoStatus = tempSelectedHorario.includes(horaFormateada) ? 'ND' : 'D'
+
+            if (horario.StatusMesa !== nuevoStatus) {
+              await UpdateDisponibilidadDeHorario({
+                Id: horario.Id,
+                horaStatus: nuevoStatus,
+                empresaId: InfoUser.empresaId
+              })
+            }
+          }
+        } else {
+          // Eliminar horarios anteriores
+          const deleteSuccess = await DeleteReseatearHora({
+            empresaid: InfoUser.empresaId,
+            mesasId: data.id
+          })
+
+          if (!deleteSuccess) {
+            throw new Error('No se pudieron eliminar los horarios anteriores')
+          }
+
+          // Crear nuevos horarios
+          const horariosNuevosNoSeleccionados = horariosDisponibles
+
+          if (horariosNuevosNoSeleccionados.length > 0) {
+            const disponibilidadD = horariosNuevosNoSeleccionados.map(horario => {
+              //const [horas, minutos] = horario.split(':')
+
+              return `${new Date().toISOString().split('T')[0]}T${horario}:00.000Z`
+            })
+
+            await PostCreateHorarioDisponibilidad({
+              mesaId: data.id,
+              empresaId: InfoUser.empresaId,
+              disponibilidadIntervalo: disponibilidadD,
+              status: 'D'
+            })
+          
+          }
+        }
+      } else {
+        await CreateReservaciones_Disponibles(mesaParams)
+        const ultimaMesa = await GetUltimaMesa(InfoUser.empresaId)
+        const mesaId = ultimaMesa.MesaID
+        const hoy = new Date()
+
+        const disponibilidadIntervalo = horariosDisponibles.map(horario => {
+          //const [horas, minutos] = horario.split(':')
+
+          return `${hoy.toISOString().split('T')[0]}T${horario}:00.000Z`
+        })
+
+        const horarioParams = {
+          mesaId: mesaId,
+          empresaId: InfoUser.empresaId,
+          disponibilidadIntervalo: disponibilidadIntervalo,
+          status: 'D'
+        }
+
+        await PostCreateHorarioDisponibilidad(horarioParams)
+        
+      }
+
+      location.reload()
+      setCurrentStep(title.includes('Editar') ? 15 : 11)
+    } catch (error) {
+      setErrorMessage('Error al procesar la operación de reservación')
+      console.error('Error en handleCreate:', error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
   const handleClose = () => {
     setOpen(false)
-
-    if (data == undefined || null) {
-      setCurrentStep(11)
-    } else {
-      setCurrentStep(15)
-    }
+    setFormData(initialData)
+    setTempSelectedHorario([])
+    setTiempoPromedio(0)
+    setTiempoConvertido(null)
+    setHorariosDisponibles([])
+    setHorariosStatus([])
+    setErrorMessage(null)
+    setIsNewTimeCalculated(false)
+    setCurrentStep(data == undefined ? 11 : 15)
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-
-    setOpen(false)
-
-    setFormData(initialData)
-
-    if (data == undefined || null) {
-      setCurrentStep(11)
-    } else {
-      setCurrentStep(15)
-    }
+    handleCreate()
   }
 
+  // Renderizado
   return (
-    <Drawer
-      open={open}
-      anchor='right'
-      variant='temporary'
-      onClose={handleClose}
-      ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-    >
-      <div className='flex items-center justify-between plb-5 pli-6'>
-        <Typography variant='h5'>{title || 'Crear Articulo'}</Typography>
-        <IconButton onClick={handleClose}>
-          <i className='tabler-x text-textPrimary' />
-        </IconButton>
-      </div>
-      <Divider />
-      <div className={data == undefined || null ? 'step-11' : 'step-15'}>
-        <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
-          <CustomTextField
-            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
-            variant='outlined'
-            select
-            type='number'
-            placeholder='Terraza'
-            value={formData.Localidad}
-            onChange={e => setFormData({ ...formData, Localidad: Number(e.target.value) })}
-          >
-            {Localidad.localidad?.map(x => (
-              <MenuItem key={x.ID} value={x.ID}>
-                {x.Nombre}
-              </MenuItem>
-            ))}
-          </CustomTextField>
-          <CustomTextField
-            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
-            variant='outlined'
-            fullWidth
-            placeholder='Articulo'
-            value={formData.Nombre}
-            onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
-          />
-          <CustomTextField
-            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
-            variant='outlined'
-            fullWidth
-            placeholder='Descripcion ...'
-            value={formData.Descripcion}
-            onChange={e => setFormData({ ...formData, Descripcion: e.target.value })}
-          />
-
-          {/* <CustomTextField
-                  label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
-                  variant='outlined'
-                  type={'file'}
-                  fullWidth
-                  placeholder=''
-                  value={formData.Img_url}
-                  onChange={e => setFormData({...formData, Img_url: e.target.value})}
-                /> */}
-
-          <CustomTextField
-            label={'Cantidad de Sillas'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadMesas}
-            variant='outlined'
-            fullWidth
-            type='number'
-            placeholder='0'
-            value={formData.Cantidad}
-            onChange={e => setFormData({ ...formData, Cantidad: Number(e.target.value) })}
-          />
-          <CustomTextField
-            label={'Capacidad de personas'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas}
-            variant='outlined'
-            fullWidth
-            type='number'
-            placeholder='0'
-            value={formData.CantidadPersonas}
-            onChange={e => setFormData({ ...formData, CantidadPersonas: Number(e.target.value) })}
-          />
-
-          <CustomTextField
-            label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
-            variant='outlined'
-            type='number'
-            fullWidth
-            placeholder='$0'
-            value={formData.Price}
-            onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
-          />
-
-          <div className='flex items-center gap-4'>
-            <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
-              {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
+    <>
+      <Drawer
+        open={open}
+        anchor='right'
+        variant='temporary'
+        onClose={handleClose}
+        ModalProps={{ keepMounted: true }}
+        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      >
+        <div className='flex items-center justify-between plb-5 pli-6'>
+          <Typography variant='h5'>{title || 'Crear Mesa'}</Typography>
+          <IconButton onClick={handleClose}>
+            <i className='tabler-x text-textPrimary' />
+          </IconButton>
+        </div>
+        <Divider />
+        <div className={data == undefined ? 'step-11' : 'step-15'}>
+          <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+            <CustomTextField
+              label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
+              variant='outlined'
+              select
+              value={formData.Localidad}
+              onChange={e => setFormData({ ...formData, Localidad: Number(e.target.value) })}
+            >
+              {Localidad.localidad?.map(x => (
+                <MenuItem key={x.ID} value={x.ID}>{x.Nombre}</MenuItem>
+              ))}
+            </CustomTextField>
+            <CustomTextField
+              label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
+              variant='outlined'
+              fullWidth
+              value={formData.Nombre}
+              onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
+            />
+            <CustomTextField
+              label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
+              variant='outlined'
+              fullWidth
+              value={formData.Descripcion}
+              onChange={e => setFormData({ ...formData, Descripcion: e.target.value })}
+            />
+            <CustomTextField
+              label={'Cantidad de Sillas'}
+              variant='outlined'
+              fullWidth
+              type='number'
+              value={formData.Cantidad}
+              onChange={e => setFormData({ ...formData, Cantidad: Number(e.target.value) })}
+            />
+            <CustomTextField
+              label={'Capacidad de personas'}
+              variant='outlined'
+              fullWidth
+              type='number'
+              value={formData.CantidadPersonas}
+              onChange={e => setFormData({ ...formData, CantidadPersonas: Number(e.target.value) })}
+            />
+            <CustomTextField
+              label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
+              variant='outlined'
+              type='number'
+              fullWidth
+              value={formData.Price}
+              onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
+            />
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Select
+                fullWidth
+                value={selectedOption}
+                onChange={(e) => setSelectedOption(e.target.value as 'hora' | 'minuto')}
+                sx={{
+                  '& .MuiSelect-select': {
+                    paddingTop: '14px',
+                    paddingBottom: '10px'
+                  }
+                }}
+              >
+                <MenuItem value="hora">Hora</MenuItem>
+                <MenuItem value="minuto">Minuto</MenuItem>
+              </Select>
+              <CustomTextField
+                fullWidth
+                label={'Tiempo Promedio'}
+                variant='outlined'
+                type='number'
+                value={tiempoPromedio}
+                onChange={(e) => setTiempoPromedio(Number(e.target.value))}
+              />
+            </Box>
+            <Button
+              variant='outlined'
+              color='primary'
+              onClick={calcularTiempoConvertido}
+              disabled={isLoading}
+              sx={{ mt: 2 }}
+            >
+              {isLoading ? <CircularProgress size={24} /> : 'Calcular Tiempo'}
             </Button>
-            <Button variant='contained' type='submit' onClick={handleCreate}>
-              {TraduccionPages(params).Compras.CategoriaDrawer.add}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </Drawer>
+
+            {tiempoConvertido !== null && (
+              <Typography variant='body1' color='primary' sx={{ mt: 2 }}>
+                Tiempo Convertido: {tiempoConvertido} minutos
+              </Typography>
+            )}
+
+            {horariosDisponibles.length > 0 && (
+              <Box>
+                <Typography variant='subtitle1' sx={{ mb: 2 }}>
+                  {data?.id ? 'Horarios Existentes' : 'Horarios Disponibles'}
+                </Typography>
+                <Box sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 1.5,
+                  justifyContent: 'flex-start'
+                }}>
+                  {horariosDisponibles.map((hora, index) => {
+                    const isNotActive = data?.id && !isNewTimeCalculated ? tempSelectedHorario.includes(hora) : false
+
+                    return (
+                      <Box
+                        key={index}
+                        sx={{
+                          width: 60,
+                          height: 40,
+                          border: '2px solid',
+                          borderColor: isNotActive ? '#ed5a5a' : 'grey.700',
+                          borderRadius: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: data?.id && !isNewTimeCalculated ? 'pointer' : 'not-allowed',
+                          backgroundColor: isNotActive ? '#f48fb1' : 'grey.900',
+                          color: isNotActive ? 'white' : 'black.900',
+                          opacity: (data?.id && !isNewTimeCalculated) ? 1 : 0.6,
+                          pointerEvents: data?.id && !isNewTimeCalculated ? 'auto' : 'none',
+                          '&:hover': data?.id && !isNewTimeCalculated ? {
+                            borderColor: '#d32f2f',
+                            backgroundColor: '#f48fb1',
+                            color: 'white'
+                          } : {}
+                        }}
+                        onClick={() => handleHorarioClick(hora)}
+                      >
+                        <Typography variant='body2' sx={{ fontSize: '0.8rem' }}>{hora}</Typography>
+                      </Box>
+                    )
+                  })}
+                </Box>
+              </Box>
+            )}
+
+            <div className='flex items-center gap-4'>
+              <Button
+                variant='tonal'
+                color='error'
+                onClick={handleClose}
+              >
+                {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
+              </Button>
+              <Button
+                variant='contained'
+                type='submit'
+                disabled={isLoading || !!(data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated)}
+              >
+                {TraduccionPages(params).Compras.CategoriaDrawer.add}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </Drawer>
+
+      <Snackbar
+        open={!!errorMessage}
+        autoHideDuration={6000}
+        onClose={() => setErrorMessage(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setErrorMessage(null)}
+          severity="error"
+          sx={{ width: '100%' }}
+        >
+          {errorMessage}
+        </Alert>
+      </Snackbar>
+    </>
   )
 }
 

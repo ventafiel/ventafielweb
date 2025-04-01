@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "Renta",
     "Ventas": "Ventas",
     "Productos": "Productos",
     "Fidelizacion": "Fidelizacíon",
@@ -98,6 +99,15 @@
     "Tutorial": "Tutorial",
     "Tour": "Tour",
     "Configuracion": "Configuracion"
+  },
+  "renta": {
+    "Configuracion": "Configuracion",
+    "Satisfaccion": "Satisfaccion",
+    "Usuarios": "Usuarios",
+    "Renta": "Renta",
+    "Clientes": "Clientes",
+    "Ordenes": "Ordenes",
+    "Sucursales": "Sucursales"
   },
   "Empresa": {
     "Generales": "Generales",
@@ -782,7 +792,7 @@
       "descripcion": "Descripción",
       "descripcionPlaceholder": "Ingrese la descripción de la categoría...",
       "estado": "Seleccionar estado de categoría",
-      "add": "Añadir",
+      "add": "Agregar",
       "descartar": "Descartar"
     },
     "CategoriaDropDown": {
@@ -1089,7 +1099,7 @@
       "mesa": "Mesas",
       "cantidadMesas": "Cantidad de mesas",
       "cantidadPersonas": "Cantidad  de Personas",
-      "localizacion": "Localizacion",
+      "localizacion": "Zona",
       "tipo": "Tipo",
       "precio": "Precio"
     },
@@ -1265,6 +1275,77 @@
             "grupos": "Grupos",
             "subgrupos": "Subgrupos",
             "tarjetas": "Tarjetas"
+          }
+        }
+      },
+      "Tarjetas": {
+        "title": "Mis Tarjetas",
+        "opciones": {
+          "Salir": "Cancelar",
+          "Guardar": "Guardar",
+          "solicitarNuevaTarjeta": "Solicitar nueva Tarjeta",
+          "Editar": "Editar",
+          "Buscar": "Buscar",
+          "grupos": "Grupos",
+          "subgrupos": "Subgrupos",
+          "tarjetas": "Tarjetas",
+          "Consultar": "Consultar",
+          "RecargarBalance": "Recargar Balance",
+          "ActivarAPPBalance": "Activar APP Balance",
+          "DisminuirBalance": "Disminuir Balance",
+          "CancelarTarjeta": "Cancelar Tarjeta",
+          "ReporteAuditoria": "Reporte de Auditoria"
+        },
+        "tarjetaType": {
+          "numero": "Numero",
+          "tarjetahabiente": "Tarjeta Habiente",
+          "balance": "Balance",
+          "tanque": "Tanque",
+          "controlada": "Controlada",
+          "asignacion": "Asignación",
+          "tipoConsumo": "Tipo Consumo",
+          "tipoAutorizacion": "Tipo Autorización",
+          "montoTope": "Monto Tope",
+          "Grupo": "Grupo",
+          "Subgrupo": "Subgrupo",
+          "Celular": "Celular",
+          "Vehiculo": "Vehículo",
+          "Placa": "Placa",
+          "Kilometraje": "Kilometraje",
+          "Status": "Estado",
+          "Emision": "Emisión",
+          "Vence": "Vence",
+          "Concepto": "Concepto",
+          "Accion": "Acción",
+          "A": "Aumentar",
+          "C": "Completar",
+          "R": "Reemplazar"
+        },
+        "cards": {
+          "TotalDisponible": "Total Disponible",
+          "DisponiblePrepago": "Disponible Prepago",
+          "DisponibleCredito": "Disponible Credito",
+          "CuentasPorPagar": "Cuentas por pagar",
+          "LimiteCredito": "Límite de crédito",
+          "Activas": "Activas",
+          "Inactivas": "Inactivas",
+          "BalanceEnTarjetas": "Balance en Tarjetas"
+        },
+        "dialogs": {
+          "montoADisminuir": "Monto a disminuir",
+          "montoArecargar": "Monto a recargar",
+          "disminuirBalance": "Disminuir Balance",
+          "recargar": "Recargar",
+          "cerrar": "Cerrar",
+          "codigoActivacion": "Código de Activación",
+          "codigoActivacionAppBalance": "Código de Activación App Balance",
+          "EventosTarjeta": "Eventos Tarjeta",
+          "Auditoria": {
+            "eventoId": "EventoID",
+            "tarjeta": "Tarjeta",
+            "usuario": "Usuario",
+            "fecha": "Fecha",
+            "evento": "Estado"
           }
         }
       }

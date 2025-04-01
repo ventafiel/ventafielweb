@@ -5,21 +5,25 @@ import React, { useState } from 'react'
 interface props {
     onMonthChange: (month: number) => void
     initialMonth?: string
+    language?: string
 }
 
-const MonthSelector2 = ({ onMonthChange, initialMonth = 'Enero' }: props) => {
+const MonthSelector2 = ({ onMonthChange, language = 'es' }: props) => {
 
-    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+    const monthsEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+    const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    const monthsFr = ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre']
 
-    const [mesV, setMesV] = useState(initialMonth)
+    const [mesV, setMesV] = useState((language === 'es' ? 'Enero' : language === 'en' ? 'January' : 'Janvier'))
 
+    const months = language === 'es' ? monthsEs : language === 'en' ? monthsEn : monthsFr;
 
     return (
         <>
             <div >
                 <CustomTextField
                     select
-                    label='Mes'
+                    label={language === 'es' ? 'Mes' : language === 'en' ? 'Month' : 'Mois'}
                     id='select-month'
                     value={mesV}
                     fullWidth
@@ -28,7 +32,7 @@ const MonthSelector2 = ({ onMonthChange, initialMonth = 'Enero' }: props) => {
                         onMonthChange(months.indexOf(e.target.value) + 1)
                     }}
                 >
-                    <MenuItem value=''>Mes</MenuItem>
+                    <MenuItem value=''>{language === 'es' ? 'Mes' : language === 'en' ? 'Month' : 'Mois'}</MenuItem>
                     {/* Itera sobre los meses para generar opciones */}
                     {months.map((month, index) => (
                         <MenuItem key={index} value={month}>
