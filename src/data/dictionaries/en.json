@@ -1350,7 +1350,8 @@
           "ActivarAPPBalance": "Activate APP Balance",
           "DisminuirBalance": "Reduce Balance",
           "CancelarTarjeta": "Cancel Card",
-          "ReporteAuditoria": "Audit Report"
+          "ReporteAuditoria": "Audit Report",
+          "detalleTarjeta": "Card Details"
         },
         "tarjetaType": {
           "numero": "Number",

@@ -2,7 +2,7 @@
 import Typography from '@mui/material/Typography'
 import { Grid, CircularProgress } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -14,8 +14,6 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { EventoTarjeta } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
 
-// React Imports
-import { useMemo } from 'react'
 
 // Next Imports
 
@@ -257,7 +255,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                         <Grid container spacing={2}>
                             <Grid item xs={3} sm={3} md={3}>
                                 <MonthSelector2
-                                    language={String(params.lang)}
+                                    language={String(params?.lang)}
                                     onMonthChange={
                                         (e) => {
                                             setMonth(e)

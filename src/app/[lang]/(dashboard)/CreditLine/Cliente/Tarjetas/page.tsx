@@ -1,10 +1,13 @@
 import Tarjetas from '@/components/LineaDeCredito/Cliente/Tarjetas/Tarjetas'
-import React from 'react'
 
-const page = () => {
+import { getServerMode } from '@/@core/utils/serverHelpers'
+
+export default function CreditLine() {
+    const serverMode = getServerMode();
+
     return (
-        <Tarjetas />
+        <>
+            <Tarjetas serverMode={serverMode} />
+        </>
     )
 }
-
-export default page

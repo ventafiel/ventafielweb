@@ -53,6 +53,8 @@ import { CancelarTarjeta, ReporteTarjetas } from '@/libs/CreditcLine/Cliente/Tar
 import DialogTarjeta from './DialogTarjeta'
 import DialogAppBalance from './DialogAppBalance'
 import DialogAuditoriaEstado from './DialogAuditoriaEstado'
+import { misTarjetasNavigation } from './atom'
+import { useAtom } from 'jotai'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -82,7 +84,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TarjetaTable = () => {
+const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [rowSelection, setRowSelection] = useState({})
 
     //data
@@ -94,9 +96,11 @@ const TarjetaTable = () => {
     //pagination
     const [page, setPage] = useState(1)
     const [rows, setRows] = useState(10)
+
     const [search, setSearch] = useState('')
     const [total, setTotal] = useState(0)
     const [estado, setEstado] = useState('T')
+    const [, setMisTarjetas] = useAtom(misTarjetasNavigation)
 
     const [tarjetaId, setTarjetaId] = useState<string>('')
 
@@ -140,13 +144,10 @@ const TarjetaTable = () => {
 
             setIsLoading(false);
 
-
         } catch (error) {
             setData([]);
             setIsLoading(false);
         }
-
-
     }
 
     const openCreate = () => {
@@ -208,6 +209,7 @@ const TarjetaTable = () => {
 
 
     const [globalFilter, setGlobalFilter] = useState('')
+
     const params = useParams()
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
@@ -245,6 +247,24 @@ const TarjetaTable = () => {
                             <OptionMenu
                                 iconClassName='text-[22px] text-textSecondary'
                                 options={[
+                                    {
+                                        text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.detalleTarjeta,
+                                        icon: 'tabler-refresh text-[20px]',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                visible(false)
+                                                setMisTarjetas((prev) => ({
+                                                    ...prev,
+                                                    tarjetaid: String(row.original.tarjetaid),
+                                                    tarjetaHabiente: Number(row.original.tarjetahabienteid)
+                                                }))
+                                            }
+                                        }
+                                    },
                                     {
                                         text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.RecargarBalance,
                                         icon: 'tabler-refresh text-[20px]',
@@ -537,8 +557,7 @@ const TarjetaTable = () => {
                 )
             })
 
-        ],
-        []
+        ], []
     )
 
     const table = useReactTable({

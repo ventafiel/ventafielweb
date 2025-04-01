@@ -46,6 +46,7 @@ const SupportTracker = ({ serverMode, data, title, subheader, headertitle, total
   const _mode = (mode === 'system' ? serverMode : mode) || serverMode
   const disabledText = rgbaToHex(`rgb(${theme.mainColorChannels[_mode]} / 0.4)`)
 
+
   const options: ApexOptions = {
     stroke: { dashArray: 10 },
     labels: [percentageTitle],
@@ -162,6 +163,7 @@ const SupportTracker = ({ serverMode, data, title, subheader, headertitle, total
       }
     ]
   }
+
 
   return (
     <Card>
