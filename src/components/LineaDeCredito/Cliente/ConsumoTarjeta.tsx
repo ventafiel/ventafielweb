@@ -115,14 +115,15 @@ const TableSupport = () => {
 
     const paramsCard = {
         clienteid: clienteId,
-        empresaid: valor.empresaId
+        empresaid: valor.empresaId,
+        tarjetaid: '1001722935629478'
     }
 
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
-        totalConsumosPorMeses: 0,
+        consumosLastWeek: 0,
         creditoCard: 0,
         prepagoCard: 0,
-        ticketCard: 0,
+        total: 0,
 
     })
 
@@ -430,10 +431,10 @@ const TableSupport = () => {
 
 
     interface TotalCardsResponse {
-        totalConsumosPorMeses: number
+        consumosLastWeek: number
         creditoCard: number
         prepagoCard: number
-        ticketCard: number
+        total: number
     }
 
 
@@ -476,10 +477,10 @@ const TableSupport = () => {
             const response = await ReporteConsumosTarjetasCards(paramsCard);
 
             setTotalCards({
-                totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
+                consumosLastWeek: response.consumosLastWeek?.[0]?.consumosLastWeek ?? 0,
                 creditoCard: response.creditoCard?.[0]?.creditoCard ?? 0,
                 prepagoCard: response.prepagoCard?.[0]?.prepagoCard ?? 0,
-                ticketCard: response.ticketCard?.[0]?.ticketCard ?? 0,
+                total: response.total ?? 0,
             });
         } catch (err) {
             console.error("Error fetching data:", err);
@@ -545,8 +546,8 @@ const TableSupport = () => {
                 <Grid item xs={12} sm={6} md={4} lg={2}>
                     <CardStatsVertical
                         title='Transacciones'
-                        subtitle='Último mes'
-                        stats={totalCards.totalConsumosPorMeses.toString()}
+                        subtitle='Última semana'
+                        stats={totalCards.consumosLastWeek.toString()}
                         avatarColor='error'
                         avatarIcon='tabler-credit-card'
                         avatarSkin='light'
@@ -561,7 +562,7 @@ const TableSupport = () => {
 
                 <Grid item xs={12} sm={6} md={4} lg={6}>
                     <SalesOverviewv2
-                        Total={totalCards.totalConsumosPorMeses.toString()}
+                        Total={totalCards.total.toString()}
                         title={'Total de consumo'}
                         title1v={'Disponible Prepago'}
                         title2v={'Disponible Credito'}
@@ -577,7 +578,7 @@ const TableSupport = () => {
                     <LineAreaYearlySalesChart
                         title='Transacciones'
                         subheader='Totales'
-                        value={totalCards.totalConsumosPorMeses.toString()}
+                        value={totalCards.consumosLastWeek.toString()}
                         percentage={'0%'}
                         series={[{ data: [...Array(12)].map(() => 0) }]}
                     />
