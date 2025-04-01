@@ -101,6 +101,9 @@
     "Configuracion": "Settings"
   },
   "renta": {
+    "Configuracion": "Settings",
+    "Satisfaccion": "Satisfaction",
+    "Usuarios": "Users",
     "Renta": "Rental",
     "Clientes": "Customers",
     "Ordenes": "Orders",

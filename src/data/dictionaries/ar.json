@@ -24,6 +24,9 @@
     "AppModule": "التطبيق"
   },
   "renta": {
+    "Configuracion": "الإعدادات",
+    "Satisfaccion": "الإرادة",
+    "Usuarios": "العملاء",
     "Renta": "الإيجار",
     "Clientes": "الزبائن",
     "Ordenes": "الحجوزات",

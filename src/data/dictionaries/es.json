@@ -101,6 +101,9 @@
     "Configuracion": "Configuracion"
   },
   "renta": {
+    "Configuracion": "Configuracion",
+    "Satisfaccion": "Satisfaccion",
+    "Usuarios": "Usuarios",
     "Renta": "Renta",
     "Clientes": "Clientes",
     "Ordenes": "Ordenes",

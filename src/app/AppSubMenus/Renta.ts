@@ -3,6 +3,7 @@ import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 import type { RouteItem } from '@/types/apps/RouteItemType'
+import Configuracion from '../[lang]/(dashboard)/Suscripciones/Configuracion/page'
 
 export function Renta(locale: string): RouteItem[] {
   let translations
@@ -27,8 +28,11 @@ export function Renta(locale: string): RouteItem[] {
 
   return [
     { name: translations.renta.Renta, route: '/Renta' },
-    { name: translations.renta.Clientes, route: '/Renta/Clientes' },
     { name: translations.renta.Ordenes, route: '/Renta/Ordenes' },
-    { name: translations.renta.Sucursales, route: '/Renta/Sucursales' }
+    { name: translations.renta.Clientes, route: '/Renta/Clientes' },
+    { name: translations.renta.Sucursales, route: '/Renta/Sucursales' },
+    { name: translations.renta.Configuracion, route: '/Renta/Configuracion' },
+    { name: translations.renta.Satisfaccion, route: '/Renta/Satisfaccion' },
+    { name: translations.renta.Usuarios, route: '/Renta/Usuarios' }
   ]
 }
