@@ -1305,7 +1305,8 @@
           "ActivarAPPBalance": "Activar APP Balance",
           "DisminuirBalance": "Disminuir Balance",
           "CancelarTarjeta": "Cancelar Tarjeta",
-          "ReporteAuditoria": "Reporte de Auditoria"
+          "ReporteAuditoria": "Reporte de Auditoria",
+          "detalleTarjeta": "Ver Detalle de Tarjeta"
         },
         "tarjetaType": {
           "numero": "Numero",

@@ -44,3 +44,59 @@ export interface EventoTarjeta {
   fecha: string
   evento: string
 }
+
+export interface TarjetaDetalle {
+  tarjetaid: string
+  nombre: string
+  grupo: string
+  subgrupo: string
+  celular: string | null
+  vehiculo: string
+  placa: string
+  kilometraje: string
+  tipoconsumo: string
+  asignacion: number
+  monto_tope: number
+  tanque: number
+  referencia1: string
+  referencia2: string
+  referencia3: string
+  metodo_Autorizacion: number
+  gps: number
+  requierePlaca: boolean
+}
+
+export interface ModificarTarjeta {
+  tarjetaid: string
+  nombre: string
+  clienteid: number
+  empresaid: number
+  grupoid: number
+  subgrupoid: number
+  celular: string | null
+  vehiculo: string
+  placa: string
+  kilometraje: string
+  tipoconsumo: string
+  asignacionFija: number
+  montoTope: number
+  tipoMontoTope: string
+  capacidadTanque: number
+  referencia1: string
+  referencia2: string
+  referencia3: string
+  productoConsumoId: number
+  toleranciaMinuto: number
+  metodoAutorizacion: number
+  tracker: number
+  pedirPlaca: boolean
+  lunes: boolean
+  martes: boolean
+  miercoles: boolean
+  jueves: boolean
+  viernes: boolean
+  sabado: boolean
+  domingo: boolean
+  usuarioid: number
+  cantidad_galon: number
+}

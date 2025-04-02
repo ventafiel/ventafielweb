@@ -1302,7 +1302,8 @@
           "ActivarAPPBalance": "Activer APP Balance",
           "DisminuirBalance": "Diminuer le solde",
           "CancelarTarjeta": "Annuler la carte",
-          "ReporteAuditoria": "Rapport d'audit"
+          "ReporteAuditoria": "Rapport d'audit",
+          "detalleTarjeta": "Détails de la carte"
         },
         "tarjetaType": {
           "numero": "Nombre",
