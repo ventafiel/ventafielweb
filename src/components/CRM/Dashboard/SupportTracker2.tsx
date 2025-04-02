@@ -39,7 +39,7 @@ const SupportTracker2 = ({ serverMode, title, subheader, headertitle, total, ser
   const options: ApexOptions = {
     stroke: { dashArray: 10 },
     labels: [percentageTitle],
-    colors: [theme.palette.primary.main],
+    colors: ['#EF3D3E', '#FFDC03', '#31B32B'],
     states: {
       hover: {
         filter: { type: 'none' }
@@ -52,12 +52,11 @@ const SupportTracker2 = ({ serverMode, title, subheader, headertitle, total, ser
       type: 'gradient',
       gradient: {
         shade: 'dark',
-        opacityTo: 0.5,
-        opacityFrom: 1,
+        gradientToColors: ['#FFDC03', '#31B32B', '#31B32B'],
         shadeIntensity: 0.5,
-        stops: [30, 70, 100],
-        inverseColors: false,
-        gradientToColors: [theme.palette.primary.main]
+        type: 'horizontal',
+        stops: [0, 50, 100],
+        inverseColors: false
       }
     },
     plotOptions: {

@@ -365,7 +365,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
               subheader={`${tarjeta.capacidadTanque} capacidad de tanque`}
               total={String(formatNumber(tarjeta.cantidad_galon ?? 0))}
               series={[
-                (tarjeta.cantidad_galon ?? 0) / (tarjeta.capacidadTanque ?? 0) * 100,
+                (tarjeta.cantidad_galon ?? 0) / (tarjeta.capacidadTanque ?? 0) * 100
               ]}
               percentageTitle='Combustible'
             />
