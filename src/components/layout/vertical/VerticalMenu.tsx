@@ -191,6 +191,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                   icon={<i className='tabler-shopping-cart' />}
                   style={{ display: !VerificarMen('/Shopping') ? 'none' : 'flex' }}
                 >
+
                   {dictionary['navigation'].Compras}
                 </MenuItem>
                 <MenuItem
@@ -199,6 +200,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                   style={{ display: !VerificarMen('/Giftcard') ? 'none' : 'flex' }}
                 >
                   {dictionary['navigation'].GiftCard}
+                </MenuItem>
+                <MenuItem
+                  href={`/${locale}/Renta`}
+                  icon={<i className='tabler-clock' />}
+                  style={{ display: !VerificarMen('/Renta') ? 'none' : 'flex' }}
+                >
+                  {dictionary['navigation'].Renta}
                 </MenuItem>
                 <MenuItem
                   href={`/${locale}/Reservaciones`}

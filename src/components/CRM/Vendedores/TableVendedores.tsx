@@ -50,6 +50,7 @@ import type { Employee, Permisos, VendedoresTableTypes } from '@/types/apps/CRM/
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
+import TextField from '@mui/material/TextField';
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
@@ -173,6 +174,7 @@ const TableVendedores = () => {
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [seller, setSeller] = useState(valor.sellerId)
   const [firstData, setFirstData] = useState<Array<VendedoresTableTypes>>([])
+  const [searchTerm, setSearchTerm] = useState('');
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -263,7 +265,7 @@ const TableVendedores = () => {
   useEffect(() => {
     if ((seller == valor.sellerId || seller == "" || seller == "0") && valor.sellerId == '4') {
       GetVendedoresList(valor.sellerId).then(response => {
-        // console.log("respuesta de vendedores: ", response)
+
 
         if (Array.isArray(response)) {
           setData(response)
@@ -370,7 +372,7 @@ const TableVendedores = () => {
 
   const handleClickOpen = (row: VendedoresTableTypes, type: number) => {
     if (type == 0) {
-      // console.log("Row in Edit: ", row)
+
       setDataEdit(row)
       setOpenEdit(true)
     } else if (type == 1) {
@@ -607,6 +609,11 @@ const TableVendedores = () => {
     return <CustomAvatar src={avatar} size={22} />
   }
 
+  const filteredSupervisors = supervisores.filter(option =>
+    option.supervisorData.nombre?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+
   return (
     <div>
       {alert && (
@@ -649,11 +656,33 @@ const TableVendedores = () => {
               />
               {
                 valor.sellerId == '4' ? (
-                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'>
+                  <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'
+                    onInput={e => e.stopPropagation()}
+                    onKeyDown={e => e.stopPropagation()}
+                    onKeyDownCapture={e => e.stopPropagation()}
+                    onKeyUp={e => e.stopPropagation()}
+                    onKeyUpCapture={e => e.stopPropagation()}
+                    SelectProps={{
+                      MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                    }}
+                  >
+                    {/* Campo de búsqueda */}
+                    <MenuItem>
+                      <TextField
+                        autoFocus
+                        placeholder="Buscar..."
+                        size="small"
+                        fullWidth
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
+                        onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                        onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                      />
+                    </MenuItem>
                     <MenuItem value={0} >
                       Todos los Supervisores
                     </MenuItem>
-                    {supervisores.map(option => (
+                    {filteredSupervisors.map(option => (
                       <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                         <div className='flex items-center'>
                           <div className='mr-2'>
