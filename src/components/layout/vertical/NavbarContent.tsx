@@ -37,6 +37,7 @@ import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { Renta } from '@/app/AppSubMenus/Renta'
 
 
 // Importaciones de utilidades
@@ -116,6 +117,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/CreditLine'):
           data = await CreditLine(locale)
+          break
+        case pathname.includes('/Renta'):
+          data = await Renta(locale)
           break
         case pathname.includes('/CRM'):
           data = await CRM(locale)

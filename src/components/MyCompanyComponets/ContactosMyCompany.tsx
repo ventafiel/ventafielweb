@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { GetEmpresaInfo } from '@/libs/MiEmpresaApi/UserTerminales'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CardContent, Card, Grid, CardHeader, Button, MenuItem } from '@mui/material'
+import { CardContent, Card, Grid, CardHeader, Button } from '@mui/material'
 import classNames from 'classnames'
 
 // import { toast } from 'react-toastify'
@@ -13,9 +13,13 @@ import { VerficacionFuntions } from '@/components/utils/VerficacionFuntions'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import type { Breakpoint, Direction } from '@mui/material'
-import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+
+//import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { UpdateEmpresasContacsInfo } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
+import Countries from '@/components/Countries/Countries'
+import Cities from '@/components/Cities/Cities'
+import States from '@/components/States/States'
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
@@ -24,14 +28,15 @@ type CustomizerProps = {
   params: any
 }
 
-interface Country {
-  countryId: number
-  country: string
-  countryCode: string
-}
+// interface Country {
+//   countryId: number
+//   country: string
+//   countryCode: string
+// }
 
 const ContactosMyCompany = ({ params }: CustomizerProps) => {
-  const countryOptions = UseFidelizacionHook(getAllCountries).data as Country[]
+
+  //const countryOptions = UseFidelizacionHook(getAllCountries).data as Country[]
 
   const pathname = usePathname()
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
@@ -155,9 +160,10 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
   type AddGeneralsDatainfoEmpresa = {
     data?: AddGeneralsData
   }
-  const [ciudadOptionsPrincipal, setCiudadOptionsPrincipal] = useState<any[]>([])
-  const [ciudadOptionsPago, setCiudadOptionsPago] = useState<any[]>([])
-  const [ciudadOptionsSistema, setCiudadOptionsSistema] = useState<any[]>([])
+
+  // const [ciudadOptionsPrincipal, setCiudadOptionsPrincipal] = useState<any[]>([])
+  // const [ciudadOptionsPago, setCiudadOptionsPago] = useState<any[]>([])
+  // const [ciudadOptionsSistema, setCiudadOptionsSistema] = useState<any[]>([])
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -236,11 +242,14 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
   const DataRequest = UseFidelizacionHook(GetEmpresaInfo, valor.empresaId)
 
   const [infoEmpresa, setinfoEmpresa] = useState<AddGeneralsData>(initialgenearlData)
-  const [pais] = useState<number>(68)
-  const [prevPais, setPrevPais] = useState(pais)
-  const [estadoOptionsPrincipal, setEstadoOptionsPrincipal] = useState<any[]>([])
-  const [estadoOptionsPago, setEstadoOptionsPago] = useState<any[]>([])
-  const [estadoOptionsSistema, setEstadoOptionsSistema] = useState<any[]>([])
+
+  //const [pais] = useState<number>(68)
+
+  //const [prevPais, setPrevPais] = useState(pais)
+
+  // const [estadoOptionsPrincipal, setEstadoOptionsPrincipal] = useState<any[]>([])
+  // const [estadoOptionsPago, setEstadoOptionsPago] = useState<any[]>([])
+  // const [estadoOptionsSistema, setEstadoOptionsSistema] = useState<any[]>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -252,68 +261,69 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
     }
   }, [DataRequest.data])
 
-  useEffect(() => {
-    // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
-    getAllCities(infoEmpresa.contactoprincipal[0].pais)
-      .then(result => {
-        setCiudadOptionsPrincipal(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
+  // useEffect(() => {
+  //   // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
+  //   getAllCities(infoEmpresa.contactoprincipal[0].pais)
+  //     .then(result => {
+  //       setCiudadOptionsPrincipal(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching cities:', error)
+  //     })
 
-    getAllStates(infoEmpresa.contactoprincipal[0].pais)
-      .then(result => {
-        setEstadoOptionsPrincipal(result)
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
+  //   getAllStates(infoEmpresa.contactoprincipal[0].pais)
+  //     .then(result => {
+  //       setEstadoOptionsPrincipal(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching states:', error)
+  //     })
 
-    setPrevPais(pais)
-  }, [infoEmpresa.contactoprincipal[0].pais, prevPais])
+  //   setPrevPais(pais)
+  // }, [infoEmpresa.contactoprincipal[0].pais, prevPais])
 
-  useEffect(() => {
-    // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
-    getAllCities(infoEmpresa.contactopagos[0].pais)
-      .then(result => {
-        setCiudadOptionsPago(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
+  // useEffect(() => {
+  //   // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
+  //   getAllCities(infoEmpresa.contactopagos[0].pais)
+  //     .then(result => {
+  //       setCiudadOptionsPago(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching cities:', error)
+  //     })
 
-    getAllStates(infoEmpresa.contactoprincipal[0].pais)
-      .then(result => {
-        setEstadoOptionsPago(result)
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
+  //   getAllStates(infoEmpresa.contactoprincipal[0].pais)
+  //     .then(result => {
+  //       setEstadoOptionsPago(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching states:', error)
+  //     })
 
-    setPrevPais(pais)
-  }, [infoEmpresa.contactopagos[0].pais, prevPais])
+  //   setPrevPais(pais)
+  // }, [infoEmpresa.contactopagos[0].pais, prevPais])
 
-  useEffect(() => {
-    // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
-    getAllCities(infoEmpresa.contactoSistema[0].pais)
-      .then(result => {
-        setCiudadOptionsSistema(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
+  // useEffect(() => {
+  //   // if (Number(infoEmpresa.infoEmpresa[0].pais) !== prevPais) {
+  //   getAllCities(infoEmpresa.contactoSistema[0].pais)
+  //     .then(result => {
+  //       setCiudadOptionsSistema(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching cities:', error)
+  //     })
 
-    getAllStates(infoEmpresa.contactoprincipal[0].pais)
-      .then(result => {
-        setEstadoOptionsSistema(result)
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
+  //   getAllStates(infoEmpresa.contactoprincipal[0].pais)
+  //     .then(result => {
+  //       setEstadoOptionsSistema(result)
+  //     })
+  //     .catch(error => {
+  //       console.error('Error fetching states:', error)
+  //     })
 
-    setPrevPais(pais)
-  }, [infoEmpresa.contactoSistema[0].pais, prevPais])
+  //   setPrevPais(pais)
+  // }, [infoEmpresa.contactoSistema[0].pais, prevPais])
+
 
   const handleInputChange = (field: keyof any, value: any) => {
     setinfoEmpresa(prevState => ({
@@ -323,6 +333,22 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
         [field]: value
       })) as [any]
     }))
+  }
+
+  const handleCountryChange = (value: string) => {
+    handleInputChange('pais', value)
+  }
+
+  const handleCityChange = (value: string) => {
+    handleInputChange('ciudad', value)
+  }
+
+  const handleStateChange = (value: string) => {
+    handleInputChange('estado', value)
+  }
+
+  const handleCountryContactoPagoChange = (value: string) => {
+    handleInputChangeContactoPago('pais', value)
   }
 
   const handleInputChangeContactoPago = (field: keyof any, value: any) => {
@@ -390,7 +416,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChange('nombre', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-{/* 
+                {/* 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
@@ -443,64 +469,17 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
                 </Grid> */}
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    fullWidth
-                    select
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Pais}
-                    name='Country'
-                    variant='outlined'
-                    value={infoEmpresa.contactoprincipal[0].pais}
-                    placeholder='Countrys'
-                    onChange={e => handleInputChange('pais', String(e.target.value))}
-                  >
-                    {countryOptions.map(option => (
-                      <MenuItem key={option.countryId} value={option.countryId}>
-                        {option.country}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+                  <Countries selectCountry={handleCountryChange} defaulValue={infoEmpresa.contactoprincipal[0].pais} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
-                    name='City'
-                    variant='outlined'
-                    placeholder='City'
-                    value={infoEmpresa.contactoprincipal[0].ciudad}
-                    onChange={e => handleInputChange('ciudad', String(e.target.value))}
-                  >
-                    {ciudadOptionsPrincipal.map(option => (
-                      <MenuItem key={option.cityId} value={option.cityId}>
-                        {option.city}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+
+                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} countrySelected={infoEmpresa.contactoprincipal[0].pais} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.estado}
-                    name='state'
-                    variant='outlined'
-                    placeholder='State'
-                    value={infoEmpresa.contactoprincipal[0].estado}
-                    onChange={e => handleInputChange('estado', String(e.target.value))}
-                  >
-                    <MenuItem value=''>
-                      {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-                    </MenuItem>
 
-                    {estadoOptionsPrincipal?.map(option => (
-                      <MenuItem key={option.regionId} value={option.regionId}>
-                        {option.region}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+                  <States selectState={handleStateChange} defaulValue={infoEmpresa.contactoprincipal[0].estado} CitySelected={infoEmpresa.contactoprincipal[0].pais} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -574,64 +553,18 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    fullWidth
-                    select
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Pais}
-                    name='Country'
-                    variant='outlined'
-                    value={infoEmpresa.contactopagos[0].pais}
-                    placeholder='Countrys'
-                    onChange={e => handleInputChangeContactoPago('pais', String(e.target.value))}
-                  >
-                    {countryOptions.map(option => (
-                      <MenuItem key={option.countryId} value={option.countryId}>
-                        {option.country}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+
+                  <Countries selectCountry={handleCountryContactoPagoChange} defaulValue={infoEmpresa.contactopagos[0].pais} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
-                    name='City'
-                    variant='outlined'
-                    placeholder='City'
-                    value={infoEmpresa.contactopagos[0].ciudad}
-                    onChange={e => handleInputChangeContactoPago('ciudad', String(e.target.value))}
-                  >
-                    {ciudadOptionsPago.map(option => (
-                      <MenuItem key={option.cityId} value={option.cityId}>
-                        {option.city}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+
+                  <Cities selectCity={c => handleInputChangeContactoPago('ciudad', c)} defaulValue={infoEmpresa.contactopagos[0].ciudad} countrySelected={infoEmpresa.contactopagos[0].pais} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.estado}
-                    name='state'
-                    variant='outlined'
-                    placeholder='State'
-                    value={infoEmpresa.contactopagos[0].estado}
-                    onChange={e => handleInputChangeContactoPago('estado', String(e.target.value))}
-                  >
-                    <MenuItem value=''>
-                      {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-                    </MenuItem>
 
-                    {estadoOptionsPago?.map(option => (
-                      <MenuItem key={option.regionId} value={option.regionId}>
-                        {option.region}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+                  <States selectState={e => handleInputChangeContactoPago('estado', e)} defaulValue={infoEmpresa.contactopagos[0].estado} CitySelected={infoEmpresa.contactopagos[0].pais} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -704,64 +637,18 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                   ></CustomTextField>
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    fullWidth
-                    select
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.Pais}
-                    name='Country'
-                    variant='outlined'
-                    value={infoEmpresa.contactoSistema[0].pais}
-                    placeholder='Countrys'
-                    onChange={e => handleInputChangeContactoSistema('pais', String(e.target.value))}
-                  >
-                    {countryOptions.map(option => (
-                      <MenuItem key={option.countryId} value={option.countryId}>
-                        {option.country}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+
+                  <Countries selectCountry={p => handleInputChangeContactoSistema('pais', p)} defaulValue={infoEmpresa.contactoSistema[0].pais} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
-                    name='City'
-                    variant='outlined'
-                    placeholder='City'
-                    value={infoEmpresa.contactoSistema[0].ciudad}
-                    onChange={e => handleInputChangeContactoSistema('ciudad', String(e.target.value))}
-                  >
-                    {ciudadOptionsSistema.map(option => (
-                      <MenuItem key={option.cityId} value={option.cityId}>
-                        {option.city}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+
+                  <Cities selectCity={c => handleInputChangeContactoSistema('ciudad', c)} defaulValue={infoEmpresa.contactoSistema[0].ciudad} countrySelected={infoEmpresa.contactoSistema[0].pais} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.formcontactos.estado}
-                    name='state'
-                    variant='outlined'
-                    placeholder='State'
-                    value={infoEmpresa.contactoSistema[0].estado}
-                    onChange={e => handleInputChangeContactoSistema('estado', String(e.target.value))}
-                  >
-                    <MenuItem value=''>
-                      {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-                    </MenuItem>
 
-                    {estadoOptionsSistema?.map(option => (
-                      <MenuItem key={option.regionId} value={option.regionId}>
-                        {option.region}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+                  <States selectState={e => handleInputChangeContactoSistema('estado', e)} defaulValue={infoEmpresa.contactoSistema[0].estado} CitySelected={infoEmpresa.contactoSistema[0].pais} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField

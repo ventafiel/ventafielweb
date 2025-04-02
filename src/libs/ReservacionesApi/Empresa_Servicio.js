@@ -8,7 +8,6 @@ export const GetServices = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -21,7 +20,6 @@ export const GetService = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -34,7 +32,7 @@ export const GetDisponibilidad = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    
     throw new Error(error)
   }
 }
@@ -56,7 +54,6 @@ export const CreateServices = async params => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -79,7 +76,6 @@ export const UpdateServices = async params => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -123,7 +119,6 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -166,7 +161,6 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad) =
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -180,6 +174,12 @@ export const DeleteService = async (params) => {
     return true;
 
   } catch (error) {
-    console.log('Error: ', error)
+    throw new Error(error)
   }
 }
+
+
+
+
+
+
