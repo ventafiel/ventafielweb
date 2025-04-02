@@ -249,7 +249,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                 options={[
                                     {
                                         text: TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.opciones.detalleTarjeta,
-                                        icon: 'tabler-refresh text-[20px]',
+                                        icon: 'tabler-file-description text-[20px]',
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                         },

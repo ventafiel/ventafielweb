@@ -32,6 +32,9 @@ export default function ButtonNavigation({ tabContentList }: props) {
           <Grid item xs={12}>
             <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
               <Tab value='Generales' label='Generales' className='mr-2' />
+              <Tab value='consumos' label='Consumos' className='mr-2' />
+              <Tab value='recargas' label='Recargas' className='mr-2' />
+              <Tab value='auditoria' label='Auditoria' className='mr-2' />
             </CustomTabList>
           </Grid>
           <Grid item xs={12}>

@@ -98,4 +98,5 @@ export interface ModificarTarjeta {
   sabado: boolean
   domingo: boolean
   usuarioid: number
+  cantidad_galon: number
 }

@@ -139,3 +139,19 @@ export const GetTarjetaDetalle = async params => {
     throw new Error(error)
   }
 }
+
+export const ReporteModificarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/ModificarTarjeta`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

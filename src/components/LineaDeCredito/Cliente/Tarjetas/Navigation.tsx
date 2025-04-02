@@ -15,7 +15,9 @@ import type { SystemMode } from '@/@core/types'
 // Vars
 const tabContentList = (serverMode: SystemMode): { [key: string]: ReactElement } => ({
     Generales: <Generales serverMode={serverMode} />,
-
+    consumos: <Generales serverMode={serverMode} />,
+    recargas: <Generales serverMode={serverMode} />,
+    auditoria: <Generales serverMode={serverMode} />
 })
 
 const UserViewTab = ({ serverMode }: { serverMode: SystemMode }) => {

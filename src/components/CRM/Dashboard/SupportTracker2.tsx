@@ -153,13 +153,12 @@ const SupportTracker2 = ({ serverMode, title, subheader, headertitle, total, ser
     ]
   }
 
-
   return (
     <Card className='h-[440px]'>
       <CardHeader
         title={headertitle}
         subheader={subheader}
-        action={<OptionMenu options={['Refresh', 'Edit', 'Share']} />}
+        action={<OptionMenu options={['Refresh']} />}
       />
       <CardContent className='flex flex-col sm:flex-row items-center justify-between gap-7'>
         <div className='flex flex-col gap-6 is-full sm:is-[unset]'>
