@@ -18,6 +18,7 @@ import {
   Fade,
   ClickAwayListener,
   Paper
+  , TextField
 } from '@mui/material'
 import classNames from 'classnames'
 import { useDropzone } from 'react-dropzone'
@@ -81,6 +82,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   const { settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('');
 
   const isColorFromPrimaryConfig = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
 
@@ -141,7 +143,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
   useEffect(() => {
     if (valor.imageURL != '') {
       setImage(true)
-      console.log('hola')
+
     }
   }, [valor.imageURL])
 
@@ -313,7 +315,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
     if (field === 'direction') {
     } else {
       handleInputChange('colorWeb', value)
-      console.log(infoEmpresa.infoEmpresa[0])
+
 
       // Update settings in cookie
       updateSettings({ [field]: value })
@@ -331,7 +333,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const handlerVision = (event: any) => () => {
     event.preventDefault()
     SetUpFile('none')
-    console.log(UpFile, 'asdasd')
+
   }
 
   useEffect(() => {
@@ -408,6 +410,19 @@ const FormCompany = ({ params }: CustomizerProps) => {
     setAlert(null)
   }, 5000)
 
+  const filteredCountries = countryOptions?.filter(option =>
+    option.country.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredCities = ciudadOptions?.filter(option =>
+    option.city.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredStates = estadoOptions?.filter(option =>
+    option.region.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+
   // useEffect(() => {
   //   handleInputChange('ImagUrl', valor.imageURL)
   // }, [])
@@ -450,7 +465,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   value={infoEmpresa.infoEmpresa[0].nombre}
                   onChange={e => handleInputChange('nombre', e.target.value)}
 
-                  //className={'is-[650px]'}
+                //className={'is-[650px]'}
                 ></CustomTextField>
               </Grid>
 
@@ -464,6 +479,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='PIN Code'
                   value={infoEmpresa.infoEmpresa[0].rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
+
                 ></CustomTextField>
               </Grid>
               <Grid item xs={4} sm={6} md={4} lg={3}>
@@ -501,8 +517,30 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   value={infoEmpresa.infoEmpresa[0].pais}
                   placeholder='Countrys'
                   onChange={e => handleInputChange('pais', String(e.target.value))}
+                  onFocus={() => setSearchTerm('')}
+                  onInput={e => e.stopPropagation()}
+                  onKeyDown={e => e.stopPropagation()}
+                  onKeyDownCapture={e => e.stopPropagation()}
+                  onKeyUp={e => e.stopPropagation()}
+                  onKeyUpCapture={e => e.stopPropagation()}
+                  SelectProps={{
+                    MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                  }}
                 >
-                  {countryOptions?.map(option => (
+                  {/* Campo de búsqueda */}
+                  <MenuItem>
+                    <TextField
+                      autoFocus
+                      placeholder="Buscar..."
+                      size="small"
+                      fullWidth
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                      onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                    />
+                  </MenuItem>
+                  {filteredCountries?.map(option => (
                     <MenuItem key={option.countryId} value={option.countryId}>
                       {option.country}
                     </MenuItem>
@@ -519,8 +557,30 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='City'
                   value={infoEmpresa.infoEmpresa[0].ciudad}
                   onChange={e => handleInputChange('ciudad', String(e.target.value))}
+                  onFocus={() => setSearchTerm('')}
+                  onInput={e => e.stopPropagation()}
+                  onKeyDown={e => e.stopPropagation()}
+                  onKeyDownCapture={e => e.stopPropagation()}
+                  onKeyUp={e => e.stopPropagation()}
+                  onKeyUpCapture={e => e.stopPropagation()}
+                  SelectProps={{
+                    MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                  }}
                 >
-                  {ciudadOptions?.map(option => (
+                  {/* Campo de búsqueda */}
+                  <MenuItem>
+                    <TextField
+                      autoFocus
+                      placeholder="Buscar..."
+                      size="small"
+                      fullWidth
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                      onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                    />
+                  </MenuItem>
+                  {filteredCities?.map(option => (
                     <MenuItem key={option.cityId} value={option.cityId}>
                       {option.city}
                     </MenuItem>
@@ -537,12 +597,34 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   placeholder='State'
                   value={infoEmpresa.infoEmpresa[0].estado}
                   onChange={e => handleInputChange('estado', String(e.target.value))}
+                  onFocus={() => setSearchTerm('')}
+                  onInput={e => e.stopPropagation()}
+                  onKeyDown={e => e.stopPropagation()}
+                  onKeyDownCapture={e => e.stopPropagation()}
+                  onKeyUp={e => e.stopPropagation()}
+                  onKeyUpCapture={e => e.stopPropagation()}
+                  SelectProps={{
+                    MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                  }}
                 >
+                  {/* Campo de búsqueda */}
+                  <MenuItem>
+                    <TextField
+                      autoFocus
+                      placeholder="Buscar..."
+                      size="small"
+                      fullWidth
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                      onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                    />
+                  </MenuItem>
                   <MenuItem value=''>
                     {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                   </MenuItem>
 
-                  {estadoOptions?.map(option => (
+                  {filteredStates?.map(option => (
                     <MenuItem key={option.regionId} value={option.regionId}>
                       {option.region}
                     </MenuItem>
@@ -728,23 +810,23 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     variant='contained'
                     className={classNames('min-is-[200px]')}
                     onClick={() => {
- 
+
                       UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
-  
-                            const values = localStorage.getItem('Values');
 
-                            if (values) {
-                                const valueRequest = JSON.parse(values);
+                          const values = localStorage.getItem('Values');
 
-                                valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl; 
+                          if (values) {
+                            const valueRequest = JSON.parse(values);
 
-                                localStorage.setItem('Values', JSON.stringify(valueRequest));
-                                window.location.reload()
-                            } else {
-                                console.error('El objeto Values no existe en localStorage.');
-                            }
+                            valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl;
+
+                            localStorage.setItem('Values', JSON.stringify(valueRequest));
+                            window.location.reload()
+                          } else {
+                            console.error('El objeto Values no existe en localStorage.');
+                          }
 
 
                         })
