@@ -1,0 +1,302 @@
+'use client'
+
+import React, { useMemo, useState, useEffect } from 'react'
+import Typography from '@mui/material/Typography'
+import TablePagination from '@mui/material/TablePagination'
+import Card from '@mui/material/Card'
+import Avatar from '@mui/material/Avatar'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import type {
+  ColumnDef,
+  Row
+} from '@tanstack/react-table';
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getFilteredRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues,
+  getPaginationRowModel,
+  getSortedRowModel
+} from '@tanstack/react-table'
+
+import classnames from 'classnames'
+import tableStyles from '@core/styles/table.module.css'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { Box, Chip } from '@mui/material'
+import OptionMenu from '@/@core/components/option-menu'
+import { DeleteActivosCategoriaById } from '@/libs/RentaApi/CategoriasRequest'
+
+// Interfaz para los datos de la categoría
+interface Categoria {
+  id: number
+  empresaId: number
+  nombre: string
+  estado: string
+  descripcion: string
+  avatar?: string
+}
+
+// Props del componente
+interface CategoriaTableProps {
+  data: Categoria[]
+  searchTerm: string
+  loading: boolean
+  error: string | null
+  onDeleteSuccess?: (id: number) => void
+  onEdit?: (categoria: Categoria) => void // Nueva prop para edición
+}
+
+const columnHelper = createColumnHelper<Categoria>()
+
+const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loading, error, onDeleteSuccess, onEdit }) => {
+  const [globalFilter, setGlobalFilter] = useState<string>(searchTerm)
+
+  const [menuState, setMenuState] = useState<{
+    anchorEl: null | HTMLElement
+    rowId: null | number
+  }>({
+    anchorEl: null,
+    rowId: null
+  })
+
+  const [params, setParams] = useState<{
+    rows: number
+    page: number
+    total: string
+  }>({
+    rows: 10,
+    page: 0,
+    total: '0'
+  })
+
+  useEffect(() => {
+    setGlobalFilter(searchTerm)
+  }, [searchTerm])
+
+  useEffect(() => {
+    setParams(prev => ({
+      ...prev,
+      total: data.length.toString()
+    }))
+  }, [data])
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, rowId: number): void => {
+    event.stopPropagation()
+    setMenuState({
+      anchorEl: event.currentTarget,
+      rowId
+    })
+  }
+
+  const handleMenuClose = (): void => {
+    setMenuState({
+      anchorEl: null,
+      rowId: null
+    })
+  }
+
+  const handleMenuSelect = async (option: string, rowId: number, row: Categoria): Promise<void> => {
+    if (option === 'delete') {
+      try {
+        const response = await DeleteActivosCategoriaById(rowId)
+
+        console.log(response.message)
+
+        if (onDeleteSuccess) {
+          onDeleteSuccess(rowId)
+        }
+      } catch (err) {
+        console.error('Error al eliminar:', err.message)
+      }
+    } else if (option === 'edit' && onEdit) {
+      onEdit(row) 
+    } else {
+      throw new Error(err)
+    }
+    handleMenuClose()
+  }
+
+  const columns = useMemo<ColumnDef<Categoria, any>[]>(() => [
+    {
+      id: 'actions',
+      header: 'ACCIONES',
+      cell: ({ row }: { row: Row<Categoria> }) => {
+        const rowId = row.original.id
+
+        const options = [
+          { text: 'Editar', menuItemProps: { onClick: () => handleMenuSelect('edit', rowId, row.original) } },
+          { text: 'Ver detalles', menuItemProps: { onClick: () => handleMenuSelect('view', rowId, row.original) } },
+          { text: 'Eliminar', menuItemProps: { onClick: () => handleMenuSelect('delete', rowId, row.original) } }
+        ]
+
+        return (
+          <OptionMenu
+            icon="tabler-dots-vertical"
+            options={options}
+            iconButtonProps={{ size: 'small' }}
+          />
+        )
+      },
+      enableSorting: false
+    },
+    columnHelper.accessor('nombre', {
+      header: 'CATEGORÍA',
+      cell: ({ row }) => (
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Avatar
+            src={row.original.avatar || '/images/default-avatar.png'}
+            alt={row.original.nombre}
+            sx={{ width: 40, height: 40, mr: 2 }}
+          />
+          <Typography className="font-medium" color="text.primary">
+            {row.original.nombre}
+          </Typography>
+        </Box>
+      )
+    }),
+    columnHelper.accessor('estado', {
+      header: 'ESTADO',
+      cell: ({ row }) => (
+        <Chip
+          label={row.original.estado}
+          color={row.original.estado === 'Activo' ? 'success' : 'default'}
+          size="small"
+          sx={{
+            fontWeight: 500,
+            textTransform: 'capitalize',
+            fontSize: '0.75rem'
+          }}
+        />
+      )
+    }),
+    columnHelper.accessor('descripcion', {
+      header: 'DESCRIPCIÓN',
+      cell: ({ row }) => (
+        <Typography className="font-medium" color="text.primary">
+          {row.original.descripcion}
+        </Typography>
+      )
+    })
+  ], [menuState.anchorEl, menuState.rowId, onEdit])
+
+  const table = useReactTable({
+    data,
+    columns,
+    state: {
+      globalFilter
+    },
+    initialState: {
+      pagination: {
+        pageSize: params.rows
+      }
+    },
+    globalFilterFn: (row, columnId, value) => {
+      const itemRank = rankItem(String(row.getValue(columnId)), String(value))
+      return itemRank.passed
+    },
+    onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getCoreRowModel: getCoreRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues()
+  })
+
+  return (
+    <Card>
+      <div className="overflow-x-auto">
+        <table className={tableStyles.table}>
+          <thead>
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <div
+                        className={classnames({
+                          'flex items-center': header.column.getIsSorted(),
+                          'cursor-pointer select-none': header.column.getCanSort()
+                        })}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {{
+                          asc: <i className="tabler-chevron-up text-xl" />,
+                          desc: <i className="tabler-chevron-down text-xl" />
+                        }[header.column.getIsSorted() as string] ?? null}
+                      </div>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                  <Typography>Cargando categorías...</Typography>
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                  <Typography color="error">{error}</Typography>
+                </td>
+              </tr>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                  No hay datos disponibles
+                </td>
+              </tr>
+            ) : (
+              table
+                .getRowModel()
+                .rows.slice(0, table.getState().pagination.pageSize)
+                .map(row => (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      <TablePagination
+        component={() => (
+          <TablePaginationComponentv2
+            table={table}
+            total={Number(params.total)}
+            onChange={(newPage: number) => setParams(prev => ({ ...prev, page: newPage }))}
+            selectedPage={params.page}
+          />
+        )}
+        count={data.length}
+        rowsPerPage={table.getState().pagination.pageSize}
+        page={table.getState().pagination.pageIndex}
+        onPageChange={(_, page: number) => {
+          table.setPageIndex(page)
+          setParams(prev => ({ ...prev, page }))
+        }}
+        onRowsPerPageChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+          const newSize = Number(e.target.value)
+          table.setPageSize(newSize)
+          setParams(prev => ({ ...prev, rows: newSize }))
+        }}
+      />
+    </Card>
+  )
+}
+
+export default CategoriaTable

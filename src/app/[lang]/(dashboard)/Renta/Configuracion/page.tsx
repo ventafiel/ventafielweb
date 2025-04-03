@@ -1,6 +1,7 @@
 'use client'
 
 import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/ConfiguracionTipoNegocio'
+
 //import TabServicios from '@/components/Reservaciones/Configuracion/TabServicios'
 //import TabServiciosEmpresarial from '@/components/Reservaciones/Configuracion/TabServicosEmpresarial'
 import { useTour } from '@reactour/tour'
@@ -27,14 +28,14 @@ const ConfiguracionReservaciones = () => {
     if(UserInfo != undefined)
     switch (UserInfo) {
       case 0:
-        return <TabConfiguracion></TabConfiguracion>
+        return <TabConfiguracion/>
     //   case 1:
     //     return <TabServicios></TabServicios>
     //   case 2:
     //     return <TabServiciosEmpresarial></TabServiciosEmpresarial>
     }
     else 
-    return <ConfiguracionTipoNegocio />
+    return <TabConfiguracion/>
 
   }
 
