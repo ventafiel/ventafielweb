@@ -109,7 +109,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm }) => {
     {
       id: 'actions',
       header: 'ACTION',
-      cell: ({ row }) => {
+      cell: ({ row }: { row: any }) => {
         const rowId = row.original.id
 
         const options = [

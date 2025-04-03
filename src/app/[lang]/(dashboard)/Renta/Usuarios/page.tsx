@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import MenuItem from '@mui/material/MenuItem'
@@ -28,6 +26,7 @@ export type Usuario = {
 
 const UsuariosPage = () => {
   const [searchTerm, setSearchTerm] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [totalUsuarios, setTotalUsuarios] = useState(0)
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [loading, setLoading] = useState(true)
@@ -46,12 +45,12 @@ const UsuariosPage = () => {
     { id: 9, nombre: 'carlos', correo: 'carineroz31@gmail.com', telefono: '809-123-4567', direccion: 'carlos', habilitado: true, avatar: 'https://via.placeholder.com/40' },
   ]
 
-  // Simulate fetching data
+
   const fetchUsuarios = async () => {
     try {
       setLoading(true)
       setError(null)
-      // Simulate API call with mock data
+      
       setTimeout(() => {
         setUsuarios(mockUsuarios)
         setTotalUsuarios(mockUsuarios.length)
@@ -100,7 +99,8 @@ const UsuariosPage = () => {
 
   const handleCreateUsuario = () => {
     console.log('Crear usuario...')
-    // Add logic to create a new user (e.g., open a modal or redirect to a form)
+
+    //TODO CREAR USUARIO
   }
 
   return (

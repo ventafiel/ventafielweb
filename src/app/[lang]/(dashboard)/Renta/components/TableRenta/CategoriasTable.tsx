@@ -8,7 +8,8 @@ import Avatar from '@mui/material/Avatar'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import type {
   ColumnDef,
-  Row
+  Row,
+  Table
 } from '@tanstack/react-table';
 import {
   createColumnHelper,
@@ -84,13 +85,13 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
     }))
   }, [data])
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, rowId: number): void => {
-    event.stopPropagation()
-    setMenuState({
-      anchorEl: event.currentTarget,
-      rowId
-    })
-  }
+  // const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, rowId: number): void => {
+  //   event.stopPropagation()
+  //   setMenuState({
+  //     anchorEl: event.currentTarget,
+  //     rowId
+  //   })
+  // }
 
   const handleMenuClose = (): void => {
     setMenuState({
@@ -110,13 +111,19 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
           onDeleteSuccess(rowId)
         }
       } catch (err) {
-        console.error('Error al eliminar:', err.message)
+        if (err instanceof Error) {
+          throw new Error(`Error al eliminar: ${err.message}`)
+        }
+
+        throw new Error('Error desconocido al eliminar')
       }
     } else if (option === 'edit' && onEdit) {
       onEdit(row) 
     } else {
-      throw new Error(err)
+      throw new Error('Opción no válida en handleMenuSelect')
+
     }
+
     handleMenuClose()
   }
 
@@ -196,6 +203,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
     },
     globalFilterFn: (row, columnId, value) => {
       const itemRank = rankItem(String(row.getValue(columnId)), String(value))
+
       return itemRank.passed
     },
     onGlobalFilterChange: setGlobalFilter,
@@ -205,7 +213,16 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
     getCoreRowModel: getCoreRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getFacetedMinMaxValues: getFacetedMinMaxValues(),
+   filterFns: {
+  fuzzy: (row, columnId, value, addMeta) => {
+    const itemRank = rankItem(String(row.getValue(columnId)), value)
+    
+    addMeta({ itemRank })
+
+    return itemRank.passed
+  }
+}
   })
 
   return (
@@ -274,9 +291,9 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         </table>
       </div>
       <TablePagination
-        component={() => (
+         component={() => (
           <TablePaginationComponentv2
-            table={table}
+            table={table as unknown as Table<unknown>}
             total={Number(params.total)}
             onChange={(newPage: number) => setParams(prev => ({ ...prev, page: newPage }))}
             selectedPage={params.page}
@@ -291,6 +308,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         }}
         onRowsPerPageChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           const newSize = Number(e.target.value)
+          
           table.setPageSize(newSize)
           setParams(prev => ({ ...prev, rows: newSize }))
         }}

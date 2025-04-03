@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid'
-import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import MenuItem from '@mui/material/MenuItem'
@@ -28,13 +27,14 @@ export type Activo = {
 
 const ActivoPage = () => {
     const [searchTerm, setSearchTerm] = useState('')
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [totalActivos, setTotalActivos] = useState(0)
     const [activos, setActivos] = useState<Activo[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [estadoFilter, setEstadoFilter] = useState('Todos')
 
-    // Fictitious data for the table with avatar placeholder
+   
     const mockActivos: Activo[] = [
         { id: 1, numero: '001', nombre: 'Vehículos', categoria: 'Celebra con', precio: '$5,000', estado: 'Activo', descripcion: 'Vehículo de transporte', avatar: 'https://via.placeholder.com/40' },
         { id: 2, numero: '002', nombre: 'Mobiliario', categoria: 'Celebra con', precio: '$2,500', estado: 'Inactivo', descripcion: 'Muebles de oficina', avatar: 'https://via.placeholder.com/40' },
@@ -43,7 +43,7 @@ const ActivoPage = () => {
         { id: 5, numero: '005', nombre: 'Herramientas', categoria: 'Celebra con', precio: '$1,200', estado: 'Inactivo', descripcion: 'Herramientas de trabajo', avatar: 'https://via.placeholder.com/40' },
     ]
 
-    // Simulate fetching data
+
     const fetchActivos = async () => {
         try {
             setLoading(true)

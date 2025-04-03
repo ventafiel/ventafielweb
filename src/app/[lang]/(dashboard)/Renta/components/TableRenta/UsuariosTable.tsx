@@ -44,6 +44,7 @@ export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(String(row.getValue(columnId)), String(value))
   
   addMeta({ itemRank })
+
   return itemRank.passed
 }
 
@@ -160,7 +161,7 @@ const UsuariosTable: React.FC<UsuariosTableProps> = ({ data, searchTerm }) => {
     {
       id: 'actions',
       header: '',
-      cell: ({ row }) => (
+      cell: ({ row }: { row: any }) => (
         <div>
           <IconButton onClick={(event) => handleMenuOpen(event, row.original.id)}>
             <MoreVertIcon />

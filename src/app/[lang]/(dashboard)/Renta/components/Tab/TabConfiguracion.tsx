@@ -24,6 +24,7 @@ const TabConfiguracion = () => {
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetDisponibilidad, UserInfo.empresaId)
   const [value, setValue] = useState('one')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [Data, SetData] = useState(DataRequest as Resultados)
 
   const handleChange = (event: SyntheticEvent, newValue: string) => {

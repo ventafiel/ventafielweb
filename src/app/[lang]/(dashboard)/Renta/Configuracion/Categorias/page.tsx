@@ -40,7 +40,8 @@ const CreateCategoriaDialog = memo(
     open,
     onClose,
     onSubmit,
-    empresaId,
+
+    /*empresaId,*/
     error,
     isCreating
   }: {
@@ -327,7 +328,8 @@ const CategoriasPage: React.FC = () => {
       setEditCategoria(null)
       setError(null)
     } catch (err) {
-      setError(`No se pudo actualizar la categoría: ${err.message}`)
+      setError(`No se pudo actualizar la categoría: ${String(err)}`)
+  
     } finally {
       setIsEditing(false)
     }
