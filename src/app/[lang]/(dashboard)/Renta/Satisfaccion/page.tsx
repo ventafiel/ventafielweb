@@ -1,5 +1,5 @@
 
-import Satisfaccion from '@/components/Renta/SatisfaccionP'
+import Satisfaccion from '@/components/Renta/Satisfaccion'
 import React from 'react'
 
 const page = () => {
