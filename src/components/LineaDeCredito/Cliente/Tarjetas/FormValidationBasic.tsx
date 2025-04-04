@@ -15,7 +15,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
-import { MenuItem, Switch } from '@mui/material'
+import { Alert, MenuItem, Switch } from '@mui/material'
 import { useEffect, useState } from 'react'
 
 import type { ModificarTarjeta } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
@@ -41,6 +41,10 @@ type SubGrupo = {
 }
 
 const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
@@ -110,10 +114,11 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
         clienteid: Values.clienteId,
         tarjetaid: tarjetaNav.tarjetaid
       })
-        .then((res) => {
-          if (res) {
-            alert('Tarjeta Actualizada')
-            getInfo()
+        .then((resp) => {
+          if (String(resp).includes("correctamente")) {
+            setAlert({ message: resp, severity: 'success' })
+          } else {
+            setAlert({ message: resp, severity: 'warning' })
           }
         })
     } catch (error) {
@@ -146,6 +151,25 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
   return (
     <>
       <div>
+        {alert && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 9999,
+              padding: '10px',
+              display: 'flex',
+              justifyContent: 'center',
+              pointerEvents: 'none'
+            }}
+          >
+            <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+              {alert.message}
+            </Alert>
+          </div>
+        )}
         <Card>
           <div className='flex justify-between'>
             <CardHeader title='Información General' />
