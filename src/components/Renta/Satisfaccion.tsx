@@ -63,11 +63,11 @@ function Satisfaccion() {
   // ]
 
   useEffect(() => {
-    // const params = {
-    //   empresaid: valor.empresaId
-    // }
+    const params = {
+      empresaid: valor.empresaId
+    }
 
-    CountReviews({})
+    CountReviews(params)
       .then(result => {
         setTotalOpiniones(result[0])
       })
@@ -77,11 +77,11 @@ function Satisfaccion() {
   }, [valor.empresaId])
 
   useEffect(() => {
-    // const params = {
-    //   empresaid: valor.empresaId
-    // }
+    const params = {
+      empresaid: valor.empresaId
+    }
 
-    CountReviewsByWeek({})
+    CountReviewsByWeek(params)
       .then(result => {
         setTotalOpinionesSemanal(result[0])
       })
@@ -91,11 +91,11 @@ function Satisfaccion() {
   }, [valor.empresaId])
 
   useEffect(() => {
-    // const params = {
-    //   empresaid: valor.empresaId
-    // }
+    const params = {
+      empresaid: valor.empresaId
+    }
 
-    CountReviewsByStars({})
+    CountReviewsByStars(params)
       .then((result: StarCount[]) => {
         // Especifica que result es un array de StarCount
         // Usar reduce con tipos especificados
