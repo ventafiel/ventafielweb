@@ -55,8 +55,8 @@ import { CircularProgress, Grid } from '@mui/material'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { ReporteConsumosTarjeta, ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
-import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { ThemeColor } from '@/@core/types'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
 declare module '@tanstack/table-core' {

@@ -2,7 +2,7 @@
 import Typography from '@mui/material/Typography'
 import { Grid, CircularProgress } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -14,8 +14,6 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { EventoTarjeta } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
 
-// React Imports
-import { useMemo } from 'react'
 
 // Next Imports
 
@@ -252,12 +250,12 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                     </DialogCloseButton>
                 </DialogTitle>
 
-                <DialogContent>
+                <DialogContent className='overflow-hidden'>
                     <CardContent className='flex justify-center flex-col '>
                         <Grid container spacing={2}>
                             <Grid item xs={3} sm={3} md={3}>
                                 <MonthSelector2
-                                    language={String(params.lang)}
+                                    language={String(params?.lang)}
                                     onMonthChange={
                                         (e) => {
                                             setMonth(e)
@@ -270,12 +268,12 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                             </Grid>
                         </Grid>
                     </CardContent>
-                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-10'>
-                        <Grid item xs={12} sm={12} md={12}>
+                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-10' sx={{ width: '100%' }}>
+                        <Grid item xs={12} sm={12} md={12} sx={{ width: '100%' }}>
                             <Card sx={{ width: '100%' }}>
-                                <div style={{ maxHeight: '400px', overflowY: 'auto' }}> {/* Scroll vertical */}
-                                    <div className='overflow-x-auto'>
-                                        <table className={tableStyles.table}>
+                                <div style={{ maxHeight: '400px', overflowY: 'auto', width: '100%' }}> {/* Scroll vertical */}
+                                    <div className='overflow-x-auto' style={{ width: '100%' }}>
+                                        <table className={tableStyles.table} style={{ width: '100%' }}>
                                             <thead>
                                                 {table.getHeaderGroups().map(headerGroup => (
                                                     <tr key={headerGroup.id}>
@@ -315,8 +313,7 @@ const DialogAuditoriaEstado = ({ open, onClose, tarjetaId }: Prop) => {
                                                 <tbody>
                                                     {table
                                                         .getRowModel()
-                                                        .rows/*.slice(0, table.getState().pagination.pageSize)*/ // Elimina esto para mostrar todos los registros
-                                                        .map(row => {
+                                                        .rows.map(row => {
                                                             return (
                                                                 <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                                                                     {row.getVisibleCells().map(cell => (
