@@ -148,6 +148,13 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
     getSubGrupos()
   }, [tarjeta.grupoid])
 
+  setTimeout(() => {
+    if (alert) {
+      setAlert(null)
+    }
+  }, 5000)
+
+
   return (
     <>
       <div>
