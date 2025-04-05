@@ -14,6 +14,10 @@ import { useForm, Controller } from 'react-hook-form'
 
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { InputLabel } from '@mui/material'
+import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
+import { useState } from 'react'
+import { EditorState } from 'draft-js'
 
 // Styled Component Imports
 
@@ -40,6 +44,7 @@ const ActivoInfo = () => {
     })
 
     const onSubmit = () => toast.success('Form Submitted')
+    const [descriptionValue,] = useState(EditorState.createEmpty())
 
     return (
         <Card>
@@ -96,20 +101,17 @@ const ActivoInfo = () => {
                             />
                         </Grid>
                         <Grid item xs={12}>
-                            <Controller
-                                name='description'
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        rows={8}
-                                        fullWidth
-                                        multiline
-                                        label='Description (Optional)'
-                                        placeholder='Keep your account secure with authentication step.'
+                            <div className='flex items-center justify-between'>
+                                <div className='flex flex-col gap-2'>
+                                    <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
+                                        {`Description (Optional)`}
+                                    </InputLabel>
+                                    <AppReactDraftWysiwyg
+                                        editorState={descriptionValue}
+                                        onEditorStateChange={() => { }}
                                     />
-                                )}
-                            />
+                                </div>
+                            </div>
                         </Grid>
                     </Grid>
                 </form>
