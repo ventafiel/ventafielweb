@@ -10,11 +10,9 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-
 import TablePagination from '@mui/material/TablePagination'
-
+import Menu from '@mui/material/Menu'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -35,13 +33,14 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { GetOrdenes } from '@/libs/Renta/ordenes'
 
 // Type Imports
 // import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import CustomTextField from '@core/components/mui/TextField'
 
-import type { Consumos } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
+
 
 // Style Imports
 
@@ -50,14 +49,15 @@ import { CircularProgress, Grid } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
-
 // import { useAtom } from 'jotai'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { ReporteConsumosTarjeta, ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
+
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { ThemeColor } from '@/@core/types'
-
+import type { OrdenRenta } from '@/types/apps/Renta/Clientes'
+import OptionMenu from '@/@core/components/option-menu'
+import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -68,7 +68,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = Consumos & {
+type TerminalsTypeWithAction = OrdenRenta & {
     action?: string
 }
 
@@ -92,7 +92,8 @@ const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const clienteId = valor.clienteId
-    const [data, setData] = useState<Consumos[]>([])
+    const empresaId = valor.empresaId
+    const [data, setData] = useState<OrdenRenta[]>([])
 
     // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
     // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
@@ -118,6 +119,7 @@ const TableSupport = () => {
         empresaid: valor.empresaId
     }
 
+
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
         totalConsumosPorMeses: 0,
         creditoCard: 0,
@@ -126,281 +128,281 @@ const TableSupport = () => {
 
     })
 
+    // const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    // const [selectedRow, setSelectedRow] = useState<string | null>(null);
+
+    // const handleMenuClick = (event: React.MouseEvent<HTMLElement>, rowId: string) => {
+    //     setAnchorEl(event.currentTarget);
+    //     setSelectedRow(rowId);
+    // };
+
+    // const handleMenuClose = () => {
+    //     setAnchorEl(null);
+    //     setSelectedRow(null);
+    // };
+
     useEffect(() => { }, [])
 
+    const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
+        // {
+        //     id: 'select',
+        //     header: ({ table }) => (
+        //         <Checkbox
+        //             {...{
+        //                 checked: table.getIsAllRowsSelected(),
+        //                 indeterminate: table.getIsSomeRowsSelected(),
+        //                 onChange: table.getToggleAllRowsSelectedHandler()
+        //             }}
+        //         />
+        //     ),
+        //     cell: ({ row }) => (
+        //         <Checkbox
+        //             {...{
+        //                 checked: row.getIsSelected(),
+        //                 disabled: !row.getCanSelect(),
+        //                 indeterminate: row.getIsSomeSelected(),
+        //                 onChange: row.getToggleSelectedHandler()
+        //             }}
+        //         />
+        //     )
+        // },
+        columnHelper.accessor('actions', {
+            header: 'Acciones',
+            cell: ({ row }) => {
+                // eslint-disable-next-line react-hooks/rules-of-hooks
+                const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
 
-    const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
-        () => [
-            {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
-                cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
-                    />
-                )
-            },
+                const handleOpen = (event: React.MouseEvent<HTMLLIElement>) => {
+                    setAnchorEl(event.currentTarget)
+                }
 
-            columnHelper.accessor('ncf', {
-                header: 'Numero',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.ncf}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
+                const handleClose = () => {
+                    setAnchorEl(null)
+                }
+
+                return (
+                    <div className="relative">
+                        <OptionMenu
+                            iconClassName="text-[22px] text-textSecondary"
+                            options={[
+                                {
+                                    text: 'Modificar',
+                                    icon: 'tabler-edit text-[22px]',
+                                    menuItemProps: {
+                                        onClick: () => console.log('Modificar', row.original)
+                                    }
+                                },
+                                {
+                                    text: 'Estado de Orden >',
+                                    icon: 'tabler-truck text-[22px]',
+                                    menuItemProps: {
+                                        onClick: handleOpen,
+                                    }
+                                },
+                                {
+                                    text: 'Eliminar',
+                                    icon: 'tabler-trash text-[22px]',
+                                    menuItemProps: {
+                                        onClick: () => console.log('Eliminar', row.original)
+                                    }
+                                }
+                            ]}
+                        />
+
+                        {/* Submenú Estado de Orden */}
+                        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} onMouseLeave={handleClose}>
+                            <MenuItem
+                                onClick={() => {
+                                    const updatedData = data.map(item => {
+                                        if (item === row.original) {
+                                            return { ...item, status: 'Listo para Recoger' };
+                                        }
+
+                                        return item;
+                                    });
+
+                                    setData(updatedData);
+                                    handleClose();
+                                }}
+                                className="bg-[#d6f4f7] text-[#00bad1]"
+                            >
+                                Listo para Recoger
+                            </MenuItem>
+
+                            <MenuItem
+                                onClick={() => {
+                                    const updatedData = data.map(item => {
+                                        if (item === row.original) {
+                                            return { ...item, status: 'En salida para Entrega' };
+                                        }
+
+                                        return item;
+                                    });
+
+                                    setData(updatedData);
+                                    handleClose();
+                                }}
+                                className="bg-[#d2dcff] text-[#436cff]"
+                            >
+                                En salida para Entrega
+                            </MenuItem>
+
+                            <MenuItem
+                                onClick={() => {
+                                    const updatedData = data.map(item => {
+                                        if (item === row.original) {
+                                            return { ...item, status: 'Despachado' };
+                                        }
+
+                                        return item;
+                                    });
+
+                                    setData(updatedData);
+                                    handleClose();
+                                }}
+                                className="bg-[#ffefe1] text-[#ff9f43]"
+                            >
+                                Despachado
+                            </MenuItem>
+
+                            <MenuItem
+                                onClick={() => {
+                                    const updatedData = data.map(item => {
+                                        if (item === row.original) {
+                                            return { ...item, status: 'Entregado' };
+                                        }
+
+                                        return item;
+                                    });
+
+                                    setData(updatedData);
+                                    handleClose();
+                                }}
+                                className="bg-[#dcf6e8] text-[#28c76f]"
+                            >
+                                Entregado
+                            </MenuItem>
+                        </Menu>
                     </div>
                 )
-            }),
-            columnHelper.accessor('terminal_nombre', {
-                header: 'Terminal',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.terminal_nombre}
-                            </Typography>
-                        </div>
+            }
+        }),
+        columnHelper.accessor('status', {
+            header: 'Estado',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.status}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('fecha', {
-                header: 'Fecha',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.fecha ? row.original.fecha.split('T')[0] : ''}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('activoId', {
+            header: 'Numero',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.activoId}
+                        </Typography>
+                        {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                     </div>
-                )
-            }),
-            columnHelper.accessor('rnc_cliente', {
-                header: 'RNC',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.rnc_cliente}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('clienteId', {
+            header: 'Terminal',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.clienteId}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('valor', {
-                header: 'Valor',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.valor}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('fecha', {
+            header: 'Fecha',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.fecha ? row.original.fecha.split('T')[0] : ''}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('nombre_cliente', {
-                header: 'Nombre',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombre_cliente}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('descuento', {
+            header: 'RNC',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.descuento}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('referencia', {
-                header: 'Referencia',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.referencia}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('factura', {
+            header: 'Valor',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.factura}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('nombre_tarjeta', {
-                header: 'Tarjeta Habiente',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombre_tarjeta}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('id', {
+            header: 'Nombre',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.id}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('Identificacion', {
-                header: 'Identificación',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.Identificacion}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('monto', {
+            header: 'Referencia',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.monto}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('producto', {
-                header: 'Producto Consumo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.producto}
-                            </Typography>
-                        </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('notes', {
+            header: 'Tarjeta Habiente',
+            cell: ({ row }) => (
+                <div className='flex items-center gap-3'>
+                    <div className='flex flex-col'>
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.notes}
+                        </Typography>
                     </div>
-                )
-            }),
-            columnHelper.accessor('tarjetaid', {
-                header: 'Tarjeta',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.tarjetaid}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('cantidad', {
-                header: 'Cantidad Consumo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.cantidad}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('monto', {
-                header: 'Monto',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.monto}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('itbis', {
-                header: 'Impuesto',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.itbis}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('total', {
-                header: 'Total',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.total}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('operario', {
-                header: 'Operario',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.operario}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('grupo', {
-                header: 'Grupo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.grupo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('Kilometraje', {
-                header: 'Kilometraje',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.Kilometraje}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('rendimiento', {
-                header: 'Rendimiento',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.rendimiento}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('status', {
-                header: 'Estado',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.status}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-        ],
-        []
-    )
+                </div>
+            )
+        }),
+
+
+    ], [])
+
 
     const table = useReactTable({
-        data: data as Consumos[],
+        data: data as OrdenRenta[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -427,8 +429,6 @@ const TableSupport = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-
-
     interface TotalCardsResponse {
         totalConsumosPorMeses: number
         creditoCard: number
@@ -436,34 +436,13 @@ const TableSupport = () => {
         ticketCard: number
     }
 
-
     const fetchData = async () => {
         try {
 
-            const nuevosFiltros = {
-                ...filtros,
+            const res = await GetOrdenes(empresaId);
 
-                // fecha_desde: fecha_desde.toISOString().split('T')[0],
-                // fecha_hasta: fecha_hasta.toISOString().split('T')[0],
-                offSet: page,
-                pageSize: rows
-            };
+            setData(res as OrdenRenta[]);
 
-            setFiltros(nuevosFiltros);
-
-
-            const response = await ReporteConsumosTarjeta(nuevosFiltros);
-
-            if (!response || !response.consumos) {
-                setData([]);
-                setTotal(0);
-
-                return;
-
-            }
-
-            setData(response.consumos as Consumos[]);
-            setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err);
             setData([]);
@@ -472,7 +451,6 @@ const TableSupport = () => {
     };
 
     const fetchdatacard = async () => {
-
         try {
             const response = await ReporteConsumosTarjetasCards(paramsCard);
 
@@ -486,8 +464,6 @@ const TableSupport = () => {
             console.error("Error fetching data:", err);
         }
     }
-
-
 
     useEffect(() => {
         fetchData();
@@ -543,7 +519,6 @@ const TableSupport = () => {
 
     return (
         <div>
-
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
                     {data2.map((item, index) => (
@@ -666,7 +641,7 @@ const TableSupport = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {data.length === 0 ? (
+                                        {(data?.length ?? 0) === 0 ? (
                                             <Typography variant='h6' color='textSecondary'>
                                                 NO DATA FOUND
                                             </Typography>
@@ -696,7 +671,6 @@ const TableSupport = () => {
                 </div>
                 <TablePagination
                     component={() =>
-
                         <TablePaginationComponentv2
                             table={table}
                             total={total}
