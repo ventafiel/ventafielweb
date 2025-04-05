@@ -300,7 +300,7 @@ const TableSupport = () => {
             )
         }),
         columnHelper.accessor('activoId', {
-            header: 'Numero',
+            header: 'Activo id',
             cell: ({ row }) => (
                 <div className='flex items-center gap-3'>
                     <div className='flex flex-col'>
@@ -313,7 +313,7 @@ const TableSupport = () => {
             )
         }),
         columnHelper.accessor('clienteId', {
-            header: 'Terminal',
+            header: 'Cliente id',
             cell: ({ row }) => (
                 <div className='flex items-center gap-3'>
                     <div className='flex flex-col'>
@@ -337,7 +337,7 @@ const TableSupport = () => {
             )
         }),
         columnHelper.accessor('descuento', {
-            header: 'RNC',
+            header: 'Descuento',
             cell: ({ row }) => (
                 <div className='flex items-center gap-3'>
                     <div className='flex flex-col'>
@@ -349,7 +349,7 @@ const TableSupport = () => {
             )
         }),
         columnHelper.accessor('factura', {
-            header: 'Valor',
+            header: 'Factura',
             cell: ({ row }) => (
                 <div className='flex items-center gap-3'>
                     <div className='flex flex-col'>
@@ -360,20 +360,8 @@ const TableSupport = () => {
                 </div>
             )
         }),
-        columnHelper.accessor('id', {
-            header: 'Nombre',
-            cell: ({ row }) => (
-                <div className='flex items-center gap-3'>
-                    <div className='flex flex-col'>
-                        <Typography className='font-medium' color='text.primary'>
-                            {row.original.id}
-                        </Typography>
-                    </div>
-                </div>
-            )
-        }),
         columnHelper.accessor('monto', {
-            header: 'Referencia',
+            header: 'Monto',
             cell: ({ row }) => (
                 <div className='flex items-center gap-3'>
                     <div className='flex flex-col'>
@@ -385,7 +373,7 @@ const TableSupport = () => {
             )
         }),
         columnHelper.accessor('notes', {
-            header: 'Tarjeta Habiente',
+            header: 'Nota',
             cell: ({ row }) => (
                 <div className='flex items-center gap-3'>
                     <div className='flex flex-col'>
