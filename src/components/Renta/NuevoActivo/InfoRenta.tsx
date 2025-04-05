@@ -15,21 +15,14 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import { MenuItem } from '@mui/material'
 
-type FormDataType = {
-    rentalPrice: string
-    depositAmount: string
-    includesTax: boolean
-    inStock: boolean
+interface props {
+    onModalidadRentaChange: (value: string) => void
+    onTiempoMinimoRentaChange: (value: number) => void
 }
 
-const InfoRenta = () => {
-    // States
-    const [formData, setFormData] = useState<FormDataType>({
-        rentalPrice: '',
-        depositAmount: '',
-        includesTax: false,
-        inStock: true
-    })
+const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props) => {
+    const [modalidadRenta, setModalidadRenta] = useState('H')
+    const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState('')
 
     return (
         <Card>
@@ -42,8 +35,11 @@ const InfoRenta = () => {
                             select
                             label='Modalidad de Renta'
                             placeholder='Price'
-                            value={'H'}
-                            onChange={e => setFormData({ ...formData, rentalPrice: e.target.value })}
+                            value={modalidadRenta}
+                            onChange={(e) => {
+                                setModalidadRenta(e.target.value);
+                                onModalidadRentaChange(e.target.value)
+                            }}
                         >
                             <MenuItem value="H">Horas</MenuItem>
                         </CustomTextField>
@@ -51,11 +47,13 @@ const InfoRenta = () => {
                     <Grid item xs={12} sm={6}>
                         <CustomTextField
                             fullWidth
-                            disabled
                             label='Tiempo mínimo para renta'
                             placeholder='Price'
-                            value={'2'}
-                            onChange={e => setFormData({ ...formData, depositAmount: e.target.value })}
+                            value={tiempoMinimoRenta}
+                            onChange={(e) => {
+                                setTiempoMinimoRenta(e.target.value);
+                                onTiempoMinimoRentaChange(Number(e.target.value));
+                            }}
                         />
                     </Grid>
                 </Grid>

@@ -18,21 +18,18 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import { Checkbox, FormControlLabel, Switch } from '@mui/material'
 
-type FormDataType = {
-    rentalPrice: string
-    depositAmount: string
-    includesTax: boolean
-    inStock: boolean
+interface Props {
+    onPrecioChange: (value: number) => void
+    onMontoDepositoChange: (value: number) => void
+    onInStockChange: (value: boolean) => void
+    onPrecioIncluyeImpuestoChange: (value: boolean) => void
 }
 
-const Precio = () => {
-    // States
-    const [formData, setFormData] = useState<FormDataType>({
-        rentalPrice: '',
-        depositAmount: '',
-        includesTax: false,
-        inStock: true
-    })
+const Precio = ({ onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange }: Props) => {
+    const [precio, setPrecio] = useState(0)
+    const [montoDeposito, setMontoDeposito] = useState(0)
+    const [inStock, setInStock] = useState(false)
+    const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false)
 
     return (
         <Card>
@@ -42,27 +39,38 @@ const Precio = () => {
                     <Grid item xs={12} sm={6}>
                         <CustomTextField
                             fullWidth
+                            inputProps={{ type: 'number' }}
                             label='Precio de Renta'
                             placeholder='Price'
-                            value={formData.rentalPrice}
-                            onChange={e => setFormData({ ...formData, rentalPrice: e.target.value })}
+                            value={precio}
+                            onChange={(e) => {
+                                setPrecio(Number(e.target.value));
+                                onPrecioChange(Number(e.target.value));
+                            }}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
                         <CustomTextField
+                            inputProps={{ type: 'number' }}
                             fullWidth
                             label='Monto de Deposito'
                             placeholder='Price'
-                            value={formData.depositAmount}
-                            onChange={e => setFormData({ ...formData, depositAmount: e.target.value })}
+                            value={montoDeposito}
+                            onChange={e => {
+                                setMontoDeposito(Number(e.target.value))
+                                onMontoDepositoChange(Number(e.target.value));
+                            }}
                         />
                     </Grid>
                     <Grid item xs={12}>
                         <FormControlLabel
                             control={
                                 <Checkbox
-                                    checked={formData.includesTax}
-                                    onChange={e => setFormData({ ...formData, includesTax: e.target.checked })}
+                                    checked={precioIncluyeImpuesto}
+                                    onChange={e => {
+                                        setPrecioIncluyeImpuesto(e.target.checked)
+                                        onPrecioIncluyeImpuestoChange(e.target.checked);
+                                    }}
                                 />
                             }
                             label={
@@ -82,8 +90,11 @@ const Precio = () => {
                     </Grid>
                     <Grid item>
                         <Switch
-                            checked={formData.inStock}
-                            onChange={e => setFormData({ ...formData, inStock: e.target.checked })}
+                            checked={inStock}
+                            onChange={e => {
+                                setInStock(e.target.checked);
+                                onInStockChange(e.target.checked);
+                            }}
                         />
                     </Grid>
                 </Grid>
