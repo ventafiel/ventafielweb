@@ -83,3 +83,5 @@ export const Suscripciones = 'https://subscripciones.api.tennosbusiness.com/api'
 export const CardNetApi = 'https://cardnet-api.api.tennosbusiness.com/api'
 
 export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
+
+export const RentaApi = 'https://renta.api.tennosbusiness.com/api'

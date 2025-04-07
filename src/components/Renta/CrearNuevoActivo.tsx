@@ -10,7 +10,7 @@ import Organizacion from './NuevoActivo/Organizacion'
 import { CreateActivo, SaveImage } from '@/libs/Renta/Activo'
 import { isObject } from '@mui/x-data-grid/internals'
 
-const CrearNuevoActivo = () => {
+const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [nombre, setNombre] = useState('');
   const [codigoSerial, setCodigoSerial] = useState('');
   const [referenciaPlaca, setReferenciaPlaca] = useState('');
@@ -71,6 +71,7 @@ const CrearNuevoActivo = () => {
           imageUrl: await getURL(),
           activoId: resp.id
         })
+        setTimeout(onBack, 2000)
 
       } else {
         setAlert({ message: 'Ha ocurrido un error', severity: 'error' })
@@ -134,7 +135,7 @@ const CrearNuevoActivo = () => {
         </Grid>
         <Grid item>
           <Box display='flex' gap={2}>
-            <Button variant='tonal' color='secondary'>Descartar</Button>
+            <Button variant="tonal" color="secondary" onClick={onBack}>Descartar</Button>
             <Button variant='tonal' color='primary' onClick={() => { CrearActivo() }}>Guardar Activo</Button>
             <Button variant='contained' color='primary'>Publicar Activo</Button>
           </Box>
