@@ -15,3 +15,40 @@ export const CreateActivo = async params => {
     throw new Error(err)
   }
 }
+
+export const SaveImage = async params => {
+  try {
+    const response = await fetch(`${renta}/Activo/SaveImage`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        activoId: params.activoId,
+        imageUrl: params.imageUrl
+      }),
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return await response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const GetAllActivoCategoriaByEmpresaId = async params => {
+  try {
+    const response = await fetch(
+      `${renta}/ActivoCategoria/GetAllActivoCategoriaByEmpresaId?empresaId=${params.empresaId}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return await response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}

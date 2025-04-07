@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -26,10 +26,15 @@ interface Props {
 }
 
 const Precio = ({ onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange }: Props) => {
-    const [precio, setPrecio] = useState(0)
-    const [montoDeposito, setMontoDeposito] = useState(0)
-    const [inStock, setInStock] = useState(false)
-    const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false)
+    const [precio, setPrecio] = useState(1)
+    const [montoDeposito, setMontoDeposito] = useState(1)
+    const [inStock, setInStock] = useState(true)
+    const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(true)
+
+    useEffect(() => {
+        onPrecioChange(1)
+        onMontoDepositoChange(1)
+    }, [])
 
     return (
         <Card>

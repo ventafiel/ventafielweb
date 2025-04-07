@@ -7,20 +7,25 @@ import SubirImagen from './NuevoActivo/SubirImagen'
 import Politicas from './NuevoActivo/Politicas'
 import InfoRenta from './NuevoActivo/InfoRenta'
 import Organizacion from './NuevoActivo/Organizacion'
-import { CreateActivo } from '@/libs/Renta/Activo'
+import { CreateActivo, SaveImage } from '@/libs/Renta/Activo'
+import { isObject } from '@mui/x-data-grid/internals'
 
 const CrearNuevoActivo = () => {
   const [nombre, setNombre] = useState('');
   const [codigoSerial, setCodigoSerial] = useState('');
   const [referenciaPlaca, setReferenciaPlaca] = useState('');
   const [descripcion, setDescripcion] = useState('');
+  const [categoriaName, setCategoriaName] = useState('');
   const [precio, setPrecio] = useState(0);
   const [modalidadRenta, setModalidadRenta] = useState('');
   const [minimoRenta, setMinimoRenta] = useState(0);
+  const [montoDeposito, setMontoDeposito] = useState(0);
   const [categoriaActivoId, setCategoriaActivoId] = useState(0);
+  const [inStock, setInStock] = useState(false);
+  const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [/*imageFiles*/, setImageFiles] = useState<File[]>([])
+  const [imageFiles, setImageFiles] = useState<File[]>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -41,44 +46,62 @@ const CrearNuevoActivo = () => {
       codigoSerial: codigoSerial,
       referenciaPlaca: referenciaPlaca,
       descripcion: descripcion,
-      precio: precio || 2,
+      precio: precio,
       modalidadRenta: modalidadRenta,
-      minimoRenta: minimoRenta || 2,
-      categoriaActivoId: categoriaActivoId || 2,
-      categoriaName: '',
-      imagenUrl: imageUrl || ''
+      minimoRenta: minimoRenta,
+      categoriaActivoId: categoriaActivoId,
+      categoriaName: categoriaName,
+      imagenUrl: (imageUrl) ? imageUrl : 'TEMPORAL',
+      InStock: inStock,
+      Impuesto: precioIncluyeImpuesto,
+      monto_deposito: montoDeposito
     };
 
-    await CreateActivo(activo).then((resp) => {
-      String(resp).includes('error') ?
-        setAlert({ message: resp, severity: 'error' }) :
+    const getURL = async () => {
+      const res = await UploadFile(imageFiles);
+
+      return res
+    }
+
+    await CreateActivo(activo).then(async (resp) => {
+      if (String(isObject(resp))) {
         setAlert({ message: 'Activo creado correctamente', severity: 'success' })
+
+        await SaveImage({
+          imageUrl: await getURL(),
+          activoId: resp.id
+        })
+
+      } else {
+        setAlert({ message: 'Ha ocurrido un error', severity: 'error' })
+      }
+
     }).catch(() => {
       setAlert({ message: 'Ha ocurrido un error', severity: 'error' })
     })
   };
 
-  // const UploadFile = async (files: File[]) => {
-  //   if (files.length > 0 && files.length == 1) {
-  //     const file = files[0]
+  const UploadFile = async (files: File[]) => {
+    if (files.length > 0 && files.length == 1) {
+      const file = files[0]
 
-  //     const formulario = new FormData()
+      const formulario = new FormData()
 
-  //     formulario.append('file', file)
+      formulario.append('file', file)
 
-  //     const resp = await fetch('/api/Empresa', {
-  //       body: formulario,
-  //       method: 'POST'
-  //     })
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
 
-  //     const res = await resp.json()
+      const res = await resp.json()
 
-  //     const { url } = res
+      const { url } = res
 
-  //     return url
-  //   } else {
-  //   }
-  // }
+      return url
+    } else {
+    }
+  }
 
   return (
     <>
@@ -147,9 +170,9 @@ const CrearNuevoActivo = () => {
             <Grid item xs={12}>
               <Precio
                 onPrecioChange={(value) => setPrecio(value)}
-                onMontoDepositoChange={(value) => console.log(value)}
-                onPrecioIncluyeImpuestoChange={(value) => console.log(value)}
-                onInStockChange={(value) => console.log(value)}
+                onMontoDepositoChange={(value) => setMontoDeposito(value)}
+                onPrecioIncluyeImpuestoChange={(value) => setPrecioIncluyeImpuesto(value)}
+                onInStockChange={(value) => setInStock(value)}
               />
             </Grid>
             <Grid item xs={12}>
@@ -160,7 +183,7 @@ const CrearNuevoActivo = () => {
 
             </Grid>
             <Grid item xs={12}>
-              <Organizacion onCategoriaChange={(value) => setCategoriaActivoId(value)} />
+              <Organizacion onCategoriaChange={(value) => setCategoriaActivoId(value)} onCategoriaName={(value) => setCategoriaName(value)} />
             </Grid>
           </Grid>
         </Grid>
