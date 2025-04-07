@@ -19,6 +19,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [minimoRenta, setMinimoRenta] = useState(0)
   const [categoriaActivoId, setCategoriaActivoId] = useState(0)
   const [imageUrl, setImageUrl] = useState<string | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
@@ -46,6 +47,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         String(resp).includes('error')
           ? setAlert({ message: resp, severity: 'error' })
           : setAlert({ message: 'Activo creado correctamente', severity: 'success' })
+
         if (!String(resp).includes('error')) {
           setTimeout(onBack, 2000) // Regresa después de éxito a Lista de Activos
         }

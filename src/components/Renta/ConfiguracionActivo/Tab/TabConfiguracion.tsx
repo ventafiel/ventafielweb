@@ -10,8 +10,8 @@ import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import CrearNuevoActivo from '@/components/Renta/CrearNuevoActivo'
 
-const ActivoPage = dynamic(() => import('@/app/[lang]/(dashboard)/Renta/Configuracion/Activos/page'))
-const CategoriasPage = dynamic(() => import('@/app/[lang]/(dashboard)/Renta/Configuracion/Categorias/page'))
+const ActivoPage = dynamic(() => import('@/components/Renta/ConfiguracionActivo/CreateActivoButton'))
+const CategoriasPage = dynamic(() => import('@/components/Renta/ConfiguracionActivo/CategoriasSelect'))
 
 type Resultados = {
   horario: Horarios[]

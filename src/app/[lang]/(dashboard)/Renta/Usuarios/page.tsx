@@ -1,9 +1,11 @@
 'use client'
-import TableUsuarios from '@/components/E-Commerce/Clientes/TableUsuarios'
+
+//import TableUsuarios from '@/components/E-Commerce/Clientes/TableUsuarios'
+
 import { Grid } from '@mui/material'
 import { useTour } from '@reactour/tour'
 import React, { useEffect } from 'react'
-import UsuariosTable from '../components/TableRenta/UsuariosTable'
+import UsuariosTable from '../../../../../components/Renta/ConfiguracionActivo/TableRenta/UsuariosTable'
 
 function Usuarios() {
     const { setIsOpen, setCurrentStep } = useTour()

@@ -1,4 +1,6 @@
+// components/Renta/ActivosContent.tsx
 'use client'
+
 import React, { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
@@ -15,10 +17,12 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import CircularProgress from '@mui/material/CircularProgress'
-import ActivosTable from '../../components/ActivosTable'
+
 import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
+import ActivosTable from './ActivosTable'
 
+// Interfaces
 export interface RentaActivos {
   id: number
   empresaId: number
@@ -54,6 +58,10 @@ interface Categoria {
   avatar?: string
 }
 
+interface ActivosContentProps {
+  onCreateActivo: () => void
+}
+
 // Diálogo para Editar Activo
 const EditActivoDialog = ({
   open,
@@ -78,7 +86,7 @@ const EditActivoDialog = ({
     codigoSerial: activo?.numero || '',
     referenciaPlaca: '',
     descripcion: activo?.descripcion || '',
-    precio: Number(activo?.precio.replace('$', '').replace(/,/g, '')) || 0,
+    precio: Number(activo?.precio?.replace('$', '').replace(/,/g, '')) || 0,
     modalidadRenta: activo?.estado === 'Activo' ? 'Disponible' : 'No Disponible',
     minimoRenta: 0,
     categoriaActivoId: 0,
@@ -94,7 +102,7 @@ const EditActivoDialog = ({
         codigoSerial: activo.numero,
         referenciaPlaca: '',
         descripcion: activo.descripcion || '',
-        precio: Number(activo.precio.replace('$', '').replace(/,/g, '')) || 0,
+        precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
         modalidadRenta: activo.estado === 'Activo' ? 'Disponible' : 'No Disponible',
         minimoRenta: 0,
         categoriaActivoId: 0,
@@ -148,11 +156,7 @@ const EditActivoDialog = ({
     <Dialog open={open} onClose={handleClose}>
       <DialogTitle>Editar Activo</DialogTitle>
       <DialogContent>
-        {error && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {error}
-          </Typography>
-        )}
+        {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
         <CustomTextField label="Nombre" name="nombre" value={formData.nombre} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required />
         <CustomTextField label="Código Serial" name="codigoSerial" value={formData.codigoSerial} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
         <CustomTextField label="Referencia Placa" name="referenciaPlaca" value={formData.referenciaPlaca} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
@@ -235,7 +239,7 @@ const ViewActivoDialog = ({
   )
 }
 
-const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
+const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const [searchTerm, setSearchTerm] = useState('')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [totalActivos, setTotalActivos] = useState(0)
@@ -285,8 +289,7 @@ const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
       setTotalActivos(formattedActivos.length)
       setLoading(false)
     } catch (err) {
-      
-      throw Error(err instanceof Error ? err.message : String(err));
+      console.error('Error al obtener activos:', err)
       setActivos([])
       setTotalActivos(0)
       setError('Error al cargar los datos. Por favor, intenta de nuevo.')
@@ -306,8 +309,7 @@ const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
 
       setCategorias(data)
     } catch (err) {
-      
-      throw Error(err instanceof Error ? err.message : String(err));
+      console.error('Error al obtener categorías:', err)
       setCategorias([])
       setError('Error al cargar las categorías. Por favor, intenta de nuevo.')
     }
@@ -323,11 +325,10 @@ const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
       setOpenViewDialog(true)
     } catch (err) {
       if (err instanceof Error) {
-        setViewError(`No se pudo cargar los detalles del activo: ${err.message}`);
+        setViewError(`No se pudo cargar los detalles del activo: ${err.message}`)
       } else {
-        setViewError(`No se pudo cargar los detalles del activo: ${String(err)}`);
+        setViewError(`No se pudo cargar los detalles del activo: ${String(err)}`)
       }
-      
     } finally {
       setIsViewing(false)
     }
@@ -339,13 +340,7 @@ const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
       setActivos((prev) => prev.filter((activo) => activo.id !== id))
       setTotalActivos((prev) => prev - 1)
     } catch (err) {
-      
-      if (err instanceof Error) {
-        setError(`No se pudo eliminar el activo: ${err.message}`)
-      } else {
-        setError(`No se pudo eliminar el activo: ${String(err)}`);
-      }
-      
+      setError(`No se pudo eliminar el activo: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
 
@@ -400,13 +395,7 @@ const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
       setOpenEditDialog(false)
       setEditError(null)
     } catch (err) {
-      
-      if (err instanceof Error) {
-        setEditError(`No se pudo actualizar el activo: ${err.message}`)
-      } else {
-        setEditError(`No se pudo cargar los detalles del activo: ${String(err)}`);
-      }
-      
+      setEditError(`No se pudo actualizar el activo: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setIsEditing(false)
     }
@@ -506,9 +495,17 @@ const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
         error={viewError}
       />
 
-      <ActivosTable data={filteredActivos} searchTerm={searchTerm} loading={loading} error={error} onDelete={handleDeleteActivo} onEdit={handleEditActivo} onView={handleViewActivo} />
+      <ActivosTable
+        data={filteredActivos}
+        searchTerm={searchTerm}
+        loading={loading}
+        error={error}
+        onDelete={handleDeleteActivo}
+        onEdit={handleEditActivo}
+        onView={handleViewActivo}
+      />
     </div>
   )
 }
 
-export default ActivoPage
+export default ActivosContent

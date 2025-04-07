@@ -1,6 +1,6 @@
 'use client'
 
-import type { ChangeEvent} from 'react';
+import type { ChangeEvent } from 'react';
 import React, { useState, useEffect, memo } from 'react'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
@@ -22,7 +22,7 @@ import {
   CreateActivosCategoria,
   ActivoCategoriaUpdate
 } from '@/libs/RentaApi/CategoriasRequest'
-import CategoriaTable from '../../components/TableRenta/CategoriasTable'
+import CategoriaTable from './TableRenta/CategoriasTable';
 
 // Interfaz para los datos de la categoría
 interface Categoria {
@@ -225,7 +225,7 @@ const CategoriasPage: React.FC = () => {
     const fetchCategorias = async () => {
       if (!empresaId) {
         setError('No se encontró el ID de la empresa.')
-        
+
         return
       }
 
@@ -276,7 +276,7 @@ const CategoriasPage: React.FC = () => {
   const handleCreateSubmit = async (nombre: string, descripcion: string): Promise<void> => {
     if (!nombre.trim()) {
       setError('El nombre es obligatorio.')
-      
+
       return
     }
 
@@ -329,7 +329,7 @@ const CategoriasPage: React.FC = () => {
       setError(null)
     } catch (err) {
       setError(`No se pudo actualizar la categoría: ${String(err)}`)
-  
+
     } finally {
       setIsEditing(false)
     }
