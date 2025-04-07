@@ -16,6 +16,7 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
                 const result = reader.result as string;
 
                 setImagePreview(result);
+                onImageUrl(result);
             };
 
             reader.readAsDataURL(file);
