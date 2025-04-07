@@ -1,9 +1,9 @@
-import CrearNuevoActivo from '@/components/Renta/CrearNuevoActivo'
+import Configuracion from '@/components/Renta/Configuracion'
 import React from 'react'
 
 const page = () => {
     return (
-        <CrearNuevoActivo />
+        <Configuracion />
     )
 }
 
