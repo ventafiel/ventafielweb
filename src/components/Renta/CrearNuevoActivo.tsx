@@ -28,48 +28,31 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
 
   const CrearActivoHandler = async () => {
     const activo = {
-      empresaId: JSON.parse(localStorage.getItem('Values') || '{}').empresaId || 0,
-      nombre,
-      codigoSerial,
-      referenciaPlaca,
-      descripcion,
-      precio,
-      modalidadRenta,
-      minimoRenta,
-      categoriaActivoId,
-      categoriaName: 'string', 
-      imagenUrl: imageUrl !== null ? imageUrl : await UploadFile(imageFiles),
+      empresaId: JSON.parse(localStorage.getItem('Values') || '{}').empresaId || 8,
+      nombre: nombre,
+      codigoSerial: codigoSerial,
+      referenciaPlaca: referenciaPlaca,
+      descripcion: descripcion,
+      precio: precio || 2,
+      modalidadRenta: modalidadRenta,
+      minimoRenta: minimoRenta || 2,
+      categoriaActivoId: categoriaActivoId || 2,
+      categoriaName: '',
+      imagenUrl: imageUrl || '',
     }
 
-    try {
-      const resp = await CreateActivo(activo)
-
-      setAlert({ message: resp, severity: 'success' })
-      setTimeout(onBack, 2000) 
-    } catch (error) {
-      setAlert({ message: error instanceof Error ? error.message : String(error), severity: 'error' });
-
-    }
-  }
-
-  const UploadFile = async (files: File[]) => {
-    if (files.length === 1) {
-      const file = files[0]
-      const formulario = new FormData()
-
-      formulario.append('file', file)
-
-      const resp = await fetch('/api/Empresa', {
-        body: formulario,
-        method: 'POST',
+    await CreateActivo(activo)
+      .then((resp) => {
+        String(resp).includes('error')
+          ? setAlert({ message: resp, severity: 'error' })
+          : setAlert({ message: 'Activo creado correctamente', severity: 'success' })
+        if (!String(resp).includes('error')) {
+          setTimeout(onBack, 2000) // Regresa después de éxito a Lista de Activos
+        }
       })
-
-      const res = await resp.json()
-
-      return res.url
-    }
-
-    return null
+      .catch(() => {
+        setAlert({ message: 'Ha ocurrido un error', severity: 'error' })
+      })
   }
 
   return (
