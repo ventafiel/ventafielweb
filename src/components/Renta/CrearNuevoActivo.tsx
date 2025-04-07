@@ -20,7 +20,7 @@ const CrearNuevoActivo = () => {
   const [categoriaActivoId, setCategoriaActivoId] = useState(0);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [imageFiles, setImageFiles] = useState<File[]>([])
+  const [/*imageFiles*/, setImageFiles] = useState<File[]>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -34,48 +34,51 @@ const CrearNuevoActivo = () => {
 
 
   const CrearActivo = async () => {
+
     const activo = {
-      empresaId: 0,
-      nombre,
-      codigoSerial,
-      referenciaPlaca,
-      descripcion,
-      precio,
-      modalidadRenta,
-      minimoRenta,
-      categoriaActivoId,
-      categoriaName: 'string',
-      imagenUrl: (imageUrl !== null) ? imageUrl : UploadFile(imageFiles)
+      empresaId: 8,
+      nombre: nombre,
+      codigoSerial: codigoSerial,
+      referenciaPlaca: referenciaPlaca,
+      descripcion: descripcion,
+      precio: precio || 2,
+      modalidadRenta: modalidadRenta,
+      minimoRenta: minimoRenta || 2,
+      categoriaActivoId: categoriaActivoId || 2,
+      categoriaName: '',
+      imagenUrl: imageUrl || ''
     };
 
     await CreateActivo(activo).then((resp) => {
-      setAlert({ message: resp, severity: 'success' })
-    }).catch((resp) => {
-      setAlert({ message: resp, severity: 'error' })
+      String(resp).includes('error') ?
+        setAlert({ message: resp, severity: 'error' }) :
+        setAlert({ message: 'Activo creado correctamente', severity: 'success' })
+    }).catch(() => {
+      setAlert({ message: 'Ha ocurrido un error', severity: 'error' })
     })
   };
 
-  const UploadFile = async (files: File[]) => {
-    if (files.length > 0 && files.length == 1) {
-      const file = files[0]
+  // const UploadFile = async (files: File[]) => {
+  //   if (files.length > 0 && files.length == 1) {
+  //     const file = files[0]
 
-      const formulario = new FormData()
+  //     const formulario = new FormData()
 
-      formulario.append('file', file)
+  //     formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
-        body: formulario,
-        method: 'POST'
-      })
+  //     const resp = await fetch('/api/Empresa', {
+  //       body: formulario,
+  //       method: 'POST'
+  //     })
 
-      const res = await resp.json()
+  //     const res = await resp.json()
 
-      const { url } = res
+  //     const { url } = res
 
-      return url
-    } else {
-    }
-  }
+  //     return url
+  //   } else {
+  //   }
+  // }
 
   return (
     <>
@@ -109,7 +112,7 @@ const CrearNuevoActivo = () => {
         <Grid item>
           <Box display='flex' gap={2}>
             <Button variant='tonal' color='secondary'>Descartar</Button>
-            <Button variant='tonal' color='primary' onClick={() => { CrearActivo }}>Guardar Activo</Button>
+            <Button variant='tonal' color='primary' onClick={() => { CrearActivo() }}>Guardar Activo</Button>
             <Button variant='contained' color='primary'>Publicar Activo</Button>
           </Box>
         </Grid>
