@@ -59,6 +59,8 @@ import { ReporteConsumosTarjeta, ReporteConsumosTarjetasCards } from '@/libs/Cre
 import CardStatsVertical from '@/components/card-statistics/Vertical'
 import SalesOverviewv2 from '@/components/MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaYearlySalesChart from '@/components/CRM/Dashboard/LineAreaYearlySalesChart'
+import { misTarjetasNavigation } from './Tarjetas/atom'
+import { useAtom } from 'jotai'
 
 
 declare module '@tanstack/table-core' {
@@ -101,6 +103,7 @@ const TableSupport = () => {
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
     const [globalFilter, setGlobalFilter] = useState('')
+    const [tarjetaNav] = useAtom(misTarjetasNavigation)
 
     const [filtros, setFiltros] = useState({
         rnc_sucursal: '0',
@@ -108,15 +111,16 @@ const TableSupport = () => {
         rnc_empresa: valor.rnc,
         fecha_desde: new Date().toISOString().split('T')[0],
         fecha_hasta: new Date().toISOString().split('T')[0],
-        tarjetaid: '0',
+        tarjetaid: tarjetaNav.tarjetaid,
         offSet: page,
         pageSize: rows
     });
 
+
     const paramsCard = {
         clienteid: clienteId,
         empresaid: valor.empresaId,
-        tarjetaid: '1001722935629478'
+        tarjetaid: tarjetaNav.tarjetaid,
     }
 
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
