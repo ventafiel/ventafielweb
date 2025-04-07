@@ -1,40 +1,109 @@
 import { Box, Button, Card, CardContent, CardHeader, Link, Typography } from '@mui/material';
+import { useState } from 'react';
+import DialogUrl from './DialogUrl';
 
-const SubirImagen = () => {
+const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string) => void; onImageUploaded: (files: File[]) => void }) => {
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [open, setOpenCreate] = useState(false);
+
+    const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                const result = reader.result as string;
+
+                setImagePreview(result);
+                onImageUrl(result);
+            };
+
+            reader.readAsDataURL(file);
+            onImageUploaded([file]);
+        }
+    };
+
+    const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        const file = event.dataTransfer.files?.[0];
+
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                const result = reader.result as string;
+
+                setImagePreview(result);
+                onImageUrl(result);
+            };
+
+            reader.readAsDataURL(file);
+            onImageUploaded([file]);
+        }
+    };
+
+    const handleOpen = () => {
+        setOpenCreate(true)
+    };
+
+    const handleClose = () => {
+        setOpenCreate(false)
+    }
+
     return (
-        <Card>
-            <CardHeader
-                title='Imagen de Producto'
-                titleTypographyProps={{ fontSize: 16 }}
-                action={
-                    <Link href='#' underline='hover' fontSize={14}>
-                        Add media from URL
-                    </Link>
-                }
-            />
-            <CardContent
-                className='mx-6 mb-6 py-6'
-                sx={{
-                    border: '2px dashed #ccc',
-                    borderRadius: '8px',
-                    textAlign: 'center',
-                    cursor: 'pointer',
-                }}
-            >
-                <Box sx={{ margin: '1rem', width: '40px', height: '40px', backgroundColor: '#f5f5f5', display: 'inline-flex', justifyContent: 'center', alignItems: 'center', borderRadius: '0.5rem' }}>
-                    <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
-                </Box>
-                <Typography variant='body1'>
-                    Drag and drop your image here
-                </Typography>
-                <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
-                    or
-                </Typography>
-                <Button variant='tonal' component='label' color='primary' onClick={() => { }}>
-                    Browse Image
-                </Button>
-            </CardContent>
-        </Card>
+        <>
+            <DialogUrl open={open} onClose={handleClose} onImageSubmit={(url) => { setImagePreview(url); handleClose(); }} />
+            <Card>
+                <CardHeader
+                    title='Imagen de Producto'
+                    titleTypographyProps={{ fontSize: 16 }}
+                    action={
+                        <Link href='#' underline='hover' fontSize={14} onClick={handleOpen}>
+                            Add media from URL
+                        </Link>
+                    }
+                />
+                <CardContent
+                    className='mx-6 mb-6 py-6'
+                    sx={{
+                        border: '2px dashed #ccc',
+                        borderRadius: '8px',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                    }}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={dropImage}
+                >
+                    {imagePreview ? (
+                        <Box sx={{ margin: '1rem', textAlign: 'center' }}>
+                            <img src={imagePreview} alt='Preview' style={{ maxWidth: '100%', maxHeight: '200px' }} />
+                        </Box>
+                    ) : (
+                        <>
+                            <Box sx={{ margin: '1rem', width: '40px', height: '40px', backgroundColor: '#f5f5f5', display: 'inline-flex', justifyContent: 'center', alignItems: 'center', borderRadius: '0.5rem' }}>
+                                <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
+                            </Box>
+                            <Typography variant='body1'>
+                                Drag and drop your image here
+                            </Typography>
+                            <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
+                                or
+                            </Typography>
+                            <Button variant='tonal' component='label' color='primary'>
+                                Browse Image
+                                <input
+                                    type='file'
+                                    accept='image/*'
+                                    hidden
+                                    onChange={handleBrowseImage}
+                                />
+                            </Button>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
+        </>
     );
 };
 

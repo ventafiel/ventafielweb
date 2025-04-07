@@ -1,6 +1,7 @@
 'use client'
 
 // React Imports
+import { useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -16,9 +17,12 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import { MenuItem, Typography } from '@mui/material'
 
+interface Props {
+    onCategoriaChange: (value: number) => void
+}
 
-const Organizacion = () => {
-    // States
+const Organizacion = ({ onCategoriaChange }: Props) => {
+    const [categoria, setCategoria] = useState(0)
 
     return (
         <Card>
@@ -35,10 +39,13 @@ const Organizacion = () => {
                             fullWidth
                             select
                             placeholder="Select Category"
-                            value={'0'}
-                            onChange={() => { }}
+                            value={categoria}
+                            onChange={(e) => {
+                                setCategoria(Number(e.target.value));
+                                onCategoriaChange(Number(e.target.value))
+                            }}
                         >
-                            <MenuItem value="0">Seleccione una categoría</MenuItem>
+                            <MenuItem value={0}>Seleccione una categoría</MenuItem>
 
                         </CustomTextField>
 

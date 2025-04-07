@@ -1,55 +1,32 @@
 import CustomTextField from '@/@core/components/mui/TextField';
-import { Card, CardContent, CardHeader, Link } from '@mui/material';
-import { Controller, useForm } from 'react-hook-form';
+import { Card, CardContent, CardHeader } from '@mui/material';
+import { useState } from 'react';
 
-
-type FormValues = {
-    name: string
-    serial: string
-    reference: string
-    description: string
+interface Props {
+    onPoliticasChange: (value: string) => void;
 }
 
-const Politicas = () => {
-    // Hooks
-    const {
-        control,
-    } = useForm<FormValues>({
-        defaultValues: {
-            name: '',
-            serial: '',
-            reference: '',
-            description: ''
-        }
-    })
-
+const Politicas = ({ onPoliticasChange }: Props) => {
+    const [politicas, setPoliticas] = useState<string>('');
 
     return (
         <Card>
             <CardHeader
                 title='Politicas de renta/cancelacion/devolucion'
                 titleTypographyProps={{ fontSize: 16 }}
-                action={
-                    <Link href='#' underline='hover' fontSize={14}>
-                        Add media from URL
-                    </Link>
-                }
             />
             <CardContent
-                className=''
             >
-                <Controller
-                    name='description'
-                    control={control}
-                    render={({ field }) => (
-                        <CustomTextField
-                            {...field}
-                            rows={8}
-                            fullWidth
-                            multiline
+                <CustomTextField
+                    rows={8}
+                    fullWidth
+                    multiline
+                    value={politicas}
+                    onChange={(e) => {
+                        setPoliticas(e.target.value);
+                        onPoliticasChange(String(e.target.value));
+                    }}
 
-                        />
-                    )}
                 />
             </CardContent>
         </Card>
