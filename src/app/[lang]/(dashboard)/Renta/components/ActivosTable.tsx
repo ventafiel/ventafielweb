@@ -316,6 +316,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         }}
         onRowsPerPageChange={(e) => {
           const newSize = Number(e.target.value)
+          
           table.setPageSize(newSize)
           setParams((prev) => ({ ...prev, rows: newSize }))
         }}

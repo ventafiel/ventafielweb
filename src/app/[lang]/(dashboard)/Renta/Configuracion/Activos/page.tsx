@@ -1,5 +1,4 @@
 'use client'
-
 import React, { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
@@ -17,11 +16,9 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import CircularProgress from '@mui/material/CircularProgress'
 import ActivosTable from '../../components/ActivosTable'
-import { GetAllActivosByEmpresaId, PostCreateActivos, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
+import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
 
-
-// Tipos
 export interface RentaActivos {
   id: number
   empresaId: number
@@ -34,12 +31,7 @@ export interface RentaActivos {
   minimoRenta: number
   categoriaActivoId: number
   categoriaName: string
-  imagen: {
-    id: number
-    empresaId: number
-    activoId: number
-    url: string
-  }
+  imagen: { id: number; empresaId: number; activoId: number; url: string }
 }
 
 export type Activo = {
@@ -60,194 +52,6 @@ interface Categoria {
   estado: string
   descripcion: string
   avatar?: string
-}
-
-// Diálogo para Crear Activo
-const CreateActivoDialog = ({
-  open,
-  onClose,
-  onSubmit,
-  error,
-  isCreating,
-  categorias,
-}: {
-  open: boolean
-  onClose: () => void
-  onSubmit: (params: any) => Promise<void>
-  error: string | null
-  isCreating: boolean
-  categorias: Categoria[]
-}) => {
-  const [formData, setFormData] = useState({
-    nombre: '',
-    codigoSerial: '',
-    referenciaPlaca: '',
-    descripcion: '',
-    precio: 0,
-    modalidadRenta: 'Disponible',
-    minimoRenta: 0,
-    categoriaActivoId: 0,
-    categoriaName: '',
-    imagenUrl: '',
-  })
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-
-    if (name === 'categoriaActivoId') {
-      const selectedCategoria = categorias.find((cat) => cat.id === Number(value))
-
-      setFormData((prev) => ({
-        ...prev,
-        categoriaActivoId: Number(value),
-        categoriaName: selectedCategoria ? selectedCategoria.nombre : '',
-      }))
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: name === 'precio' || name === 'minimoRenta' ? Number(value) : value,
-      }))
-    }
-  }
-
-  const handleSubmit = () => {
-    onSubmit(formData)
-  }
-
-  const handleClose = () => {
-    setFormData({
-      nombre: '',
-      codigoSerial: '',
-      referenciaPlaca: '',
-      descripcion: '',
-      precio: 0,
-      modalidadRenta: 'Disponible',
-      minimoRenta: 0,
-      categoriaActivoId: 0,
-      categoriaName: '',
-      imagenUrl: '',
-    })
-    onClose()
-  }
-
-  return (
-    <Dialog open={open} onClose={handleClose}>
-      <DialogTitle>Crear Nuevo Activo</DialogTitle>
-      <DialogContent>
-        {error && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {error}
-          </Typography>
-        )}
-        <CustomTextField
-          label="Nombre"
-          name="nombre"
-          value={formData.nombre}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-          required
-        />
-        <CustomTextField
-          label="Código Serial"
-          name="codigoSerial"
-          value={formData.codigoSerial}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          label="Referencia Placa"
-          name="referenciaPlaca"
-          value={formData.referenciaPlaca}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          label="Descripción"
-          name="descripcion"
-          value={formData.descripcion}
-          onChange={handleInputChange}
-          fullWidth
-          multiline
-          rows={3}
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          label="Precio"
-          name="precio"
-          type="number"
-          value={formData.precio}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-          required
-        />
-        <CustomTextField
-          select
-          label="Modalidad Renta"
-          name="modalidadRenta"
-          value={formData.modalidadRenta}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        >
-          <MenuItem value="Disponible">Disponible</MenuItem>
-          <MenuItem value="No Disponible">No Disponible</MenuItem>
-        </CustomTextField>
-        <CustomTextField
-          label="Mínimo Renta"
-          name="minimoRenta"
-          type="number"
-          value={formData.minimoRenta}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          select
-          label="Categoría"
-          name="categoriaActivoId"
-          value={formData.categoriaActivoId || ''}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-          required
-        >
-          <MenuItem value={0} disabled>
-            Selecciona una categoría
-          </MenuItem>
-          {categorias.map((categoria) => (
-            <MenuItem key={categoria.id} value={categoria.id}>
-              {categoria.nombre}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-        <CustomTextField
-          label="URL Imagen"
-          name="imagenUrl"
-          value={formData.imagenUrl}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={isCreating}>
-          Cancelar
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          color="primary"
-          disabled={isCreating || !formData.nombre || !formData.precio || formData.categoriaActivoId === 0}
-        >
-          {isCreating ? <CircularProgress size={24} /> : 'Crear'}
-        </Button>
-      </DialogActions>
-    </Dialog>
-  )
 }
 
 // Diálogo para Editar Activo
@@ -349,110 +153,27 @@ const EditActivoDialog = ({
             {error}
           </Typography>
         )}
-        <CustomTextField
-          label="Nombre"
-          name="nombre"
-          value={formData.nombre}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-          required
-        />
-        <CustomTextField
-          label="Código Serial"
-          name="codigoSerial"
-          value={formData.codigoSerial}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          label="Referencia Placa"
-          name="referenciaPlaca"
-          value={formData.referenciaPlaca}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          label="Descripción"
-          name="descripcion"
-          value={formData.descripcion}
-          onChange={handleInputChange}
-          fullWidth
-          multiline
-          rows={3}
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          label="Precio"
-          name="precio"
-          type="number"
-          value={formData.precio}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-          required
-        />
-        <CustomTextField
-          select
-          label="Modalidad Renta"
-          name="modalidadRenta"
-          value={formData.modalidadRenta}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        >
+        <CustomTextField label="Nombre" name="nombre" value={formData.nombre} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required />
+        <CustomTextField label="Código Serial" name="codigoSerial" value={formData.codigoSerial} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
+        <CustomTextField label="Referencia Placa" name="referenciaPlaca" value={formData.referenciaPlaca} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
+        <CustomTextField label="Descripción" name="descripcion" value={formData.descripcion} onChange={handleInputChange} fullWidth multiline rows={3} sx={{ mt: 2 }} />
+        <CustomTextField label="Precio" name="precio" type="number" value={formData.precio} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required />
+        <CustomTextField select label="Modalidad Renta" name="modalidadRenta" value={formData.modalidadRenta} onChange={handleInputChange} fullWidth sx={{ mt: 2 }}>
           <MenuItem value="Disponible">Disponible</MenuItem>
           <MenuItem value="No Disponible">No Disponible</MenuItem>
         </CustomTextField>
-        <CustomTextField
-          label="Mínimo Renta"
-          name="minimoRenta"
-          type="number"
-          value={formData.minimoRenta}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
-        <CustomTextField
-          select
-          label="Categoría"
-          name="categoriaActivoId"
-          value={formData.categoriaActivoId || ''}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-          required
-        >
-          <MenuItem value={0} disabled>
-            Selecciona una categoría
-          </MenuItem>
+        <CustomTextField label="Mínimo Renta" name="minimoRenta" type="number" value={formData.minimoRenta} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
+        <CustomTextField select label="Categoría" name="categoriaActivoId" value={formData.categoriaActivoId || ''} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required>
+          <MenuItem value={0} disabled>Selecciona una categoría</MenuItem>
           {categorias.map((categoria) => (
-            <MenuItem key={categoria.id} value={categoria.id}>
-              {categoria.nombre}
-            </MenuItem>
+            <MenuItem key={categoria.id} value={categoria.id}>{categoria.nombre}</MenuItem>
           ))}
         </CustomTextField>
-        <CustomTextField
-          label="URL Imagen"
-          name="imagenUrl"
-          value={formData.imagenUrl}
-          onChange={handleInputChange}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
+        <CustomTextField label="URL Imagen" name="imagenUrl" value={formData.imagenUrl} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} disabled={isEditing}>
-          Cancelar
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          color="primary"
-          disabled={isEditing || !formData.nombre || !formData.precio || formData.categoriaActivoId === 0}
-        >
+        <Button onClick={handleClose} disabled={isEditing}>Cancelar</Button>
+        <Button onClick={handleSubmit} variant="contained" color="primary" disabled={isEditing || !formData.nombre || !formData.precio || formData.categoriaActivoId === 0}>
           {isEditing ? <CircularProgress size={24} /> : 'Guardar'}
         </Button>
       </DialogActions>
@@ -483,49 +204,23 @@ const ViewActivoDialog = ({
             <CircularProgress />
           </Box>
         ) : error ? (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {error}
-          </Typography>
+          <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>
         ) : activoDetails ? (
           <Box>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>ID:</strong> {activoDetails.id}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Empresa ID:</strong> {activoDetails.empresaId}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Nombre:</strong> {activoDetails.nombre}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Código Serial:</strong> {activoDetails.codigoSerial || 'N/A'}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Referencia Placa:</strong> {activoDetails.referenciaPlaca || 'N/A'}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Descripción:</strong> {activoDetails.descripcion || 'N/A'}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Precio:</strong> ${activoDetails.precio.toLocaleString()}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Modalidad Renta:</strong> {activoDetails.modalidadRenta}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Mínimo Renta:</strong> {activoDetails.minimoRenta}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Categoría ID:</strong> {activoDetails.categoriaActivoId}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Nombre Categoría:</strong> {activoDetails.categoriaName}
-            </Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>ID:</strong> {activoDetails.id}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Empresa ID:</strong> {activoDetails.empresaId}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Nombre:</strong> {activoDetails.nombre}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Código Serial:</strong> {activoDetails.codigoSerial || 'N/A'}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Referencia Placa:</strong> {activoDetails.referenciaPlaca || 'N/A'}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Descripción:</strong> {activoDetails.descripcion || 'N/A'}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Precio:</strong> ${activoDetails.precio.toLocaleString()}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Modalidad Renta:</strong> {activoDetails.modalidadRenta}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Mínimo Renta:</strong> {activoDetails.minimoRenta}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Categoría ID:</strong> {activoDetails.categoriaActivoId}</Typography>
+            <Typography variant="body1" sx={{ mb: 1 }}><strong>Nombre Categoría:</strong> {activoDetails.categoriaName}</Typography>
             <Typography variant="body1" sx={{ mb: 1 }}>
               <strong>Imagen:</strong> {activoDetails.imagen?.url ? (
-                <a href={activoDetails.imagen.url} target="_blank" rel="noopener noreferrer">
-                  {activoDetails.imagen.url}
-                </a>
+                <a href={activoDetails.imagen.url} target="_blank" rel="noopener noreferrer">{activoDetails.imagen.url}</a>
               ) : 'N/A'}
             </Typography>
           </Box>
@@ -540,21 +235,19 @@ const ViewActivoDialog = ({
   )
 }
 
-const ActivoPage = () => {
+const ActivoPage = ({ onCreateActivo }: { onCreateActivo: () => void }) => {
   const [searchTerm, setSearchTerm] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [totalActivos, setTotalActivos] = useState(0)
   const [activos, setActivos] = useState<Activo[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [estadoFilter, setEstadoFilter] = useState('Todos')
   const [rowsPerPage, setRowsPerPage] = useState(10)
-  const [openCreateDialog, setOpenCreateDialog] = useState(false)
   const [openEditDialog, setOpenEditDialog] = useState(false)
   const [openViewDialog, setOpenViewDialog] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isViewing, setIsViewing] = useState(false)
-  const [createError, setCreateError] = useState<string | null>(null)
   const [editError, setEditError] = useState<string | null>(null)
   const [viewError, setViewError] = useState<string | null>(null)
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -568,7 +261,7 @@ const ActivoPage = () => {
     if (!empresaId) {
       setError('No se encontró el ID de la empresa.')
       setLoading(false)
-      
+
       return
     }
 
@@ -592,7 +285,8 @@ const ActivoPage = () => {
       setTotalActivos(formattedActivos.length)
       setLoading(false)
     } catch (err) {
-      console.error('Error al obtener activos:', err)
+      
+      throw Error(err instanceof Error ? err.message : String(err));
       setActivos([])
       setTotalActivos(0)
       setError('Error al cargar los datos. Por favor, intenta de nuevo.')
@@ -609,10 +303,11 @@ const ActivoPage = () => {
 
     try {
       const data = await getAllActivoCategoriaByEmpresaId(empresaId)
-      
+
       setCategorias(data)
     } catch (err) {
-      console.error('Error al obtener categorías:', err)
+      
+      throw Error(err instanceof Error ? err.message : String(err));
       setCategorias([])
       setError('Error al cargar las categorías. Por favor, intenta de nuevo.')
     }
@@ -623,10 +318,16 @@ const ActivoPage = () => {
       setIsViewing(true)
       setViewError(null)
       const data = await GetActivoById(id)
+
       setActivoDetails(data)
       setOpenViewDialog(true)
     } catch (err) {
-      setViewError(`No se pudo cargar los detalles del activo: ${err.message}`)
+      if (err instanceof Error) {
+        setViewError(`No se pudo cargar los detalles del activo: ${err.message}`);
+      } else {
+        setViewError(`No se pudo cargar los detalles del activo: ${String(err)}`);
+      }
+      
     } finally {
       setIsViewing(false)
     }
@@ -638,7 +339,13 @@ const ActivoPage = () => {
       setActivos((prev) => prev.filter((activo) => activo.id !== id))
       setTotalActivos((prev) => prev - 1)
     } catch (err) {
-      setError(`No se pudo eliminar el activo: ${err.message}`)
+      
+      if (err instanceof Error) {
+        setError(`No se pudo eliminar el activo: ${err.message}`)
+      } else {
+        setError(`No se pudo eliminar el activo: ${String(err)}`);
+      }
+      
     }
   }
 
@@ -654,6 +361,7 @@ const ActivoPage = () => {
   const handleEditSubmit = async (params: any) => {
     if (!empresaId) {
       setEditError('No se encontró el ID de la empresa.')
+
       return
     }
 
@@ -688,13 +396,17 @@ const ActivoPage = () => {
         avatar: params.imagenUrl || undefined,
       }
 
-      setActivos((prev) =>
-        prev.map((activo) => (activo.id === updatedActivo.id ? updatedActivo : activo))
-      )
+      setActivos((prev) => prev.map((activo) => (activo.id === updatedActivo.id ? updatedActivo : activo)))
       setOpenEditDialog(false)
       setEditError(null)
     } catch (err) {
-      setEditError(`No se pudo actualizar el activo: ${err.message}`)
+      
+      if (err instanceof Error) {
+        setEditError(`No se pudo actualizar el activo: ${err.message}`)
+      } else {
+        setEditError(`No se pudo cargar los detalles del activo: ${String(err)}`);
+      }
+      
     } finally {
       setIsEditing(false)
     }
@@ -707,17 +419,11 @@ const ActivoPage = () => {
 
   const handleExport = () => {
     const headers = ['NUMERO', 'NOMBRE', 'CATEGORIA', 'PRECIO', 'ESTADO', 'DESCRIPCION']
-
-    const csvContent = [
-      headers.join(','),
-      ...activos.map((row) =>
-        [row.numero, row.nombre, row.categoria, row.precio, row.estado, row.descripcion].join(',')
-      ),
-    ].join('\n')
-
+    const csvContent = [headers.join(','), ...activos.map((row) => [row.numero, row.nombre, row.categoria, row.precio, row.estado, row.descripcion].join(','))].join('\n')
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
+
     link.setAttribute('href', url)
     link.setAttribute('download', 'activos.csv')
     link.style.visibility = 'hidden'
@@ -726,85 +432,25 @@ const ActivoPage = () => {
     document.body.removeChild(link)
   }
 
-  const handleCreateActivo = () => {
-    setOpenCreateDialog(true)
-  }
-
-  const handleCreateSubmit = async (params: any) => {
-    if (!empresaId) {
-      setCreateError('No se encontró el ID de la empresa.')
-      return
-    }
-
-    setIsCreating(true)
-
-    try {
-      const createParams = {
-        empresaId: empresaId,
-        nombre: params.nombre,
-        codigoSerial: params.codigoSerial,
-        referenciaPlaca: params.referenciaPlaca,
-        descripcion: params.descripcion,
-        precio: params.precio,
-        modalidadRenta: params.modalidadRenta,
-        minimoRenta: params.minimoRenta,
-        categoriaActivoId: params.categoriaActivoId,
-        categoriaName: params.categoriaName,
-        imagenUrl: params.imagenUrl,
-      }
-
-      const response = await PostCreateActivos(createParams)
-
-      const newActivo: Activo = {
-        id: response.id,
-        numero: params.codigoSerial || params.referenciaPlaca || 'N/A',
-        nombre: params.nombre,
-        categoria: params.categoriaName,
-        precio: `$${params.precio.toLocaleString()}`,
-        estado: params.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
-        descripcion: params.descripcion,
-        avatar: params.imagenUrl || undefined,
-      }
-
-      setActivos((prev) => [...prev, newActivo])
-      setTotalActivos((prev) => prev + 1)
-      setOpenCreateDialog(false)
-      setCreateError(null)
-    } catch (err) {
-      setCreateError(`No se pudo crear el activo: ${err.message}`)
-    } finally {
-      setIsCreating(false)
-    }
-  }
-
   const handleEstadoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setEstadoFilter(event.target.value)
   }
 
-  const filteredActivos =
-    estadoFilter === 'Todos' ? activos : activos.filter((activo) => activo.estado === estadoFilter)
+  const filteredActivos = estadoFilter === 'Todos' ? activos : activos.filter((activo) => activo.estado === estadoFilter)
 
   return (
     <div>
       <Box sx={{ mb: 4 }}>
         <Grid container spacing={3} alignItems="center" sx={{ mb: 2 }}>
           <Grid item>
-            <Typography variant="h4" component="h1">
-              Lista de Activos
-            </Typography>
+            <Typography variant="h4" component="h1">Lista de Activos</Typography>
           </Grid>
           <Grid item xs />
         </Grid>
 
         <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
           <Grid item xs={12} sm={3} md={2}>
-            <CustomTextField
-              select
-              label="Estado"
-              value={estadoFilter}
-              onChange={handleEstadoChange}
-              fullWidth
-            >
+            <CustomTextField select label="Estado" value={estadoFilter} onChange={handleEstadoChange} fullWidth>
               <MenuItem value="Todos">Todos</MenuItem>
               <MenuItem value="Activo">Activo</MenuItem>
               <MenuItem value="Inactivo">Inactivo</MenuItem>
@@ -814,12 +460,7 @@ const ActivoPage = () => {
 
         <Grid container spacing={2} alignItems="center">
           <Grid item>
-            <CustomTextField
-              select
-              value={rowsPerPage.toString()}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))}
-              sx={{ width: 70 }}
-            >
+            <CustomTextField select value={rowsPerPage.toString()} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))} sx={{ width: 70 }}>
               <MenuItem value="10">10</MenuItem>
               <MenuItem value="25">25</MenuItem>
               <MenuItem value="50">50</MenuItem>
@@ -833,43 +474,19 @@ const ActivoPage = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               sx={{ width: '100%', maxWidth: 300 }}
-              InputProps={{
-                endAdornment: (
-                  <IconButton edge="end" size="small">
-                    <SearchIcon />
-                  </IconButton>
-                ),
-              }}
+              InputProps={{ endAdornment: <IconButton edge="end" size="small"><SearchIcon /></IconButton> }}
             />
           </Grid>
 
           <Grid item>
-            <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExport}>
-              Exportar
-            </Button>
+            <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExport}>Exportar</Button>
           </Grid>
 
           <Grid item>
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<AddIcon />}
-              onClick={handleCreateActivo}
-            >
-              Crear Activo
-            </Button>
+            <Button variant="contained" color="primary" startIcon={<AddIcon />} onClick={onCreateActivo}>Crear Activo</Button>
           </Grid>
         </Grid>
       </Box>
-
-      <CreateActivoDialog
-        open={openCreateDialog}
-        onClose={() => setOpenCreateDialog(false)}
-        onSubmit={handleCreateSubmit}
-        error={createError}
-        isCreating={isCreating}
-        categorias={categorias}
-      />
 
       <EditActivoDialog
         open={openEditDialog}
@@ -889,15 +506,7 @@ const ActivoPage = () => {
         error={viewError}
       />
 
-      <ActivosTable
-        data={filteredActivos}
-        searchTerm={searchTerm}
-        loading={loading}
-        error={error}
-        onDelete={handleDeleteActivo}
-        onEdit={handleEditActivo}
-        onView={handleViewActivo}
-      />
+      <ActivosTable data={filteredActivos} searchTerm={searchTerm} loading={loading} error={error} onDelete={handleDeleteActivo} onEdit={handleEditActivo} onView={handleViewActivo} />
     </div>
   )
 }
