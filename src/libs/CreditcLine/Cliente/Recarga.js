@@ -213,3 +213,38 @@ export const CancelarRecargaAutomaticaPorDemanda = async params => {
     throw new Error(error)
   }
 }
+
+
+
+
+export const GetObtenerRecargasTarjeta = async (params) => {
+  const { token } = localStorage.getItem('Token')
+
+  try {
+   
+    const url = `${lineacredito}/perfilCliente/ObtenerRecargasTarjeta?clienteID=${params.clienteID}&tarjetaID=${params.tarjetaID}&fechaInicio=${params.fechaInicio}&fechaFin=${params.fechaFin}`
+  
+    
+
+    
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+         Authorization: `Bearer ${token}`
+      }
+    })
+
+   
+    const texto = await respuesta.text()
+
+    if (!texto) {
+      return []
+    }
+
+    return JSON.parse(texto)
+  } catch (error) {
+    
+    throw error
+  }
+}

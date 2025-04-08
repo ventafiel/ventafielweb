@@ -32,14 +32,7 @@ const SubGrupoTarjetaCliente = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  /*
-  const clientes = [
-    'LEUDI ROSARIO',
-    'EMPRESA ABC',
-    'CORPORACIÓN XYZ',
-    'GRUPO DELTA'
-  ] */
-
+ 
   const grupos = [
     'Administracion',
     'Desarrollo',
