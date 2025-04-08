@@ -133,6 +133,9 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/Suscripciones'):
           data = await Suscripciones(locale)
           break
+        case pathname.includes('/usuario'):
+          data = await Suscripciones(locale)
+          break
         default:
           data = await getHome(locale)
           break
