@@ -79,7 +79,7 @@ export const ReporteConsumosTarjetasCards = async paramsCard => {
   try {
     const queryParams = new URLSearchParams(paramsCard).toString() // Convertir params a query string
 
-    const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosTarjetasCards?${queryParams}`, {
+    const response = await fetch(`${lineacredito}/perfilCliente/DetalleTarjetasConsumosCards?${queryParams}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'

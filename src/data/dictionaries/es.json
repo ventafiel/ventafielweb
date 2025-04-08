@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "Renta",
     "Ventas": "Ventas",
     "Productos": "Productos",
     "Fidelizacion": "Fidelizacíon",
@@ -99,6 +100,16 @@
     "Tour": "Tour",
     "Configuracion": "Configuracion"
   },
+  "renta": {
+    "Configuracion": "Configuracion",
+    "Satisfaccion": "Satisfaccion",
+    "Usuarios": "Usuarios",
+    "Renta": "Renta",
+    "Clientes": "Clientes",
+    "Usuario": "Usuario",
+    "Ordenes": "Ordenes",
+    "Sucursales": "Sucursales"
+  },
   "Empresa": {
     "Generales": "Generales",
     "Sucursales": "Sucursales",
@@ -161,7 +172,18 @@
         "eliminar": "Eliminar",
         "newpass": "Nueva Contraseña",
         "oldpass": "Contraseña Vieja",
-        "confpass": "Confirmar Nueva Contraseña"
+        "confpass": "Confirmar Nueva Contraseña",
+        "VisualizacionContacto": "Visualización de contacto dentro de App (Servicio al Cliente/Soporte)",
+        "CorreoContacto": "Correo Electrónico de Contacto",
+        "NumeroTelefono": "Número de Teléfono",
+        "PaginaInstagram":  "Página de Instagram",
+        "PaginaFacebook": "Página de Facebook",
+        "PaginaX": "Página de X",
+        "PaginaWeb": "Página Web (opcional)",
+        "Guardar": "Guardar"
+
+
+
       },
       "formcontactos": {
         "nombre": "Nombre",
@@ -1284,7 +1306,8 @@
           "ActivarAPPBalance": "Activar APP Balance",
           "DisminuirBalance": "Disminuir Balance",
           "CancelarTarjeta": "Cancelar Tarjeta",
-          "ReporteAuditoria": "Reporte de Auditoria"
+          "ReporteAuditoria": "Reporte de Auditoria",
+          "detalleTarjeta": "Ver Detalle de Tarjeta"
         },
         "tarjetaType": {
           "numero": "Numero",

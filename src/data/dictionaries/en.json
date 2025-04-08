@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "Rental",
     "Ventas": "Sales",
     "Productos": "Products",
     "Fidelizacion": "Loyalty",
@@ -99,6 +100,15 @@
     "Tour": "Tour",
     "Configuracion": "Settings"
   },
+  "renta": {
+    "Configuracion": "Settings",
+    "Satisfaccion": "Satisfaction",
+    "Usuarios": "Users",
+    "Renta": "Rental",
+    "Clientes": "Customers",
+    "Ordenes": "Orders",
+    "Sucursales": "Branches"
+  },
   "Empresa": {
     "Generales": "General",
     "Sucursales": "Branches",
@@ -161,7 +171,16 @@
         "eliminar": "Delete",
         "newpass": "New Password",
         "oldpass": "Old Password",
-        "confpass": "Confirm New Password"
+        "confpass": "Confirm New Password",
+        "VisualizacionContacto": "Contact display within App (Customer Service/Support)",
+        "CorreoContacto": "Contact Email",
+        "NumeroTelefono": "Phone Number",
+        "PaginaInstagram": "Instagram Page",
+        "PaginaFacebook": "Facebook Page",
+        "PaginaX": "X Page",
+        "PaginaWeb": "Website (optional)",
+        "Guardar": "Save"
+
       },
       "formcontactos": {
         "nombre": "Name",
@@ -1350,7 +1369,8 @@
           "ActivarAPPBalance": "Activate APP Balance",
           "DisminuirBalance": "Reduce Balance",
           "CancelarTarjeta": "Cancel Card",
-          "ReporteAuditoria": "Audit Report"
+          "ReporteAuditoria": "Audit Report",
+          "detalleTarjeta": "Card Details"
         },
         "tarjetaType": {
           "numero": "Number",

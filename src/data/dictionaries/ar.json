@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "الإيجار",
     "Ventas": "Ventas",
     "Productos": "المنتجات",
     "Fidelizacion": "الولاء",
@@ -21,6 +22,15 @@
     "CRMModule": "CRM",
     "Suscripciones": "اشتراكات ",
     "AppModule": "التطبيق"
+  },
+  "renta": {
+    "Configuracion": "الإعدادات",
+    "Satisfaccion": "الإرادة",
+    "Usuarios": "العملاء",
+    "Renta": "الإيجار",
+    "Clientes": "الزبائن",
+    "Ordenes": "الحجوزات",
+    "Sucursales": "الفروع"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "العملاء",
@@ -161,7 +171,15 @@
         "eliminar": "حذف",
         "newpass": "كلمة المرور الجديدة",
         "oldpass": "كلمة المرور القديمة",
-        "confpass": "تأكيد كلمة المرور الجديدة"
+        "confpass": "تأكيد كلمة المرور الجديدة",
+        "VisualizacionContacto": "عرض جهة الاتصال داخل التطبيق (خدمة العملاء/الدعم)",
+        "CorreoContacto": "البريد الإلكتروني للتواصل",
+        "NumeroTelefono": "رقم الهاتف",
+        "PaginaInstagram": "صفحة إنستجرام",
+        "PaginaFacebook": "صفحة فيسبوك",
+        "PaginaX": "صفحة X",
+        "PaginaWeb": "الموقع الإلكتروني (اختياري)",
+        "Guardar": "حفظ"
       },
       "formcontactos": {
         "nombre": "الاسم",

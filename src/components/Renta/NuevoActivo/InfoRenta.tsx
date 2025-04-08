@@ -1,0 +1,71 @@
+'use client'
+
+// React Imports
+import { useEffect, useState } from 'react'
+
+// MUI Imports
+import Card from '@mui/material/Card'
+import Grid from '@mui/material/Grid'
+import CardHeader from '@mui/material/CardHeader'
+import CardContent from '@mui/material/CardContent'
+
+// Components Imports
+import CustomTextField from '@core/components/mui/TextField'
+
+// Styled Component Imports
+import { MenuItem } from '@mui/material'
+
+interface props {
+    onModalidadRentaChange: (value: string) => void
+    onTiempoMinimoRentaChange: (value: number) => void
+}
+
+const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props) => {
+    const [modalidadRenta, setModalidadRenta] = useState('H')
+    const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState(1)
+
+    useEffect(() => {
+        onModalidadRentaChange('H')
+        onTiempoMinimoRentaChange(1)
+    }, [])
+
+    return (
+        <Card>
+            <CardHeader title='Información de Renta' titleTypographyProps={{ fontSize: 16 }} />
+            <CardContent>
+                <Grid container spacing={6} direction="column">
+                    <Grid item xs={12} sm={6}>
+                        <CustomTextField
+                            fullWidth
+                            select
+                            label='Modalidad de Renta'
+                            placeholder='Price'
+                            value={modalidadRenta}
+                            onChange={(e) => {
+                                setModalidadRenta(e.target.value);
+                                onModalidadRentaChange(e.target.value)
+                            }}
+                        >
+                            <MenuItem value="H">Horas</MenuItem>
+                            <MenuItem value="D">Días</MenuItem>
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <CustomTextField
+                            fullWidth
+                            label='Tiempo mínimo para renta'
+                            placeholder='Price'
+                            value={tiempoMinimoRenta}
+                            onChange={(e) => {
+                                setTiempoMinimoRenta(Number(e.target.value));
+                                onTiempoMinimoRentaChange(Number(e.target.value));
+                            }}
+                        />
+                    </Grid>
+                </Grid>
+            </CardContent>
+        </Card>
+    )
+}
+
+export default InfoRenta

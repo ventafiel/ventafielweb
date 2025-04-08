@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Renta": "Rental",
     "Ventas": "Ventes",
     "Productos": "Produits",
     "Fidelizacion": "Fidélisation",
@@ -99,6 +100,15 @@
     "Tour": "Visite",
     "Configuracion": "Paramètres"
   },
+  "renta": {
+    "Configuracion": "Paramètres",
+    "Satisfaccion": "Satisfaction",
+    "Usuarios": "Users",
+    "Renta": "Rental",
+    "Clientes": "Customers",
+    "Ordenes": "Orders",
+    "Sucursales": "Branches"
+  },
   "Empresa": {
     "Generales": "Général",
     "Sucursales": "Succursales",
@@ -161,7 +171,15 @@
         "eliminar": "Supprimer",
         "newpass": "Nouveau Mot de Passe",
         "oldpass": "Ancien Mot de Passe",
-        "confpass": "Confirmer Nouveau Mot de Passe"
+        "confpass": "Confirmer Nouveau Mot de Passe",
+        "VisualizacionContacto": "Affichage du contact dans l'application (Service client/Soutien)",
+        "CorreoContacto": "E-mail de contact",
+        "NumeroTelefono": "Numéro de téléphone",
+        "PaginaInstagram": "Page Instagram",
+        "PaginaFacebook": "Page Facebook",
+        "PaginaX": "Page X",
+        "PaginaWeb": "Site web (optionnel)",
+        "Guardar": "Enregistrer"
       },
       "formcontactos": {
         "nombre": "Nom",
@@ -1284,7 +1302,8 @@
           "ActivarAPPBalance": "Activer APP Balance",
           "DisminuirBalance": "Diminuer le solde",
           "CancelarTarjeta": "Annuler la carte",
-          "ReporteAuditoria": "Rapport d'audit"
+          "ReporteAuditoria": "Rapport d'audit",
+          "detalleTarjeta": "Détails de la carte"
         },
         "tarjetaType": {
           "numero": "Nombre",
