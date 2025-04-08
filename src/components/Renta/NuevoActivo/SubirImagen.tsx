@@ -16,7 +16,6 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
                 const result = reader.result as string;
 
                 setImagePreview(result);
-                onImageUrl(result);
             };
 
             reader.readAsDataURL(file);
@@ -35,7 +34,6 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
                 const result = reader.result as string;
 
                 setImagePreview(result);
-                onImageUrl(result);
             };
 
             reader.readAsDataURL(file);
@@ -47,13 +45,15 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
         setOpenCreate(true)
     };
 
-    const handleClose = () => {
+    const handleClose = (url: string) => {
+        onImageUrl(url);
+        onImageUploaded([]);
         setOpenCreate(false)
     }
 
     return (
         <>
-            <DialogUrl open={open} onClose={handleClose} onImageSubmit={(url) => { setImagePreview(url); handleClose(); }} />
+            <DialogUrl open={open} onClose={() => setOpenCreate(false)} onImageSubmit={(url) => { setImagePreview(url); handleClose(url); }} />
             <Card>
                 <CardHeader
                     title='Imagen de Producto'
