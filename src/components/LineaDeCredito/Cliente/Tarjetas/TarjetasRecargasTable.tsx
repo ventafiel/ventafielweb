@@ -44,7 +44,7 @@ export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 // 3. Column Helper
 const columnHelper = createColumnHelper<TarjetaRecargaData>()
 
-// 4. Interfaz para las props
+// 4. Interfaz para las props, agregando loading y error
 interface TarjetasRecargasTableProps {
   data: TarjetaRecargaData[]
   globalFilter?: string
@@ -55,6 +55,8 @@ interface TarjetasRecargasTableProps {
     total: string
   }
   setParams: (updater: (prevData: any) => any) => void
+  loading?: boolean // Nuevo prop opcional
+  error?: string | null // Nuevo prop opcional
 }
 
 const TarjetasRecargasTable: React.FC<TarjetasRecargasTableProps> = ({
@@ -62,7 +64,9 @@ const TarjetasRecargasTable: React.FC<TarjetasRecargasTableProps> = ({
   globalFilter,
   setGlobalFilter,
   params,
-  setParams
+  setParams,
+  loading,
+  error
 }) => {
   const [rowSelection, setRowSelection] = React.useState({})
 
@@ -125,7 +129,6 @@ const TarjetasRecargasTable: React.FC<TarjetasRecargasTableProps> = ({
     data,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
-    
     state: {
       rowSelection,
       globalFilter: globalFilter ?? '' 
@@ -178,30 +181,38 @@ const TarjetasRecargasTable: React.FC<TarjetasRecargasTableProps> = ({
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
+          <tbody>
+            {loading ? (
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No hay datos disponibles
+                  <Typography>Cargando datos...</Typography>
                 </td>
               </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
+            ) : error ? (
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                  <Typography color="error">{error}</Typography>
+                </td>
+              </tr>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                  <Typography>No se encontraron recargas para los filtros seleccionados</Typography>
+                </td>
+              </tr>
+            ) : (
+              table
                 .getRowModel()
                 .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
+                .map(row => (
+                  <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))
+            )}
+          </tbody>
         </table>
       </div>
 

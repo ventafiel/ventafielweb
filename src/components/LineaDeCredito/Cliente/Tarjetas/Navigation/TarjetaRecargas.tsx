@@ -7,110 +7,98 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { StatisticsCard, BalanceCard } from './Cards'
-import type { TarjetaRecargaData } from './TableReporte/TarjetasRecargasTable'
-import TarjetasRecargasTable from './TableReporte/TarjetasRecargasTable'
+
+//import { StatisticsCard, BalanceCard } from './Cards'
+import type { TarjetaRecargaData } from '@/components/LineaDeCredito/Cliente/Tarjetas/TarjetasRecargasTable'
+import TarjetasRecargasTable from '@/components/LineaDeCredito/Cliente/Tarjetas/TarjetasRecargasTable'
+
+import { useAtom } from 'jotai'
+import { misTarjetasNavigation } from '../atom'
+import { GetObtenerRecargasTarjeta } from '@/libs/CreditcLine/Cliente/Recarga'
+
+
 
 const TarjetaRecargas = () => {
+  const getCurrentDate = () => new Date().toISOString().split('T')[0]
+  
   const [data, setData] = useState<TarjetaRecargaData[]>([])
-  const [fechaDesde, setFechaDesde] = useState('')
-  const [fechaHasta, setFechaHasta] = useState(new Date().toISOString().split('T')[0])
+  const [fechaDesde, setFechaDesde] = useState<string>(getCurrentDate())
+  const [fechaHasta, setFechaHasta] = useState<string>(getCurrentDate())
+  const [misTarjetas] = useAtom(misTarjetasNavigation)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [, setMisTarjetas] = useAtom(misTarjetasNavigation)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [error, setError] = useState<string | null>(null)
+
+  const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+
 
   const [params, setParams] = useState({
     rows: 10,
     page: 0,
     total: '0'
   })
-  
-  // Datos de ejemplo para simular la respuesta de API
-  const mockData: TarjetaRecargaData[] = [
-    {
-      id: 1,
-      fecha: '2025-03-15',
-      tarjetahabiente: 'Juan Pérez',
-      tarjetaID: 'CARD-4578-9632',
-      monto: 1500.00,
-      concepto: 'Recarga mensual'
-    },
-    {
-      id: 2,
-      fecha: '2025-03-18',
-      tarjetahabiente: 'María Rodríguez',
-      tarjetaID: 'CARD-7845-1236',
-      monto: 2000.00,
-      concepto: 'Recarga especial'
-    },
-    {
-      id: 3,
-      fecha: '2025-03-20',
-      tarjetahabiente: 'Carlos González',
-      tarjetaID: 'CARD-9632-4567',
-      monto: 1000.00,
-      concepto: 'Crédito adicional'
-    },
-    {
-      id: 4,
-      fecha: '2025-03-25',
-      tarjetahabiente: 'Laura Martínez',
-      tarjetaID: 'CARD-1234-5678',
-      monto: 3000.00,
-      concepto: 'Recarga corporativa'
-    }
-  ]
 
-  // Simular carga de datos cuando cambian los filtros
   useEffect(() => {
-    const fetchData = async () => {
-      if (fechaDesde && fechaHasta) {
-        try {
-          // Simular llamada a API con delay
-          await new Promise(resolve => setTimeout(resolve, 500))
-          
-          // Filtrar por fecha en datos de ejemplo
-          const filteredData = mockData.filter(item => {
-            const itemDate = new Date(item.fecha)
-            const desde = new Date(fechaDesde)
-            const hasta = new Date(fechaHasta)
-            
-            return itemDate >= desde && itemDate <= hasta
-          })
-          
-          // Agregar IDs únicos para la tabla
-          const uniqueData = filteredData.map((item, index) => ({
-            ...item,
-            uniqueId: `recarga-${item.id}-${index}-${Date.now()}`
-          }))
-          
-          setData(uniqueData)
-          
-          // Actualizar la paginación
-          setParams(prev => ({
-            ...prev,
-            total: uniqueData.length.toString(),
-            page: 0
-          }))
-        } catch (error) {
-          console.error("Error al obtener datos de recargas:", error)
-          setData([])
-          setParams(prev => ({ ...prev, total: "0", page: 0 }))
-        }
-      } else {
+    const fetchRecargas = async () => {
+      if (!misTarjetas?.tarjetaid || !valor.clienteId) {
+        setError('Falta información de tarjeta o cliente')
         setData([])
-        setParams(prev => ({ ...prev, total: "0", page: 0 }))
+
+        return
+      }
+
+      setError(null)
+
+      try {
+        const fetchParams = {
+          clienteID: valor.clienteId,
+          tarjetaID: String(misTarjetas.tarjetaid), 
+          fechaInicio: fechaDesde || '2024-01-01',
+          fechaFin: fechaHasta
+        }
+
+        const response = await GetObtenerRecargasTarjeta(fetchParams)
+
+        if (!Array.isArray(response)) {
+          throw new Error('La respuesta de la API no es un array')
+        }
+
+        const formattedData: TarjetaRecargaData[] = response.map((item: any, index: number) => ({
+          id: index + 1,
+          fecha: item.fecha || '',
+          tarjetahabiente: item.nombre_tarjeta || 'N/A',
+          tarjetaID: item.tarjetaid || '',
+          monto: Number(item.monto) || 0,
+          concepto: item.concepto || '',
+          uniqueId: `recarga-${index}-${Date.now()}`
+        }))
+
+        setData(formattedData)
+        setParams(prev => ({
+          ...prev,
+          total: formattedData.length.toString()
+        }))
+      } catch (error) {
+        console.error("Error al obtener recargas:", error)
+        setError('Error al cargar los datos de recargas')
+        setData([])
+        setParams(prev => ({ ...prev, total: '0' }))
       }
     }
-    
-    fetchData()
-  }, [fechaDesde, fechaHasta])
-  
+
+    fetchRecargas()
+  }, [misTarjetas, fechaDesde, fechaHasta, valor.clienteId])
+
   // Calcular totales para las tarjetas de estadísticas
-  const totalMonto = data.reduce((acc, item) => acc + item.monto, 0)
-  const promedioMonto = data.length > 0 ? totalMonto / data.length : 0
-  
+  //const totalMonto = data.reduce((acc, item) => acc + item.monto, 0)
+  // const promedioMonto = data.length > 0 ? totalMonto / data.length : 0
+
   return (
     <div>
       {/* Tarjetas superiores */}
-      <Grid container spacing={4} sx={{ mb: 6 }}>
+      {/*<Grid container spacing={4} sx={{ mb: 6 }}>
         <Grid item xs={12} md={4}>
           <StatisticsCard 
             title="Total Recargas"
@@ -147,7 +135,7 @@ const TarjetaRecargas = () => {
             chartData={data.map((_, index) => index + 1)}
           />
         </Grid>
-      </Grid>
+      </Grid>*/}
 
       {/* Card principal para el reporte */}
       <Card>
@@ -184,8 +172,6 @@ const TarjetaRecargas = () => {
               <Buttonexport data={data} />
             </Grid>
           </Grid>
-
-          {/* Mostrar la tabla con los datos */}
           <TarjetasRecargasTable 
             data={data}
             params={params}

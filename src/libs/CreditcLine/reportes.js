@@ -326,10 +326,7 @@ export const GetRecargasPagos = async params => {
   }
 }
 
-
-
 //tarjetaHabienteCliente 
-
 
 
 export const GetReporteTarjetBienteCliente= async clienteid => {
@@ -431,7 +428,7 @@ export const GetReporteGrupoCliente= async clienteid => {
 
     return resp
   } catch (error) {
-    throw new Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
+    throw  Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
   }
 }
 
@@ -458,7 +455,7 @@ export const GetReporteSubGrupoCliente= async clienteid => {
     if (!respuesta.ok) {
       const errorText = await respuesta.text()
 
-      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+      throw  Error(`Error en la respuesta del servidor: ${errorText}`)
     }
 
     const resp = await respuesta.json()
@@ -467,7 +464,7 @@ export const GetReporteSubGrupoCliente= async clienteid => {
 
     return resp
   } catch (error) {
-    throw new Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
+    throw  Error(`Hubo un problema al obtener tarjetahabienteCard ${error.message}`)
   }
 }
 
