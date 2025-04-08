@@ -47,6 +47,7 @@ const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props)
                             }}
                         >
                             <MenuItem value="H">Horas</MenuItem>
+                            <MenuItem value="D">Días</MenuItem>
                         </CustomTextField>
                     </Grid>
                     <Grid item xs={12} sm={6}>
