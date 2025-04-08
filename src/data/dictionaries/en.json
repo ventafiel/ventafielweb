@@ -1649,5 +1649,8 @@
         "Mensaje": "Failed to change status"
       }
     }
+  },
+  "UsuarioCliente": {
+    "Roles": "Roles"
   }
 }

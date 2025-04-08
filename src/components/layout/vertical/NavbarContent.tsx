@@ -38,6 +38,7 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { Renta } from '@/app/AppSubMenus/Renta'
+import { usuario } from '@/app/AppSubMenus/usuario'
 
 
 // Importaciones de utilidades
@@ -120,6 +121,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Renta'):
           data = await Renta(locale)
+          break
+        case pathname.includes('/usuario'):
+          data = await usuario(locale)
           break
         case pathname.includes('/CRM'):
           data = await CRM(locale)

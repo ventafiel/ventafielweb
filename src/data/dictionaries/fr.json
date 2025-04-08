@@ -1643,5 +1643,8 @@
         "Mensaje": "Impossible de changer le statut"
       }
     }
+  },
+  "UsuarioCliente": {
+    "Roles": "Roles"
   }
 }

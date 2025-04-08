@@ -1,11 +1,9 @@
-import React from 'react';
+import React from 'react'
 
-const roles = () => {
+const page = () => {
     return (
-        <div>
-            <h1>roles</h1>
-        </div>
-    );
+        <div>page</div>
+    )
 }
 
-export default roles;
+export default page
