@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -22,7 +22,12 @@ interface props {
 
 const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props) => {
     const [modalidadRenta, setModalidadRenta] = useState('H')
-    const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState('')
+    const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState(1)
+
+    useEffect(() => {
+        onModalidadRentaChange('H')
+        onTiempoMinimoRentaChange(1)
+    }, [])
 
     return (
         <Card>
@@ -42,6 +47,7 @@ const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props)
                             }}
                         >
                             <MenuItem value="H">Horas</MenuItem>
+                            <MenuItem value="D">Días</MenuItem>
                         </CustomTextField>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -51,7 +57,7 @@ const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props)
                             placeholder='Price'
                             value={tiempoMinimoRenta}
                             onChange={(e) => {
-                                setTiempoMinimoRenta(e.target.value);
+                                setTiempoMinimoRenta(Number(e.target.value));
                                 onTiempoMinimoRentaChange(Number(e.target.value));
                             }}
                         />

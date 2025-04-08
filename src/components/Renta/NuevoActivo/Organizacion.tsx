@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -16,13 +16,45 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Styled Component Imports
 import { MenuItem, Typography } from '@mui/material'
+import { GetAllActivoCategoriaByEmpresaId } from '@/libs/Renta/Activo'
+import type Categoria from '@/app/[lang]/(dashboard)/Shopping/Categoria/page'
 
 interface Props {
     onCategoriaChange: (value: number) => void
+    onCategoriaName: (value: string) => void
 }
 
-const Organizacion = ({ onCategoriaChange }: Props) => {
+interface Categoria {
+    id: number;
+    empresaId: number;
+    nombre?: string;
+    description?: string;
+}
+
+
+const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
     const [categoria, setCategoria] = useState(0)
+    const [categorias, setCategorias] = useState<Categoria[]>([])
+    const Values = JSON.parse(localStorage.getItem('Values')!)
+
+    const getCategorias = async () => {
+        const res = await GetAllActivoCategoriaByEmpresaId({ empresaId: Values.empresaId })
+
+        setCategorias(res as Categoria[])
+        setCategoria(res[0]?.id || 0)
+        onCategoriaChange(res[0]?.id || 0);
+    }
+
+    useEffect(() => {
+        getCategorias();
+        onCategoriaChange(1);
+
+    }, []);
+
+    useEffect(() => {
+        onCategoriaName(categorias[categoria - 1]?.nombre || '')
+    }, [categoria]);
+
 
     return (
         <Card>
@@ -46,6 +78,11 @@ const Organizacion = ({ onCategoriaChange }: Props) => {
                             }}
                         >
                             <MenuItem value={0}>Seleccione una categoría</MenuItem>
+                            {categorias.map((item) => (
+                                <MenuItem key={item.id} value={item.id}>
+                                    {item.nombre}
+                                </MenuItem>
+                            ))}
 
                         </CustomTextField>
 
