@@ -310,7 +310,19 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 </MenuItem> */}
 
             {/* </MenuSection> */}
+
+
+
             <MenuSection label={dictionary['navigation'].Administracion}>
+              {datos.tipoUsuariO == 'c' && (
+                <MenuItem
+                  href={`/${locale}/usuario`}
+                  icon={<i className='tabler-user-search' />}
+                  className='ts-active'
+                >
+                  {dictionary['navigation'].Usuario}
+                </MenuItem>
+              )}
               <MenuItem
                 href={`/${locale}/MyCompany`}
                 icon={<i className='tabler-user-search' />}

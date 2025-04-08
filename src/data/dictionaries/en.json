@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Usuario": "my account",
     "Renta": "Rental",
     "Ventas": "Sales",
     "Productos": "Products",
@@ -180,7 +181,6 @@
         "PaginaX": "X Page",
         "PaginaWeb": "Website (optional)",
         "Guardar": "Save"
-
       },
       "formcontactos": {
         "nombre": "Name",
