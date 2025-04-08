@@ -1,7 +1,9 @@
+"use client";
+
 import React from 'react';
 import { Grid, Paper, TextField, Typography } from "@mui/material";
 
-// const valor = JSON.parse(localStorage.getItem('Values')!)
+const valor = JSON.parse(localStorage.getItem('Values')!)
 
 const usuarios = () => {
     return (
@@ -13,8 +15,8 @@ const usuarios = () => {
             <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
                     <TextField
-                        label="Nombre"
-                        value="{valor.name}"
+                        label="Rol"
+                        value={valor.nombreRol}
                         fullWidth
                         InputProps={{ readOnly: true }}
                     />
@@ -22,7 +24,7 @@ const usuarios = () => {
                 <Grid item xs={12} md={4}>
                     <TextField
                         label="Correo"
-                        value="{valor.correo}"
+                        value={valor.correo}
                         fullWidth
                         InputProps={{ readOnly: true }}
                     />
@@ -30,7 +32,7 @@ const usuarios = () => {
                 <Grid item xs={12} md={4}>
                     <TextField
                         label="Nombre de Usuario"
-                        value="jperez123"
+                        value={valor.empresaName}
                         fullWidth
                         InputProps={{ readOnly: true }}
                     />
