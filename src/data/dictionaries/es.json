@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "Usuario": "Mi Cuenta",
+    "Usuario": "Usuario",
     "Renta": "Renta",
     "Ventas": "Ventas",
     "Productos": "Productos",
@@ -22,7 +22,8 @@
     "CRM": "Prospectos",
     "CRMModule": "CRM",
     "Suscripciones": "Suscripciones",
-    "AppModule": "App"
+    "AppModule": "App",
+    "MiCuenta": "Mi Cuenta"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "Usuarios",

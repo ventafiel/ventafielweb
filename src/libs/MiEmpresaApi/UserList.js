@@ -38,6 +38,18 @@ export const GetRolesList = async params => {
   }
 }
 
+export const GetRolesByCliente = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Roles/GetRolesbyCliente?clienteid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetRol = async params => {
   try {
     const response = await fetch(`${EmpresaApI}/Roles/GetRol?EmpresaID=${params.empresaId}&RolID=${params.RolId}`, {

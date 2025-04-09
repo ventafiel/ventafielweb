@@ -269,6 +269,29 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               </MenuSection>
             )}
 
+            {datos.tipoUsuariO == 'c' && (
+            <>
+              <MenuSection label={dictionary['navigation'].Productos}>
+                <MenuItem
+                  href={`/${locale}/usuario`}
+                  icon={<i className='tabler-user-search' />}
+                  className='ts-active'
+                >
+                  {dictionary['navigation'].Usuario}
+                </MenuItem>
+              </MenuSection>
+              <MenuSection label={dictionary['navigation'].Productos}>
+                <MenuItem
+                  href={`/${locale}/MiCuenta`}
+                  icon={<i className='tabler-user-search' />}
+                  className='ts-active'
+                >
+                  {dictionary['navigation'].MiCuenta}
+                </MenuItem>
+              </MenuSection>
+            </>
+              
+            )}
 
             {(VerificarLabel('/CreditLine') || VerificarLabel('/Vouchers') || VerificarLabel('/Tickets')) && (
               <MenuSection label={"Otros Servicios"}>
@@ -314,15 +337,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
 
             <MenuSection label={dictionary['navigation'].Administracion}>
-              {datos.tipoUsuariO == 'c' && (
-                <MenuItem
-                  href={`/${locale}/usuario`}
-                  icon={<i className='tabler-user-search' />}
-                  className='ts-active'
-                >
-                  {dictionary['navigation'].Usuario}
-                </MenuItem>
-              )}
               <MenuItem
                 href={`/${locale}/MyCompany`}
                 icon={<i className='tabler-user-search' />}
