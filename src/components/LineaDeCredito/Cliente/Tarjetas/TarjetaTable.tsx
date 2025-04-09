@@ -65,6 +65,8 @@ declare module '@tanstack/table-core' {
     }
 }
 
+
+
 type TerminalsTypeWithAction = TarjetaInfo & {
     action?: string
 }
@@ -194,7 +196,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                 getData()
             })
         } catch (error) {
-            console.error(error)
+            throw error
         }
     }
 
