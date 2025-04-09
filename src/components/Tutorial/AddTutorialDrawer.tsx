@@ -44,6 +44,7 @@ import { CRM } from '@/app/AppSubMenus/CRM'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 import { Suscripciones } from '@/app/AppSubMenus/Suscripciones'
 import { Usuarios } from '@/app/AppSubMenus/Usuarios'
+import { Consumos } from '@/app/AppSubMenus/Consumos'
 
 type Props = {
   open: boolean
@@ -150,6 +151,10 @@ const AddTutorialDrawer = ({ open, setOpen, titulo, data }: Props) => {
             setProductName('Usuarios')
             submodulo = await Usuarios('es')
             break
+            case pathname.includes('/Consumos'):
+              setProductName('Consumos')
+              submodulo = await Consumos('es')
+              break
           default:
             setProductName('')
             break

@@ -38,6 +38,7 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { Renta } from '@/app/AppSubMenus/Renta'
+import { Consumos } from '@/app/AppSubMenus/Consumos'
 
 
 // Importaciones de utilidades
@@ -134,6 +135,12 @@ const NavbarContent: React.FC = () => {
           data = await Suscripciones(locale)
           break
         case pathname.includes('/usuario'):
+          data = await Suscripciones(locale)
+          break
+          case pathname.includes('/Consumos'):
+          data = await Consumos(locale)
+          break
+          case pathname.includes('/PuntosRedimidos'):
           data = await Suscripciones(locale)
           break
         default:
