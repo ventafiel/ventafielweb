@@ -15,13 +15,14 @@ type Prop = {
   Filtros: any
   params: any
   Refrescardata: () => void
+  isCliente?: boolean
 }
 
 type Rol = {
   Rol?: { rolid?: number; nombre?: string }[]
 }
 
-export default function CreateRol({ open, onClose, Filtros, params, Refrescardata }: Prop) {
+export default function CreateRol({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
@@ -48,9 +49,9 @@ export default function CreateRol({ open, onClose, Filtros, params, Refrescardat
 
   const handlerCreate = async () => {
     const params = {
-      empresaid: valueslocal.empresaId,
+      empresaid: (isCliente) ? 0 : valueslocal.empresaId,
       nombre: dataFiltro.Rol?.map(x => x.nombre),
-      clienteid: 0,
+      clienteid: (isCliente) ? valueslocal.clienteId : 0,
       rolid: Number(dataFiltro.Rol?.map(x => x.rolid))
     }
 

@@ -15,7 +15,6 @@ import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
 
-import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -37,7 +36,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import { GetProducts, GetRol, DeleteRol } from '@/libs/MiEmpresaApi/UserList'
+import { GetProductosCliente, DeleteRolByClienteId, GetRol } from '@/libs/MiEmpresaApi/UserList'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -94,35 +93,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-
 // Modales
 
 type Props = {
@@ -166,7 +136,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     }
 
     const DataRequest = await GetRol(Params)
-    const ProductosRequest = await GetProducts(Params)
+    const ProductosRequest = await GetProductosCliente(Params)
 
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
@@ -174,9 +144,9 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   }
 
   const HandlerDelete = async (row: any) => {
-    const Params = { rolid: row.rolid, empresaId: Values.empresaId }
+    const Params = { rolid: row.rolid, clienteid: Values.clienteId }
 
-    await DeleteRol(Params).then(() => Refrescardata())
+    await DeleteRolByClienteId(Params).then(() => Refrescardata())
   }
 
   const HandlerRol = async (row: any) => {
@@ -355,14 +325,6 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     <Card>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
-              className='is-[250px]'
-            />
-          </div>
         </div>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
           <CustomTextField
@@ -446,12 +408,14 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           onClose={OncloseHandler}
           Filtros={Roles != null ? Roles : []}
           params={useParams()}
+          isCliente={true}
         />
         <Accesoss
           open={ViewAccesos}
           onClose={OncloseHandlerAccesos}
           Filtros={Accesos != null ? Accesos : []}
           Products={Productos}
+          isCliente={true}
         />
       </div>
       <TablePagination
