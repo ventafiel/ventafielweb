@@ -30,6 +30,6 @@ export function MiCuenta(locale: string): RouteItem[] {
   return [
     { name: translations.UsuarioCliente.Roles, route: '/MiCuenta/Roles' },
     { name: 'Usuarios', route: '/MiCuenta/Usuarios' },
-    { name: 'MiCuenta', route: '/MiCuenta' }
+    { name: 'Mi Cuenta', route: '/MiCuenta' }
   ]
 }

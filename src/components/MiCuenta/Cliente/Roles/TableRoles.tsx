@@ -43,7 +43,6 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 import type { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
-import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 
@@ -115,6 +114,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   const [Accesos, SetAccesos] = useState([])
   const [Roles, SetRoles] = useState([])
   const [Productos, SetProductos] = useState<ProductoType | undefined>()
+
 
   const OpenModalCreateNewUser = () => {
     SetRoles([])
@@ -381,7 +381,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  <CircularProgress />
+                  No Data
                 </td>
               </tr>
             </tbody>

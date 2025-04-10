@@ -51,7 +51,6 @@ import CustomTextField from '@core/components/mui/TextField'
 import CreateUser from '@/components/LoyaltyComponents/MiEmpresa/CreateNewUser'
 import UsuarioRol from '@/components/LoyaltyComponents/MiEmpresa/UsuarioRol'
 import CustomAvatar from '@core/components/mui/Avatar'
-import CircularProgress from '@mui/material/CircularProgress'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
 // Util Imports
@@ -497,7 +496,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress />
+                    No Data
                   </td>
                 </tr>
               </tbody>
