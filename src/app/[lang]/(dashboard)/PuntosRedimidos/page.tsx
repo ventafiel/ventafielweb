@@ -12,9 +12,9 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-
+import CreditCardIcon from '@mui/icons-material/CreditCard';
 import TablePagination from '@mui/material/TablePagination'
-
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -45,7 +45,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
+import { Avatar, CircularProgress, Grid } from '@mui/material'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { GetPuntosRedimidos } from '@/libs/FidelizacionApi/PuntosRedimidos'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -395,16 +395,46 @@ const TableSupport = () => {
 
     return (
         <div>
-           
+            
             <Card className='mt-5'>
+             
                 <CardContent>
-                    <Typography variant='h2' component='h2'>
-                        Puntos redimidos
-                    </Typography>
-                </CardContent>
+                    <div className="flex justify-between items-center px-6">
+                        {/* Título a la izquierda */}
+                        <div>
+                        <Typography variant="h2" component="h2">
+                            Puntos redimidos
+                        </Typography>
+                        </div>
 
+                        {/* Cards a la derecha */}
+                        <div className="flex gap-4">
+                        <Card className="flex items-center gap-4 p-4 w-48 rounded-2xl border shadow-md">
+                            <Avatar className="bg-blue-100 text-blue-600">
+                            <ShoppingCartIcon />
+                            </Avatar>
+                            <CardContent className="p-0">
+                            <p className="text-sm text-gray-500">Consumos</p>
+                            <p className="text-xl font-bold">0</p>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="flex items-center gap-4 p-4 w-48 rounded-2xl border shadow-md">
+                            <Avatar className="bg-red-100 text-red-600">
+                            <CreditCardIcon />
+                            </Avatar>
+                            <CardContent className="p-0">
+                            <p className="text-sm text-gray-500">Total General</p>
+                            <p className="text-xl font-bold">$0.00</p>
+                            </CardContent>
+                        </Card>
+                        </div>
+                    </div>
+                </CardContent>
+                
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-                    <Grid container spacing={5}>
+                
+                    <Grid container spacing={4}>
                         {/* <Grid item xs={12} sm={6} md={4} lg={2}>
                             <CustomTextField
                                 select
@@ -489,7 +519,7 @@ const TableSupport = () => {
                         </Grid>
                     </Grid>
                 </CardContent>
-
+                              
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
