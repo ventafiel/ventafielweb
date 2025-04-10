@@ -46,18 +46,9 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
-
-// import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
-
-
-// import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
-// import { formatNumber } from '@/utils/formatNumber'
-// import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
-import { ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { GetPuntosRedimidos } from '@/libs/FidelizacionApi/PuntosRedimidos'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import type { Empresas, Operario } from '@/types/apps/LineaDeCredito/Reportes'
-import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
 import type { PuntosRedimidos } from '@/types/apps/LineaDeCredito/Cliente/PuntosRedimidos'
 
 
@@ -257,7 +248,7 @@ const TableSupport = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    const params = JSON.parse(localStorage.getItem('Values')!)
+    // const params = JSON.parse(localStorage.getItem('Values')!)
 
 
     const [rows, setRows] = useState(10)
@@ -284,13 +275,14 @@ const TableSupport = () => {
     const fetchData = async () => {
       const nuevosFiltros = {
         ...filtros,
-        fecha_desde: fecha_desde.toISOString().split('T')[0],
-        fecha_hasta: fecha_hasta.toISOString().split('T')[0]
+        fecha_inicio: fecha_inicio.toISOString().split('T')[0],
+        fecha_fin: fecha_fin.toISOString().split('T')[0],
+        busqueda: filtros.busqueda == "" ? "0" : filtros.busqueda,
       };
 
     
       try {
-        const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
+        const response = await GetPuntosRedimidos(nuevosFiltros);
     
         if (!response) {
           setData([]);
@@ -299,7 +291,7 @@ const TableSupport = () => {
           return;
         }
     
-        setData(response as PuntosRedimidos[]);
+        setData(response.puntos as PuntosRedimidos[]);
         setTotal(Number(response.numberOfPages));
       } catch (error) {
         console.error('Error al obtener los datos:', error);
@@ -326,22 +318,24 @@ const TableSupport = () => {
     // }
 
     const [filtros, setFiltros] = useState({
-        sucursales: '0',
-        terminal: 0,
-        operario: '0',
-        clienteId: valor.clienteId,
-        empresa: valor.rnc,
-        fecha_desde: '',
-        fecha_hasta: '',
+        // sucursales: '0',
+        // terminal: 0,
+        // operario: '0',
+        // clienteId: valor.clienteId,
+        rnc: valor.rnc,
+
+        // fecha_inicio: '',
+        // fecha_fin: '',
         busqueda: '',
-        rows: 10,
-        page: 1
+
+        // rows: 10,
+        // page: 1
     })
 
-    const [operarios, setOperarios] = useState<Operario[]>([]);
-    const [empresas, setEmpresas] = useState<Empresas[]>([]);
-    const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
-    const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
+    // const [operarios, setOperarios] = useState<Operario[]>([]);
+    // const [empresas, setEmpresas] = useState<Empresas[]>([]);
+    const [fecha_inicio, setfecha_inicio] = useState<Date>(new Date());
+    const [fecha_fin, setFecha_fin] = useState<Date>(new Date());
 
 
 
@@ -375,22 +369,22 @@ const TableSupport = () => {
     //     }
     // };
 
-    const getConsumosFiltros = async () => {
-        try {
-            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+    // const getConsumosFiltros = async () => {
+    //     try {
+    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
 
-            setOperarios(res.operarios || [])
-            setEmpresas(res.empresas || [])
+    //         // setOperarios(res.operarios || [])
+    //         // setEmpresas(res.empresas || [])
 
 
-        } catch (error) {
-            console.error(error)
-        }
-    }
+    //     } catch (error) {
+    //         console.error(error)
+    //     }
+    // }
 
 
     useEffect(() => {
-        getConsumosFiltros();
+        // getConsumosFiltros();
         fetchData();
     }, [page, rows]);
 
@@ -411,7 +405,7 @@ const TableSupport = () => {
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                     <Grid container spacing={5}>
-                        <Grid item xs={12} sm={6} md={4} lg={2}>
+                        {/* <Grid item xs={12} sm={6} md={4} lg={2}>
                             <CustomTextField
                                 select
                                 value={filtros.empresa}
@@ -433,9 +427,9 @@ const TableSupport = () => {
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
-                        </Grid>
+                        </Grid> */}
 
-                        <Grid item xs={12} sm={6} md={3} lg={2}>
+                        {/* <Grid item xs={12} sm={6} md={3} lg={2}>
                             <CustomTextField
                                 select
                                 value={filtros.operario}
@@ -457,15 +451,15 @@ const TableSupport = () => {
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
-                        </Grid>
+                        </Grid> */}
 
                         <Grid item xs={12} sm={6} md={3} lg={2}>
                             <AppReactDatepicker
                                 placeholderText='Ingrese la fecha de Inicio'
-                                selected={fecha_desde}
+                                selected={fecha_inicio}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => setfecha_desde(e as Date)}
+                                onChange={(e) => setfecha_inicio(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
                             />
                         </Grid>
@@ -473,10 +467,10 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3} lg={2}>
                             <AppReactDatepicker
                                 placeholderText='Ingrese la fecha de Termino'
-                                selected={fecha_hasta}
+                                selected={fecha_fin}
                                 boxProps={{ className: 'is-full' }}
                                 id='payment-date'
-                                onChange={(e) => setFecha_hasta(e as Date)}
+                                onChange={(e) => setFecha_fin(e as Date)}
                                 customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
                             />
                         </Grid>
@@ -606,7 +600,7 @@ const TableSupport = () => {
                                     page: e
                                 }))
                             }}
-                            selectedPage={filtros.page}
+                            selectedPage={table.getState().pagination.pageIndex + 1} // agregar filtro.page
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
