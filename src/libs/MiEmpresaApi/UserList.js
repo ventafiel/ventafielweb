@@ -74,6 +74,21 @@ export const GetRol = async params => {
   }
 }
 
+export const GetRolByCliente = async params => {
+  try {
+    const response = await fetch(
+      `${EmpresaApI}/Roles/GetRolByCliente?clienteid=${params.clienteid}&RolID=${params.RolId}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetProducts = async params => {
   try {
     const response = await fetch(

@@ -36,7 +36,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import { GetProductosCliente, DeleteRolByClienteId, GetRol } from '@/libs/MiEmpresaApi/UserList'
+import { GetProductosCliente, DeleteRolByClienteId, GetRolByCliente } from '@/libs/MiEmpresaApi/UserList'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -131,12 +131,12 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const HandlerAccesos = async (rolid: number) => {
     const Params = {
-      empresaId: Values.empresaId,
+      clienteid: Values.clienteId,
       RolId: rolid
     }
 
-    const DataRequest = await GetRol(Params)
-    const ProductosRequest = await GetProductosCliente(Params)
+    const DataRequest = await GetRolByCliente(Params)
+    const ProductosRequest = await GetProductosCliente({ empresaId: Values.empresaId, RolId: rolid })
 
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
