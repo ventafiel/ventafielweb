@@ -23,7 +23,8 @@
     "CRM": "Ventas",
     "CRMModule": "CRM",
     "Suscripciones": "Abonnements",
-    "AppModule": "App"
+    "AppModule": "App",
+    "MiCuenta":"Mon Compte"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "Clients",
@@ -1644,5 +1645,8 @@
         "Mensaje": "Impossible de changer le statut"
       }
     }
+  },
+  "UsuarioCliente": {
+    "Roles": "Roles"
   }
 }

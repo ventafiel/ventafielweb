@@ -24,6 +24,7 @@ type Prop = {
   Filtros: any
   params: any
   Refrescardata: () => void
+  isCliente?: boolean
 }
 
 type Rol = {
@@ -36,7 +37,7 @@ type cliente = {
   clienteid?: number
 }[]
 
-export default function UsuarioRol({ open, onClose, Filtros, params, Refrescardata }: Prop) {
+export default function UsuarioRol({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
@@ -68,9 +69,9 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
     console.log(Number(cliente.map(x => x.clienteid)))
 
     const params = {
-      empresaid: valueslocal.empresaId,
+      empresaid: (isCliente) ? 0 : valueslocal.empresaId,
       usuarioid: Number(usuario),
-      clienteid: Number(cliente.map(x => x.clienteid)),
+      clienteid: (isCliente) ? valueslocal.clienteId : 0,
       rolid: Number(dataFiltro.Roles?.map(x => x.rolid))
     }
 

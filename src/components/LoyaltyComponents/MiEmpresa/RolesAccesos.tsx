@@ -20,7 +20,7 @@ import {
 import { useEffect, useState } from 'react'
 import classnames from 'classnames'
 
-import { GetModulos, GetAcciones, UpdateProducts, GetProducts } from '@/libs/MiEmpresaApi/UserList'
+import { GetModulos, GetAcciones, UpdateProducts, GetProducts, GetProductosCliente } from '@/libs/MiEmpresaApi/UserList'
 
 import type { productt, ProductoType, ModuloType, PermisosType } from '@/types/apps/MiEmpresa/UsuariosTypes'
 import { useTour } from '@reactour/tour'
@@ -31,6 +31,7 @@ type Prop = {
   onClose: () => void
   Filtros: any
   Products: ProductoType | undefined
+  isCliente?: boolean
 }
 
 type RolType = {
@@ -48,7 +49,7 @@ type AddGeneralsDataPermisos = {
 
 
 
-export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
+export default function Accesos({ open, onClose, Filtros, Products, isCliente = false }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
@@ -131,7 +132,7 @@ export default function Accesos({ open, onClose, Filtros, Products }: Prop) {
       RolId: rolid
     }
 
-    const ProductosRequest = await GetProducts(Params)
+    const ProductosRequest = (isCliente) ? await GetProductosCliente(Params) : await GetProducts(Params)
 
     valueslocal.empresaId === 8 && SetProductsData(ProductosRequest.productos)
     valueslocal.empresaId !== 8 && SetProductsData(ProductosRequest.productos?.filter((p: any) => p.ProductoID !== 34))

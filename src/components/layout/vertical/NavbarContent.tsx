@@ -39,6 +39,8 @@ import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { Renta } from '@/app/AppSubMenus/Renta'
 import { Consumos } from '@/app/AppSubMenus/Consumos'
+import { usuario } from '@/app/AppSubMenus/usuario'
+import { MiCuenta } from '@/app/AppSubMenus/MiCuenta'
 
 
 // Importaciones de utilidades
@@ -122,6 +124,12 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/Renta'):
           data = await Renta(locale)
           break
+        case pathname.includes('/usuario'):
+          data = await usuario(locale)
+          break
+        case pathname.includes('/MiCuenta'):
+          data = await MiCuenta(locale)
+          break
         case pathname.includes('/CRM'):
           data = await CRM(locale)
           break
@@ -137,10 +145,10 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/usuario'):
           data = await Suscripciones(locale)
           break
-          case pathname.includes('/Consumos'):
+        case pathname.includes('/Consumos'):
           data = await Consumos(locale)
           break
-          case pathname.includes('/PuntosRedimidos'):
+        case pathname.includes('/PuntosRedimidos'):
           data = await Suscripciones(locale)
           break
         default:

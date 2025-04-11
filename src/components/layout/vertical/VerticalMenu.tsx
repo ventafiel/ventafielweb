@@ -270,29 +270,45 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             )}
 
             {datos.tipoUsuariO == 'c' && (
-              <MenuSection label={dictionary['navigation'].Productos}>
-                <MenuItem
-                  href={`/${locale}/usuario`}
-                  icon={<i className='tabler-user-search' />}
-                  className='ts-active'
-                >
-                  {dictionary['navigation'].Usuario}
-                </MenuItem>
-                <MenuItem
-                  href={`/${locale}/Consumos`}
-                  icon={<i className='tabler-credit-card' />}
-                  className='ts-active'
-                >
-                  {dictionary['navigation'].Consumos}
-                </MenuItem>
-                <MenuItem
-                  href={`/${locale}/PuntosRedimidos`}
-                  icon={<i className='tabler-heart' />}
-                  className='ts-active'
-                >
-                  {dictionary['navigation'].Fidelizacion}
-                </MenuItem>
-              </MenuSection>
+              <>
+                <MenuSection label={dictionary['navigation'].Productos}>
+                  <MenuItem
+                    href={`/${locale}/usuario`}
+                    icon={<i className='tabler-user-search' />}
+                    className='ts-active'
+                    style={{ display: !VerificarMen('/usuario') ? 'none' : 'flex' }}
+                  >
+                    {dictionary['navigation'].Usuario}
+                  </MenuItem>
+                  <MenuItem
+                    href={`/${locale}/Consumos`}
+                    icon={<i className='tabler-credit-card' />}
+                    className='ts-active'
+                    style={{ display: !VerificarMen('/Consumos') ? 'none' : 'flex' }}
+                  >
+                    {dictionary['navigation'].Consumos}
+                  </MenuItem>
+                  <MenuItem
+                    href={`/${locale}/PuntosRedimidos`}
+                    icon={<i className='tabler-heart' />}
+                    className='ts-active'
+                    style={{ display: !VerificarMen('/PuntosRedimidos') ? 'none' : 'flex' }}
+                  >
+                    {dictionary['navigation'].Fidelizacion}
+                  </MenuItem>
+                </MenuSection>
+                <MenuSection label={dictionary['navigation'].Productos}>
+                  <MenuItem
+                    href={`/${locale}/MiCuenta`}
+                    icon={<i className='tabler-user-search' />}
+                    className='ts-active'
+                    style={{ display: !VerificarMen('/MiCuenta') ? 'none' : 'flex' }}
+                  >
+                    {dictionary['navigation'].MiCuenta}
+                  </MenuItem>
+                </MenuSection>
+              </>
+
             )}
 
             {(VerificarLabel('/CreditLine') || VerificarLabel('/Vouchers') || VerificarLabel('/Tickets')) && (

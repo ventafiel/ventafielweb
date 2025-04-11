@@ -18,7 +18,7 @@ import classnames from 'classnames'
 import { useDropzone } from 'react-dropzone'
 import { makeStyles } from '@mui/styles'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
-import { CreateUsuario, UpdateUsuario } from '@/libs/MiEmpresaApi/UserList'
+import { CreateUserByCliente, CreateUsuario, UpdateUsuario } from '@/libs/MiEmpresaApi/UserList'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Alert from '@mui/material/Alert'
@@ -30,6 +30,7 @@ type Prop = {
   Filtros: any
   params: any
   Refrescardata: () => void
+  isCliente?: boolean
 }
 
 type User = {
@@ -52,7 +53,7 @@ type Filtro = {
   User?: { nombre?: string; correo?: string; usuarioid?: number; foto?: string; siteadmin?: string }[]
 }
 
-export default function CreateUser({ open, onClose, Filtros, params, Refrescardata }: Prop) {
+export default function CreateUser({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
@@ -227,15 +228,37 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       } else {
         if (!validate()) return
         if (!validatePasswords()) return
-        CreateUsuario(params)
-          .then(() => {
-            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+        (isCliente) ?
+          CreateUserByCliente({
+            usuarioid: 0,
+            clienteid: valueslocal.clienteId,
+            nombre: String(Data.nombre),
+            correo: String(Data.correo),
+            password: String(Data.clave),
+            rol: Number(Data.Rol),
+            tipo: 'p',
+            hereda: 'N',
+            foto: String(foto),
+            admin: checked == true ? 'S' : 'N'
+          })
+            .then(() => {
+              setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
 
-            Refrescardata()
-          })
-          .catch(error => {
-            setAlert({ message: error, severity: 'success' })
-          })
+              Refrescardata()
+            })
+            .catch(error => {
+              setAlert({ message: error, severity: 'success' })
+            })
+          :
+          CreateUsuario(params)
+            .then(() => {
+              setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+
+              Refrescardata()
+            })
+            .catch(error => {
+              setAlert({ message: error, severity: 'success' })
+            })
       }
 
       handleClose()
