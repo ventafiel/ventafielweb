@@ -31,6 +31,9 @@ export function Renta(locale: string): RouteItem[] {
     { name: translations.renta.Clientes, route: '/Renta/Clientes' },
     { name: translations.renta.Configuracion, route: '/Renta/Configuracion' },
     { name: translations.renta.Satisfaccion, route: '/Renta/Satisfaccion' },
-    { name: translations.renta.Usuarios, route: '/Renta/Usuarios' }
+    { name: translations.renta.Satisfaccion, route: '/Renta/Calendario' },
+    { name: translations.renta.Usuarios, route: '/Renta/Usuarios' },
+    { name: translations.renta.Usuarios, route: '/Renta/Sucursales' }
+
   ]
 }
