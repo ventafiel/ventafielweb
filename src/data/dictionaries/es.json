@@ -104,6 +104,8 @@
     "Configuracion": "Configuracion"
   },
   "renta": {
+    "Calendario" : "Calendario",
+    "calendario": "Calendario",
     "Configuracion": "Configuracion",
     "Satisfaccion": "Satisfaccion",
     "Usuarios": "Usuarios",
