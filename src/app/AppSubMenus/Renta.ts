@@ -4,6 +4,7 @@ import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 
+
 export function Renta(locale: string): RouteItem[] {
   let translations
 
@@ -31,7 +32,7 @@ export function Renta(locale: string): RouteItem[] {
     { name: translations.renta.Clientes, route: '/Renta/Clientes' },
     { name: translations.renta.Configuracion, route: '/Renta/Configuracion' },
     { name: translations.renta.Satisfaccion, route: '/Renta/Satisfaccion' },
-    { name: 'Calendario', route: '/Renta/Calendario' },
+    { name: translations.renta.Calendario , route: '/Renta/Calendario' },
     { name: translations.renta.Usuarios, route: '/Renta/Usuarios' },
 
   ]
