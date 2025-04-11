@@ -5,7 +5,7 @@ import { Grid, Paper, TextField, Typography } from "@mui/material";
 
 const valor = JSON.parse(localStorage.getItem('Values')!)
 
-const usuarios = () => {
+const page = () => {
     return (
         <Paper elevation={3} sx={{ padding: 3, borderRadius: 2 }}>
             <Typography variant="h4" gutterBottom>
@@ -44,4 +44,4 @@ const usuarios = () => {
 
 
 
-export default usuarios;
+export default page;

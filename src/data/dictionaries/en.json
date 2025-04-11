@@ -23,7 +23,8 @@
     "CRM": "Ventas",
     "CRMModule": "CRM",
     "Suscripciones": "Subscriptions",
-    "AppModule": "App"
+    "AppModule": "App",
+    "MiCuenta": "My account"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "Users",
@@ -1650,5 +1651,8 @@
         "Mensaje": "Failed to change status"
       }
     }
+  },
+  "UsuarioCliente": {
+    "Roles": "Roles"
   }
 }

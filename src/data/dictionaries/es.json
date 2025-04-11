@@ -23,7 +23,8 @@
     "CRM": "Prospectos",
     "CRMModule": "CRM",
     "Suscripciones": "Suscripciones",
-    "AppModule": "App"
+    "AppModule": "App",
+    "MiCuenta": "Mi Cuenta"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "Usuarios",
@@ -1646,5 +1647,8 @@
         "Mensaje": "No se pudo cambiar estado"
       }
     }
+  },
+  "UsuarioCliente": {
+    "Roles": "Roles"
   }
 }
