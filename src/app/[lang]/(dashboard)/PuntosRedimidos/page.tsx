@@ -50,6 +50,8 @@ import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { GetPuntosRedimidos } from '@/libs/FidelizacionApi/PuntosRedimidos'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type { PuntosRedimidos } from '@/types/apps/LineaDeCredito/Cliente/PuntosRedimidos'
+import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
+import type { Operario } from '@/types/apps/LineaDeCredito/Reportes'
 
 
 declare module '@tanstack/table-core' {
@@ -135,12 +137,12 @@ const TableSupport = () => {
                   </div>
               )
           }),
-          columnHelper.accessor('Tarjeta', {
+          columnHelper.accessor('tarjetaId', {
               header: 'Tarjeta',
               cell: ({ row }) => (
                   <div className='flex items-center gap-3'>
                       <Typography className='font-medium' color='text.primary'>
-                          {row.original.Tarjeta}
+                          {row.original.tarjetaId}
                       </Typography>
                   </div>
               )
@@ -175,12 +177,12 @@ const TableSupport = () => {
                   </div>
               )
           }),
-          columnHelper.accessor('identificacion', {
+          columnHelper.accessor('cedula', {
               header: 'Identificación',
               cell: ({ row }) => (
                   <div className='flex items-center gap-3'>
                       <Typography className='font-medium' color='text.primary'>
-                          {row.original.identificacion}
+                          {row.original.cedula}
                       </Typography>
                   </div>
               )
@@ -318,73 +320,34 @@ const TableSupport = () => {
     // }
 
     const [filtros, setFiltros] = useState({
-        // sucursales: '0',
-        // terminal: 0,
-        // operario: '0',
-        // clienteId: valor.clienteId,
         rnc: valor.rnc,
-
-        // fecha_inicio: '',
-        // fecha_fin: '',
+        operario: '0',
         busqueda: '',
-
-        // rows: 10,
-        // page: 1
+        rows: 10,
+        page: 1
     })
 
-    // const [operarios, setOperarios] = useState<Operario[]>([]);
-    // const [empresas, setEmpresas] = useState<Empresas[]>([]);
+    const [operarios, setOperarios] = useState<Operario[]>([]);
     const [fecha_inicio, setfecha_inicio] = useState<Date>(new Date());
     const [fecha_fin, setFecha_fin] = useState<Date>(new Date());
 
 
 
-    // const handleFilterSubmit = async () => {
-    //     const nuevosFiltros = {
-    //         ...filtros,
-    //         fecha_desde: fecha_desde.toISOString().split('T')[0],
-    //         fecha_hasta: fecha_hasta.toISOString().split('T')[0]
-    //     };
+    const getConsumosFiltros = async () => {
+        try {
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
 
-    //     setFiltros(nuevosFiltros);
-
-    //     try {
-    //         const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
-
-    //         if (!response || !response.consumos) {
-    //             setData([]);
-    //             setTotal(0);
-
-    //             return;
-
-    //         }
-
-    //         setData(response.consumos as PuntosRedimidos[]);
-    //         setTotal(Number(response.numberOfPages));
-
-    //     } catch (error) {
-    //         console.error('Error al obtener los datos:', error);
-    //         setData([]);
-    //         setTotal(0);
-    //     }
-    // };
-
-    // const getConsumosFiltros = async () => {
-    //     try {
-    //         const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
-
-    //         // setOperarios(res.operarios || [])
-    //         // setEmpresas(res.empresas || [])
+            setOperarios(res.operarios || [])
 
 
-    //     } catch (error) {
-    //         console.error(error)
-    //     }
-    // }
+        } catch (error) {
+            console.error(error)
+        }
+    }
 
 
     useEffect(() => {
-        // getConsumosFiltros();
+        getConsumosFiltros();
         fetchData();
     }, [page, rows]);
 
@@ -435,31 +398,8 @@ const TableSupport = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                 
                     <Grid container spacing={4}>
-                        {/* <Grid item xs={12} sm={6} md={4} lg={2}>
-                            <CustomTextField
-                                select
-                                value={filtros.empresa}
-                                fullWidth
-                                label='Empresa'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        empresa: Number(e.target.value)
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={0}>
-                                    Todos
-                                </MenuItem>
-                                {empresas?.map(option => (
-                                    <MenuItem key={option.empresaid} value={option.rnc_empresa}>
-                                        {option.nombreEmpresa}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid> */}
-
-                        {/* <Grid item xs={12} sm={6} md={3} lg={2}>
+                        
+                        <Grid item xs={12} sm={6} md={3} lg={2}>
                             <CustomTextField
                                 select
                                 value={filtros.operario}
@@ -481,7 +421,7 @@ const TableSupport = () => {
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
-                        </Grid> */}
+                        </Grid>
 
                         <Grid item xs={12} sm={6} md={3} lg={2}>
                             <AppReactDatepicker
@@ -541,12 +481,6 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        {/* <DebouncedInput
-                            value={filtros.busqueda}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar ticket'
-                            className='is-[250px]'
-                        /> */}
 
                         <Button
                             variant='contained'
@@ -630,7 +564,7 @@ const TableSupport = () => {
                                     page: e
                                 }))
                             }}
-                            selectedPage={table.getState().pagination.pageIndex + 1} // agregar filtro.page
+                            selectedPage={filtros.page}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}

@@ -1,11 +1,11 @@
 export type PuntosRedimidos = {
     id: number,
     fecha: string,
-    Tarjeta: string,
+    tarjetaId: string,
     puntos: number,
     valor: number,
     nombre: string,
-    identificacion: string,
+    cedula: string,
     concepto: string,
     operario: string,
     terminal: string,
