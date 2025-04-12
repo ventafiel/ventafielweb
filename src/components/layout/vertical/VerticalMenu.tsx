@@ -289,6 +289,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                     {dictionary['navigation'].Consumos}
                   </MenuItem>
                   <MenuItem
+                    href={`/${locale}/GiftcardC`}
+                    icon={<i className='tabler-gift-card' />}
+                    className='ts-active'
+                    style={{ display: !VerificarMen('/GiftcardC') ? 'none' : 'flex' }}
+                  >
+                    GiftCard
+                  </MenuItem>
+                  <MenuItem
                     href={`/${locale}/PuntosRedimidos`}
                     icon={<i className='tabler-heart' />}
                     className='ts-active'

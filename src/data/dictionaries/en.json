@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "GiftcardC": "Gift Card",
     "Consumos": "Consumoptions",
     "Usuario": "User",
     "Renta": "Rental",
@@ -1655,5 +1656,10 @@
   },
   "UsuarioCliente": {
     "Roles": "Roles"
+  },
+  "GiftcardC": {
+    "name": "Tarjetas de Regalo",
+    "Boletos": "Boletos",
+    "Consumos": "Consumos"
   }
 }

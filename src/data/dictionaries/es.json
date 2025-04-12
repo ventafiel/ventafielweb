@@ -104,7 +104,7 @@
     "Configuracion": "Configuracion"
   },
   "renta": {
-    "Calendario" : "Calendario",
+    "Calendario": "Calendario",
     "calendario": "Calendario",
     "Configuracion": "Configuracion",
     "Satisfaccion": "Satisfaccion",
@@ -1652,5 +1652,10 @@
   },
   "UsuarioCliente": {
     "Roles": "Roles"
+  },
+  "GiftcardC": {
+    "name": "Tarjetas de Regalo",
+    "Boletos": "Boletos",
+    "Consumos": "Consumos"
   }
 }
