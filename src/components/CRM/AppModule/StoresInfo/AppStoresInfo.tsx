@@ -29,7 +29,8 @@ import type { AppCRMDetailTypes, AppsStoresCategories, AppCRMDetailValidationTyp
 import { GetAppsDetailedInfoById, AddOrUpdateAppDetail, GetAppStoresCategories, UploadAppFile } from '@/libs/CRMApi/AppsRequests';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
-import { /*atom,*/ useAtom } from 'jotai';
+
+//import { /*atom,*/ useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
 import { SvgIcon, InputAdornment } from '@mui/material';
 
@@ -99,7 +100,8 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
     const [DataDetails, setDataDetails] = useState<AppCRMDetailTypes | undefined>(/*dataDetails*/)
     const [PlayStoreCategoryData, setPlayStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
     const [AppStoreCategoryData, setAppStoreCategoryData] = useState<Array<AppsStoresCategories>>([])
-    const [formValidation, setFormValidation] = useAtom<AppCRMDetailValidationTypes>(initialvalidation)
+   
+    // const [formValidation, setFormValidation] = useAtom<AppCRMDetailValidationTypes>(initialvalidation)
     const resetFormValidation = useResetAtom(initialvalidation)
 
     //Parametros para pasarlo como argumento por TraduccionPages
@@ -214,149 +216,149 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
 
     };
 
-    const validate_webSite = () => {
-        if (!DataDetails?.web_Site) {
-            setFormValidation({ ...formValidation, web_Site: false, web_SiteText: "La página web de la App es requerido" })
-        }
-        else {
-            setFormValidation({ ...formValidation, web_Site: true, web_SiteText: "" })
-        }
-    }
+    // const validate_webSite = () => {
+    //     if (!DataDetails?.web_Site) {
+    //         setFormValidation({ ...formValidation, web_Site: false, web_SiteText: "La página web de la App es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, web_Site: true, web_SiteText: "" })
+    //     }
+    // }
 
-    const validate_app_Category = () => {
-        if (!DataDetails?.app_Category) {
-            setFormValidation({ ...formValidation, app_Category: false, app_CategoryText: "Seleccionar una categoria es requerido" })
-        }
-        else {
-            setFormValidation({ ...formValidation, app_Category: true, app_CategoryText: "" })
-        }
-    }
+    // const validate_app_Category = () => {
+    //     if (!DataDetails?.app_Category) {
+    //         setFormValidation({ ...formValidation, app_Category: false, app_CategoryText: "Seleccionar una categoria es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, app_Category: true, app_CategoryText: "" })
+    //     }
+    // }
 
-    const validate_privacy_Policy = () => {
-        if (!DataDetails?.privacy_Policy) {
-            setFormValidation({ ...formValidation, privacy_Policy: false, privacy_PolicyText: "La política de privacida es requerido" })
-        }
-        else {
-            setFormValidation({ ...formValidation, privacy_Policy: true, privacy_PolicyText: "" })
-        }
-    }
+    // const validate_privacy_Policy = () => {
+    //     if (!DataDetails?.privacy_Policy) {
+    //         setFormValidation({ ...formValidation, privacy_Policy: false, privacy_PolicyText: "La política de privacida es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, privacy_Policy: true, privacy_PolicyText: "" })
+    //     }
+    // }
 
-    const validate_short_Description = () => {
-        if (!DataDetails?.short_Description) {
-            setFormValidation({ ...formValidation, short_Description: false, short_DescriptionText: "La descripción corta es requerido" })
-        }
-        else {
-            setFormValidation({ ...formValidation, short_Description: true, short_DescriptionText: "" })
-        }
-    }
+    // const validate_short_Description = () => {
+    //     if (!DataDetails?.short_Description) {
+    //         setFormValidation({ ...formValidation, short_Description: false, short_DescriptionText: "La descripción corta es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, short_Description: true, short_DescriptionText: "" })
+    //     }
+    // }
 
-    const validate_long_Description = () => {
-        if (!DataDetails?.long_Description) {
-            setFormValidation({ ...formValidation, long_Description: false, long_DescriptionText: "La descripción completa es requerido" })
-        }
-        else {
-            setFormValidation({ ...formValidation, long_Description: true, long_DescriptionText: "" })
-        }
-    }
+    // const validate_long_Description = () => {
+    //     if (!DataDetails?.long_Description) {
+    //         setFormValidation({ ...formValidation, long_Description: false, long_DescriptionText: "La descripción completa es requerido" })
+    //     }
+    //     else {
+    //         setFormValidation({ ...formValidation, long_Description: true, long_DescriptionText: "" })
+    //     }
+    // }
 
-    const isFormValid: () => boolean = () => {
-        let isItValid: boolean = true;
+    // const isFormValid: () => boolean = () => {
+    //     let isItValid: boolean = true;
 
-        const errors: AppCRMDetailValidationTypes = {
+    //     const errors: AppCRMDetailValidationTypes = {
 
-            web_Site: true,
-            web_SiteText: "",
-            app_Category: true,
-            app_CategoryText: "",
-            privacy_Policy: true,
-            privacy_PolicyText: "",
-            short_Description: true,
-            short_DescriptionText: "",
-            long_Description: true,
-            long_DescriptionText: "",
+    //         web_Site: true,
+    //         web_SiteText: "",
+    //         app_Category: true,
+    //         app_CategoryText: "",
+    //         privacy_Policy: true,
+    //         privacy_PolicyText: "",
+    //         short_Description: true,
+    //         short_DescriptionText: "",
+    //         long_Description: true,
+    //         long_DescriptionText: "",
 
-            // app_File: true,
-            // app_FileText: "",
-        }
+    //         // app_File: true,
+    //         // app_FileText: "",
+    //     }
 
-        // if (!isValidFromOutside) {
-        //     isItValid = false;
-        // }
-        // else {
+    //     // if (!isValidFromOutside) {
+    //     //     isItValid = false;
+    //     // }
+    //     // else {
 
-        if (StoreFrom === 1 && !DataDetails?.web_Site) {
-            //validate_appName();
-            errors.web_Site = false
-            errors.web_SiteText = "La página web de la App es requerido"
+    //     if (StoreFrom === 1 && !DataDetails?.web_Site) {
+    //         //validate_appName();
+    //         errors.web_Site = false
+    //         errors.web_SiteText = "La página web de la App es requerido"
 
-            isItValid = false
-        }
+    //         isItValid = false
+    //     }
 
-        if (!DataDetails?.app_Category) {
-            //validate_clientName();
-            errors.app_Category = false
-            errors.app_CategoryText = "Seleccionar una categoria es requerido"
+    //     if (!DataDetails?.app_Category) {
+    //         //validate_clientName();
+    //         errors.app_Category = false
+    //         errors.app_CategoryText = "Seleccionar una categoria es requerido"
 
-            isItValid = false
-        }
+    //         isItValid = false
+    //     }
 
-        if (!DataDetails?.privacy_Policy) {
-            //validate_clientName();
-            errors.privacy_Policy = false
-            errors.privacy_PolicyText = "La política de privacida es requerido"
+    //     if (!DataDetails?.privacy_Policy) {
+    //         //validate_clientName();
+    //         errors.privacy_Policy = false
+    //         errors.privacy_PolicyText = "La política de privacida es requerido"
 
-            isItValid = false
-        }
+    //         isItValid = false
+    //     }
 
-        if (!DataDetails?.short_Description) {
-            //validate_clientName();
-            errors.short_Description = false
-            errors.short_DescriptionText = "La descripción corta es requerido"
+    //     if (!DataDetails?.short_Description) {
+    //         //validate_clientName();
+    //         errors.short_Description = false
+    //         errors.short_DescriptionText = "La descripción corta es requerido"
 
-            isItValid = false
-        }
+    //         isItValid = false
+    //     }
 
-        if (!DataDetails?.long_Description) {
-            //validate_clientName();
-            errors.long_Description = false
-            errors.long_DescriptionText = "La descripción completa es requerido"
+    //     if (!DataDetails?.long_Description) {
+    //         //validate_clientName();
+    //         errors.long_Description = false
+    //         errors.long_DescriptionText = "La descripción completa es requerido"
 
-            isItValid = false
-        }
+    //         isItValid = false
+    //     }
 
-        // if (!DataDetails?.app_File) {
-        //     //validate_clientName();
-        //     errors.app_File = false
-        //     errors.app_FileText = "Seleccionar el archivo es requerido"
+    //     // if (!DataDetails?.app_File) {
+    //     //     //validate_clientName();
+    //     //     errors.app_File = false
+    //     //     errors.app_FileText = "Seleccionar el archivo es requerido"
 
-        //     isItValid = false
-        // }
+    //     //     isItValid = false
+    //     // }
 
 
-        setFormValidation({
-            ...formValidation,
-            web_Site: errors.web_Site,
-            web_SiteText: errors.web_SiteText,
-            app_Category: errors.app_Category,
-            app_CategoryText: errors.app_CategoryText,
-            privacy_Policy: errors.privacy_Policy,
-            privacy_PolicyText: errors.privacy_PolicyText,
-            short_Description: errors.short_Description,
-            short_DescriptionText: errors.short_DescriptionText,
-            long_Description: errors.long_Description,
-            long_DescriptionText: errors.long_DescriptionText,
+    //     setFormValidation({
+    //         ...formValidation,
+    //         web_Site: errors.web_Site,
+    //         web_SiteText: errors.web_SiteText,
+    //         app_Category: errors.app_Category,
+    //         app_CategoryText: errors.app_CategoryText,
+    //         privacy_Policy: errors.privacy_Policy,
+    //         privacy_PolicyText: errors.privacy_PolicyText,
+    //         short_Description: errors.short_Description,
+    //         short_DescriptionText: errors.short_DescriptionText,
+    //         long_Description: errors.long_Description,
+    //         long_DescriptionText: errors.long_DescriptionText,
 
-            // app_File: errors.app_File,
-            // app_FileText: errors.app_FileText
-        })
+    //         // app_File: errors.app_File,
+    //         // app_FileText: errors.app_FileText
+    //     })
 
-        // }
+    //     // }
 
-        return isItValid
-    }
+    //     return isItValid
+    // }
 
     const SaveForm = () => {
-        const isItValid = isFormValid()
+        const isItValid = true //isFormValid()
 
         if (isItValid) {
             setDataDetails({ ...DataDetails, app_Id: AppId, store_to_be_Uploaded: StoreFrom })
@@ -422,14 +424,16 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
                                 <Grid item xs={4}>
                                     <TextField style={{ width: '100%' }}
                                         fullWidth
-                                        error={!formValidation.web_Site}
-                                        helperText={formValidation.web_SiteText}
+
+                                        //error={!formValidation.web_Site}
+                                        //helperText={formValidation.web_SiteText}
                                         required
                                         id="web-site"
                                         label={TraduccionPages(params).AppModule.AppStoresInfo.Google.Pagina_web}
                                         defaultValue={DataDetails?.web_Site || ""}
-                                        onInput={validate_webSite}
-                                        onBlur={validate_webSite}
+
+                                        //onInput={validate_webSite}
+                                        //onBlur={validate_webSite}
                                         size='small'
                                         onChange={e => setDataDetails({ ...DataDetails, web_Site: e.target.value })}
 
@@ -442,16 +446,18 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
 
                                     <TextField style={{ width: '100%' }}
                                         select
-                                        error={!formValidation.app_Category}
-                                        helperText={formValidation.app_CategoryText}
+                                        
+                                        //error={!formValidation.app_Category}
+                                       // helperText={formValidation.app_CategoryText}
                                         id="App-Category"
                                         fullWidth
                                         value={`${DataDetails?.app_Category}` || ""}
                                         defaultValue={`${DataDetails?.app_Category}` || ""}
                                         label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
-                                        onBlur={validate_app_Category}
+                                        
+                                        //onBlur={validate_app_Category}
                                         onChange={e => {
-                                            validate_app_Category
+                                            //validate_app_Category
                                             setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })
                                         }}
                                         required
@@ -478,15 +484,17 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
                                         value={`${DataDetails?.app_Category}` || ""}
                                         defaultValue={`${DataDetails?.app_Category}` || ""}
                                         label={TraduccionPages(params).AppModule.AppStoresInfo.Categoria_Aplicacion}
-                                        onBlur={validate_app_Category}
+                                        
+                                        //onBlur={validate_app_Category}
                                         onChange={e => {
-                                            validate_app_Category
+                                            //validate_app_Category
                                             setDataDetails({ ...DataDetails, app_Category: Number(e.target.value) })
                                         }}
                                         required
                                         size='small'
-                                        error={!formValidation.app_Category}
-                                        helperText={formValidation.app_CategoryText}
+                                        
+                                        //error={!formValidation.app_Category}
+                                        //helperText={formValidation.app_CategoryText}
 
                                     >
                                         {
@@ -501,8 +509,9 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
                             </Grid>
                             <Grid item xs={StoreFrom === 1 ? 4 : 6}>
                                 <TextField style={{ width: '100%' }}
-                                    error={!formValidation.privacy_Policy}
-                                    helperText={formValidation.privacy_PolicyText}
+                                    
+                                    //error={!formValidation.privacy_Policy}
+                                    //helperText={formValidation.privacy_PolicyText}
                                     required
                                     id="privacy-policy"
                                     label={TraduccionPages(params).AppModule.AppStoresInfo.Politica_Privacidad}
@@ -510,24 +519,27 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
                                     defaultValue={DataDetails?.privacy_Policy || ""}
 
                                     size='small'
-                                    onInput={validate_privacy_Policy}
-                                    onBlur={validate_privacy_Policy}
+                                    
+                                    //onInput={validate_privacy_Policy}
+                                    //onBlur={validate_privacy_Policy}
                                     onChange={e => setDataDetails({ ...DataDetails, privacy_Policy: e.target.value })}
                                 />
                             </Grid>
                             <Grid item xs={12}>
 
                                 <TextField style={{ width: '100%' }}
-                                    error={!formValidation.short_Description}
-                                    helperText={formValidation.short_Description}
+                                    
+                                    //error={!formValidation.short_Description}
+                                    //helperText={formValidation.short_Description}
                                     id="short-description"
                                     label={TraduccionPages(params).AppModule.AppStoresInfo.Descripcion_Corta}
                                     required
                                     size='small'
                                     fullWidth
                                     defaultValue={DataDetails?.short_Description || ""}
-                                    onInput={validate_short_Description}
-                                    onBlur={validate_short_Description}
+                                    
+                                    //onInput={validate_short_Description}
+                                    //onBlur={validate_short_Description}
                                     onChange={e => setDataDetails({ ...DataDetails, short_Description: e.target.value })}
 
                                 // defaultValue="Hello World"
@@ -536,8 +548,9 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
                             </Grid>
                             <Grid item xs={12}>
                                 <TextField style={{ width: '100%' }}
-                                    error={!formValidation.long_Description}
-                                    helperText={formValidation.long_DescriptionText}
+                                    
+                                    // error={!formValidation.long_Description}
+                                    // helperText={formValidation.long_DescriptionText}
                                     id="full-description"
                                     label={TraduccionPages(params).AppModule.AppStoresInfo.Descripcion_Completa}
                                     required
@@ -545,8 +558,9 @@ export default function AppStoresInfoDialog({ OpenDialog, ThisAppId, /*dataDetai
                                     multiline
                                     rows={5}
                                     defaultValue={DataDetails?.long_Description || ""}
-                                    onInput={validate_long_Description}
-                                    onBlur={validate_long_Description}
+                                  
+                                    // onInput={validate_long_Description}
+                                    // onBlur={validate_long_Description}
                                     onChange={e => setDataDetails({ ...DataDetails, long_Description: e.target.value })}
 
                                 // defaultValue="Hello World"

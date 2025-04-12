@@ -61,6 +61,12 @@ import Radio from '@mui/material/Radio';
 // import FormControlLabel from '@mui/material/FormControlLabel';
 // import { FormLabel } from 'react-bootstrap';
 import Divider from '@mui/material/Divider';
+import type {ClientesInfo} from '@/types/apps/CRM/ClientesTableTypes'
+import {
+   UpdateClient, UpdateEmpresa,  UpdateContactoInEmpresaVentafiel,
+   UpdateAppForm
+} from '@/libs/CRMApi/ClientesRequestApi'
+
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     '& .MuiDialogContent-root': {
@@ -102,6 +108,7 @@ type ClientInformation = {
 type Product = {
     servicioid: number,
     nombre: string
+    tipoServicio: string
 }
 
 type AppCategory = {
@@ -213,7 +220,7 @@ export const ClientInformationForm = atom<ClientInformation>({
 });
 
 
-const ValidationErrorsAtom = atom({
+const ValidationErrorsAtom = atomWithReset({
     ClientType: '',
     BusinessName: '',
     BusinessRNC: '',
@@ -265,12 +272,13 @@ type props = {
     OpenDialog: boolean
     CloseDialog: (isopen: boolean) => void
     whatIsThisFor: number
-    dataForForm: AppCRMTypes | undefined
+    dataForForm?: AppCRMTypes | undefined
     dataForClient?: ProspectosTableTypes | undefined
+    RowDataToEdit?: ClientesInfo
     disableProspectSelector: boolean
 }
 
-export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient }: props) {
+export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient,  RowDataToEdit}: props) {
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
     const [formData, setFormData] = useAtom(initialFormDataAtom);
@@ -292,11 +300,12 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
     //const [seller, setSeller] = useState(defaultSellerId)
-    const [value, setValue] = React.useState('AppCreation');
+    const [value, setValue] = React.useState(whatIsThisFor !== 0 ?'AppCreation':'Cliente');
 
     // del dialogo de creacion de clientes
 
     const [validationErros, setValidationErrors] = useAtom(ValidationErrorsAtom)
+    const resetValidationErrors = useResetAtom(ValidationErrorsAtom)
     const [clientInformationForm, setclientInformationForm] = useAtom(ClientInformationForm)
     const [ProductsSelected, setProductsSelected] = useState<string[]>([]);
     const [ProductsSelectedId, setProductsSelectedId] = React.useState<string[]>([]);
@@ -310,10 +319,12 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
     useEffect(() => {
+        resetValidationErrors()
+        setValue(whatIsThisFor !== (0||5) ?'AppCreation':'Cliente')
         GetAppCategoriesAsync();
         GetProductsAsync();
         GetReservationTypesAsync();
-    }, [])
+    }, [open])
 
 
     useEffect(() => {
@@ -346,8 +357,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     BusinessCountry: dataForClient?.countryName?.toString(),
                     BusinessCity: dataForClient?.city?.toString(),
                     BusinessState: '',
-                    BusinessPhone: '',
-                    BusinessEmail: '',
+                    BusinessPhone: dataForClient?.phoneNumber,
+                    BusinessEmail: dataForClient?.email,
                     ContactName: dataForClient?.firstName + ' ' + dataForClient?.surName,
                     ContactPhone: dataForClient?.phoneNumber,
                     ContactEmail: dataForClient?.email,
@@ -372,11 +383,54 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             GetAppsStatusHistory(dataForForm.id)
         }
 
+        if (whatIsThisFor === 5) {
+
+            GetPais().then(response => {
+                setPais(response)
+            })
+
+            const productIds: string[] = []
+
+        RowDataToEdit?.productsIds?.forEach(productId => {
+
+          productIds.push(productId.toString())
+        })
+
+
+        setclientInformationForm({
+          ClientType: 1,
+          ClientCode: RowDataToEdit?.clientCode || '',
+          BusinessName: RowDataToEdit?.name || '',
+          BusinessRNC: RowDataToEdit?.vatRegistrationNumber || '',
+          BusinessAdress: RowDataToEdit?.address || '',
+          BusinessCountry: RowDataToEdit?.principalContact?.pais || '',
+          BusinessCity: RowDataToEdit?.principalContact?.ciudad || '',
+          BusinessState: RowDataToEdit?.principalContact?.estado || '',
+          BusinessPhone: RowDataToEdit?.phoneNumber || '',
+          BusinessEmail: RowDataToEdit?.email || '',
+          ContactName: RowDataToEdit?.primaryContactName || '',
+          ContactPhone: RowDataToEdit?.phoneNumber || '',
+          ContactEmail: RowDataToEdit?.principalContact?.correo || '',
+          SocialNetOrSiteLink: RowDataToEdit?.webPage || '',
+          AppName: RowDataToEdit?.appForm?.nombre || '',
+          AppCategory: RowDataToEdit?.appForm?.categoria || '',
+          AppWebLink: RowDataToEdit?.appForm?.paginaWeb || '',
+          AppInstagram: RowDataToEdit?.AppInstagram || '',
+          AppShortDescription: RowDataToEdit?.appForm?.descripcionBreve || '',
+          AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
+          AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
+          ProductType: productIds || [],
+          ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+        })
+
+        setProductsSelected(RowDataToEdit?.productsNames || [])
+        }
+
         // setProspectContactCode(contactCode)
 
         //setmoduleFrom("App")
         setOpen(OpenDialog);
-    }, [OpenDialog, whatIsThisFor])
+    }, [OpenDialog, whatIsThisFor,RowDataToEdit])
 
 
     useEffect(() => {
@@ -444,7 +498,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     /*
         useEffect(() => {
             setFormData(prev => ({ ...prev, appName: clientInformationForm.AppName }))
-    
+
         }, [clientInformationForm.AppName])
     */
 
@@ -459,8 +513,25 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const GetProductsAsync = async () => {
         const products = await GetAllProducts()
 
+
         setProducts(products)
+
+
     }
+
+    useEffect(() => {
+        if (whatIsThisFor !== 5){
+
+          const nuevos = Products
+            .filter(prod =>
+              (prod.tipoServicio === 'Ventafiel_Administration' || prod.tipoServicio === 'Ventafiel_Module') &&
+              prod.nombre !== 'Reservaciones'
+            )
+            .map(prod => prod.nombre);
+
+          setProductsSelected(prev => Array.from(new Set([...prev, ...nuevos])));
+        }
+      }, [Products]);
 
 
     const GetReservationTypesAsync = async () => {
@@ -489,8 +560,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const handleClose = () => {
         resetFormData();
         resetFormValidation()
-        setOpen(false);
         CloseDialog(false);
+        
+        //setOpen(false);
 
     };
 
@@ -606,8 +678,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const SaveForm = async () => {
         let isItValid = false
 
-        if (whatIsThisFor === 0) {
-            isItValid = isFormValid() && ValidateForm();
+        if (whatIsThisFor === (0||5)) {
+            isItValid = ValidateForm();
 
         }
         else {
@@ -707,6 +779,116 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 handleClose();
 
             })
+
+            if(whatIsThisFor === 5) {
+
+                    
+                      const params = {
+                        ClientType: clientInformationForm.ClientType,
+                        ClientCode: clientInformationForm.ClientCode,
+                        BusinessName: clientInformationForm.BusinessName,
+                        BusinessRnc: clientInformationForm.BusinessRNC,
+                        BusinessAdress: clientInformationForm.BusinessAdress,
+                        BusinessCountry: clientInformationForm.BusinessCountry,
+                        BusinessCity: clientInformationForm.BusinessCity,
+                        BusinessState: clientInformationForm.BusinessState,
+                        BusinessPhone: clientInformationForm.BusinessPhone,
+                        BusinessEmail: clientInformationForm.BusinessEmail,
+                        ContactName: clientInformationForm.ContactName,
+                        ContactPhone: clientInformationForm.ContactPhone,
+                        ContactEmail: clientInformationForm.ContactEmail
+                      }
+                
+                      const paramsForEmpresa = {
+                        Empresa: {
+                          ...params,
+                          EmpresaId: RowDataToEdit?.empresaId,
+                          ReservationType: clientInformationForm.ReservationType
+                        },
+                        ProductsSelected: ProductsSelectedId
+                      }
+                
+                      const paramsForAppForm = {
+                        AppName: clientInformationForm.AppName,
+                        AppContactEmail: clientInformationForm.ContactEmail,
+                        AppSite: clientInformationForm.AppWebLink,
+                        AppCategory: clientInformationForm.AppCategory,
+                        AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
+                        AppShortDescription: clientInformationForm.AppShortDescription,
+                        AppDescription: clientInformationForm.AppDescription,
+                        AppLinkStore: "",
+                        EmpresaId: RowDataToEdit?.empresaId
+                      }
+                
+                      const PrincipalContactParams = {
+                        EmpresaId: !RowDataToEdit?.empresaId ? 0 : RowDataToEdit?.empresaId,
+                        ContactId: !RowDataToEdit?.principalContact?.id ? 0 : RowDataToEdit?.principalContact?.id,
+                        ContactName: clientInformationForm.ContactName,
+                        ContactEmail: clientInformationForm.ContactEmail,
+                        ContactPhone: clientInformationForm.ContactPhone,
+                        ContactAdress: clientInformationForm.BusinessAdress,
+                        BusinessCity: clientInformationForm.BusinessCity,
+                        BusinessState: clientInformationForm.BusinessState,
+                        BusinessCountry: clientInformationForm.BusinessCountry
+                      }
+
+                      let success = true
+                      let successCount = 0
+                      let message = ""
+
+                      await UpdateClient(params).then(() => {
+                        //success = true
+                        successCount++
+                        message += "Cliente actualizado correctamente"
+                      }).catch(()=>{
+                        success = false
+                        message += "\nError al actualizar el cliente"
+                      })
+                      await UpdateEmpresa(paramsForEmpresa).then(() => {
+                        //success = true
+                        successCount++
+                        message += "\nEmpresa actualizada correctamente"
+                      }).catch(()=>{
+                        success = false
+                        message += "\nError al actualizar la empresa"
+                      })
+                      await UpdateContactoInEmpresaVentafiel(PrincipalContactParams).then(() => {
+                        //success = true
+                        successCount++
+                        message += "\nContacto actualizado correctamente"
+                      }).catch(()=>{
+                        success = false
+                        message += "\nError al actualizar el contacto"
+                      })
+                      await UpdateAppForm(paramsForAppForm).then(() => {
+                        //success = true
+                        successCount++
+                        message += "\nApp actualizada correctamente"
+                      }
+                      ).catch(()=>{
+                        success = false
+                        message += "\nError al actualizar la app"
+                      }
+                      )
+
+                      if (success && successCount === 4) {
+                        Swal.fire({
+                          icon: 'success',
+                          title: "Actualización exitosa",
+                          text: message
+                        })
+                      }
+                      else {
+                        Swal.fire({
+                          icon: 'error',
+                          title: "Error en alguna de las actualizaciones",
+                          text: message
+                        })
+                      }
+                     
+                    
+                
+            }
 
             handleClose();
         }
@@ -1005,6 +1187,27 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }))
     };
 
+    const onChangingAppName = (value: string) => {
+        setclientInformationForm(prevForm => ({
+            ...prevForm,
+            AppName: value
+        }))
+        setFormData({ ...formData, appName: value })
+    }
+
+    const OnInstagramChange = (value: string) => {
+        setclientInformationForm(prevForm => ({
+            ...prevForm,
+            AppInstagram: value,
+            SocialNetOrSiteLink: value
+
+        }))
+    }
+
+    useEffect(() => {
+        ProductsSelected
+    }, [ProductsSelected])
+
     return (
         <React.Fragment>
             {/* <Button variant="outlined" onClick={handleClickOpen}>
@@ -1012,10 +1215,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             </Button> */}
             <BootstrapDialog
                 onClose={handleClose}
+
                 aria-labelledby="customized-dialog-title"
                 open={open}
                 fullWidth
-                maxWidth={whatIsThisFor === 1 ? 'lg' : whatIsThisFor === 0 ? 'xl' : 'sm'}
+                maxWidth={whatIsThisFor === 1 ? 'lg' : whatIsThisFor === (0 || 5) ? 'xl' : 'sm'}
 
                 style={{ width: '100%' }}
             >
@@ -1025,6 +1229,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     {whatIsThisFor === 2 && TraduccionPages(params).AppModule.ModificarApp.Titulo}
                     {whatIsThisFor === 3 && TraduccionPages(params).AppModule.EliminarApp.Titulo}
                     {whatIsThisFor === 4 && TraduccionPages(params).AppModule.CambiarEstado.Titulo}
+                    {whatIsThisFor === 5 && 'Editar Cliente'}
                 </DialogTitle>
                 <IconButton
                     aria-label="close"
@@ -1042,9 +1247,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     <Box sx={{ width: '100%', typography: 'body1' }}>
                         <TabContext value={value} >
                             <Box sx={{ borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'center' }} className='mb-5'>
-                                {whatIsThisFor === 0 &&
+                                {whatIsThisFor === (0 || 5) &&
                                     <TabList onChange={handleChange} aria-label="lab API tabs example" >
-                                        <Tab label="Creacion App" value="AppCreation" />
+                                        {whatIsThisFor !== (0 || 5) && <Tab label="Creacion App" value="AppCreation" />}
                                         <Tab label="Información del Cliente" value="Cliente" />
                                         <Tab label="Información del Contacto" value="Contact" />
                                         <Tab label="Información de la App" value="App" />
@@ -1248,15 +1453,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                             </MenuItem>
 
                                                             {/* {supervisores.map(option => (
-                                            <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
-                                                <div className='flex items-center'>
-                                                    <div className='mr-2'>
-                                                        {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                                                    </div>
-                                                    <span>{option.supervisorData.nombre}</span>
-                                                </div>
-                                            </MenuItem>
-                                        ))} */}
+                                                                <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                                                                    <div className='flex items-center'>
+                                                                        <div className='mr-2'>
+                                                                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                                                                        </div>
+                                                                        <span>{option.supervisorData.nombre}</span>
+                                                                    </div>
+                                                                </MenuItem>
+                                                            ))} */}
                                                         </CustomTextField>
                                                     </Grid>
                                                     {
@@ -1338,7 +1543,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 }))}
                                             />
                                         </Grid>
-                                        <Grid item xs={12}>
+                                        <Grid item xs={9}>
                                             <CustomTextField
                                                 error={!!validationErros.BusinessAdress}
                                                 fullWidth
@@ -1352,6 +1557,49 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     BusinessAdress: e.target.value
                                                 }))}
                                             />
+                                        </Grid>
+                                        <Grid item xs={3}>
+                                            <CustomTextField
+                                                select
+                                                label={'Prospecto'}
+                                                size='small'
+                                                style={{ width: '100%' }}
+                                                fullWidth
+                                                defaultValue={formData.prospectCode}
+                                                value={formData.prospectCode}
+                                                onChange={e => setFormData({ ...formData, prospectCode: e.target.value })}
+                                                onInput={e => e.stopPropagation()}
+                                                onKeyDown={e => e.stopPropagation()}
+                                                onKeyDownCapture={e => e.stopPropagation()}
+                                                onKeyUp={e => e.stopPropagation()}
+                                                onKeyUpCapture={e => e.stopPropagation()}
+                                                className='is-[250px]'
+                                                disabled={disableProspectSelector}
+                                                SelectProps={{
+                                                    MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                                                }}
+                                            >
+                                                {/* Campo de búsqueda */}
+                                                <MenuItem>
+                                                    <TextField
+                                                        autoFocus
+                                                        placeholder="Buscar..."
+                                                        size="small"
+                                                        fullWidth
+                                                        value={searchTerm}
+                                                        onChange={e => setSearchTerm(e.target.value)}
+                                                        onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                                                        onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                                                    />
+                                                </MenuItem>
+
+                                                {/* Opciones filtradas */}
+                                                {filteredProspects.map((prospect) => (
+                                                    <MenuItem key={prospect.contactCode} value={prospect.contactCode}>
+                                                        {prospect.companyName}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
                                         </Grid>
                                         <Grid item xs={3}>
                                             <CustomTextField
@@ -1455,7 +1703,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             <TabPanel value="Contact">
                                 <>
                                     <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                                        <Grid item xs={3}>
+                                        <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactName}
                                                 fullWidth
@@ -1470,7 +1718,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 }))}
                                             />
                                         </Grid>
-                                        <Grid item xs={3}>
+                                        {/* <Grid item xs={3}>
                                             <CustomTextField
                                                 error={!!validationErros.SocialNetOrSiteLink}
                                                 fullWidth
@@ -1484,8 +1732,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     SocialNetOrSiteLink: e.target.value
                                                 }))}
                                             />
-                                        </Grid>
-                                        <Grid item xs={3}>
+                                        </Grid> */}
+                                        <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactPhone}
                                                 fullWidth
@@ -1499,7 +1747,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 }))}
                                             />
                                         </Grid>
-                                        <Grid item xs={3}>
+                                        <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactEmail}
                                                 fullWidth
@@ -1529,10 +1777,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 helperText={validationErros.AppName || ''}
                                                 id='validation-error-helper-text'
                                                 value={clientInformationForm.AppName}
-                                                onChange={(e) => setclientInformationForm(prevForm => ({
-                                                    ...prevForm,
-                                                    AppName: e.target.value
-                                                }))}
+                                                onChange={(e) => onChangingAppName(e.target.value)}
                                             />
                                         </Grid>
 
@@ -1562,6 +1807,45 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                             </CustomTextField>
                                         </Grid>
                                         <Grid item xs={3}>
+                                            <CustomTextField select
+                                                fullWidth
+                                                style={{ width: '100%' }}
+                                                label='Tipo de App'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
+                                                size='small'
+                                                defaultValue={formData.internalCategory}
+                                                value={formData.internalCategory}
+                                                onChange={e => { setFormData({ ...formData, internalCategory: Number(e.target.value) }) }}
+
+                                                // disabled={(whatIsThisFor === 0 && !!formData.internalCategory) || whatIsThisFor === 1}
+                                                className='is-[250px]'
+                                            >
+
+                                                <MenuItem value={1} >
+                                                    Ventafiel-R
+                                                    {/* {TraduccionPages(params).AppModule.Status_list[3]} */}
+                                                </MenuItem>
+                                                <MenuItem value={2} >
+                                                    Ventafiel-PS
+                                                    {/* {TraduccionPages(params).AppModule.Status_list[4]} */}
+                                                </MenuItem>
+                                                <MenuItem value={3} >
+                                                    Ventafiel-ES
+                                                    {/* {TraduccionPages(params).AppModule.Status_list[5]} */}
+                                                </MenuItem>
+
+                                                {/* {supervisores.map(option => (
+                                                                <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                                                                    <div className='flex items-center'>
+                                                                        <div className='mr-2'>
+                                                                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                                                                        </div>
+                                                                        <span>{option.supervisorData.nombre}</span>
+                                                                    </div>
+                                                                </MenuItem>
+                                                            ))} */}
+                                            </CustomTextField>
+                                        </Grid>
+                                        <Grid item xs={3}>
                                             <CustomTextField
                                                 error={!!validationErros.AppWebLink}
                                                 fullWidth
@@ -1576,21 +1860,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 }))}
                                             />
                                         </Grid>
-                                        <Grid item xs={3}>
-                                            <CustomTextField
-                                                error={!!validationErros.AppInstagram}
-                                                fullWidth
-                                                label={TraduccionPages(params).CRM.FormApp.AppInstagram}
-                                                defaultValue={clientInformationForm.AppInstagram}
-                                                helperText={validationErros.AppInstagram || ''}
-                                                id='validation-error-helper-text'
-                                                value={clientInformationForm.AppInstagram}
-                                                onChange={(e) => setclientInformationForm(prevForm => ({
-                                                    ...prevForm,
-                                                    AppInstagram: e.target.value
-                                                }))}
-                                            />
-                                        </Grid>
+
                                         <Grid item xs={6}>
                                             <CustomTextField
                                                 error={!!validationErros.AppShortDescription}
@@ -1608,6 +1878,18 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         </Grid>
                                         <Grid item xs={3}>
                                             <CustomTextField
+                                                error={!!validationErros.AppInstagram}
+                                                fullWidth
+                                                label={TraduccionPages(params).CRM.FormApp.AppInstagram}
+                                                defaultValue={clientInformationForm.AppInstagram}
+                                                helperText={validationErros.AppInstagram || ''}
+                                                id='validation-error-helper-text'
+                                                value={clientInformationForm.AppInstagram}
+                                                onChange={(e) => OnInstagramChange(e.target.value)}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={3}>
+                                            <CustomTextField
                                                 error={!!validationErros.AppPrivacyPolices}
                                                 fullWidth
                                                 label={TraduccionPages(params).CRM.FormApp.AppPrivacyPolices}
@@ -1621,7 +1903,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 }))}
                                             />
                                         </Grid>
-                                        <Grid item xs={3}>
+                                        {/* <Grid item xs={3}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactEmail}
                                                 fullWidth
@@ -1635,7 +1917,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     ContactEmail: e.target.value
                                                 }))}
                                             />
-                                        </Grid>
+                                        </Grid> */}
                                         <Grid item xs={12}>
                                             <CustomTextField
                                                 error={!!validationErros.AppDescription}
@@ -1658,91 +1940,129 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             </TabPanel>
                             <TabPanel value="Product">
                                 <>
-                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
+                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center'>
+                                        <Grid item xs={11} >
 
-                                        <Grid item xs={12}>
-                                            <Typography fontSize={16}>Productos</Typography>
 
+                                                {
+                                                    Products.some(product => product.tipoServicio === 'Ventafiel_Module') &&
+                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-3'>
+                                                        <Grid item xs={12} >
+                                                            <Typography fontSize={16}>Modulos Ventafiel</Typography>
+
+                                                        </Grid>
+
+                                                        <Grid item xs={12}>
+                                                            <Divider />
+
+                                                        </Grid>
+                                                        {Products.filter((product) => product.tipoServicio === 'Ventafiel_Module').map((product) => (
+
+                                                            // <MenuItem key={product.servicioid} value={product.nombre}>
+                                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
+                                                            //     <ListItemText primary={product.nombre} />
+                                                            // </MenuItem>
+
+                                                            <Grid key={product.servicioid} item xs={3}>
+
+                                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
+                                                            </Grid>
+
+
+                                                        ))}
+                                                    </Grid>
+                                                }
+
+                                                {ProductsSelected.includes("Reservaciones") &&
+
+                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }} className='mt-5 mb-5'>
+                                                        {/* <Grid item xs={12}>
+                                                            <Divider />
+
+                                                        </Grid> */}
+                                                        <Grid item xs={12}>
+                                                            <Typography fontSize={16}>Tipos de Reservaciones</Typography>
+
+                                                        </Grid>
+                                                        <Grid item xs={12}>
+                                                            <Divider />
+
+                                                        </Grid>
+                                                        {Reservation.map((reserv) => (
+                                                            <Grid key={reserv.id} item xs={3}>
+                                                                <Radio key={reserv.id} value={reserv.id} onChange={handleReservetionChange} checked={clientInformationForm.ReservationType === reserv.id.toString()} /> {reserv.nombre}
+                                                            </Grid>
+                                                        ))}
+
+                                                        {/* <Grid item xs={12}>
+                                                            <Divider />
+
+                                                        </Grid> */}
+
+                                                    </Grid>
+                                                }
+
+                                                {
+                                                    Products.some(product => product.tipoServicio === 'Other_Services') &&
+                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5'>
+                                                        <Grid item xs={12}>
+                                                            <Typography fontSize={16}>Otros Servicios</Typography>
+
+                                                        </Grid>
+                                                        <Grid item xs={12}>
+                                                            <Divider />
+
+                                                        </Grid>
+                                                        {Products.filter((product) => product.tipoServicio === 'Other_Services').map((product) => (
+
+                                                            // <MenuItem key={product.servicioid} value={product.nombre}>
+                                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
+                                                            //     <ListItemText primary={product.nombre} />
+                                                            // </MenuItem>
+
+                                                            <Grid key={product.servicioid} item xs={2}>
+
+                                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
+                                                            </Grid>
+
+
+                                                        ))}
+                                                    </Grid>
+                                                }
+
+                                                {
+                                                    Products.some(product => product.tipoServicio === 'Ventafiel_Administration') &&
+                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5'>
+                                                        <Grid item xs={12}>
+                                                            <Typography fontSize={16}>Administración</Typography>
+
+                                                        </Grid>
+                                                        <Grid item xs={12}>
+                                                            <Divider />
+
+                                                        </Grid>
+                                                        {Products.filter((product) => product.tipoServicio === 'Ventafiel_Administration').map((product) => (
+
+                                                            // <MenuItem key={product.servicioid} value={product.nombre}>
+                                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
+                                                            //     <ListItemText primary={product.nombre} />
+                                                            // </MenuItem>
+
+                                                            <Grid key={product.servicioid} item xs={3}>
+
+                                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
+                                                            </Grid>
+
+
+                                                        ))}
+
+                                                    </Grid>
+                                                }
+
+                                            </Grid>
                                         </Grid>
 
-                                        {Products.map((product) => (
 
-                                            // <MenuItem key={product.servicioid} value={product.nombre}>
-                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
-                                            //     <ListItemText primary={product.nombre} />
-                                            // </MenuItem>
-
-                                            <Grid key={product.servicioid} item xs={2}>
-
-                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
-                                            </Grid>
-
-
-                                        ))}
-
-                                        {/* <InputLabel id="demo-select-small-label">{TraduccionPages(params).CRM.FormProducts.ProductType}</InputLabel>
-                                        <Select
-                                            labelId="demo-select-small-label"
-                                            id="demo-multiple-checkbox"
-                                            size='small'
-                                            multiple
-                                            error={!!validationErros.ProductType}
-                                            defaultValue={clientInformationForm.ProductType}
-                                            label={TraduccionPages(params).CRM.FormProducts.ProductType}
-                                            value={ProductsSelected}
-                                            onChange={handleProductsChange}
-                                            input={<OutlinedInput label={TraduccionPages(params).CRM.FormProducts.ProductType} />}
-                                            renderValue={(selected) => selected.join(', ')}
-                                            MenuProps={MenuProps}
-                                        >
-                                            {Products.map((product) => (
-                                                <MenuItem key={product.servicioid} value={product.nombre}>
-                                                    <Checkbox checked={ProductsSelected.includes(product.nombre)} />
-                                                    <ListItemText primary={product.nombre} />
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                        {!!validationErros.ProductType && <FormHelperText error>{validationErros.ProductType}</FormHelperText>} */}
-
-                                    </Grid>
-                                    {ProductsSelected.includes("Reservaciones") &&
-
-                                        <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                                            <Grid item xs={12}>
-                                                <Divider />
-
-                                            </Grid>
-                                            <Grid item xs={12}>
-                                                <Typography fontSize={16}>Tipos de Reservaciones</Typography>
-
-                                            </Grid>
-                                            {Reservation.map((reserv) => (
-                                                <Grid key={reserv.id} item xs={2}>
-                                                    <Radio key={reserv.id} value={reserv.id} onChange={handleReservetionChange} checked={clientInformationForm.ReservationType === reserv.id.toString()} /> {reserv.nombre}
-                                                </Grid>
-                                            ))}
-
-                                            {/* <FormControl sx={{ m: 1, minWidth: 300 }} size="small">
-                                                <InputLabel id="demo-select-small-label">{TraduccionPages(params).CRM.FormProducts.ReservationType}</InputLabel>
-                                                <Select
-                                                    labelId="demo-select-small-label"
-                                                    id="demo-select-small"
-                                                    error={!!validationErros.ReservationType}
-                                                    size='small'
-                                                    defaultValue={clientInformationForm.ReservationType}
-                                                    value={clientInformationForm.ReservationType}
-                                                    label={TraduccionPages(params).CRM.FormProducts.ReservationType}
-                                                    onChange={handleReservetionChange}
-                                                >
-                                                    {Reservation.map((reserv) => (
-                                                        <MenuItem key={reserv.id} value={reserv.id}>{reserv.nombre}</MenuItem>
-                                                    ))}
-                                                </Select>
-                                                {!!validationErros.ReservationType && <FormHelperText error >{validationErros.ReservationType}</FormHelperText>}
-                                            </FormControl> */}
-
-                                        </Grid>
-                                    }
 
                                 </>
                             </TabPanel>

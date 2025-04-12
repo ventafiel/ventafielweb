@@ -363,6 +363,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               >
                 {dictionary['navigation'].MiEmpresa}
               </MenuItem>
+              {/* <MenuItem
+                href={`/${locale}/Referred`}
+                icon={<i className='tabler-cash' />}
+                className='ts-active'
+                style={{ display: !VerificarMen('/Referred') ? 'none' : 'flex' }}
+              >
+                {dictionary['navigation'].Referred}
+              </MenuItem> */}
               <MenuItem
                 href={`/${locale}/Support`}
                 icon={<i className='tabler-headset' />}
