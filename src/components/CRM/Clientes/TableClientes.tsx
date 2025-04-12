@@ -66,14 +66,17 @@ import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
 import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import Button from '@mui/material/Button';
-import ClientCreationForm from '@/components/CRM/Clientes/DIalogCLientCreation'
+
+//import Button from '@mui/material/Button';
+
+//import ClientCreationForm from '@/components/CRM/Clientes/DIalogCLientCreation'
 import { atom, useAtom } from 'jotai'
 import DialogClientDisable from './DialogClientDisable'
 import CustomSelectVendedores from '../CustomSelectVendedores'
 import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
+import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -175,7 +178,7 @@ const TableCRM = () => {
 
   const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
 
-  const [ClientCreationFormType, setClientCreationFormType] = useAtom(ClientCreationFormTypeAtom)
+  const [/*ClientCreationFormType*/, setClientCreationFormType] = useAtom(ClientCreationFormTypeAtom)
 
   //const [FormType, setFormType] = useAtom(ClientCreationFormTypeAtom)
 
@@ -184,62 +187,66 @@ const TableCRM = () => {
 
   useEffect(() => {
     if (!openClientCreation) {
-      setLoading(true)
-
-
-      const getEmail = () => {
-        const userinfo = JSON.parse(localStorage.getItem('Values')!)
-
-        return userinfo.correo;
-      }
-
-      const params = {
-        companyId: valor.companycode,
-        seller: seller,
-        emial: getEmail()
-      }
-
-      GetClientesList(params).then(response => {
-
-        if (response == "Clientes no encontrados") {
-          setData([])
-          setLoading(false)
-        }
-
-        if (Array.isArray(response)) {
-          setData(response)
-          setLoading(false)
-        }
-
-      }).catch(() => {
-        setLoading(false)
-      })
-
+      GetClientes()
     }
   }, [seller, openClientCreation])
+  
+  const GetClientes = async () => {
+    setLoading(true)
+
+
+    const getEmail = () => {
+      const userinfo = JSON.parse(localStorage.getItem('Values')!)
+
+      return userinfo.correo;
+    }
+
+    const params = {
+      companyId: valor.companycode,
+      seller: seller,
+      emial: getEmail()
+    }
+
+    await GetClientesList(params).then(response => {
+
+      if (response == "Clientes no encontrados") {
+        setData([])
+        setLoading(false)
+      }
+
+      if (Array.isArray(response)) {
+        setData(response)
+        setLoading(false)
+      }
+
+    }).catch(() => {
+      setLoading(false)
+    })
+
+  }
 
   // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
   /*  useEffect(() => {
      if (supervisorId != 0) {
        const comisionesFiltradas: ComisionesTableTypes[] = []
- 
+
        data.forEach(item => {
- 
+
          const supervisorDataSelected = supervisores.find(item => item.supervisorData.sellerId == supervisorId)
- 
+
          supervisorDataSelected?.sellerIdSupervisados.map(s => {
            if (s == Number(item.sellerId)) {
              comisionesFiltradas.push(item);
            }
          })
- 
+
        })
- 
+
        setDataFiltered(comisionesFiltradas)
      } else {
        setDataFiltered(data)
      }
- 
+
    }, [supervisorId, data]) */
 
   useEffect(() => {
@@ -281,10 +288,10 @@ const TableCRM = () => {
     setOpenInfo(false)
   }
 
-  const openClientCreationModal = () => {
-    setOpenClientCreation(true);
-    setClientCreationFormType(0);
-  }
+  // const openClientCreationModal = () => {
+  //   setOpenClientCreation(true);
+  //   setClientCreationFormType(0);
+  // }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
@@ -568,11 +575,16 @@ const TableCRM = () => {
     option.supervisorData.nombre?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const OnDIalogCloses = (val: boolean) => {
+    setOpenClientCreation(val)
+  }
+
   return (
     <div>
       <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
-      <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} />
+      {/* <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} /> */}
+      <NewAppDialog OpenDialog={openClientCreation} whatIsThisFor={5} CloseDialog={(val) => OnDIalogCloses(val)} RowDataToEdit={dataDetails} disableProspectSelector={true}/>
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
@@ -627,9 +639,9 @@ const TableCRM = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button variant="contained" size="medium" onClick={openClientCreationModal}>
+            {/* <Button variant="contained" size="medium" onClick={openClientCreationModal}>
               <i className='tabler-plus' />  Agregar Cliente
-            </Button>
+            </Button> */}
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}

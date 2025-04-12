@@ -125,8 +125,12 @@ export const UpdateEmpresa = async params => {
       })
     })
 
+    if (!response.ok) {
+      throw new Error("Error en la solicitud");
+    }
+    
     //contactCode: params.Empresa.ContactCode,
-    return response,json();
+    return response.json();
   } catch (error) {
     throw new Error(error)
   }

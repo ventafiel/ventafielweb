@@ -28,7 +28,7 @@ const OverviewSupSeller = (props: CardMultipleProgres) => {
                     {TotalAmount}
                 </h2>
                 <AvatarGroup max={6} className='flex items-center pull-up'>
-                    {datasseller[0].avatarGroup.map((avatar: any, index: any) => (
+                    {datasseller.length > 0 && datasseller[0]?.avatarGroup.map((avatar: any, index: any) => (
                         <CustomAvatar key={index} src={avatar} size={26} />
                     ))}
                 </AvatarGroup>
