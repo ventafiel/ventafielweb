@@ -63,14 +63,14 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
     kilometraje: '',
     tipoconsumo: '',
     asignacionFija: 0,
-    montoTope: 0,
+    montoTope: 0.0000,
     tipoMontoTope: '',
     capacidadTanque: 0,
     referencia1: '',
     referencia2: '',
     referencia3: '',
     productoConsumoId: 0,
-    toleranciaMinuto: 0,
+    toleranciaMinuto: 0.00,
     metodoAutorizacion: 0,
     tracker: 0,
     pedirPlaca: false,
@@ -95,7 +95,8 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
       const response = await GetTarjetaDetalle({
         tarjetaid: tarjetaNav.tarjetaid,
         empresaid: Values.empresaId,
-        clienteid: Values.clienteId
+        clienteid: Values.clienteId,
+        usuarioid: Values.usuarioid
       }) as ModificarTarjeta;
 
       setTarjeta({ ...response })
@@ -112,7 +113,11 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
         ...tarjeta,
         empresaid: Values.empresaId,
         clienteid: Values.clienteId,
-        tarjetaid: tarjetaNav.tarjetaid
+        tarjetaid: tarjetaNav.tarjetaid,
+        usuarioid: Values.usuarioid,
+        asignacionFija: tarjeta.asignacionFija.toFixed(4),
+        montoTope: tarjeta.montoTope.toFixed(4),
+        toleranciaMinuto: tarjeta.toleranciaMinuto.toFixed(2)
       })
         .then((resp) => {
           if (String(resp).includes("correctamente")) {
@@ -290,18 +295,33 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
                   <CustomTextField
                     fullWidth
                     label='Asignación Fija'
-                    placeholder='City'
-                    value={tarjeta.asignacionFija}
-                    onChange={(e) => setTarjeta({ ...tarjeta, asignacionFija: Number(e.target.value) })}
+                    placeholder='Asginación Fija'
+                    type="number"
+                    inputProps={{ step: '0.0001' }}
+                    value={tarjeta.asignacionFija.toFixed(4)}
+                    onChange={(e) => setTarjeta({ ...tarjeta, asignacionFija: parseFloat(e.target.value) })}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <CustomTextField
                     fullWidth
                     label='Monto Tope'
+                    type="number"
+                    inputProps={{ step: '0.0001' }}
                     placeholder='State'
-                    value={tarjeta.montoTope}
-                    onChange={(e) => setTarjeta({ ...tarjeta, montoTope: Number(e.target.value) })}
+                    value={tarjeta.montoTope.toFixed(4)}
+                    onChange={(e) => setTarjeta({ ...tarjeta, montoTope: parseFloat(e.target.value) })}
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <CustomTextField
+                    fullWidth
+                    label='Tolerancia Minutos'
+                    type="number"
+                    inputProps={{ step: '0.0001' }}
+                    placeholder='State'
+                    value={tarjeta.toleranciaMinuto.toFixed(2)}
+                    onChange={(e) => setTarjeta({ ...tarjeta, toleranciaMinuto: parseFloat(e.target.value) })}
                   />
                 </Grid>
                 <Grid item xs={6}>

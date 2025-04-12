@@ -176,7 +176,6 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
 
     const hideAuditoriaEstado = () => {
         setShowAuditoriaEstado(false)
-        getData()
     }
 
     const cancelarTarjeta = async (tarjetaId: string) => {
