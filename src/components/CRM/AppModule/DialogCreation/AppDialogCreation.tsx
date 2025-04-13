@@ -300,7 +300,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
     //const [seller, setSeller] = useState(defaultSellerId)
-    const [value, setValue] = React.useState(whatIsThisFor !== 0 ?'AppCreation':'Cliente');
+    const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5)?'AppCreation':'Cliente');
 
     // del dialogo de creacion de clientes
 
@@ -320,7 +320,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     useEffect(() => {
         resetValidationErrors()
-        setValue(whatIsThisFor !== (0||5) ?'AppCreation':'Cliente')
+        setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ?'AppCreation':'Cliente')
         GetAppCategoriesAsync();
         GetProductsAsync();
         GetReservationTypesAsync();
@@ -561,7 +561,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         resetFormData();
         resetFormValidation()
         CloseDialog(false);
-        
+
         //setOpen(false);
 
     };
@@ -678,7 +678,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const SaveForm = async () => {
         let isItValid = false
 
-        if (whatIsThisFor === (0||5)) {
+        if ((whatIsThisFor === 0 || whatIsThisFor === 5)) {
             isItValid = ValidateForm();
 
         }
@@ -782,7 +782,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
             if(whatIsThisFor === 5) {
 
-                    
+
                       const params = {
                         ClientType: clientInformationForm.ClientType,
                         ClientCode: clientInformationForm.ClientCode,
@@ -798,7 +798,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         ContactPhone: clientInformationForm.ContactPhone,
                         ContactEmail: clientInformationForm.ContactEmail
                       }
-                
+
                       const paramsForEmpresa = {
                         Empresa: {
                           ...params,
@@ -807,7 +807,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         },
                         ProductsSelected: ProductsSelectedId
                       }
-                
+
                       const paramsForAppForm = {
                         AppName: clientInformationForm.AppName,
                         AppContactEmail: clientInformationForm.ContactEmail,
@@ -819,7 +819,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         AppLinkStore: "",
                         EmpresaId: RowDataToEdit?.empresaId
                       }
-                
+
                       const PrincipalContactParams = {
                         EmpresaId: !RowDataToEdit?.empresaId ? 0 : RowDataToEdit?.empresaId,
                         ContactId: !RowDataToEdit?.principalContact?.id ? 0 : RowDataToEdit?.principalContact?.id,
@@ -885,9 +885,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                           text: message
                         })
                       }
-                     
-                    
-                
+
+
+
             }
 
             handleClose();
@@ -1219,7 +1219,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 aria-labelledby="customized-dialog-title"
                 open={open}
                 fullWidth
-                maxWidth={whatIsThisFor === 1 ? 'lg' : whatIsThisFor === (0 || 5) ? 'xl' : 'sm'}
+                maxWidth={whatIsThisFor === 1 ? 'lg' :(whatIsThisFor === 0 || whatIsThisFor === 5) ? 'xl' : 'sm'}
 
                 style={{ width: '100%' }}
             >
@@ -1247,9 +1247,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     <Box sx={{ width: '100%', typography: 'body1' }}>
                         <TabContext value={value} >
                             <Box sx={{ borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'center' }} className='mb-5'>
-                                {whatIsThisFor === (0 || 5) &&
+                                {(whatIsThisFor === 0 || whatIsThisFor === 5) &&
                                     <TabList onChange={handleChange} aria-label="lab API tabs example" >
-                                        {whatIsThisFor !== (0 || 5) && <Tab label="Creacion App" value="AppCreation" />}
+                                        {(whatIsThisFor !== 0 && whatIsThisFor !== 5) && <Tab label="Creacion App" value="AppCreation" />}
                                         <Tab label="Información del Cliente" value="Cliente" />
                                         <Tab label="Información del Contacto" value="Contact" />
                                         <Tab label="Información de la App" value="App" />
@@ -2032,7 +2032,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
                                                 {
                                                     Products.some(product => product.tipoServicio === 'Ventafiel_Administration') &&
-                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5'>
+                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5 hidden'>
                                                         <Grid item xs={12}>
                                                             <Typography fontSize={16}>Administración</Typography>
 

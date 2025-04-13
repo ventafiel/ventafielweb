@@ -167,11 +167,11 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('cantidad', {
+      columnHelper.accessor('cantidad_Persona', {
         header: 'Capacidad de Personas', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidad}
+            {row.original.cantidad_Persona}
           </Typography>
         )
       }),
@@ -186,11 +186,11 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           ></Switch>
         )
       }),
-      columnHelper.accessor('cantidad_Persona', {
+      columnHelper.accessor('cantidad', {
         header: 'Cantidad de Sillas', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidad_Persona}
+            {row.original.cantidad}
           </Typography>
         )
       }),
