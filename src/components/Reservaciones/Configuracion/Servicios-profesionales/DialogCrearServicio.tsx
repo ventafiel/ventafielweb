@@ -105,7 +105,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                 variant='outlined'
                 fullWidth
                 placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
-                value={data?.Duracion}
+                value={formData?.Duracion}
                 onChange={(e) => setFormData({...formData, Duracion: Number(e.target.value)})}
               />
             </Grid>
