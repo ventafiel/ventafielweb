@@ -43,7 +43,7 @@ export const GetProductsColors = async () => {
 
 export const InsertProducts = async params => {
   try {
-    await fetch(`${Ecommerce}/Products/PostProductos`, {
+    const response = await fetch(`${Ecommerce}/Products/PostProductos`, {
       method: 'POST',
 
       headers: {
@@ -78,6 +78,10 @@ export const InsertProducts = async params => {
         productConfgFood: params.productConfgFood
       })
     })
+
+    if (response.status == 200) return true
+
+    return null
   } catch (error) {
     throw new Error(error)
   }
