@@ -228,13 +228,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
 
             {modulos && datos.tipoUsuariO !== 'c' && (
-              <MenuSection label={dictionary['navigation'].Fidelizacion}>
+              <MenuSection label={dictionary['navigation'].Puntos}>
                 <MenuItem
                   href={`/${locale}/home`}
                   icon={<i className='tabler-heart' />}
                   style={{ display: !VerificarMen('/home') ? 'none' : 'flex' }}
                 >
-                  {dictionary['navigation'].Fidelizacion}
+                  {dictionary['navigation'].Puntos}
                 </MenuItem>
 
                 <MenuItem
@@ -302,7 +302,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                     className='ts-active'
                     style={{ display: !VerificarMen('/PuntosRedimidos') ? 'none' : 'flex' }}
                   >
-                    {dictionary['navigation'].Fidelizacion}
+                    {dictionary['navigation'].Puntos}
                   </MenuItem>
                 </MenuSection>
                 <MenuSection label={dictionary['navigation'].Productos}>
