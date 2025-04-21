@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 
 import {
   Alert,
-  AlertTitle,
   Button,
   Card,
   CardContent,
@@ -110,14 +109,14 @@ function AddProductos() {
   const [, setFoodVariantList] = useState<productConfgFood[]>([])
 
   const [size, setsize] = React.useState('')
-  const [VariantCategory, setVariantCategory] = React.useState('')
+  const [VariantCategory, setVariantCategory] = React.useState(3)
   const [color, setcolor] = React.useState('')
   const [quantity, setquantity] = React.useState('')
   const [ProdOpt, setProdOpt] = React.useState('')
   const [AddedPrice, setAddedPrice] = React.useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
-  const [ProductQuantity, setProductQuantity] = useState<Number>(0)
+  const [/*ProductQuantity*/, setProductQuantity] = useState<Number>(0)
 
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
@@ -126,7 +125,7 @@ function AddProductos() {
   }
 
   const handlesetVariantCategoryChange = (event: SelectChangeEvent) => {
-    setVariantCategory(event.target.value)
+    setVariantCategory(Number(event.target.value))
   }
 
   const handleColorChange = (event: SelectChangeEvent) => {
@@ -178,6 +177,10 @@ function AddProductos() {
   useEffect(() => {
     if (DataRequest.data) {
       setvalorCategory(DataRequest.data)
+      setValue({
+        ...value,
+        categoryId: Number(DataRequest.data[0]?.id)
+      })
     }
   }, [DataRequest.data])
 
@@ -498,7 +501,24 @@ function AddProductos() {
     params.variantCategory = Number(VariantCategory)
     params.productConfg = value.productConfg,
       params.productConfgFood = value.productConfgFood
-    await InsertProducts(params)
+
+    const res = await InsertProducts(params)
+
+    if (res) {
+      setAlert({ severity: 'success', message: 'Producto guardado correctamente' })
+
+      setTimeout(() => {
+        setAlert(null)
+        router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+      }, 800)
+
+    } else {
+      setAlert({ severity: 'error', message: 'Error al guardar el producto' })
+
+      setTimeout(() => {
+        setAlert(null)
+      }, 800)
+    }
 
     //router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
 
@@ -568,7 +588,6 @@ function AddProductos() {
           }}
         >
           <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
-            <AlertTitle>Error</AlertTitle>
             {alert.message}
           </Alert>
         </div>
@@ -644,7 +663,7 @@ function AddProductos() {
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      value={ProductQuantity}
+                      value={value?.quantity}
                       onChange={(e) =>
                         setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
@@ -753,9 +772,10 @@ function AddProductos() {
                   </Typography>
                   <Typography>
                     {' '}
-                    <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
+
+                    {/* <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropSub}
-                    </a>{' '}
+                    </a>{' '}*/}
                   </Typography>
                 </div>
               </div>
@@ -797,7 +817,7 @@ function AddProductos() {
                 <Select
                   labelId='demo-select-small-label'
                   id='demo-select-small'
-                  value={VariantCategory /*value?.productConfg.size*/}
+                  value={String(VariantCategory) /*value?.productConfg.size*/}
                   label='Tamaño'
                   onChange={handlesetVariantCategoryChange}
                 >
@@ -895,9 +915,6 @@ function AddProductos() {
                         variant='contained'
                         size='small'
                         onClick={() => {
-
-
-
 
                           if (size == '' || color == '' || Number(quantity) == 0) {
 
