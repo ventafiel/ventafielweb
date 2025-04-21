@@ -1,11 +1,12 @@
 {
   "navigation": {
+    "Puntos" : "Puntos",
     "Consumos": "Consumos",
     "Usuario": "Usuario",
     "Renta": "Renta",
     "Ventas": "Ventas",
     "Productos": "Productos",
-    "Fidelizacion": "Fidelizacíon",
+    "Fidelizacion": "Puntos",
     "GiftCard": "Tarjeta de regalo",
     "Ofertas": "Contenido",
     "Compras": "Compras",

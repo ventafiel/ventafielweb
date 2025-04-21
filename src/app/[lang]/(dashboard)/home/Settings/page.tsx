@@ -339,7 +339,7 @@ const Page = () => {
                     <TextField
                       className='is-[150px]'
                       type='Number'
-                      value={Math.round(((value?.puntos_valor || 0) * 100) / 100).toFixed(2)}
+                      value={Number((value?.puntos_valor || 0).toFixed(2))}
                       onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
                       InputProps={{
                         startAdornment: <InputAdornment position='start'>$</InputAdornment>
