@@ -24,7 +24,7 @@
     "CRMModule": "CRM",
     "Suscripciones": "Abonnements",
     "AppModule": "App",
-    "MiCuenta":"Mon Compte"
+    "MiCuenta": "Mon Compte"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "Clients",
@@ -1649,5 +1649,10 @@
   },
   "UsuarioCliente": {
     "Roles": "Roles"
+  },
+  "GiftcardC": {
+    "name": "Tarjetas de Regalo",
+    "Boletos": "Boletos",
+    "Consumos": "Consumos"
   }
 }

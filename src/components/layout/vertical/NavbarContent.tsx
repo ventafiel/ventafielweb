@@ -41,6 +41,7 @@ import { Renta } from '@/app/AppSubMenus/Renta'
 import { Consumos } from '@/app/AppSubMenus/Consumos'
 import { usuario } from '@/app/AppSubMenus/usuario'
 import { MiCuenta } from '@/app/AppSubMenus/MiCuenta'
+import { getGiftcardC } from '@/app/AppSubMenus/GiftcardC'
 
 
 // Importaciones de utilidades
@@ -85,8 +86,8 @@ const NavbarContent: React.FC = () => {
       let data: RouteItem[] = []
 
       switch (true) {
-        case pathname.includes('/Giftcard'):
-          data = await getGiftcard(locale)
+        case pathname.includes('/GiftcardC'):
+          data = await getGiftcardC(locale)
           break
         case pathname.includes('/MyCompany'):
           data = await MyCompany(locale)
@@ -150,6 +151,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/PuntosRedimidos'):
           data = await Suscripciones(locale)
+          break
+        case pathname.includes('/Giftcard'):
+          data = await getGiftcard(locale)
           break
         default:
           data = await getHome(locale)
