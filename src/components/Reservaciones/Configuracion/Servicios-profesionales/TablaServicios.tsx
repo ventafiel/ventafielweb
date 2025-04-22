@@ -146,6 +146,14 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
           </Typography>
         )
       }),
+      columnHelper.accessor('Unidad', {
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.Unidad,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.Unidad}
+          </Typography>
+        )
+      }),
       columnHelper.accessor('Precio', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio,
         cell: ({ row }) => (

@@ -71,6 +71,7 @@ export const UpdateServices = async params => {
         nombre: params.Nombre,
         descripcion: params.Descripcion,
         duracion: params.Duracion,
+        unidad: params.Unidad,
         fechaCreacion: new Date(),
         precio: params.Precio
       })

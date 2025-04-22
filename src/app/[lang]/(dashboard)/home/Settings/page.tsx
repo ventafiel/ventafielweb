@@ -262,7 +262,7 @@ const Page = () => {
                     <TextField
                       className='is-[150px]'
                       type='Number'
-                      value={Math.round(((value?.monto_calcular_puntos || 0) * 100) / 100).toFixed(2)}
+                      value={Number((value?.monto_calcular_puntos || 0).toFixed(2))}
                       name='monto_calcular_puntos'
                       onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                       InputProps={{
@@ -339,6 +339,7 @@ const Page = () => {
                     <TextField
                       className='is-[150px]'
                       type='Number'
+                      name='puntos_valor'
                       value={Number((value?.puntos_valor || 0).toFixed(2))}
                       onChange={e => setValue({ ...value, puntos_valor: Number(e.target.value) })}
                       InputProps={{
