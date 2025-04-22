@@ -42,7 +42,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
       HoraInicio_Viernes: moment(Horarios?.HoraInicio_Viernes || new Date()).format('h:mm a'),
       HoraFin_Viernes: moment(Horarios?.HoraFin_Viernes || new Date()).format('h:mm a'),
       HoraInicio_Sabado: moment(Horarios?.HoraInicio_Sabado || new Date()).format('h:mm a'),
-      HoraFin_Sabado: moment(Horarios?.HoraFin_Sabado || '0:00').format('h:mm a'),
+      HoraFin_Sabado: moment(Horarios?.HoraFin_Sabado || new Date()).format('h:mm a'),
       HoraInicio_Domingo: moment(Horarios?.HoraInicio_Domingo || new Date()).format('h:mm a'),
       HoraFin_Domingo: moment(Horarios?.HoraFin_Domingo || new Date()).format('h:mm a')
     }
