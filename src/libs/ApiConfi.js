@@ -22,7 +22,7 @@ export const GiftCardApi = 'http://localhost:5241/api'
 
 //export const Ecommerce = 'https://localhost:7061/api'
 
-export const CrmApi = 'https://localhost:7161/api'
+//export const CrmApi = 'https://localhost:7161/api'
 
 //export const CrmApi = 'https://localhost:44339/api'
 
@@ -76,7 +76,7 @@ export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
-//export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
+export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
 export const Suscripciones = 'https://subscripciones.api.tennosbusiness.com/api'
 
