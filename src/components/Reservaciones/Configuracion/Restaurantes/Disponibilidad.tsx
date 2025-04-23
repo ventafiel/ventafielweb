@@ -109,7 +109,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraInicio_Lunes}
+                  value={DataDisponibilidad.Lunes ? DataHorario.HoraInicio_Lunes : '00:00 am'}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-lunes'
                   onChange={(date: Date) =>
@@ -130,7 +130,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraFin_Lunes}
+                  value={DataDisponibilidad.Lunes ? DataHorario.HoraFin_Lunes : '00:00 am'}
                   id='time-only-picker-hasta-lunes'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Lunes: moment(date).format('h:mm a') })
@@ -157,7 +157,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-martes'
-                  value={DataHorario.HoraInicio_Martes}
+                  value={DataDisponibilidad.Martes ? DataHorario.HoraInicio_Martes : '00:00 am'}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Martes: moment(date).format('h:mm a') })
                   }
@@ -177,7 +177,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
                   id='time-only-picker-hasta-martes'
-                  value={DataHorario.HoraFin_Martes}
+                  value={DataDisponibilidad.Martes ? DataHorario.HoraFin_Martes : '00:00 am'}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Martes: moment(date).format('h:mm a') })
                   }
@@ -201,7 +201,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraInicio_Miercoles}
+                  value={DataDisponibilidad.Miercoles ? DataHorario.HoraInicio_Miercoles : '00:00 am'}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-miercoles'
                   onChange={(date: Date) =>
@@ -221,7 +221,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraFin_Miercoles}
+                  value={DataDisponibilidad.Miercoles ? DataHorario.HoraFin_Miercoles : '00:00 am'}
                   dateFormat='h:mm aa'
                   id='time-only-picker-hasta-miercoles'
                   onChange={(date: Date) =>
@@ -248,7 +248,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraInicio_Jueves}
+                  value={DataDisponibilidad.Jueves ? DataHorario.HoraInicio_Jueves : '00:00 am'}
                   id='time-only-picker-desde-jueves'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Jueves: moment(date).format('h:mm a') })
@@ -268,7 +268,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraFin_Jueves}
+                  value={DataDisponibilidad.Jueves ? DataHorario.HoraFin_Jueves : '00:00 am'}
                   id='time-only-picker-hasta-jueves'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Jueves: moment(date).format('h:mm a') })
@@ -294,7 +294,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraInicio_Viernes}
+                  value={DataDisponibilidad.Viernes ? DataHorario.HoraInicio_Viernes : '00:00 am'}
                   id='time-only-picker-desde-viernes'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Viernes: moment(date).format('h:mm a') })
@@ -314,7 +314,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraFin_Viernes}
+                  value={DataDisponibilidad.Viernes ? DataHorario.HoraFin_Viernes : '00:00 am'}
                   id='time-only-picker-hasta-viernes'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Viernes: moment(date).format('h:mm a') })
@@ -328,9 +328,10 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                 />
               </Grid>
               <Grid xs={1.6}>
-                <Checkbox
+              <Checkbox
                   checked={DataDisponibilidad.Sabado ?? false}
-                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Sabado: value })}
+                  onChange={(e, value) => {
+                    SetDataDisponibilidad({ ...DataDisponibilidad, Sabado: value });}}
                 />
                 <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sabado}</label>
                 <AppReactDatepicker
@@ -340,7 +341,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraInicio_Sabado}
+                  value={DataDisponibilidad.Sabado ? DataHorario.HoraInicio_Sabado : '00:00 am'}
                   id='time-only-picker-desde-sabado'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Sabado: moment(date).format('h:mm a') })
@@ -361,7 +362,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraFin_Sabado}
+                  value={DataDisponibilidad.Sabado ? DataHorario.HoraFin_Sabado : '00:00 am'}
                   id='time-only-picker-hasta-sabado'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Sabado: moment(date).format('h:mm a') })
@@ -386,7 +387,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   selected={time}
                   timeIntervals={15}
                   showTimeSelectOnly
-                  value={DataHorario.HoraInicio_Domingo}
+                  value={DataDisponibilidad.Domingo ? DataHorario.HoraInicio_Domingo : '00:00 am'}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-domingo'
                   onChange={(date: Date) => SetDataHorario({ ...DataHorario, HoraInicio_Domingo: moment(date).format('h:mm a') })}
@@ -405,7 +406,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   timeIntervals={15}
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
-                  value={DataHorario.HoraFin_Domingo}
+                  value={DataDisponibilidad.Domingo ? DataHorario.HoraFin_Domingo : '00:00 am'}
                   id='time-only-picker-hasta-domingo'
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Domingo: moment(date).format('h:mm a') })

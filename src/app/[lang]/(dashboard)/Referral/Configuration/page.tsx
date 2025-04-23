@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Alert from '@mui/material/Alert'
 import { useTour } from '@reactour/tour'
+import Swal from 'sweetalert2'
 
 export default function Configuration() {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -71,6 +72,36 @@ export default function Configuration() {
     }
 
     setIsOpen(false)
+  }
+
+  const handlerSubmite = async () => {
+    const datosAEnviar = {
+      ...formData,
+      Unidad: valor.empresaId,
+    }
+  
+    try {
+
+        await InsertConfiguracion(datosAEnviar)
+  
+        Swal.fire({
+          icon: 'success',
+          title: 'Servicio',
+          text: 'Servicio modificado con éxito',
+          confirmButtonText: 'Aceptar'
+        }).then(() => {
+          location.reload()
+        })
+  
+  
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: `Ocurrió un error al guardar el servicio.\n${error}`,
+        confirmButtonText: 'Cerrar'
+      })
+    }
   }
 
   const handleReset = () => {
@@ -197,7 +228,7 @@ export default function Configuration() {
             </Grid>
 
             <div className='flex justify-center pt-8'>
-              <Button variant='contained' type='submit' className='mr-4'>
+              <Button variant='contained' type='submit' onClick={handlerSubmite} className='mr-4'>
                 {TraduccionPages(param).Referimiento.ConfiguracionFormulario.guardar}
               </Button>
               <Button variant='tonal' color='secondary' onClick={handleReset}>
