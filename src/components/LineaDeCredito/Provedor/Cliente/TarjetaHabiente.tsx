@@ -229,6 +229,7 @@ const TableSupport = () => {
         message: 'Ha ocurrido un error',
         severity: 'error'
       });
+
       console.error(error);
     })
   }
@@ -237,6 +238,10 @@ const TableSupport = () => {
     getTarjetaHabiente();
     getCards();
   }
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
 
   useEffect(() => {
     getTarjetaHabiente();
