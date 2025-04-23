@@ -42,7 +42,7 @@ function Configuracion() {
   const [openModal, setOpenModal] = useState<boolean>(false)
   const [openSnackbar, setOpenSnackbar] = useState(false)
   const [updateTrigger, setUpdateTrigger] = useState<boolean>(false)
-  const [monto, setMonto] = useState<string | null>(null)
+  const [monto, setMonto] = useState<number | null>(null)
   const [montoGiftcard, setMontoGiftcard] = useState<MontoGiftCard[]>([])
   const [montoAbierto, setMontoAbierto] = useState(false)
 
@@ -160,7 +160,7 @@ function Configuracion() {
             <Grid container spacing={6} display='flex' justifyContent='center' alignItems='center'>
               <Grid item xs={12} sm={8} md={6} lg={6}>
                 <Typography>Monto</Typography>
-                <CustomTextField value={monto} onChange={e => setMonto(e.target.value)} fullWidth />
+                <CustomTextField value={monto} onChange={e => setMonto(Number(e.target.value))} fullWidth />
               </Grid>
 
               <Grid
