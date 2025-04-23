@@ -1123,6 +1123,7 @@
       "precio": "Price"
     },
     "ConfiguracionServicios": {
+      "Unidad" : "Unit",
       "botonCrear": "Create Service",
       "botonModificar": "Modify Service",
       "botonGuardar": "Save",

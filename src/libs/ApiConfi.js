@@ -6,7 +6,7 @@
 
 //export const AuthApI = 'https://localhost:7018/api'
 
-export const GiftCardApi = 'http://localhost:5241/api'
+//export const GiftCardApi = 'http://localhost:5241/api'
 
 //export const ComprobantesApI = 'https://localhost:7143/api'
 
@@ -54,7 +54,7 @@ export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
 export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 
-//export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
+export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
 export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
 

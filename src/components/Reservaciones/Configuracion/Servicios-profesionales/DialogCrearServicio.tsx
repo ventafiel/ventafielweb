@@ -20,6 +20,10 @@ import { useParams } from 'next/navigation'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 import { useState } from 'react'
 import { CreateServices, UpdateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { MenuItem } from '@mui/material'
+
+type UnidadTiempo = 'dias' | 'horas' | 'minutos'
+
 
 type RoleDialogProps = {
   open: boolean
@@ -29,6 +33,10 @@ type RoleDialogProps = {
 
 const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams()
+
+  const [duracionUnidad, setDuracionUnidad] = useState<UnidadTiempo>(
+    (data?.Unidad?.toLowerCase() as UnidadTiempo) || 'horas'
+  )
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!)
   
@@ -41,25 +49,26 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
     Nombre: data?.Nombre || '',
     Descripcion: data?.Descripcion || '',
     Duracion: data?.Duracion || 0,
+    Unidad: data?.Unidad || duracionUnidad,
     FechaCreacion: data?.FechaCreacion || '',
     Precio: data?.Precio || 0
   }
 
   const [formData, setFormData] = useState<ServiciosTypes>(initialData)
 
-  const handlerSubmite = async (params: any)  => {
+  const handlerSubmite = async ()  => {
     
-    if(initialData.Id > 0){
-
-      await UpdateServices(params)
-
+    const datosAEnviar = {
+      ...formData,
+      Unidad: duracionUnidad
     }
-    else {
-
-      await CreateServices(params)
-
+  
+    if (initialData.Id > 0) {
+      await UpdateServices(datosAEnviar)
+    } else {
+      await CreateServices(datosAEnviar)
     }
-
+  
     location.reload()
   }
 
@@ -106,8 +115,24 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                 fullWidth
                 placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
                 value={formData?.Duracion}
-                onChange={(e) => setFormData({...formData, Duracion: Number(e.target.value)})}
+                onChange={(e) => setFormData({ ...formData, Duracion: Number(e.target.value) })}
+                type="number"
               />
+            </Grid>
+
+            <Grid item xs={4}>
+              <CustomTextField
+                select
+                label="Unidad"
+                variant="outlined"
+                fullWidth
+                value={duracionUnidad}
+                onChange={(e) => setDuracionUnidad(e.target.value as UnidadTiempo)}
+              >
+                <MenuItem value="dias">Dias</MenuItem>
+                <MenuItem value="horas">Horas</MenuItem>
+                <MenuItem value="minutos">Minutos</MenuItem>
+              </CustomTextField>
             </Grid>
             <Grid item xs={4}>
               <CustomTextField
@@ -136,7 +161,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' type='submit' onClick={() => handlerSubmite(formData)}>
+          <Button variant='contained' type='submit' onClick={handlerSubmite}>
             {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonGuardar}
           </Button>
           <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>
