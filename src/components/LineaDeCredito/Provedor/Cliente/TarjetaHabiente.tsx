@@ -10,10 +10,11 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
+
 import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
+import Alert from '@mui/material/Alert'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
@@ -50,10 +51,11 @@ import type { TarjetaHabiente } from '@/types/apps/LineaDeCredito/TarjetaHabient
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle, { type UserDataType } from './Cards/HorizontalWithSubtitle'
-import { GetTarjetaHabiente, getTarjetaHabienteCards } from '@/libs/CreditcLine/ticketsClientes'
+import { ActivarTarjeta, GetTarjetaHabiente, getTarjetaHabienteCards, InactivarTarjeta } from '@/libs/CreditcLine/ticketsClientes'
 import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -110,8 +112,6 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-
-
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
@@ -131,6 +131,10 @@ const TableSupport = () => {
 
   const [tarjetasActivas, setTarjetasActivas] = useState(0)
   const [tarjetasInactivas, setTarjetasInactivas] = useState(0)
+
+  const values = JSON.parse(localStorage.getItem('Values')!)
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
   const getTarjetaHabiente = async () => {
     try {
@@ -169,6 +173,76 @@ const TableSupport = () => {
 
   }
 
+  const ActivarTarjetaHab = async (id: number) => {
+
+    await ActivarTarjeta({
+      clienteid: params.clienteId,
+      tarjetahabienteid: id,
+      usuarioid: values.usuarioid
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+
+        refresh()
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+      console.error(error);
+    })
+  }
+
+  const InactivarTarjetaHab = async (id: number) => {
+
+    await InactivarTarjeta({
+      clienteid: params.clienteId,
+      tarjetahabienteid: id,
+      usuarioid: values.usuarioid
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+
+        refresh();
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+
+      console.error(error);
+    })
+  }
+
+  const refresh = () => {
+    getTarjetaHabiente();
+    getCards();
+  }
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
+
   useEffect(() => {
     getTarjetaHabiente();
   }, [page, rows, params])
@@ -187,24 +261,50 @@ const TableSupport = () => {
     () => [
       {
         id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
+          <>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: ' Activar Tarjeta',
+                    icon: 'tabler-calendar text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        ActivarTarjetaHab(Number(row.original.tarjetahabienteid));
+                      }
+
+                    }
+                  },
+                  {
+                    text: ' Inactivar Tarjeta',
+                    icon: 'tabler-calendar text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        InactivarTarjetaHab(Number(row.original.tarjetahabienteid));
+                      }
+
+                    }
+                  }
+                ]}
+              />
+            </div>
+            <div style={{ display: 'inline-block' }}>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.tarjetahabienteid}
+              </Typography>
+            </div>
+          </>
         )
       },
 
@@ -320,6 +420,25 @@ const TableSupport = () => {
 
   return (
     <div>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Grid container spacing={4}>
         {dataCards.map((item, i) => (
           <Grid key={i} item xs={4}>
