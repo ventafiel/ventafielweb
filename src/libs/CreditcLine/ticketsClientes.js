@@ -85,3 +85,43 @@ export const GetTarjetaHabiente = async params => {
     throw new Error(error)
   }
 }
+
+export const ActivarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/ActivarTarjetaHabiente`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        clienteid: params.clienteid,
+        usuarioid: params.usuarioid,
+        tarjetahabienteid: params.tarjetahabienteid
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const InactivarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/InactivarTarjetaHabiente`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        clienteid: params.clienteid,
+        usuarioid: params.usuarioid,
+        tarjetahabienteid: params.tarjetahabienteid
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
