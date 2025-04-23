@@ -9,13 +9,13 @@ import {
   CardHeader,
   Grid,
   InputLabel,
+  Box,
   MenuItem
 
   //Switch
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
-import Avatar from '@mui/material/Avatar'
 import Typography from '@mui/material/Typography'
 
 // Third-party Imports
@@ -24,11 +24,9 @@ import Typography from '@mui/material/Typography'
 
 // MUI Imports
 
-import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
-import { useDropzone } from 'react-dropzone'
 import type {
   ProductosTypes2, ProductSizes, ProductColors, productConfg,
   productConfgFood
@@ -60,13 +58,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 
 //import EditIcon from '@mui/icons-material/Edit';
 
-type FileProp = {
-  name: string
-  type: string
-  size: number
-  data?: ProductosTypes2
-}
-
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -90,7 +81,8 @@ function AddProductos() {
 
   const params = useParams()
   const { lang: locale } = useParams()
-  const [files, setFiles] = useState<File[]>([])
+
+  const [imageFiles, setImageFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
@@ -373,41 +365,15 @@ function AddProductos() {
   ]
 
   // Hooks
-  const { getRootProps, getInputProps } = useDropzone({
-    maxFiles: 1,
-    maxSize: 2000000,
-    accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
-    },
-    onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
 
-      // SetUpFile('none')
-    },
-    onDropRejected: () => {
-      //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-      //     autoClose: 3000
-      //   })
-    }
-  })
-
-
-  const renderFilePreview = (file: FileProp) => {
-    if (file.type.startsWith('image')) {
-      return <img width={320} height={270} alt={file.name} src={URL.createObjectURL(file as any)} />
-    } else {
-      return <i className='tabler-file-description' />
-    }
-  }
-
-  const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = files
-    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-
-    setFiles([...filtered])
-  }
 
   const GuardarProducto = async (params: ProductosTypes2) => {
+    setAlert({ severity: 'info', message: 'Guardando producto...' })
+
+    setTimeout(() => {
+      setAlert(null)
+    }, 10000)
+
     if (!value?.nombre) {
       setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })
 
@@ -458,17 +424,7 @@ function AddProductos() {
       return
     }
 
-    if (!value?.itbis || value.itbis === 0) {
-      setAlert({ severity: 'error', message: 'Por favor igite el ITBIS del producto' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
-
-      return
-    }
-
-    if (files.length == 0) {
+    if (imageFiles.length == 0) {
       setAlert({ severity: 'error', message: 'Por favor seleccione una imagen' })
 
       setTimeout(() => {
@@ -477,6 +433,7 @@ function AddProductos() {
 
       return
     }
+
 
     const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
 
@@ -497,7 +454,7 @@ function AddProductos() {
     params.estadoId = value.estadoId
     params.code = value.code
     params.itbis = value.itbis
-    params.imagenUrl = await UploadFile()
+    params.imagenUrl = await UploadFile(imageFiles)
     params.variantCategory = Number(VariantCategory)
     params.productConfg = value.productConfg,
       params.productConfgFood = value.productConfgFood
@@ -528,7 +485,7 @@ function AddProductos() {
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
   }
 
-  const UploadFile = async () => {
+  const UploadFile = async (files: File[]) => {
     if (files.length > 0 && files.length == 1) {
       const file = files[0]
 
@@ -550,24 +507,44 @@ function AddProductos() {
     }
   }
 
-  const fileList = files.map((file: FileProp) => (
-    <ListItem key={file.name}>
-      <div className='file-details'>
-        <div className='file-preview'>{renderFilePreview(file)}</div>
-        <div>
-          <Typography className='file-name'>{file.name}</Typography>
-          <Typography className='file-size' variant='body2'>
-            {Math.round(file.size / 100) / 10 > 1000
-              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-          </Typography>
-        </div>
-      </div>
-      <IconButton onClick={() => handleRemoveFile(file)}>
-        <i className='tabler-x text-xl' />
-      </IconButton>
-    </ListItem>
-  ))
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (file) {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const result = reader.result as string;
+
+        setImagePreview(result);
+      };
+
+      reader.readAsDataURL(file);
+      setImageFiles([file])
+    }
+  };
+
+  const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const file = event.dataTransfer.files?.[0];
+
+    if (file) {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const result = reader.result as string;
+
+        setImagePreview(result);
+      };
+
+      reader.readAsDataURL(file);
+      setImageFiles([file])
+    }
+  };
+
+
 
   localStorage.setItem('currentStep', String(currentStep))
 
@@ -747,38 +724,83 @@ function AddProductos() {
         </Grid>
 
         <Grid item xs={12} sm={8} md={7} lg={7} className='step-29'>
-          <Card className='' style={{ height: '100%', marginBottom: '16px' }}>
+          <Card style={{ height: '100%', marginBottom: '16px', display: 'flex', flexDirection: 'column' }}>
             <CardHeader
-              title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
-            ></CardHeader>
-            <CardContent>
-              <div {...getRootProps({ className: 'dropzone' })} style={{ display: 'flex', justifyContent: 'center' }}>
-                <input {...getInputProps()} />
-                <div className='flex items-center flex-col'>
-                  {value.imagenUrl ? (
-                    <img src={String(value.imagenUrl)} alt='Uploaded' />
-                  ) : files.length ? (
-                    fileList
-                  ) : (
-                    <div className='flex items-center flex-col'>
-                      <br />
-                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                        <i className='tabler-camera-plus' />
-                      </Avatar>
-                    </div>
-                  )}
-                  <Typography variant='h4' className='mbe-2.5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropFiles}
+              title='Imagen de Producto'
+              titleTypographyProps={{ fontSize: 16 }}
+            />
+            <CardContent
+              className='mx-6 mb-6 py-6'
+              sx={{
+                border: '2px dashed #ccc',
+                borderRadius: '8px',
+                textAlign: 'center',
+                cursor: 'pointer',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={dropImage}
+            >
+              <input
+                id="hidden-input"
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={handleBrowseImage}
+              />
+              {imagePreview ? (
+                <Box sx={{ margin: '1rem', textAlign: 'center' }}>
+                  <img src={imagePreview} alt='Preview' style={{ maxWidth: '100%', maxHeight: '200px' }} />
+                  <IconButton onClick={() => { setImagePreview(null); setImageFiles([]) }}>
+                    <i className='tabler-x' style={{ fontSize: '22px' }} />
+                  </IconButton>
+                </Box>
+              ) : (
+                <>
+                  <Box
+                    sx={{
+                      margin: '1rem',
+                      width: '40px',
+                      height: '40px',
+                      backgroundColor: '#f5f5f5',
+                      display: 'inline-flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: '0.5rem',
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => document.getElementById('hidden-input')?.click()}
+                  >
+                    <input
+                      id="hidden-input"
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={handleBrowseImage}
+                    />
+                    <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
+                  </Box>
+                  <Typography variant='body1'>
+                    Arrastre y suelte su imagen aquí
                   </Typography>
-                  <Typography>
-                    {' '}
-
-                    {/* <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropSub}
-                    </a>{' '}*/}
+                  <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
+                    o
                   </Typography>
-                </div>
-              </div>
+                  <Button variant='tonal' component='label' color='primary'>
+                    Explorar Imagen
+                    <input
+                      type='file'
+                      accept='image/*'
+                      hidden
+                      onChange={handleBrowseImage}
+                    />
+                  </Button>
+                </>
+              )}
             </CardContent>
           </Card>
           <Grid item xs={12} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
