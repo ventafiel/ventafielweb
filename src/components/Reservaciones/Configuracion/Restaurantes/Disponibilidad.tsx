@@ -389,7 +389,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   value={DataHorario.HoraInicio_Domingo}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-domingo'
-                  onChange={(date: Date) => SetDataHorario({ ...DataHorario, HoraInicio_Domingo: date.toUTCString() })}
+                  onChange={(date: Date) => SetDataHorario({ ...DataHorario, HoraInicio_Domingo: moment(date).format('h:mm a') })}
                   customInput={
                     <CustomTextField
                       label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
