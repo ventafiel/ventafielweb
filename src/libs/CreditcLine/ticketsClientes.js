@@ -14,7 +14,7 @@ export const GetClientesLc = async params => {
       body: JSON.stringify({
         empresaid: params.empresaid,
         clienteid: params.clienteid,
-        estado: params.estado,
+        estado: params.estado == 'todos' ? null : params.estado,
         fechaCreacion: params.fechaCreacion,
         usuarioid: params.usuarioid,
         rows: params.rows,

@@ -174,7 +174,6 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [CxcDialog, setCxcDialog] = useState(false)
   const [dataDialog, setdataDialog] = useState<any>([])
 
-  const [status, setstatus] = useState<any>()
   const [date, setDate] = useState<Date | null>();
 
   const [total, setTotal] = useState<number>(0);
@@ -186,10 +185,10 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
   const [params, setparams] = useState({
     empresaid: valor.empresaId,
     usuarioid: valor.usuarioid,
-    cxcFilter: null,
-    estado: null,
+    cxcFilter: 2,
+    estado: 'todos',
     fechaCreacion: null,
-    Tipo: '',
+    Tipo: 'todos',
     clienteid: valor.clienteId,
     fechaCorteCxc: '',
     search: ''
@@ -217,9 +216,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
       // removeParam('estado')
       setparams(prevData => ({
         ...prevData,
-        [field]: null
+        [field]: 'todos'
       }))
-      setstatus(value)
     }
   }
 
@@ -728,18 +726,6 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
       name: ' Consumo Ticket ',
       valor: 'Consumo Ticket',
       key: '1'
-    },
-
-    {
-      name: ' Consumo Tarjeta ',
-      valor: 'Consumo Tarjeta',
-      key: '2'
-    },
-
-    {
-      name: ' Consumo Tarjeta / Ticket',
-      valor: 'Consumo Ticket / Tarjeta',
-      key: '3'
     }
   ]
 
@@ -890,7 +876,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
             <Grid item xs={12} sm={6} md={4}>
               <CustomTextField
                 select
-                value={status}
+                value={params.estado}
                 onChange={e => handleInputChange('estado', String(e.target.value))}
                 fullWidth
                 label='Estatus'
