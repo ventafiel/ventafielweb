@@ -10,7 +10,6 @@ import MenuItem from '@mui/material/MenuItem'
 import type { FilterTicketsType } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filterTicketsType'
 
 // Component Imports
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CustomTextField from '@core/components/mui/TextField'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -19,6 +18,8 @@ import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { GetClientes } from '@/libs/Tickets/TicketsMain'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
+import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
 
 // import Sucursales from '../../home/Sucursales/page'
 //import { data } from '../../../../../components/Comprobantes/TableComprobantes';
@@ -86,8 +87,9 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
   }
 
   // States valor actual de filtros
-  const [initDate, setinitDate] = useState<FilterTicketsType['initDate']>(() => new Date())
-  const [endDate, setendDate] = useState<FilterTicketsType['endDate']>(() => new Date())
+  //const [initDate, setinitDate] = useState<FilterTicketsType['initDate']>(() => new Date())
+  //const [endDate, setendDate] = useState<FilterTicketsType['endDate']>(() => new Date())
+
   const [state, setstate] = useState<FilterTicketsType['state']>(null)
   const [branch, setbranch] = useState<FilterTicketsType['sucursals']>(null)
   const [clients, setclients] = useState<FilterTicketsType['clients']>(null)
@@ -98,6 +100,8 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
   const [endSequence, setendSequence] = useState<FilterTicketsType['endSequence']>(null)
   const [ncf, setncf] = useState<FilterTicketsType['ncf']>(null)
   const [bill, setbill] = useState<FilterTicketsType['bill']>(null)
+  const [mes, setMes] = useState<number>(new Date().getMonth() + 1)
+  const [year, setYear] = useState<number>(new Date().getFullYear())
 
   //const [group, setgroup] = useState<FilterStateType['group']>('')
   const [filterCounter, setfilterCounter] = useState(0)
@@ -152,13 +156,13 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
     setfilterCounter(filterCounter + 1)
 
     callfilterData(filterCounter)
-  }, [branch, initDate, endDate, state, clients, terminal, ticketNumber, value, initSequence, endSequence, ncf, bill])
+  }, [branch, mes, year, state, clients, terminal, ticketNumber, value, initSequence, endSequence, ncf, bill])
 
   function callfilterData(filterCounter: number) {
     FilterData(
       branch,
-      initDate,
-      endDate,
+      mes,
+      year,
       state,
       clients,
       terminal,
@@ -168,7 +172,8 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
       endSequence,
       ncf,
       bill,
-      filterCounter
+      filterCounter,
+
     )
   }
 
@@ -322,7 +327,7 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
         </CustomTextField>
       </Grid> */}
       <Grid item xs={12} sm={6} md={3} lg={3}>
-        <AppReactDatepicker
+        {/*<AppReactDatepicker
           selected={initDate}
           id='select-initDate'
           onChange={(date: Date) => setinitDate(date)}
@@ -330,10 +335,12 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           customInput={
             <CustomTextField label={TraduccionPages(params)?.Tickets.TicketsFiltro.fechaInicio} required fullWidth />
           }
-        />
+        />*/}
+        <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} />
+
       </Grid>
       <Grid item xs={12} sm={6} md={3} lg={3}>
-        <AppReactDatepicker
+        {/*<AppReactDatepicker
           selected={endDate}
           id='select-endDate'
           onChange={(date: Date) => setendDate(date)}
@@ -341,7 +348,8 @@ const FiltersTicketsMain = ({ FilterData }: { FilterData: any }) => {
           customInput={
             <CustomTextField label={TraduccionPages(params)?.Tickets.TicketsFiltro.fechaFin} required fullWidth />
           }
-        />
+        />*/}
+        <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} />
       </Grid>
       {/* <Grid item xs={12} sm={6} md={2} lg={2}>
         <CustomTextField

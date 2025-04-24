@@ -53,7 +53,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 //import TableFilters from './TableFilters'
 //import AddUserDrawer from './AddUserDrawer'
 // import OptionMenu from '@core/components/option-menu'
-import TablePaginationComponent from '@components/TablePaginationComponent'
+
 import CustomTextField from '@core/components/mui/TextField'
 
 // import CustomAvatar from '@core/components/mui/Avatar'
@@ -68,12 +68,17 @@ import tableStyles from '@core/styles/table.module.css'
 
 // import { filtersTicketsMain } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filtersTicketsMain'
 // import fil
-import { CardContent } from '@mui/material'
+import { CardContent, CircularProgress } from '@mui/material'
 import FiltersTicketsMain from './TicketsMainFilters/filtersTicketsMain'
 
 // import CircularProgress from '@mui/material/CircularProgress'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { useAtom } from 'jotai'
+import { paginationTickets } from './TicketsMainFilters/atom'
+import { GetTicketsCount } from '@/libs/Tickets/TicketsMain'
+import type { TicketsParamsSchema } from '@/app/[lang]/(dashboard)/Tickets/page'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -145,6 +150,8 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+
+
 // Vars
 // const userRoleObj: UserRoleType = {
 //   admin: { icon: 'tabler-crown', color: 'error' },
@@ -190,16 +197,20 @@ type Tickets = {
   consumidor_fisico?: string
 }
 
+
+
 const columnHelper = createColumnHelper<Tickets>()
 
 const TicketsMainTable = ({
   tableData,
   FiltersCall,
-  DatosFiltros
+  DatosFiltros,
+  ticketsParams
 }: {
   tableData: any[]
   FiltersCall?: any
   DatosFiltros: () => void
+  ticketsParams?: TicketsParamsSchema
 }) => {
   const params = useParams()
 
@@ -210,12 +221,30 @@ const TicketsMainTable = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [total, setTotal] = useState(0)
+  const [pagination, setPagination] = useAtom(paginationTickets)
+
+  const getTotal = async () => {
+    const res = await GetTicketsCount({ ...ticketsParams, page: pagination.page, rows: pagination.rows })
+
+    setTotal(res[0])
+  }
 
   // Hooks
   // const { lang: locale } = useParams()
   useEffect(() => {
     setData(...[tableData])
+
   }, [tableData])
+
+  useEffect(() => {
+
+
+    if (data?.length > 0) {
+      getTotal()
+      setPagination((prev) => ({ ...prev, loading: false }))
+    }
+  }, [data])
 
   const columns = useMemo<ColumnDef<Tickets, any>[]>(
     () => [
@@ -532,6 +561,15 @@ const TicketsMainTable = ({
     []
   )
 
+
+  useEffect(() => {
+    setPagination((prev) => ({ ...prev, loading: true }))
+    DatosFiltros()
+
+    getTotal()
+
+  }, [pagination.page, pagination.rows])
+
   const table = useReactTable({
     data: data as any[],
     columns,
@@ -579,10 +617,15 @@ const TicketsMainTable = ({
   //   terminal?: number
   // }
 
+
+
   function FiltersTickectsMain(
     branch: string,
-    initDate: Date,
-    endDate: Date,
+
+    //initDate: Date,
+    //endDate: Date,
+    mes: number,
+    year: number,
     state: string,
     clients: number,
     terminal: string,
@@ -599,8 +642,8 @@ const TicketsMainTable = ({
 
     FiltersCall(
       branch,
-      initDate,
-      endDate,
+      mes,
+      year,
       state,
       clients,
       terminal,
@@ -627,7 +670,12 @@ const TicketsMainTable = ({
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
-            onChange={e => table.setPageSize(Number(e.target.value))}
+            onChange={(e) => {
+              table.setPageSize(Number(e.target.value))
+
+              setPagination((prev) => ({ ...prev, rows: Number(e.target.value), page: 1 }))
+
+            }}
             className='is-[70px]'
           >
             <MenuItem value='10'>10</MenuItem>
@@ -670,7 +718,7 @@ const TicketsMainTable = ({
             </CardContent>
           </Card>
         )} */}
-        {tableData.length >= 0 && (
+        {tableData?.length >= 0 && (
           <>
             <div className='overflow-x-auto'>
               <table className={tableStyles.table}>
@@ -701,11 +749,11 @@ const TicketsMainTable = ({
                     </tr>
                   ))}
                 </thead>
-                {table.getFilteredRowModel().rows.length === 0 ? (
+                {table?.getFilteredRowModel().rows.length === 0 ? (
                   <tbody>
                     <tr>
                       <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                        No data available
+                        {(pagination.loading) ? <CircularProgress disableShrink /> : 'No data'}
                       </td>
                     </tr>
                   </tbody>
@@ -728,13 +776,26 @@ const TicketsMainTable = ({
               </table>
             </div>
             <TablePagination
-              component={() => <TablePaginationComponent table={table} />}
+              component={() =>
+
+                //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
+                //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
+                <TablePaginationComponentv2
+                  table={table}
+                  total={total}
+                  onChange={(e) => {
+                    setPagination((prev) => ({ ...prev, page: (Number(e)), loading: true }))
+                  }}
+                  selectedPage={pagination.page}
+                />}
               count={table.getFilteredRowModel().rows.length}
               rowsPerPage={table.getState().pagination.pageSize}
               page={table.getState().pagination.pageIndex}
               onPageChange={(_, page) => {
                 table.setPageIndex(page)
+                setPagination((prev) => ({ ...prev, page: Number(page) }))
               }}
+              onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
             />
           </>
         )}
