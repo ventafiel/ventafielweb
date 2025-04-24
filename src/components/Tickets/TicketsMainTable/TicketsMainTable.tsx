@@ -210,7 +210,7 @@ const TicketsMainTable = ({
   tableData: any[]
   FiltersCall?: any
   DatosFiltros: () => void
-  ticketsParams: TicketsParamsSchema
+  ticketsParams?: TicketsParamsSchema
 }) => {
   const params = useParams()
 
@@ -222,8 +222,7 @@ const TicketsMainTable = ({
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [total, setTotal] = useState(0)
-  const [pagination, setPagination] = useAtom(paginationTickets);
-  const [oldTotal, setOldTotal] = useState(0)
+  const [pagination, setPagination] = useAtom(paginationTickets)
 
   const getTotal = async () => {
     const res = await GetTicketsCount({ ...ticketsParams, page: pagination.page, rows: pagination.rows })
@@ -239,9 +238,10 @@ const TicketsMainTable = ({
   }, [tableData])
 
   useEffect(() => {
-    setTotal(data[0]?.total || 0)
 
-    if (tableData.length > 0) {
+
+    if (data?.length > 0) {
+      getTotal()
       setPagination((prev) => ({ ...prev, loading: false }))
     }
   }, [data])
@@ -561,10 +561,11 @@ const TicketsMainTable = ({
     []
   )
 
+
   useEffect(() => {
     setPagination((prev) => ({ ...prev, loading: true }))
     DatosFiltros()
-    setOldTotal(total)
+
     getTotal()
 
   }, [pagination.page, pagination.rows])
@@ -717,7 +718,7 @@ const TicketsMainTable = ({
             </CardContent>
           </Card>
         )} */}
-        {tableData.length >= 0 && (
+        {tableData?.length >= 0 && (
           <>
             <div className='overflow-x-auto'>
               <table className={tableStyles.table}>
@@ -748,7 +749,7 @@ const TicketsMainTable = ({
                     </tr>
                   ))}
                 </thead>
-                {table.getFilteredRowModel().rows.length === 0 ? (
+                {table?.getFilteredRowModel().rows.length === 0 ? (
                   <tbody>
                     <tr>
                       <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
@@ -781,7 +782,7 @@ const TicketsMainTable = ({
                 //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
                 <TablePaginationComponentv2
                   table={table}
-                  total={(total == 0) ? oldTotal : total}
+                  total={total}
                   onChange={(e) => {
                     setPagination((prev) => ({ ...prev, page: (Number(e)), loading: true }))
                   }}

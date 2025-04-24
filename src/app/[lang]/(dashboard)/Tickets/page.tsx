@@ -337,7 +337,13 @@ export default function Tickets() {
       ...prev,
       loading: true
     }))
-    TicketsRequestAfterFilter = await GetTickets({ ...ticketsParams, page: pagination.page, rows: pagination.rows })
+    TicketsRequestAfterFilter = await GetTickets({ ...ticketsParams, page: pagination.page, rows: pagination.rows }).catch((e) => {
+      setPagination((prev) => ({
+        ...prev,
+        loading: false
+      }))
+      console.error(e)
+    })
     setticketsState(TicketsRequestAfterFilter)
   }
 
