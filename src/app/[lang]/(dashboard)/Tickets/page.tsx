@@ -16,6 +16,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { usDollarFormatter } from '@/utils/Formatter'
 import { useTour } from '@reactour/tour'
+import { useAtom } from 'jotai'
+import { paginationTickets } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/atom'
 
 //import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 
@@ -44,13 +46,14 @@ type TicketsSchema = {
   referencia?: string
   cedula?: string
   consumidor_fisico?: string
+  total?: number
 }
 
-type TicketsParamsSchema = {
+export type TicketsParamsSchema = {
   clienteid?: number | null
   empresaid?: number | null
-  fecha_inicio?: Date | null
-  fecha_fin?: Date | null
+  mes: number,
+  year: number,
   terminal?: string | null
   valor?: number | null
   secuencia_inicio?: number | null
@@ -60,6 +63,8 @@ type TicketsParamsSchema = {
   status?: string | null
   factura?: string | null
   ncf?: string | null
+  page: number
+  rows: number
 }
 type TicketData = {
   total: number
@@ -105,19 +110,22 @@ export default function Tickets() {
 
   const [filtersCounter, setfiltersCounter] = useState(0)
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [pagination, setPagination] = useAtom(paginationTickets);
 
   const [ticketsParams, setticketsParams] = useState<TicketsParamsSchema>({
     clienteid: null,
     empresaid: valor.empresaId,
-    fecha_inicio: new Date(),
-    fecha_fin: new Date(),
+    mes: new Date().getMonth() + 1,
+    year: new Date().getFullYear(),
     terminal: null,
     valor: null,
     secuencia_inicio: null,
     secuencia_fin: null,
     lugar_consumo: null,
     numero_ticket: null,
-    status: null
+    status: null,
+    page: pagination.page,
+    rows: pagination.rows
   })
 
   const [ticketsState, setticketsState] = useState<TicketsSchema[]>([])
@@ -241,8 +249,8 @@ export default function Tickets() {
 
   const FiltersCall = async function (
     branch: string,
-    initDate: Date,
-    endDate: Date,
+    mes: number,
+    year: number,
     state: string,
     clients: number,
     terminal: string,
@@ -252,13 +260,15 @@ export default function Tickets() {
     endSequence: number,
     ncf: string,
     bill: string,
-    filterCounter: number
+    filterCounter: number,
+    rows: number,
+    page: number
   ) {
     setticketsParams({
       clienteid: clients,
       empresaid: valor.empresaId,
-      fecha_inicio: new Date(initDate),
-      fecha_fin: new Date(endDate),
+      mes: mes,
+      year: year,
       terminal: terminal,
       valor: value,
       secuencia_inicio: initSequence,
@@ -267,7 +277,9 @@ export default function Tickets() {
       numero_ticket: ticketNumber,
       status: state,
       ncf: ncf,
-      factura: bill
+      factura: bill,
+      rows: rows,
+      page: page
     })
 
     // TicketsRequestAfterFilter = await GetTickets(ticketsParams)
@@ -321,11 +333,12 @@ export default function Tickets() {
   // })
 
   const DatosFiltros = async () => {
-    TicketsRequestAfterFilter = await GetTickets(ticketsParams)
-
-
+    setPagination((prev) => ({
+      ...prev,
+      loading: true
+    }))
+    TicketsRequestAfterFilter = await GetTickets({ ...ticketsParams, page: pagination.page, rows: pagination.rows })
     setticketsState(TicketsRequestAfterFilter)
-
   }
 
   return (
@@ -378,7 +391,7 @@ export default function Tickets() {
         </Grid>
 
         <Grid item xs={12}>
-          <TicketsMainTable tableData={ticketsState} FiltersCall={FiltersCall} DatosFiltros={DatosFiltros} />
+          <TicketsMainTable tableData={ticketsState} FiltersCall={FiltersCall} DatosFiltros={DatosFiltros} ticketsParams={ticketsParams} />
         </Grid>
       </Grid>
     </>

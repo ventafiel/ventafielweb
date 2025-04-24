@@ -14,7 +14,7 @@ const MonthSelector2 = ({ onMonthChange, language = 'es' }: props) => {
     const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
     const monthsFr = ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre']
 
-    const [mesV, setMesV] = useState((language === 'es' ? 'Enero' : language === 'en' ? 'January' : 'Janvier'))
+    const [mesV, setMesV] = useState((language === 'es' ? monthsEs[new Date().getMonth()] : language === 'en' ? monthsEn[new Date().getMonth()] : monthsFr[new Date().getMonth()]))
 
     const months = language === 'es' ? monthsEs : language === 'en' ? monthsEn : monthsFr;
 
