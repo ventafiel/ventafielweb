@@ -80,6 +80,7 @@ import { FacturaComprobante, ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import { useRouter } from 'next/navigation'
+import AnularComprobanteModal from './DialogAnularNcf'
 
 
 declare module '@tanstack/table-core' {
@@ -201,6 +202,13 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   const [data, setData] = useState<Array<FacturaType>>([])
   const [, setFactura] = useAtom(FacturaComprobante);
+  const [openCreate, setOpenCreate] = useState<boolean>(false)
+  const [openAnular, setOpenAnular] = useState<boolean>(false)
+
+  // const [dialogType, setDialogType] = useState<number>(0)
+  const [dataCustomer, setDataCustomer] = useState<number | undefined>()
+  
+  
 
   const params = {
     rnc: Values.rnc,
@@ -221,6 +229,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   const [total, setTotal] = useState(0);
 
+ 
 
   useEffect(() => {
     handleAnioState(String(año))
@@ -234,6 +243,21 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   // const { lang: locale } = useParams()
 
   //TODO: traer comprobantes
+
+ const handleClickOpen = (rowdata: string) => {
+    // setDialogType(type)
+
+    if (dataCustomer === undefined) {
+      GetComprobantes()
+    } else {
+      setDataCustomer(Number(rowdata))
+    }
+
+    setOpenAnular(true)
+  }
+  
+
+  
 
   const GetComprobantes = async () => {
 
@@ -346,6 +370,19 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
                     onClick: () => {
                       router.push('/Vouchers/Prints/FacturaGrande');
                       setFactura(row.original as FacturaType);
+                    }
+                  }
+                },
+                {
+                  text: 'Anular comprobante',
+                  icon: 'tabler-ban',
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    disabled: false,
+                    onClick: () => {
+                      handleClickOpen(row.original.numero)
                     }
                   }
                 }
@@ -568,14 +605,30 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const [openCreate, setOpenCreate] = useState<boolean>(false)
 
   const OncloseHandler = () => {
     setOpenCreate(false)
   }
 
+  const OncloseHandler2 = () => {
+    setOpenAnular(false)
+  }
 
   return (
+    <>
+    <div className=''>
+            <AnularComprobanteModal
+              open={openAnular}
+              onClose={OncloseHandler2}
+
+              onConfirm={(data) => {
+                
+                console.log('Anulación enviada:', data)
+              }}
+              
+              // data={dataParaAnularModal}
+            />
+          </div>
     <Card>
       <ListTableOptions
         FiltroData={dataFiltro}
@@ -723,6 +776,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         />
       </Grid>
     </Card>
+          </>
   )
 }
 

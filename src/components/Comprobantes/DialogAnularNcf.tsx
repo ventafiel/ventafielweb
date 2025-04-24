@@ -10,11 +10,13 @@ import {
   MenuItem,
   Grid,
 } from '@mui/material'
+import CustomTextField from '@/@core/components/mui/TextField'
 
 interface AnularComprobanteModalProps {
   open: boolean
   onClose: () => void
-  onConfirm: (data: any) => void
+  onConfirm: (data: FormDataType) => void
+  data?: Partial<FormDataType>;
 }
 
 const codigosModificacion = [
@@ -25,22 +27,57 @@ const codigosModificacion = [
   { value: '5', label: 'Referencia Factura Consumo Electrónica' },
 ]
 
-const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, onClose, onConfirm }) => {
-  const [formData, setFormData] = React.useState({
-    ncf: 'E34000000009',
-    rnc_empresa: '1234567',
-    rnc_cliente: '123',
-    razon_social: '',
+interface FormDataType {
+  ncf: string;
+  rnc_empresa: string;
+  rnc_cliente: string;
+  razon_social: string;
+  InformacionReferencia: {
+    NCFModificado: string;
+    FechaNCFModificado: string;
+    CodigoModificacion: string;
+    RazonModificacion: string;
+  };
+}
+
+const defaultData: FormDataType = {
+  ncf: '',
+  rnc_empresa: '',
+  rnc_cliente: '',
+  razon_social: '',
+  InformacionReferencia: {
+    NCFModificado: '',
+    FechaNCFModificado: '',
+    CodigoModificacion: '',
+    RazonModificacion: '',
+  },
+}
+
+const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, onClose, onConfirm, data }) => {
+  const [formData, setFormData] = React.useState<FormDataType>({
+    ...defaultData,
+    ...data,
     InformacionReferencia: {
-      NCFModificado: 'E3300000000001',
-      FechaNCFModificado: '',
-      CodigoModificacion: '',
-      RazonModificacion: 'Duplicado de franklin',
+      ...defaultData.InformacionReferencia,
+      ...(data?.InformacionReferencia || {}),
     },
   })
 
+  React.useEffect(() => {
+    if (data) {
+      setFormData({
+        ...defaultData,
+        ...data,
+        InformacionReferencia: {
+          ...defaultData.InformacionReferencia,
+          ...(data.InformacionReferencia || {}),
+        },
+      })
+    }
+  }, [data])
+
   const handleChange = (field: string, value: any) => {
-    if (field in formData.InformacionReferencia) {
+    if (field in defaultData.InformacionReferencia) {
       setFormData(prev => ({
         ...prev,
         InformacionReferencia: {
@@ -63,12 +100,12 @@ const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, o
       <DialogTitle>Anular Comprobante</DialogTitle>
       <DialogContent>
         <Grid container spacing={2} mt={1}>
-          <Grid item xs={12}><TextField fullWidth label="NCF" value={formData.ncf} disabled /></Grid>
-          <Grid item xs={6}><TextField fullWidth label="RNC Empresa" value={formData.rnc_empresa} disabled /></Grid>
-          <Grid item xs={6}><TextField fullWidth label="RNC Cliente" value={formData.rnc_cliente} disabled /></Grid>
-          <Grid item xs={12}><TextField fullWidth label="Razón Social" value={formData.razon_social} onChange={e => handleChange('razon_social', e.target.value)} /></Grid>
-          <Grid item xs={12}><TextField fullWidth label="NCF Modificado" value={formData.InformacionReferencia.NCFModificado} disabled /></Grid>
-          <Grid item xs={12}><TextField fullWidth type="date" label="Fecha del NCF Modificado" InputLabelProps={{ shrink: true }} value={formData.InformacionReferencia.FechaNCFModificado} onChange={e => handleChange('FechaNCFModificado', e.target.value)} /></Grid>
+          <Grid item xs={12}><CustomTextField fullWidth label="NCF" value={formData.ncf} disabled /></Grid>
+          <Grid item xs={6}><CustomTextField fullWidth label="RNC Empresa" value={formData.rnc_empresa} disabled /></Grid>
+          <Grid item xs={6}><CustomTextField fullWidth label="RNC Cliente" value={formData.rnc_cliente} disabled /></Grid>
+          <Grid item xs={12}><CustomTextField fullWidth label="Razón Social" value={formData.razon_social} onChange={e => handleChange('razon_social', e.target.value)} /></Grid>
+          <Grid item xs={12}><CustomTextField fullWidth label="NCF Modificado" value={formData.InformacionReferencia.NCFModificado} disabled /></Grid>
+          <Grid item xs={12}><CustomTextField fullWidth type="date" label="Fecha del NCF Modificado" InputLabelProps={{ shrink: true }} value={formData.InformacionReferencia.FechaNCFModificado} onChange={e => handleChange('FechaNCFModificado', e.target.value)} /></Grid>
           <Grid item xs={12}>
             <TextField
               fullWidth
