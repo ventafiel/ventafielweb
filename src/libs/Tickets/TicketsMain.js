@@ -34,6 +34,38 @@ export const GetTicketsCount = async params => {
   }
 }
 
+export const AnularTicket = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/AnularOrden`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ActivarTicket = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/ActivarOrden`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
 export const GetTicketsCards = async params => {
   try {
     const response = await fetch(`${TicketsApi}/tickets/GetTicketsCard?empresaid=${params}`, {
