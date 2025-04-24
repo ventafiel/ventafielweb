@@ -80,7 +80,7 @@ import { FacturaComprobante, ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import { useRouter } from 'next/navigation'
-import AnularComprobanteModal from './DialogEliminarNcf'
+import AnularComprobanteModal from './DialogAnularNcf'
 
 
 declare module '@tanstack/table-core' {
