@@ -14,7 +14,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 // import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
 
 // import IconButton from '@mui/material/IconButton'
 
@@ -68,7 +67,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 // import { filtersTicketsMain } from '@/components/Tickets/TicketsMainTable/TicketsMainFilters/filtersTicketsMain'
 // import fil
-import { CardContent, CircularProgress } from '@mui/material'
+import { Alert, CardContent, CircularProgress } from '@mui/material'
 import FiltersTicketsMain from './TicketsMainFilters/filtersTicketsMain'
 
 // import CircularProgress from '@mui/material/CircularProgress'
@@ -77,8 +76,9 @@ import { useParams } from 'next/navigation'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { useAtom } from 'jotai'
 import { paginationTickets } from './TicketsMainFilters/atom'
-import { GetTicketsCount } from '@/libs/Tickets/TicketsMain'
+import { ActivarOrden, AnularOrden, GetTicketsCount, InactivarOrden } from '@/libs/Tickets/TicketsMain'
 import type { TicketsParamsSchema } from '@/app/[lang]/(dashboard)/Tickets/page'
+import OptionMenu from '@/@core/components/option-menu'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -223,6 +223,8 @@ const TicketsMainTable = ({
   const [globalFilter, setGlobalFilter] = useState('')
   const [total, setTotal] = useState(0)
   const [pagination, setPagination] = useAtom(paginationTickets)
+  const values = JSON.parse(localStorage.getItem('Values')!)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
   const getTotal = async () => {
     const res = await GetTicketsCount({ ...ticketsParams, page: pagination.page, rows: pagination.rows })
@@ -237,9 +239,98 @@ const TicketsMainTable = ({
 
   }, [tableData])
 
+  const Activar = async (id: number) => {
+
+    await ActivarOrden({
+      ordenid: id,
+      usuario: values.usuarioid,
+      empresaid: values.empresaId
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+        DatosFiltros()
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+      console.error(error);
+    })
+  }
+
+  const Anular = async (id: number) => {
+
+    await AnularOrden({
+      ordenid: id,
+      usuario: values.usuarioid,
+      empresaid: values.empresaId
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+
+        DatosFiltros()
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+      console.error(error);
+    })
+  }
+
+  const Inactivar = async (id: number) => {
+
+    await InactivarOrden({
+      empresaid: values.empresaId,
+      ordenid: id,
+      usuario: values.usuarioid
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+
+        DatosFiltros()
+
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+      console.error(error);
+    })
+  }
+
+
   useEffect(() => {
-
-
     if (data?.length > 0) {
       getTotal()
       setPagination((prev) => ({ ...prev, loading: false }))
@@ -250,23 +341,53 @@ const TicketsMainTable = ({
     () => [
       {
         id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
+          <OptionMenu
+            iconClassName='text-[22px] text-textSecondary'
+            options={[
+              {
+                text: ' Activar',
+                icon: 'tabler-calendar text-[22px]',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    Activar(Number(row.original.ordenid))
+                  }
+
+                }
+              },
+              {
+                text: ' Inactivar ',
+                icon: 'tabler-calendar text-[22px]',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    Inactivar(Number(row.original.ordenid))
+                  }
+
+                }
+              },
+              {
+                text: ' Anular ',
+                icon: 'tabler-calendar text-[22px]',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    Anular(Number(row.original.ordenid))
+                  }
+
+                }
+              }
+            ]}
           />
         )
       },
@@ -659,6 +780,25 @@ const TicketsMainTable = ({
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Card>
         <CardHeader title={TraduccionPages(params)?.Tickets.TicketsFiltro.titulo} className='pbe-4' />
         {/* <TableFilters setData={setData} tableData={tableData} /> */}
