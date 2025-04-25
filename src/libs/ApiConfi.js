@@ -16,7 +16,7 @@
 
 //export const ReservacionesApi = 'http://localhost:5082/api'
 
-//export const TicketsApi = 'https://localhost:7247/api'
+export const TicketsApi = 'https://localhost:7247/api'
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
@@ -64,7 +64,7 @@ export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/ap
 
 export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/api'
 
-export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
+//export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
 
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 
