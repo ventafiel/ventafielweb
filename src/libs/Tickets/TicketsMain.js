@@ -50,22 +50,6 @@ export const AnularTicket = async params => {
   }
 }
 
-export const ActivarTicket = async params => {
-  try {
-    const response = await fetch(`${TicketsApi}/tickets/ActivarOrden`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(params)
-    })
-
-    return response.json()
-  } catch (err) {
-    throw new Error(err)
-  }
-}
-
 export const GetTicketsCards = async params => {
   try {
     const response = await fetch(`${TicketsApi}/tickets/GetTicketsCard?empresaid=${params}`, {
@@ -169,7 +153,7 @@ export const ActivarOrden = async params => {
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
-        ordenid: params.ordenid,
+        ordenid: Number(params.ordenid),
         usuario: params.usuario
       })
     })

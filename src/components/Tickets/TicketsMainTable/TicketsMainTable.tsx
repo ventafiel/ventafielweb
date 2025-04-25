@@ -76,7 +76,7 @@ import { useParams } from 'next/navigation'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { useAtom } from 'jotai'
 import { paginationTickets } from './TicketsMainFilters/atom'
-import { ActivarTicket, GetTicketsCount } from '@/libs/Tickets/TicketsMain'
+import { ActivarOrden, AnularOrden, GetTicketsCount, InactivarOrden } from '@/libs/Tickets/TicketsMain'
 import type { TicketsParamsSchema } from '@/app/[lang]/(dashboard)/Tickets/page'
 import OptionMenu from '@/@core/components/option-menu'
 
@@ -241,16 +241,77 @@ const TicketsMainTable = ({
 
   const Activar = async (id: number) => {
 
-    await ActivarTicket({
-      clienteid: params.clienteId,
-      tarjetahabienteid: id,
-      usuarioid: values.usuarioid
+    await ActivarOrden({
+      ordenid: id,
+      usuario: values.usuarioid,
+      empresaid: values.empresaId
     }).then((res) => {
       if (String(res).includes('correctamente')) {
         setAlert({
           message: res,
           severity: 'success'
         })
+        DatosFiltros()
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+      console.error(error);
+    })
+  }
+
+  const Anular = async (id: number) => {
+
+    await AnularOrden({
+      ordenid: id,
+      usuario: values.usuarioid,
+      empresaid: values.empresaId
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+
+        DatosFiltros()
+      } else {
+        setAlert({
+          message: res,
+          severity: 'error'
+        })
+      }
+
+    }).catch((error) => {
+      setAlert({
+        message: 'Ha ocurrido un error',
+        severity: 'error'
+      });
+      console.error(error);
+    })
+  }
+
+  const Inactivar = async (id: number) => {
+
+    await InactivarOrden({
+      empresaid: values.empresaId,
+      ordenid: id,
+      usuario: values.usuarioid
+    }).then((res) => {
+      if (String(res).includes('correctamente')) {
+        setAlert({
+          message: res,
+          severity: 'success'
+        })
+
+        DatosFiltros()
 
       } else {
         setAlert({
@@ -293,7 +354,7 @@ const TicketsMainTable = ({
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-                    Activar(Number(row.original.ticketid))
+                    Activar(Number(row.original.ordenid))
                   }
 
                 }
@@ -307,7 +368,7 @@ const TicketsMainTable = ({
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-
+                    Inactivar(Number(row.original.ordenid))
                   }
 
                 }
@@ -321,7 +382,7 @@ const TicketsMainTable = ({
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-
+                    Anular(Number(row.original.ordenid))
                   }
 
                 }
