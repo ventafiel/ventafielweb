@@ -40,6 +40,7 @@ import { useParams } from 'next/navigation'
 //TOUR
 import { useTour } from '@reactour/tour'
 import CustomTextField from '@/@core/components/mui/TextField'
+import Swal from 'sweetalert2'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -108,7 +109,7 @@ const Page = () => {
 
   const [valueTap, setValueTap] = useState(0)
 
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+  const [alert, /*setAlert*/] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
@@ -206,9 +207,16 @@ const Page = () => {
     return formattedDate
   }
 
+
   const reponseMessage = () => {
-    setAlert({ message: 'Los cambios se han guardado exitosamente', severity: 'success' })
-    setOpen(true)
+    Swal.fire({
+      icon: 'success',
+      title: 'Puntos',
+      text: 'Puntos modificado con éxito',
+      confirmButtonText: 'Aceptar'
+    }).then(() => {
+      location.reload()
+    })
   }
 
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
@@ -350,7 +358,10 @@ const Page = () => {
 
                   <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                     <Typography className='font-medium' color='text.primary'>
-                      Periodicidad
+                      {
+                        TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
+                          .FechaParaLimpiarPuntos
+                      }
                     </Typography>
                     <CustomTextField
                       select
@@ -366,16 +377,6 @@ const Page = () => {
                       <MenuItem value='5'>Semestral</MenuItem>
                       <MenuItem value='6'>Anual</MenuItem>
                     </CustomTextField>
-                  </div>
-
-
-                  <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
-                    <Typography className='font-medium' color='text.primary'>
-                      {
-                        TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
-                          .FechaParaLimpiarPuntos
-                      }
-                    </Typography>
                     <TextField
                       className='is-[150px]'
                       type='date'
