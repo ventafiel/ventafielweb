@@ -3,8 +3,6 @@
 // React Imports
 import { useState, useEffect, useMemo } from 'react'
 
-// Next Imports
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -12,9 +10,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-
 import TablePagination from '@mui/material/TablePagination'
-
+import Chip from '@mui/material/Chip'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
@@ -34,40 +31,13 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
-
-// import {
-//   getAllCustomers,
-//   getAllCountries,
-//   getAllStates,
-//   getAllCities
-// } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-import Buttonexport from '@/components/utils/Buttonexport'
-
-// Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// import type { ThemeColor } from '@core/types'
-//import type { Locale } from '@configs/i18n'
-
-// import { getInitials } from '@/utils/getInitials'
+import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards"
 
 // Component Imports
-
-// import { UserData } from '@views/Login'
-
+import Buttonexport from '@/components/utils/Buttonexport'
+import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-
-// Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
 import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
-
-// Style Imports
-
 import tableStyles from '@core/styles/table.module.css'
 import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle from './Cards/HorizontalWithSubtitle'
@@ -77,6 +47,7 @@ import { useAtom } from 'jotai'
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
+    statusFilter: FilterFn<unknown>
   }
   interface FilterMeta {
     itemRank: RankingInfo
@@ -88,15 +59,10 @@ type TerminalsTypeWithAction = TarjetaType & {
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
+  addMeta({ itemRank })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -110,7 +76,6 @@ const DebouncedInput = ({
   onChange: (value: string | number) => void
   debounce?: number
 } & Omit<TextFieldProps, 'onChange'>) => {
-  // States
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
@@ -123,81 +88,58 @@ const DebouncedInput = ({
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, debounce, onChange])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
+// Status mapping for display and colors
+const statusMap: { [key: string]: { label: string; color: 'success' | 'error' | 'secondary' } } = {
+  ACT: { label: 'Activa', color: 'success' },
+  INA: { label: 'Inactiva', color: 'secondary' },
+  CAN: { label: 'Cancelada', color: 'error' }
+}
+
+// Safe render function to ensure valid Typography children
+const safeRender = (value: any): string => {
+  if (value === null || value === undefined) return '-'
+  if (typeof value === 'boolean') return value ? 'Sí' : 'No'
+  if (typeof value === 'object' && value !== null) return JSON.stringify(value)
+
+  return String(value)
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
-  //const valor = JSON.parse(localStorage.getItem('Values')!)
-
   const [rowSelection, setRowSelection] = useState({})
-
-  //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
-
-  //const [data, setData] = useState([])
-  // esto se debe cambiar luego
-
-  useEffect(() => { })
-
   const [globalFilter, setGlobalFilter] = useState('')
-
-  // if (true) {
-  //   setData(fakeTerminalsData)
-  // }
-
-  // Función para obtener la lista de 5 años con el año actual primero
-  /* function getYearsList() {
-    const currentYear = new Date().getFullYear() // Año actual
-
-    // Crea una lista de 5 años, comenzando por el año actual
-    const yearsList = []
-
-    for (let i = 0; i < 5; i++) {
-      yearsList.push(currentYear - i)
-    }
-
-    return yearsList
-  } */
-
-  // Hooks
-  // const { lang: locale } = useParams()
-
-
-
-  const [params] = useAtom(paramsNavigationLc);
-
-  const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
-
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-
-
+  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [params] = useAtom(paramsNavigationLc)
+  const [tarjetas, setTarjetas] = useState<TarjetaType[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(true)
 
   const fetchTarjetas = async () => {
-
     try {
       setIsLoading(true)
-      const data = await getTarjetasPorClienteID(params.clienteId);
+      const data = await getTarjetasPorClienteID(params.clienteId)
 
-      setTarjetas(data);
-      setIsLoading(false);
+      setTarjetas(data)
+      setIsLoading(false)
+      // Log sample data for debugging
+      if (data.length > 0) {
+        console.log('Sample row data:', data[0])
+      }
     } catch (error) {
       setIsLoading(false)
-      setTarjetas([]);
-      console.error(error);
+      setTarjetas([])
+      console.error('Error fetching tarjetas:', error)
     }
   }
 
-
   useEffect(() => {
-    fetchTarjetas();
-  }, []);
-
-
+    fetchTarjetas()
+  }, [params.clienteId])
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
@@ -229,46 +171,43 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tarjetaid}
+                {safeRender(row.original.tarjetaid)}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('tarjetaHabienteNombre', {
         header: 'Tarjeta habiente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tarjetaHabienteNombre}
+                {safeRender(row.original.tarjetaHabienteNombre)}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('balance', {
         header: 'Balance',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.balance}
+                {safeRender(row.original.balance)}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('controlada', {
         header: 'Controlada',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.controlada}
+                {safeRender(row.original.controlada)}
               </Typography>
             </div>
           </div>
@@ -280,7 +219,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipoConsumo}
+                {safeRender(row.original.tipoConsumo)}
               </Typography>
             </div>
           </div>
@@ -292,7 +231,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.celular}
+                {safeRender(row.original.celular)}
               </Typography>
             </div>
           </div>
@@ -304,7 +243,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.vehiculo}
+                {safeRender(row.original.vehiculo)}
               </Typography>
             </div>
           </div>
@@ -316,7 +255,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.placa}
+                {safeRender(row.original.placa)}
               </Typography>
             </div>
           </div>
@@ -328,7 +267,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.kilometraje}
+                {safeRender(row.original.kilometraje)}
               </Typography>
             </div>
           </div>
@@ -338,25 +277,42 @@ const TableSupport = () => {
         header: 'Estado',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.status}
-              </Typography>
-            </div>
+            <Chip
+              label={statusMap[row.original.status]?.label || safeRender(row.original.status) || 'Desconocido'}
+              color={statusMap[row.original.status]?.color || 'default'}
+              size='small'
+            />
           </div>
         )
       }),
       columnHelper.accessor('fecha_Vence', {
         header: 'Vence',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_Vence ? new Date(row.original.fecha_Vence).getFullYear() >= 2000 ? row.original.fecha_Vence.split('T')[0] : '' : ''}
-              </Typography>
+        cell: ({ row }) => {
+          const dateStr = row.original.fecha_Vence
+          let formattedDate = '-'
+
+          if (dateStr) {
+            try {
+              const date = new Date(dateStr)
+
+              if (!isNaN(date.getTime()) && date.getFullYear() >= 2000) {
+                formattedDate = dateStr.split('T')[0] || '-'
+              }
+            } catch {
+              formattedDate = '-'
+            }
+          }
+
+          return (
+            <div className='flex items-center gap-3'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {formattedDate}
+                </Typography>
+              </div>
             </div>
-          </div>
-        )
+          )
+        }
       }),
       columnHelper.accessor('pin', {
         header: 'PIN',
@@ -364,7 +320,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pin}
+                {safeRender(row.original.pin)}
               </Typography>
             </div>
           </div>
@@ -374,15 +330,28 @@ const TableSupport = () => {
     []
   )
 
+  const statusFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
+    if (!filterValue) return true
+    
+    return row.getValue(columnId) === filterValue
+  }
+
+  const columnFilters = useMemo(
+    () => (statusFilter ? [{ id: 'status', value: statusFilter }] : []),
+    [statusFilter]
+  )
+
   const table = useReactTable({
     data: tarjetas,
     columns,
     filterFns: {
-      fuzzy: fuzzyFilter
+      fuzzy: fuzzyFilter,
+      statusFilter: statusFilterFn
     },
     state: {
       rowSelection,
-      globalFilter
+      globalFilter,
+      columnFilters
     },
     initialState: {
       pagination: {
@@ -392,8 +361,8 @@ const TableSupport = () => {
     enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -418,11 +387,11 @@ const TableSupport = () => {
     porcentajeCambioTotal: 0,
     porcentajeCambioACT: 0,
     porcentajeCambioINA: 0,
-  });
+  })
 
   const _GetInfoTarjetasParaCards = async () => {
     try {
-      const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId });
+      const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId })
 
       setTarjetasInfo({
         totalTarjetas: data[0].totalTarjetas ?? 0,
@@ -431,47 +400,42 @@ const TableSupport = () => {
         porcentajeCambioTotal: data[0].porcentajeCambioTotal ?? 0,
         porcentajeCambioACT: data[0].porcentajeCambioACT ?? 0,
         porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0,
-      });
-
+      })
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching tarjetas info:', error)
     }
   }
 
   useEffect(() => {
-    _GetInfoTarjetasParaCards();
-  }, []);
+    _GetInfoTarjetasParaCards()
+  }, [params.clienteId])
 
+  const dataCards = tarjetasInfo
+    ? [
+        {
+          title: 'Total',
+          value: tarjetasInfo.totalTarjetas.toString(),
+          porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
+          porcentajeSubtitle: 'than last week',
+          avatarIcon: 'tabler-truck',
+        },
+        {
+          title: 'Activos',
+          value: tarjetasInfo.tarjetasACT.toString(),
+          porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
+          porcentajeSubtitle: 'than last week',
+          avatarIcon: 'tabler-truck',
+        },
+        {
+          title: 'Inactivos',
+          value: tarjetasInfo.tarjetasINA.toString(),
+          porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
+          porcentajeSubtitle: 'than last week',
+          avatarIcon: 'tabler-truck',
+        }
+      ]
+    : []
 
-  const dataCards = tarjetasInfo ? [
-    {
-      title: 'Total',
-      value: tarjetasInfo.totalTarjetas.toString(),
-      porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
-      porcentajeSubtitle: 'than last week',
-      avatarIcon: 'tabler-truck',
-
-    },
-    {
-      title: 'Activos',
-      value: tarjetasInfo.tarjetasACT.toString(),
-      porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
-      porcentajeSubtitle: 'than last week',
-      avatarIcon: 'tabler-truck',
-
-    },
-    {
-      title: 'Inactivos',
-      value: tarjetasInfo.tarjetasINA.toString(),
-      porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
-      porcentajeSubtitle: 'than last week',
-      avatarIcon: 'tabler-truck',
-
-    }
-  ] : [];
-
-
-  // ! cards de tarjeta
   return (
     <div>
       <Grid container spacing={4}>
@@ -502,9 +466,23 @@ const TableSupport = () => {
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
             </div>
+            <CustomTextField
+              select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              className='is-[150px]'
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: value => (value ? statusMap[value]?.label : 'Todos')
+              }}
+            >
+              <MenuItem value=''>Todos</MenuItem>
+              <MenuItem value='ACT'>Activa</MenuItem>
+              <MenuItem value='INA'>Inactiva</MenuItem>
+              <MenuItem value='CAN'>Cancelada</MenuItem>
+            </CustomTextField>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
@@ -523,21 +501,19 @@ const TableSupport = () => {
                   {headerGroup.headers.map(header => (
                     <th key={header.id}>
                       {header.isPlaceholder ? null : (
-                        <>
-                          <div
-                            className={classnames({
-                              'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
-                            })}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {{
-                              asc: <i className='tabler-chevron-up text-xl' />,
-                              desc: <i className='tabler-chevron-down text-xl' />
-                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                          </div>
-                        </>
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='tabler-chevron-up text-xl' />,
+                            desc: <i className='tabler-chevron-down text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
                       )}
                     </th>
                   ))}
@@ -548,11 +524,11 @@ const TableSupport = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    {(isLoading) ?
+                    {isLoading ? (
                       <CircularProgress disableShrink />
-                      :
+                    ) : (
                       <p>NO DATA FOUND</p>
-                    }
+                    )}
                   </td>
                 </tr>
               </tbody>
@@ -561,15 +537,13 @@ const TableSupport = () => {
                 {table
                   .getRowModel()
                   .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
-                    )
-                  })}
+                  .map(row => (
+                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      ))}
+                    </tr>
+                  ))}
               </tbody>
             )}
           </table>
