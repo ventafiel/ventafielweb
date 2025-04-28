@@ -267,7 +267,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       }
 
       handleClose()
-    }, 1000)
+    }, 5000)
 
     // location.reload()
   }
