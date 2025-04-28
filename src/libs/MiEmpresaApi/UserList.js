@@ -224,20 +224,27 @@ export const AsignarRolUsuario = async params => {
   }
 }
 
-export const CreateUsuario = async params => {
+export const CreateUsuario = async (params) => {
   try {
-    await fetch(
+    const response = await fetch(
       `${EmpresaApI}/Users/CreateUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}
-        &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
-        &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
+      &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
+      &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
       {
         method: 'POST'
       }
-    )
+    );
+
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${response.statusText}`);
+    }
+    
+    return await response.text();
+
   } catch (error) {
-    throw new Error(error)
+    throw new Error(`Error al crear el usuario: ${error.message}`);
   }
-}
+};
 
 export const CreateUserByCliente = async params => {
   try {
