@@ -150,21 +150,7 @@ const TableSupport = ({
   const [updated, setUpdateTable] = useState(false)
   const [deleted, setDeleteTable] = useState(false)
 
-  //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
-
-  const updateTable = () => {
-    setUpdateTable(updated => !updated)
-    handleUpdateCards()
-  }
-
-  const deleteTable = () => {
-    setDeleteTable(deleted => !deleted)
-    handleDeleteCards()
-  }
-
-  const [data, setData] = useState([])
-
-  useEffect(() => {
+  const getData = async () => {
     GetRequest(valor.clientcode).then(response => {
       if (Array.isArray(response)) {
         const now = new Date()
@@ -199,6 +185,27 @@ const TableSupport = ({
         setData(responseFiltradoFecha)
       }
     })
+  }
+
+  //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
+
+  const updateTable = () => {
+    setUpdateTable(updated => !updated)
+    handleUpdateCards()
+    getData()
+  }
+
+  const deleteTable = () => {
+    setDeleteTable(deleted => !deleted)
+    handleDeleteCards()
+  }
+
+  const [data, setData] = useState([])
+
+
+
+  useEffect(() => {
+    getData()
   }, [updated, deleted, estado, mes])
 
   const [globalFilter, setGlobalFilter] = useState('')

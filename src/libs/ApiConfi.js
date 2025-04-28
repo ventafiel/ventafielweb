@@ -42,6 +42,8 @@
 
 //export const renta = 'https://localhost:7051/api'
 
+//export const SoporteApI = 'https://localhost:7028/api'
+
 // Produccion
 
 export const renta = 'https://renta.api.tennosbusiness.com/api'
