@@ -32,19 +32,19 @@ export const GetDisponibilidad = async params => {
 
     return response.json()
   } catch (error) {
-    
     throw new Error(error)
   }
 }
 
 export const CreateServices = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Services/CreateServices`, {
+    const response = await fetch(`${ReservacionesApi}/Services/CreateServices`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        id: params.Id,
         empresaid: params.Empresaid,
         nombre: params.Nombre,
         descripcion: params.Descripcion,
@@ -53,6 +53,8 @@ export const CreateServices = async params => {
         precio: params.Precio
       })
     })
+
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }
@@ -80,7 +82,6 @@ export const UpdateServices = async params => {
     throw new Error(error)
   }
 }
-
 
 export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) => {
   try {
@@ -166,21 +167,17 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad) =
   }
 }
 
-export const DeleteService = async (params) => {
+export const DeleteService = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Services/DeleteServices?EmpresaId=${params.EmpresaId}&ServicioId=${params.ServicioId}`, {
-      method: 'DELETE',
-    })
+    await fetch(
+      `${ReservacionesApi}/Services/DeleteServices?EmpresaId=${params.EmpresaId}&ServicioId=${params.ServicioId}`,
+      {
+        method: 'DELETE'
+      }
+    )
 
-    return true;
-
+    return true
   } catch (error) {
     throw new Error(error)
   }
 }
-
-
-
-
-
-

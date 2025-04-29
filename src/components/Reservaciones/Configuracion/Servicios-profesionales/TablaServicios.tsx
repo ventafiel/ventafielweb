@@ -49,6 +49,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -118,17 +119,35 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [ondelete, setOnDelete] = useState(false)
 
-  useEffect(()=> {
+  const InfoUser = JSON.parse(localStorage.getItem('Values')!)
+
+  const getData = async () => {
+    const res = await GetServices(InfoUser.empresaId);
+
+    setData(res.result)
+
+  }
+
+  useEffect(() => {
     setData(tableData)
   }, [tableData, setData])
-  
+
+  useEffect(() => {
+    if (ondelete) {
+
+      getData()
+      setOnDelete(false)
+    }
+  }, [ondelete])
+
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={row.original} title='Editar Servicios'/>
+        cell: ({ row }) => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={row.original} title='Editar Servicios' finish={setOnDelete} />
       }),
       columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
