@@ -367,119 +367,84 @@ function AddProductos() {
   // Hooks
 
 
+  // funcion para guardar el producto
   const GuardarProducto = async (params: ProductosTypes2) => {
-    setAlert({ severity: 'info', message: 'Guardando producto...' })
+    const showAlert = (severity: 'info' | 'error' | 'success', message: string, duration = 10000) => {
+      setAlert({ severity, message });
+      setTimeout(() => setAlert(null), duration);
+    };
 
-    setTimeout(() => {
-      setAlert(null)
-    }, 10000)
+    try {
+      showAlert('info', 'Guardando producto...');
 
-    if (!value?.nombre) {
-      setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })
+      if (!value?.nombre) {
+        return showAlert('error', 'Por favor escriba el nombre del producto');
+      }
 
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
+      if (!value?.precio || value.precio === 0) {
+        return showAlert('error', 'Por favor digite el precio del producto');
+      }
 
-      return
+      if (!value?.quantity) {
+        return showAlert('error', 'Por favor digite la cantidad del producto');
+      }
+
+      if (!value?.categoryId || value.categoryId === 0) {
+        return showAlert('error', 'Por favor seleccione una categoría');
+      }
+
+      if (!value?.code) {
+        return showAlert('error', 'Por favor digite el código de barra del producto');
+      }
+
+      if (imageFiles.length === 0) {
+        return showAlert('error', 'Por favor seleccione una imagen');
+      }
+
+      const getPlainTextFromEditor = (editorState: EditorState): string => {
+        const content = convertToRaw(editorState.getCurrentContent());
+
+        return content.blocks.map(block => block.text).join('\n');
+      };
+
+      const descripcionTexto = descriptionValue ? getPlainTextFromEditor(descriptionValue) : '';
+
+      const newParams: ProductosTypes2 = {
+        ...params,
+        empresaid: valor.empresaId,
+        nombre: value.nombre,
+        descripcion: descripcionTexto,
+        categoryId: value.categoryId,
+        stock: value.stock,
+        sku: value.sku,
+        precio: value.precio,
+        quantity: value.quantity,
+        estadoId: value.estadoId,
+        code: value.code,
+        itbis: value.itbis,
+        variantCategory: Number(VariantCategory),
+        productConfg: value.productConfg,
+        productConfgFood: value.productConfgFood,
+        imagenUrl: '', 
+      };
+
+      newParams.imagenUrl = await UploadFile(imageFiles);
+
+      const res = await InsertProducts(newParams);
+
+      if (res) {
+        showAlert('success', 'Producto guardado correctamente', 800);
+        setTimeout(() => {
+          router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
+        }, 800);
+      } else {
+        showAlert('error', 'Error al guardar el producto', 800);
+      }
+    } catch (error) {
+      console.error('Error guardando producto:', error);
+      showAlert('error', 'Error inesperado al guardar el producto');
     }
-
-    if (!value?.precio || value.precio === 0) {
-      setAlert({ severity: 'error', message: 'Por favor digite el precio del producto' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
-
-      return
-    }
-
-    if (!value?.quantity) {
-      setAlert({ severity: 'error', message: 'Por favor digite la cantidad del producto' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
-
-      return
-    }
-
-    if (!value?.categoryId || value.categoryId === 0) {
-      setAlert({ severity: 'error', message: 'Por favor seleccione una categoria' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
-
-      return
-    }
-
-    if (!value?.code) {
-      setAlert({ severity: 'error', message: 'Por favor digite el codigo de barra del producto' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
-
-      return
-    }
-
-    if (imageFiles.length == 0) {
-      setAlert({ severity: 'error', message: 'Por favor seleccione una imagen' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
-
-      return
-    }
-
-
-    const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
-
-    descripcionBlock.blocks.map(item => {
-      params.descripcion += `${item.text} \n`
-    })
-
-    params.empresaid = valor.empresaId
-    params.nombre = value.nombre
-
-    //params.descripcion = value.descripcion
-
-    params.categoryId = value.categoryId
-    params.stock = value.stock
-    params.sku = value.sku
-    params.precio = value.precio
-    params.quantity = value.quantity
-    params.estadoId = value.estadoId
-    params.code = value.code
-    params.itbis = value.itbis
-    params.imagenUrl = await UploadFile(imageFiles)
-    params.variantCategory = Number(VariantCategory)
-    params.productConfg = value.productConfg,
-      params.productConfgFood = value.productConfgFood
-
-    const res = await InsertProducts(params)
-
-    if (res) {
-      setAlert({ severity: 'success', message: 'Producto guardado correctamente' })
-
-      setTimeout(() => {
-        setAlert(null)
-        router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
-      }, 800)
-
-    } else {
-      setAlert({ severity: 'error', message: 'Error al guardar el producto' })
-
-      setTimeout(() => {
-        setAlert(null)
-      }, 800)
-    }
-
-    //router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
-
-  }
+  };
 
   const Descartar = async () => {
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))

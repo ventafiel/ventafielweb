@@ -76,7 +76,7 @@ import { useParams } from 'next/navigation'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { useAtom } from 'jotai'
 import { paginationTickets } from './TicketsMainFilters/atom'
-import { ActivarOrden, AnularOrden, GetTicketsCount, InactivarOrden } from '@/libs/Tickets/TicketsMain'
+import { ActivarTicket, AnularTicket, GetTicketsCount, InactivarTicket } from '@/libs/Tickets/TicketsMain'
 import type { TicketsParamsSchema } from '@/app/[lang]/(dashboard)/Tickets/page'
 import OptionMenu from '@/@core/components/option-menu'
 
@@ -239,10 +239,10 @@ const TicketsMainTable = ({
 
   }, [tableData])
 
-  const Activar = async (id: number) => {
+  const AccionesTicket = async (id: string, evento: string) => {
 
-    await ActivarOrden({
-      ordenid: id,
+    await ((evento === 'ACT') ? ActivarTicket : (evento === 'INA') ? InactivarTicket : AnularTicket)({
+      ticketid: id,
       usuario: values.usuarioid,
       empresaid: values.empresaId
     }).then((res) => {
@@ -268,67 +268,9 @@ const TicketsMainTable = ({
     })
   }
 
-  const Anular = async (id: number) => {
-
-    await AnularOrden({
-      ordenid: id,
-      usuario: values.usuarioid,
-      empresaid: values.empresaId
-    }).then((res) => {
-      if (String(res).includes('correctamente')) {
-        setAlert({
-          message: res,
-          severity: 'success'
-        })
-
-        DatosFiltros()
-      } else {
-        setAlert({
-          message: res,
-          severity: 'error'
-        })
-      }
-
-    }).catch((error) => {
-      setAlert({
-        message: 'Ha ocurrido un error',
-        severity: 'error'
-      });
-      console.error(error);
-    })
-  }
-
-  const Inactivar = async (id: number) => {
-
-    await InactivarOrden({
-      empresaid: values.empresaId,
-      ordenid: id,
-      usuario: values.usuarioid
-    }).then((res) => {
-      if (String(res).includes('correctamente')) {
-        setAlert({
-          message: res,
-          severity: 'success'
-        })
-
-        DatosFiltros()
-
-      } else {
-        setAlert({
-          message: res,
-          severity: 'error'
-        })
-      }
-
-    }).catch((error) => {
-      setAlert({
-        message: 'Ha ocurrido un error',
-        severity: 'error'
-      });
-      console.error(error);
-    })
-  }
-
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
 
   useEffect(() => {
     if (data?.length > 0) {
@@ -354,7 +296,7 @@ const TicketsMainTable = ({
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-                    Activar(Number(row.original.ordenid))
+                    AccionesTicket(String(row.original.ticketid), 'ACT')
                   }
 
                 }
@@ -368,7 +310,7 @@ const TicketsMainTable = ({
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-                    Inactivar(Number(row.original.ordenid))
+                    AccionesTicket(String(row.original.ticketid), 'INA')
                   }
 
                 }
@@ -382,7 +324,7 @@ const TicketsMainTable = ({
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-                    Anular(Number(row.original.ordenid))
+                    AccionesTicket(String(row.original.ticketid), 'ANU')
                   }
 
                 }

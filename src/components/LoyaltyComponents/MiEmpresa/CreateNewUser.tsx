@@ -251,18 +251,23 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
             })
           :
           CreateUsuario(params)
-            .then(() => {
-              setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
-
-              Refrescardata()
-            })
-            .catch(error => {
-              setAlert({ message: error, severity: 'success' })
-            })
+          .then(message => { 
+            if (String(message).includes("correctamente")) {
+              setAlert({ message: message, severity: 'success' });
+              Refrescardata();
+            } else {
+              setAlert({ message: message, severity: 'error' });
+            }
+          })
+          .catch(error => {
+            const mensaje = error.message || 'Ocurrió un error inesperado al conectar con el servidor.';
+            
+            setAlert({ message: mensaje, severity: 'error' });
+          });
       }
 
       handleClose()
-    }, 1000)
+    }, 5000)
 
     // location.reload()
   }
