@@ -31,7 +31,7 @@ import { DeleteService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import Swal from 'sweetalert2'
 
 
-const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string; data: any; title: string }) => {
+const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio: string; data: any; title: string, finish?: (value: boolean) => void }) => {
   const { setCurrentStep } = useTour()
 
   const params = useParams()
@@ -82,7 +82,13 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title }: { tipoNegocio: string;
               Swal.fire({
                 text: 'Servicio Eliminado correctamente',
                 icon: 'success',
-              }).then(() => location.reload())
+              }).then(() => {
+                if (finish != undefined) {
+                  finish(true)
+                }
+
+                handleClose()
+              })
             }
             else
               Swal.fire({
