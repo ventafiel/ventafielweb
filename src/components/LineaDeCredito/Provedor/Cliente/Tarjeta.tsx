@@ -8,11 +8,15 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
 import type { TextFieldProps } from '@mui/material/TextField'
+import { CircularProgress, Grid } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -31,7 +35,6 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards"
 
 // Component Imports
 import Buttonexport from '@/components/utils/Buttonexport'
@@ -39,10 +42,13 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle from './Cards/HorizontalWithSubtitle'
 import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
+import OptionMenu from '@/@core/components/option-menu'
+
+// API Imports (Placeholder - Replace with your actual API)
+import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards"
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -60,9 +66,7 @@ type TerminalsTypeWithAction = TarjetaType & {
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
-
   addMeta({ itemRank })
-
   return itemRank.passed
 }
 
@@ -105,28 +109,26 @@ const safeRender = (value: any): string => {
   if (value === null || value === undefined) return '-'
   if (typeof value === 'boolean') return value ? 'Sí' : 'No'
   if (typeof value === 'object' && value !== null) return JSON.stringify(value)
-
   return String(value)
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
-  const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('')
   const [params] = useAtom(paramsNavigationLc)
   const [tarjetas, setTarjetas] = useState<TarjetaType[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [openCancelDialog, setOpenCancelDialog] = useState<boolean>(false)
+  const [selectedTarjeta, setSelectedTarjeta] = useState<TarjetaType | null>(null)
 
   const fetchTarjetas = async () => {
     try {
       setIsLoading(true)
       const data = await getTarjetasPorClienteID(params.clienteId)
-
       setTarjetas(data)
       setIsLoading(false)
-      // Log sample data for debugging
       if (data.length > 0) {
         console.log('Sample row data:', data[0])
       }
@@ -141,30 +143,80 @@ const TableSupport = () => {
     fetchTarjetas()
   }, [params.clienteId])
 
+  // Placeholder API functions (Replace with your actual API calls)
+  const cancelTarjetaApi = async (tarjetaId: string) => {
+    // Simulate API call
+    console.log(`API: Cancelling tarjeta ${tarjetaId}`)
+    // Example: await yourApi.cancelTarjeta(tarjetaId)
+    return { success: true }
+  }
+
+  const changePinApi = async (tarjetaId: string) => {
+    // Simulate API call
+    console.log(`API: Changing PIN for tarjeta ${tarjetaId}`)
+    // Example: await yourApi.changePin(tarjetaId)
+    return { success: true }
+  }
+
+  // Action handlers
+  const handleCancelTarjeta = (tarjeta: TarjetaType) => {
+    setSelectedTarjeta(tarjeta)
+    setOpenCancelDialog(true)
+  }
+
+  const confirmCancelTarjeta = async () => {
+    if (!selectedTarjeta) return
+    try {
+      await cancelTarjetaApi(selectedTarjeta.tarjetaid)
+      setOpenCancelDialog(false)
+      setSelectedTarjeta(null)
+      fetchTarjetas() // Refresh table data
+    } catch (error) {
+      console.error('Error cancelling tarjeta:', error)
+    }
+  }
+
+  const handleChangePin = async (tarjeta: TarjetaType) => {
+    try {
+      await changePinApi(tarjeta.tarjetaid)
+      fetchTarjetas() // Refresh table data
+    } catch (error) {
+      console.error('Error changing PIN:', error)
+    }
+  }
+
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+      columnHelper.accessor('action', {
+        header: 'Acciones',
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Cancelar Tarjeta',
+                  icon: 'tabler-x text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => handleCancelTarjeta(row.original),
+                    disabled: row.original.status === 'CAN' // Disable for canceled cards
+                  }
+                },
+                {
+                  text: 'Cambiar PIN',
+                  icon: 'tabler-key text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => handleChangePin(row.original),
+                    disabled: row.original.status === 'CAN' // Disable for canceled cards
+                  }
+                }
+              ]}
+            />
+          </div>
         )
-      },
+      }),
       columnHelper.accessor('tarjetaid', {
         header: 'Tarjeta ID',
         cell: ({ row }) => (
@@ -294,7 +346,6 @@ const TableSupport = () => {
           if (dateStr) {
             try {
               const date = new Date(dateStr)
-
               if (!isNaN(date.getTime()) && date.getFullYear() >= 2000) {
                 formattedDate = dateStr.split('T')[0] || '-'
               }
@@ -325,14 +376,13 @@ const TableSupport = () => {
             </div>
           </div>
         )
-      }),
+      })
     ],
     []
   )
 
   const statusFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
     if (!filterValue) return true
-    
     return row.getValue(columnId) === filterValue
   }
 
@@ -349,7 +399,6 @@ const TableSupport = () => {
       statusFilter: statusFilterFn
     },
     state: {
-      rowSelection,
       globalFilter,
       columnFilters
     },
@@ -358,9 +407,7 @@ const TableSupport = () => {
         pageSize: 10
       }
     },
-    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -386,20 +433,19 @@ const TableSupport = () => {
     tarjetasINA: 0,
     porcentajeCambioTotal: 0,
     porcentajeCambioACT: 0,
-    porcentajeCambioINA: 0,
+    porcentajeCambioINA: 0
   })
 
   const _GetInfoTarjetasParaCards = async () => {
     try {
       const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId })
-
       setTarjetasInfo({
         totalTarjetas: data[0].totalTarjetas ?? 0,
         tarjetasACT: data[0].tarjetasACT ?? 0,
         tarjetasINA: data[0].tarjetasINA ?? 0,
         porcentajeCambioTotal: data[0].porcentajeCambioTotal ?? 0,
         porcentajeCambioACT: data[0].porcentajeCambioACT ?? 0,
-        porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0,
+        porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0
       })
     } catch (error) {
       console.error('Error fetching tarjetas info:', error)
@@ -417,21 +463,21 @@ const TableSupport = () => {
           value: tarjetasInfo.totalTarjetas.toString(),
           porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
           porcentajeSubtitle: 'than last week',
-          avatarIcon: 'tabler-truck',
+          avatarIcon: 'tabler-truck'
         },
         {
           title: 'Activos',
           value: tarjetasInfo.tarjetasACT.toString(),
           porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
           porcentajeSubtitle: 'than last week',
-          avatarIcon: 'tabler-truck',
+          avatarIcon: 'tabler-truck'
         },
         {
           title: 'Inactivos',
           value: tarjetasInfo.tarjetasINA.toString(),
           porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
           porcentajeSubtitle: 'than last week',
-          avatarIcon: 'tabler-truck',
+          avatarIcon: 'tabler-truck'
         }
       ]
     : []
@@ -538,7 +584,7 @@ const TableSupport = () => {
                   .getRowModel()
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                    <tr key={row.id}>
                       {row.getVisibleCells().map(cell => (
                         <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                       ))}
@@ -559,6 +605,24 @@ const TableSupport = () => {
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
+
+      {/* Confirmation Dialog for Cancel Tarjeta */}
+      <Dialog open={openCancelDialog} onClose={() => setOpenCancelDialog(false)}>
+        <DialogTitle>Confirmar Cancelación</DialogTitle>
+        <DialogContent>
+          <Typography>
+            ¿Estás seguro de que deseas cancelar la tarjeta {selectedTarjeta?.tarjetaid}?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenCancelDialog(false)} color='primary'>
+            Cancelar
+          </Button>
+          <Button onClick={confirmCancelTarjeta} color='error' variant='contained'>
+            Confirmar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   )
 }

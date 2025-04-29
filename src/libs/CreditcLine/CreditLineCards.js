@@ -399,3 +399,21 @@ export const ReporteConsumosClientesDetalleCards = async params => {
     throw new Error(err)
   }
 }
+
+
+
+
+//--------------------------------------------------------------------------//
+export const CancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
+  try {
+    const response = await fetch(`${lineacredito}/perfilCliente/CancelarTarjeta`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tarjetaid, usuarioid })
+    });
+
+    return await response.json();
+  } catch (error) {
+    throw new Error(error.message);
+  }
+};
