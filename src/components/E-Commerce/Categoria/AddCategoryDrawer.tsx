@@ -153,7 +153,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       <Divider />
       <div className={data == undefined || null ? 'step-19' : 'step-22'}>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
-          <CustomTextField
+          {/* <CustomTextField
             select
             fullWidth
             className='step-18'
@@ -164,7 +164,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
           >
             <MenuItem value={1}>Si</MenuItem>
             <MenuItem value={0}>No</MenuItem>
-          </CustomTextField>
+          </CustomTextField> */}
           <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.titulo}
             fullWidth
