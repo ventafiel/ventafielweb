@@ -211,6 +211,31 @@ export default function Accesos({ open, onClose, Filtros, Products, isCliente = 
     valueslocal.empresaId !== 8 && SetProductsData(Products?.productos?.filter((p: any) => p.ProductoID !== 34))
   }, [Filtros, Products, SetRol])
 
+  useEffect(() => {
+    if (ProductsData != undefined) {
+      if (ProductsData?.length != 0) {
+        if (ProductsData.find(p => p.ProductoID === 29)?.Acceso === 0) {
+          handleToggle(
+            29,
+            0,
+            0,
+            0,
+            true
+          )
+
+          SetProductsData((prev) =>
+            prev?.map(product =>
+              product.ProductoID === 29
+                ? { ...product, Acceso: 1 }
+                : product
+            )
+          )
+
+        }
+      }
+    }
+  }, [ProductsData])
+
   return (
     <Dialog onClose={onClose} open={open} maxWidth='lg' fullWidth>
       <DialogTitle align='center'>
@@ -252,9 +277,16 @@ export default function Accesos({ open, onClose, Filtros, Products, isCliente = 
                         key={value.ProductoID}
                         secondaryAction={
                           <Checkbox
-                            edge={'end'}
-                            onChange={handleToggle(value.ProductoID, 0, 0, 0, value.Acceso == 1 ? false : true)}
-                            checked={value.Acceso == 1}
+                            edge="end"
+                            disabled={value.ProductoID === 29}
+                            onChange={handleToggle(
+                              value.ProductoID,
+                              0,
+                              0,
+                              0,
+                              value.Acceso === 1 ? false : true
+                            )}
+                            checked={value.Acceso === 1}
                             inputProps={{ 'aria-labelledby': value.nombre }}
                           />
                         }
