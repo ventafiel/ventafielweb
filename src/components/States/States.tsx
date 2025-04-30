@@ -61,9 +61,9 @@ const States = ({ selectState, defaulValue, CitySelected }: props) => {
         selectState(value)
     }
 
-    const filteredStates = StateOptions.filter(option =>
+    const filteredStates = (StateOptions || []).filter(option =>
         option.region.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+      );
 
     const cleanStates = () => {
         setSearchTerm('')
