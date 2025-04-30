@@ -306,7 +306,7 @@ export const UpdateEmpresasContacsInfo = async (params, empresaid) => {
           instagram: params.infoEmpresa[0].instagram,
           twitter: params.infoEmpresa[0].twitter,
           facebook: params.infoEmpresa[0].facebook,
-          Whatsapplink: params.infoEmpresa[0].Whatsapplink,
+          WhatsappLink: params.infoEmpresa[0].whatsappLink,
           direccionSoporte: params.infoEmpresa[0].direccionSoporte,
           telefono_soporte: params.infoEmpresa[0].telefono_soporte,
           email_soporte: params.infoEmpresa[0].email_soporte,

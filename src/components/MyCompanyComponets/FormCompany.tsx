@@ -195,6 +195,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       direccionSoporte: '',
       telefono_soporte: '',
       email_soporte: '',
+      whatsappLink: '',
       nombre: '',
       empresaid: 0,
       rnc: '',
@@ -222,7 +223,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       instagram: string
       twitter: string
       facebook: string
-      Whatsapplink: string
+      whatsappLink: string
       direccionSoporte: string
       telefono_soporte: string
       email_soporte: string
@@ -261,7 +262,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       pagina_soporte: data.infoEmpresa[0].pagina_soporte,
       twitter: data.infoEmpresa[0].twitter,
       facebook: data.infoEmpresa[0].facebook,
-      Whatsapplink: data.infoEmpresa[0].Whatsapplink,
+      whatsappLink: data.infoEmpresa[0].whatsappLink,
       direccionSoporte: data.infoEmpresa[0].direccionSoporte,
       telefono_soporte: data.infoEmpresa[0].telefono_soporte,
       email_soporte: data.infoEmpresa[0].email_soporte,
@@ -578,7 +579,18 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('telefono_soporte', e.target.value)}
                 />
               </Grid>
-              <Grid item xs={12}></Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  fullWidth
+                  label="Enlace de WhatsApp"
+                  name="whatsappLink"
+                  variant="outlined"
+                  placeholder="URL de WhatsApp"
+                  value={infoEmpresa.infoEmpresa[0].whatsappLink || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('whatsappLink', e.target.value)}
+                />
+              </Grid>
+
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
