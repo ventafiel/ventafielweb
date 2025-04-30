@@ -187,6 +187,14 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   const [data] = useState({
     infoEmpresa: [{
+      instagram: '',
+      twitter: '',
+      facebook: '',
+      Whatsapplink: '',
+      pagina_soporte: '',
+      direccionSoporte: '',
+      telefono_soporte: '',
+      email_soporte: '',
       nombre: '',
       empresaid: 0,
       rnc: '',
@@ -210,10 +218,14 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   type AddGeneralsData = {
     infoEmpresa: [{
-      xPage: string
-      webPage: string
-      facebookPage: string
-      instagramPage: string
+      pagina_soporte: string
+      instagram: string
+      twitter: string
+      facebook: string
+      Whatsapplink: string
+      direccionSoporte: string
+      telefono_soporte: string
+      email_soporte: string
       contactPhone: string
       contactEmail: string
       contactAddress: string
@@ -246,6 +258,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
     infoEmpresa: [{
+      pagina_soporte: data.infoEmpresa[0].pagina_soporte,
+      twitter: data.infoEmpresa[0].twitter,
+      facebook: data.infoEmpresa[0].facebook,
+      Whatsapplink: data.infoEmpresa[0].Whatsapplink,
+      direccionSoporte: data.infoEmpresa[0].direccionSoporte,
+      telefono_soporte: data.infoEmpresa[0].telefono_soporte,
+      email_soporte: data.infoEmpresa[0].email_soporte,
       nombre: data.infoEmpresa[0].nombre,
       empresaid: data.infoEmpresa[0].empresaid,
       rnc: data.infoEmpresa[0].rnc,
@@ -259,13 +278,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
       email: data.infoEmpresa[0].email,
       ImagUrl: valor.imageURL,
       colorWeb: valor.colorWeb,
-      webPage: '',
-      facebookPage: '',
-      instagramPage: '',
+      instagram: '',
       contactPhone: '',
       contactEmail: '',
-      contactAddress: '',
-      xPage: ''
+      contactAddress: ''
     }],
     countryes: [{
       countryId: Number(data.countryes.map(x => x.countryId)),
@@ -279,6 +295,15 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const [pais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
+
+  const refresh = async () => {
+    const res = await GetEmpresaInfo(valor.empresaId);
+
+    if (res.data && typeof res.data === 'object') {
+      setinfoEmpresa(prevState => ({ ...prevState, ...res.data }))
+    }
+
+  }
 
   useEffect(() => {
     if (DataRequest.data && typeof DataRequest.data === 'object') {
@@ -371,7 +396,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
           valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl
           localStorage.setItem('Values', JSON.stringify(valueRequest))
-          window.location.reload()
+          refresh()
         } else {
           console.error('El objeto Values no existe en localStorage.')
         }
@@ -527,8 +552,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="contactAddress"
                   variant="outlined"
                   placeholder="Dirección"
-                  value={infoEmpresa.infoEmpresa[0].contactAddress || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactAddress', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].direccionSoporte || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('direccionSoporte', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
@@ -538,8 +563,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="contactEmail"
                   variant="outlined"
                   placeholder="Correo de contacto"
-                  value={infoEmpresa.infoEmpresa[0].contactEmail || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactEmail', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].email_soporte || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('email_soporte', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
@@ -549,8 +574,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="contactPhone"
                   variant="outlined"
                   placeholder="Número de teléfono"
-                  value={infoEmpresa.infoEmpresa[0].contactPhone || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactPhone', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].telefono_soporte || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('telefono_soporte', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12}></Grid>
@@ -561,8 +586,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="instagramPage"
                   variant="outlined"
                   placeholder="URL de Instagram"
-                  value={infoEmpresa.infoEmpresa[0].instagramPage || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('instagramPage', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].instagram || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('instagram', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
@@ -572,8 +597,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="facebookPage"
                   variant="outlined"
                   placeholder="URL de Facebook"
-                  value={infoEmpresa.infoEmpresa[0].facebookPage || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('facebookPage', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].facebook || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('facebook', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
@@ -583,8 +608,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="xPage"
                   variant="outlined"
                   placeholder="URL de X"
-                  value={infoEmpresa.infoEmpresa[0].xPage || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('xPage', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].twitter || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('twitter', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
@@ -594,8 +619,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name="webPage"
                   variant="outlined"
                   placeholder="URL de página web"
-                  value={infoEmpresa.infoEmpresa[0].webPage || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('webPage', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].pagina_soporte || ""}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('pagina_soporte', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
