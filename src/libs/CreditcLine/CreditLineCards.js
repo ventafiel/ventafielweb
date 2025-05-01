@@ -404,7 +404,9 @@ export const ReporteConsumosClientesDetalleCards = async params => {
 
 
 //--------------------------------------------------------------------------//
-export const CancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
+export const PutCancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
+
+
   try {
     const response = await fetch(`${lineacredito}/perfilCliente/CancelarTarjeta`, {
       method: 'PUT',
@@ -414,6 +416,30 @@ export const CancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
 
     return await response.json();
   } catch (error) {
+
+    throw new Error(error.message);
+  }
+};
+
+
+//---------------------------------------------------------------------------//
+
+
+export const PutActualizarPinTarjeta= async ({nuevopin,pinanterior,tarjetaid,correousuario}) => {
+
+  console.log('tarjetaid', tarjetaid )
+  console.log('usuarioid', usuarioid )
+
+  try {
+    const response = await fetch(`${lineacredito}/perfilTarjeta/ActualizarPinTarjeta`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({nuevopin,pinanterior,tarjetaid,correousuario })
+    });
+
+    return await response.json();
+  } catch (error) {
+    console.log('Error cancelando tarjeta:', error);
     throw new Error(error.message);
   }
 };

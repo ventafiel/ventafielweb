@@ -15,6 +15,8 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
+import Snackbar from '@mui/material/Snackbar'
+import Alert from '@mui/material/Alert'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { CircularProgress, Grid } from '@mui/material'
 
@@ -47,8 +49,8 @@ import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
 import OptionMenu from '@/@core/components/option-menu'
 
-// API Imports (Placeholder - Replace with your actual API)
-import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards"
+// API Imports
+import { GetInfoTarjetasParaCards, getTarjetasPorClienteID, PutCancelarTarjeta, PutActualizarPinTarjeta } from "@/libs/CreditcLine/CreditLineCards"
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -97,6 +99,10 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+const valor = JSON.parse(localStorage.getItem('Values')!) // sacar usuarioId valor.usuarioId y valor.correo
+
+console.log(valor.usuarioid, valor.correo)
+
 // Status mapping for display and colors
 const statusMap: { [key: string]: { label: string; color: 'success' | 'error' | 'secondary' } } = {
   ACT: { label: 'Activa', color: 'success' },
@@ -121,7 +127,13 @@ const TableSupport = () => {
   const [tarjetas, setTarjetas] = useState<TarjetaType[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [openCancelDialog, setOpenCancelDialog] = useState<boolean>(false)
+  const [openPinDialog, setOpenPinDialog] = useState<boolean>(false)
   const [selectedTarjeta, setSelectedTarjeta] = useState<TarjetaType | null>(null)
+  const [currentPin, setCurrentPin] = useState<string>('')
+  const [newPin, setNewPin] = useState<string>('')
+  const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false)
+  const [snackbarMessage, setSnackbarMessage] = useState<string>('')
+  const [snackbarSeverity, setSnackbarSeverity] = useState<'success' | 'error'>('success')
 
   const fetchTarjetas = async () => {
     try {
@@ -143,21 +155,6 @@ const TableSupport = () => {
     fetchTarjetas()
   }, [params.clienteId])
 
-  // Placeholder API functions (Replace with your actual API calls)
-  const cancelTarjetaApi = async (tarjetaId: string) => {
-    // Simulate API call
-    console.log(`API: Cancelling tarjeta ${tarjetaId}`)
-    // Example: await yourApi.cancelTarjeta(tarjetaId)
-    return { success: true }
-  }
-
-  const changePinApi = async (tarjetaId: string) => {
-    // Simulate API call
-    console.log(`API: Changing PIN for tarjeta ${tarjetaId}`)
-    // Example: await yourApi.changePin(tarjetaId)
-    return { success: true }
-  }
-
   // Action handlers
   const handleCancelTarjeta = (tarjeta: TarjetaType) => {
     setSelectedTarjeta(tarjeta)
@@ -167,22 +164,92 @@ const TableSupport = () => {
   const confirmCancelTarjeta = async () => {
     if (!selectedTarjeta) return
     try {
-      await cancelTarjetaApi(selectedTarjeta.tarjetaid)
-      setOpenCancelDialog(false)
-      setSelectedTarjeta(null)
-      fetchTarjetas() // Refresh table data
+      const response = await PutCancelarTarjeta({
+        tarjetaid: selectedTarjeta.tarjetaid,
+        usuarioid: valor.usuarioId
+      })
+      console.log('PutCancelarTarjeta response:', response)
+
+      // Check for various success response formats
+      const isSuccess =
+        response?.success === true ||
+        response?.status === 'success' ||
+        response?.message?.toLowerCase().includes('cancelada') ||
+        (response && !response.error) // Fallback: no explicit error
+
+      if (isSuccess) {
+        setSnackbarMessage(`Tarjeta ${selectedTarjeta.tarjetaid} cancelada con éxito`)
+        setSnackbarSeverity('success')
+        setSnackbarOpen(true)
+        setOpenCancelDialog(false)
+        setSelectedTarjeta(null)
+        await fetchTarjetas() // Refresh table data
+      } else {
+        throw new Error(response?.message || 'Cancellation failed')
+      }
     } catch (error) {
       console.error('Error cancelling tarjeta:', error)
+      setSnackbarMessage(error.message || 'Error al cancelar la tarjeta')
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
     }
   }
 
-  const handleChangePin = async (tarjeta: TarjetaType) => {
-    try {
-      await changePinApi(tarjeta.tarjetaid)
-      fetchTarjetas() // Refresh table data
-    } catch (error) {
-      console.error('Error changing PIN:', error)
+  const handleChangePin = (tarjeta: TarjetaType) => {
+    setSelectedTarjeta(tarjeta)
+    setCurrentPin(tarjeta.pin || '') // Pre-fill with current PIN
+    setNewPin('')
+    setOpenPinDialog(true)
+  }
+
+  const confirmChangePin = async () => {
+    if (!selectedTarjeta) return
+    if (!currentPin || !newPin) {
+      setSnackbarMessage('Por favor, completa ambos campos de PIN')
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
+      return
     }
+
+    try {
+      const response = await PutActualizarPinTarjeta({
+        nuevopin: newPin,
+        pinanterior: currentPin,
+        tarjetaid: selectedTarjeta.tarjetaid,
+        correousuario: valor.correo
+      })
+      console.log('PutActualizarPinTarjeta response:', response)
+
+      // Check for various success response formats
+      const isSuccess =
+        response?.success === true ||
+        response?.status === 'success' ||
+        response?.message?.toLowerCase().includes('actualizado') ||
+        (response && !response.error) // Fallback: no explicit error
+
+      if (isSuccess) {
+        setSnackbarMessage(`PIN de la tarjeta ${selectedTarjeta.tarjetaid} actualizado con éxito`)
+        setSnackbarSeverity('success')
+        setSnackbarOpen(true)
+        setOpenPinDialog(false)
+        setSelectedTarjeta(null)
+        setCurrentPin('')
+        setNewPin('')
+        await fetchTarjetas() // Refresh table data
+      } else {
+        throw new Error(response?.message || 'PIN update failed')
+      }
+    } catch (error) {
+      console.error('Error updating PIN:', error)
+      setSnackbarMessage(error.message || 'Error al actualizar el PIN')
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
+    }
+  }
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false)
+    setSnackbarMessage('')
   }
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
@@ -623,6 +690,54 @@ const TableSupport = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Dialog for Change PIN */}
+      <Dialog open={openPinDialog} onClose={() => setOpenPinDialog(false)}>
+        <DialogTitle>Cambiar PIN</DialogTitle>
+        <DialogContent>
+          <Typography gutterBottom>
+            Tarjeta: {selectedTarjeta?.tarjetaid}
+          </Typography>
+          <CustomTextField
+            label="PIN Actual"
+            value={currentPin}
+            onChange={(e) => setCurrentPin(e.target.value)}
+            fullWidth
+            margin="normal"
+            type="password"
+            inputProps={{ maxLength: 4 }}
+          />
+          <CustomTextField
+            label="Nuevo PIN"
+            value={newPin}
+            onChange={(e) => setNewPin(e.target.value)}
+            fullWidth
+            margin="normal"
+            type="password"
+            inputProps={{ maxLength: 4 }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenPinDialog(false)} color='primary'>
+            Cancelar
+          </Button>
+          <Button onClick={confirmChangePin} color='primary' variant='contained'>
+            Confirmar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar for Success/Error Messages */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={6000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert onClose={handleSnackbarClose} severity={snackbarSeverity} sx={{ width: '100%' }}>
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </div>
   )
 }
