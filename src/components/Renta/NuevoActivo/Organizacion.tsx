@@ -1,114 +1,129 @@
-'use client'
+'use client';
 
 // React Imports
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 
 // MUI Imports
-import Card from '@mui/material/Card'
-import Grid from '@mui/material/Grid'
-import CardHeader from '@mui/material/CardHeader'
-import CardContent from '@mui/material/CardContent'
-import IconButton from '@mui/material/IconButton'
-import AddIcon from '@mui/icons-material/Add'
+import Card from '@mui/material/Card';
+import Grid from '@mui/material/Grid';
+import CardHeader from '@mui/material/CardHeader';
+import CardContent from '@mui/material/CardContent';
+import IconButton from '@mui/material/IconButton';
+import AddIcon from '@mui/icons-material/Add';
+import { MenuItem, Typography } from '@mui/material';
 
 // Components Imports
-import CustomTextField from '@core/components/mui/TextField'
+import CustomTextField from '@core/components/mui/TextField';
 
-// Styled Component Imports
-import { MenuItem, Typography } from '@mui/material'
-import { GetAllActivoCategoriaByEmpresaId } from '@/libs/Renta/Activo'
-import type Categoria from '@/app/[lang]/(dashboard)/Shopping/Categoria/page'
+// API Imports
+import { GetAllActivoCategoriaByEmpresaId } from '@/libs/Renta/Activo';
 
 interface Props {
-    onCategoriaChange: (value: number) => void
-    onCategoriaName: (value: string) => void
+  onCategoriaChange: (value: number) => void;
+  onCategoriaName: (value: string) => void;
 }
 
 interface Categoria {
-    id: number;
-    empresaId: number;
-    nombre?: string;
-    description?: string;
+  id: number;
+  empresaId: number;
+  nombre?: string;
+  description?: string;
 }
-
 
 const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
-    const [categoria, setCategoria] = useState(0)
-    const [categorias, setCategorias] = useState<Categoria[]>([])
-    const Values = JSON.parse(localStorage.getItem('Values')!)
+  const [categoriaId, setCategoriaId] = useState<number>(0); // ID de la categoría seleccionada
+  const [categorias, setCategorias] = useState<Categoria[]>([]); // Lista de categorías
+  const Values = JSON.parse(localStorage.getItem('Values')!);
 
-    const getCategorias = async () => {
-        const res = await GetAllActivoCategoriaByEmpresaId({ empresaId: Values.empresaId })
+  // Obtener categorías de la API
+  const getCategorias = async () => {
+    try {
+      const res = await GetAllActivoCategoriaByEmpresaId({ empresaId: Values.empresaId });
+      const fetchedCategorias = res as Categoria[];
+      setCategorias(fetchedCategorias);
 
-        setCategorias(res as Categoria[])
-        setCategoria(res[0]?.id || 0)
-        onCategoriaChange(res[0]?.id || 0);
+      // Establecer la primera categoría como predeterminada si existe
+      if (fetchedCategorias.length > 0) {
+        const firstCategoria = fetchedCategorias[0];
+        setCategoriaId(firstCategoria.id);
+        onCategoriaChange(firstCategoria.id);
+        onCategoriaName(firstCategoria.nombre || '');
+        console.log('Categoría inicial:', { id: firstCategoria.id, nombre: firstCategoria.nombre });
+      } else {
+        setCategoriaId(0);
+        onCategoriaChange(0);
+        onCategoriaName('');
+        console.log('No hay categorías disponibles');
+      }
+    } catch (error) {
+      console.error('Error al obtener categorías:', error);
     }
+  };
 
-    useEffect(() => {
-        getCategorias();
-        onCategoriaChange(1);
+  // Cargar categorías al montar el componente
+  useEffect(() => {
+    getCategorias();
+  }, []);
 
-    }, []);
+  // Manejar cambio de categoría
+  const handleCategoriaChange = (newCategoriaId: number) => {
+    setCategoriaId(newCategoriaId);
+    onCategoriaChange(newCategoriaId);
 
-    useEffect(() => {
-        onCategoriaName(categorias[categoria - 1]?.nombre || '')
-    }, [categoria]);
+    // Buscar la categoría seleccionada por ID
+    const selectedCategoria = categorias.find((cat) => cat.id === newCategoriaId);
+    const nombre = selectedCategoria?.nombre || '';
+    onCategoriaName(nombre);
+    console.log('Categoría seleccionada:', { id: newCategoriaId, nombre });
+  };
 
+  return (
+    <Card>
+      <CardHeader title="Organización" titleTypographyProps={{ fontSize: 16 }} />
+      <CardContent>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} sm={12}>
+            <Typography variant="h6" fontSize={14}>
+              Categoría
+            </Typography>
+          </Grid>
+          <Grid item xs={10} sm={10} display="flex" alignItems="center">
+            <CustomTextField
+              fullWidth
+              select
+              placeholder="Selecciona una categoría"
+              value={categoriaId}
+              onChange={(e) => handleCategoriaChange(Number(e.target.value))}
+            >
+              <MenuItem value={0}>Selecciona una categoría</MenuItem>
+              {categorias.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                  {item.nombre || 'Sin nombre'}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+          <Grid item xs={2} sm={2} display="flex" justifyContent="center" alignItems="center">
+            <IconButton
+              sx={{
+                backgroundColor: '#E3E7FF',
+                color: '#6371F7',
+                '&:hover': { backgroundColor: '#D0D8FF' },
+                borderRadius: 1,
+                width: 40,
+                height: 40,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <AddIcon />
+            </IconButton>
+          </Grid>
+        </Grid>
+      </CardContent>
+    </Card>
+  );
+};
 
-    return (
-        <Card>
-            <CardHeader title='Organización' titleTypographyProps={{ fontSize: 16 }} />
-            <CardContent>
-                <Grid container spacing={2} alignItems="center">
-
-                    <Grid item xs={12} sm={12}>
-                        <Typography variant="h6" fontSize={14}>Categoría</Typography>
-                    </Grid>
-                    <Grid item xs={10} sm={10} display="flex" alignItems="center">
-
-                        <CustomTextField
-                            fullWidth
-                            select
-                            placeholder="Select Category"
-                            value={categoria}
-                            onChange={(e) => {
-                                setCategoria(Number(e.target.value));
-                                onCategoriaChange(Number(e.target.value))
-                            }}
-                        >
-                            <MenuItem value={0}>Seleccione una categoría</MenuItem>
-                            {categorias.map((item) => (
-                                <MenuItem key={item.id} value={item.id}>
-                                    {item.nombre}
-                                </MenuItem>
-                            ))}
-
-                        </CustomTextField>
-
-                    </Grid>
-                    <Grid item xs={2} sm={2} display="flex" justifyContent="center" alignItems="center">
-                        <IconButton
-                            sx={{
-                                backgroundColor: "#E3E7FF",
-                                color: "#6371F7",
-                                "&:hover": { backgroundColor: "#D0D8FF" },
-                                borderRadius: 1,
-                                width: 40,
-                                height: 40,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <AddIcon />
-                        </IconButton>
-                    </Grid>
-                </Grid>
-
-            </CardContent>
-        </Card>
-    )
-}
-
-export default Organizacion
+export default Organizacion;
