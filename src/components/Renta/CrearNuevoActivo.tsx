@@ -8,7 +8,6 @@ import Politicas from './NuevoActivo/Politicas';
 import InfoRenta from './NuevoActivo/InfoRenta';
 import Organizacion from './NuevoActivo/Organizacion';
 import { CreateActivo, SaveImage } from '@/libs/Renta/Activo';
-import { isObject } from '@mui/x-data-grid/internals';
 
 const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   // Estados
@@ -26,15 +25,21 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+
   const [alert, setAlert] = useState<{
     message: string;
     severity: 'success' | 'error' | 'info' | 'warning';
   } | null>(null);
 
-  // Limpiar alertas después de 5 segundos
+  // Obtener empresaId desde localStorage
+  const Values = JSON.parse(localStorage.getItem('Values') || '{}');
+  const empresaId = Values.empresaId ;
+
+
   useEffect(() => {
     if (alert) {
       const timer = setTimeout(() => setAlert(null), 5000);
+
       return () => clearTimeout(timer);
     }
   }, [alert]);
@@ -43,11 +48,13 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const UploadFile = async (files: File[]): Promise<string | null> => {
     if (files.length !== 1) {
       setAlert({ message: 'Por favor sube exactamente una imagen', severity: 'warning' });
+
       return null;
     }
 
     const file = files[0];
     const formulario = new FormData();
+
     formulario.append('file', file);
 
     try {
@@ -57,59 +64,57 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
       });
 
       if (!resp.ok) {
-        throw new Error('Error al subir la imagen');
+        throw new Error(`Error al subir la imagen: ${resp.statusText}`);
       }
 
       const res = await resp.json();
       const { url } = res;
+
+      console.log('Imagen subida correctamente:', url);
+      
       return url;
     } catch (error) {
+      console.error('Error al subir la imagen:', error);
       setAlert({ message: 'Error al subir la imagen', severity: 'error' });
+
       return null;
     }
   };
 
   // Función para crear activo
-  const CrearActivo = async () => {
+  const CrearActivoHandler = async () => {
     // Validaciones
     if (!nombre) {
       setAlert({ message: 'El nombre del activo es obligatorio', severity: 'warning' });
+
       return;
     }
-    if (!categoriaName) {
-      setAlert({ message: 'Por favor selecciona una categoría', severity: 'warning' });
-      console.log('Error: categoriaName está vacío. Estado actual:', { categoriaName, categoriaActivoId });
-      return;
-    }
+
     if (!categoriaActivoId) {
-      setAlert({ message: 'El ID de la categoría es obligatorio', severity: 'warning' });
+      setAlert({ message: 'Por favor selecciona una categoría', severity: 'warning' });
+      
       return;
     }
+
     if (precio <= 0) {
       setAlert({ message: 'El precio debe ser mayor que cero', severity: 'warning' });
+
       return;
     }
 
-    // Depuración
-    console.log('Enviando activo con:', {
-      nombre,
-      categoriaName,
-      categoriaActivoId,
-      precio,
-    });
 
     const activo = {
-      empresaId: 8,
+      empresaId,
       nombre,
       codigoSerial,
       referenciaPlaca,
       descripcion,
-      precio,
+      precio: precio || 2,
       modalidadRenta,
-      minimoRenta,
-      categoriaActivoId,
-      categoriaName,
-      imagenUrl: imageUrl || 'TEMPORAL',
+      minimoRenta: minimoRenta || 2,
+      categoriaActivoId: categoriaActivoId || 2,
+      categoriaName: categoriaName || '',
+      imagenUrl: imageUrl || '', // Corrección para asegurar que sea string
       InStock: inStock,
       Impuesto: precioIncluyeImpuesto,
       monto_deposito: montoDeposito,
@@ -117,26 +122,36 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
 
     try {
       const resp = await CreateActivo(activo);
-      if (isObject(resp)) {
+      
+
+      if (String(resp).includes('error')) {
+        setAlert({ message: String(resp), severity: 'error' });
+      } else {
         setAlert({ message: 'Activo creado correctamente', severity: 'success' });
 
         // Subir imagen si existe
         if (imageFiles.length > 0) {
           const uploadedUrl = await UploadFile(imageFiles);
-          if (uploadedUrl) {
-            await SaveImage({
-              imageUrl: uploadedUrl,
-              activoId: resp.id,
-            });
+
+          if (uploadedUrl && resp.id) {
+            try {
+              await SaveImage({
+                imageUrl: uploadedUrl,
+                activoId: resp.id,
+              });
+              setAlert({ message: 'Imagen guardada correctamente', severity: 'success' });
+            } catch (error) {
+              setAlert({
+                message: 'Activo creado, pero error al guardar la imagen',
+                severity: 'warning',
+              });
+            }
           }
         }
 
         setTimeout(onBack, 2000);
-      } else {
-        setAlert({ message: 'Error al crear el activo', severity: 'error' });
       }
     } catch (error) {
-      console.error('Error en CrearActivo:', error);
       setAlert({ message: 'Ha ocurrido un error al crear el activo', severity: 'error' });
     }
   };
@@ -175,10 +190,10 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             <Button variant="tonal" color="secondary" onClick={onBack}>
               Descartar
             </Button>
-            <Button variant="tonal" color="primary" onClick={CrearActivo}>
+            <Button variant="tonal" color="primary" onClick={CrearActivoHandler}>
               Guardar Activo
             </Button>
-            <Button variant="contained" color="primary">
+            <Button variant="contained" color="primary" onClick={CrearActivoHandler}>
               Publicar Activo
             </Button>
           </Box>
@@ -198,7 +213,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             </Grid>
             <Grid item xs={12}>
               <SubirImagen
-                onImageUrl={(url) => setImageUrl(url)}
+                onImageUrl={(value) => setImageUrl(value)}
                 onImageUploaded={(files) => setImageFiles(files)}
               />
             </Grid>

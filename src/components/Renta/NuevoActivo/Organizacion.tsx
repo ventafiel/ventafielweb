@@ -40,11 +40,13 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
     try {
       const res = await GetAllActivoCategoriaByEmpresaId({ empresaId: Values.empresaId });
       const fetchedCategorias = res as Categoria[];
+
       setCategorias(fetchedCategorias);
 
       // Establecer la primera categoría como predeterminada si existe
       if (fetchedCategorias.length > 0) {
         const firstCategoria = fetchedCategorias[0];
+
         setCategoriaId(firstCategoria.id);
         onCategoriaChange(firstCategoria.id);
         onCategoriaName(firstCategoria.nombre || '');
@@ -73,6 +75,7 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
     // Buscar la categoría seleccionada por ID
     const selectedCategoria = categorias.find((cat) => cat.id === newCategoriaId);
     const nombre = selectedCategoria?.nombre || '';
+    
     onCategoriaName(nombre);
     console.log('Categoría seleccionada:', { id: newCategoriaId, nombre });
   };
