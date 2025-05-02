@@ -96,5 +96,3 @@ export const ReporteConsumosTarjetasCards = async paramsCard => {
     throw err
   }
 }
-
-
