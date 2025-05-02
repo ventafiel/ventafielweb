@@ -403,9 +403,11 @@ export const ReporteConsumosClientesDetalleCards = async params => {
 
 
 
-//--------------------------------------------------------------------------//
-export const PutCancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
 
+
+
+
+export const PutCancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
 
   try {
     const response = await fetch(`${lineacredito}/perfilCliente/CancelarTarjeta`, {
@@ -422,24 +424,75 @@ export const PutCancelarTarjeta = async ({ tarjetaid, usuarioid }) => {
 };
 
 
-//---------------------------------------------------------------------------//
 
 
-export const PutActualizarPinTarjeta= async ({nuevopin,pinanterior,tarjetaid,correousuario}) => {
 
-  console.log('tarjetaid', tarjetaid )
-  console.log('usuarioid', usuarioid )
-
+export const PutActualizarPinTarjeta = async ({ nuevopin, pinanterior, tarjetaid, correousuario }) => {
   try {
-    const response = await fetch(`${lineacredito}/perfilTarjeta/ActualizarPinTarjeta`, {
+    const token = localStorage.getItem("Token");
+    const url = `${lineacredito}/perfilTarjeta/ActualizarPinTarjeta`;
+
+    // Validación básica
+    if (!token) {
+      throw new Error("Token de autorización no encontrado.");
+    }
+
+    if (!nuevopin || !pinanterior || !tarjetaid || !correousuario) {
+      throw new Error("Faltan campos obligatorios para actualizar el PIN.");
+    }
+
+
+    const response = await fetch(url, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({nuevopin,pinanterior,tarjetaid,correousuario })
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        nuevopin,
+        pinanterior,
+        tarjetaid,
+        correousuario
+      })
     });
 
-    return await response.json();
+    console.log('Response status:', response.status);
+
+    const text = await response.text();
+ 
+
+    if (!response.ok) {
+      
+      let errorMessage = `HTTP ${response.status}`;
+
+      try {
+
+        const errorJson = JSON.parse(text);
+
+        if (errorJson?.message) {
+          errorMessage += ` - ${errorJson.message}`;
+        }
+      } catch (_) {
+        errorMessage += ` - ${text}`;
+      }
+
+      throw new Error(errorMessage);
+    }
+
+ 
+    if (!text) {
+      return { success: true, message: "PIN actualizado correctamente." };
+    }
+
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new Error("La respuesta del servidor no es JSON válido.");
+    }
+
   } catch (error) {
-    console.log('Error cancelando tarjeta:', error);
-    throw new Error(error.message);
+
+    throw new Error(error.message || "Error al actualizar el PIN de la tarjeta.");
   }
 };
+
