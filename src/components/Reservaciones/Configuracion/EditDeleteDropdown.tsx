@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // MUI Imports
 import Tooltip from '@mui/material/Tooltip'
@@ -99,10 +99,13 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       }
     })
 
-
-
-
   }
+
+  useEffect(() => {
+    if (finish != undefined) {
+      finish(true)
+    }
+  }, [modalOpen])
 
   const getModeIcon = () => {
     return 'tabler-dots-vertical'
