@@ -21,6 +21,8 @@ import { useParams } from 'next/navigation'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 import { useState } from 'react'
 import { CreateServices, UpdateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { useAtom } from 'jotai'
+import { serviciosActualizar } from './atom'
 
 
 type UnidadTiempo = 'dias' | 'horas' | 'minutos'
@@ -35,6 +37,7 @@ type RoleDialogProps = {
 
 const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams();
+  const [, setRefresh] = useAtom(serviciosActualizar)
 
   const [duracionUnidad, setDuracionUnidad] = useState<UnidadTiempo>(
     (data?.Unidad?.toLowerCase() as UnidadTiempo) || 'horas'
@@ -68,10 +71,14 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
     try {
       if (initialData.Id > 0) {
         await UpdateServices(datosAEnviar);
+        setRefresh(true)
       } else {
         await CreateServices(datosAEnviar).then((res) => {
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
+
+            setRefresh(true)
+
             setOpen(false);
           } else {
             setAlert({ message: res, severity: 'error' });
