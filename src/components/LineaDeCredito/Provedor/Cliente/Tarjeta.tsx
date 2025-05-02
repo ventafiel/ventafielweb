@@ -68,7 +68,9 @@ type TerminalsTypeWithAction = TarjetaType & {
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
+
   addMeta({ itemRank })
+  
   return itemRank.passed
 }
 
@@ -110,11 +112,12 @@ const statusMap: { [key: string]: { label: string; color: 'success' | 'error' | 
   CAN: { label: 'Cancelada', color: 'error' }
 }
 
-// Safe render function to ensure valid Typography children
+
 const safeRender = (value: any): string => {
   if (value === null || value === undefined) return '-'
   if (typeof value === 'boolean') return value ? 'Sí' : 'No'
   if (typeof value === 'object' && value !== null) return JSON.stringify(value)
+
   return String(value)
 }
 
@@ -139,8 +142,10 @@ const TableSupport = () => {
     try {
       setIsLoading(true)
       const data = await getTarjetasPorClienteID(params.clienteId)
+
       setTarjetas(data)
       setIsLoading(false)
+
       if (data.length > 0) {
         console.log('Sample row data:', data[0])
       }
@@ -163,19 +168,21 @@ const TableSupport = () => {
 
   const confirmCancelTarjeta = async () => {
     if (!selectedTarjeta) return
+
     try {
       const response = await PutCancelarTarjeta({
         tarjetaid: selectedTarjeta.tarjetaid,
         usuarioid: valor.usuarioId
       })
+
       console.log('PutCancelarTarjeta response:', response)
 
-      // Check for various success response formats
+      
       const isSuccess =
         response?.success === true ||
         response?.status === 'success' ||
         response?.message?.toLowerCase().includes('cancelada') ||
-        (response && !response.error) // Fallback: no explicit error
+        (response && !response.error) 
 
       if (isSuccess) {
         setSnackbarMessage(`Tarjeta ${selectedTarjeta.tarjetaid} cancelada con éxito`)
@@ -204,10 +211,12 @@ const TableSupport = () => {
 
   const confirmChangePin = async () => {
     if (!selectedTarjeta) return
+
     if (!currentPin || !newPin) {
       setSnackbarMessage('Por favor, completa ambos campos de PIN')
       setSnackbarSeverity('error')
       setSnackbarOpen(true)
+
       return
     }
 
@@ -218,7 +227,7 @@ const TableSupport = () => {
         tarjetaid: selectedTarjeta.tarjetaid,
         correousuario: valor.correo
       })
-      console.log('PutActualizarPinTarjeta response:', response)
+     
 
       // Check for various success response formats
       const isSuccess =
@@ -413,6 +422,7 @@ const TableSupport = () => {
           if (dateStr) {
             try {
               const date = new Date(dateStr)
+
               if (!isNaN(date.getTime()) && date.getFullYear() >= 2000) {
                 formattedDate = dateStr.split('T')[0] || '-'
               }
@@ -450,6 +460,7 @@ const TableSupport = () => {
 
   const statusFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
     if (!filterValue) return true
+    
     return row.getValue(columnId) === filterValue
   }
 
@@ -506,6 +517,7 @@ const TableSupport = () => {
   const _GetInfoTarjetasParaCards = async () => {
     try {
       const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId })
+
       setTarjetasInfo({
         totalTarjetas: data[0].totalTarjetas ?? 0,
         tarjetasACT: data[0].tarjetasACT ?? 0,
