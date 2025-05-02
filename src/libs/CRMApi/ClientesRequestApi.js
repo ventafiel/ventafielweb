@@ -330,7 +330,8 @@ export const UpdateAppForm = async params => {
         descripcionBreve: params.AppShortDescription,
         descripcionCompleta: params.AppDescription,
         linkAppStore: params.AppLinkStore,
-        empresaid: params.EmpresaId
+        empresaid: params.EmpresaId,
+        AppInstagram: params.AppInstagram
       })
     })
 
