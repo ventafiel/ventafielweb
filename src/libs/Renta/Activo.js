@@ -16,6 +16,7 @@ export const CreateActivo = async params => {
   }
 }
 
+
 export const SaveImage = async params => {
   try {
     const response = await fetch(`${renta}/Activo/SaveImage`, {

@@ -34,22 +34,6 @@ export const GetTicketsCount = async params => {
   }
 }
 
-export const AnularTicket = async params => {
-  try {
-    const response = await fetch(`${TicketsApi}/tickets/AnularOrden`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(params)
-    })
-
-    return response.json()
-  } catch (err) {
-    throw new Error(err)
-  }
-}
-
 export const GetTicketsCards = async params => {
   try {
     const response = await fetch(`${TicketsApi}/tickets/GetTicketsCard?empresaid=${params}`, {
@@ -137,6 +121,66 @@ export const GetTicketsPorOrden = async params => {
         method: 'GET'
       }
     )
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const ActivarTicket = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/ActivarTicket`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        ticketid: String(params.ticketid),
+        usuario: params.usuario
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const InactivarTicket = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/InactivarTicket`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        ticketid: String(params.ticketid),
+        usuario: params.usuario
+      })
+    })
+
+    return response.json()
+  } catch (err) {
+    throw new Error(err)
+  }
+}
+
+export const AnularTicket = async params => {
+  try {
+    const response = await fetch(`${TicketsApi}/tickets/AnularTicket`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        ticketid: String(params.ticketid),
+        usuario: params.usuario
+      })
+    })
 
     return response.json()
   } catch (err) {

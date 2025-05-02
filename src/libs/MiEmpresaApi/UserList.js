@@ -226,16 +226,22 @@ export const AsignarRolUsuario = async params => {
 
 export const CreateUsuario = async params => {
   try {
-    await fetch(
+    const response = await fetch(
       `${EmpresaApI}/Users/CreateUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}
-        &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
-        &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
+      &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
+      &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
       {
         method: 'POST'
       }
     )
+
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${response.statusText}`)
+    }
+
+    return await response.text()
   } catch (error) {
-    throw new Error(error)
+    throw new Error(`Error al crear el usuario: ${error.message}`)
   }
 }
 
@@ -296,7 +302,15 @@ export const UpdateEmpresasContacsInfo = async (params, empresaid) => {
           pais: params.infoEmpresa[0].pais,
           telefono: params.infoEmpresa[0].direccion3,
           ImagUrl: params.infoEmpresa[0].ImagUrl,
-          colorWeb: params.infoEmpresa[0].colorWeb
+          colorWeb: params.infoEmpresa[0].colorWeb,
+          instagram: params.infoEmpresa[0].instagram,
+          twitter: params.infoEmpresa[0].twitter,
+          facebook: params.infoEmpresa[0].facebook,
+          WhatsappLink: params.infoEmpresa[0].whatsappLink,
+          direccionSoporte: params.infoEmpresa[0].direccionSoporte,
+          telefono_soporte: params.infoEmpresa[0].telefono_soporte,
+          email_soporte: params.infoEmpresa[0].email_soporte,
+          pagina_soporte: params.infoEmpresa[0].pagina_soporte
         },
 
         principal: params.contactoprincipal[0],

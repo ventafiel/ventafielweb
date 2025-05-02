@@ -261,7 +261,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 </MenuItem>
                 <MenuItem
                   href={`/${locale}/Offers`}
-                  icon={<i className='tabler-discount' />}
+                  icon={<i className='tabler-speakerphone' />}
                   style={{ display: !VerificarMen('/Offers') ? 'none' : 'flex' }}
                 >
                   {dictionary['navigation'].Ofertas}

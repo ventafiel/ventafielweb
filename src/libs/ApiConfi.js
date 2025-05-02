@@ -18,6 +18,8 @@
 
 // export const TicketsApi = 'https://localhost:7247/api'
 
+//export const TicketsApi = 'https://localhost:7247/api'
+
 // export const OffertsApi = 'https://localhost:7192/api'
 
 //export const Ecommerce = 'https://localhost:7061/api'
@@ -41,6 +43,8 @@
 //export const lineacredito = 'https://localhost:7144/api'
 
 //export const renta = 'https://localhost:7051/api'
+
+//export const SoporteApI = 'https://localhost:7028/api'
 
 // Produccion
 

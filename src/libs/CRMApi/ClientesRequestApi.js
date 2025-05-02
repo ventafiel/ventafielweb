@@ -3,14 +3,14 @@ import { CrmApi, MagyNetApi, EmpresaApI } from '../ApiConfi'
 export const GetClientesList = async params => {
   try {
     const response = await fetch(
-      `${CrmApi}/CRM/Clientes/GetClientesList?companyId=${params.companyId}&SellerCode=${params.seller}&Email=${params.emial}`,
+      `${CrmApi}/CRM/Clientes/GetClientesList?companyId=${params.companyId}&SellerCode=${params.seller}&Email=${params.emial}&page=${params.page}&rows=${params.rows}`,
       {
         method: 'GET'
       }
     )
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
@@ -48,7 +48,7 @@ export const CreateClient = async params => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
@@ -86,7 +86,7 @@ export const UpdateClient = async params => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
@@ -111,7 +111,7 @@ export const UpdateEmpresa = async params => {
           direccion2: params.Empresa.BusinessState,
           direccion3: params.Empresa.BusinessPhone,
           rncreal: params.Empresa.BusinessRnc,
-          pais:params.Empresa.BusinessCountry,
+          pais: params.Empresa.BusinessCountry,
           estado: params.Empresa.BusinessState,
           ciudad: params.Empresa.BusinessCity,
           Telofono: params.Empresa.BusinessPhone,
@@ -119,18 +119,17 @@ export const UpdateEmpresa = async params => {
           clientCode: params.Empresa.ClientCode,
 
           reservationType: params.Empresa.ReservationType
-
         },
         productsSelected: params.ProductsSelected
       })
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
-    
+
     //contactCode: params.Empresa.ContactCode,
-    return response.json();
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }
@@ -150,7 +149,7 @@ export const DisableClient = async params => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
@@ -160,19 +159,16 @@ export const DisableClient = async params => {
 }
 
 export const CreateEmpresaInVentafiel = async params => {
-  try{
-    let UriParamsString = ""
+  try {
+    let UriParamsString = ''
 
-    if(params.UriParams.length > 0){
-      params.UriParams.forEach((pId,i,a) => {
-        
-          i === 0 ? UriParamsString = "?" : ""
-          UriParamsString += `productsSelected=${pId}`
-          i !== (a.length - 1) ? UriParamsString += "&" : ""
-      });
-
+    if (params.UriParams.length > 0) {
+      params.UriParams.forEach((pId, i, a) => {
+        i === 0 ? (UriParamsString = '?') : ''
+        UriParamsString += `productsSelected=${pId}`
+        i !== a.length - 1 ? (UriParamsString += '&') : ''
+      })
     }
-    
 
     const response = await fetch(`${EmpresaApI}/Empresas/CreateEmpresa${UriParamsString}`, {
       method: 'POST',
@@ -183,19 +179,19 @@ export const CreateEmpresaInVentafiel = async params => {
         rnc: params.bodyParams.BusinessRNC,
         nombre: params.bodyParams.BusinessName,
         direccion1: params.bodyParams.BusinessAdress,
-        direccion2: "N/A",
+        direccion2: 'N/A',
         direccion3: params.bodyParams.BusinessPhone,
-        status: "",
-        sucursal: "",
-        logo: "",
+        status: '',
+        sucursal: '',
+        logo: '',
         rncreal: params.bodyParams.BusinessRNC,
         pais: params.bodyParams.BusinessCountry,
         estado: params.bodyParams.BusinessState,
         ciudad: params.bodyParams.BusinessCity,
         telofono: params.bodyParams.BusinessPhone,
         email: params.bodyParams.BusinessEmail,
-        colorWeb: "",
-        password: "",
+        colorWeb: '',
+        password: '',
         clientCode: params.bodyParams.clientCode,
         contactCode: params.bodyParams.contactCode,
         reservationType: params.bodyParams.ReservationType
@@ -203,12 +199,11 @@ export const CreateEmpresaInVentafiel = async params => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
-  }
-  catch (error) {
+  } catch (error) {
     throw new Error(error)
   }
 }
@@ -224,7 +219,7 @@ export const CreateContactoInEmpresaVentafiel = async params => {
         Empresa: {
           empresaid: params.EmpresaId
         },
-        principal : {
+        principal: {
           empresaid: params.EmpresaId,
           nombre: params.ContactName,
           correo: params.ContactEmail,
@@ -233,21 +228,19 @@ export const CreateContactoInEmpresaVentafiel = async params => {
           ciudad: params.BusinessCity,
           estado: params.BusinessState,
           pais: params.BusinessCountry,
-          cargo: "",
-          area: "",
+          cargo: '',
+          area: '',
           isNew: true
-
         }
       })
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
-  }
-  catch (error) {
+  } catch (error) {
     throw new Error(error)
   }
 }
@@ -263,7 +256,7 @@ export const UpdateContactoInEmpresaVentafiel = async params => {
         Empresa: {
           empresaid: params.EmpresaId
         },
-        principal : {
+        principal: {
           Id: params.ContactId,
           empresaid: params.EmpresaId,
           nombre: params.ContactName,
@@ -273,88 +266,83 @@ export const UpdateContactoInEmpresaVentafiel = async params => {
           ciudad: params.BusinessCity,
           estado: params.BusinessState,
           pais: params.BusinessCountry,
-          cargo: "",
-          area: "",
+          cargo: '',
+          area: '',
           isNew: true
-
         }
       })
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
-  }
-  catch (error) {
+  } catch (error) {
     throw new Error(error)
   }
 }
 
-export const CreateAppForm = async (params) => {
-  try{
-   
+export const CreateAppForm = async params => {
+  try {
     const response = await fetch(`${EmpresaApI}/Empresas/InsertForm`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        "nombre": params.AppName,
-        "correoElectronicoContacto": params.AppContactEmail,
-        "paginaWeb": params.AppSite,
-        "categoria": params.AppCategory,
-        "politicaPrivacidad": params.AppPrivacyPolicy,
-        "AppInstagram": params.AppInstagram,
-        "descripcionBreve": params.AppShortDescription,
-        "descripcionCompleta": params.AppDescription,
-        "linkAppStore": params.AppLinkStore,
-        "empresaid": params.EmpresaId
+        nombre: params.AppName,
+        correoElectronicoContacto: params.AppContactEmail,
+        paginaWeb: params.AppSite,
+        categoria: params.AppCategory,
+        politicaPrivacidad: params.AppPrivacyPolicy,
+        AppInstagram: params.AppInstagram,
+        descripcionBreve: params.AppShortDescription,
+        descripcionCompleta: params.AppDescription,
+        linkAppStore: params.AppLinkStore,
+        empresaid: params.EmpresaId
       })
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
-  }
-  catch (error) {
+  } catch (error) {
     throw new Error(error)
   }
 }
 
-export const UpdateAppForm = async (params) => {
-  try{
-    
-     const response = await fetch(`${EmpresaApI}/Empresas/UpdateForm`, {
-       method: 'PUT',
-       headers: {
-         'Content-Type': 'application/json'
-       },
-       body: JSON.stringify({
-         "nombre": params.AppName,
-         "correoElectronicoContacto": params.AppContactEmail,
-         "paginaWeb": params.AppSite,
-         "categoria": params.AppCategory,
-         "politicaPrivacidad": params.AppPrivacyPolicy,
-         "descripcionBreve": params.AppShortDescription,
-         "descripcionCompleta": params.AppDescription,
-         "linkAppStore": params.AppLinkStore,
-         "empresaid": params.EmpresaId
-       })
-     })
-     
-     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+export const UpdateAppForm = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateForm`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nombre: params.AppName,
+        correoElectronicoContacto: params.AppContactEmail,
+        paginaWeb: params.AppSite,
+        categoria: params.AppCategory,
+        politicaPrivacidad: params.AppPrivacyPolicy,
+        descripcionBreve: params.AppShortDescription,
+        descripcionCompleta: params.AppDescription,
+        linkAppStore: params.AppLinkStore,
+        empresaid: params.EmpresaId,
+        AppInstagram: params.AppInstagram
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
     }
 
-     return response.json()
-   }
-   catch (error) {
-     throw new Error(error)
-   }
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
 export const GetAllProducts = async () => {
@@ -364,12 +352,11 @@ export const GetAllProducts = async () => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
-    return response.json();
-  }
-  catch (error) {
+    return response.json()
+  } catch (error) {
     throw new Error(error)
   }
 }
@@ -381,12 +368,11 @@ export const GetReservationTypes = async () => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
-    return response.json();
-  }
-  catch (error) {
+    return response.json()
+  } catch (error) {
     throw new Error(error)
   }
 }
@@ -398,45 +384,42 @@ export const GetAppCategories = async () => {
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
-    return response.json();
-  }
-  catch (error) {
+    return response.json()
+  } catch (error) {
     throw new Error(error)
   }
 }
 
-export const CreateMagynetNotification = async (params) => {
-  try{
-   
+export const CreateMagynetNotification = async params => {
+  try {
     const response = await fetch(`${CrmApi}/CRM/Clientes/CreateNotification`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        "CreatedAt":params.CreatedAt,
-        "ReceiverID":params.ReceiverID,
-        "Description":params.Description,
-        "NotificationFrom":params.NotificationFrom,
-        "RelatedEntityID":params.RelatedEntityID,
-        "Type":params.Type,
-        "IsRead":params.IsRead,
-        "ReadAt":params.ReadAt,
-        "DepartmentFor" : params.DepartmentFor,
-        "Motivo" : params.Motivo
+        CreatedAt: params.CreatedAt,
+        ReceiverID: params.ReceiverID,
+        Description: params.Description,
+        NotificationFrom: params.NotificationFrom,
+        RelatedEntityID: params.RelatedEntityID,
+        Type: params.Type,
+        IsRead: params.IsRead,
+        ReadAt: params.ReadAt,
+        DepartmentFor: params.DepartmentFor,
+        Motivo: params.Motivo
       })
     })
 
     if (!response.ok) {
-      throw new Error("Error en la solicitud");
+      throw new Error('Error en la solicitud')
     }
 
     return response.json()
-  }
-  catch (error) {
+  } catch (error) {
     throw new Error(error)
   }
 }

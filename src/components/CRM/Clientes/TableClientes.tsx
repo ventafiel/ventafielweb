@@ -40,7 +40,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
 
@@ -77,6 +76,7 @@ import { GetAllSupervisor } from '@/libs/CRMApi/VendedoresRequest'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -184,13 +184,16 @@ const TableCRM = () => {
 
   const [DisableClient, setDisableClient] = useState<boolean>(false)
   const [searchTerm, setSearchTerm] = useState('');
+  const [total, setTotal] = useState(0);
+  const [rows, setRows] = useState(10);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     if (!openClientCreation) {
       GetClientes()
     }
-  }, [seller, openClientCreation])
-  
+  }, [seller, openClientCreation, page, rows])
+
   const GetClientes = async () => {
     setLoading(true)
 
@@ -204,7 +207,9 @@ const TableCRM = () => {
     const params = {
       companyId: valor.companycode,
       seller: seller,
-      emial: getEmail()
+      emial: getEmail(),
+      page: page,
+      rows: rows
     }
 
     await GetClientesList(params).then(response => {
@@ -214,8 +219,9 @@ const TableCRM = () => {
         setLoading(false)
       }
 
-      if (Array.isArray(response)) {
-        setData(response)
+      if (Array.isArray(response.items)) {
+        setData(response.items)
+        setTotal(response.total);
         setLoading(false)
       }
 
@@ -224,6 +230,7 @@ const TableCRM = () => {
     })
 
   }
+
 
   // Filtro Por supervisor, Trae todas las comisiones de los vendedores que son supervisados por el supervisor seleccionado
   /*  useEffect(() => {
@@ -584,7 +591,7 @@ const TableCRM = () => {
       <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
       {/* <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} /> */}
-      <NewAppDialog OpenDialog={openClientCreation} whatIsThisFor={5} CloseDialog={(val) => OnDIalogCloses(val)} RowDataToEdit={dataDetails} disableProspectSelector={true}/>
+      <NewAppDialog OpenDialog={openClientCreation} whatIsThisFor={5} CloseDialog={(val) => OnDIalogCloses(val)} RowDataToEdit={dataDetails} disableProspectSelector={true} />
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <div className='flex items-center justify-between gap-4'>
@@ -645,7 +652,13 @@ const TableCRM = () => {
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
+              onChange={(e) => {
+                table.setPageSize(Number(e.target.value))
+
+                setPage(1)
+                setRows(Number(e.target.value))
+
+              }}
               className='is-[70px]'
             >
               <MenuItem value='10'>10</MenuItem>
@@ -719,12 +732,24 @@ const TableCRM = () => {
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() =>
+
+            //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
+            //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
+            <TablePaginationComponentv2
+              table={table}
+              total={total}
+              onChange={(e) => {
+                setPage(Number(e))
+              }}
+              selectedPage={page}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
             table.setPageIndex(page)
+            setPage(page)
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
