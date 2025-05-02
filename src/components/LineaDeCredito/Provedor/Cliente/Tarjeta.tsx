@@ -3,19 +3,22 @@
 // React Imports
 import { useState, useEffect, useMemo } from 'react'
 
-// Next Imports
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-
 import TablePagination from '@mui/material/TablePagination'
-
+import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import Snackbar from '@mui/material/Snackbar'
+import Alert from '@mui/material/Alert'
 import type { TextFieldProps } from '@mui/material/TextField'
+import { CircularProgress, Grid } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -34,49 +37,25 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import { GetInfoTarjetasParaCards, getTarjetasPorClienteID } from "@/libs/CreditcLine/CreditLineCards";
-
-// import {
-//   getAllCustomers,
-//   getAllCountries,
-//   getAllStates,
-//   getAllCities
-// } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
-
-import Buttonexport from '@/components/utils/Buttonexport'
-
-// Type Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// import type { ThemeColor } from '@core/types'
-//import type { Locale } from '@configs/i18n'
-
-// import { getInitials } from '@/utils/getInitials'
 
 // Component Imports
-
-// import { UserData } from '@views/Login'
-
+import Buttonexport from '@/components/utils/Buttonexport'
+import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-
-// Util Imports
-// import { getLocalizedUrl } from '@/utils/i18n'
 import type { TarjetaType } from '@/types/apps/LineaDeCredito/TarjetaType'
-
-// Style Imports
-
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
 import HorizontalWithSubtitle from './Cards/HorizontalWithSubtitle'
 import { paramsNavigationLc } from './atoms'
 import { useAtom } from 'jotai'
+import OptionMenu from '@/@core/components/option-menu'
+
+// API Imports
+import { GetInfoTarjetasParaCards, getTarjetasPorClienteID, PutCancelarTarjeta, PutActualizarPinTarjeta } from "@/libs/CreditcLine/CreditLineCards"
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
+    statusFilter: FilterFn<unknown>
   }
   interface FilterMeta {
     itemRank: RankingInfo
@@ -88,15 +67,10 @@ type TerminalsTypeWithAction = TarjetaType & {
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
-
-  // Return if the item should be filtered in/out
+  addMeta({ itemRank })
+  
   return itemRank.passed
 }
 
@@ -110,7 +84,6 @@ const DebouncedInput = ({
   onChange: (value: string | number) => void
   debounce?: number
 } & Omit<TextFieldProps, 'onChange'>) => {
-  // States
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
@@ -123,152 +96,246 @@ const DebouncedInput = ({
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, debounce, onChange])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
+const valor = JSON.parse(localStorage.getItem('Values')!) // sacar usuarioId valor.usuarioId y valor.correo
+
+console.log(valor.usuarioid, valor.correo)
+
+// Status mapping for display and colors
+const statusMap: { [key: string]: { label: string; color: 'success' | 'error' | 'secondary' } } = {
+  ACT: { label: 'Activa', color: 'success' },
+  INA: { label: 'Inactiva', color: 'secondary' },
+  CAN: { label: 'Cancelada', color: 'error' }
+}
+
+
+const safeRender = (value: any): string => {
+  if (value === null || value === undefined) return '-'
+  if (typeof value === 'boolean') return value ? 'Sí' : 'No'
+  if (typeof value === 'object' && value !== null) return JSON.stringify(value)
+
+  return String(value)
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
-  //const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const [rowSelection, setRowSelection] = useState({})
-
-  //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
-
-  //const [data, setData] = useState([])
-  // esto se debe cambiar luego
-
-  useEffect(() => { })
-
   const [globalFilter, setGlobalFilter] = useState('')
-
-  // if (true) {
-  //   setData(fakeTerminalsData)
-  // }
-
-  // Función para obtener la lista de 5 años con el año actual primero
-  /* function getYearsList() {
-    const currentYear = new Date().getFullYear() // Año actual
-
-    // Crea una lista de 5 años, comenzando por el año actual
-    const yearsList = []
-
-    for (let i = 0; i < 5; i++) {
-      yearsList.push(currentYear - i)
-    }
-
-    return yearsList
-  } */
-
-  // Hooks
-  // const { lang: locale } = useParams()
-
-
-
-  const [params] = useAtom(paramsNavigationLc);
-
-  const [tarjetas, setTarjetas] = useState<TarjetaType[]>([]);
-
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-
-
+  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [params] = useAtom(paramsNavigationLc)
+  const [tarjetas, setTarjetas] = useState<TarjetaType[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [openCancelDialog, setOpenCancelDialog] = useState<boolean>(false)
+  const [openPinDialog, setOpenPinDialog] = useState<boolean>(false)
+  const [selectedTarjeta, setSelectedTarjeta] = useState<TarjetaType | null>(null)
+  const [currentPin, setCurrentPin] = useState<string>('')
+  const [newPin, setNewPin] = useState<string>('')
+  const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false)
+  const [snackbarMessage, setSnackbarMessage] = useState<string>('')
+  const [snackbarSeverity, setSnackbarSeverity] = useState<'success' | 'error'>('success')
 
   const fetchTarjetas = async () => {
-
     try {
       setIsLoading(true)
-      const data = await getTarjetasPorClienteID(params.clienteId);
+      const data = await getTarjetasPorClienteID(params.clienteId)
 
-      setTarjetas(data);
-      setIsLoading(false);
+      setTarjetas(data)
+      setIsLoading(false)
+
+      if (data.length > 0) {
+        console.log('Sample row data:', data[0])
+      }
     } catch (error) {
       setIsLoading(false)
-      setTarjetas([]);
-      console.error(error);
+      setTarjetas([])
+      console.error('Error fetching tarjetas:', error)
     }
   }
 
-
   useEffect(() => {
-    fetchTarjetas();
-  }, []);
+    fetchTarjetas()
+  }, [params.clienteId])
 
+  // Action handlers
+  const handleCancelTarjeta = (tarjeta: TarjetaType) => {
+    setSelectedTarjeta(tarjeta)
+    setOpenCancelDialog(true)
+  }
 
+  const confirmCancelTarjeta = async () => {
+    if (!selectedTarjeta) return
+
+    try {
+      const response = await PutCancelarTarjeta({
+        tarjetaid: selectedTarjeta.tarjetaid,
+        usuarioid: valor.usuarioId
+      })
+
+      console.log('PutCancelarTarjeta response:', response)
+
+      
+      const isSuccess =
+        response?.success === true ||
+        response?.status === 'success' ||
+        response?.message?.toLowerCase().includes('cancelada') ||
+        (response && !response.error) 
+
+      if (isSuccess) {
+        setSnackbarMessage(`Tarjeta ${selectedTarjeta.tarjetaid} cancelada con éxito`)
+        setSnackbarSeverity('success')
+        setSnackbarOpen(true)
+        setOpenCancelDialog(false)
+        setSelectedTarjeta(null)
+        await fetchTarjetas() // Refresh table data
+      } else {
+        throw new Error(response?.message || 'Cancellation failed')
+      }
+    } catch (error) {
+      console.error('Error cancelling tarjeta:', error)
+      setSnackbarMessage(error.message || 'Error al cancelar la tarjeta')
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
+    }
+  }
+
+  const handleChangePin = (tarjeta: TarjetaType) => {
+    setSelectedTarjeta(tarjeta)
+    setCurrentPin(tarjeta.pin || '') // Pre-fill with current PIN
+    setNewPin('')
+    setOpenPinDialog(true)
+  }
+
+  const confirmChangePin = async () => {
+    if (!selectedTarjeta) return
+
+    if (!currentPin || !newPin) {
+      setSnackbarMessage('Por favor, completa ambos campos de PIN')
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
+
+      return
+    }
+
+    try {
+      const response = await PutActualizarPinTarjeta({
+        nuevopin: newPin,
+        pinanterior: currentPin,
+        tarjetaid: selectedTarjeta.tarjetaid,
+        correousuario: valor.correo
+      })
+     
+
+      // Check for various success response formats
+      const isSuccess =
+        response?.success === true ||
+        response?.status === 'success' ||
+        response?.message?.toLowerCase().includes('actualizado') ||
+        (response && !response.error) // Fallback: no explicit error
+
+      if (isSuccess) {
+        setSnackbarMessage(`PIN de la tarjeta ${selectedTarjeta.tarjetaid} actualizado con éxito`)
+        setSnackbarSeverity('success')
+        setSnackbarOpen(true)
+        setOpenPinDialog(false)
+        setSelectedTarjeta(null)
+        setCurrentPin('')
+        setNewPin('')
+        await fetchTarjetas() // Refresh table data
+      } else {
+        throw new Error(response?.message || 'PIN update failed')
+      }
+    } catch (error) {
+      console.error('Error updating PIN:', error)
+      setSnackbarMessage(error.message || 'Error al actualizar el PIN')
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
+    }
+  }
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false)
+    setSnackbarMessage('')
+  }
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+      columnHelper.accessor('action', {
+        header: 'Acciones',
         cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
+          <div className='flex items-center'>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Cancelar Tarjeta',
+                  icon: 'tabler-x text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => handleCancelTarjeta(row.original),
+                    disabled: row.original.status === 'CAN' // Disable for canceled cards
+                  }
+                },
+                {
+                  text: 'Cambiar PIN',
+                  icon: 'tabler-key text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => handleChangePin(row.original),
+                    disabled: row.original.status === 'CAN' // Disable for canceled cards
+                  }
+                }
+              ]}
+            />
+          </div>
         )
-      },
+      }),
       columnHelper.accessor('tarjetaid', {
         header: 'Tarjeta ID',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tarjetaid}
+                {safeRender(row.original.tarjetaid)}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('tarjetaHabienteNombre', {
         header: 'Tarjeta habiente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tarjetaHabienteNombre}
+                {safeRender(row.original.tarjetaHabienteNombre)}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('balance', {
         header: 'Balance',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.balance}
+                {safeRender(row.original.balance)}
               </Typography>
             </div>
           </div>
         )
       }),
-
       columnHelper.accessor('controlada', {
         header: 'Controlada',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.controlada}
+                {safeRender(row.original.controlada)}
               </Typography>
             </div>
           </div>
@@ -280,7 +347,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.tipoConsumo}
+                {safeRender(row.original.tipoConsumo)}
               </Typography>
             </div>
           </div>
@@ -292,7 +359,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.celular}
+                {safeRender(row.original.celular)}
               </Typography>
             </div>
           </div>
@@ -304,7 +371,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.vehiculo}
+                {safeRender(row.original.vehiculo)}
               </Typography>
             </div>
           </div>
@@ -316,7 +383,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.placa}
+                {safeRender(row.original.placa)}
               </Typography>
             </div>
           </div>
@@ -328,7 +395,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.kilometraje}
+                {safeRender(row.original.kilometraje)}
               </Typography>
             </div>
           </div>
@@ -338,25 +405,42 @@ const TableSupport = () => {
         header: 'Estado',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.status}
-              </Typography>
-            </div>
+            <Chip
+              label={statusMap[row.original.status]?.label || safeRender(row.original.status) || 'Desconocido'}
+              color={statusMap[row.original.status]?.color || 'default'}
+              size='small'
+            />
           </div>
         )
       }),
       columnHelper.accessor('fecha_Vence', {
         header: 'Vence',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_Vence ? new Date(row.original.fecha_Vence).getFullYear() >= 2000 ? row.original.fecha_Vence.split('T')[0] : '' : ''}
-              </Typography>
+        cell: ({ row }) => {
+          const dateStr = row.original.fecha_Vence
+          let formattedDate = '-'
+
+          if (dateStr) {
+            try {
+              const date = new Date(dateStr)
+
+              if (!isNaN(date.getTime()) && date.getFullYear() >= 2000) {
+                formattedDate = dateStr.split('T')[0] || '-'
+              }
+            } catch {
+              formattedDate = '-'
+            }
+          }
+
+          return (
+            <div className='flex items-center gap-3'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {formattedDate}
+                </Typography>
+              </div>
             </div>
-          </div>
-        )
+          )
+        }
       }),
       columnHelper.accessor('pin', {
         header: 'PIN',
@@ -364,36 +448,46 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.pin}
+                {safeRender(row.original.pin)}
               </Typography>
             </div>
           </div>
         )
-      }),
+      })
     ],
     []
+  )
+
+  const statusFilterFn: FilterFn<any> = (row, columnId, filterValue) => {
+    if (!filterValue) return true
+    
+    return row.getValue(columnId) === filterValue
+  }
+
+  const columnFilters = useMemo(
+    () => (statusFilter ? [{ id: 'status', value: statusFilter }] : []),
+    [statusFilter]
   )
 
   const table = useReactTable({
     data: tarjetas,
     columns,
     filterFns: {
-      fuzzy: fuzzyFilter
+      fuzzy: fuzzyFilter,
+      statusFilter: statusFilterFn
     },
     state: {
-      rowSelection,
-      globalFilter
+      globalFilter,
+      columnFilters
     },
     initialState: {
       pagination: {
         pageSize: 10
       }
     },
-    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -417,12 +511,12 @@ const TableSupport = () => {
     tarjetasINA: 0,
     porcentajeCambioTotal: 0,
     porcentajeCambioACT: 0,
-    porcentajeCambioINA: 0,
-  });
+    porcentajeCambioINA: 0
+  })
 
   const _GetInfoTarjetasParaCards = async () => {
     try {
-      const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId });
+      const data = await GetInfoTarjetasParaCards({ clienteID: params.clienteId })
 
       setTarjetasInfo({
         totalTarjetas: data[0].totalTarjetas ?? 0,
@@ -430,48 +524,43 @@ const TableSupport = () => {
         tarjetasINA: data[0].tarjetasINA ?? 0,
         porcentajeCambioTotal: data[0].porcentajeCambioTotal ?? 0,
         porcentajeCambioACT: data[0].porcentajeCambioACT ?? 0,
-        porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0,
-      });
-
+        porcentajeCambioINA: data[0].porcentajeCambioINA ?? 0
+      })
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching tarjetas info:', error)
     }
   }
 
   useEffect(() => {
-    _GetInfoTarjetasParaCards();
-  }, []);
+    _GetInfoTarjetasParaCards()
+  }, [params.clienteId])
 
+  const dataCards = tarjetasInfo
+    ? [
+        {
+          title: 'Total',
+          value: tarjetasInfo.totalTarjetas.toString(),
+          porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
+          porcentajeSubtitle: 'than last week',
+          avatarIcon: 'tabler-truck'
+        },
+        {
+          title: 'Activos',
+          value: tarjetasInfo.tarjetasACT.toString(),
+          porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
+          porcentajeSubtitle: 'than last week',
+          avatarIcon: 'tabler-truck'
+        },
+        {
+          title: 'Inactivos',
+          value: tarjetasInfo.tarjetasINA.toString(),
+          porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
+          porcentajeSubtitle: 'than last week',
+          avatarIcon: 'tabler-truck'
+        }
+      ]
+    : []
 
-  const dataCards = tarjetasInfo ? [
-    {
-      title: 'Total',
-      value: tarjetasInfo.totalTarjetas.toString(),
-      porcentaje: tarjetasInfo.porcentajeCambioTotal.toString() + '%',
-      porcentajeSubtitle: 'than last week',
-      avatarIcon: 'tabler-truck',
-
-    },
-    {
-      title: 'Activos',
-      value: tarjetasInfo.tarjetasACT.toString(),
-      porcentaje: (tarjetasInfo.porcentajeCambioACT ?? 0).toString() + '%',
-      porcentajeSubtitle: 'than last week',
-      avatarIcon: 'tabler-truck',
-
-    },
-    {
-      title: 'Inactivos',
-      value: tarjetasInfo.tarjetasINA.toString(),
-      porcentaje: (tarjetasInfo.porcentajeCambioINA ?? 0).toString() + '%',
-      porcentajeSubtitle: 'than last week',
-      avatarIcon: 'tabler-truck',
-
-    }
-  ] : [];
-
-
-  // ! cards de tarjeta
   return (
     <div>
       <Grid container spacing={4}>
@@ -502,9 +591,23 @@ const TableSupport = () => {
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
             </div>
+            <CustomTextField
+              select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              className='is-[150px]'
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: value => (value ? statusMap[value]?.label : 'Todos')
+              }}
+            >
+              <MenuItem value=''>Todos</MenuItem>
+              <MenuItem value='ACT'>Activa</MenuItem>
+              <MenuItem value='INA'>Inactiva</MenuItem>
+              <MenuItem value='CAN'>Cancelada</MenuItem>
+            </CustomTextField>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
@@ -523,21 +626,19 @@ const TableSupport = () => {
                   {headerGroup.headers.map(header => (
                     <th key={header.id}>
                       {header.isPlaceholder ? null : (
-                        <>
-                          <div
-                            className={classnames({
-                              'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
-                            })}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {{
-                              asc: <i className='tabler-chevron-up text-xl' />,
-                              desc: <i className='tabler-chevron-down text-xl' />
-                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                          </div>
-                        </>
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='tabler-chevron-up text-xl' />,
+                            desc: <i className='tabler-chevron-down text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
                       )}
                     </th>
                   ))}
@@ -548,11 +649,11 @@ const TableSupport = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    {(isLoading) ?
+                    {isLoading ? (
                       <CircularProgress disableShrink />
-                      :
+                    ) : (
                       <p>NO DATA FOUND</p>
-                    }
+                    )}
                   </td>
                 </tr>
               </tbody>
@@ -561,15 +662,13 @@ const TableSupport = () => {
                 {table
                   .getRowModel()
                   .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
-                    )
-                  })}
+                  .map(row => (
+                    <tr key={row.id}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      ))}
+                    </tr>
+                  ))}
               </tbody>
             )}
           </table>
@@ -585,6 +684,72 @@ const TableSupport = () => {
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
+
+      {/* Confirmation Dialog for Cancel Tarjeta */}
+      <Dialog open={openCancelDialog} onClose={() => setOpenCancelDialog(false)}>
+        <DialogTitle>Confirmar Cancelación</DialogTitle>
+        <DialogContent>
+          <Typography>
+            ¿Estás seguro de que deseas cancelar la tarjeta {selectedTarjeta?.tarjetaid}?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenCancelDialog(false)} color='primary'>
+            Cancelar
+          </Button>
+          <Button onClick={confirmCancelTarjeta} color='error' variant='contained'>
+            Confirmar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Dialog for Change PIN */}
+      <Dialog open={openPinDialog} onClose={() => setOpenPinDialog(false)}>
+        <DialogTitle>Cambiar PIN</DialogTitle>
+        <DialogContent>
+          <Typography gutterBottom>
+            Tarjeta: {selectedTarjeta?.tarjetaid}
+          </Typography>
+          <CustomTextField
+            label="PIN Actual"
+            value={currentPin}
+            onChange={(e) => setCurrentPin(e.target.value)}
+            fullWidth
+            margin="normal"
+            type="password"
+            inputProps={{ maxLength: 4 }}
+          />
+          <CustomTextField
+            label="Nuevo PIN"
+            value={newPin}
+            onChange={(e) => setNewPin(e.target.value)}
+            fullWidth
+            margin="normal"
+            type="password"
+            inputProps={{ maxLength: 4 }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenPinDialog(false)} color='primary'>
+            Cancelar
+          </Button>
+          <Button onClick={confirmChangePin} color='primary' variant='contained'>
+            Confirmar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar for Success/Error Messages */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={6000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert onClose={handleSnackbarClose} severity={snackbarSeverity} sx={{ width: '100%' }}>
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </div>
   )
 }
