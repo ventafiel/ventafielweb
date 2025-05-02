@@ -50,6 +50,8 @@ import { CardContent } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { useAtom } from 'jotai'
+import { serviciosActualizar } from './atom'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -121,6 +123,8 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [ondelete, setOnDelete] = useState(false)
 
+  const [refresh,] = useAtom(serviciosActualizar)
+
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
   const getData = async () => {
@@ -136,11 +140,16 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
 
   useEffect(() => {
     if (ondelete) {
-
       getData()
       setOnDelete(false)
     }
   }, [ondelete])
+
+  useEffect(() => {
+    if (refresh) {
+      getData();
+    }
+  }, [refresh])
 
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
