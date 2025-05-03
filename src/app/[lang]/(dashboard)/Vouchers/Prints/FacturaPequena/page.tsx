@@ -7,6 +7,7 @@ import { useAtom } from 'jotai';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react'
 import { useReactToPrint } from "react-to-print";
+import QRCode from 'react-qr-code';
 
 
 export default function FacturaPequena() {
@@ -50,6 +51,7 @@ export default function FacturaPequena() {
                             <h3>NCFMOVIL</h3>
                             <p>Soluciones tecnológicas de <b>Magycorp Technologies</b></p>
                             <p>SRL {`(809)`} 334 6037</p>
+                            <QRCode value={data[0].encfTracker || ""} size={160} />
                         </div>
                     </div>
 
