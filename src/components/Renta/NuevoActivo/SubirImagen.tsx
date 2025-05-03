@@ -2,7 +2,7 @@ import { Box, Button, Card, CardContent, CardHeader, Link, Typography } from '@m
 import { useState } from 'react';
 import DialogUrl from './DialogUrl';
 
-const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string) => void; onImageUploaded: (files: File[]) => void }) => {
+const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string | null) => void; onImageUploaded: (files: File[]) => void }) => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [open, setOpenCreate] = useState(false);
 
@@ -32,7 +32,7 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
 
             reader.onload = () => {
                 const result = reader.result as string;
-
+                
                 setImagePreview(result);
             };
 
@@ -42,18 +42,33 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
     };
 
     const handleOpen = () => {
-        setOpenCreate(true)
+        setOpenCreate(true);
     };
 
     const handleClose = (url: string) => {
+        setImagePreview(url);
         onImageUrl(url);
         onImageUploaded([]);
-        setOpenCreate(false)
-    }
+        setOpenCreate(false);
+    };
+
+    // Nueva función para quitar la imagen
+    const handleRemoveImage = () => {
+        setImagePreview(null);
+        onImageUploaded([]); // Limpiar imageFiles
+        onImageUrl(null); // Limpiar imageUrl
+    };
 
     return (
         <>
-            <DialogUrl open={open} onClose={() => setOpenCreate(false)} onImageSubmit={(url) => { setImagePreview(url); handleClose(url); }} />
+            <DialogUrl
+                open={open}
+                onClose={() => setOpenCreate(false)}
+                onImageSubmit={(url) => {
+                    setImagePreview(url);
+                    handleClose(url);
+                }}
+            />
             <Card>
                 <CardHeader
                     title='Imagen de Producto'
@@ -78,6 +93,14 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
                     {imagePreview ? (
                         <Box sx={{ margin: '1rem', textAlign: 'center' }}>
                             <img src={imagePreview} alt='Preview' style={{ maxWidth: '100%', maxHeight: '200px' }} />
+                            <Button
+                                variant='outlined'
+                                color='secondary'
+                                onClick={handleRemoveImage}
+                                sx={{ marginTop: '1rem' }}
+                            >
+                                Quitar imagen
+                            </Button>
                         </Box>
                     ) : (
                         <>

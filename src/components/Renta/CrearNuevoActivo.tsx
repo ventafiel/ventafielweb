@@ -7,7 +7,7 @@ import SubirImagen from './NuevoActivo/SubirImagen';
 import Politicas from './NuevoActivo/Politicas';
 import InfoRenta from './NuevoActivo/InfoRenta';
 import Organizacion from './NuevoActivo/Organizacion';
-import { CreateActivo, SaveImage } from '@/libs/Renta/Activo';
+import { CreateActivo } from '@/libs/Renta/Activo';
 
 const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   // Estados
@@ -18,6 +18,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [categoriaName, setCategoriaName] = useState('');
   const [precio, setPrecio] = useState(0);
   const [modalidadRenta, setModalidadRenta] = useState('');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [minimoRenta, setMinimoRenta] = useState(0);
   const [montoDeposito, setMontoDeposito] = useState(0);
   const [categoriaActivoId, setCategoriaActivoId] = useState(0);
@@ -25,6 +26,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [alert, setAlert] = useState<{
     message: string;
@@ -33,8 +35,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
 
   // Obtener empresaId desde localStorage
   const Values = JSON.parse(localStorage.getItem('Values') || '{}');
-  const empresaId = Values.empresaId ;
-
+  const empresaId = Values.empresaId;
 
   useEffect(() => {
     if (alert) {
@@ -70,11 +71,8 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
       const res = await resp.json();
       const { url } = res;
 
-      console.log('Imagen subida correctamente:', url);
-      
       return url;
     } catch (error) {
-      console.error('Error al subir la imagen:', error);
       setAlert({ message: 'Error al subir la imagen', severity: 'error' });
 
       return null;
@@ -83,76 +81,75 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
 
   // Función para crear activo
   const CrearActivoHandler = async () => {
-    // Validaciones
-    if (!nombre) {
-      setAlert({ message: 'El nombre del activo es obligatorio', severity: 'warning' });
-
-      return;
-    }
-
-    if (!categoriaActivoId) {
-      setAlert({ message: 'Por favor selecciona una categoría', severity: 'warning' });
-      
-      return;
-    }
-
-    if (precio <= 0) {
-      setAlert({ message: 'El precio debe ser mayor que cero', severity: 'warning' });
-
-      return;
-    }
-
-
-    const activo = {
-      empresaId,
-      nombre,
-      codigoSerial,
-      referenciaPlaca,
-      descripcion,
-      precio: precio || 2,
-      modalidadRenta,
-      minimoRenta: minimoRenta || 2,
-      categoriaActivoId: categoriaActivoId || 2,
-      categoriaName: categoriaName || '',
-      imagenUrl: imageUrl || '', // Corrección para asegurar que sea string
-      InStock: inStock,
-      Impuesto: precioIncluyeImpuesto,
-      monto_deposito: montoDeposito,
-    };
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     try {
+      // Validaciones
+      if (!nombre) {
+        setAlert({ message: 'El nombre del activo es obligatorio', severity: 'warning' });
+        
+        return;
+      }
+
+      if (!categoriaActivoId) {
+        setAlert({ message: 'Por favor selecciona una categoría', severity: 'warning' });
+
+        return;
+      }
+
+      if (precio <= 0) {
+        setAlert({ message: 'El precio debe ser mayor que cero', severity: 'warning' });
+
+        return;
+      }
+
+      // Subir imagen y obtener URL
+      let finalImageUrl = imageUrl;
+
+      if (imageFiles.length > 0) {
+        const uploadedUrl = await UploadFile(imageFiles);
+
+        if (uploadedUrl) {
+          finalImageUrl = uploadedUrl;
+        } else {
+          setAlert({ message: 'Error al subir la imagen', severity: 'error' });
+
+          return;
+        }
+      }
+
+      const activo = {
+        empresaId,
+        nombre,
+        codigoSerial,
+        referenciaPlaca,
+        descripcion,
+        precio: precio || 2,
+        modalidadRenta,
+        minimoRenta: minimoRenta || 2,
+        categoriaActivoId: categoriaActivoId || 2,
+        categoriaName: categoriaName || '',
+        imagenUrl: finalImageUrl || '',
+        InStock: inStock,
+        Impuesto: precioIncluyeImpuesto,
+        monto_deposito: montoDeposito,
+      };
+
       const resp = await CreateActivo(activo);
-      
 
       if (String(resp).includes('error')) {
         setAlert({ message: String(resp), severity: 'error' });
-      } else {
-        setAlert({ message: 'Activo creado correctamente', severity: 'success' });
 
-        // Subir imagen si existe
-        if (imageFiles.length > 0) {
-          const uploadedUrl = await UploadFile(imageFiles);
-
-          if (uploadedUrl && resp.id) {
-            try {
-              await SaveImage({
-                imageUrl: uploadedUrl,
-                activoId: resp.id,
-              });
-              setAlert({ message: 'Imagen guardada correctamente', severity: 'success' });
-            } catch (error) {
-              setAlert({
-                message: 'Activo creado, pero error al guardar la imagen',
-                severity: 'warning',
-              });
-            }
-          }
-        }
-
-        setTimeout(onBack, 2000);
+        return;
       }
+
+      setAlert({ message: 'Activo creado correctamente', severity: 'success' });
+      setTimeout(onBack, 2000);
     } catch (error) {
       setAlert({ message: 'Ha ocurrido un error al crear el activo', severity: 'error' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -190,10 +187,10 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             <Button variant="tonal" color="secondary" onClick={onBack}>
               Descartar
             </Button>
-            <Button variant="tonal" color="primary" onClick={CrearActivoHandler}>
+            <Button variant="tonal" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
               Guardar Activo
             </Button>
-            <Button variant="contained" color="primary" onClick={CrearActivoHandler}>
+            <Button variant="contained" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
               Publicar Activo
             </Button>
           </Box>
@@ -218,7 +215,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
               />
             </Grid>
             <Grid item xs={12}>
-              <Politicas onPoliticasChange={(value) => console.log(value)} />
+              <Politicas onPoliticasChange={() => {}} />
             </Grid>
           </Grid>
         </Grid>
@@ -241,14 +238,8 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             </Grid>
             <Grid item xs={12}>
               <Organizacion
-                onCategoriaChange={(value) => {
-                  console.log('onCategoriaChange:', value);
-                  setCategoriaActivoId(value);
-                }}
-                onCategoriaName={(value) => {
-                  console.log('onCategoriaName:', value);
-                  setCategoriaName(value);
-                }}
+                onCategoriaChange={(value) => setCategoriaActivoId(value)}
+                onCategoriaName={(value) => setCategoriaName(value)}
               />
             </Grid>
           </Grid>
