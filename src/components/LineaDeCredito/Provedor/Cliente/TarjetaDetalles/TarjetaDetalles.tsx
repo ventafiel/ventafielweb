@@ -105,7 +105,7 @@ const DebouncedInput = ({
 
 const valor = JSON.parse(localStorage.getItem('Values')!)
 
-console.log(valor.usuarioid, valor.correo)
+
 
 // Status mapping for display and colors
 const statusMap: { [key: string]: { label: string; color: 'success' | 'error' | 'secondary' } } = {
@@ -143,7 +143,7 @@ const TarjetaDetalles = () => {
     if (!params.clienteId) {
       setIsLoading(false)
       setTarjetas([])
-      console.error('Error: clienteId no disponible')
+      
       
       return
     }
@@ -155,13 +155,11 @@ const TarjetaDetalles = () => {
       setTarjetas(data)
       setIsLoading(false)
 
-      if (data.length > 0) {
-        console.log('Sample row data:', data[0])
-      }
+    
     } catch (error) {
       setIsLoading(false)
       setTarjetas([])
-      console.error('Error fetching tarjetas:', error)
+    
     }
   }
 
@@ -183,8 +181,6 @@ const TarjetaDetalles = () => {
         tarjetaid: selectedTarjeta.tarjetaid,
         usuarioid: valor.usuarioId
       })
-
-      console.log('PutCancelarTarjeta response:', response)
 
       const isSuccess =
         response?.success === true ||
