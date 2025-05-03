@@ -7,6 +7,7 @@ import { useAtom } from 'jotai';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react';
 import { useReactToPrint } from "react-to-print";
+import QRCode from 'react-qr-code';
 
 export default function FacturaGrande() {
     const [data] = useAtom(FacturaComprobante);
@@ -140,6 +141,7 @@ export default function FacturaGrande() {
                         <p>Subtotal: ${data.monto.toFixed(2)}</p>
                         <p>Impuesto: ${data.impuesto.toFixed(2)}</p>
                         <h3>Total: ${data.total.toFixed(2)}</h3>
+                        <QRCode value={data.encfTracker || ""} size={160} />
                     </div>
 
 
