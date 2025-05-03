@@ -314,7 +314,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [, setCiudad] = useState<Array<Ciudad>>([])
     const [Category, setCategory] = React.useState<AppCategory[]>([]);
     const [Products, setProducts] = React.useState<Product[]>([]);
-    const [Reservation, setReservation] = React.useState<ReservationType[]>([]);
+    const [, setReservation] = React.useState<ReservationType[]>([]);
 
 
 
@@ -1971,11 +1971,17 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                         <Divider />
 
                                                     </Grid>
-                                                    {Reservation.map((reserv) => (
-                                                        <Grid key={reserv.id} item xs={3}>
-                                                            <Radio key={reserv.id} value={reserv.id} onChange={handleReservetionChange} checked={clientInformationForm.ReservationType === reserv.id.toString()} /> {reserv.nombre}
-                                                        </Grid>
-                                                    ))}
+                                                    <Grid item xs={3}>
+                                                        <Radio value={'1'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '1'} /> Reservacion Espacio
+                                                    </Grid>
+                                                    <Grid item xs={3}>
+                                                        <Radio value={'2'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '2'} /> Reservacion Personal
+                                                    </Grid>
+                                                    <Grid item xs={3}>
+                                                        <Radio value={'3'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '3'} /> Reservacion Empresarial
+                                                    </Grid>
+
+
 
                                                     {/* <Grid item xs={12}>
                                                             <Divider />
