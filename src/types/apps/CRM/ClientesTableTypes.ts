@@ -108,7 +108,7 @@ export type ClientesInfo = {
   productsNames?: string[]
   reservationId?: number
   empresaId?: number
-  AppInstagram?: string
+  appInstagram?: string
 }
 
 export type FormDataType = {

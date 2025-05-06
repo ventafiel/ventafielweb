@@ -30,6 +30,7 @@ export type FacturaType = {
   direccion2: string | null
   direccion3: string | null
   ncf: string | null
+  encfTracker: string | null
 }
 
 export type FacturaCardsType = {

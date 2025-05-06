@@ -46,6 +46,9 @@ import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import {
     CreateClient, CreateEmpresaInVentafiel, CreateContactoInEmpresaVentafiel,
     CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories, CreateMagynetNotification
+    ,
+    UpdateClient, UpdateEmpresa, UpdateContactoInEmpresaVentafiel,
+    UpdateAppForm
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -61,11 +64,8 @@ import Radio from '@mui/material/Radio';
 // import FormControlLabel from '@mui/material/FormControlLabel';
 // import { FormLabel } from 'react-bootstrap';
 import Divider from '@mui/material/Divider';
-import type {ClientesInfo} from '@/types/apps/CRM/ClientesTableTypes'
-import {
-   UpdateClient, UpdateEmpresa,  UpdateContactoInEmpresaVentafiel,
-   UpdateAppForm
-} from '@/libs/CRMApi/ClientesRequestApi'
+import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
+
 
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -278,7 +278,7 @@ type props = {
     disableProspectSelector: boolean
 }
 
-export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient,  RowDataToEdit}: props) {
+export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit }: props) {
     const valor = JSON.parse(localStorage.getItem('Values')!);
     const [open, setOpen] = useState(false);
     const [formData, setFormData] = useAtom(initialFormDataAtom);
@@ -300,7 +300,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
     //const [seller, setSeller] = useState(defaultSellerId)
-    const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5)?'AppCreation':'Cliente');
+    const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? 'AppCreation' : 'Cliente');
 
     // del dialogo de creacion de clientes
 
@@ -311,16 +311,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [ProductsSelectedId, setProductsSelectedId] = React.useState<string[]>([]);
     const [pais, setPais] = useState<Array<Pais>>([]);
     const [paisid, setPaisId] = useState(0)
-    const [ciudad, setCiudad] = useState<Array<Ciudad>>([])
+    const [, setCiudad] = useState<Array<Ciudad>>([])
     const [Category, setCategory] = React.useState<AppCategory[]>([]);
     const [Products, setProducts] = React.useState<Product[]>([]);
-    const [Reservation, setReservation] = React.useState<ReservationType[]>([]);
+    const [, setReservation] = React.useState<ReservationType[]>([]);
 
 
 
     useEffect(() => {
         resetValidationErrors()
-        setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ?'AppCreation':'Cliente')
+        setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? 'AppCreation' : 'Cliente')
         GetAppCategoriesAsync();
         GetProductsAsync();
         GetReservationTypesAsync();
@@ -391,46 +391,46 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
             const productIds: string[] = []
 
-        RowDataToEdit?.productsIds?.forEach(productId => {
+            RowDataToEdit?.productsIds?.forEach(productId => {
 
-          productIds.push(productId.toString())
-        })
+                productIds.push(productId.toString())
+            })
 
 
-        setclientInformationForm({
-          ClientType: 1,
-          ClientCode: RowDataToEdit?.clientCode || '',
-          BusinessName: RowDataToEdit?.name || '',
-          BusinessRNC: RowDataToEdit?.vatRegistrationNumber || '',
-          BusinessAdress: RowDataToEdit?.address || '',
-          BusinessCountry: RowDataToEdit?.principalContact?.pais || '',
-          BusinessCity: RowDataToEdit?.principalContact?.ciudad || '',
-          BusinessState: RowDataToEdit?.principalContact?.estado || '',
-          BusinessPhone: RowDataToEdit?.phoneNumber || '',
-          BusinessEmail: RowDataToEdit?.email || '',
-          ContactName: RowDataToEdit?.primaryContactName || '',
-          ContactPhone: RowDataToEdit?.phoneNumber || '',
-          ContactEmail: RowDataToEdit?.principalContact?.correo || '',
-          SocialNetOrSiteLink: RowDataToEdit?.webPage || '',
-          AppName: RowDataToEdit?.appForm?.nombre || '',
-          AppCategory: RowDataToEdit?.appForm?.categoria || '',
-          AppWebLink: RowDataToEdit?.appForm?.paginaWeb || '',
-          AppInstagram: RowDataToEdit?.AppInstagram || '',
-          AppShortDescription: RowDataToEdit?.appForm?.descripcionBreve || '',
-          AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
-          AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
-          ProductType: productIds || [],
-          ReservationType: RowDataToEdit?.reservationId?.toString() || ''
-        })
+            setclientInformationForm({
+                ClientType: 1,
+                ClientCode: RowDataToEdit?.clientCode || '',
+                BusinessName: RowDataToEdit?.name || '',
+                BusinessRNC: RowDataToEdit?.vatRegistrationNumber || '',
+                BusinessAdress: RowDataToEdit?.address || '',
+                BusinessCountry: RowDataToEdit?.principalContact?.pais || '',
+                BusinessCity: RowDataToEdit?.principalContact?.ciudad || '',
+                BusinessState: RowDataToEdit?.principalContact?.estado || '',
+                BusinessPhone: RowDataToEdit?.phoneNumber || '',
+                BusinessEmail: RowDataToEdit?.email || '',
+                ContactName: RowDataToEdit?.primaryContactName || '',
+                ContactPhone: RowDataToEdit?.phoneNumber || '',
+                ContactEmail: RowDataToEdit?.principalContact?.correo || '',
+                SocialNetOrSiteLink: RowDataToEdit?.webPage || '',
+                AppName: RowDataToEdit?.appForm?.nombre || '',
+                AppCategory: RowDataToEdit?.appForm?.categoria || '',
+                AppWebLink: RowDataToEdit?.appForm?.paginaWeb || '',
+                AppInstagram: RowDataToEdit?.appInstagram || '',
+                AppShortDescription: RowDataToEdit?.appForm?.descripcionBreve || '',
+                AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
+                AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
+                ProductType: productIds || [],
+                ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+            })
 
-        setProductsSelected(RowDataToEdit?.productsNames || [])
+            setProductsSelected(RowDataToEdit?.productsNames || [])
         }
 
         // setProspectContactCode(contactCode)
 
         //setmoduleFrom("App")
         setOpen(OpenDialog);
-    }, [OpenDialog, whatIsThisFor,RowDataToEdit])
+    }, [OpenDialog, whatIsThisFor, RowDataToEdit])
 
 
     useEffect(() => {
@@ -520,18 +520,18 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     useEffect(() => {
-        if (whatIsThisFor !== 5){
+        if (whatIsThisFor !== 5) {
 
-          const nuevos = Products
-            .filter(prod =>
-              (prod.tipoServicio === 'Ventafiel_Administration' || prod.tipoServicio === 'Ventafiel_Module') &&
-              prod.nombre !== 'Reservaciones'
-            )
-            .map(prod => prod.nombre);
+            const nuevos = Products
+                .filter(prod =>
+                    (prod.tipoServicio === 'Ventafiel_Administration' || prod.tipoServicio === 'Ventafiel_Module') &&
+                    prod.nombre !== 'Reservaciones'
+                )
+                .map(prod => prod.nombre);
 
-          setProductsSelected(prev => Array.from(new Set([...prev, ...nuevos])));
+            setProductsSelected(prev => Array.from(new Set([...prev, ...nuevos])));
         }
-      }, [Products]);
+    }, [Products]);
 
 
     const GetReservationTypesAsync = async () => {
@@ -590,6 +590,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     const isFormValid: () => boolean = () => {
         let isItValid: boolean = true;
+        let firstErrorTab: string | null = null; // Variable para rastrear la primera pestaña con error
 
         const errors: AppCRMValidationTypes = {
             appName: true,
@@ -618,44 +619,21 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             responsibleIdText: "",
             lastStausUpdatedDate: true,
             lastStausUpdatedDateText: ""
-        }
-
-        // if (!isValidFromOutside) {
-        //     isItValid = false;
-        // }
-        // else {
+        };
 
         if (!formData.appName) {
-            //validate_appName();
-            errors.appName = false
-            errors.appNameText = "El nombre de la App es requerido"
-
-            isItValid = false
+            errors.appName = false;
+            errors.appNameText = "El nombre de la App es requerido";
+            isItValid = false;
+            firstErrorTab = firstErrorTab || "AppCreation"; // Cambiar a la pestaña "AppCreation"
         }
 
         if ((whatIsThisFor === 0 || whatIsThisFor === 2) && !formData.appRNC) {
-            //validate_appName();
-            errors.appRNC = false
-            errors.appRNCText = "El RNC de la App es requerido"
-
-            isItValid = false
+            errors.appRNC = false;
+            errors.appRNCText = "El RNC de la App es requerido";
+            isItValid = false;
+            firstErrorTab = firstErrorTab || "AppCreation"; // Cambiar a la pestaña "AppCreation"
         }
-
-        // if (!formData.clientName) {
-        //     //validate_clientName();
-        //     errors.clientName = false
-        //     errors.clientNameText = "El nombre del Cliente es requerido"
-
-        //     isItValid = false
-        // }
-
-        // if (!formData.responsibleId) {
-        //     //validate_clientName();
-        //     errors.responsibleId = false
-        //     errors.responsibleIdText = "Seleccionar un responsable es requerido"
-
-        //     isItValid = false
-        // }
 
         setFormValidation({
             ...formValidation,
@@ -663,17 +641,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             appNameText: errors.appNameText,
             appRNC: errors.appRNC,
             appRNCText: errors.appRNCText,
-
-            // clientName: errors.clientName,
-            // clientNameText: errors.clientNameText,
             responsibleId: errors.responsibleId,
             responsibleIdText: errors.responsibleIdText
-        })
+        });
 
-        // }
+        if (!isItValid && firstErrorTab) {
+            setValue(firstErrorTab); // Cambiar a la pestaña con el primer error
+        }
 
-        return isItValid
-    }
+        return isItValid;
+    };
 
     const SaveForm = async () => {
         let isItValid = false
@@ -780,111 +757,112 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
             })
 
-            if(whatIsThisFor === 5) {
+            if (whatIsThisFor === 5) {
 
 
-                      const params = {
-                        ClientType: clientInformationForm.ClientType,
-                        ClientCode: clientInformationForm.ClientCode,
-                        BusinessName: clientInformationForm.BusinessName,
-                        BusinessRnc: clientInformationForm.BusinessRNC,
-                        BusinessAdress: clientInformationForm.BusinessAdress,
-                        BusinessCountry: clientInformationForm.BusinessCountry,
-                        BusinessCity: clientInformationForm.BusinessCity,
-                        BusinessState: clientInformationForm.BusinessState,
-                        BusinessPhone: clientInformationForm.BusinessPhone,
-                        BusinessEmail: clientInformationForm.BusinessEmail,
-                        ContactName: clientInformationForm.ContactName,
-                        ContactPhone: clientInformationForm.ContactPhone,
-                        ContactEmail: clientInformationForm.ContactEmail
-                      }
+                const params = {
+                    ClientType: clientInformationForm.ClientType,
+                    ClientCode: clientInformationForm.ClientCode,
+                    BusinessName: clientInformationForm.BusinessName,
+                    BusinessRnc: clientInformationForm.BusinessRNC,
+                    BusinessAdress: clientInformationForm.BusinessAdress,
+                    BusinessCountry: clientInformationForm.BusinessCountry,
+                    BusinessCity: clientInformationForm.BusinessCity,
+                    BusinessState: clientInformationForm.BusinessState,
+                    BusinessPhone: clientInformationForm.BusinessPhone,
+                    BusinessEmail: clientInformationForm.BusinessEmail,
+                    ContactName: clientInformationForm.ContactName,
+                    ContactPhone: clientInformationForm.ContactPhone,
+                    ContactEmail: clientInformationForm.ContactEmail
+                }
 
-                      const paramsForEmpresa = {
-                        Empresa: {
-                          ...params,
-                          EmpresaId: RowDataToEdit?.empresaId,
-                          ReservationType: clientInformationForm.ReservationType
-                        },
-                        ProductsSelected: ProductsSelectedId
-                      }
+                const paramsForEmpresa = {
+                    Empresa: {
+                        ...params,
+                        EmpresaId: RowDataToEdit?.empresaId,
+                        ReservationType: clientInformationForm.ReservationType
+                    },
+                    ProductsSelected: ProductsSelectedId
+                }
 
-                      const paramsForAppForm = {
-                        AppName: clientInformationForm.AppName,
-                        AppContactEmail: clientInformationForm.ContactEmail,
-                        AppSite: clientInformationForm.AppWebLink,
-                        AppCategory: clientInformationForm.AppCategory,
-                        AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
-                        AppShortDescription: clientInformationForm.AppShortDescription,
-                        AppDescription: clientInformationForm.AppDescription,
-                        AppLinkStore: "",
-                        EmpresaId: RowDataToEdit?.empresaId
-                      }
+                const paramsForAppForm = {
+                    AppName: clientInformationForm.AppName,
+                    AppContactEmail: clientInformationForm.ContactEmail,
+                    AppSite: clientInformationForm.AppWebLink,
+                    AppCategory: clientInformationForm.AppCategory,
+                    AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
+                    AppShortDescription: clientInformationForm.AppShortDescription,
+                    AppDescription: clientInformationForm.AppDescription,
+                    AppLinkStore: "",
+                    EmpresaId: RowDataToEdit?.empresaId,
+                    AppInstagram: clientInformationForm.AppInstagram
+                }
 
-                      const PrincipalContactParams = {
-                        EmpresaId: !RowDataToEdit?.empresaId ? 0 : RowDataToEdit?.empresaId,
-                        ContactId: !RowDataToEdit?.principalContact?.id ? 0 : RowDataToEdit?.principalContact?.id,
-                        ContactName: clientInformationForm.ContactName,
-                        ContactEmail: clientInformationForm.ContactEmail,
-                        ContactPhone: clientInformationForm.ContactPhone,
-                        ContactAdress: clientInformationForm.BusinessAdress,
-                        BusinessCity: clientInformationForm.BusinessCity,
-                        BusinessState: clientInformationForm.BusinessState,
-                        BusinessCountry: clientInformationForm.BusinessCountry
-                      }
+                const PrincipalContactParams = {
+                    EmpresaId: !RowDataToEdit?.empresaId ? 0 : RowDataToEdit?.empresaId,
+                    ContactId: !RowDataToEdit?.principalContact?.id ? 0 : RowDataToEdit?.principalContact?.id,
+                    ContactName: clientInformationForm.ContactName,
+                    ContactEmail: clientInformationForm.ContactEmail,
+                    ContactPhone: clientInformationForm.ContactPhone,
+                    ContactAdress: clientInformationForm.BusinessAdress,
+                    BusinessCity: clientInformationForm.BusinessCity,
+                    BusinessState: clientInformationForm.BusinessState,
+                    BusinessCountry: clientInformationForm.BusinessCountry
+                }
 
-                      let success = true
-                      let successCount = 0
-                      let message = ""
+                let success = true
+                let successCount = 0
+                let message = ""
 
-                      await UpdateClient(params).then(() => {
-                        //success = true
-                        successCount++
-                        message += "Cliente actualizado correctamente"
-                      }).catch(()=>{
-                        success = false
-                        message += "\nError al actualizar el cliente"
-                      })
-                      await UpdateEmpresa(paramsForEmpresa).then(() => {
-                        //success = true
-                        successCount++
-                        message += "\nEmpresa actualizada correctamente"
-                      }).catch(()=>{
-                        success = false
-                        message += "\nError al actualizar la empresa"
-                      })
-                      await UpdateContactoInEmpresaVentafiel(PrincipalContactParams).then(() => {
-                        //success = true
-                        successCount++
-                        message += "\nContacto actualizado correctamente"
-                      }).catch(()=>{
-                        success = false
-                        message += "\nError al actualizar el contacto"
-                      })
-                      await UpdateAppForm(paramsForAppForm).then(() => {
-                        //success = true
-                        successCount++
-                        message += "\nApp actualizada correctamente"
-                      }
-                      ).catch(()=>{
-                        success = false
-                        message += "\nError al actualizar la app"
-                      }
-                      )
+                await UpdateClient(params).then(() => {
+                    //success = true
+                    successCount++
+                    message += "Cliente actualizado correctamente"
+                }).catch(() => {
+                    success = false
+                    message += "\nError al actualizar el cliente"
+                })
+                await UpdateEmpresa(paramsForEmpresa).then(() => {
+                    //success = true
+                    successCount++
+                    message += "\nEmpresa actualizada correctamente"
+                }).catch(() => {
+                    success = false
+                    message += "\nError al actualizar la empresa"
+                })
+                await UpdateContactoInEmpresaVentafiel(PrincipalContactParams).then(() => {
+                    //success = true
+                    successCount++
+                    message += "\nContacto actualizado correctamente"
+                }).catch(() => {
+                    success = false
+                    message += "\nError al actualizar el contacto"
+                })
+                await UpdateAppForm(paramsForAppForm).then(() => {
+                    //success = true
+                    successCount++
+                    message += "\nApp actualizada correctamente"
+                }
+                ).catch(() => {
+                    success = false
+                    message += "\nError al actualizar la app"
+                }
+                )
 
-                      if (success && successCount === 4) {
-                        Swal.fire({
-                          icon: 'success',
-                          title: "Actualización exitosa",
-                          text: message
-                        })
-                      }
-                      else {
-                        Swal.fire({
-                          icon: 'error',
-                          title: "Error en alguna de las actualizaciones",
-                          text: message
-                        })
-                      }
+                if (success && successCount === 4) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: "Actualización exitosa",
+                        text: message
+                    })
+                }
+                else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: "Error en alguna de las actualizaciones",
+                        text: message
+                    })
+                }
 
 
 
@@ -998,6 +976,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     const ValidateForm = () => {
         let isValid = true
+        let firstErrorTab: string | null = null;
 
         const newErrors = {
             ClientType: '',
@@ -1027,121 +1006,130 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         if (!clientInformationForm.ClientType) {
             newErrors.ClientType = 'El Tipo de Cliente es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessName) {
             newErrors.BusinessName = 'El Nombre de la Empresa es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessRNC) {
             newErrors.BusinessRNC = 'El RNC de la Empresa es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessAdress) {
             newErrors.BusinessAdress = 'La Dirección de la Empresa es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessCountry) {
             newErrors.BusinessCountry = 'El País es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessCity) {
             newErrors.BusinessCity = 'La Ciudad es Requerida'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessState) {
             newErrors.BusinessState = 'El Estado o Sector es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessPhone) {
             newErrors.BusinessPhone = 'El Telefono es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.BusinessEmail) {
             newErrors.BusinessEmail = 'El Correo es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Cliente";
         }
 
         if (!clientInformationForm.ContactName) {
             newErrors.ContactName = 'El Nombre del Contacto es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Contact";
         }
 
         if (!clientInformationForm.ContactPhone) {
             newErrors.ContactPhone = 'El Telefono del Contacto es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Contact";
         }
 
         if (!clientInformationForm.ContactEmail) {
             newErrors.ContactEmail = 'El Correo del Contacto es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Contact";
         }
 
         if (!clientInformationForm.SocialNetOrSiteLink) {
             newErrors.SocialNetOrSiteLink = 'El Sitio Web o Redes Sociales es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
 
         if (!clientInformationForm.AppName) {
             newErrors.AppName = 'El Nombre de la Aplicación es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
 
         if (!clientInformationForm.AppCategory) {
             newErrors.AppCategory = 'La Categoría de la Aplicación es Requerida'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
-
-        // if (!clientInformationForm.AppWebLink) {
-        //   newErrors.AppWebLink = 'La URL del Sitio Web es Requerida'
-        //   isValid = false
-        // }
 
         if (!clientInformationForm.AppShortDescription) {
             newErrors.AppShortDescription = 'La Descripción Corta de la Aplicación es Requerida'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
 
         if (!clientInformationForm.AppDescription) {
             newErrors.AppDescription = 'La Descripción de la Aplicación es Requerida'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
 
         if (!clientInformationForm.AppPrivacyPolices) {
             newErrors.AppPrivacyPolices = 'Las Políticas de Privacidad son Requeridas'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
 
         if (!clientInformationForm.AppInstagram) {
             newErrors.AppInstagram = 'El link de instagram es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "App";
         }
 
         if (!clientInformationForm.ProductType || clientInformationForm.ProductType.length === 0) {
             newErrors.ProductType = 'El Tipo de Producto es Requerido'
             isValid = false
+            firstErrorTab = firstErrorTab || "Product";
         }
 
-        /*
-        if (ProductsSelected.includes("Reservaciones")) {
-            if ((typeof clientInformationForm.ReservationType) !== typeof 0) {
+        setValidationErrors(newErrors);
 
-                newErrors.ReservationType = 'El Tipo de Reservación es Requerido'
-                isValid = false
-
-            }
+        if (!isValid && firstErrorTab) {
+            setValue(firstErrorTab);
         }
-        */
-        setValidationErrors(newErrors)
 
-        return isValid
+        return isValid;
     }
 
 
@@ -1219,7 +1207,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 aria-labelledby="customized-dialog-title"
                 open={open}
                 fullWidth
-                maxWidth={whatIsThisFor === 1 ? 'lg' :(whatIsThisFor === 0 || whatIsThisFor === 5) ? 'xl' : 'sm'}
+                maxWidth={whatIsThisFor === 1 ? 'lg' : (whatIsThisFor === 0 || whatIsThisFor === 5) ? 'xl' : 'sm'}
 
                 style={{ width: '100%' }}
             >
@@ -1649,7 +1637,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         <Grid item xs={3}>
                                             <CustomTextField
                                                 error={!!validationErros.BusinessCity}
-                                                select
                                                 fullWidth
                                                 label={TraduccionPages(params).CRM.FormClientes.BusinessCity}
                                                 defaultValue={clientInformationForm.BusinessCity}
@@ -1660,14 +1647,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     ...prevForm,
                                                     BusinessCity: e.target.value
                                                 }))}
-                                            >
-                                                {ciudad?.map(option => (
-                                                    <MenuItem key={option.ciudadid} value={option.nombre}>
-                                                        {option.nombre}
-                                                    </MenuItem>
-                                                ))}
-
-                                            </CustomTextField>
+                                            />
 
                                         </Grid>
 
@@ -1812,23 +1792,27 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 style={{ width: '100%' }}
                                                 label='Tipo de App'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
                                                 size='small'
-                                                defaultValue={formData.internalCategory}
-                                                value={formData.internalCategory}
-                                                onChange={e => { setFormData({ ...formData, internalCategory: Number(e.target.value) }) }}
+                                                defaultValue={clientInformationForm.ReservationType}
+                                                value={clientInformationForm.ReservationType}
+                                                onChange={(e) => setclientInformationForm(prevForm => ({
+                                                    ...prevForm,
+                                                    ReservationType: e.target.value
+                                                }))}
+
 
                                                 // disabled={(whatIsThisFor === 0 && !!formData.internalCategory) || whatIsThisFor === 1}
                                                 className='is-[250px]'
                                             >
 
-                                                <MenuItem value={1} >
+                                                <MenuItem value={'1'} >
                                                     Ventafiel-R
                                                     {/* {TraduccionPages(params).AppModule.Status_list[3]} */}
                                                 </MenuItem>
-                                                <MenuItem value={2} >
+                                                <MenuItem value={'2'} >
                                                     Ventafiel-PS
                                                     {/* {TraduccionPages(params).AppModule.Status_list[4]} */}
                                                 </MenuItem>
-                                                <MenuItem value={3} >
+                                                <MenuItem value={'3'} >
                                                     Ventafiel-ES
                                                     {/* {TraduccionPages(params).AppModule.Status_list[5]} */}
                                                 </MenuItem>
@@ -1944,123 +1928,128 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                         <Grid item xs={11} >
 
 
-                                                {
-                                                    Products.some(product => product.tipoServicio === 'Ventafiel_Module') &&
-                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-3'>
-                                                        <Grid item xs={12} >
-                                                            <Typography fontSize={16}>Modulos Ventafiel</Typography>
+                                            {
+                                                Products.some(product => product.tipoServicio === 'Ventafiel_Module') &&
+                                                <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-3'>
+                                                    <Grid item xs={12} >
+                                                        <Typography fontSize={16}>Modulos Ventafiel</Typography>
 
-                                                        </Grid>
-
-                                                        <Grid item xs={12}>
-                                                            <Divider />
-
-                                                        </Grid>
-                                                        {Products.filter((product) => product.tipoServicio === 'Ventafiel_Module').map((product) => (
-
-                                                            // <MenuItem key={product.servicioid} value={product.nombre}>
-                                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
-                                                            //     <ListItemText primary={product.nombre} />
-                                                            // </MenuItem>
-
-                                                            <Grid key={product.servicioid} item xs={3}>
-
-                                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
-                                                            </Grid>
-
-
-                                                        ))}
                                                     </Grid>
-                                                }
 
-                                                {ProductsSelected.includes("Reservaciones") &&
+                                                    <Grid item xs={12}>
+                                                        <Divider />
 
-                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }} className='mt-5 mb-5'>
-                                                        {/* <Grid item xs={12}>
+                                                    </Grid>
+                                                    {Products.filter((product) => product.tipoServicio === 'Ventafiel_Module').map((product) => (
+
+                                                        // <MenuItem key={product.servicioid} value={product.nombre}>
+                                                        //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
+                                                        //     <ListItemText primary={product.nombre} />
+                                                        // </MenuItem>
+
+                                                        <Grid key={product.servicioid} item xs={3}>
+                                                            <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
+                                                        </Grid>
+
+
+                                                    ))}
+                                                </Grid>
+                                            }
+
+                                            {ProductsSelected.includes("Reservaciones") &&
+
+                                                <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }} className='mt-5 mb-5'>
+                                                    {/* <Grid item xs={12}>
                                                             <Divider />
 
                                                         </Grid> */}
-                                                        <Grid item xs={12}>
-                                                            <Typography fontSize={16}>Tipos de Reservaciones</Typography>
+                                                    <Grid item xs={12}>
+                                                        <Typography fontSize={16}>Tipos de Reservaciones</Typography>
 
-                                                        </Grid>
-                                                        <Grid item xs={12}>
-                                                            <Divider />
+                                                    </Grid>
+                                                    <Grid item xs={12}>
+                                                        <Divider />
 
-                                                        </Grid>
-                                                        {Reservation.map((reserv) => (
-                                                            <Grid key={reserv.id} item xs={3}>
-                                                                <Radio key={reserv.id} value={reserv.id} onChange={handleReservetionChange} checked={clientInformationForm.ReservationType === reserv.id.toString()} /> {reserv.nombre}
-                                                            </Grid>
-                                                        ))}
+                                                    </Grid>
+                                                    <Grid item xs={3}>
+                                                        <Radio value={'1'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '1'} /> Reservacion Espacio
+                                                    </Grid>
+                                                    <Grid item xs={3}>
+                                                        <Radio value={'2'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '2'} /> Reservacion Personal
+                                                    </Grid>
+                                                    <Grid item xs={3}>
+                                                        <Radio value={'3'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '3'} /> Reservacion Empresarial
+                                                    </Grid>
 
-                                                        {/* <Grid item xs={12}>
+
+
+                                                    {/* <Grid item xs={12}>
                                                             <Divider />
 
                                                         </Grid> */}
 
-                                                    </Grid>
-                                                }
+                                                </Grid>
+                                            }
 
-                                                {
-                                                    Products.some(product => product.tipoServicio === 'Other_Services') &&
-                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5'>
-                                                        <Grid item xs={12}>
-                                                            <Typography fontSize={16}>Otros Servicios</Typography>
-
-                                                        </Grid>
-                                                        <Grid item xs={12}>
-                                                            <Divider />
-
-                                                        </Grid>
-                                                        {Products.filter((product) => product.tipoServicio === 'Other_Services').map((product) => (
-
-                                                            // <MenuItem key={product.servicioid} value={product.nombre}>
-                                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
-                                                            //     <ListItemText primary={product.nombre} />
-                                                            // </MenuItem>
-
-                                                            <Grid key={product.servicioid} item xs={2}>
-
-                                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
-                                                            </Grid>
-
-
-                                                        ))}
-                                                    </Grid>
-                                                }
-
-                                                {
-                                                    Products.some(product => product.tipoServicio === 'Ventafiel_Administration') &&
-                                                    <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5 hidden'>
-                                                        <Grid item xs={12}>
-                                                            <Typography fontSize={16}>Administración</Typography>
-
-                                                        </Grid>
-                                                        <Grid item xs={12}>
-                                                            <Divider />
-
-                                                        </Grid>
-                                                        {Products.filter((product) => product.tipoServicio === 'Ventafiel_Administration').map((product) => (
-
-                                                            // <MenuItem key={product.servicioid} value={product.nombre}>
-                                                            //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
-                                                            //     <ListItemText primary={product.nombre} />
-                                                            // </MenuItem>
-
-                                                            <Grid key={product.servicioid} item xs={3}>
-
-                                                                <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
-                                                            </Grid>
-
-
-                                                        ))}
+                                            {
+                                                Products.some(product => product.tipoServicio === 'Other_Services') &&
+                                                <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5'>
+                                                    <Grid item xs={12}>
+                                                        <Typography fontSize={16}>Otros Servicios</Typography>
 
                                                     </Grid>
-                                                }
+                                                    <Grid item xs={12}>
+                                                        <Divider />
 
-                                            </Grid>
+                                                    </Grid>
+                                                    {Products.filter((product) => product.tipoServicio === 'Other_Services').map((product) => (
+
+                                                        // <MenuItem key={product.servicioid} value={product.nombre}>
+                                                        //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
+                                                        //     <ListItemText primary={product.nombre} />
+                                                        // </MenuItem>
+
+                                                        <Grid key={product.servicioid} item xs={2}>
+
+                                                            <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
+                                                        </Grid>
+
+
+                                                    ))}
+                                                </Grid>
+                                            }
+
+                                            {
+                                                Products.some(product => product.tipoServicio === 'Ventafiel_Administration') &&
+                                                <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5 hidden'>
+                                                    <Grid item xs={12}>
+                                                        <Typography fontSize={16}>Administración</Typography>
+
+                                                    </Grid>
+                                                    <Grid item xs={12}>
+                                                        <Divider />
+
+                                                    </Grid>
+                                                    {Products.filter((product) => product.tipoServicio === 'Ventafiel_Administration').map((product) => (
+
+                                                        // <MenuItem key={product.servicioid} value={product.nombre}>
+                                                        //     <Checkbox checked={ProductsSelected.includes(product.nombre)} />
+                                                        //     <ListItemText primary={product.nombre} />
+                                                        // </MenuItem>
+
+                                                        <Grid key={product.servicioid} item xs={3}>
+
+                                                            <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
+                                                        </Grid>
+
+
+                                                    ))}
+
+                                                </Grid>
+                                            }
+
                                         </Grid>
+                                    </Grid>
 
 
 

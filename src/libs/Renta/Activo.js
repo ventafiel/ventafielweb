@@ -16,6 +16,7 @@ export const CreateActivo = async params => {
   }
 }
 
+
 export const SaveImage = async params => {
   try {
     const response = await fetch(`${renta}/Activo/SaveImage`, {
@@ -27,13 +28,15 @@ export const SaveImage = async params => {
       headers: {
         'Content-Type': 'application/json'
       }
-    })
+    });
 
-    return await response.json()
+    const text = await response.text(); // obtenemos el cuerpo como texto
+    
+    return text ? JSON.parse(text) : null; // si hay contenido, lo parseamos
   } catch (err) {
-    throw new Error(err)
+    throw new Error(err.message || 'Error desconocido');
   }
-}
+};
 
 export const GetAllActivoCategoriaByEmpresaId = async params => {
   try {

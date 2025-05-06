@@ -51,6 +51,15 @@ function Configuracion() {
   )
 
   useEffect(() => {
+    setMontoAbierto(JSON.parse(localStorage.getItem('montoAbierto')!))
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem('montoAbierto', String(montoAbierto))
+  }, [montoAbierto])
+
+  useEffect(() => {
+
     GetAllMontos(userInfo.empresaId).then(res => {
       setMontoGiftcard(res)
     })
