@@ -13,7 +13,7 @@ import UserRight from './ButtonNavigation'
 
 
 const TarjetaHabiente = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/TarjetaHabiente'))
-const Tarjeta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Tarjeta'))
+const Tarjeta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/TarjetaDetalles/TarjetaDetalles'))
 const Consumo = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Consumo'))
 const Tickets = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Tickets'))
 const SecurityTab = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/Recargas'))
