@@ -1,419 +1,363 @@
-import {ReservacionesApi} from '../ApiConfi'
+import { ReservacionesApi } from '../ApiConfi'
 
-export const GetReservaciones = async (params) => {
-    try {
+export const GetReservaciones = async params => {
+  try {
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`,
+      {
+        method: 'GET'
+      }
+    )
 
-
-        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`, 
-            {
-                method: 'GET'
-            }
-        )
-
-        return await response.json()
-        
-    }
-    catch(error){
-        throw new Error(error)
-    }
+    return await response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const GetTipoNegocio = async (params) => {
-    try {
-        const response = await fetch(`${ReservacionesApi}/Reservas/GetTipoNegocio?empresaid=${params}`, 
-            {
-                method: 'GET'
-            }
-        )
+export const GetTipoNegocio = async params => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetTipoNegocio?empresaid=${params}`, {
+      method: 'GET'
+    })
 
-        return response.json()
-        
-    }
-    catch(error){
-        throw new Error(error)
-    }
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const GetReservaciones_Disponibles = async (params) => {
-    try {
-        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, 
-            {
-                method: 'GET'
-            }
-        )
+export const GetReservaciones_Disponibles = async params => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, {
+      method: 'GET'
+    })
 
-        return response.json()
-        
-    }
-    catch(error){
-        throw new Error(error)
-    }
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const GetReservaciones_Disponible = async (params) => {
-    try {
-        const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, 
-            {
-                method: 'GET'
-            }
-        )
+export const GetReservaciones_Disponible = async params => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, {
+      method: 'GET'
+    })
 
-        return response.json()
-        
-    }
-    catch(error){
-        throw new Error(error)
-    }
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-
-export const CreateReservaciones_Espacio = async (params) => {
-    try {
-
-     await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                  },
-                body: JSON.stringify({
-                     title : params.title,
-                     empresaid : params.empresaid,
-                     tipoNegocio : params.tipoNegocio,
-                     Articulo :  params.Articulo,
-                     description :  params.description ,
-                     startDate : params.startDate,
-                     endDate : params.endDate ,
-                     allDay : params.allDay,
-                     EventTypeBool :  params.EventType ,
-                     executed : params.executed,
-                     isEnable : params.isEnable,
-                     reservacion_Espacio : {
-                       empresaID : params.empresaid,
-                       title : params.title ,
-                       qty : params.QTY,
-                       price : params.price,
-                       total : params.total
-                    },
-                    UsuarioId: params.usuarioId
-                })
-            }
-        )
-    }
-    catch(error){
-        
-        throw new Error(error)
-    }
+export const CreateReservaciones_Espacio = async params => {
+  try {
+    await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        title: params.title,
+        empresaid: params.empresaid,
+        tipoNegocio: params.tipoNegocio,
+        Articulo: params.Articulo,
+        description: params.description,
+        startDate: params.startDate,
+        endDate: params.endDate,
+        allDay: params.allDay,
+        EventTypeBool: params.EventType,
+        executed: params.executed,
+        isEnable: params.isEnable,
+        reservacion_Espacio: {
+          empresaID: params.empresaid,
+          title: params.title,
+          qty: params.QTY,
+          price: params.price,
+          total: params.total
+        },
+        UsuarioId: params.usuarioId
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const CreateReservaciones_Disponibles = async (params) => {
-    try {
-     await fetch(`${ReservacionesApi}/Reservas/CreateReservaDisponible`, 
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                  },
-                body: JSON.stringify({
-                    empresaId: params.empresaid,
-                    nombre:  params.Nombre,
-                    cantidad: params.Cantidad,
-                    precio: params.Price,
-                    descripcion :  params.Descripcion,
-                    enable : true,
-                    cantidad_Persona : params.CantidadPersona,
-                    imgUrl : params.imgUrl || null,
-                    localizacion :  params.Localidad
-                })
-            }
-        )
-    }
-    catch(error){
-        
-        throw new Error(error)
-    }
+export const CreateReservaciones_Disponibles = async params => {
+  try {
+    await fetch(`${ReservacionesApi}/Reservas/CreateReservaDisponible`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaId: params.empresaid,
+        nombre: params.Nombre,
+        cantidad: params.Cantidad,
+        precio: params.Price,
+        descripcion: params.Descripcion,
+        enable: true,
+        cantidad_Persona: params.CantidadPersona,
+        imgUrl: params.imgUrl || null,
+        localizacion: params.Localidad
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const InsertTipoNegocio = async (params) => {
-    try {
-     await fetch(`${ReservacionesApi}/Reservas/InsertTipoNegocio?empresaid=${params.empresaid}&TipoNegocio=${params.negocio}`, 
-            {
-                method: 'POST'
-            }
-        )
-    }
-    catch(error){
-       
-        throw new Error(error)
-    }
+export const InsertTipoNegocio = async params => {
+  try {
+    await fetch(
+      `${ReservacionesApi}/Reservas/InsertTipoNegocio?empresaid=${params.empresaid}&TipoNegocio=${params.negocio}`,
+      {
+        method: 'POST'
+      }
+    )
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-
-
-export const CreateReservacion_Personal = async (params) => {
-    try {
-
-
-     await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, 
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                  },
-                body: JSON.stringify({
-                     title : params.title,
-                     empresaid : params.empresaid,
-                     tipoNegocio : params.tipoNegocio,
-                     Articulo :  params.Articulo,
-                     description :  params.description ,
-                     startDate : params.startDate,
-                     endDate : params.endDate ,
-                     allDay : params.allDay,
-                     EventTypeBool :  params.EventType ,
-                     executed : params.executed,
-                     isEnable : params.isEnable,
-                     reservacion_Personal : {
-                       empresaID : params.empresaid,
-                       title : params.title,
-                       descripcion : params.description ,
-                       operador :{
-                        id: params.Articulo,
-                       }
-                    },
-                    UsuarioId: params.usuarioId
-                })
-            }
-        )
-    }
-
-    catch(error){
-        
-        throw new Error(error)
-    }
+export const CreateReservacion_Personal = async params => {
+  try {
+    await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        title: params.title,
+        empresaid: params.empresaid,
+        tipoNegocio: params.tipoNegocio,
+        Articulo: params.Articulo,
+        description: params.description,
+        startDate: params.startDate,
+        endDate: params.endDate,
+        allDay: params.allDay,
+        EventTypeBool: params.EventType,
+        executed: params.executed,
+        isEnable: params.isEnable,
+        reservacion_Personal: {
+          empresaID: params.empresaid,
+          title: params.title,
+          descripcion: params.description,
+          operador: {
+            id: params.Articulo
+          }
+        },
+        UsuarioId: params.usuarioId
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const UpdateReservacionDisponible = async (params) => {
-    try {
-        
-     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, 
-            {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                  },
-                body: JSON.stringify({
-                    Id: params.Id,
-                    empresaId: params.empresaid,
-                    nombre:  params.Nombre,
-                    cantidad: params.Cantidad,
-                    precio: params.Price,
-                    descripcion :  params.Descripcion,
-                    enable : true,
-                    cantidad_Persona : params.CantidadPersona,
-                    imgUrl : params.imgUrl || null,
-                    localizacion :  params.Localidad
-                })
-            }
-        )
-    }
-    catch(error){
-       
-        throw new Error(error)
-    }
+export const UpdateReservacionDisponible = async params => {
+  try {
+    await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        Id: params.Id,
+        empresaId: params.empresaid,
+        nombre: params.Nombre,
+        cantidad: params.Cantidad,
+        precio: params.Price,
+        descripcion: params.Descripcion,
+        enable: true,
+        cantidad_Persona: params.CantidadPersona,
+        imgUrl: params.imgUrl || null,
+        localizacion: params.Localidad
+      })
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const UpdateReservacionDisponibleStatus = async (params) => {
-    try {
-        await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}`, 
-            {
-                method: 'PUT'
-            }
-        )        
-    }
-    catch(error){
-      
-        throw new Error(error)
-    }
+export const UpdateReservacionDisponibleStatus = async params => {
+  try {
+    await fetch(
+      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return true
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
-export const ValidReservacion = async (params) => {
-    try {
+export const ValidReservacion = async params => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        Articulo: params.Articulo,
+        startDate: params.startDate,
+        endDate: params.endDate
+      })
+    })
 
-        const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, 
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                  },
-                body: JSON.stringify({
-                    empresaid : params.empresaid,
-                    Articulo :  params.Articulo,
-                    startDate : params.startDate,
-                    endDate : params.endDate ,
-                })
-            }
-
-        )
-        
-        return response.json()
-    }
-    catch(error){
-      
-        throw new Error(error)
-    }
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 
 //reserva
 
+export const GetUltimaMesa = async empresaId => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetUltimaMesa?empresaid=${empresaId}`, {
+      method: 'GET'
+    })
 
-
-export const GetUltimaMesa = async (empresaId) => {
-    try {
-      const response = await fetch(`${ReservacionesApi}/Reservas/GetUltimaMesa?empresaid=${empresaId}`, {
-        method: 'GET'
-      })
-  
-      return response.json()
-    } catch (error) {
-     
-      throw new Error(error)
-    }
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
   }
-  
-  
-  export const PostCreateHorarioDisponibilidad = async (params) => {
-    try {
-      await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          mesaId: params.mesaId,
-          empresaId: params.empresaId,
-          disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()] 
-        })
-      });
-    } catch (error) {
-      console.error('Error: ', error);
-      throw new Error(error);
-    }
-  };
-  
-  
-  //ver la reservas disponible
-  
-  export const GetDisponibilidad = async params => {
-    try {
-      const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
-        method: 'GET'
+}
+
+export const PostCreateHorarioDisponibilidad = async params => {
+  try {
+    await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        mesaId: params.mesaId,
+        empresaId: params.empresaId,
+        disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()]
       })
-  
-      return response.json()
-    } catch (error) {
-      
-      throw new Error(error)
-    }
+    })
+  } catch (error) {
+    console.error('Error: ', error)
+    throw new Error(error)
   }
-  
+}
 
+//ver la reservas disponible
 
-  
-  export const GetMesaDisponible = async (empresaId, mesaId) => {
-    try {
-      const response = await fetch(`${ReservacionesApi}/Reservas/GetMesaDisponible?MesaId=${mesaId}&empresaid=${empresaId}`, {
+export const GetDisponibilidad = async params => {
+  try {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetMesaDisponible = async (empresaId, mesaId) => {
+  try {
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/GetMesaDisponible?MesaId=${mesaId}&empresaid=${empresaId}`,
+      {
         method: 'GET'
-      });
-  
-      if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
-  
-      return await response.json();
-    } catch (error) {
-      console.error('Error al obtener la mesa disponible:', error);
-      throw error;
-    }
-  };
-  
-  
-  
-  export const UpdateDisponibilidadDeHorario = async (params) => {
-    try {
-      
-      if (!["D", "ND"].includes(params.horaStatus)) {
-        throw new Error("horaStatus debe ser 'D' o 'ND'");
-      }
-  
-      const url = `${ReservacionesApi}/Reservas/UpdateDisponibilidadDeHorario?Id=${params.Id}&horaStatus=${params.horaStatus}`;
-  
-      await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          empresaId: params.empresaId,
-          disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()]
-        })
-      });
-    } catch (error) {
-      console.error('Error: ', error);
-      throw new Error(error);
-    }
-  };
-  
-  
-  export const DeleteReseatearHora = async (params) => {
-    try {
-      const response = await fetch(
-        `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}`, 
-        {
-          method: 'DELETE',
-        }
-      );
-  
-      if (!response.ok) {
-        throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
-      }
-  
-      return true;
-    } catch (error) {
-  
-      return false;
-    }
-  };
+    )
 
-  
-
-  
-  export const GetAllDisponibilidadIntervalo = async (params) => {
-    try {
-      if (!params?.IntervaloMinutos || !params?.HoraInicio || !params?.HoraFin) {
-        throw new Error("Faltan parámetros requeridos");
-      }
-  
-      const response = await fetch(`${ReservacionesApi}/Reservas/GetAllDisponibilidadIntervalo`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          intervaloMinutos: params.IntervaloMinutos,
-          horaInicio: params.HoraInicio,
-          horaFin: params.HoraFin,
-        }),
-      });
-  
-      if (!response.ok) {
-        throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
-      }
-  
-      const responseBody = await response.json();
-  
-      return responseBody;
-    } catch (error) {
-      console.error("Error en GetAllDisponibilidadIntervalo:", error);
-      throw error;
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${response.statusText}`)
     }
-  };
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error al obtener la mesa disponible:', error)
+    throw error
+  }
+}
+
+export const UpdateDisponibilidadDeHorario = async params => {
+  try {
+    if (!['D', 'ND'].includes(params.horaStatus)) {
+      throw new Error("horaStatus debe ser 'D' o 'ND'")
+    }
+
+    const url = `${ReservacionesApi}/Reservas/UpdateDisponibilidadDeHorario?Id=${params.Id}&horaStatus=${params.horaStatus}`
+
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaId: params.empresaId,
+        disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()]
+      })
+    })
+  } catch (error) {
+    console.error('Error: ', error)
+    throw new Error(error)
+  }
+}
+
+export const DeleteReseatearHora = async params => {
+  try {
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
+export const GetAllDisponibilidadIntervalo = async params => {
+  try {
+    if (!params?.IntervaloMinutos || !params?.HoraInicio || !params?.HoraFin) {
+      throw new Error('Faltan parámetros requeridos')
+    }
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetAllDisponibilidadIntervalo`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        intervaloMinutos: params.IntervaloMinutos,
+        horaInicio: params.HoraInicio,
+        horaFin: params.HoraFin
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    const responseBody = await response.json()
+
+    return responseBody
+  } catch (error) {
+    console.error('Error en GetAllDisponibilidadIntervalo:', error)
+    throw error
+  }
+}
