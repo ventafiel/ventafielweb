@@ -1075,12 +1075,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             firstErrorTab = firstErrorTab || "Contact";
         }
 
-        if (!clientInformationForm.SocialNetOrSiteLink) {
-            newErrors.SocialNetOrSiteLink = 'El Sitio Web o Redes Sociales es Requerido'
-            isValid = false
-            firstErrorTab = firstErrorTab || "App";
-        }
-
         if (!clientInformationForm.AppName) {
             newErrors.AppName = 'El Nombre de la Aplicación es Requerido'
             isValid = false
