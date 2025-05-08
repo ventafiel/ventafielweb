@@ -1,11 +1,9 @@
+import { CrmApi, MagyNetApi } from '../ApiConfi'
 
-
-import { CrmApi, MagyNetApi} from '../ApiConfi'
-
-export const GetAppsList = async (params) => {
+export const GetAppsList = async params => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppInfosList?AppStatus=${params.AppStatus}`
-    
+
     //url += `&creatorId=${params.CreatorId}`
 
     url += `&sellerId=${params.CreatorId}`
@@ -14,16 +12,13 @@ export const GetAppsList = async (params) => {
 
     url += `&AllMonths=${params.AllMonths}`
 
-     if(params.MonthAndYear !== null) {
+    if (params.MonthAndYear !== null) {
       url += `&MonthAndYear=${encodeURIComponent(params.MonthAndYear)}`
-      }  
+    }
 
-    const response = await fetch( url
-       ,
-      {
-        method: 'GET'
-      }
-    )
+    const response = await fetch(url, {
+      method: 'GET'
+    })
 
     if (!response.ok) {
       throw await response.json()
@@ -35,29 +30,25 @@ export const GetAppsList = async (params) => {
   }
 }
 
-export const GetAppInfoByProspect = async (params) => {
+export const GetAppInfoByProspect = async params => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppInfoByProspect?ProspectCode=${params.ProspectCode}`
 
-    const response = await fetch( url
-      ,
-     {
-       method: 'GET'
-     }
-   )
+    const response = await fetch(url, {
+      method: 'GET'
+    })
 
-   if (!response.ok) {
-    throw await response.json()
-  }
+    if (!response.ok) {
+      throw await response.json()
+    }
 
-    return response.json();
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }
 }
 
-export const PostNewApp = async (params) => {
-
+export const PostNewApp = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/PostAppInfo`, {
       method: 'POST',
@@ -79,7 +70,6 @@ export const PostNewApp = async (params) => {
 }
 
 export const UpdateAppInfo = async params => {
-
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateAppInfo`, {
       method: 'PUT',
@@ -101,145 +91,153 @@ export const UpdateAppInfo = async params => {
 }
 
 export const DisableAppInfo = async params => {
-    try {
-      const response = await fetch(`${CrmApi}/CRM/AppsInfo/DisableAppInfo`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(params)
-      })
-  
-      if (!response.ok) {
-        throw await response.json()
-      }
-  
-      return await response.json()
-    } catch (error) {
-      console.error(error)
-      throw error
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/DisableAppInfo`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    if (!response.ok) {
+      throw await response.json()
     }
+
+    return await response.json()
+  } catch (error) {
+    console.error(error)
+    throw error
   }
-
-  export const NextStatusApp = async params => {
-    try {
-      const response = await fetch(`${CrmApi}/CRM/AppsInfo/NextStatusApp`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(params)
-      })
-  
-      if (!response.ok) {
-        throw await response.json()
-      }
-  
-      return await response.json()
-    } catch (error) {
-      console.error(error)
-      throw error
-    }
-  }
-
-export const AddOrUpdateAppDetail = async params => {
-    try {
-
-      const response = await fetch(`${CrmApi}/CRM/AppsInfo/AddOrUpdateAppDetail`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(params)
-      })
-  
-      if (!response.ok) {
-        throw await response.json()
-      }
-  
-      return await response.json()
-    } catch (error) {
-      console.error(error)
-      throw error
-    }
-  }
-
-  export const UploadAppFile = async file => {
-    try {
-      
-      const formData = new FormData();
-
-      formData.append("file", file);
-
-      const response = await fetch(`${MagyNetApi}/gallery/uploadanyFile`, {
-        method: 'POST',
-        body: formData
-      })  
-
-      if (!response.ok) {
-        throw await response.json()
-      }
-  
-      return await response.json()
-  }catch (e) { 
-    console.error(e)
-    throw e
-   }
 }
 
-  export const GetAppsDetailedInfoById = async (params) => {
-    try {
-      const response = await fetch(
-        `${CrmApi}/CRM/AppsInfo/GetAppsDetailedInfoById?AppId=${params.AppId}&Store_From=${params.StoreFrom}`,
-        {
-          method: 'GET'
-        }
-      )
-      
-      if (!response.ok) {
-        throw await response.json()
-      }
+export const NextStatusApp = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/NextStatusApp`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
 
-      return response.json()
-    } catch (error) {
-      throw new Error(error)
+    if (!response.ok) {
+      throw await response.json()
     }
+
+    return await response.json()
+  } catch (error) {
+    console.error(error)
+    throw error
   }
+}
 
-  export const GetAppStatusHistoryList = async (params) => {
-    try {
-      const response = await fetch(
-        `${CrmApi}/CRM/AppsInfo/GetAppStatusHistory?AppId=${params.AppId}`,
-        {
-          method: 'GET'
-        }
-      )
-      
-      if (!response.ok) {
-        throw await response.json()
-      }
+export const AddOrUpdateAppDetail = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/AddOrUpdateAppDetail`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
 
-      return response.json()
-    } catch (error) {
-      throw new Error(error)
+    if (!response.ok) {
+      throw await response.json()
     }
+
+    return await response.json()
+  } catch (error) {
+    console.error(error)
+    throw error
   }
+}
 
-  export const GetAppStoresCategories = async () => {
-    try {
-      const response = await fetch(
-        `${CrmApi}/CRM/AppsInfo/GetAppStoresCategories`,
-        {
-          method: 'GET'
-        }
-      )
+export const UploadAppFile = async file => {
+  try {
+    const formData = new FormData()
 
-      if (!response.ok) {
-        throw await response.json()
-      }
-  
-      return response.json()
-    } catch (error) {
-      throw new Error(error)
+    formData.append('file', file)
+
+    const response = await fetch(`${MagyNetApi}/gallery/uploadanyFile`, {
+      method: 'POST',
+      body: formData
+    })
+
+    if (!response.ok) {
+      throw await response.json()
     }
+
+    return await response.json()
+  } catch (e) {
+    console.error(e)
+    throw e
   }
+}
+
+export const GetAppsDetailedInfoById = async params => {
+  try {
+    const response = await fetch(
+      `${CrmApi}/CRM/AppsInfo/GetAppsDetailedInfoById?AppId=${params.AppId}&Store_From=${params.StoreFrom}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAppStatusHistoryList = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetAppStatusHistory?AppId=${params.AppId}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAppStoresCategories = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetAppStoresCategories`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAppInformation = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Clientes/GetAppInformation?empresaid=${params.empresaid}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

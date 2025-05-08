@@ -63,7 +63,7 @@ import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 
 // import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
-import { GetAppsList } from '@/libs/CRMApi/AppsRequests'
+import { GetAppInformation, GetAppsList } from '@/libs/CRMApi/AppsRequests'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
@@ -86,6 +86,7 @@ import YearSelector from '@/components/Years, Moths & Days selectors/YearSelecto
 import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
 import { /*atom,*/ useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
+import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes';
 
 
 // import { position } from 'stylis';
@@ -216,14 +217,10 @@ const TableAppCRM = () => {
     // const [typePlanFilter, setTypePlanFilter] = useState<string>('');
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-    //const valor = JSON.parse(localStorage.getItem('Values')!);
-
     const [data, setData] = useState<Array<AppCRMTypes>>([]);
 
     // const [openGenerar, setOpenGenerar] = useState<boolean>(false);
     const [openNuevo, setOpenNuevo] = useState<boolean>(false);
-
-    // const [openEdit, setOpenEdit] = useState<boolean>(false);
 
     const [dataEdit, setDataForEdit] = useAtom(initialDataToEditAtom);
     const resetDataToEdit = useResetAtom(initialDataToEditAtom);
@@ -251,6 +248,7 @@ const TableAppCRM = () => {
     const [ResponsibleId, setResponsibleId] = useState<number>(0)
     const [CreatorId, setCreatorId] = useState<number>(0)
     const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
+    const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
 
     const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
         let allMonth: boolean = false
@@ -300,7 +298,7 @@ const TableAppCRM = () => {
         const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
-        setOpenNuevo(isOpen);
+        setOpenNuevo(isOpen)
 
     }
 
@@ -323,6 +321,18 @@ const TableAppCRM = () => {
         setwhatIsThisFor(WhatIsThisFor)
         setDataForEdit(rowdata);
         setOpenNuevo(true);
+    }
+
+    const [dataRowEdit, setDataRowEdit] = useState<ClientesInfo>()
+
+    const handleEditApp = async (empresaid: number) => {
+
+        await GetAppInformation({ empresaid: empresaid })
+            .then((res) => {
+                setwhatIsThisFor(6)
+                setDataRowEdit(res.items as ClientesInfo);
+                setOpenClientCreation(true);
+            })
     }
 
     const formatDate = (date: Date | string): number | string => {
@@ -446,6 +456,17 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
                                             handleClicOpenAppCreationDialog(2, row.original);
+                                        }
+                                    }
+                                },
+                                {
+                                    text: 'Editar detalles de la aplicación ',
+                                    icon: 'tabler-edit text-[22px]',
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            //handleClickOpen(row.original, 0);
+                                            await handleEditApp(Number(row.original.empresaid));
                                         }
                                     }
                                 },
@@ -977,6 +998,10 @@ const TableAppCRM = () => {
         setMonthFilter(newMonth)
     }
 
+    const OnDIalogCloses = (val: boolean) => {
+        setOpenClientCreation(val)
+    }
+
     return (
         <div>
 
@@ -1166,7 +1191,13 @@ const TableAppCRM = () => {
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
-            <NewAppDialog OpenDialog={openNuevo} CloseDialog={onAppCreationDialogClose} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={false} />
+            {whatIsThisFor !== 6 ?
+                <NewAppDialog OpenDialog={openNuevo} CloseDialog={onAppCreationDialogClose} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={false} />
+                :
+                <NewAppDialog OpenDialog={openClientCreation} CloseDialog={(val) => OnDIalogCloses(val)} whatIsThisFor={6} RowDataToEdit={dataRowEdit} disableProspectSelector={true} />
+            }
+
+
             <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
     );

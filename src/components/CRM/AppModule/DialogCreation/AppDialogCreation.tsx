@@ -48,7 +48,8 @@ import {
     CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories, CreateMagynetNotification
     ,
     UpdateClient, UpdateEmpresa, UpdateContactoInEmpresaVentafiel,
-    UpdateAppForm
+    UpdateAppForm,
+    UpdateProductos
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -300,7 +301,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     //const [AppStatus, setAppStatus] = useState<number>(0)
     //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
     //const [seller, setSeller] = useState(defaultSellerId)
-    const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? 'AppCreation' : 'Cliente');
+    const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'Cliente');
 
     // del dialogo de creacion de clientes
 
@@ -320,7 +321,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     useEffect(() => {
         resetValidationErrors()
-        setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? 'AppCreation' : 'Cliente')
+        setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'Cliente');
         GetAppCategoriesAsync();
         GetProductsAsync();
         GetReservationTypesAsync();
@@ -411,7 +412,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 ContactName: RowDataToEdit?.primaryContactName || '',
                 ContactPhone: RowDataToEdit?.phoneNumber || '',
                 ContactEmail: RowDataToEdit?.principalContact?.correo || '',
-                SocialNetOrSiteLink: RowDataToEdit?.webPage || '',
+                SocialNetOrSiteLink: RowDataToEdit?.appForm?.paginaWeb || '',
                 AppName: RowDataToEdit?.appForm?.nombre || '',
                 AppCategory: RowDataToEdit?.appForm?.categoria || '',
                 AppWebLink: RowDataToEdit?.appForm?.paginaWeb || '',
@@ -426,9 +427,48 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             setProductsSelected(RowDataToEdit?.productsNames || [])
         }
 
-        // setProspectContactCode(contactCode)
+        if (whatIsThisFor === 6) {
 
-        //setmoduleFrom("App")
+            GetPais().then(response => {
+                setPais(response)
+            })
+
+            const productIds: string[] = []
+
+            RowDataToEdit?.productsIds?.forEach(productId => {
+
+                productIds.push(productId.toString())
+            })
+
+
+            setclientInformationForm({
+                ClientType: 1,
+                ClientCode: RowDataToEdit?.clientCode || '',
+                BusinessName: RowDataToEdit?.name || '',
+                BusinessRNC: RowDataToEdit?.vatRegistrationNumber || '',
+                BusinessAdress: RowDataToEdit?.address || '',
+                BusinessCountry: RowDataToEdit?.principalContact?.pais || '',
+                BusinessCity: RowDataToEdit?.principalContact?.ciudad || '',
+                BusinessState: RowDataToEdit?.principalContact?.estado || '',
+                BusinessPhone: RowDataToEdit?.phoneNumber || '',
+                BusinessEmail: RowDataToEdit?.email || '',
+                ContactName: RowDataToEdit?.primaryContactName || '',
+                ContactPhone: RowDataToEdit?.phoneNumber || '',
+                ContactEmail: RowDataToEdit?.principalContact?.correo || '',
+                SocialNetOrSiteLink: RowDataToEdit?.appForm?.paginaWeb || '',
+                AppName: RowDataToEdit?.appForm?.nombre || '',
+                AppCategory: RowDataToEdit?.appForm?.categoria || '',
+                AppWebLink: RowDataToEdit?.appForm?.paginaWeb || '',
+                AppInstagram: RowDataToEdit?.appInstagram || '',
+                AppShortDescription: RowDataToEdit?.appForm?.descripcionBreve || '',
+                AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
+                AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
+                ProductType: productIds || [],
+                ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+            })
+            setProductsSelected(RowDataToEdit?.productsNames || [])
+        }
+
         setOpen(OpenDialog);
     }, [OpenDialog, whatIsThisFor, RowDataToEdit])
 
@@ -520,7 +560,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     useEffect(() => {
-        if (whatIsThisFor !== 5) {
+        if (whatIsThisFor !== 5 && whatIsThisFor !== 6) {
 
             const nuevos = Products
                 .filter(prod =>
@@ -658,6 +698,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         if ((whatIsThisFor === 0 || whatIsThisFor === 5)) {
             isItValid = ValidateForm();
 
+        } else if (whatIsThisFor === 6) {
+            isItValid = ValidateFormApp();
         }
         else {
             isItValid = isFormValid();
@@ -867,6 +909,89 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
             }
+
+            if (whatIsThisFor === 6) {
+
+                const params = {
+                    ClientType: clientInformationForm.ClientType,
+                    ClientCode: clientInformationForm.ClientCode,
+                    BusinessName: clientInformationForm.BusinessName,
+                    BusinessRnc: clientInformationForm.BusinessRNC,
+                    BusinessAdress: clientInformationForm.BusinessAdress,
+                    BusinessCountry: clientInformationForm.BusinessCountry,
+                    BusinessCity: clientInformationForm.BusinessCity,
+                    BusinessState: clientInformationForm.BusinessState,
+                    BusinessPhone: clientInformationForm.BusinessPhone,
+                    BusinessEmail: clientInformationForm.BusinessEmail,
+                    ContactName: clientInformationForm.ContactName,
+                    ContactPhone: clientInformationForm.ContactPhone,
+                    ContactEmail: clientInformationForm.ContactEmail
+                }
+
+                const paramsForEmpresa = {
+                    Empresa: {
+                        ...params,
+                        EmpresaId: RowDataToEdit?.empresaId,
+                        ReservationType: clientInformationForm.ReservationType
+                    },
+                    ProductsSelected: ProductsSelectedId
+                }
+
+                const paramsForAppForm = {
+                    AppName: clientInformationForm.AppName,
+                    AppContactEmail: clientInformationForm.ContactEmail,
+                    AppSite: clientInformationForm.AppWebLink,
+                    AppCategory: clientInformationForm.AppCategory,
+                    AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
+                    AppShortDescription: clientInformationForm.AppShortDescription,
+                    AppDescription: clientInformationForm.AppDescription,
+                    AppLinkStore: "",
+                    EmpresaId: RowDataToEdit?.empresaId,
+                    AppInstagram: clientInformationForm.AppInstagram
+                }
+
+                let success = true
+                let successCount = 0
+                let message = ""
+
+                await UpdateProductos(paramsForEmpresa).then(() => {
+                    //success = true
+                    successCount++
+                    message += "\nProductos actualizados correctamente"
+                }).catch(() => {
+                    success = false
+                    message += "\nError al actualizar los productos"
+                })
+                await UpdateAppForm({ ...paramsForAppForm, AppName: RowDataToEdit?.appForm?.nombre }).then(() => {
+                    //success = true
+                    successCount++
+                    message += "\nApp actualizada correctamente"
+                }
+                ).catch(() => {
+                    success = false
+                    message += "\nError al actualizar la app"
+                }
+                )
+
+                if (success && successCount === 2) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: "Actualización exitosa",
+                        text: message
+                    })
+                }
+                else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: "Error en alguna de las actualizaciones",
+                        text: message
+                    })
+                }
+
+
+
+            }
+
 
             handleClose();
         }
@@ -1126,6 +1251,80 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         return isValid;
     }
 
+    const ValidateFormApp = () => {
+        let isValid = true
+        let firstErrorTab: string | null = null;
+
+        const newErrors = {
+            ClientType: '',
+            BusinessName: '',
+            BusinessRNC: '',
+            BusinessAdress: '',
+            BusinessCountry: '',
+            BusinessCity: '',
+            BusinessState: '',
+            BusinessPhone: '',
+            BusinessEmail: '',
+            ContactName: '',
+            ContactPhone: '',
+            ContactEmail: '',
+            SocialNetOrSiteLink: '',
+            AppName: '',
+            AppCategory: '',
+            AppWebLink: '',
+            AppShortDescription: '',
+            AppDescription: '',
+            AppPrivacyPolices: '',
+            AppInstagram: '',
+            ProductType: '',
+            ReservationType: ''
+        }
+
+        if (!clientInformationForm.AppCategory) {
+            newErrors.AppCategory = 'La Categoría de la Aplicación es Requerida'
+            isValid = false
+            firstErrorTab = firstErrorTab || "App";
+        }
+
+        if (!clientInformationForm.AppShortDescription) {
+            newErrors.AppShortDescription = 'La Descripción Corta de la Aplicación es Requerida'
+            isValid = false
+            firstErrorTab = firstErrorTab || "App";
+        }
+
+        if (!clientInformationForm.AppDescription) {
+            newErrors.AppDescription = 'La Descripción de la Aplicación es Requerida'
+            isValid = false
+            firstErrorTab = firstErrorTab || "App";
+        }
+
+        if (!clientInformationForm.AppPrivacyPolices) {
+            newErrors.AppPrivacyPolices = 'Las Políticas de Privacidad son Requeridas'
+            isValid = false
+            firstErrorTab = firstErrorTab || "App";
+        }
+
+        if (!clientInformationForm.AppInstagram) {
+            newErrors.AppInstagram = 'El link de instagram es Requerido'
+            isValid = false
+            firstErrorTab = firstErrorTab || "App";
+        }
+
+        if (!clientInformationForm.ProductType || clientInformationForm.ProductType.length === 0) {
+            newErrors.ProductType = 'El Tipo de Producto es Requerido'
+            isValid = false
+            firstErrorTab = firstErrorTab || "Product";
+        }
+
+        setValidationErrors(newErrors);
+
+        if (!isValid && firstErrorTab) {
+            setValue(firstErrorTab);
+        }
+
+        return isValid;
+    }
+
 
     const handleProductsChange = (event: ChangeEvent<HTMLInputElement>) => {
 
@@ -1201,7 +1400,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 aria-labelledby="customized-dialog-title"
                 open={open}
                 fullWidth
-                maxWidth={whatIsThisFor === 1 ? 'lg' : (whatIsThisFor === 0 || whatIsThisFor === 5) ? 'xl' : 'sm'}
+                maxWidth={whatIsThisFor === 1 ? 'lg' : (whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) ? 'xl' : 'sm'}
 
                 style={{ width: '100%' }}
             >
@@ -1212,6 +1411,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     {whatIsThisFor === 3 && TraduccionPages(params).AppModule.EliminarApp.Titulo}
                     {whatIsThisFor === 4 && TraduccionPages(params).AppModule.CambiarEstado.Titulo}
                     {whatIsThisFor === 5 && 'Editar Cliente'}
+                    {whatIsThisFor === 6 && 'Editar Aplicación'}
                 </DialogTitle>
                 <IconButton
                     aria-label="close"
@@ -1229,18 +1429,19 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     <Box sx={{ width: '100%', typography: 'body1' }}>
                         <TabContext value={value} >
                             <Box sx={{ borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'center' }} className='mb-5'>
-                                {(whatIsThisFor === 0 || whatIsThisFor === 5) &&
+                                {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) &&
                                     <TabList onChange={handleChange} aria-label="lab API tabs example" >
-                                        {(whatIsThisFor !== 0 && whatIsThisFor !== 5) && <Tab label="Creacion App" value="AppCreation" />}
-                                        <Tab label="Información del Cliente" value="Cliente" />
-                                        <Tab label="Información del Contacto" value="Contact" />
-                                        <Tab label="Información de la App" value="App" />
-                                        <Tab label="Información de Productos" value="Product" />
+                                        {(whatIsThisFor !== 0 && whatIsThisFor !== 5 && whatIsThisFor !== 6) && <Tab label="Creacion App" value="AppCreation" />}
+                                        {(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Cliente" value="Cliente" />}
+                                        {(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Contacto" value="Contact" />}
+                                        {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de la App" value="App" />}
+                                        {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de Productos" value="Product" />}
 
                                     </TabList>
                                 }
+
                             </Box>
-                            <TabPanel value="AppCreation">
+                            {whatIsThisFor !== 6 && <TabPanel value="AppCreation">
                                 {
                                     whatIsThisFor === 3 ?
                                         <>
@@ -1459,7 +1660,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 </Grid>
                                             </Box>
                                 }
-                            </TabPanel>
+                            </TabPanel>}
 
 
 
@@ -1677,7 +1878,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             <TabPanel value="Contact">
                                 <>
                                     <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                                        <Grid item xs={4}>
+                                        {whatIsThisFor !== 6 && <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactName}
                                                 fullWidth
@@ -1691,7 +1892,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     ContactName: e.target.value
                                                 }))}
                                             />
-                                        </Grid>
+                                        </Grid>}
                                         {/* <Grid item xs={3}>
                                             <CustomTextField
                                                 error={!!validationErros.SocialNetOrSiteLink}
@@ -1707,7 +1908,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 }))}
                                             />
                                         </Grid> */}
-                                        <Grid item xs={4}>
+                                        {whatIsThisFor !== 6 && <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactPhone}
                                                 fullWidth
@@ -1720,7 +1921,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     ContactPhone: e.target.value
                                                 }))}
                                             />
-                                        </Grid>
+                                        </Grid>}
                                         <Grid item xs={4}>
                                             <CustomTextField
                                                 error={!!validationErros.ContactEmail}
@@ -1742,18 +1943,19 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             <TabPanel value="App">
                                 <>
                                     <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                                        <Grid item xs={3}>
-                                            <CustomTextField
-                                                error={!!validationErros.AppName}
-                                                fullWidth
-                                                label={TraduccionPages(params).CRM.FormApp.AppName}
-                                                defaultValue={clientInformationForm.AppName}
-                                                helperText={validationErros.AppName || ''}
-                                                id='validation-error-helper-text'
-                                                value={clientInformationForm.AppName}
-                                                onChange={(e) => onChangingAppName(e.target.value)}
-                                            />
-                                        </Grid>
+                                        {whatIsThisFor !== 6 &&
+                                            <Grid item xs={3}>
+                                                <CustomTextField
+                                                    error={!!validationErros.AppName}
+                                                    fullWidth
+                                                    label={TraduccionPages(params).CRM.FormApp.AppName}
+                                                    defaultValue={clientInformationForm.AppName}
+                                                    helperText={validationErros.AppName || ''}
+                                                    id='validation-error-helper-text'
+                                                    value={clientInformationForm.AppName}
+                                                    onChange={(e) => onChangingAppName(e.target.value)}
+                                                />
+                                            </Grid>}
 
                                         <Grid item xs={3}>
                                             <CustomTextField
@@ -1786,8 +1988,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 style={{ width: '100%' }}
                                                 label='Tipo de App'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
                                                 size='small'
-                                                defaultValue={clientInformationForm.ReservationType}
-                                                value={clientInformationForm.ReservationType}
+                                                defaultValue={clientInformationForm?.ReservationType}
+                                                value={clientInformationForm?.ReservationType}
                                                 onChange={(e) => setclientInformationForm(prevForm => ({
                                                     ...prevForm,
                                                     ReservationType: e.target.value
@@ -1798,15 +2000,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 className='is-[250px]'
                                             >
 
-                                                <MenuItem value={'1'} >
+                                                <MenuItem value={'0'} >
                                                     Ventafiel-R
                                                     {/* {TraduccionPages(params).AppModule.Status_list[3]} */}
                                                 </MenuItem>
-                                                <MenuItem value={'2'} >
+                                                <MenuItem value={'1'} >
                                                     Ventafiel-PS
                                                     {/* {TraduccionPages(params).AppModule.Status_list[4]} */}
                                                 </MenuItem>
-                                                <MenuItem value={'3'} >
+                                                <MenuItem value={'2'} >
                                                     Ventafiel-ES
                                                     {/* {TraduccionPages(params).AppModule.Status_list[5]} */}
                                                 </MenuItem>
@@ -1966,13 +2168,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
                                                     </Grid>
                                                     <Grid item xs={3}>
-                                                        <Radio value={'1'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '1'} /> Reservacion Espacio
+                                                        <Radio value={'0'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '0'} /> Reservacion Espacio
                                                     </Grid>
                                                     <Grid item xs={3}>
-                                                        <Radio value={'2'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '2'} /> Reservacion Personal
+                                                        <Radio value={'1'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '1'} /> Reservacion Personal
                                                     </Grid>
                                                     <Grid item xs={3}>
-                                                        <Radio value={'3'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '3'} /> Reservacion Empresarial
+                                                        <Radio value={'2'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '2'} /> Reservacion Empresarial
                                                     </Grid>
 
 
