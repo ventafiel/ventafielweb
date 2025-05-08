@@ -64,23 +64,27 @@ const ThemeProvider = (props: Props) => {
 
   // Merge the primary color scheme override with the core theme
   const theme = useMemo(() => {
+    const primaryColorLight = settings.primaryColor as string || '#F1F1F1FF';
+
+    const primaryColorDark = settings.primaryColor as string || '#303030FF';
+
     const newColorScheme = {
       colorSchemes: {
         light: {
           palette: {
             primary: {
-              main: settings.primaryColor,
-              light: lighten(settings.primaryColor as string, 0.2),
-              dark: darken(settings.primaryColor as string, 0.1)
+              main: primaryColorLight,
+              light: lighten(primaryColorLight as string, 0.2),
+              dark: darken(primaryColorLight as string, 0.1)
             }
           }
         },
         dark: {
           palette: {
             primary: {
-              main: settings.primaryColor,
-              light: lighten(settings.primaryColor as string, 0.2),
-              dark: darken(settings.primaryColor as string, 0.1)
+              main: primaryColorDark,
+              light: lighten(primaryColorDark as string, 0.2),
+              dark: darken(primaryColorDark as string, 0.1)
             }
           }
         }

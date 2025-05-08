@@ -42,6 +42,8 @@ import type { Locale } from '@/configs/i18n'
 import OptionMenu from '@/@core/components/option-menu'
 import { getLocalizedUrl } from '@/utils/i18n'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { GetOperadores } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -111,26 +113,35 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
 
+  const values = JSON.parse(localStorage.getItem('Values')!)
+
+  const fetchData = async () => {
+    const res = await GetOperadores(values.empresaId);
+
+    setData(...[res])
+  }
+
 
   const UpdateStatus = async (row: any) => {
-    
+
     const params = {
       empresaid: InfoUser.empresaId,
-      status: (row.enable == true ? false : true),
-      Reservacion: row.id
+      status: (row.isEnable == true ? false : true),
+      Reservacion: row.Id
     }
 
-    console.log(params)
-    
-
-    // await UpdateReservacionDisponibleStatus(params)
+    await UpdateReservacionDisponibleStatus(params).then((res) => {
+      if (res) {
+        fetchData()
+      }
+    })
 
     // const dataRequest = await GetReservaciones_Disponible(params.empresaid)
 
     // setData(dataRequest)
   }
 
-  useEffect(()=> {
+  useEffect(() => {
     setData(tableData)
   }, [tableData, setData])
 
@@ -144,13 +155,13 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
       //   header: '',
       //   cell: () => 
       // }),
-      
+
       columnHelper.accessor('Id', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
         cell: ({ row }) => (
           <div>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div  style={{ display: 'inline-block', marginRight: '10px' }}>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
               <OptionMenu
                 iconClassName='text-[22px] text-textSecondary'
                 options={[
@@ -171,8 +182,8 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
               </OptionMenu>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
-            <div  style={{ display: 'inline-block', marginRight: '10px' }}>
-            <Typography color='text.primary' className='font-medium'>
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <Typography color='text.primary' className='font-medium'>
                 {row.original.Id}
               </Typography>
             </div>
@@ -183,7 +194,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-               {getAvatar({ avatar: row.original.Image_Url })}
+            {getAvatar({ avatar: row.original.Image_Url })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.Nombre}
@@ -227,7 +238,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div className='flex flex-col'>
-              <Typography  className='capitalize' color='text.primary'>
+              <Typography className='capitalize' color='text.primary'>
                 {row.original.FechaCreacion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
@@ -240,7 +251,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
-              <Switch color='primary' onClick={()=> UpdateStatus(row.original)} checked={row.original.isEnable}></Switch>
+              <Switch color='primary' onClick={() => UpdateStatus(row.original)} checked={row.original.isEnable}></Switch>
             </div>
           </div>
         )
@@ -320,14 +331,14 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
             >
               {TraduccionPages(params)?.botonExportar}
             </Button>
-            <Button 
-            color='primary'
-            startIcon={<i className='tabler-plus' />}
-            variant='contained'
-            className='is-full sm:is-auto'
-            href='Configuracion/AddOperarios'
+            <Button
+              color='primary'
+              startIcon={<i className='tabler-plus' />}
+              variant='contained'
+              className='is-full sm:is-auto'
+              href='Configuracion/AddOperarios'
             >
-            Crear Operario
+              Crear Operario
             </Button>
             {/* <Button
               variant='contained'
@@ -368,7 +379,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {table?.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
