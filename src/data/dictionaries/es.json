@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "Puntos" : "Puntos",
+    "Puntos": "Puntos",
     "Consumos": "Consumos",
     "Usuario": "Usuario",
     "Renta": "Renta",
@@ -1557,7 +1557,8 @@
       "Ver": "Ver",
       "Cambiar_estado": "Cambiar estado",
       "Modificar": "Modificar",
-      "Eliminar": "Eliminar"
+      "Eliminar": "Eliminar",
+      "Modify_products": "Administrar productos"
     },
     "Status_list": [
       "Todos",

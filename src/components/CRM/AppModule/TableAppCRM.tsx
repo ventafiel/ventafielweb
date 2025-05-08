@@ -460,7 +460,7 @@ const TableAppCRM = () => {
                                     }
                                 },
                                 {
-                                    text: 'Editar detalles de la aplicación ',
+                                    text: TraduccionPages(params).AppModule.Actions_Helper.Modify_products,
                                     icon: 'tabler-edit text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
