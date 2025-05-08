@@ -349,6 +349,46 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     setOpenEditDialog(true)
   }
 
+
+  // esta funcion cambia el estado del activo
+  const handleToggleStatus = async (activo: Activo) => {
+    setSelectedActivo(activo)
+
+    // verifica si esta activo o inactivo ,si esta activo envia H para que el backend entienda que es inactivo
+    const modalidadRenta = activo.estado === 'Activo' ? 'H' : 'Disponible' // puse una H porque eso espera el backend ,HAY QUE ARREGLARLO
+
+    const updateParams = {
+      id: activo.id,
+      empresaId: empresaId,
+      nombre: activo.nombre,
+      codigoSerial: activo.numero,
+      referenciaPlaca: '',
+      descripcion: activo.descripcion,
+      precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
+      modalidadRenta: modalidadRenta,
+      minimoRenta: 0,
+      categoriaActivoId: 2,
+      categoriaName: activo.categoria,
+      imagenUrl: activo.avatar || '',
+  }
+
+  try {
+    await PutActivoUpdate(updateParams)
+
+    const updatedActivo: Activo = {
+      ...activo,
+      estado: modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
+    }
+
+    setActivos((prev) =>
+      prev.map((a) => (a.id === updatedActivo.id ? updatedActivo : a))
+    )
+  } catch (error) {
+    console.error('Error al cambiar el estado del activo:', error)
+  }
+  }
+
+
   const handleViewActivo = (id: number) => {
     fetchActivoDetails(id)
   }
@@ -503,6 +543,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         onDelete={handleDeleteActivo}
         onEdit={handleEditActivo}
         onView={handleViewActivo}
+        onToggleStatus={handleToggleStatus}
       />
     </div>
   )

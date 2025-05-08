@@ -29,6 +29,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
 import BlockIcon from '@mui/icons-material/Block'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 
 export type Activo = {
   id: number
@@ -59,9 +60,10 @@ interface ActivosTableProps {
   onDelete: (id: number) => Promise<void>
   onEdit: (activo: Activo) => void
   onView: (id: number) => void 
+  onToggleStatus: (activo: Activo) => void
 }
 
-const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, error, onDelete, onEdit, onView }) => {
+const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, error, onDelete, onEdit, onView , onToggleStatus}) => {
   const [globalFilter, setGlobalFilter] = useState(searchTerm)
 
   const [menuState, setMenuState] = useState<{
@@ -110,8 +112,10 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
       case 'Calendario':
         //console.log(`Calendario para activo con ID ${rowId}`)
         break
-      case 'Desactivar':
-        //console.log(`Desactivar activo con ID ${rowId}`)
+      case 'Activar':     // estos case son para el mismo boton de activar y desactivar
+      case 'Desactivar':  // hacen la misma funcion pero con un texto diferente
+        onToggleStatus(rowData)
+
         break
       default:
         break
@@ -129,12 +133,16 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
           const rowId = row.original.id
           const rowData = row.original
 
+          const isActivo = rowData.estado === 'Activo';
+          const toggleText = isActivo ? 'Desactivar' : 'Activar';
+          const icon = isActivo ? <BlockIcon fontSize="small" /> : <CheckCircleIcon fontSize="small" />;
+
           const options = [
             { text: 'Ver', icon: <VisibilityIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
             { text: 'Editar', icon: <EditIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
             { text: 'Eliminar', icon: <DeleteIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
             { text: 'Calendario', icon: <CalendarTodayIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
-            { text: 'Desactivar', icon: <BlockIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Desactivar', rowId, rowData) } },
+            { text: toggleText, icon: icon , menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
           ]
 
           return (
