@@ -1481,6 +1481,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                         <MenuItem value={4} >
                                                             {TraduccionPages(params).AppModule.Status_list[10]}
                                                         </MenuItem>
+                                                        <MenuItem value={10} >
+                                                            {TraduccionPages(params).AppModule.Status_list[11]}
+                                                        </MenuItem>
                                                         <MenuItem value={2} >
                                                             {TraduccionPages(params).AppModule.Status_list[4]}
                                                         </MenuItem>
@@ -1649,7 +1652,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                     </Grid>
                                                     {
                                                         whatIsThisFor === 1 &&
-
 
                                                         <Grid item xs={12}>
                                                             <TableHistoryStatusApp dataAppStatusHistory={[...DataAppStatusHistory]} />

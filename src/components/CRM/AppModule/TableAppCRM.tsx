@@ -739,6 +739,25 @@ const TableAppCRM = () => {
                                     </>
                                 )
                             }
+                            {
+                                row.original.appStatus === 10 &&
+                                (
+                                    <>
+
+                                        <Chip sx={{
+                                            height: 'auto',
+                                            '& .MuiChip-label': {
+                                                display: 'block',
+                                                whiteSpace: 'normal',
+
+                                            },
+                                        }} label={TraduccionPages(params).AppModule.Status_list[11]} style={{
+                                            backgroundColor: "#ffe043",
+                                            color: "black"
+                                        }} variant='tonal' />
+                                    </>
+                                )
+                            }
 
                         </div>
                     </div>
