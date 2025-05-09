@@ -135,6 +135,46 @@ export const UpdateEmpresa = async params => {
   }
 }
 
+export const UpdateProductos = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateProductos`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        Empresa: {
+          empresaid: params.Empresa.EmpresaId,
+          rnc: params.Empresa.BusinessRnc,
+          nombre: params.Empresa.BusinessName,
+          direccion1: params.Empresa.BusinessAdress,
+          direccion2: params.Empresa.BusinessState,
+          direccion3: params.Empresa.BusinessPhone,
+          rncreal: params.Empresa.BusinessRnc,
+          pais: params.Empresa.BusinessCountry,
+          estado: params.Empresa.BusinessState,
+          ciudad: params.Empresa.BusinessCity,
+          Telofono: params.Empresa.BusinessPhone,
+          email: params.Empresa.BusinessEmail,
+          clientCode: params.Empresa.ClientCode,
+
+          reservationType: params.Empresa.ReservationType
+        },
+        productsSelected: params.ProductsSelected
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+
+    //contactCode: params.Empresa.ContactCode,
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const DisableClient = async params => {
   try {
     const response = await fetch(`${MagyNetApi}/customers/DisableCustomerInNavision`, {

@@ -1123,7 +1123,7 @@
       "precio": "Price"
     },
     "ConfiguracionServicios": {
-      "Unidad" : "Unit",
+      "Unidad": "Unit",
       "botonCrear": "Create Service",
       "botonModificar": "Modify Service",
       "botonGuardar": "Save",
@@ -1561,7 +1561,8 @@
       "Ver": "View",
       "Cambiar_estado": "Change status",
       "Modificar": "Modify",
-      "Eliminar": "Delete"
+      "Eliminar": "Delete",
+      "Modify_products": "Manage products"
     },
     "Status_list": [
       "All items",

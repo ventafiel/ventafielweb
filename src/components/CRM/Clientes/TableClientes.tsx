@@ -345,6 +345,20 @@ const TableCRM = () => {
         ),
         enableSorting: false
       }),
+      columnHelper.accessor('empresaId', {
+        header: 'Id Empresa',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Grid item xs={12}>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.empresaId}
+                </Typography>
+              </Grid>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('name', {
         header: 'Cliente',
         cell: ({ row }) => (

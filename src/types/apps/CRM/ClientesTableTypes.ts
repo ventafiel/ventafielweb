@@ -26,6 +26,7 @@ export type ClientesTableTypes = {
   principalContact?: PrincipalContact
   appForm?: AppForm
   productsIds?: number[]
+  empresaId?: number
 }
 
 type PrincipalContact = {

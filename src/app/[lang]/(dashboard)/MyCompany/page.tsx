@@ -1,5 +1,5 @@
 'use client'
-import { Box, Tab, Tabs } from '@mui/material'
+import { Box, Tab, Tabs, Typography } from '@mui/material'
 import { useAtom } from 'jotai';
 import { moduleFromAtom } from '@/components/CRM/AppModule/Atoms';
 import FormCompany from '@/components/MyCompanyComponets/FormCompany'
@@ -70,9 +70,12 @@ export default function MyCompany() {
     setValue(newValue)
   }
 
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
+
   return (
     <div>
       <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '1000px' }}>
+        <Typography variant='h6' sx={{ float: 'right' }}>ID EMPRESA: {InfoUser.empresaId}</Typography>
         <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
           <Tab label='Generales' {...a11yProps(0)} />
           {/* <Tab
@@ -108,6 +111,7 @@ export default function MyCompany() {
             }}
           />
         </Tabs>
+
       </Box>
       <CustomTabPanel value={value} index={0}>
         <FormCompany params={useParams()} />
