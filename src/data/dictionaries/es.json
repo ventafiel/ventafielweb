@@ -1571,7 +1571,8 @@
       "Producción IOS",
       "Prueba Google + IOS",
       "Producción Google + IOS",
-      "personalizado"
+      "personalizado",
+      "Subida a QA"
     ],
     "AppStoresInfo": {
       "Google": {

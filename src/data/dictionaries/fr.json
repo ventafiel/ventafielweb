@@ -1562,13 +1562,14 @@
       "Non démarré",
       "En cours de conception",
       "En personnalisation",
-      "Essayez Google",
-      "GoogleProduction",
-      "Test iOS",
-      "Production IOS",
-      "Essayez Google + IOS",
-      "Production Google + IOS",
-      "personnalisé"
+      "Essai Google",
+      "Production Google",
+      "Essai iOS",
+      "Production iOS",
+      "Essai Google + iOS",
+      "Production Google + iOS",
+      "Personnalisé",
+      "Téléchargé sur QA"
     ],
     "AppStoresInfo": {
       "Google": {
