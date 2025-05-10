@@ -24,6 +24,10 @@ import { InsertProspecto/*, GetVendedorById */ } from '@/libs/CRMApi/ProspectosR
 // import FiltroTipoPlan from './FiltroTipoPlan'
 import ProspectoForm from './components/prospectoForms'
 import Swal from 'sweetalert2'
+import { prospectoHasError } from './components/atom'
+import { useAtom } from 'jotai'
+import { Alert } from '@mui/material'
+import { useState } from 'react'
 
 
 type PropCreate = {
@@ -39,7 +43,9 @@ type PropCreate = {
 
 const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCreate) => {
 
-
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   const handlerClose = () => {
     onClose()
@@ -59,16 +65,24 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCr
   //     setVendedores([response])
   //   })
   // }, [valor.sellerId])
-
+  const [, setProspectoHasError] = useAtom(prospectoHasError);
 
   const handlerSubmit = async (_newProspecto: any) => {
-    InsertProspecto(_newProspecto).then(() => {
-      Swal.fire({
-        icon: 'success',
-        title: 'Prospecto',
-        preConfirm: () => onCloseUpdate(),
-        text: 'Prospecto creado con exito'
-      })
+    InsertProspecto(_newProspecto).then((res) => {
+      if (typeof res === 'object') {
+        Swal.fire({
+          icon: 'success',
+          title: 'Prospecto',
+          preConfirm: () => onCloseUpdate(),
+          text: 'Prospecto creado con exito'
+        })
+        setProspectoHasError(false);
+      } else if (typeof res === 'string') {
+        setProspectoHasError(true);
+
+        setAlert({ message: res, severity: 'warning' })
+      }
+
 
     })
       .catch((error) => {
@@ -87,9 +101,32 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCr
     onClose()
   }
 
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
+
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
