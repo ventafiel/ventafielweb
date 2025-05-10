@@ -48,7 +48,7 @@ export const InsertSolicitud = async params => {
   } */
 
   try {
-    const response = await fetch(`http://localhost:44382/api/Solicitudes/Ventafiel/NewSolicitud`, {
+    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/Ventafiel/NewSolicitud`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`
