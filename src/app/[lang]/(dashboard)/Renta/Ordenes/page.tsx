@@ -33,7 +33,6 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrdenes } from '@/libs/Renta/ordenes'
 
 // Type Imports
 // import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -58,6 +57,8 @@ import type { ThemeColor } from '@/@core/types'
 import type { OrdenRenta } from '@/types/apps/Renta/Clientes'
 import OptionMenu from '@/@core/components/option-menu'
 import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
+import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
+import { GetOrdenes } from '@/libs/Renta/ordenes'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -100,6 +101,7 @@ const TableSupport = () => {
     const [rows, setRows] = useState(10)
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
+    const [create, setCreate] = useState<boolean>(false)
     const [globalFilter, setGlobalFilter] = useState('')
 
     const [filtros, setFiltros] = useState({
@@ -438,6 +440,25 @@ const TableSupport = () => {
         }
     };
 
+    const refreshData = async () => {
+        await fetchData();
+        setCreate(false);
+    }
+
+   
+
+    const handleOnClick = () => {
+        setCreate(true)
+      }
+    
+      const handleClose = () => {
+        setCreate(false)
+      }
+
+
+
+
+
     const fetchdatacard = async () => {
         try {
             const response = await ReporteConsumosTarjetasCards(paramsCard);
@@ -507,6 +528,8 @@ const TableSupport = () => {
 
     return (
         <div>
+            <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
+
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
                     {data2.map((item, index) => (
@@ -586,7 +609,13 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
+                    <Button
+                            variant='contained'
+                            onClick={handleOnClick}
+                        >
+                            + Crear Orden
+                        </Button>    
+                           
                         <Button
                             variant='contained'
                             onClick={fetchData}
