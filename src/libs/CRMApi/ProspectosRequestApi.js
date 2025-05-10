@@ -78,13 +78,15 @@ export const InsertProspecto = async params => {
   }
 
   try {
-    await fetch(`${CrmApi}/CRM/InsertProspecto`, {
+    const res = await fetch(`${CrmApi}/CRM/InsertProspecto`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(data)
     })
+
+    return res.json()
   } catch (error) {
     throw new Error(error)
   }
@@ -164,8 +166,7 @@ export const GetProspectsCards = async params => {
       body: JSON.stringify({
         companyCode: params.companyCode,
         TypePlan: params.typePlan,
-        sellerId: params.sellerId,
-
+        sellerId: params.sellerId
       })
     })
 
@@ -183,7 +184,6 @@ export const GetProspectsCards = async params => {
     throw new Error(error.message)
   }
 }
-
 
 export const PropecsCardsSup = async params => {
   try {
@@ -197,7 +197,6 @@ export const PropecsCardsSup = async params => {
         TypePlan: params.typePlan,
         sellerId: params.sellerId,
         IsSupervisor: params.IsSupervisor
-        
       })
     })
 
@@ -216,12 +215,14 @@ export const PropecsCardsSup = async params => {
   }
 }
 
-
-export const GetCommisionUsingProspect = async (params) => {
+export const GetCommisionUsingProspect = async params => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetCommisionUsingProspect?VendorCode=${params.VendorCode}&VendorCodeTo=${params.VendorCodeTo}&IsSupervisor=${params.IsSupervisor? params.IsSupervisor:false}`, {
-      method: 'GET'
-    })
+    const response = await fetch(
+      `${CrmApi}/CRM/Vendedores/GetCommisionUsingProspect?VendorCode=${params.VendorCode}&VendorCodeTo=${params.VendorCodeTo}&IsSupervisor=${params.IsSupervisor ? params.IsSupervisor : false}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return await response.json()
   } catch (error) {

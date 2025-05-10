@@ -140,7 +140,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       reference: String(formData.reference),
       contactCode: String(valor.contactCode == "" ? 'C00004028' : valor.contactCode),
       sellerId: String(valor.sellerId),
-      file: formData.file
+      file: formData.file,
+      userID: String(valor.usuarioid),
     }
 
     setOpen(false)

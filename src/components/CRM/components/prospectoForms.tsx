@@ -11,6 +11,8 @@ import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { FormDataType } from '@/types/apps/CRM/ProspectFormTypes'
 import CustomSelectSellers from '../CustomSelectSellers'
+import { useAtom } from 'jotai'
+import { prospectoHasError } from './atom'
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -179,7 +181,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
   });
 
-
+  const [prospectoError,] = useAtom(prospectoHasError);
 
   const onSubmit = async (data: FormDataType) => {
     const isValid = await trigger()
@@ -208,10 +210,14 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         SucursalesAmount: data.SucursalesAmount
       }
 
-      handlerUpdateOrInsert(params)
 
-      handlerCloseUpdate()
-      reset()
+      await handlerUpdateOrInsert(params)
+
+      if (!prospectoError) {
+        handlerCloseUpdate()
+        reset()
+      }
+
     }
   }
 
