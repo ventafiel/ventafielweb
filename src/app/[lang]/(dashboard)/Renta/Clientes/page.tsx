@@ -418,7 +418,12 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
+                        <Button
+                            variant='contained'
+                            onClick={fetchData}
+                        >
+                            Crear Cliente
+                        </Button>            
                         <Button
                             variant='contained'
                             onClick={fetchData}
