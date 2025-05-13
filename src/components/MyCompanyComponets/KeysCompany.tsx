@@ -30,7 +30,7 @@ const KeysCompany = ({ params }: { params: any }) => {
     UberSupplierKey: '',
     CardNetClientKey: '',
     CardNeSupplierlientKey: '',
-    PayPalClientKey: '',
+    PayPalClientKey: '', 
     PayPalSupplierKey: '',
     EmpresaId: valor.empresaId
   }
@@ -55,8 +55,8 @@ const KeysCompany = ({ params }: { params: any }) => {
           UberSupplierKey: fetchedData.UberSupplierKey || '',
           CardNetClientKey: fetchedData.CardNetClientKey || '',
           CardNeSupplierlientKey: fetchedData.CardNeSupplierlientKey || '',
-          PayPalClientKey: fetchedData.PayPalClientKey || '',
-          PayPalSupplierKey: fetchedData.PayPalSupplierKey || '',
+          PayPalClientKey: '', 
+          PayPalSupplierKey: '',
           EmpresaId: valor.empresaId
         })
       }
