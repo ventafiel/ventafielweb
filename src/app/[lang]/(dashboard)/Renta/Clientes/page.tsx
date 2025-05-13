@@ -265,6 +265,11 @@ const TableSupport = () => {
             setTotal(0);
         }
     };
+    
+    const handleCreateClient = () => {
+        // Aquí puedes agregar la lógica para crear un nuevo cliente
+        console.log('Crear Cliente');
+    };
 
     const fetchdatacard = async () => {
 
@@ -420,7 +425,7 @@ const TableSupport = () => {
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                         <Button
                             variant='contained'
-                            onClick={fetchData}
+                            onClick={handleCreateClient}
                         >
                             Crear Cliente
                         </Button>            
