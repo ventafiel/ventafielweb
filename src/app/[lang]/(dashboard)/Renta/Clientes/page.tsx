@@ -59,6 +59,7 @@ import type { ThemeColor } from '@/@core/types'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetClientesRenta } from '@/libs/Renta/ordenes'
 import type { Clientes } from '@/types/apps/Renta/Clientes'
+import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
 
 
 declare module '@tanstack/table-core' {
@@ -103,6 +104,8 @@ const TableSupport = () => {
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
     const [globalFilter, setGlobalFilter] = useState('')
+    const [create, setCreate] = useState<boolean>(false)
+    
 
     const [filtros, setFiltros] = useState({
         busqueda: '',
@@ -266,10 +269,18 @@ const TableSupport = () => {
         }
     };
     
+    const refreshData = async () => {
+        await fetchData();
+        setCreate(false);
+    }
+
     const handleCreateClient = () => {
-        // Aquí puedes agregar la lógica para crear un nuevo cliente
-        console.log('Crear Cliente');
+        setCreate(true)
     };
+
+    const handleClose = () => {
+        setCreate(false)
+      }
 
     const fetchdatacard = async () => {
 
@@ -343,7 +354,8 @@ const TableSupport = () => {
 
     return (
         <div>
-
+            <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
+            
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
                     {data2.map((item, index) => (

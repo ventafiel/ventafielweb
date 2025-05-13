@@ -71,6 +71,29 @@ const DialogCreateActivo: React.FC<Props> = ({ open, onClose, Refrescardata }) =
       <DialogTitle>Crear Activo</DialogTitle>
       <DialogContent>
         <Grid container spacing={2} mt={1}>
+          {/* Cliente ID y Activo ID */}
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="Cliente ID"
+              name="clienteId"
+              type="number"
+              value={formData.clienteId}
+              onChange={handleChange}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="Activo ID"
+              name="activoId"
+              type="number"
+              value={formData.activoId}
+              onChange={handleChange}
+            />
+          </Grid>
+
+          {/* Desde y Hasta */}
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
@@ -93,6 +116,8 @@ const DialogCreateActivo: React.FC<Props> = ({ open, onClose, Refrescardata }) =
               InputLabelProps={{ shrink: true }}
             />
           </Grid>
+
+          {/* Monto y Descuento */}
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
@@ -113,6 +138,8 @@ const DialogCreateActivo: React.FC<Props> = ({ open, onClose, Refrescardata }) =
               onChange={handleChange}
             />
           </Grid>
+
+          {/* Factura y Estatus */}
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
@@ -135,6 +162,8 @@ const DialogCreateActivo: React.FC<Props> = ({ open, onClose, Refrescardata }) =
               <MenuItem value="RESERVADA">RESERVADA</MenuItem>
             </TextField>
           </Grid>
+
+          {/* Notas */}
           <Grid item xs={12}>
             <TextField
               fullWidth
@@ -148,6 +177,7 @@ const DialogCreateActivo: React.FC<Props> = ({ open, onClose, Refrescardata }) =
           </Grid>
         </Grid>
       </DialogContent>
+
       <DialogActions>
         <Button onClick={onClose}>Cancelar</Button>
         <Button onClick={handleSave} variant="contained" color="primary">
