@@ -463,3 +463,39 @@ export const CreateMagynetNotification = async params => {
     throw new Error(error)
   }
 }
+
+export const CrearSolicitudMercadeo = async params => {
+  try {
+    const response = await fetch(
+      `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=10&CompanySelected=TB`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          Descripcion: `<h3><strong>Generales de la aplicación</strong></h3><p><br></p><p><strong>Nombre de la aplicación:</strong> ${params.appName}</p><p><strong>Nombre de prospecto:</strong> ${params.prospecto}</p><p><strong>Vendedor:</strong> ${params.vendedor}</p><p><strong>Creador de la aplicación:</strong> ${params.creadoPor}</p><p><br></p>`,
+          Tipo: 388,
+          Responsable: 0,
+          Status: 0,
+          Supervisor: 37,
+          Valoracion: 0,
+          Company: 'TB',
+          UserCreator: 37,
+          Attachment: null,
+          DescriptionShort: `${params.appName} - Creación de aplicación, personalización.`,
+          PaymentDate: null,
+          DirectionsTI: 1,
+          DirecctionID: 41,
+          DepartmentId: 51
+        })
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+  } catch (error) {
+    throw new Error(error)
+  }
+}

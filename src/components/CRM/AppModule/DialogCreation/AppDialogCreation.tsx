@@ -49,7 +49,8 @@ import {
     ,
     UpdateClient, UpdateEmpresa, UpdateContactoInEmpresaVentafiel,
     UpdateAppForm,
-    UpdateProductos
+    UpdateProductos,
+    CrearSolicitudMercadeo
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -729,6 +730,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         contactCode: client.Primary_Contact_No
                     }
 
+                    await CrearSolicitudMercadeo({
+                        creadoPor: valor.empresaName,
+                        vendedor: clientInformationForm.ContactName,
+                        prospecto: clientInformationForm.BusinessName,
+                        appName: clientInformationForm.AppName
+                    })
+
                     const NewNoticficationParams = {
                         Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
                         RelatedEntityID: `Odigo Cliente: ${client.No}`,
@@ -737,6 +745,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     }
 
                     await CreateMagynetNotification(NewNoticficationParams)
+
+                    await CrearSolicitudMercadeo({
+                        creadoPor: valor.empresaName,
+                        vendedor: clientInformationForm.ContactName,
+                        prospecto: clientInformationForm.BusinessName,
+                        appName: clientInformationForm.AppName
+                    })
 
                     await fn_CreateEmpresaInVentafiel(clientParams)
                 })
