@@ -149,7 +149,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('action', {
-        header: 'Action',
+        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Accion,
         cell: ({ row }) => (
           <div className='flex items-center'>
             <OptionMenu
@@ -158,7 +158,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
               tourClass='step-5'
               options={[
                 {
-                  text: row.original.status == 'INA' ? 'Activar' : 'Desactivar',
+                  text: row.original.status == 'INA' ? TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.activar : TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.desactivar,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -176,7 +176,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                   }
                 },
                 {
-                  text: 'Cancelar tarjeta',
+                  text: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.desactivaTarjeta,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -190,7 +190,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                   }
                 },
                 {
-                  text: 'Modificar información',
+                  text: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.ModificarInformacion,
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
