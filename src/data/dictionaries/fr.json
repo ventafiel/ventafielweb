@@ -367,6 +367,11 @@
         "AñadirCliente": "Ajouter un client"
       },
       "Tablas": {
+        "ModificarInformacion": "Modifier les informations",
+        "desactivaTarjeta": "Anunler la carte",
+        "activar": "Activer",
+        "desactivar": "Désactiver",
+        "Accion":"Action",
         "#Tarjeta": "#Carte",
         "Balance": "Solde",
         "Estado": "État",
@@ -924,6 +929,11 @@
         "Noseencontroningunregistro": "Aucun enregistrement trouvé"
       },
       "Clientes": {
+        "si":"Oui",
+        "no":"Non",
+        "direccion":"Adresse",
+        "telefono": "Téléphone",
+        "correo":"Adresse Électronique",
         "ID": "ID",
         "Nombre": "Nom",
         "TarjetaId": "ID de Carte",

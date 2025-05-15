@@ -369,6 +369,11 @@
         "AñadirCliente": "Añadir Cliente"
       },
       "Tablas": {
+        "ModificarInformacion": "Modificar Informacion",
+        "desactivaTarjeta": "Cancelar Tarjeta",
+        "activar": "Activar",
+        "desactivar": "Desactivar",
+        "Accion" : "Accion",
         "#Tarjeta": "#Tarjeta",
         "Balance": "Balance",
         "Estado": "Estado",
@@ -926,6 +931,11 @@
         "Noseencontroningunregistro": "No se encontro ningun registro"
       },
       "Clientes": {
+        "si": "Si",
+        "no": "No",
+        "direccion":"direccion",
+        "telefono":"Telefono",
+        "correo":"Correo Electrónico",
         "ID": "ID",
         "Nombre": "Nombre",
         "TarjetaId": "Tarjeta ID",

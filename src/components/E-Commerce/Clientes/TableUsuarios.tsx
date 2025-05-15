@@ -309,7 +309,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                 )
             }),
             columnHelper.accessor('correo', {
-                header: 'Correo',
+                header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Correo,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col'>
@@ -321,7 +321,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                 )
             }),
             columnHelper.accessor('telefono', {
-                header: 'Telefono',
+                header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.telefono,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col'>
@@ -333,7 +333,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                 )
             }),
             columnHelper.accessor('direccion', {
-                header: 'Direccion',
+                header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.direccion,
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col'>
@@ -355,9 +355,9 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                         <div className='flex flex-col'>
                             <Typography color='text.primary' className='font-medium'>
                                 {row.original.isEnable === true ? (
-                                    <Chip label='Si' color='success' size='small' variant='tonal' />
+                                    <Chip label={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.si} color='success' size='small' variant='tonal' />
                                 ) : row.original.isEnable === false ? (
-                                    <Chip label='No' color='secondary' size='small' variant='tonal' />
+                                    <Chip label={TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.no} color='secondary' size='small' variant='tonal' />
                                 ) : (
                                     <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
                                 )}
