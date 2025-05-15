@@ -368,6 +368,11 @@
         "AñadirCliente": "Add Client"
       },
       "Tablas": {
+        "ModificarInformacion": "Modify Information",
+        "desactivaTarjeta": "Cancel Card",
+        "activar": "Activate",
+        "desactivar": "Deactivate",
+        "Accion": "Action",
         "#Tarjeta": "#Card",
         "Balance": "Balance",
         "Estado": "State",
@@ -925,6 +930,11 @@
         "Noseencontroningunregistro": "No records found"
       },
       "Clientes": {
+        "si": "Yes",
+        "no": "No",
+        "direccion":"Address",
+        "telefono":"Phone Number",
+        "correo": "Email",
         "ID": "ID",
         "Nombre": "Name",
         "TarjetaId": "Card ID",
