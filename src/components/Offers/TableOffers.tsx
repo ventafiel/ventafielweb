@@ -389,7 +389,7 @@ const TableOffers = ({ tableData }: Props) => {
         header: 'FECHA DE PUBLICACIÓN', //TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
         cell: ({ row }) => (
           <Typography>
-            {row.original.fecha_fin ? format(new Date(row.original.fecha_fin), 'dd/MM/yyyy') : 'No disponible'}
+            {row.original.fecha_fin ? format(new Date(row.original.fecha_fin), 'dd/MM/yyyy') : 'Sin fecha programada'}
           </Typography>
 
           // <div className='flex items-center gap-3'>
@@ -408,7 +408,7 @@ const TableOffers = ({ tableData }: Props) => {
         header: 'FECHA DE CREACIÓN', // TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Pago,
         cell: ({ row }) => (
           <Typography>
-            {row.original.fecha_inicio ? format(new Date(row.original.fecha_inicio), 'dd/MM/yyyy') : 'No disponible'}
+            {row.original.fecha_inicio ? format(new Date(row.original.fecha_inicio), 'dd/MM/yyyy') : 'Sin fecha programada'}
           </Typography>
         )
       }),
