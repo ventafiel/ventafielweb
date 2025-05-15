@@ -42,6 +42,7 @@ export const InsertSolicitud = async params => {
   formData.append('contactCode', params.contactCode)
   formData.append('salesPersoneCode', params.sellerId)
   formData.append('userID', params.userID)
+  formData.append('IsVentafiel', 1)
 
   /* if (params.file) {
     formData.append('file', params.file[0])
