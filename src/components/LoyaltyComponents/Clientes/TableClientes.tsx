@@ -661,14 +661,6 @@ const ClientesListTable = ({ params }: Props) => {
               className='is-[250px] step-3'
             />
             {/* <Button onClick={() => setIsOpen(true)}>Tour</Button> */}
-            <Button
-              variant='tonal'
-              startIcon={<i className='tabler-search' />}
-              className='is-full sm:is-auto'
-              onClick={handleClick}
-            >
-              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-            </Button>
             <div className='step-4'>
               <Buttonexport data={data} />
             </div>
