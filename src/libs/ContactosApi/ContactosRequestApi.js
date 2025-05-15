@@ -52,7 +52,7 @@ export const GetContacts = async params => {
 
 export const GetRequest = async params => {
   try {
-    const response = await fetch(`${SoporteApI}/Soporte/getsupportrequest?clientcode=${params}`, {
+    const response = await fetch(`${SoporteApI}/Soporte/getsupportrequest?clientcode=${params}&isVentafiel=1`, {
       method: 'GET'
     })
 
