@@ -172,8 +172,8 @@ function Listado() {
         categoriaid: prev?.categoriaid ?? 0,
         descripcion: prev?.descripcion ?? '',
 
-        // fecha_inicio: prev?.fecha_inicio ?? new Date(),
-        // fecha_fin: prev?.fecha_fin ?? new Date(),
+        fecha_inicio: prev?.fecha_inicio ?? new Date(),
+        fecha_fin: prev?.fecha_fin ?? new Date(),
         img1: prev?.img1 ?? '',
         estado: prev?.estado ?? '',
         nombre: prev?.nombre ?? '',
@@ -367,7 +367,7 @@ function Listado() {
         </Grid>
 
         {filtereddata.length > 0 ? (
-          filtereddata.map(
+          [...filtereddata].reverse().map(
             categoryData =>
               categoryData.estado == 'ACT' && (
                 <Card key={categoryData.id} style={{ marginBottom: '20px' }}>
