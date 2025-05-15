@@ -345,7 +345,6 @@ function Listado() {
                   label={
                     <StyledButton selected={viewFormat === 'Table'} onClick={() => setSwitcher('Table')}>
                       <i className='tabler-list' />
-                      {/* <i className='iconify' data-icon="'tabler-list" data-width='40' data-height='40'></i> */}
                     </StyledButton>
                   }
                 />
@@ -355,44 +354,16 @@ function Listado() {
                   label={
                     <StyledButton selected={viewFormat === 'Cards'} onClick={() => setSwitcher('Cards')}>
                       <i className='tabler-layout-dashboard' />
-                      {/* <i className='iconify' data-icon="'tabler-layout-dashboard" data-width='40' data-height='40'></i> */}
                     </StyledButton>
                   }
                 />
               </ButtonGroup>
             </RadioGroup>
 
-            {/* <ToggleButtonGroup
-            size='small'
-            exclusive
-            value={viewFormat}
-            onChange={handleviewFormat}
-            aria-label='text alignment'
-          >
-            <ToggleButton value='Table' aria-label='left aligned'>
-              <i className='ic-round-list' />
-            </ToggleButton>
-            <ToggleButton value='Cards' aria-label='center aligned'>
-              <i className='ph-squares-four-bold' />
-            </ToggleButton>
-          </ToggleButtonGroup> */}
-
             <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
               <i className='tabler-circle-plus' />
             </Button>
           </Grid>
-          {/* <RadioGroup
-            row
-            aria-labelledby='demo-row-radio-buttons-group-label'
-            name='controlled-radio-buttons-group'
-            value={viewFormat}
-            onChange={handleviewFormat}
-          >
-            <ButtonGroup>
-              <FormControlLabel value='Table' control={<Radio />} label='ic-round-list' />
-              <FormControlLabel value='Cards' control={<Radio />} label='ph-squares-four-bold' />
-            </ButtonGroup>
-          </RadioGroup> */}
         </Grid>
 
         {filtereddata.length > 0 ? (
@@ -420,9 +391,7 @@ function Listado() {
                                   icon: 'tabler-circle-plus text-[22px]',
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: () => handleClickOpenOportunidad(null, categoryData.id) //{
-                                    //handleClickOpen(row.original, 1)
-                                    //}
+                                    onClick: () => handleClickOpenOportunidad(null, categoryData.id)
                                   }
                                 },
                                 {
@@ -430,9 +399,7 @@ function Listado() {
                                   icon: 'tabler-edit text-[22px]',
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: () => handleClickOpen(categoryData, 1) //{
-                                    //handleClickOpen(row.original, 1)
-                                    //}
+                                    onClick: () => handleClickOpen(categoryData, 1)
                                   }
                                 },
                                 {
@@ -443,80 +410,19 @@ function Listado() {
                                     onClick: async () => {
                                       const { id } = categoryData
 
-
                                       await InactivarCategory({ id, empresaId })
                                       setUpdateTrigger(!updateTrigger)
-
-                                      //await RemoveOfferta({ id: row.original.id, empresaId })
-                                      //setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
                                     }
                                   }
                                 }
                               ]}
                             />
-                            {/* <Button className='step-9' variant='tonal' onClick={() => handleClickOpen(categoryData, 1)}>
-                              Editar
-                            </Button>
-                            <Button
-                              variant='tonal'
-                              className='step-2'
-                              onClick={() => handleClickOpenOportunidad(null, categoryData.id)}
-                            >
-                              <i className='tabler-trash '></i>
-                              Insertar Contenido
-                            </Button> */}
                           </Grid>
                         </Grid>
                       </Grid>
-                      <Grid
-                        container
-                        spacing={2}
-                        alignItems='center'
-                        style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: '16px', paddingTop: '16px' }}
-                      >
+                      <Grid container spacing={2} alignItems='center' style={{ paddingBottom: '16px', paddingTop: '16px' }}>
                         <Grid item xs={12}>
-                          {
-
-                            // params={useParams()}
-
-                            viewFormat === 'Table' && <TableOffers tableData={categoryData.offerts} />
-
-                            /*(
-                            <TableContainer component={Paper} style={{ paddingTop: '15px' }}>
-                              <Table sx={{ minWidth: 650 }} aria-label='Offers table'>
-                                <TableHead>
-                                  <TableRow>
-                                    <TableCell align='right'>ACCIONES</TableCell>
-                                    <TableCell align='right'>CONTENIDO</TableCell>
-                                    <TableCell align='right'>VISUALIZACIÓN</TableCell>
-                                    <TableCell align='right'>FECHA DE PUBLICACIÓN</TableCell>
-                                    <TableCell align='right'>FECHA DE CREACIÓN</TableCell>
-                                    <TableCell align='right'>COMENTARIO</TableCell>
-                                  </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                  {categoryData.offerts.map(offert => (
-                                    <TableRow
-                                      key={offert.id}
-                                      sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                                    >
-                                      <TableCell align='right'>
-                                        <IconButton aria-label='delete'>
-                                          <i className='bx:edit' />
-                                        </IconButton>
-                                      </TableCell>
-                                      <TableCell align='right'>Actions</TableCell>
-                                      <TableCell align='right'>Actions</TableCell>
-                                      <TableCell align='right'>Actions</TableCell>
-                                      <TableCell align='right'>Actions</TableCell>
-                                      <TableCell align='right'>Actions</TableCell>
-                                    </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
-                            </TableContainer>
-                          )*/
-                          }
+                          {viewFormat === 'Table' && <TableOffers tableData={categoryData.offerts} />}
                           {viewFormat === 'Cards' && (
                             <Grid container xs={12} spacing={2}>
                               <Grid item xs={6} display='flex' justifyContent='start' style={{ marginLeft: '10px' }}>
@@ -532,33 +438,23 @@ function Listado() {
                           )}
 
                           {viewFormat === 'Cards' && (
-                            <Grid
-                              container
-                              xs={12}
-                              spacing={2}
-                              alignItems='center'
-                              style={{
-                                overflowX: 'auto',
-                                flexWrap: 'nowrap',
-                                paddingBottom: '16px',
-                                paddingTop: '16px'
-                              }}
-                            >
+                            <Grid container xs={12} direction="column" alignItems="center">
                               {categoryData.offerts.map(offer => (
                                 <Grid item key={offer.id}>
                                   <div
                                     className='card'
                                     style={{
-                                      width: '259px',
+                                      width: '350px',
                                       height: '409px',
                                       display: 'flex',
                                       flexDirection: 'column',
                                       alignItems: 'center',
-                                      backgroundColor: '#436CFF29',
+                                      backgroundColor: '#ddecff',
                                       borderRadius: '16px',
                                       boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
                                       padding: '40px',
                                       marginLeft: '10px',
+                                      marginBottom: '10px',
                                       overflow: 'hidden'
                                     }}
                                   >
@@ -574,7 +470,6 @@ function Listado() {
                                       }}
                                     >
                                       <Typography variant='h6'>
-                                        {/* <strong>{Te esperamos en @nocciolard 😋}</strong> */}
                                         <HtmlTooltip
                                           title={
                                             <React.Fragment>
@@ -633,7 +528,7 @@ function Listado() {
                                           allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
                                           referrerPolicy='strict-origin-when-cross-origin'
                                           allowFullScreen
-                                          style={{ borderRadius: '16px' }}
+                                          style={{ borderRadius: '16px', marginTop: '10px' }}
                                         ></iframe>
                                       ) : (
                                         <img
