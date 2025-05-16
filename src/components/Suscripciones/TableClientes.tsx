@@ -51,7 +51,6 @@ import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import OptionMenu from '@/@core/components/option-menu'
 import type { ClientesType, ConfiguracionType } from '@/types/apps/Suscripciones/SuscripcionesType'
 import { ActivarSuscripcionUsuario, InactivarSuscripcionUsuario, ReporteSuscripciones, ReporteSuscripcionesUsuarioEmpresa } from '@/libs/Suscripciones/SuscripcionesRequestApi'
 import { updateTable } from '../Tutorial/atom'
@@ -241,6 +240,22 @@ const TableSuscripcionesCliente = () => {
           />
         )
       },
+      columnHelper.accessor('action', {
+        header: TraduccionPages(param).Suscripciones.TablaClientes.acciones,
+        cell: ({ row }) => (
+          <div className='flex justify-start'>
+            <IconButton color='secondary' onClick={() => { handleDeleteUsuario() }}>
+              <i className='tabler-trash text-[23px]'></i>
+            </IconButton>
+            <IconButton color='secondary' onClick={() => { handleChangeStatus(row.original.status, row.original.usuarioid, row.original.suscripcionid, row.original.empresaid, row.original.id) }}>
+              {row.original.status == 'ACT' || row.original.status == 'act' ? (
+                <i className='tabler-eye text-[23px]'></i>
+              ) : (<i className='tabler-eye-off text-[23px]'></i>)}
+            </IconButton>
+          </div>
+        ),
+        enableSorting: false
+      }),
 
       columnHelper.accessor('id', {
         header: '#',
@@ -314,28 +329,6 @@ const TableSuscripcionesCliente = () => {
             )}
           </Typography>
         )
-      }),
-      columnHelper.accessor('action', {
-        header: TraduccionPages(param).Suscripciones.TablaClientes.acciones,
-        cell: ({ row }) => (
-          <div className='flex justify-start'>
-            <IconButton color='secondary' onClick={() => { handleDeleteUsuario() }}>
-              <i className='tabler-trash text-[23px]'></i>
-            </IconButton>
-            <IconButton color='secondary' onClick={() => { handleChangeStatus(row.original.status, row.original.usuarioid, row.original.suscripcionid, row.original.empresaid, row.original.id) }}>
-              {row.original.status == 'ACT' || row.original.status == 'act' ? (
-                <i className='tabler-eye text-[23px]'></i>
-              ) : (<i className='tabler-eye-off text-[23px]'></i>)}
-            </IconButton>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-
-              ]}
-            />
-          </div>
-        ),
-        enableSorting: false
       })
     ],
     []
