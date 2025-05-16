@@ -29,7 +29,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
 import Typography from '@mui/material/Typography'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { Checkbox } from '@mui/material'
+
 
 type UsersTypeWithAction = any & {
   action?: string
@@ -93,29 +93,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler(),
-            }}
-            
-          />
-        )
-      },
+
       columnHelper.accessor('producto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
         cell: ({ row }) => (
