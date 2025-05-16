@@ -17,8 +17,7 @@ import {
 
 import classnames from 'classnames'
 
-import TablePagination from '@mui/material/TablePagination'
-import TablePaginationComponent from '@components/TablePaginationComponent'
+
 import { rankItem } from '@tanstack/match-sorter-utils'
 import tableStyles from '@core/styles/table.module.css'
 
@@ -29,7 +28,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
 import Typography from '@mui/material/Typography'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { Checkbox } from '@mui/material'
+
 
 type UsersTypeWithAction = any & {
   action?: string
@@ -93,29 +92,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler(),
-            }}
-            
-          />
-        )
-      },
+
       columnHelper.accessor('producto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
         cell: ({ row }) => (
@@ -263,7 +240,8 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
           )}
         </table>
       </div>
-      <TablePagination
+       <div className="border-t border-gray-500 my-4" />
+     {/* <TablePagination
         component={() => <TablePaginationComponent table={table} />}
         count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
@@ -271,7 +249,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
         onPageChange={(_, page) => {
           table.setPageIndex(page)
         }}
-      />
+      />*/}
     </div>
   )
 }
