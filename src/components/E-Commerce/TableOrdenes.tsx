@@ -3,8 +3,8 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 
-// MUI Imports
 import React from 'react'
+
 import Card from '@mui/material/Card'
 import Chip from '@mui/material/Chip'
 import { getLocalizedUrl } from '@/utils/i18n'

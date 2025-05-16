@@ -17,8 +17,7 @@ import {
 
 import classnames from 'classnames'
 
-import TablePagination from '@mui/material/TablePagination'
-import TablePaginationComponent from '@components/TablePaginationComponent'
+
 import { rankItem } from '@tanstack/match-sorter-utils'
 import tableStyles from '@core/styles/table.module.css'
 
@@ -241,7 +240,8 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
           )}
         </table>
       </div>
-      <TablePagination
+       <div className="border-t border-gray-500 my-4" />
+     {/* <TablePagination
         component={() => <TablePaginationComponent table={table} />}
         count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
@@ -249,7 +249,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
         onPageChange={(_, page) => {
           table.setPageIndex(page)
         }}
-      />
+      />*/}
     </div>
   )
 }
