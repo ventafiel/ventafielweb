@@ -136,6 +136,7 @@ const ClientesListTable = ({ params }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [pais, setPais] = useState<number>(0)
+  const [paisName, setPaisName] = useState<string>('')
   const [prevPais, setPrevPais] = useState(pais)
 
   const [estado, setEstado] = useState<string>('')
@@ -513,7 +514,8 @@ const ClientesListTable = ({ params }: Props) => {
       cliente.tarjetaid?.toString().includes(search.toLowerCase()) ||
       ((ciudad != '' && ciudad != null) && cliente.city?.toLowerCase().includes(ciudad.toLowerCase())) ||
       ((estado != '' && estado != null) && cliente.estado?.toLowerCase().includes(estado.toLowerCase())) ||
-      ((tipo != '' && tipo != null) && cliente.tipo?.toLowerCase().includes(tipo.toLowerCase()))
+      ((tipo != '' && tipo != null) && cliente.tipo?.toLowerCase().includes(tipo.toLowerCase())) ||
+      ((paisName != '' && paisName != null) && cliente.country?.toLowerCase().includes(paisName.toLowerCase()))
     );
 
     return filteredData;
@@ -558,7 +560,10 @@ const ClientesListTable = ({ params }: Props) => {
                 select
                 id='select-country'
                 value={pais}
-                onChange={e => setPais(Number(e.target.value))}
+                onChange={(e) => {
+                  setPaisName(countryOptions?.find(o => o.countryId == Number(e.target.value))?.country || '')
+                  setPais(Number(e.target.value))
+                }}
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
 
