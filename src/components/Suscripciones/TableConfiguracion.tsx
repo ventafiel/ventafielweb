@@ -18,7 +18,6 @@ import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
-import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -97,34 +96,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
 
 
 // Column Definitions
@@ -143,10 +114,13 @@ const TableConfiguracion = () => {
   const [editOpen, setEditOpen] = useState<boolean>(false)
   const [estado, setEstado] = useState<string>('TODOS')
   const [update, setUpdate] = useAtom(updateTable)
+  const [search, setSearch] = useState<string>('')
+  const [initialData, setInitialData] = useState<Array<ConfiguracionType>>([])
 
   useEffect(() => {
     ReporteSuscripciones(valor.empresaId).then(response => {
       setData(response)
+      setInitialData(response)
     })
   }, [update])
 
@@ -347,6 +321,28 @@ const TableConfiguracion = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const filtrar = (): ConfiguracionType[] => {
+    if (search === '') {
+      return initialData
+    }
+
+    if (data.length === 0) {
+      return initialData;
+    }
+
+    const filteredData = data.filter(susc =>
+      susc.nombre?.toLowerCase().includes(search.toLowerCase())
+    );
+
+
+    return filteredData;
+  };
+
+  useEffect(() => {
+    const filteredData = filtrar();
+
+    setData(filteredData);
+  }, [search])
 
 
   return (
@@ -390,9 +386,9 @@ const TableConfiguracion = () => {
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-end sm:items-center gap-4 justify-end w-full'>
 
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
+            <CustomTextField
+              value={search}
+              onChange={e => setSearch(String(e.target.value))}
               placeholder={TraduccionPages(param).Suscripciones.ConfiguracionPage.buscar}
               className='is-[250px]'
             />
