@@ -17,8 +17,6 @@ import DialogNewCliente from '@/components/LoyaltyComponents/Clientes/DialogNewC
 
 import TablePagination from '@mui/material/TablePagination'
 
-import type { TextFieldProps } from '@mui/material/TextField'
-
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -115,35 +113,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-
 type Props = {
   params: any
 }
@@ -174,7 +143,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [tipo, setTipo] = useState<string>('')
   const [dialogType, setDialogType] = useState<number>(0)
 
-  let parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
+  const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
@@ -188,6 +157,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [updateTrigger, setUpdateTrigger] = useState(false)
 
   const [dataCustomer, setDataCustomer] = useState<CustomerType>()
+  const [search, setSearch] = useState<string>('')
 
   // useEffect(() => {
   //   const fetchData = async () => {
@@ -204,6 +174,8 @@ const ClientesListTable = ({ params }: Props) => {
   //   fetchData()
   // }, [])
 
+  const [initialData, setInitialData] = useState<CustomersType[]>([])
+
   useEffect(() => {
     try {
       const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
@@ -212,6 +184,7 @@ const ClientesListTable = ({ params }: Props) => {
 
       getAllCustomers(parmas).then(result => {
         setData(result)
+        setInitialData(result)
       })
     } catch (error) {
       console.error('Error fetching customers:', error)
@@ -250,12 +223,12 @@ const ClientesListTable = ({ params }: Props) => {
   const CustomersData = datacustomers.data
 
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState([])
+  const [data, setData] = useState<CustomersType[]>([])
 
   // const [data, setData] = useState(...[CustomersData])
-  const [globalFilter, setGlobalFilter] = useState('')
 
-  const handleClick = async () => {
+
+  /*const handleClick = async () => {
     try {
       // parmas.empresaid = 8
       parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
@@ -266,7 +239,7 @@ const ClientesListTable = ({ params }: Props) => {
     } catch (error) {
       console.error('Error fetching customers:', error)
     }
-  }
+  }*/
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -446,8 +419,7 @@ const ClientesListTable = ({ params }: Props) => {
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
-      globalFilter
+      rowSelection
     },
     initialState: {
       pagination: {
@@ -458,7 +430,6 @@ const ClientesListTable = ({ params }: Props) => {
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -524,6 +495,36 @@ const ClientesListTable = ({ params }: Props) => {
     { id: 2, name: 'Premium' }
   ]
 
+  const filtrar = (): CustomersType[] => {
+    if (search === '') {
+      return initialData
+    }
+
+    if (data.length === 0) {
+      return initialData;
+    }
+
+    const filteredData = data.filter(cliente =>
+      cliente.nombre?.toLowerCase().includes(search.toLowerCase()) ||
+      cliente.correo?.toLowerCase().includes(search.toLowerCase()) ||
+      cliente.tipo?.toLowerCase().includes(search.toLowerCase()) ||
+      cliente.city?.toLowerCase().includes(search.toLowerCase()) ||
+      cliente.country?.toLowerCase().includes(search.toLowerCase()) ||
+      cliente.tarjetaid?.toString().includes(search.toLowerCase()) ||
+      ((ciudad != '' && ciudad != null) && cliente.city?.toLowerCase().includes(ciudad.toLowerCase())) ||
+      ((estado != '' && estado != null) && cliente.estado?.toLowerCase().includes(estado.toLowerCase())) ||
+      ((tipo != '' && tipo != null) && cliente.tipo?.toLowerCase().includes(tipo.toLowerCase()))
+    );
+
+    return filteredData;
+  };
+
+  useEffect(() => {
+    const filteredData = filtrar();
+
+    setData(filteredData);
+  }, [search, estado, ciudad, tipo])
+
   return (
     <>
       <div className=''>
@@ -561,7 +562,7 @@ const ClientesListTable = ({ params }: Props) => {
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
 
-                // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
+              // onClick={() => handleSelectCountryClick(parmas, getAllStates)}
               >
                 <MenuItem key={0} value={0}>
                   Paises
@@ -654,21 +655,16 @@ const ClientesListTable = ({ params }: Props) => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
+            <CustomTextField
+              value={search}
+              onChange={e => {
+                setSearch(String(e.target.value))
+              }}
               placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-              className='is-[250px] step-3'
+              className='is-[70px]'
             />
+
             {/* <Button onClick={() => setIsOpen(true)}>Tour</Button> */}
-            <Button
-              variant='tonal'
-              startIcon={<i className='tabler-search' />}
-              className='is-full sm:is-auto'
-              onClick={handleClick}
-            >
-              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-            </Button>
             <div className='step-4'>
               <Buttonexport data={data} />
             </div>
