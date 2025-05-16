@@ -667,7 +667,7 @@ const ClientesListTable = ({ params }: Props) => {
                 setSearch(String(e.target.value))
               }}
               placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-              className='is-[70px]'
+              className='is-[250px]'
             />
 
             {/* <Button onClick={() => setIsOpen(true)}>Tour</Button> */}
