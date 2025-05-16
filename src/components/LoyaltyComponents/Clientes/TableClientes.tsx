@@ -136,14 +136,16 @@ const ClientesListTable = ({ params }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [pais, setPais] = useState<number>(0)
+  const [paisName, setPaisName] = useState<string>('')
   const [prevPais, setPrevPais] = useState(pais)
 
   const [estado, setEstado] = useState<string>('')
   const [ciudad, setCiudad] = useState<string>('')
-  const [tipo, setTipo] = useState<string>('')
+
+  //const [tipo, setTipo] = useState<string>('')
   const [dialogType, setDialogType] = useState<number>(0)
 
-  const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
+  const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado/*, tipo: tipo */ }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
   const datacontries = UseFidelizacionRequestApi(getAllCountries)
 
@@ -178,7 +180,7 @@ const ClientesListTable = ({ params }: Props) => {
 
   useEffect(() => {
     try {
-      const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado, tipo: tipo }
+      const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado /*tipo: tipo*/ }
 
       // parmas.empresaid = 8
 
@@ -189,7 +191,7 @@ const ClientesListTable = ({ params }: Props) => {
     } catch (error) {
       console.error('Error fetching customers:', error)
     }
-  }, [updateTrigger, estado, pais, ciudad, tipo, valor.empresaId])
+  }, [updateTrigger, estado, pais, ciudad, /*tipo,*/ valor.empresaId])
 
   const handleClickOpen = (rowdata: any, type: number) => {
     setDialogType(type)
@@ -488,13 +490,13 @@ const ClientesListTable = ({ params }: Props) => {
 
     setPrevPais(pais)
     setData(filteredData)
-  }, [pais, prevPais, parmas.pais, estado, ciudad, tipo, CustomersData, setData])
+  }, [pais, prevPais, parmas.pais, estado, ciudad, /*tipo*/ CustomersData, setData])
 
-  const TipoOptions = [
+  /*const TipoOptions = [
     { id: 1, name: 'Estándar' },
     { id: 2, name: 'Premium' }
   ]
-
+*/
   const filtrar = (): CustomersType[] => {
     if (search === '') {
       return initialData
@@ -507,13 +509,16 @@ const ClientesListTable = ({ params }: Props) => {
     const filteredData = data.filter(cliente =>
       cliente.nombre?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.correo?.toLowerCase().includes(search.toLowerCase()) ||
-      cliente.tipo?.toLowerCase().includes(search.toLowerCase()) ||
+
+      //cliente.tipo?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.city?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.country?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.tarjetaid?.toString().includes(search.toLowerCase()) ||
       ((ciudad != '' && ciudad != null) && cliente.city?.toLowerCase().includes(ciudad.toLowerCase())) ||
       ((estado != '' && estado != null) && cliente.estado?.toLowerCase().includes(estado.toLowerCase())) ||
-      ((tipo != '' && tipo != null) && cliente.tipo?.toLowerCase().includes(tipo.toLowerCase()))
+
+      // ((tipo != '' && tipo != null) && cliente.tipo?.toLowerCase().includes(tipo.toLowerCase())) ||
+      ((paisName != '' && paisName != null) && cliente.country?.toLowerCase().includes(paisName.toLowerCase()))
     );
 
     return filteredData;
@@ -523,7 +528,7 @@ const ClientesListTable = ({ params }: Props) => {
     const filteredData = filtrar();
 
     setData(filteredData);
-  }, [search, estado, ciudad, tipo])
+  }, [search, estado, ciudad,/* tipo, */initialData])
 
   return (
     <>
@@ -558,7 +563,10 @@ const ClientesListTable = ({ params }: Props) => {
                 select
                 id='select-country'
                 value={pais}
-                onChange={e => setPais(Number(e.target.value))}
+                onChange={(e) => {
+                  setPaisName(countryOptions?.find(o => o.countryId == Number(e.target.value))?.country || '')
+                  setPais(Number(e.target.value))
+                }}
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
 
@@ -615,7 +623,7 @@ const ClientesListTable = ({ params }: Props) => {
                 ))}
               </CustomTextField>
             </Grid>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
+            {/*          <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
                 id='select-country'
@@ -627,15 +635,13 @@ const ClientesListTable = ({ params }: Props) => {
                 <MenuItem value=''>
                   {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Tipo}
                 </MenuItem>
-
-                {/* Itera sobre las opciones del objeto */}
                 {TipoOptions.map(option => (
                   <MenuItem key={option.id} value={option.name}>
                     {option.name}
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid>*/}
           </Grid>
         </CardContent>
 

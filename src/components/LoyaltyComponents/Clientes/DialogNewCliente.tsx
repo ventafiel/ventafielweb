@@ -415,9 +415,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         name='CountryID'
                         value={clienteData.countryID}
                         placeholder='Selecciona un pais'
-                        onChange={handleClientChange}
+                        onChange={(e) => {
+                          setClienteData((prev) => ({
+                            ...prev,
+                            countryID: Number(e.target.value)
+                          }))
+                        }}
                         SelectProps={{ displayEmpty: true }}
                       >
+                        <MenuItem key={0} value={0} selected>
+                          Seleccione un país
+                        </MenuItem>
                         {contryItems.map(item => (
                           <MenuItem key={item.countryId} value={item.countryId}>
                             {item.country}
