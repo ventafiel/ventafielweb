@@ -4,23 +4,15 @@
 import { useEffect, useState, useMemo } from 'react'
 
 // MUI Imports
+import React from 'react'
 import Card from '@mui/material/Card'
-
 import Chip from '@mui/material/Chip'
 import { getLocalizedUrl } from '@/utils/i18n'
-
-// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-
 import { useParams } from 'next/navigation'
-
-// import { getInitials } from '@/utils/getInitials'
-
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-
-// import CustomAvatar from '@core/components/mui/Avatar'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -45,15 +37,14 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
 import type { OrdenType } from '@/types/apps/Shopping/Ordenes'
-import { Button, Checkbox, Link, Menu } from '@mui/material'
+import { Button, Checkbox, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetOrders, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
-import { format } from 'date-fns'
+import { format} from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
-import React from 'react'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import sweealert from 'sweetalert2'
 import DialogDeliveryAsing from './DialogDeliveryAsing'
@@ -71,18 +62,33 @@ type UsersTypeWithAction = any & {
   action?: string
 }
 
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
-  const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+  
+  const searchValue = value.replace('#', '');
+  
+ 
+  if (!Number.isNaN(parseInt(searchValue)) && row.original.ID && row.original.ID.toString().includes(searchValue)) {
+    const itemRank = rankItem(row.original.ID.toString(), searchValue);
+
+    addMeta({
+      itemRank
+    });
+
+    return true;
+  }
+  
+  // Para otras columnas, usar el ranking estándar
+  const itemRank = rankItem(row.getValue(columnId), value);
+  
+  // Almacenar la información de itemRank
   addMeta({
     itemRank
-  })
-
-  // Return if the item should be filtered in/out
-  return itemRank.passed
-}
+  });
+  
+ 
+  return itemRank.passed;
+};
 
 const DebouncedInput = ({
   value: initialValue,
@@ -115,10 +121,10 @@ const DebouncedInput = ({
 
 interface StatusInfo {
   label: string
-  color: string// Ajusta los colores según sea necesario
+  color: string
 }
 
-// Define el tipo para statusMap
+
 interface StatusMap {
   [key: number]: StatusInfo
 }
@@ -133,7 +139,7 @@ type OrdersStatusType = {
   StatusID: number
 }
 
-// Column Definitions
+
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const statusMap: StatusMap = {
@@ -146,9 +152,6 @@ const statusMap: StatusMap = {
   21: { label: '#28C76F', color: '#28C76F29' }
 }
 
-
-
-
 const TableOrdenes = ({ params, tableData }: Props) => {
   const { lang: locale } = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -158,7 +161,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [datosparams, setdatosparams] = useState({})
 
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string) => {
-
     const params = {
       Empresaid: valor.empresaId,
       StatusId: StatusId,
@@ -192,15 +194,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       }
     });
 
-
     handleClose()
   }
 
   const handlerClickCheck = (order: OrdersStatusType, checked: boolean) => {
-
     if (!orders.map(x => x.ID == order.ID).includes(true) && checked == false) {
       if (orders.length > 0 && !orders.map(x => x.StatusID == order.StatusID).includes(true)) {
-
         sweealert.fire({
           title: 'Estado de Orden',
           text: 'Debe de seleccionar ordenes del mismo Status',
@@ -213,7 +212,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     }
     else {
       if (checked == true) {
-
         const index = orders.findIndex(x => x.ID == order.ID)
 
         if (index >= 0) {
@@ -225,24 +223,19 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setverboton(true)
   }
 
-
-
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
 
   const OpenDelivey = (values: any) => {
-
     setDialogOpen(true)
 
     const params = {
       Empresaid: valor.empresaId,
       usuarioID: valor.usuarioid,
       orders: values
-
     }
 
     setdatosparams(params)
-
   }
 
   const OpenDeliveys = () => {
@@ -253,17 +246,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       usuarioID: valor.usuarioid,
       orders: orders.map(x => x.ID)
     }
-
+    
     setdatosparams(params)
-
-
   }
 
-
   const handleClick = (status: number, description: string) => {
-
     handlerClickEvent(orders.map(x => x.ID), status, description)
-
   };
 
   const handleClickEvent = (event: any) => {
@@ -272,7 +260,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const handleClose = () => {
     setAnchorEl(null);
-
   };
 
   useEffect(() => {
@@ -282,29 +269,27 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
     GetOrders(params)
       .then(result => {
-        setData(result)
+        // Sort data by date in descending order (newest first)
+        const sortedData = [...result].sort((a, b) => {
+          return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
+        });
+
+        setData(sortedData)
       })
       .catch(error => {
-        console.error('Error fetching states:', error)
+        console.error('Error fetching orders:', error)
       })
   }, [valor.empresaId])
 
-
-
   // States
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
-
+  const [data, setData] = useState<any[]>([...(tableData || [])])
   const [globalFilter, setGlobalFilter] = useState('')
 
   useEffect(() => {
     if (orders.length == 0) {
       setverboton(false)
-
     }
-
-
   }, [orders.length])
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
@@ -323,61 +308,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               onChange: row.getToggleSelectedHandler(),
               onClick: () => handlerClickCheck({ ID: row.original.ID, StatusID: row.original.StatusID }, row.getIsSelected())
             }}
-
           />
         )
       },
-      columnHelper.accessor('Id', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
-        cell: ({ row }) => (
-          <Link href={getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ID}`, locale as Locale)}>
-            <Typography color='blueviolet'>#{row.original.ID}</Typography>
-          </Link>
-        )
-      }),
-      columnHelper.accessor('date', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
-        cell: ({ row }) => (
-          <Typography>
-            {row.original.Fecha ? format(new Date(row.original.Fecha), 'MMM d, yyyy, h:mm a') : 'No disponible'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('customer', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            {getAvatar({ imagenCliente: row.original.imagenCliente, Cliente: row.original.Cliente })}
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.Cliente}
-              </Typography>
-            </div>
-          </div>
-        )
-
-        // <Typography>{row.original.customer}</Typography>
-      }),
-      columnHelper.accessor('status', {
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
-        cell: ({ row }) => {
-          const statusInfo = statusMap[row.original.StatusID] || { label: 'Unknown', color: 'default' }
-
-          return (
-            <div className='flex items-center gap-4'>
-              <Typography color='text.primary' className='font-medium'>
-                <Chip
-                  label={row.original.NombreEstado || statusInfo.label}
-                  style={{ backgroundColor: statusInfo.color, color: statusInfo.label }}
-                  size='small'
-                  variant='tonal'
-                />
-              </Typography>
-            </div>
-          )
-        }
-      })
-      ,
       columnHelper.accessor('action', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
         cell: ({ row }) => (
@@ -388,6 +321,17 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               tourClass='step-6'
               options={[
                 {
+                  text: 'Detalle del cliente',
+                  icon: 'tabler-file-text text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
+                    onClick: () => {
+                      window.location.href = getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ID}`, locale as Locale);
+                    },
+                  },
+                },
+                {
                   text: 'Preparando',
                   icon: 'tabler-package text-[22px]',
                   menuItemProps: {
@@ -396,7 +340,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     onClick: () => {
                       if (row.original.StatusID == 17 || row.original.StatusID == 15) {
                         handlerClickEvent([row.original.ID], 16, 'Preparando')
-
                       } else {
                         sweealert.fire({
                           text: 'No puedes saltar estados en tus órdenes',
@@ -405,9 +348,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         });
                       }
                     },
-
                   },
-
                 },
                 {
                   text: 'Listo para Entregar',
@@ -425,7 +366,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           preConfirm: () => location.reload()
                         });
                       }
-
                     }
                   }
                 },
@@ -436,7 +376,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                     onClick: () => {
-
                       if (row.original.StatusID == 17) {
                         handlerClickEvent([row.original.ID], 18, 'Despachado');
                       } else {
@@ -446,19 +385,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           preConfirm: () => location.reload()
                         });
                       }
-
                     }
                   }
                 },
                 {
                   text: 'Asignacion de Delivery',
                   icon: 'tabler-user-check text-[22px]',
-
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                     onClick: () => {
-
                       if (row.original.StatusID == 18) {
                         OpenDelivey([row.original.ID])
                       } else {
@@ -470,7 +406,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }
-
                 },
                 {
                   text: 'En ruta',
@@ -478,11 +413,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
-
                     onClick: () => {
-
-
-
                       if (row.original.StatusID == 19) {
                         handlerClickEvent([row.original.ID], 20, 'En ruta')
                       } else {
@@ -492,10 +423,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           preConfirm: () => location.reload()
                         });
                       }
-
                     }
                   }
-
                 },
                 {
                   text: 'Entregado',
@@ -504,7 +433,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                     onClick: () => {
-
                       if (row.original.StatusID == 20) {
                         handlerClickEvent([row.original.ID], 21, 'Entregado')
                       } else {
@@ -514,17 +442,81 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           preConfirm: () => location.reload()
                         });
                       }
-
-
                     }
                   }
-
                 }
               ]}
             />
           </div>
         ),
         enableSorting: false
+      }),
+      columnHelper.accessor('ID', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Orden,
+        cell: ({ row }) => (
+          <Typography>#{row.original.ID}</Typography>
+        ),
+       
+        filterFn: (row, columnId, filterValue) => {
+          const id = row.getValue(columnId) as number;
+
+          return id.toString().includes(filterValue);
+        },
+        enableSorting: true
+      }),
+      columnHelper.accessor('Fecha', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
+        cell: ({ row }) => (
+          <Typography>
+            {row.original.Fecha ? format(new Date(row.original.Fecha), 'MMM d, yyyy, h:mm a') : 'No disponible'}
+          </Typography>
+        ),
+      
+        sortingFn: (rowA, rowB) => {
+        
+          if (!rowA.original.Fecha) return 1;
+          if (!rowB.original.Fecha) return -1;
+          
+          const dateA = new Date(rowA.original.Fecha).getTime();
+          const dateB = new Date(rowB.original.Fecha).getTime();
+          
+          return dateA > dateB ? 1 : dateA < dateB ? -1 : 0;
+        },
+        enableSorting: true
+      }),
+      columnHelper.accessor('Cliente', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            {getAvatar({ imagenCliente: row.original.imagenCliente, Cliente: row.original.Cliente })}
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.Cliente}
+              </Typography>
+            </div>
+          </div>
+        ),
+        enableSorting: true
+      }),
+      columnHelper.accessor('StatusID', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Estado,
+        cell: ({ row }) => {
+          const statusInfo = statusMap[row.original.StatusID] || { label: 'Unknown', color: 'default' }
+
+          return (
+            <div className='flex items-center gap-4'>
+              <Typography color='text.primary' className='font-medium'>
+                <Chip
+                  label={row.original.NombreEstado || statusInfo.label}
+                  style={{ backgroundColor: statusInfo.color, color: statusInfo.label }}
+                  size='small'
+                  variant='tonal'
+                />
+              </Typography>
+            </div>
+          )
+        },
+        enableSorting: true
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -544,10 +536,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     initialState: {
       pagination: {
         pageSize: 10
-      }
+      },
+      
+      sorting: [
+        {
+          id: 'Fecha',
+          desc: true
+        }
+      ]
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
@@ -572,8 +570,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   return (
     <>
-
-
       <DialogDeliveryAsing
         open={dialogOpen}
         setOpen={setDialogOpen}
@@ -582,8 +578,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         datosparams={datosparams}
       />
       <Card>
-
-
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
           <div className='flex justify-between items-start md:items-center p-6 border-bs gap-4 w-full'>
             <div className='flex gap-4 items-center'>
@@ -603,11 +597,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               </div>
 
               {verboton ? (
-
-                // <h1>Bienvenido, usuario!</h1>
                 <>
-
-
                   <Button
                     id="basic-button"
                     aria-controls={open ? 'basic-menu' : undefined}
@@ -732,12 +722,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               )}
             </div>
 
-            {/* DebouncedInput al final a la derecha */}
+            {/* Search input with improved placeholder */}
             <div className='ml-auto step-3'>
               <DebouncedInput
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
-                placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
+                placeholder={`${TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar} (ID con o sin #, Cliente...)`}
                 className='is-full sm:is-auto'
               />
             </div>
@@ -776,7 +766,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No se encontro ningun registro
+                    No se encontró ningún registro
                   </td>
                 </tr>
               </tbody>
@@ -808,7 +798,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           }}
         />
       </Card>
-      {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
     </>
   )
 }
