@@ -373,7 +373,7 @@
         "desactivaTarjeta": "Cancelar Tarjeta",
         "activar": "Activar",
         "desactivar": "Desactivar",
-        "Accion" : "Accion",
+        "Accion": "Accion",
         "#Tarjeta": "#Tarjeta",
         "Balance": "Balance",
         "Estado": "Estado",
@@ -933,9 +933,9 @@
       "Clientes": {
         "si": "Si",
         "no": "No",
-        "direccion":"direccion",
-        "telefono":"Telefono",
-        "correo":"Correo Electrónico",
+        "direccion": "direccion",
+        "telefono": "Telefono",
+        "correo": "Correo Electrónico",
         "ID": "ID",
         "Nombre": "Nombre",
         "TarjetaId": "Tarjeta ID",
@@ -1096,7 +1096,8 @@
       "negocio": "Negocio",
       "familia": "Familia",
       "feriado": "Dia feriado",
-      "etc": "ETC"
+      "etc": "ETC",
+      "addHoliday": "Añadir un día feriado"
     },
     "Configuracion": "Configuracion",
     "ConfiguracionTags": {

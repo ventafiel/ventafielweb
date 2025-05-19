@@ -61,7 +61,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
- // handleAllCalendars(true)
+  // handleAllCalendars(true)
 
   const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
   const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
@@ -82,9 +82,9 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const HandlerClickEvent = (Nombre: string, Id: number) => {
     handleCalendarsUpdate(Nombre)
-    const Operadoress =  Operador.operadores?.filter(x=> x.ServicioId == Id)  
+    const Operadoress = Operador.operadores?.filter(x => x.ServicioId == Id)
 
-    if(Operadoress != null) SetOperador({...Operador, operadoresFiltro: Operadoress})
+    if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
   }
 
   localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data ?? []))
@@ -93,37 +93,37 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const renderFilters =
     TipoNegocio == 0
       ? Data?.map(x => {
-          return (
-            <FormControlLabel
-              className='mbe-1'
-              key={x.ID}
-              label={x.Nombre}
-              control={
-                <Checkbox
-                  color={'primary'}
-                  checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                  onChange={() => handleCalendarsUpdate(x.Nombre)}
-                />
-              }
-            />
-          )
-        })
+        return (
+          <FormControlLabel
+            className='mbe-1'
+            key={x.ID}
+            label={x.Nombre}
+            control={
+              <Checkbox
+                color={'primary'}
+                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                onChange={() => handleCalendarsUpdate(x.Nombre)}
+              />
+            }
+          />
+        )
+      })
       : DataServicios.result?.map(x => {
-          return (
-            <FormControlLabel
-              className='mbe-1'
-              key={x.Id}
-              label={x.Nombre}
-              control={
-                <Checkbox
-                  color={'primary'}
-                  checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                  onChange={() => HandlerClickEvent(x.Nombre, x.Id)}
-                />
-              }
-            />
-          )
-        })
+        return (
+          <FormControlLabel
+            className='mbe-1'
+            key={x.Id}
+            label={x.Nombre}
+            control={
+              <Checkbox
+                color={'primary'}
+                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                onChange={() => HandlerClickEvent(x.Nombre, x.Id)}
+              />
+            }
+          />
+        )
+      })
 
   const handleSidebarToggleSidebar = () => {
     handleSelectEvent(null)
@@ -139,25 +139,25 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const handlerOperarios = () => {
     return (
       <div>
-      <Typography variant='h5'>
-        Filtro de Operadores
-      </Typography>
-      <CustomTextField
-        fullWidth
-        select
-        onChange={(x)=> handlerFilterOperador(Number(x.target.value))}
-        defaultValue={0}
+        <Typography variant='h5'>
+          Filtro de Operadores
+        </Typography>
+        <CustomTextField
+          fullWidth
+          select
+          onChange={(x) => handlerFilterOperador(Number(x.target.value))}
+          defaultValue={0}
         >
-        <MenuItem value={0}>
+          <MenuItem value={0}>
             All Operadores
-        </MenuItem>
-        {Operador?.operadoresFiltro?.map(x=> 
-        (
-          <MenuItem key={x.OperadorId} value={x.OperadorId}>
-          {x.Operador}
-        </MenuItem>
-        )
-        )}
+          </MenuItem>
+          {Operador?.operadoresFiltro?.map(x =>
+          (
+            <MenuItem key={x.OperadorId} value={x.OperadorId}>
+              {x.Operador}
+            </MenuItem>
+          )
+          )}
         </CustomTextField>
       </div>
     )
@@ -205,15 +205,16 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           >
             {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
           </Button>
-          </div>
-          <div className='is-full p-2'>
+        </div>
+        <div className='is-full p-2'>
           <Button
             fullWidth
             variant='tonal'
             onClick={handleSidebarToggleSidebarHoliday}
             startIcon={<i className='tabler-plus' />}
           >
-            Add Holiday
+            {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
+
           </Button>
         </div>
         <Divider className='is-full' />
@@ -250,15 +251,15 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         <Divider className='is-full' />
         <div className='flex flex-col p-6 is-full'>
 
-        {TipoNegocio == 2 ? 
-        (
-          
-          handlerOperarios()
-        )
-          :null  
-        }
+          {TipoNegocio == 2 ?
+            (
+
+              handlerOperarios()
+            )
+            : null
+          }
         </div>
-        
+
       </Drawer>
     )
   } else {

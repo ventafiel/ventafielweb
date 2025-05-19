@@ -371,7 +371,7 @@
         "desactivaTarjeta": "Anunler la carte",
         "activar": "Activer",
         "desactivar": "Désactiver",
-        "Accion":"Action",
+        "Accion": "Action",
         "#Tarjeta": "#Carte",
         "Balance": "Solde",
         "Estado": "État",
@@ -929,11 +929,11 @@
         "Noseencontroningunregistro": "Aucun enregistrement trouvé"
       },
       "Clientes": {
-        "si":"Oui",
-        "no":"Non",
-        "direccion":"Adresse",
+        "si": "Oui",
+        "no": "Non",
+        "direccion": "Adresse",
         "telefono": "Téléphone",
-        "correo":"Adresse Électronique",
+        "correo": "Adresse Électronique",
         "ID": "ID",
         "Nombre": "Nom",
         "TarjetaId": "ID de Carte",
@@ -1094,7 +1094,8 @@
       "negocio": "Affaires",
       "familia": "Famille",
       "feriado": "Férié",
-      "etc": "ETC"
+      "etc": "ETC",
+      "addHoliday": "anadir un jour férié"
     },
     "Configuracion": "Paramètre",
     "ConfiguracionTags": {
