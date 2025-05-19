@@ -104,7 +104,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
     }
   })
 
-  const router = useRouter()
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
