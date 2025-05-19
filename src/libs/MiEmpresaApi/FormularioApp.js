@@ -89,7 +89,7 @@ export const UpdateForm = async params => {
   
     return await response.json();
   } catch (error) {
-    console.error("Error en UpdateForm:", error);
+    
     throw error;
   }
 }
