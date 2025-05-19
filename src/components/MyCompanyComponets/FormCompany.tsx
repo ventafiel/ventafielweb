@@ -838,19 +838,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                       </Popper>
                     </div>
 
-                    {/* Updated longer button matching the screenshot */}
-                    <div style={{ marginTop: '40px', width: '100%', display: 'flex', justifyContent: 'center' }}>
-                      <Button
-                        size='large'
-                        fullWidth
-                        variant='contained'
-                        onClick={saveCompanyInfo}
-                        disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
-                        style={{ maxWidth: '400px' }}
-                      >
-                        Guardar
-                      </Button>
-                    </div>
+               
                   </Grid>
                 </Grid>
               </CardContent>
