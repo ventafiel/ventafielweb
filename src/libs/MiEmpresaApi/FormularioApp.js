@@ -60,7 +60,7 @@ export const UpdateForm = async params => {
   console.log('Estos son los parametros', params)
 
   try {
-    await fetch(`${EmpresaApI}/Empresas/UpdateForm`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateForm`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -78,7 +78,18 @@ export const UpdateForm = async params => {
         empresaid: params.empresaid
       })
     })
+
+    if (!response.ok) {
+     
+      const errorData = await response.json().catch(() => null);
+
+      throw new Error(errorData?.message || `Error: ${response.status} ${response.statusText}`);
+    }
+    
+  
+    return await response.json();
   } catch (error) {
-    throw new Error(error)
+    console.error("Error en UpdateForm:", error);
+    throw error;
   }
 }

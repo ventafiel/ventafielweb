@@ -836,9 +836,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                           </Fade>
                         )}
                       </Popper>
-                    </div>
-
-               
+                    </div>  
                   </Grid>
                 </Grid>
               </CardContent>
