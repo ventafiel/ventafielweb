@@ -162,7 +162,18 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       columnHelper.accessor('descripcion', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo,
         cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
+          <Typography
+            className='capitalize'
+            color='text.primary'
+            sx={{
+              maxWidth: 180,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              display: 'block'
+            }}
+            title={row.original.descripcion}
+          >
             {row.original.descripcion}
           </Typography>
         )
