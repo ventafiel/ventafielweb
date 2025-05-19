@@ -1,20 +1,11 @@
 'use client'
 
 import CustomTextField from '@/@core/components/mui/TextField'
-
-// import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
-import { Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography } from '@mui/material'
+import { Button, Card, CardContent, CardHeader, Grid, MenuItem, Alert, Snackbar, CircularProgress } from '@mui/material'
 import classNames from 'classnames'
 import { useEffect, useState } from 'react'
 import { GetFormularios, InsertForm, UpdateForm } from '@/libs/MiEmpresaApi/FormularioApp'
 
-// type DropCategoria = {
-//   Negocios: string
-//   categoria: string
-//   Juegos: string
-//   Educacion: string
-//   data?:FormType
-// }
 type FormType = {
   formUser: {
     nombre: string
@@ -30,9 +21,21 @@ type FormType = {
 }
 
 function FormApp() {
-  // const [status, setStatus] = useState<DropCategoria['categoria']>('')
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
+  // Estado para controlar notificaciones
+  const [alert, setAlert] = useState<{ 
+    open: boolean, 
+    message: string, 
+    severity: 'success' | 'error' | 'info' | 'warning' 
+  }>({
+    open: false,
+    message: '',
+    severity: 'info'
+  });
+  
+  // Estado para mostrar loader durante la carga/guardado
+  const [loading, setLoading] = useState<boolean>(false);
 
   const [data] = useState({
     nombre: '',
@@ -45,12 +48,6 @@ function FormApp() {
     linkAppStore: '',
     empresaid: valor.empresaId
   })
-
-  // useEffect(() => {
-  //   if (dataform.data && typeof dataform.data === 'object') {
-  //     setData(prevState => ({ ...prevState, ...dataform.data }))
-  //   }
-  // }, [dataform.data])
 
   const initialgeneraldata: FormType = {
     formUser: [
@@ -68,54 +65,43 @@ function FormApp() {
     ]
   }
 
-  const [dataForm, setDataForm] = useState<FormType>(initialgeneraldata)
+  const [dataForm, setDataForm] = useState<FormType>(initialgeneraldata);
+  const [isDataLoaded, setIsDataLoaded] = useState<boolean>(false);
 
+  // Cargar datos iniciales
   useEffect(() => {
-     GetFormularios(valor.empresaId).then((result)=>{
-      if (result && typeof result === 'object') {
-        setDataForm(prevState => ({
-          ...prevState,
-          formUser: result
-        }));
+    const fetchData = async () => {
+      setLoading(true);
+
+      try {
+        const result = await GetFormularios(valor.empresaId);
+
+        if (result && typeof result === 'object') {
+          setDataForm(prevState => ({
+            ...prevState,
+            formUser: result
+          }));
+          setIsDataLoaded(true);
+        }
+      } catch (error) {
+        
+        setAlert({
+          open: true,
+          message: 'Error al cargar la información de la aplicación',
+          severity: 'error'
+        });
+      } finally {
+        setLoading(false);
       }
-    })
-  
+    };
+    
+    fetchData();
+  }, [valor.empresaId]);
 
-  // console.log(DataRequest)
-
-    // if (DataRequest && typeof DataRequest === 'object') {
-    //   setDataForm(prevState => ({ ...prevState, ...DataRequest }))
-    // }
-  }, [])
-
-  
   useEffect(() => {
+    
+  }, [dataForm]);
 
-    console.log(dataForm)
-    }, [dataForm])
-  
-
-  // useEffect(() => {
-  //   GetFormularios(valor.EmpresaId)
-  //     .then(result => {
-  //       setDataForm(result)
-  //     })
-  //     .catch(error => {
-  //       console.error('Error fetching forms:', error)
-  //     })
-  // }, [dataForm])
-
-  // const [value] = useState<FormType>(initialgeneraldata)
-
-  // const handleInputChange = (field: keyof any, value: any) => {
-  //   setDataForm(prevState => ({
-  //     ...prevState,
-  //     formUser: prevState.formUser.map(item => ({
-  //       ...item,
-  //       [field]: value
-  //     })) as [any]
-  //   }))
-  // }
   const handleInputChange = (field: keyof FormType['formUser'][0], value: any) => {
     setDataForm(prevState => ({
       formUser: [
@@ -127,38 +113,94 @@ function FormApp() {
     }))
   }
 
-  // const GuardarFormulario = async (params: any) => {
-  //   if (dataForm.formUser[0].nombre.length > 0) {
-  //     await UpdateForm(params)
-  //     console.log('params', params)
-  //   } else {
-  //     await InsertForm(params)
-  //   }
-  // }
+  // Cerrar alerta
+  const handleCloseAlert = () => {
+    setAlert({...alert, open: false});
+  };
 
   const GuardarFormulario = async () => {
+    setLoading(true);
+
     try {
-      let formData = dataForm.formUser[0]
+      let formData = dataForm.formUser[0];
+      
+      type ApiResponse = { error?: string } | undefined;
 
-      if (formData.nombre.length > 0 && formData.empresaid > 0) {
-        await UpdateForm(formData)
-        console.log('Datos actualizados:', formData)
+      let result: ApiResponse;
+
+      // Validación básica
+      if (!formData.nombre) {
+        throw new Error("El nombre de la aplicación es obligatorio");
+      }
+      
+      if (!formData.correoElectronicoContacto) {
+        throw new Error("El correo electrónico de contacto es obligatorio");
+      }
+
+      if (isDataLoaded && formData.nombre.length > 0 && formData.empresaid > 0) {
+        // Actualizar formulario existente
+        result = await UpdateForm(formData) as ApiResponse;
+        
+        // Verificamos si la respuesta contiene un error
+        if (result && result.error) {
+          throw new Error(result.error);
+        }
+        
+       
+        setAlert({
+          open: true,
+          message: 'Información actualizada correctamente',
+          severity: 'success'
+        });
       } else {
-        formData = { ...formData, empresaid: valor.empresaId }
-
-        console.log('Este es el valor de formDAta', formData)
-        await InsertForm(formData)
-        console.log('Datos insertados:', formData)
+        // Insertar nuevo formulario
+        formData = { ...formData, empresaid: valor.empresaId };
+        result = await InsertForm(formData) as ApiResponse;
+        
+        // Verificamos si la respuesta contiene un error
+        if (result && result.error) {
+          throw new Error(result.error);
+        }
+       
+        setAlert({
+          open: true,
+          message: 'Información guardada correctamente',
+          severity: 'success'
+        });
+        
+        // Actualizar estado para indicar que tenemos datos cargados
+        setIsDataLoaded(true);
       }
     } catch (error) {
-      console.error('Error al guardar el formulario:', error)
+      
+      setAlert({
+        open: true,
+        message: `Error al guardar la información: ${typeof error === 'object' && error !== null && 'message' in error ? (error as any).message : 'Error desconocido'}`,
+        severity: 'error'
+      });
+    } finally {
+      setLoading(false);
     }
-
-    // location.reload()
   }
 
   return (
     <>
+      <Snackbar 
+        open={alert.open} 
+        autoHideDuration={6000} 
+        onClose={handleCloseAlert}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert 
+          onClose={handleCloseAlert} 
+          severity={alert.severity} 
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {alert.message}
+        </Alert>
+      </Snackbar>
+      
       <Grid className='step-8'>
         <Card>
           <CardHeader title='Información General para la App' />
@@ -167,31 +209,31 @@ function FormApp() {
               <Grid item xs={2.4}>
                 <CustomTextField
                   fullWidth
-                  label={<Typography color={'black'}>Nombre de la aplicación</Typography>}
+                  label="Nombre de la aplicación"
                   name='NameApp'
                   variant='outlined'
                   value={ dataForm.formUser.length > 0 ? dataForm.formUser[0].nombre : ''}
                   onChange={e => handleInputChange('nombre', String(e.target.value))}
-
-                  //className={'is-[650px]'}
-                ></CustomTextField>
+                  required
+                />
               </Grid>
 
               <Grid item xs={2.4}>
                 <CustomTextField
                   fullWidth
-                  label={<Typography color={'black'}>Correo Electrónico de Contacto</Typography>}
+                  label="Correo Electrónico de Contacto"
                   name='Email'
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].correoElectronicoContacto : ''}
                   onChange={e => handleInputChange('correoElectronicoContacto', String(e.target.value))}
-                ></CustomTextField>
+                  required
+                />
               </Grid>
               <Grid item xs={2.4}>
                 <CustomTextField
                   select
                   fullWidth
-                  label={<Typography color={'black'}>Categoría</Typography>}
+                  label="Categoría"
                   name='Address'
                   variant='outlined'
                   SelectProps={{ displayEmpty: true }}
@@ -212,45 +254,45 @@ function FormApp() {
               <Grid item xs={2.4}>
                 <CustomTextField
                   fullWidth
-                  label={<Typography color={'black'}>Página Web (opcional)</Typography>}
+                  label="Página Web (opcional)"
                   name='pageweb'
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].paginaWeb : ''}
                   onChange={e => handleInputChange('paginaWeb', String(e.target.value))}
-                ></CustomTextField>
+                />
               </Grid>
               <Grid item xs={2.4}>
                 <CustomTextField
                   fullWidth
-                  label={<Typography color={'black'}>Enlace Política de privacidad</Typography>}
+                  label="Enlace Política de privacidad"
                   name='privacypolitic'
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].politicaPrivacidad : ''}
                   onChange={e => handleInputChange('politicaPrivacidad', String(e.target.value))}
-                ></CustomTextField>
+                />
               </Grid>
               <Grid item xs={12}>
                 <CustomTextField
                   fullWidth
                   multiline
-                  label={<Typography color={'black'}>Descripción Breve</Typography>}
+                  label="Descripción Breve"
                   name='descriptbreve'
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].descripcionBreve : ''}
                   onChange={e => handleInputChange('descripcionBreve', String(e.target.value))}
-                ></CustomTextField>
+                />
                 <p>(80 caracteres)</p>
               </Grid>
               <Grid item xs={12}>
                 <CustomTextField
                   fullWidth
                   multiline
-                  label={<Typography color={'black'}>Link de  App.</Typography>}
-                  name='descriptbreve'
+                  label="Link de App"
+                  name='linkAppStore'
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].linkAppStore : ''}
                   onChange={e => handleInputChange('linkAppStore', String(e.target.value))}
-                ></CustomTextField>
+                />
                 <p>(80 caracteres)</p>
               </Grid>
               <Grid item xs={12}>
@@ -258,12 +300,12 @@ function FormApp() {
                   fullWidth
                   rows={10}
                   multiline
-                  label={<Typography color={'black'}>Descripción Completa</Typography>}
+                  label="Descripción Completa"
                   name='descriptcompl'
                   variant='outlined'
                   value={dataForm.formUser.length > 0 ? dataForm.formUser[0].descripcionCompleta : ''}
                   onChange={e => handleInputChange('descripcionCompleta', String(e.target.value))}
-                ></CustomTextField>
+                />
                 <p> (Hasta 4000 caracteres) </p>
               </Grid>
             </Grid>
@@ -275,9 +317,11 @@ function FormApp() {
             size='large'
             variant='contained'
             className={classNames('min-is-[200px]')}
-            onClick={() => GuardarFormulario()}
+            onClick={GuardarFormulario}
+            disabled={loading}
+            startIcon={loading ? <CircularProgress size={20} color="inherit" /> : null}
           >
-            Guardar
+            {loading ? 'Guardando...' : 'Guardar'}
           </Button>
         </Grid>
       </Grid>
