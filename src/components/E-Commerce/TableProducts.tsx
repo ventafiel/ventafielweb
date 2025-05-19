@@ -288,7 +288,9 @@ const TableProducts = ({ tableData, params }: Props) => {
               <Typography color='text.primary' className='font-medium'>
                 <strong>{row.original.nombre}</strong>
                 <br />
-                {row.original.descripcion}
+                {row.original.descripcion.length > 50
+                ? row.original.descripcion.slice(0, 50) + '...'
+                : row.original.descripcion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>

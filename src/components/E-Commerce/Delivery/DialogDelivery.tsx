@@ -201,7 +201,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         if (url) {
           SetData({ ...Data, photo: url })
 
-          // setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
+          setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
           await handleCreate(url)
         } else {
           console.error('URL not found in the response')
@@ -216,7 +216,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
       }
     } else {
-      console.log('No file selected or multiple files selected')
+      setAlert({ message: 'Imagen no seleccionada', severity: 'error' })
 
       return null
     }
@@ -274,7 +274,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
   setTimeout(() => {
     setAlert(null)
-  }, 5000)
+  }, 1000)
 
   return (
     <>
