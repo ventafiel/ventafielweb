@@ -10,6 +10,7 @@ import { useEffect, useState, useMemo } from 'react'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
+import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
 
 // Third-party Imports
@@ -79,6 +80,32 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
+const DebouncedInput = ({
+  value: initialValue,
+  onChange,
+  debounce = 500,
+  ...props
+}: {
+  value: string | number
+  onChange: (value: string | number) => void
+  debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+  // States
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    setValue(initialValue)
+
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
+
+    return () => clearTimeout(timeout)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, initialValue])
+
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
 
 // Vars
 
@@ -89,15 +116,12 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
-  const [search, setSearch] = useState<string>('')
 
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
-
-  const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>([])
 
   const UpdateStatus = async (row: any) => {
     const params = {
@@ -115,7 +139,6 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
   useEffect(() => {
     setData(tableData)
-    setInitialData(tableData)
   }, [tableData, setData])
 
   // Hooks
@@ -203,29 +226,6 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     []
   )
 
-  const filtrar = (): ReservacionesTypeWithAction[] => {
-    if (search == '') {
-      return initialData;
-    }
-
-    if (!data || data.length == 0) {
-      return initialData;
-    }
-
-    const filteredData = data.filter((restaurante: ReservacionesTypeWithAction) =>
-      restaurante.nombre?.toLowerCase().includes(search.toLowerCase())
-    )
-
-    return filteredData
-  }
-
-  useEffect(() => {
-    const filteredData = filtrar();
-
-    setData(filteredData);
-  }, [search])
-
-
   const table = useReactTable({
     data: data as any,
     columns,
@@ -270,13 +270,11 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <CustomTextField
-            value={search}
-            onChange={e => {
-              setSearch(String(e.target.value))
-            }}
-            placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-            className='is-[250px]'
+          <DebouncedInput
+            value={globalFilter ?? ''}
+            onChange={value => setGlobalFilter(String(value))}
+            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
+            className='is-full sm:is-auto step-8'
           />
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

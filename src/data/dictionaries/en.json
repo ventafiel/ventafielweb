@@ -932,8 +932,8 @@
       "Clientes": {
         "si": "Yes",
         "no": "No",
-        "direccion":"Address",
-        "telefono":"Phone Number",
+        "direccion": "Address",
+        "telefono": "Phone Number",
         "correo": "Email",
         "ID": "ID",
         "Nombre": "Name",
@@ -1095,7 +1095,8 @@
       "negocio": "Business",
       "familia": "Family",
       "feriado": "Holiday",
-      "etc": "ETC"
+      "etc": "ETC",
+      "addHoliday": "Add Holiday"
     },
     "Configuracion": "Setting",
     "ConfiguracionTags": {
