@@ -186,60 +186,6 @@ const TablaCategoria = () => {
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
-
-      columnHelper.accessor('nombre', {
-        header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
-        cell: ({ row }) => {
-          return (
-            <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.nombre}
-                </Typography>
-                <Typography variant='body2'>{row.original.descripcion}</Typography>
-              </div>
-            </div>
-          )
-        }
-      }),
-
-      columnHelper.accessor('cantidadProducto', {
-        header: TraduccionPages(params).Compras.CategoriaTabla.totalProductos,
-        cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.cantidadProducto}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('totalGanacias', {
-        header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
-        cell: (/* { row } */) => (
-          <Typography className='capitalize justify-center' color='text.primary'>
-            {/* ${row.original.totalGanacias} */}$ 0
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('isEnable', {
-        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.isEnable === 1 ? (
-                  <Chip label='Acivada' color='success' size='small' variant='tonal' />
-                ) : row.original.isEnable === 0 ? (
-                  <Chip label='Desactivada' color='secondary' size='small' variant='tonal' />
-                ) : (
-                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
-                )}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-
       columnHelper.accessor('acciones', {
         header: TraduccionPages(params).Compras.CategoriaTabla.acciones,
         cell: ({ row }) => (
@@ -297,7 +243,62 @@ const TablaCategoria = () => {
         )
 
 
-      })
+      }),
+
+      columnHelper.accessor('nombre', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
+        cell: ({ row }) => {
+          return (
+            <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.nombre}
+                </Typography>
+                <Typography variant='body2'>{row.original.descripcion}</Typography>
+              </div>
+            </div>
+          )
+        }
+      }),
+
+      columnHelper.accessor('cantidadProducto', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.totalProductos,
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {row.original.cantidadProducto}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('totalGanacias', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
+        cell: (/* { row } */) => (
+          <Typography className='capitalize justify-center' color='text.primary'>
+            {/* ${row.original.totalGanacias} */}$ 0
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('isEnable', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.isEnable === 1 ? (
+                  <Chip label='Acivada' color='success' size='small' variant='tonal' />
+                ) : row.original.isEnable === 0 ? (
+                  <Chip label='Desactivada' color='secondary' size='small' variant='tonal' />
+                ) : (
+                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
+                )}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+
+      
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
