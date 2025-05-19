@@ -8,7 +8,6 @@ import { useState, useEffect, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
@@ -213,14 +212,6 @@ const TableSupport = ({
   // if (true) {
   //   setData(fakeTerminalsData)
   // }
-
-  const handleClick = async () => {
-    try {
-      console.log('parmas')
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-    }
-  }
 
   // Función para obtener la lista de 5 años con el año actual primero
   /* function getYearsList() {
@@ -557,9 +548,6 @@ const TableSupport = ({
             placeholder={TraduccionPages(params).Support.buscar}
             className='is-[250px] step-3'
           />
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
-            {TraduccionPages(params).Support.buscar}
-          </Button>
           <div className='step-4'>
             <Buttonexport data={data} />
           </div>
