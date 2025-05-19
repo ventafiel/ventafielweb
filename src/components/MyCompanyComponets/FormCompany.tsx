@@ -136,7 +136,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
     setFiles([])
     SetUpFile('')
     handleInputChange('ImagUrl', '')
-    router.refresh();
+   
   }
 
   const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
