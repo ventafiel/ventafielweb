@@ -1,7 +1,7 @@
 'use client'
 
 import CustomTextField from '@/@core/components/mui/TextField'
-import { Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography, Alert, Snackbar, CircularProgress } from '@mui/material'
+import { Button, Card, CardContent, CardHeader, Grid, MenuItem, Alert, Snackbar, CircularProgress } from '@mui/material'
 import classNames from 'classnames'
 import { useEffect, useState } from 'react'
 import { GetFormularios, InsertForm, UpdateForm } from '@/libs/MiEmpresaApi/FormularioApp'
@@ -84,7 +84,7 @@ function FormApp() {
           setIsDataLoaded(true);
         }
       } catch (error) {
-        console.error("Error al cargar los datos:", error);
+        
         setAlert({
           open: true,
           message: 'Error al cargar la información de la aplicación',
@@ -99,7 +99,7 @@ function FormApp() {
   }, [valor.empresaId]);
 
   useEffect(() => {
-    console.log(dataForm);
+    
   }, [dataForm]);
 
   const handleInputChange = (field: keyof FormType['formUser'][0], value: any) => {
@@ -146,7 +146,7 @@ function FormApp() {
           throw new Error(result.error);
         }
         
-        console.log('Datos actualizados:', result);
+       
         setAlert({
           open: true,
           message: 'Información actualizada correctamente',
@@ -161,8 +161,7 @@ function FormApp() {
         if (result && result.error) {
           throw new Error(result.error);
         }
-        
-        console.log('Datos insertados:', result);
+       
         setAlert({
           open: true,
           message: 'Información guardada correctamente',
@@ -173,7 +172,7 @@ function FormApp() {
         setIsDataLoaded(true);
       }
     } catch (error) {
-      console.error('Error al guardar el formulario:', error);
+      
       setAlert({
         open: true,
         message: `Error al guardar la información: ${typeof error === 'object' && error !== null && 'message' in error ? (error as any).message : 'Error desconocido'}`,
