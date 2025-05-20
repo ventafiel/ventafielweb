@@ -51,8 +51,6 @@ type Settings = {
 };
 type PrimaryColorConfigType = 'default' | 'custom';
 
-
-
 type FileProp = {
   name: string
   type: string
@@ -89,9 +87,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
     ? 'default'
     : 'custom';
 
-
-
-
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
@@ -103,11 +98,12 @@ const FormCompany = ({ params }: CustomizerProps) => {
       SetUpFile('none')
     },
     onDropRejected: () => {
-      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+      toast.error('You can only upload 1 file & maximum size of 2 MB.', {
         autoClose: 3000
       })
     }
   })
+
 
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
@@ -137,6 +133,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
   const handleRemoveImag = () => {
     setImage(false)
+    setFiles([])
+    SetUpFile('')
+    handleInputChange('ImagUrl', '')
+   
   }
 
   const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
@@ -303,7 +303,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
     if (res.data && typeof res.data === 'object') {
       setinfoEmpresa(prevState => ({ ...prevState, ...res.data }))
     }
-
   }
 
   useEffect(() => {
@@ -311,12 +310,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
       setinfoEmpresa(prevState => ({ ...prevState, ...DataRequest.data }))
     }
   }, [DataRequest.data])
-
-  const handleRemoveAllFiles = () => {
-    SetUpFile('')
-    setFiles([])
-    setImage(true)
-  }
 
   const handleChange = (field: keyof Settings | 'direction', value: Settings[keyof Settings] | Direction) => {
     if (field === 'direction') {
@@ -361,49 +354,79 @@ const FormCompany = ({ params }: CustomizerProps) => {
     }))
   }
 
-  const UploadFile = async () => {
-    if (files.length > 0 && files.length == 1) {
-      const file = files[0]
-      const formulario = new FormData()
+  const saveCompanyInfo = async () => {
+  try {
+    let imageUrl = infoEmpresa.infoEmpresa[0].ImagUrl;
 
-      formulario.append('file', file)
+    if (files.length > 0) {
+      const file = files[0];
+      const formulario = new FormData();
+      
+      formulario.append('file', file);
 
       const resp = await fetch('/api/Empresa', {
         body: formulario,
         method: 'POST'
-      })
+      });
 
-      const res = await resp.json()
-      const { url } = res
+      const res = await resp.json();
+      const { url } = res;
 
       if (url) {
-        setAlert({ message: 'El Logo se a subida correctamente', severity: 'success' })
+        imageUrl = url;
+        setAlert({ 
+          message: 'El Logo se ha subido correctamente. La página se recargará en breve.', 
+          severity: 'success' 
+        });
+       
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
       } else {
-        setAlert({ message: 'ERROR', severity: 'error' })
+        setAlert({ message: 'ERROR al subir la imagen', severity: 'error' });
+        
+          return;
       }
-
-      handleInputChange('ImagUrl', url)
     }
+
+    const updatedInfoEmpresa = {
+      ...infoEmpresa,
+      infoEmpresa: infoEmpresa.infoEmpresa.map(item => ({
+        ...item,
+        ImagUrl: imageUrl
+      }))
+    };
+
+    const response = await UpdateEmpresasContacsInfo(updatedInfoEmpresa, valor.empresaId);
+    
+    setAlert({ message: response, severity: 'success' });
+
+    const values = localStorage.getItem('Values');
+
+    if (values) {
+      const valueRequest = JSON.parse(values);
+
+      valueRequest.imageURL = imageUrl;
+      localStorage.setItem('Values', JSON.stringify(valueRequest));
+      refresh();
+    } else {
+      console.error('El objeto Values no existe en localStorage.');
+    }
+  } catch (error) {
+    setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' });
   }
+};
 
-  const saveCompanyInfo = () => {
-    UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
-      .then(response => {
-        setAlert({ message: response, severity: 'success' })
-        const values = localStorage.getItem('Values')
+  const saveContactInfo = async () => {
+    try {
+      const response = await UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId);
 
-        if (values) {
-          const valueRequest = JSON.parse(values)
-
-          valueRequest.imageURL = infoEmpresa.infoEmpresa[0].ImagUrl
-          localStorage.setItem('Values', JSON.stringify(valueRequest))
-          refresh()
-        } else {
-          console.error('El objeto Values no existe en localStorage.')
-        }
-      })
-      .catch(error => setAlert({ message: error, severity: 'error' }))
-  }
+      setAlert({ message: response, severity: 'success' });
+      refresh();
+    } catch (error) {
+      setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' });
+    }
+  };
 
   setTimeout(() => setAlert(null), 5000)
 
@@ -430,7 +453,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name='companyname'
                   variant='outlined'
                   disabled
-                  placeholder='Busness Name'
+                  placeholder='Business Name'
                   value={infoEmpresa.infoEmpresa[0].nombre}
                   onChange={e => handleInputChange('nombre', e.target.value)}
                 />
@@ -590,7 +613,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('whatsappLink', e.target.value)}
                 />
               </Grid>
-
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
@@ -635,14 +657,14 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('pagina_soporte', e.target.value)}
                 />
               </Grid>
-              <Grid item xs={12} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
+              <Grid item xs={12} style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
                 <Button
                   variant="contained"
-                  color="primary"
-                  onClick={saveCompanyInfo}
+                  onClick={saveContactInfo}
+                  style={{ minWidth: '140px' }}
                   disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
                 >
-                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Guardar || "Guardar"}
+                  Guardar Contacto
                 </Button>
               </Grid>
             </Grid>
@@ -733,17 +755,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
                     </div>
 
                     {files.length ? (
-                      <div className="buttons" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
-                        <Button color="error" variant="outlined" onClick={handleRemoveAllFiles}>
-                          Remove All
-                        </Button>
-                        <Button variant="contained" onClick={UploadFile}>
-                          Upload Files
-                        </Button>
+                      <div style={{ marginTop: '20px', textAlign: 'center' }}>
+                        <Typography variant="body2" color="textSecondary">
+                          La imagen seleccionada se cargará y guardará al presionar &quot;Guardar&quot;.
+                        </Typography>
                       </div>
                     ) : null}
 
-                    {/* New button container styled similarly to the image */}
                     <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
                       <Button
                         color="error"
@@ -836,7 +854,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                           </Fade>
                         )}
                       </Popper>
-                    </div>  
+                    </div>
                   </Grid>
                 </Grid>
               </CardContent>
