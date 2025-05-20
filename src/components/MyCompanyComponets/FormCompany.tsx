@@ -300,11 +300,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
    const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
 
-  console.log('ciudadOptions', ciudadOptions)
-  console.log('estadoOptions', estadoOptions)
-  console.log("pais ",pais)
-  console.log('prevPais ', prevPais)
-  console.log('infoEmpresa', infoEmpresa)
+
 
   const refresh = async () => {
     const res = await GetEmpresaInfo(valor.empresaId);
@@ -345,7 +341,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
     getAllCities(infoEmpresa.infoEmpresa[0].estado)
       .then(result => setCiudadOptions(result))
       .catch(error => console.error('Error fetching cities:', error))
-console.log('País:', infoEmpresa.infoEmpresa[0].pais, 'Estado:------d--d---------------', infoEmpresa.infoEmpresa[0].estado);
     getAllStates(infoEmpresa.infoEmpresa[0].pais)
       .then(result => setEstadoOptions(result))
       .catch(error => console.error('Error fetching states:', error))
@@ -419,7 +414,7 @@ console.log('País:', infoEmpresa.infoEmpresa[0].pais, 'Estado:------d--d-------
       localStorage.setItem('Values', JSON.stringify(valueRequest));
       refresh();
     } else {
-      console.error('El objeto Values no existe en localStorage.');
+      throw new Error('No se encontraron valores en el almacenamiento local');
     }
   } catch (error) {
     setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' });
@@ -548,7 +543,7 @@ console.log('País:', infoEmpresa.infoEmpresa[0].pais, 'Estado:------d--d-------
     placeholder='State'
     value={infoEmpresa.infoEmpresa[0].estado}
     onChange={e => {
-      console.log('Estado seleccionado (ID):', e.target.value); // Aquí imprimes el ID del estado
+    
       handleInputChange('estado', String(e.target.value));
     }}
   >
