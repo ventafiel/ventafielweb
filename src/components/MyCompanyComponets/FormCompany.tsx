@@ -83,6 +83,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const { settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
+
+
   const isColorFromPrimaryConfig: PrimaryColorConfigType = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
     ? 'default'
     : 'custom';
@@ -255,7 +257,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
     data?: AddGeneralsData
   }
 
-  const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
+ 
 
   const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
     infoEmpresa: [{
@@ -296,6 +298,13 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const [pais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
+   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
+
+  console.log('ciudadOptions', ciudadOptions)
+  console.log('estadoOptions', estadoOptions)
+  console.log("pais ",pais)
+  console.log('prevPais ', prevPais)
+  console.log('infoEmpresa', infoEmpresa)
 
   const refresh = async () => {
     const res = await GetEmpresaInfo(valor.empresaId);
@@ -333,16 +342,16 @@ const FormCompany = ({ params }: CustomizerProps) => {
   }
 
   useEffect(() => {
-    getAllCities(infoEmpresa.infoEmpresa[0].pais)
+    getAllCities(infoEmpresa.infoEmpresa[0].estado)
       .then(result => setCiudadOptions(result))
       .catch(error => console.error('Error fetching cities:', error))
-
+console.log('País:', infoEmpresa.infoEmpresa[0].pais, 'Estado:------d--d---------------', infoEmpresa.infoEmpresa[0].estado);
     getAllStates(infoEmpresa.infoEmpresa[0].pais)
       .then(result => setEstadoOptions(result))
       .catch(error => console.error('Error fetching states:', error))
 
     setPrevPais(pais)
-  }, [infoEmpresa.infoEmpresa[0].pais, prevPais])
+  }, [infoEmpresa.infoEmpresa[0].pais, prevPais,infoEmpresa.infoEmpresa[0].estado])
 
   const handleInputChange = (field: keyof any, value: any) => {
     setinfoEmpresa(prevState => ({
@@ -530,16 +539,19 @@ const FormCompany = ({ params }: CustomizerProps) => {
                 </CustomTextField>
               </Grid>
               <Grid item xs={4} sm={6} md={4} lg={3}>
-                <CustomTextField
-                  select
-                  fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
-                  name='state'
-                  variant='outlined'
-                  placeholder='State'
-                  value={infoEmpresa.infoEmpresa[0].estado}
-                  onChange={e => handleInputChange('estado', String(e.target.value))}
-                >
+              <CustomTextField
+    select
+    fullWidth
+    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+    name='state'
+    variant='outlined'
+    placeholder='State'
+    value={infoEmpresa.infoEmpresa[0].estado}
+    onChange={e => {
+      console.log('Estado seleccionado (ID):', e.target.value); // Aquí imprimes el ID del estado
+      handleInputChange('estado', String(e.target.value));
+    }}
+  >
                   <MenuItem value=''>
                     {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                   </MenuItem>

@@ -474,7 +474,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
 
-                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} countrySelected={infoEmpresa.contactoprincipal[0].pais} />
+                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} countrySelected={infoEmpresa.contactoprincipal[0].estado} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -559,7 +559,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
 
-                  <Cities selectCity={c => handleInputChangeContactoPago('ciudad', c)} defaulValue={infoEmpresa.contactopagos[0].ciudad} countrySelected={infoEmpresa.contactopagos[0].pais} />
+                  <Cities selectCity={c => handleInputChangeContactoPago('ciudad', c)} defaulValue={infoEmpresa.contactopagos[0].ciudad} countrySelected={infoEmpresa.contactopagos[0].estado} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -643,7 +643,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
 
-                  <Cities selectCity={c => handleInputChangeContactoSistema('ciudad', c)} defaulValue={infoEmpresa.contactoSistema[0].ciudad} countrySelected={infoEmpresa.contactoSistema[0].pais} />
+                  <Cities selectCity={c => handleInputChangeContactoSistema('ciudad', c)} defaulValue={infoEmpresa.contactoSistema[0].ciudad} countrySelected={infoEmpresa.contactoSistema[0].estado} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
