@@ -50,7 +50,8 @@ export const CreateServices = async params => {
         descripcion: params.Descripcion,
         duracion: params.Duracion,
         fechaCreacion: new Date(),
-        precio: params.Precio
+        precio: params.Precio,
+        unidad: params.Unidad
       })
     })
 

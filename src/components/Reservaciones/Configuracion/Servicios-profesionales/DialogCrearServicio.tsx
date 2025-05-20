@@ -39,9 +39,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams();
   const [, setRefresh] = useAtom(serviciosActualizar)
 
-  const [duracionUnidad, setDuracionUnidad] = useState<UnidadTiempo>(
-    (data?.Unidad?.toLowerCase() as UnidadTiempo) || 'horas'
-  );
+  
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!);
 
@@ -55,7 +53,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
     Nombre: data?.Nombre || '',
     Descripcion: data?.Descripcion || '',
     Duracion: data?.Duracion || 0,
-    Unidad: data?.Unidad || duracionUnidad,
+    Unidad: data?.Unidad || '',
     FechaCreacion: data?.FechaCreacion || '',
     Precio: data?.Precio || 0
   };
@@ -65,13 +63,15 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const handlerSubmite = async () => {
     const datosAEnviar = {
       ...formData,
-      Unidad: duracionUnidad,
+      Unidad: formData.Unidad,
     };
 
     try {
       if (initialData.Id > 0) {
         await UpdateServices(datosAEnviar);
         setRefresh(true)
+        setOpen(false);
+        setAlert({ message: 'Servicio actualizado correctamente', severity: 'success' });
       } else {
         await CreateServices(datosAEnviar).then((res) => {
           if (String(res).includes('correctamente')) {
@@ -159,8 +159,15 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                   fullWidth
                   placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
                   value={formData?.Duracion}
-                  onChange={(e) => setFormData({ ...formData, Duracion: Number(e.target.value) })}
-                  type="number"
+                  onChange={(e) => {
+                      const value = Number(e.target.value);
+                      
+                      if (value >= 0) {
+                        setFormData({ ...formData, Duracion: value });  // para que no se pueda poner un valor negativo
+                      }
+                    }}
+                    type="number"
+                    inputProps={{ min: 0 }}
                 />
               </Grid>
 
@@ -170,8 +177,8 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                   label="Unidad"
                   variant="outlined"
                   fullWidth
-                  value={duracionUnidad}
-                  onChange={(e) => setDuracionUnidad(e.target.value as UnidadTiempo)}
+                  value={formData?.Unidad}
+                  onChange={(e) => setFormData({ ...formData, Unidad: e.target.value as UnidadTiempo })}
                 >
                   <MenuItem value="dias">Dias</MenuItem>
                   <MenuItem value="horas">Horas</MenuItem>
