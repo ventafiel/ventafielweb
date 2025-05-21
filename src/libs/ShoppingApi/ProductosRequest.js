@@ -146,6 +146,20 @@ export const EditIsEnable = async params => {
   }
 }
 
+export const DeleteProducts = async params => {
+
+  const { productoID, empresaid } = params;
+
+  try {
+    await fetch(`${Ecommerce}/Products/DeleteProducto?productoID=${productoID}&empresaid=${empresaid}`, {
+      method: 'DELETE',
+      
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertVariants = async params => {
   try {
     const response = await fetch(`${Ecommerce}/Products/InserttVariantsFromProducts`, {
