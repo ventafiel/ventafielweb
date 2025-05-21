@@ -39,6 +39,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
+import { DeleteProducts } from '@/libs/ShoppingApi/ProductosRequest'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -217,6 +218,20 @@ const TableProducts = ({ tableData, params }: Props) => {
     }
   }
 
+
+  const Eliminar = async (row: ProductosTypes2) => {
+    try {
+      await DeleteProducts({ productoID: row.id, empresaid: row.empresaid })
+
+      // Update the local state by filtering out the deleted product
+      setData(prevData => (prevData as ProductosTypes2[]).filter(product => product.id !== row.id))
+    } catch (error) {
+      console.error('Error al eliminar el producto:', error)
+
+      // Add error notification here if you have a notification system
+    }
+  }
+
   // Hooks
   // const { lang: locale } = useParams()
 
@@ -273,7 +288,20 @@ const TableProducts = ({ tableData, params }: Props) => {
                       await EditHabilitar(row.original)
                     }
                   }
+                },
+                {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.eliminar,
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      console.log('eliminar')
+                      
+                      Eliminar(row.original)
+                    }
+                  }
                 }
+                
               ]}
             />
           </div>
