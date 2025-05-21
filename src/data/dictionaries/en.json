@@ -934,6 +934,7 @@
         "no": "No",
         "direccion": "Address",
         "telefono": "Phone Number",
+        "eliminar": "Delete",
         "correo": "Email",
         "ID": "ID",
         "Nombre": "Name",

@@ -273,7 +273,20 @@ const TableProducts = ({ tableData, params }: Props) => {
                       await EditHabilitar(row.original)
                     }
                   }
+                },
+                {
+                  text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.eliminar,
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      console.log('eliminar')
+
+                      //handleClickOpen(row.original)
+                    }
+                  }
                 }
+                
               ]}
             />
           </div>
