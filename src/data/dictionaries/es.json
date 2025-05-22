@@ -933,6 +933,7 @@
       "Clientes": {
         "si": "Si",
         "no": "No",
+        "eliminar": "Eliminar",
         "direccion": "direccion",
         "telefono": "Telefono",
         "correo": "Correo Electrónico",
