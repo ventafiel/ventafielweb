@@ -30,13 +30,23 @@ export const GetUser = async params => {
   try {
     const response = await fetch(`${EmpresaApI}/Users/GetUser?usuarioid=${params}`, {
       method: 'GET'
-    })
+    });
 
-    return response.json()
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status}`);
+    }
+    
+    const text = await response.text();
+
+    if (!text) {
+      return null;
+    }
+
+    return JSON.parse(text);
   } catch (error) {
-    throw new Error(error)
+    throw new Error(`GetUser error: ${error.message}`);
   }
-}
+};
 
 export const GetRolesList = async params => {
   try {
