@@ -177,7 +177,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   }
 
   const UploadFile = async () => {
-    // If we're editing (dataupdate.id != 0) and no new file is selected, proceed without photo
+    
     if (dataupdate.id != 0 && files.length === 0) {
       await handleCreate(Data.photo || '');
 
@@ -218,7 +218,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         return null
       }
     } else {
-      // Only show error if we're creating new record
+      
       if (dataupdate.id === 0) {
         setAlert({ message: 'Imagen no seleccionada', severity: 'error' })
 
