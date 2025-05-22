@@ -225,7 +225,7 @@ const TableDelivery = () => {
                 },
                 {
                   text: 'Eliminar Delivery',
-                  icon: 'tabler-edit text-[22px]',
+                  icon: 'tabler-trash text-[22px]',
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
