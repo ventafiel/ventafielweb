@@ -48,13 +48,13 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
 
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
-  const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
-  const [data, SetData] = useState(...[Filtros as Rol])
+  const [dataFiltroRol, setdataFiltroRol] = useState(...[Filtros as Rol])
+  const [dataRol, SetDataRol] = useState(...[Filtros as Rol])
 
   useEffect(() => {
-    setDataFiltro(Filtros as Rol)
-    SetData(Filtros as Rol)
-  }, [Filtros, setDataFiltro])
+    setdataFiltroRol(Filtros as Rol)
+    SetDataRol(Filtros as Rol)
+  }, [Filtros, setdataFiltroRol])
 
   const handleClose = () => {
     onClose()
@@ -62,7 +62,7 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
   }
 
   const handlerSave = async () => {
-    const usuario = Number(dataFiltro.Usuario?.map(x => x.usuarioid))
+    const usuario = Number(dataFiltroRol.Usuario?.map(x => x.usuarioid))
 
     const cliente: cliente = await GetUser(usuario)
 
@@ -72,7 +72,7 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
       empresaid: (isCliente) ? 0 : valueslocal.empresaId,
       usuarioid: Number(usuario),
       clienteid: (isCliente) ? valueslocal.clienteId : 0,
-      rolid: Number(dataFiltro.Roles?.map(x => x.rolid))
+      rolid: Number(dataFiltroRol.Roles?.map(x => x.rolid))
     }
 
     console.log(params)
@@ -112,20 +112,20 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
             <Grid item xs={12} sm={8} md={6} lg={4}>
               <TextField
                 label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreUsuario}
-                value={dataFiltro.Usuario?.map(x => x.nombre) || ''}
+                value={dataFiltroRol.Usuario?.map(x => x.nombre) || ''}
                 disabled={true}
               ></TextField>
             </Grid>
             <Grid item xs={12} sm={8} md={6} lg={8}>
               <TextField
                 select
-                label={dataFiltro.Rol}
+                label={dataFiltroRol.Rol}
                 className={'is-[460px]'}
                 onChange={x => {
-                  setDataFiltro({ ...dataFiltro, Roles: [{ nombre: x.target.value, rolid: Number(x.target.value) }] })
+                  setdataFiltroRol({ ...dataFiltroRol, Roles: [{ nombre: x.target.value, rolid: Number(x.target.value) }] })
                 }}
               >
-                {data.Roles?.map(x => (
+                {dataRol.Roles?.map(x => (
                   <MenuItem value={x.rolid} key={x.rolid}>
                     {x.nombre}
                   </MenuItem>

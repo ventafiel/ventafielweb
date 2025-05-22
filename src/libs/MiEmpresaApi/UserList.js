@@ -236,10 +236,21 @@ export const CreateUsuario = async params => {
     )
 
     if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`)
+      const errorText = await response.text()
+
+      throw new Error(`Error ${response.status}: ${errorText || response.statusText}`)
     }
 
-    return await response.text()
+    const contentType = response.headers.get('content-type');
+
+    if (!contentType || !contentType.includes('application/json')) {
+      
+      const text = await response.text();
+
+      throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${text}`);
+    }
+
+    return await response.json(); // Parse as JSON instead of text
   } catch (error) {
     throw new Error(`Error al crear el usuario: ${error.message}`)
   }
@@ -247,7 +258,7 @@ export const CreateUsuario = async params => {
 
 export const CreateUserByCliente = async params => {
   try {
-    await fetch(
+    const response = await fetch(
       `${EmpresaApI}/Users/CreateUserByCliente?usuarioid=${params.usuarioid}&clienteid=${params.clienteid}
         &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
         &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
@@ -255,8 +266,24 @@ export const CreateUserByCliente = async params => {
         method: 'POST'
       }
     )
+
+    if (!response.ok) {
+      const errorText = await response.text()
+
+      throw new Error(`Error ${response.status}: ${errorText || response.statusText}`)
+    }
+
+    const contentType = response.headers.get('content-type');
+
+    if (!contentType || !contentType.includes('application/json')) {
+      const text = await response.text();
+      
+      throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${text}`);
+    }
+
+    return await response.json(); // Parse as JSON
   } catch (error) {
-    throw new Error(error)
+    throw new Error(`Error al crear el usuario: ${error.message}`)
   }
 }
 
