@@ -229,8 +229,7 @@ return Object.keys(newErrors).length === 0
   // Upload profile image
   const UploadFile = async () => {
     if (files.length !== 1) {
-      console.log('No file selected or multiple files selected')
-
+      
       return null
     }
 
@@ -269,16 +268,16 @@ return Object.keys(newErrors).length === 0
         
         return url
       } else {
-        console.error('URL not found in the response:', res)
+        throw new Error('No URL returned in the response')
         
         return null
       }
     } catch (error) {
       if (error instanceof Error) {
-        console.error('Error uploading file:', error.message)
+       setAlert({ message: `Error al subir la imagen: ${error.message}`, severity: 'error' })
         setAlert({ message: `Error al subir la imagen: ${error.message}`, severity: 'error' })
       } else {
-        console.error('Error uploading file:', error)
+     
         setAlert({ message: 'Error al subir la imagen', severity: 'error' })
       }
 
@@ -378,7 +377,8 @@ return Object.keys(newErrors).length === 0
             await AsignarRolUsuario(rolParams)
           }
         } catch (roleError) {
-          console.warn('Role assignment completed with parsing warnings:', roleError)
+         
+          setAlert({ message: 'Error al asignar el rol', severity: 'error' })
         }
       }
 
@@ -391,7 +391,7 @@ return Object.keys(newErrors).length === 0
         setAlert(null)
       }, 2000)
     } catch (error) {
-      console.error('Error creating/updating user:', error)
+      
       setAlert({ message: 'Error al procesar el usuario', severity: 'error' })
       setTimeout(() => setAlert(null), 5000)
     }
