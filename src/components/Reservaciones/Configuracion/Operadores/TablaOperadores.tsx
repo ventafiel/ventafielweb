@@ -197,7 +197,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                     menuItemProps: {
                       onClick: () => {
                         EliminarOperador(row.original)
-                        console.log('Eliminar')
+                        
                       }
                     }
                   }

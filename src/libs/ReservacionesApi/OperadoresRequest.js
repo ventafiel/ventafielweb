@@ -105,7 +105,7 @@ export const DeleteOperador = async params => {
       
     })
   } catch (error) {
-    console.log('Error: ', error)
+    
     throw new Error(error)
   }
 }
