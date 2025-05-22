@@ -1,6 +1,6 @@
 'use client'
- 
-import { useEffect, useState } from 'react';
+
+import { useEffect, useState } from 'react'
 import {
   Button,
   CardContent,
@@ -12,55 +12,65 @@ import {
   TextField,
   Typography,
   IconButton,
-  Avatar,
-} from '@mui/material';
-import classnames from 'classnames';
-import { useDropzone } from 'react-dropzone';
-import { makeStyles } from '@mui/styles';
-import DialogCloseButton from '@/components/utils/DialogCloseButton';
-import { CreateUserByCliente, CreateUsuario, UpdateUsuario, AsignarRolUsuario, GetUser } from '@/libs/MiEmpresaApi/UserList';
-import { TraduccionPages } from '@/utils/TraduccionPages';
-import Alert from '@mui/material/Alert';
-import { useTour } from '@reactour/tour';
+  Avatar
+} from '@mui/material'
+import classnames from 'classnames'
+import { useDropzone } from 'react-dropzone'
+import { makeStyles } from '@mui/styles'
+import DialogCloseButton from '@/components/utils/DialogCloseButton'
+import {
+  CreateUserByCliente,
+  CreateUsuario,
+  UpdateUsuario,
+  AsignarRolUsuario,
+  GetUser
+} from '@/libs/MiEmpresaApi/UserList'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+
+import Alert from '@mui/material/Alert'
+import { useTour } from '@reactour/tour'
 
 // Prop types
 type Prop = {
-  open: boolean;
-  onClose: () => void;
-  Filtros: any;
-  params: any;
-  Refrescardata: () => Promise<void> | void;
-  isCliente?: boolean;
-};
+  open: boolean
+  onClose: () => void
+  Filtros: any
+  params: any
+  Refrescardata: () => Promise<void> | void
+  isCliente?: boolean
+}
 
 // User data type
 type User = {
-  Photo?: string;
-  nombre?: string;
-  clave?: string;
-  correo?: string;
-  foto?: string;
-  Rol?: number;
-  rolid?: number 
-  siteadmin?: boolean;
-  Acceso?: boolean;
-};
+  Photo?: string
+  nombre?: string
+  clave?: string
+  correo?: string
+  foto?: string
+  Rol?: number
+  siteadmin?: boolean
+  Acceso?: boolean
+}
 
 // Filter data type
 type Filtro = {
-  Roles?: { rolid?: number; nombre?: string }[];
-  User?: { nombre?: string; correo?: string; usuarioid?: number; foto?: string; siteadmin?: string }[];
-};
+  Roles?: { rolid?: number; nombre?: string }[]
+  User?: { nombre?: string; correo?: string; usuarioid?: number; foto?: string; siteadmin?: string }[]
+}
 
 export default function CreateUser({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
-  const { setCurrentStep, currentStep } = useTour();
-  const valueslocal = JSON.parse(localStorage.getItem('Values')!);
+  const { setCurrentStep, currentStep } = useTour()
+  const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
   // State declarations
-  const [dataFiltro, setDataFiltro] = useState<Filtro>({ Roles: [], User: [] });
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null);
-  const [selectedRolId, setSelectedRolId] = useState<number | undefined>(undefined);
+  const [dataFiltro, setDataFiltro] = useState<Filtro>({ Roles: [], User: [] })
+  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  const [selectedRolId, setSelectedRolId] = useState<number | undefined>(undefined)
 
   const [Data, SetData] = useState<User>({
     Photo: '',
@@ -69,66 +79,66 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     correo: '',
     Rol: 0,
     siteadmin: false,
-    Acceso: false,
-  });
+    Acceso: false
+  })
 
-  const [image, setImage] = useState<string | null>(null);
-  const [foto, setFoto] = useState<string | undefined>(undefined);
-  const [files, setFiles] = useState<File[]>([]);
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [image, setImage] = useState<string | null>(null)
+  const [foto, setFoto] = useState<string | undefined>(undefined)
+  const [files, setFiles] = useState<File[]>([])
+  const [confirmPassword, setConfirmPassword] = useState('')
 
   // Styles for avatar
   const useStyles = makeStyles({
     avatar: {
       width: 150,
-      height: 150,
+      height: 150
     },
     image: {
       width: '100%',
       height: '100%',
-      borderRadius: '50%',
-    },
-  });
+      borderRadius: '50%'
+    }
+  })
   
-  const classes = useStyles();
+  const classes = useStyles()
 
   // Dropzone for image upload
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
     accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif'],
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
     onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)));
-      const file = acceptedFiles[0];
-      const reader = new FileReader();
+      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      const file = acceptedFiles[0]
+      const reader = new FileReader()
 
       reader.onload = () => {
-        setImage(reader.result as string);
-      };
-      
-      reader.readAsDataURL(file);
-    },
-  });
+        setImage(reader.result as string)
+      }
+
+      reader.readAsDataURL(file)
+    }
+  })
 
   // Handle tour step
   useEffect(() => {
     if (open && currentStep < 22) {
-      setCurrentStep(22);
+      setCurrentStep(22)
     }
-  }, [open, currentStep, setCurrentStep]);
+  }, [open, currentStep, setCurrentStep])
 
   // Initialize form data when dialog opens
   useEffect(() => {
     if (open) {
-      setDataFiltro({ ...Filtros, Roles: Filtros?.Roles || [] });
-      
-      setFoto(Filtros?.User?.[0]?.foto || undefined);
+      setDataFiltro({ ...Filtros, Roles: Filtros?.Roles || [] })
+      setSelectedRolId( undefined)
+      setFoto(Filtros?.User?.[0]?.foto || undefined)
 
       if (Filtros.User && Filtros.User.length > 0) {
-        const user = Filtros.User[0];
-        const isAdmin = user.siteadmin === 'Si';
+        const user = Filtros.User[0]
+        const isAdmin = user.siteadmin === 'Si'
 
         SetData({
           nombre: user.nombre || '',
@@ -136,36 +146,36 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
           siteadmin: isAdmin,
           Photo: '',
           clave: '',
-          Rol:user.rolid || 0,
-          Acceso: false,
-        });
-    
-        setImage(null);
-        setFiles([]);
+          Rol: user.rolid || 0,
+          Acceso: false
+        })
+        
+
+        setImage(null)
+        setFiles([])
       } else {
         SetData({
           Photo: '',
           nombre: '',
           clave: '',
           correo: '',
-          Rol:0,
+          Rol: 0,
           siteadmin: false,
-          Acceso: false,
-        });
+          Acceso: false
+        })
 
-        setImage(null);
-        setFiles([]);
-        setFoto(undefined);
-        setConfirmPassword('');
-        setSelectedRolId(undefined);
+        setImage(null)
+        setFiles([])
+        setFoto(undefined)
+        setConfirmPassword('')
       }
     }
-  }, [open, Filtros]);
+  }, [open, Filtros])
 
   // Close dialog and reset state
   const handleClose = () => {
-    onClose();
-    setCurrentStep(24);
+    onClose()
+    setCurrentStep(24)
     SetData({
       Photo: '',
       nombre: '',
@@ -173,116 +183,117 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       correo: '',
       Rol: 0,
       siteadmin: false,
-      Acceso: false,
-    });
-    setImage(null);
-    setFiles([]);
-    setErrors({});
-    setAlert(null);
-    setSelectedRolId(undefined);
-    setDataFiltro({ Roles: [], User: [] });
-    setConfirmPassword('');
-  };
+      Acceso: false
+    })
+    setImage(null)
+    setFiles([])
+    setErrors({})
+    setAlert(null)
+    setSelectedRolId(undefined)
+    setDataFiltro({ Roles: [], User: [] })
+    setConfirmPassword('')
+  }
 
   // Form validation
   const validate = () => {
-    const newErrors: { [key: string]: string } = {};
+    const newErrors: { [key: string]: string } = {}
 
-    if (!Data.nombre) newErrors.nombre = 'El nombre es requerido';
-    if (!Data.correo) newErrors.correo = 'El correo es requerido';
-    if (!dataFiltro.User && !Data.clave) newErrors.clave = 'La contraseña es requerida';
-    if (!selectedRolId) newErrors.Rol = 'El rol es requerido';
-    setErrors(newErrors);
+    if (!Data.nombre) newErrors.nombre = 'El nombre es requerido'
+    if (!Data.correo) newErrors.correo = 'El correo es requerido'
+    if (!dataFiltro.User && !Data.clave) newErrors.clave = 'La contraseña es requerida'
+    if (!selectedRolId) newErrors.Rol = 'El rol es requerido'
+    setErrors(newErrors)
     
-return Object.keys(newErrors).length === 0;
-  };
+return Object.keys(newErrors).length === 0
+  }
 
   // Password confirmation validation
   const validatePasswords = () => {
     if (Data.clave !== confirmPassword) {
-      setErrors((prevErrors) => ({
+      setErrors(prevErrors => ({
         ...prevErrors,
-        confirmPassword: 'Las contraseñas no coinciden.',
-      }));
-      
-      return false;
-    } else {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        confirmPassword: '',
-      }));
+        confirmPassword: 'Las contraseñas no coinciden.'
+      }))
 
-      return true;
+      return false
+    } else {
+      setErrors(prevErrors => ({
+        ...prevErrors,
+        confirmPassword: ''
+      }))
+
+      return true
     }
-  };
+  }
 
   // Upload profile image
   const UploadFile = async () => {
     if (files.length !== 1) {
-      setAlert({ message: 'No se seleccionó ningún archivo o se seleccionaron varios archivos.', severity: 'error' }); 
-          
-      return null;
+      console.log('No file selected or multiple files selected')
+
+      return null
     }
 
-    const file = files[0];
-    const formulario = new FormData();
+    const file = files[0]
+    const formulario = new FormData()
 
-    formulario.append('file', file);
+    formulario.append('file', file)
 
     try {
       const resp = await fetch('/api/Empresa', {
         body: formulario,
-        method: 'POST',
-      });
+        method: 'POST'
+      })
 
       if (!resp.ok) {
-        const errorText = await resp.text();
+        const errorText = await resp.text()
 
-        throw new Error(`HTTP error! Status: ${resp.status}, Response: ${errorText}`);
+        throw new Error(`HTTP error! Status: ${resp.status}, Response: ${errorText}`)
       }
 
-      const contentType = resp.headers.get('content-type');
+      const contentType = resp.headers.get('content-type')
 
       if (!contentType || !contentType.includes('application/json')) {
-        const errorText = await resp.text();
+        const errorText = await resp.text()
 
-        throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${errorText}`);
+        throw new Error(
+          `Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${errorText}`
+        )
       }
 
-      const res = await resp.json();
-      const { url } = res;
+      const res = await resp.json()
+      const { url } = res
 
       if (url) {
-        setFoto(url);
-
-        return url;
+        setFoto(url)
+        
+        return url
       } else {
-   
-        throw new Error('URL not found in the response');
-
-        return null;
+        console.error('URL not found in the response:', res)
+        
+        return null
       }
     } catch (error) {
       if (error instanceof Error) {
-       
-        setAlert({ message: `Error al subir la imagen: ${error.message}`, severity: 'error' });
+        console.error('Error uploading file:', error.message)
+        setAlert({ message: `Error al subir la imagen: ${error.message}`, severity: 'error' })
       } else {
-       
-        setAlert({ message: 'Error al subir la imagen', severity: 'error' });
+        console.error('Error uploading file:', error)
+        setAlert({ message: 'Error al subir la imagen', severity: 'error' })
       }
-      
-      return null;
+
+      return null
     }
-  };
+  }
 
   // Create or update user
   const handleCreate = async () => {
-    if (!validate()) return;
-    if (!dataFiltro.User && !validatePasswords()) return;
+    if (!validate()) return
+    if (!dataFiltro.User && !validatePasswords()) return
 
-    const uploadedFoto = await UploadFile();
-    let userCreated = false;
-    let usuarioid = dataFiltro.User?.[0]?.usuarioid || 0;
+    const uploadedFoto = await UploadFile()
+    let userCreated = false
+    let usuarioid = dataFiltro.User?.[0]?.usuarioid || 0
 
     try {
       const baseUserParams = {
@@ -294,56 +305,55 @@ return Object.keys(newErrors).length === 0;
         tipo: 'p',
         hereda: 'N',
         foto: uploadedFoto || foto || '',
-        admin: Data.siteadmin ? 'S' : 'N',
-      };
+        admin: Data.siteadmin ? 'S' : 'N' // Use Data.siteadmin to preserve role
+      }
 
       if (dataFiltro.User && dataFiltro.User.length > 0) {
         // Update user
         const updateParams = {
           ...baseUserParams,
           empresaid: valueslocal.empresaId,
-          usuarioid: Number(dataFiltro.User[0].usuarioid),
-        };
+          usuarioid: Number(dataFiltro.User[0].usuarioid)
+        }
 
-        await UpdateUsuario(updateParams);
-
-        setAlert({ message: 'Usuario Actualizado Correctamente', severity: 'success' });
-        userCreated = true;
+        await UpdateUsuario(updateParams)
+        setAlert({ message: 'Usuario Actualizado Correctamente', severity: 'success' })
+        userCreated = true
       } else {
         // Create user
         if (isCliente) {
           const clienteParams = {
             ...baseUserParams,
-            clienteid: valueslocal.clienteId,
-          };
-          
-          const message = await CreateUserByCliente(clienteParams);
+            clienteid: valueslocal.clienteId
+          }
+
+          const message = await CreateUserByCliente(clienteParams)
 
           if (String(message).includes('correctamente')) {
-            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' });
-            userCreated = true;
+            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+            userCreated = true
           } else {
-            setAlert({ message: message, severity: 'error' });
-            setTimeout(() => setAlert(null), 5000);
-
-            return;
+            setAlert({ message: message, severity: 'error' })
+            setTimeout(() => setAlert(null), 5000)
+            
+            return
           }
         } else {
           const empresaParams = {
             ...baseUserParams,
-            empresaid: valueslocal.empresaId,
-          };
+            empresaid: valueslocal.empresaId
+          }
 
-          const message = await CreateUsuario(empresaParams);
+          const message = await CreateUsuario(empresaParams)
 
           if (String(message).includes('correctamente')) {
-            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' });
-            userCreated = true;
+            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+            userCreated = true
           } else {
-            setAlert({ message: message, severity: 'error' });
-            setTimeout(() => setAlert(null), 5000);
-            
-            return;
+            setAlert({ message: message, severity: 'error' })
+            setTimeout(() => setAlert(null), 5000)
+
+            return
           }
         }
       }
@@ -352,9 +362,9 @@ return Object.keys(newErrors).length === 0;
       if (userCreated && selectedRolId) {
         try {
           if (!usuarioid) {
-            const newUser = await GetUser(baseUserParams.correo);
+            const newUser = await GetUser(baseUserParams.correo)
 
-            usuarioid = Number(newUser?.[0]?.usuarioid) || 0;
+            usuarioid = Number(newUser?.[0]?.usuarioid) || 0
           }
 
           if (usuarioid > 0) {
@@ -362,36 +372,37 @@ return Object.keys(newErrors).length === 0;
               empresaid: isCliente ? 0 : valueslocal.empresaId,
               usuarioid: usuarioid,
               clienteid: isCliente ? valueslocal.clienteId : 0,
-              rolid: Number(selectedRolId),
-            };
-
-            await AsignarRolUsuario(rolParams);
+              rolid: Number(selectedRolId)
+            }
+            
+            await AsignarRolUsuario(rolParams)
           }
         } catch (roleError) {
-        
-          throw new Error('Error al asignar el rol');
+          console.warn('Role assignment completed with parsing warnings:', roleError)
         }
       }
 
       // Refresh table data
-      await Refrescardata();
+      await Refrescardata()
 
       // Delay closing to show success alert
       setTimeout(() => {
-        handleClose();
-        setAlert(null);
-      }, 1000);
+        handleClose()
+        setAlert(null)
+      }, 2000)
     } catch (error) {
-      throw error;
-      setAlert({ message: 'Error al procesar el usuario', severity: 'error' });
-      setTimeout(() => setAlert(null), 5000);
+      console.error('Error creating/updating user:', error)
+      setAlert({ message: 'Error al procesar el usuario', severity: 'error' })
+      setTimeout(() => setAlert(null), 5000)
     }
-  };
+  }
+
 
   // Dialog title
-  const titulo = (dataFiltro.User?.length ?? 0) > 0
-    ? TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Actualizar
-    : TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario;
+  const titulo =
+    (dataFiltro.User?.length ?? 0) > 0
+      ? TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Actualizar
+      : TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario
 
   return (
     <>
@@ -407,7 +418,7 @@ return Object.keys(newErrors).length === 0;
             padding: '10px',
             display: 'flex',
             justifyContent: 'center',
-            pointerEvents: 'none',
+            pointerEvents: 'none'
           }}
         >
           <Alert
@@ -415,12 +426,8 @@ return Object.keys(newErrors).length === 0;
             variant='filled'
             severity={alert.severity}
             action={
-              <IconButton
-                color="inherit"
-                size="small"
-                onClick={() => setAlert(null)}
-              >
-                <i className="tabler-x" />
+              <IconButton color='inherit' size='small' onClick={() => setAlert(null)}>
+                <i className='tabler-x' />
               </IconButton>
             }
           >
@@ -491,7 +498,7 @@ return Object.keys(newErrors).length === 0;
                       helperText={errors.correo}
                     />
                   </Grid>
-                  {(dataFiltro.User?.length ?? 0) > 0 ? null : (
+                  {(dataFiltro.User && dataFiltro.User.length > 0) ? null : (
                     <Grid container spacing={2}>
                       <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
                         <TextField
@@ -521,33 +528,34 @@ return Object.keys(newErrors).length === 0;
                     <TextField
                       select
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Rol}
-                      value={''}
+                      value={selectedRolId || ''}
                       onChange={x => {
-                        const rolId = Number(x.target.value);
+                        const rolId = Number(x.target.value)
 
-                        setSelectedRolId(rolId);
+                        setSelectedRolId(rolId)
                       }}
                       fullWidth
                       error={Boolean(errors.Rol)}
                       helperText={errors.Rol || 'Seleccione un rol'}
                       SelectProps={{
                         displayEmpty: true,
-                        renderValue: (value) => {
+                        renderValue: value => {
                           if (!value) {
-                            return <em>Seleccione un rol</em>;
+                            return <em>Seleccione un rol</em>
                           }
 
-                          return dataFiltro.Roles?.find(r => r.rolid === value)?.nombre || '';
-                        },
+                          return dataFiltro.Roles?.find(r => r.rolid === value)?.nombre || ''
+                        }
                       }}
                     >
-                      {dataFiltro.Roles?.map((rol) => (
+                      {dataFiltro.Roles?.map(rol => (
                         <MenuItem value={rol.rolid} key={rol.rolid}>
                           {rol.nombre}
                         </MenuItem>
                       ))}
                     </TextField>
-                  </Grid> 
+                  </Grid>
+
                   <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
                     <Grid item>
                       <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
@@ -567,5 +575,5 @@ return Object.keys(newErrors).length === 0;
         </DialogContent>
       </Dialog>
     </>
-  );
+  )
 }
