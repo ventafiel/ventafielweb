@@ -42,7 +42,7 @@ import type { Locale } from '@/configs/i18n'
 import OptionMenu from '@/@core/components/option-menu'
 import { getLocalizedUrl } from '@/utils/i18n'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { GetOperadores } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { DeleteOperador, GetOperadores } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 declare module '@tanstack/table-core' {
@@ -121,6 +121,17 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
     setData(...[res])
   }
 
+  const EliminarOperador = async (row: any) => {
+    const params = {
+      empresaid: InfoUser.empresaId,
+      OperadorID: row.Id
+    }
+
+    await DeleteOperador(params)
+
+    setData((prevData: any) => prevData.filter((item: any) => item.Id !== row.Id))
+    }
+  
 
   const UpdateStatus = async (row: any) => {
 
@@ -174,6 +185,19 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                     menuItemProps: {
                       onClick: () => {
                         location.href = getLocalizedUrl(`/Reservaciones/Configuracion/AddOperarios?id=${row.original.Id}`, locale as Locale)
+                      }
+                    }
+                  },
+                  {
+                    text: 'Eliminar',
+                    icon: 'tabler-trash text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      onClick: () => {
+                        EliminarOperador(row.original)
+                        console.log('Eliminar')
                       }
                     }
                   }
