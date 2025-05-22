@@ -177,12 +177,17 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   }
 
   const UploadFile = async () => {
+    
+    if (dataupdate.id != 0 && files.length === 0) {
+      await handleCreate(Data.photo || '');
+
+      return;
+    }
+
     if (files.length > 0 && files.length === 1) {
       const file = files[0]
-
-
       const formulario = new FormData()
-
+      
       formulario.append('file', file)
 
       try {
@@ -200,7 +205,6 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
         if (url) {
           SetData({ ...Data, photo: url })
-
           setAlert({ message: 'Imagen Publicada Correctamete', severity: 'success' })
           await handleCreate(url)
         } else {
@@ -209,27 +213,23 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
           return null
         }
       } catch (error) {
-
         console.error('Error uploading file:', error)
 
         return null
-
       }
     } else {
-      setAlert({ message: 'Imagen no seleccionada', severity: 'error' })
+      
+      if (dataupdate.id === 0) {
+        setAlert({ message: 'Imagen no seleccionada', severity: 'error' })
 
-      return null
+        return null;
+      }
+
+      await handleCreate(Data.photo || '');
     }
-
   }
 
-
-
   const handleCreate = async (urlfoto: String) => {
-
-
-    // await UploadFile()
-
     const datos = {
       id: Data.id,
       name: Data.name,
@@ -242,32 +242,23 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       trackerId: Data.trackerId
     }
 
-
     if (dataupdate.id != 0) {
-
       UpdateDelivery(datos).then((resp) => {
         setAlert({ message: resp, severity: 'success' })
         handleClose()
         Refrescardata()
-
       }).catch((error) => {
-
         setAlert({ message: error, severity: 'error' })
         handleClose()
-
       })
-
     } else {
-
       CreateNewDelivery(datos).then((resp) => {
         handleClose()
         setAlert({ message: resp, severity: 'success' })
         Refrescardata()
-
       }).catch((error) => {
         handleClose()
         setAlert({ message: error, severity: 'error' })
-
       })
     }
   }
