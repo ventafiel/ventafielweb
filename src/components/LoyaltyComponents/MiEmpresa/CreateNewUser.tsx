@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import {
   Button,
@@ -8,8 +10,6 @@ import {
   Grid,
   MenuItem,
   TextField,
-  Switch,
-  Box,
   Typography,
   IconButton,
   Avatar
@@ -18,21 +18,28 @@ import classnames from 'classnames'
 import { useDropzone } from 'react-dropzone'
 import { makeStyles } from '@mui/styles'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
-import { CreateUserByCliente, CreateUsuario, UpdateUsuario } from '@/libs/MiEmpresaApi/UserList'
+import {
+  CreateUserByCliente,
+  CreateUsuario,
+  UpdateUsuario,
+  AsignarRolUsuario,
+} from '@/libs/MiEmpresaApi/UserList'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import FormControlLabel from '@mui/material/FormControlLabel'
+
 import Alert from '@mui/material/Alert'
 import { useTour } from '@reactour/tour'
 
+// Prop types
 type Prop = {
   open: boolean
   onClose: () => void
   Filtros: any
   params: any
-  Refrescardata: () => void
+  Refrescardata: () => Promise<void> | void
   isCliente?: boolean
 }
 
+// User data type
 type User = {
   Photo?: string
   nombre?: string
@@ -44,10 +51,7 @@ type User = {
   Acceso?: boolean
 }
 
-// type AddGeneralsDatainfoEmpresa = {
-//   data?: User
-// }
-
+// Filter data type
 type Filtro = {
   Roles?: { rolid?: number; nombre?: string }[]
   User?: { nombre?: string; correo?: string; usuarioid?: number; foto?: string; siteadmin?: string }[]
@@ -55,35 +59,19 @@ type Filtro = {
 
 export default function CreateUser({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
-
-  useEffect(() => {
-    if (open && currentStep < 22) {
-      setCurrentStep(22)
-    }
-  })
-
-  console.log(Filtros)
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
-  const [dataFiltro, setDataFiltro] = useState<Filtro>(Filtros)
+  // State declarations
+  const [dataFiltro, setDataFiltro] = useState<Filtro>({ Roles: [], User: [] })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-
-  console.log(dataFiltro, 'estes es la data tuya')
-  const [checked, setChecked] = useState(false)
-
-  useEffect(() => {
-    if (dataFiltro.User && dataFiltro.User.length > 0) {
-      const isAdmin = dataFiltro.User.some(user => (user.siteadmin === 'Si' ? true : false))
-
-      setChecked(isAdmin)
-    }
-  }, [dataFiltro])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
 
-  const initialData: User = {
+  const [selectedRolId, setSelectedRolId] = useState<number | undefined>(undefined)
+
+  const [Data, SetData] = useState<User>({
     Photo: '',
     nombre: '',
     clave: '',
@@ -91,8 +79,14 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     Rol: 0,
     siteadmin: false,
     Acceso: false
-  }
+  })
 
+  const [image, setImage] = useState<string | null>(null)
+  const [foto, setFoto] = useState<string | undefined>(undefined)
+  const [files, setFiles] = useState<File[]>([])
+  const [confirmPassword, setConfirmPassword] = useState('')
+
+  // Styles for avatar
   const useStyles = makeStyles({
     avatar: {
       width: 150,
@@ -104,14 +98,10 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       borderRadius: '50%'
     }
   })
-
+  
   const classes = useStyles()
 
-  const [Data, SetData] = useState<User>(initialData)
-  const [image, setImage] = useState<string | null>(null)
-  let foto = dataFiltro.User?.map(x => x.foto)
-  const [files, setFiles] = useState<File[]>([])
-
+  // Dropzone for image upload
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
@@ -120,7 +110,6 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-
       const file = acceptedFiles[0]
       const reader = new FileReader()
 
@@ -132,26 +121,61 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     }
   })
 
+  // Handle tour step
   useEffect(() => {
-    setDataFiltro(Filtros)
-  }, [Filtros])
-
-  useEffect(() => {
-    if (dataFiltro.User && dataFiltro.User.length > 0) {
-      const user = dataFiltro.User[0]
-
-      SetData({
-        ...Data,
-        nombre: user.nombre || '',
-        correo: user.correo || ''
-      })
+    if (open && currentStep < 22) {
+      setCurrentStep(22)
     }
-  }, [dataFiltro])
+  }, [open, currentStep, setCurrentStep])
 
+  // Initialize form data when dialog opens
+  useEffect(() => {
+    if (open) {
+      setDataFiltro({ ...Filtros, Roles: Filtros?.Roles || [] })
+      setSelectedRolId( undefined)
+      setFoto(Filtros?.User?.[0]?.foto || undefined)
+
+      if (Filtros.User && Filtros.User.length > 0) {
+        const user = Filtros.User[0]
+        const isAdmin = user.siteadmin === 'Si'
+
+        SetData({
+          nombre: user.nombre || '',
+          correo: user.correo || '',
+          siteadmin: isAdmin,
+          Photo: '',
+          clave: '',
+          Rol: user.rolid || 0,
+          Acceso: false
+        })
+        
+
+        setImage(null)
+        setFiles([])
+      } else {
+        SetData({
+          Photo: '',
+          nombre: '',
+          clave: '',
+          correo: '',
+          Rol: 0,
+          siteadmin: false,
+          Acceso: false
+        })
+
+        setImage(null)
+        setFiles([])
+        setFoto(undefined)
+        setConfirmPassword('')
+      }
+    }
+  }, [open, Filtros])
+
+  // Close dialog and reset state
   const handleClose = () => {
     onClose()
-
-    const initialData: User = {
+    setCurrentStep(24)
+    SetData({
       Photo: '',
       nombre: '',
       clave: '',
@@ -159,24 +183,30 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       Rol: 0,
       siteadmin: false,
       Acceso: false
-    }
-
-    setCurrentStep(24)
-    SetData(initialData)
+    })
+    setImage(null)
+    setFiles([])
+    setErrors({})
+    setAlert(null)
+    setSelectedRolId(undefined)
+    setDataFiltro({ Roles: [], User: [] })
+    setConfirmPassword('')
   }
 
+  // Form validation
   const validate = () => {
     const newErrors: { [key: string]: string } = {}
 
-    if (!Data.Rol) newErrors.Rol = 'El rol es requerido'
-
+    if (!Data.nombre) newErrors.nombre = 'El nombre es requerido'
+    if (!Data.correo) newErrors.correo = 'El correo es requerido'
+    if (!dataFiltro.User && !Data.clave) newErrors.clave = 'La contraseña es requerida'
+    if (!selectedRolId) newErrors.Rol = 'El rol es requerido'
     setErrors(newErrors)
-
-    return Object.keys(newErrors).length === 0
+    
+return Object.keys(newErrors).length === 0
   }
 
-  const [confirmPassword, setConfirmPassword] = useState('')
-
+  // Password confirmation validation
   const validatePasswords = () => {
     if (Data.clave !== confirmPassword) {
       setErrors(prevErrors => ({
@@ -195,161 +225,179 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     }
   }
 
-  const handleCreate = async () => {
-    UploadFile()
-
-    setTimeout(() => {
-      const params = {
-        usuarioid: 0,
-        empresaid: valueslocal.empresaId,
-        nombre: String(Data.nombre),
-        correo: String(Data.correo),
-        password: String(Data.clave),
-        rol: Number(Data.Rol),
-        tipo: 'p',
-        hereda: 'N',
-        foto: String(foto),
-        admin: checked == true ? 'S' : 'N'
-      }
-
-      if (dataFiltro.User != null) {
-        console.log(params)
-
-        params.usuarioid = Number(dataFiltro.User?.map(x => x.usuarioid))
-        UpdateUsuario(params)
-          .then(() => {
-            setAlert({ message: 'Usuario Actualizado Correctamente', severity: 'success' })
-
-            Refrescardata()
-          })
-          .catch(error => {
-            setAlert({ message: error, severity: 'success' })
-          })
-      } else {
-        if (!validate()) return
-        if (!validatePasswords()) return
-        (isCliente) ?
-          CreateUserByCliente({
-            usuarioid: 0,
-            clienteid: valueslocal.clienteId,
-            nombre: String(Data.nombre),
-            correo: String(Data.correo),
-            password: String(Data.clave),
-            rol: Number(Data.Rol),
-            tipo: 'p',
-            hereda: 'N',
-            foto: String(foto),
-            admin: checked == true ? 'S' : 'N'
-          })
-            .then(() => {
-              setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
-
-              Refrescardata()
-            })
-            .catch(error => {
-              setAlert({ message: error, severity: 'success' })
-            })
-          :
-          CreateUsuario(params)
-          .then(message => { 
-            if (String(message).includes("correctamente")) {
-              setAlert({ message: message, severity: 'success' });
-              Refrescardata();
-            } else {
-              setAlert({ message: message, severity: 'error' });
-            }
-          })
-          .catch(error => {
-            const mensaje = error.message || 'Ocurrió un error inesperado al conectar con el servidor.';
-            
-            setAlert({ message: mensaje, severity: 'error' });
-          });
-      }
-
-      handleClose()
-    }, 5000)
-
-    // location.reload()
-  }
-
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
-
-  const [checkedClientes, setCheckedClientes] = useState(false)
-
-  const handleChangeCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setChecked(event.target.checked)
-  }
-
-  const handleChangeCheckCliente = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setCheckedClientes(event.target.checked)
-  }
-
-  // const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   const file = event.target.files?.[0]
-
-  //   if (file) {
-  //     const reader = new FileReader()
-
-  //     reader.onload = e => {
-  //       setImage(e.target?.result as string)
-  //     }
-
-  //     reader.readAsDataURL(file)
-  //   }
-  // }
-
+  // Upload profile image
   const UploadFile = async () => {
-    if (files.length > 0 && files.length === 1) {
-      const file = files[0]
+    if (files.length !== 1) {
+   
+      setAlert({ message: 'No se seleccionó ningún foto ', severity:"warning" })
+ 
+    }
 
-      console.log('Selected file:', file)
+    const file = files[0]
+    const formulario = new FormData()
 
-      const formulario = new FormData()
+    formulario.append('file', file)
 
-      formulario.append('file', file)
+    try {
+      const resp = await fetch('/api/Empresa', {
+    body: formulario,
+    method: 'POST',
+  });
 
-      try {
-        const resp = await fetch('/api/Empresa', {
-          body: formulario,
-          method: 'POST'
-        })
+  if (!resp.ok) {
+    const errorText = await resp.text(); 
 
-        if (!resp.ok) {
-          throw new Error(`HTTP error! Status: ${resp.status}`)
-        }
+    throw new Error(`Error ${resp.status}: ${errorText}`);
+  }
 
-        const res = await resp.json()
+  const contentType = resp.headers.get('content-type');
 
-        console.log('API response:', res)
+  if (!contentType || !contentType.includes('application/json')) {
+    const errorText = await resp.text();
 
-        const { url } = res
+    throw new Error(
+      `Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${errorText}`
+    );
+  }
 
-        if (url) {
-          // setfoto(url)
-          foto = url
-        } else {
-          console.error('URL not found in the response')
-        }
-      } catch (error) {
-        console.error('Error uploading file:', error)
+  const res = await resp.json();
+  const { url } = res;
+
+      if (url) {
+        setFoto(url)
+        
+        return url
+      } else {
+            return null;
+
+        
       }
-    } else {
-      console.log('No file selected or multiple files selected')
+    } catch (error) {
+      
+      return null
     }
   }
 
-  let titulo = ''
+  // Create or update user
+// Create or update user
+const handleCreate = async () => {
+  if (!validate()) return
+  if (!dataFiltro.User && !validatePasswords()) return
 
-  if (dataFiltro.User != null) {
-    titulo = TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Actualizar
-  } else {
-    titulo = TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario
+  const uploadedFoto = await UploadFile()
+  let userCreated = false
+  let usuarioid = dataFiltro.User?.[0]?.usuarioid || 0
+
+  try {
+    const baseUserParams = {
+      usuarioid: 0,
+      nombre: String(Data.nombre),
+      correo: String(Data.correo),
+      password: String(Data.clave),
+      rol: Number(selectedRolId),
+      tipo: 'p',
+      hereda: 'N',
+      foto: uploadedFoto || foto || '',
+      admin: Data.siteadmin ? 'S' : 'N' // Use Data.siteadmin to preserve role
+    }
+
+    if (dataFiltro.User && dataFiltro.User.length > 0) {
+      // Update user
+      const updateParams = {
+        ...baseUserParams,
+        empresaid: valueslocal.empresaId,
+        usuarioid: Number(dataFiltro.User[0].usuarioid)
+      }
+
+      await UpdateUsuario(updateParams)
+      setAlert({ message: 'Usuario Actualizado Correctamente', severity: 'success' })
+      userCreated = true
+    } else {
+      // Create user
+      let message
+
+      if (isCliente) {
+        const clienteParams = {
+          ...baseUserParams,
+          clienteid: valueslocal.clienteId
+        }
+
+        message = await CreateUserByCliente(clienteParams)
+
+        if (String(message).includes('correctamente')) {
+          setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+          userCreated = true
+          
+          usuarioid = Number(message?.usuarioid) || 0
+        } else {
+          setAlert({ message: message, severity: 'error' })
+          setTimeout(() => setAlert(null), 5000)
+
+          return
+        }
+      } else {
+        const empresaParams = {
+          ...baseUserParams,
+          empresaid: valueslocal.empresaId
+        }
+
+        message = await CreateUsuario(empresaParams)
+
+        if (String(message).includes('correctamente')) {
+          setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+          userCreated = true
+          
+          usuarioid = Number(message?.usuarioid) || 0
+        } else {
+          setAlert({ message: message, severity: 'error' })
+          setTimeout(() => setAlert(null), 5000)
+
+          return
+        }
+      }
+    }
+
+    if (userCreated && selectedRolId) {
+      try {
+        if (usuarioid > 0) {
+          const rolParams = {
+            empresaid: isCliente ? 0 : valueslocal.empresaId,
+            usuarioid: usuarioid,
+            clienteid: isCliente ? valueslocal.clienteId : 0,
+            rolid: Number(selectedRolId),
+          }
+
+          await AsignarRolUsuario(rolParams)
+        }
+      } catch (roleError) {
+        setAlert({ message: 'Error al asignar el rol', severity: 'error' })
+      }
+    }
+
+    // Refresh table data
+    await Refrescardata()
+
+    // Delay closing to show success alert
+    setTimeout(() => {
+      handleClose()
+      setAlert(null)
+    }, 2000)
+  } catch (error) {
+    
+    setAlert({ message: 'Error al procesar el usuario', severity: 'error' })
+    setTimeout(() => setAlert(null), 5000)
   }
+}
+
+  // Dialog title
+  const titulo =
+    (dataFiltro.User?.length ?? 0) > 0
+      ? TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Actualizar
+      : TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CrearUsuario
 
   return (
     <>
+      {/* Alert displayed at the top of the screen */}
       {alert && (
         <div
           style={{
@@ -364,7 +412,16 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
             pointerEvents: 'none'
           }}
         >
-          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+          <Alert
+            style={{ pointerEvents: 'auto' }}
+            variant='filled'
+            severity={alert.severity}
+            action={
+              <IconButton color='inherit' size='small' onClick={() => setAlert(null)}>
+                <i className='tabler-x' />
+              </IconButton>
+            }
+          >
             {alert.message}
           </Alert>
         </div>
@@ -414,120 +471,82 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                   <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
                     <TextField
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
-                      value={Data.nombre}
-                      onChange={x => {
-                        SetData({ ...Data, nombre: x.target.value })
-                      }}
+                      value={Data.nombre || ''}
+                      onChange={x => SetData({ ...Data, nombre: x.target.value })}
                       fullWidth
+                      error={Boolean(errors.nombre)}
+                      helperText={errors.nombre}
                     />
                   </Grid>
                   <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
                     <TextField
                       type='email'
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
-                      value={Data.correo}
-                      onChange={x => {
-                        SetData({ ...Data, correo: x.target.value })
-                      }}
+                      value={Data.correo || ''}
+                      onChange={x => SetData({ ...Data, correo: x.target.value })}
                       fullWidth
+                      error={Boolean(errors.correo)}
+                      helperText={errors.correo}
                     />
                   </Grid>
-                  {/* {(dataFiltro.User != null)} */}
-
-                  {dataFiltro.User != null ? (
-                    <>
-
-                    </>
-
-                  ) : (
-                    <>
-                      <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                          <TextField
-                            disabled={dataFiltro.User != null}
-                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Contraseña}
-                            value={Data.clave}
-                            type='password'
-                            onChange={x => {
-                              SetData({ ...Data, clave: x.target.value })
-                            }}
-                            fullWidth
-                          />
-                        </Grid>
-                        <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                          <TextField
-                            label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
-                            type='password'
-                            disabled={dataFiltro.User != null}
-                            value={confirmPassword}
-                            onChange={x => setConfirmPassword(x.target.value)}
-                            fullWidth
-                            error={Boolean(errors.confirmPassword)}
-                            helperText={errors.confirmPassword}
-                          />
-                        </Grid>
+                  {(dataFiltro.User && dataFiltro.User.length > 0) ? null : (
+                    <Grid container spacing={2}>
+                      <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
+                        <TextField
+                          label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Contraseña}
+                          value={Data.clave || ''}
+                          type='password'
+                          onChange={x => SetData({ ...Data, clave: x.target.value })}
+                          fullWidth
+                          error={Boolean(errors.clave)}
+                          helperText={errors.clave}
+                        />
                       </Grid>
-                    </>
-
+                      <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
+                        <TextField
+                          label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
+                          type='password'
+                          value={confirmPassword}
+                          onChange={x => setConfirmPassword(x.target.value)}
+                          fullWidth
+                          error={Boolean(errors.confirmPassword)}
+                          helperText={errors.confirmPassword}
+                        />
+                      </Grid>
+                    </Grid>
                   )}
-
-
                   <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
                     <TextField
                       select
-                      label={'Rol'}
-                      disabled={dataFiltro.User != null}
+                      label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Rol}
+                      value={selectedRolId || ''}
                       onChange={x => {
-                        SetData({ ...Data, Rol: Number(x.target.value) })
+                        const rolId = Number(x.target.value)
+
+                        setSelectedRolId(rolId)
                       }}
-                      error={Boolean(errors.Rol)}
-                      helperText={errors.Rol}
                       fullWidth
+                      error={Boolean(errors.Rol)}
+                      helperText={errors.Rol || 'Seleccione un rol'}
+                      SelectProps={{
+                        displayEmpty: true,
+                        renderValue: value => {
+                          if (!value) {
+                            return <em>Seleccione un rol</em>
+                          }
+
+                          return dataFiltro.Roles?.find(r => r.rolid === value)?.nombre || ''
+                        }
+                      }}
                     >
-                      {dataFiltro.Roles?.map(x => (
-                        <MenuItem value={x.rolid} key={x.rolid}>
-                          {x.nombre}
+                      {dataFiltro.Roles?.map(rol => (
+                        <MenuItem value={rol.rolid} key={rol.rolid}>
+                          {rol.nombre}
                         </MenuItem>
                       ))}
                     </TextField>
                   </Grid>
-                  <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
-                    <Grid item>
-                      <Box display='flex' alignItems='center' justifyContent='space-between' width='200px'>
-                        <Typography>Usuario</Typography>
-                        <FormControlLabel
-                          control={<Switch checked={checked} onChange={handleChangeCheck} />}
-                          label=''
-                          labelPlacement='start'
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginLeft: 1,
-                            marginRight: 1
-                          }}
-                        />
-                        <Typography>Administrador</Typography>
-                      </Box>
-                    </Grid>
-                    <Grid item>
-                      <Box display='flex' alignItems='center' justifyContent='space-between' width='100%'>
-                        <FormControlLabel
-                          control={<Switch checked={checkedClientes} onChange={handleChangeCheckCliente} />}
-                          label=''
-                          labelPlacement='start'
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginLeft: 1,
-                            marginRight: 1
-                          }}
-                        />
-                        <Typography flex='1' style={{ marginLeft: '1rem' }}>
-                          {TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.OtorgaAcceso}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                  </Grid>
+
                   <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
                     <Grid item>
                       <Button size='large' variant='contained' color='inherit' onClick={handleClose}>

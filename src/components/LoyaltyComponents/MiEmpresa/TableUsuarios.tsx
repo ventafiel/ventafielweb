@@ -141,7 +141,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
   const Values = JSON.parse(localStorage.getItem('Values')!)
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAsignar, SetViewAsignar] = useState(false)
-  const [Asignar, SetAsignar] = useState([])
+  const [Asignar] = useState([])
   const [NewUSer, SetNewUSer] = useState([])
 
   const OpenModalCreateNewUser = async () => {
@@ -161,7 +161,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
     SetViewAsignar(false)
   }
 
-  const HandlerAsignarRol = async (row: any) => {
+ /* const HandlerAsignarRol = async (row: any) => {
     const DataRequest = await GetRolesList(Values.empresaId)
 
     const Params: any = {
@@ -172,7 +172,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
 
     SetAsignar(...[Params])
     SetViewAsignar(true)
-  }
+  }*/
 
   const HandlerModificar = async (row: any) => {
     const DataRequest = await GetRolesList(Values.empresaId)
@@ -249,7 +249,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                       }
                     }
                   },
-                  {
+
+                 /* {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.AsignarRol,
                     icon: 'tabler-hierarchy-2 text-[22px]',
                     linkProps: {
@@ -261,7 +262,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                         HandlerAsignarRol(row.original)
                       }
                     }
-                  },
+                  },*/
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
                     icon: 'tabler-trash text-[22px]',
