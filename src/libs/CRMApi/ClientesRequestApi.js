@@ -248,6 +248,25 @@ export const CreateEmpresaInVentafiel = async params => {
   }
 }
 
+export const GetEmpresaByRnc = async rnc => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/GetEmpresaidByRnc?rnc=${rnc}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const CreateContactoInEmpresaVentafiel = async params => {
   try {
     const response = await fetch(`${EmpresaApI}/Empresas/UpdateEmpresasContacsInfo?empresaid=${params.EmpresaId}`, {
@@ -420,6 +439,22 @@ export const GetReservationTypes = async () => {
 export const GetAppCategories = async () => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Clientes/GetAppCategories`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetCustomerByRnc = async rnc => {
+  try {
+    const response = await fetch(`http://localhost:44308/api/customers/GetCustomerByRnc?rnc=${rnc}`, {
       method: 'GET'
     })
 

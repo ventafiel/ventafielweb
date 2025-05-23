@@ -69,7 +69,7 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCr
 
   const handlerSubmit = async (_newProspecto: any) => {
     InsertProspecto(_newProspecto).then((res) => {
-      if (typeof res === 'object') {
+      if (String(res).includes('correctamente')) {
         Swal.fire({
           icon: 'success',
           title: 'Prospecto',
@@ -77,7 +77,8 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCr
           text: 'Prospecto creado con exito'
         })
         setProspectoHasError(false);
-      } else if (typeof res === 'string') {
+        handlerClose()
+      } else if (String(res).includes('error')) {
         setProspectoHasError(true);
 
         setAlert({ message: res, severity: 'warning' })
@@ -85,12 +86,12 @@ const DialogNuevoProspecto = ({ open, onClose, onCloseUpdate/*, data*/ }: PropCr
 
 
     })
-      .catch((error) => {
+      .catch(() => {
 
         Swal.fire({
           icon: 'error',
           title: 'Prospecto',
-          text: 'Ocurrio un error al editar Prospecto ' + '\n' + error
+          text: 'Ha ocurrido un error al crear el prospecto'
         })
       })
 
