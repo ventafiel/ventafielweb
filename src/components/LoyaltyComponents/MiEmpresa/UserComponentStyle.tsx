@@ -56,7 +56,7 @@ export default function MyCompany({ Data, TableParams, params, Refrescardata }: 
                 <CardContent className='flex flex-col pbs-0'>
                   <p>{TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.TotalUsuario}</p>
                   <p>
-                    <strong>+4</strong>{' '}
+                  
                     {TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.QuelaSemanaPasada}
                   </p>
                 </CardContent>
@@ -78,7 +78,7 @@ export default function MyCompany({ Data, TableParams, params, Refrescardata }: 
                 <CardContent className='flex flex-col pbs-0'>
                   <p>{TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.UsuariosActivos}</p>
                   <p>
-                    <strong>+4</strong>{' '}
+                   
                     {TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.QuelaSemanaPasada}
                   </p>
                 </CardContent>
@@ -100,7 +100,7 @@ export default function MyCompany({ Data, TableParams, params, Refrescardata }: 
                 <CardContent className='flex flex-col pbs-0'>
                   <p>{TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.Usuariosinactivos}</p>
                   <p>
-                    <strong>+4</strong>{' '}
+                   
                     {TraduccionPages(params)!.Empresa.EmpresaSubMenu.chartsEmpresa.QuelaSemanaPasada}
                   </p>
                 </CardContent>
