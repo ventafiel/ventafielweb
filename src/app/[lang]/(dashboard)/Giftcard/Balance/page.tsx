@@ -1,7 +1,7 @@
 'use client'
 import LineAreaDailySalesChart from '@/components/support/LineAreaDailySalesChart'
 import { useTheme } from '@mui/material/styles'
-import { Checkbox, Grid, Typography } from '@mui/material'
+import { Grid, Typography } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import TableComponent from '@/components/TableComponents/TableRB1'
 import type { BalanceType, BalanceCardsType } from '@/types/apps/GiftCard/Balances'
@@ -154,28 +154,28 @@ export default function Giftcard({ params }: Props) {
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: table.getIsAllRowsSelected(),
+      //         indeterminate: table.getIsSomeRowsSelected(),
+      //         onChange: table.getToggleAllRowsSelectedHandler()
+      //       }}
+      //     />
+      //   ),
+      //   cell: ({ row }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: row.getIsSelected(),
+      //         disabled: !row.getCanSelect(),
+      //         indeterminate: row.getIsSomeSelected(),
+      //         onChange: row.getToggleSelectedHandler()
+      //       }}
+      //     />
+      //   )
+      // },
 
       columnHelper.accessor('tarjetaid', {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas['#Tarjeta'],
