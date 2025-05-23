@@ -50,6 +50,10 @@ import {
     UpdateClient, UpdateEmpresa, UpdateContactoInEmpresaVentafiel,
     UpdateAppForm,
     UpdateProductos,
+
+    /*CrearSolicitudMercadeo,*/
+    GetCustomerByRnc,
+    GetEmpresaByRnc,
     CrearSolicitudMercadeo
 } from '@/libs/CRMApi/ClientesRequestApi'
 
@@ -317,8 +321,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     const [Category, setCategory] = React.useState<AppCategory[]>([]);
     const [Products, setProducts] = React.useState<Product[]>([]);
     const [, setReservation] = React.useState<ReservationType[]>([]);
-
-
 
     useEffect(() => {
         resetValidationErrors()
@@ -725,21 +727,21 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
                 await CreateClient(params).then(async (client) => {
 
+                    if (String(client.Message).includes('cliente ya existe en la base de datos')) {
+                        await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                            client.No = res.ClientCode
+                            client.Primary_Contact_No = res.PrimaryContactNumber
+                        })
+                    }
+
                     const clientParams: ClientParams = {
                         clientCode: client.No,
                         contactCode: client.Primary_Contact_No
                     }
 
-                    await CrearSolicitudMercadeo({
-                        creadoPor: valor.empresaName,
-                        vendedor: clientInformationForm.ContactName,
-                        prospecto: clientInformationForm.BusinessName,
-                        appName: clientInformationForm.AppName
-                    })
-
                     const NewNoticficationParams = {
                         Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
-                        RelatedEntityID: `Odigo Cliente: ${client.No}`,
+                        RelatedEntityID: `Código Cliente: ${client.No}`,
                         DepartmentFor: "Contabilidad",
                         Motivo: "Creacion Cliente"
                     }
@@ -754,6 +756,45 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     })
 
                     await fn_CreateEmpresaInVentafiel(clientParams)
+
+                }).catch(async (client) => {
+                    if (String(client.Message).includes('cliente ya existe en la base de datos')) {
+                        await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                            client.No = res.ClientCode
+                            client.Primary_Contact_No = res.PrimaryContactNumber
+                        })
+                    }
+
+                    const clientParams: ClientParams = {
+                        clientCode: client.No,
+                        contactCode: client.Primary_Contact_No
+                    }
+
+                    const NewNoticficationParams = {
+                        Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+                        RelatedEntityID: `Código Cliente: ${client.No}`,
+                        DepartmentFor: "Contabilidad",
+                        Motivo: "Creacion Cliente"
+                    }
+
+                    await CreateMagynetNotification(NewNoticficationParams)
+
+                    await CrearSolicitudMercadeo({
+                        creadoPor: valor.empresaName,
+                        vendedor: clientInformationForm.ContactName,
+                        prospecto: clientInformationForm.BusinessName,
+                        appName: clientInformationForm.AppName
+                    })
+
+                    try {
+                        await fn_CreateEmpresaInVentafiel(clientParams)
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo crear la aplicación'
+                        })
+                    }
                 })
 
 
@@ -1045,9 +1086,17 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
 
         await CreateEmpresaInVentafiel(params).then(async (empresa) => {
-
             await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
+        }).catch(async () => {
+
+            const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
+
+            if (empresaid != 0 && empresaid !== undefined) {
+                await fn_CreatePrimaryContact(empresaid)
+            }
+
         })
+
     }
 
 
