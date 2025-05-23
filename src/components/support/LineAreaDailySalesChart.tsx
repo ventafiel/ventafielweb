@@ -135,7 +135,7 @@ const LineAreaDailySalesChart = ({
         </CustomAvatar>
         <Typography variant='h4'>
           {Porcertanje}
-          {noProcentaje ? '' : '%'}
+          {noProcentaje ? '' : ''}
         </Typography>
         <Typography>{title}</Typography>
       </CardContent>
