@@ -196,17 +196,21 @@ function Listado() {
 
     setAlert({ message: 'Se agrego un nuevo contenido', severity: 'success' })
     setOpen(true)
+    getData()
   }
 
   const [data, setData] = useState<categoriesWithOffersType[]>([])
   const [filtereddata, setfilteredData] = useState<categoriesWithOffersType[]>([])
 
-  useEffect(() => {
+  const getData = () => {
     GetcategoriesWithOffers(empresaId).then(data => {
-      console.log('Category-Ofertas: ', data)
       setData(data)
       setfilteredData(data)
     })
+  }
+
+  useEffect(() => {
+    getData()
   }, [empresaId, updateTrigger])
 
   const handleCloseSnackbar = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
