@@ -55,7 +55,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [categorias, setCategorias] = useState<Array<FormDataType>>([])
+  //const [categorias, setCategorias] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
     id: data?.id || 0,
@@ -129,7 +129,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   useEffect(() => {
     GetAllPrincipalCategories(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
-        setCategorias(response)
+        //setCategorias(response)
       }
     })
     setFormData(initialData)
@@ -196,7 +196,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
               </Button>
             </Grid>
           </Grid> */}
-          <CustomTextField
+         {/* <CustomTextField
             disabled={formData?.isCategoria_principal === 1}
             select
             fullWidth
@@ -206,12 +206,12 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             label={TraduccionPages(params).Compras.CategoriaDrawer.categoriaPrincipal}
             SelectProps={{ displayEmpty: true }}
           >
-            {categorias.map(option => (
+             {categorias.map(option => (
               <MenuItem key={option.id} value={option.id}>
                 {option.nombre}
               </MenuItem>
             ))}
-          </CustomTextField>
+          </CustomTextField>*/}
 
           <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.descripcion}

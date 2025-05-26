@@ -33,7 +33,7 @@ function CustomTabPanel(props: TabPanelProps) {
 const UsuariosWeb = () => {
   const { setCurrentStep } = useTour()
   const [isActive, setIsActive] = useState(false)
-  const [isActive1, setIsActive1] = useState(false)
+
   const params = useParams()
   const theme = useTheme()
 
@@ -44,12 +44,9 @@ const UsuariosWeb = () => {
 
     if (newValue == 0) {
       setIsActive(false)
-
-      setIsActive1(true)
     } else {
       setIsActive(true)
       setCurrentStep(28)
-      setIsActive1(false)
     }
   }
 
@@ -59,15 +56,15 @@ const UsuariosWeb = () => {
         <Box sx={{ display: 'flex' }}>
           <Button
             variant='contained'
-            color='primary'
             sx={{
               borderRadius: 0,
               borderTopLeftRadius: '4px',
               borderBottomLeftRadius: '4px',
               borderRightWidth: 0,
-              bgcolor: isActive1 ? darken(theme.palette.primary.main, 0.2) : theme.palette.primary.main,
-              '&:active': {
-                bgcolor: darken(theme.palette.primary.main, 0.2)
+              bgcolor: value === 0 ? theme.palette.primary.main : 'inherit',
+              color: value === 0 ? theme.palette.primary.contrastText : theme.palette.text.primary,
+              '&:hover': {
+                bgcolor: value === 0 ? darken(theme.palette.primary.main, 0.2) : 'rgba(0, 0, 0, 0.04)'
               }
             }}
             onClick={event => handleChange(event, 0)}
@@ -83,9 +80,9 @@ const UsuariosWeb = () => {
               borderTopRightRadius: '4px',
               borderBottomRightRadius: '4px',
               borderRightWidth: 0,
-              bgcolor: isActive ? 'rgba(0, 0, 0, 0.2)' : 'inherit',
+              bgcolor: isActive ? darken(theme.palette.primary.main, 0.2) : 'inherit',
               '&:active': {
-                bgcolor: 'rgba(0, 0, 0, 0.2)'
+                bgcolor: value === 1 ? darken(theme.palette.primary.main, 0.2) : 'rgba(0, 0, 0, 0.04)'
               }
             }}
             onClick={event => handleChange(event, 1)}

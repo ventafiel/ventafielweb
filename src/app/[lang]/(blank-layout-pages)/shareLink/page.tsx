@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material';
 import { useSearchParams, useRouter } from 'next/navigation';
-
 import Alert from '@mui/material/Alert';
 import { useEffect, useState } from 'react';
 import { PostReferidosInvitado } from '@/libs/MiEmpresaApi/ReferidosInvitado';
@@ -14,6 +13,7 @@ const SharePage = () => {
 
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null);
 
   // Función para extraer los números de la clave de seguridad
@@ -25,10 +25,14 @@ const SharePage = () => {
     return { usuarioId, empresaId };
   };
 
+  // Validaciones
+  const isNombreValid = nombre.trim().length >= 2;
+  const isEmailValid = /\S+@\S+\.\S+/.test(email);
+  const isFormValid = isNombreValid && isEmailValid;
+
   useEffect(() => {
     const securityKey = params.get('securityKey');
     const ids = extractIdsFromKey(securityKey);
-
 
     if (!securityKey || !ids) {
       setAlert({ message: 'La clave de seguridad no es válida.', severity: 'error' });
@@ -37,23 +41,35 @@ const SharePage = () => {
   }, [params, router]);
 
   const handleOnclick = async () => {
+    // Validación previa al envío
+    if (!isFormValid) {
+      setAlert({ 
+        message: 'Por favor, completa todos los campos correctamente.', 
+        severity: 'warning' 
+      });
+
+      return;
+    }
+
     const securityKey = params.get('securityKey');
     const ids = extractIdsFromKey(securityKey);
 
     if (!ids || !ids.usuarioId || !ids.empresaId) {
       setAlert({ message: 'La clave de seguridad no es válida o los IDs están incompletos.', severity: 'error' });
-
+      
       return;
     }
 
     const { usuarioId, empresaId } = ids;
 
     const payload = {
-      nombre,
-      email,
+      nombre: nombre.trim(),
+      email: email.trim(),
       usuarioId,
       empresaId,
     };
+
+    setLoading(true);
 
     try {
       const result = await PostReferidosInvitado(payload);
@@ -61,7 +77,6 @@ const SharePage = () => {
       if (result.status === 200) {
         setAlert({ message: 'Agregado correctamente', severity: 'success' });
         setTimeout(() => {
-
           router.push(`/shareLink/dowloads/${empresaId}`);
         }, 3000);
       } else {
@@ -76,6 +91,7 @@ const SharePage = () => {
         severity: 'error',
       });
     } finally {
+      setLoading(false);
       setTimeout(() => {
         setAlert(null);
       }, 5000);
@@ -104,25 +120,43 @@ const SharePage = () => {
             <Typography variant="h5" component="h2" align="center" gutterBottom>
               Enviar correo
             </Typography>
-            <TextField
-              label="Nombre"
-              value={nombre}
-              type="text"
-              onChange={(e) => setNombre(e.target.value)}
-              fullWidth
-              className="mb-4"
-            />
-            <TextField
-              label="Correo"
-              value={email}
-              type="text"
-              onChange={(e) => setEmail(e.target.value)}
-              fullWidth
-              className="mb-6"
-            />
-            <Button variant="contained" color="primary" fullWidth onClick={handleOnclick}>
-              Enviar
-            </Button>
+            
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <TextField
+                label="Nombre"
+                value={nombre}
+                type="text"
+                required
+                onChange={(e) => setNombre(e.target.value)}
+                fullWidth
+                error={nombre.length > 0 && !isNombreValid}
+                helperText={nombre.length > 0 && !isNombreValid ? "Mínimo 2 caracteres" : ""}
+                disabled={loading}
+              />
+              
+              <TextField
+                label="Correo electrónico"
+                value={email}
+                required
+                type="email"
+                onChange={(e) => setEmail(e.target.value)}
+                fullWidth
+                error={email.length > 0 && !isEmailValid}
+                helperText={email.length > 0 && !isEmailValid ? "Formato de correo inválido" : ""}
+                disabled={loading}
+              />
+              
+              <Button 
+                variant="contained" 
+                color="primary" 
+                fullWidth 
+                onClick={handleOnclick}
+                disabled={!isFormValid || loading}
+                sx={{ mt: 2 }}
+              >
+                {loading ? 'Enviando...' : 'Enviar'}
+              </Button>
+            </Box>
           </CardContent>
         </Card>
       </div>
