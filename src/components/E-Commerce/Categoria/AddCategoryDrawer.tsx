@@ -129,7 +129,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   useEffect(() => {
     GetAllPrincipalCategories(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
-        setCategorias(response)
+        //setCategorias(response)
       }
     })
     setFormData(initialData)
