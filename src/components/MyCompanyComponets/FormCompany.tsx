@@ -35,8 +35,8 @@ import { getAllCountries, getAllCities, getAllStates } from '@/libs/Fidelizacion
 import { UpdateEmpresasContacsInfo } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
 
-type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
-type Direction = 'ltr' | 'rtl';
+type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
+type Direction = 'ltr' | 'rtl'
 
 type CustomizerProps = {
   breakpoint?: Breakpoint | 'xxl' | `${number}px` | `${number}rem` | `${number}em`
@@ -45,11 +45,11 @@ type CustomizerProps = {
   params: any
 }
 type Settings = {
-  theme: string;
-  primaryColor: string;
-  darkMode: boolean;
-};
-type PrimaryColorConfigType = 'default' | 'custom';
+  theme: string
+  primaryColor: string
+  darkMode: boolean
+}
+type PrimaryColorConfigType = 'default' | 'custom'
 
 type FileProp = {
   name: string
@@ -65,29 +65,33 @@ interface Country {
 
 type DebouncedColorPickerProps = {
   settings: Partial<{
-    theme: string;
-    primaryColor: string;
-    darkMode: boolean;
-  }>;
-  isColorFromPrimaryConfig: PrimaryColorConfigType;
-  handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void;
+    theme: string
+    primaryColor: string
+    darkMode: boolean
+  }>
+  isColorFromPrimaryConfig: PrimaryColorConfigType
+  handleChange: (field: keyof Settings | 'primaryColor', value: Settings[keyof Settings] | string) => void
 }
 
 const FormCompany = ({ params }: CustomizerProps) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const countryOptions = UseFidelizacionHook(getAllCountries).data as Country[]
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+  
   const [files, setFiles] = useState<File[]>([])
   const [UpFile, SetUpFile] = useState('')
   const [Image, setImage] = useState(false)
   const { settings, updateSettings } = useSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-
-
-  const isColorFromPrimaryConfig: PrimaryColorConfigType = PrimaryColorConfig.find(item => item.main === settings.primaryColor)
+  const isColorFromPrimaryConfig: PrimaryColorConfigType = PrimaryColorConfig.find(
+    item => item.main === settings.primaryColor
+  )
     ? 'default'
-    : 'custom';
+    : 'custom'
 
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
@@ -106,12 +110,24 @@ const FormCompany = ({ params }: CustomizerProps) => {
     }
   })
 
-
   const renderFilePreview = (file: FileProp) => {
     if (file.type.startsWith('image')) {
       return (
-        <div style={{ width: '200px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
-          <img alt={file.name} src={URL.createObjectURL(file as any)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+        <div
+          style={{
+            width: '200px',
+            height: '50px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            overflow: 'hidden'
+          }}
+        >
+          <img
+            alt={file.name}
+            src={URL.createObjectURL(file as any)}
+            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+          />
         </div>
       )
     } else {
@@ -138,7 +154,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
     setFiles([])
     SetUpFile('')
     handleInputChange('ImagUrl', '')
-   
   }
 
   const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
@@ -188,109 +203,119 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const anchorRef = useRef<HTMLDivElement | null>(null)
 
   const [data] = useState({
-    infoEmpresa: [{
-      instagram: '',
-      twitter: '',
-      facebook: '',
-      Whatsapplink: '',
-      pagina_soporte: '',
-      direccionSoporte: '',
-      telefono_soporte: '',
-      email_soporte: '',
-      whatsappLink: '',
-      nombre: '',
-      empresaid: 0,
-      rnc: '',
-      direccion1: '',
-      telofono: '',
-      status: '',
-      pais: '',
-      ciudad: '',
-      estado: '',
-      direccion3: '',
-      colorWeb: '',
-      ImagUrl: null,
-      email: ''
-    }],
-    countryes: [{
-      countryId: 0,
-      country: '',
-      countryCode: ''
-    }]
+    infoEmpresa: [
+      {
+        instagram: '',
+        twitter: '',
+        facebook: '',
+        Whatsapplink: '',
+        pagina_soporte: '',
+        direccionSoporte: '',
+        telefono_soporte: '',
+        email_soporte: '',
+        whatsappLink: '',
+        nombre: '',
+        empresaid: 0,
+        rnc: '',
+        direccion1: '',
+        telofono: '',
+        status: '',
+        pais: '',
+        ciudad: '',
+        estado: '',
+        direccion3: '',
+        colorWeb: '',
+        ImagUrl: null,
+        email: ''
+      }
+    ],
+    countryes: [
+      {
+        countryId: 0,
+        country: '',
+        countryCode: ''
+      }
+    ]
   })
 
   type AddGeneralsData = {
-    infoEmpresa: [{
-      pagina_soporte: string
-      instagram: string
-      twitter: string
-      facebook: string
-      whatsappLink: string
-      direccionSoporte: string
-      telefono_soporte: string
-      email_soporte: string
-      contactPhone: string
-      contactEmail: string
-      contactAddress: string
-      nombre?: string
-      empresaid?: number
-      rnc?: string
-      direccion1?: string
-      telefono?: string
-      status?: string
-      pais?: string
-      ciudad?: string
-      estado?: string
-      direccion3?: string
-      email?: string
-      colorWeb?: string
-      ImagUrl?: string
-    }]
-    countryes: [{
-      countryId?: number
-      country?: string
-      countryCode?: string
-    }]
+    infoEmpresa: [
+      {
+        pagina_soporte: string
+        instagram: string
+        twitter: string
+        facebook: string
+        whatsappLink: string
+        direccionSoporte: string
+        telefono_soporte: string
+        email_soporte: string
+        contactPhone: string
+        contactEmail: string
+        contactAddress: string
+        nombre?: string
+        empresaid?: number
+        rnc?: string
+        direccion1?: string
+        telefono?: string
+        status?: string
+        pais?: string
+        ciudad?: string
+        estado?: string
+        direccion3?: string
+        email?: string
+        colorWeb?: string
+        ImagUrl?: string
+      }
+    ]
+    countryes: [
+      {
+        countryId?: number
+        country?: string
+        countryCode?: string
+      }
+    ]
   }
 
   type AddGeneralsDatainfoEmpresa = {
     data?: AddGeneralsData
   }
 
- 
-
   const initialgenearlData: AddGeneralsDatainfoEmpresa['data'] = {
-    infoEmpresa: [{
-      pagina_soporte: data.infoEmpresa[0].pagina_soporte,
-      twitter: data.infoEmpresa[0].twitter,
-      facebook: data.infoEmpresa[0].facebook,
-      whatsappLink: data.infoEmpresa[0].whatsappLink,
-      direccionSoporte: data.infoEmpresa[0].direccionSoporte,
-      telefono_soporte: data.infoEmpresa[0].telefono_soporte,
-      email_soporte: data.infoEmpresa[0].email_soporte,
-      nombre: data.infoEmpresa[0].nombre,
-      empresaid: data.infoEmpresa[0].empresaid,
-      rnc: data.infoEmpresa[0].rnc,
-      direccion1: data.infoEmpresa[0].direccion1,
-      telefono: data.infoEmpresa[0].telofono,
-      status: data.infoEmpresa[0].status,
-      pais: data.infoEmpresa[0].pais,
-      ciudad: data.infoEmpresa[0].ciudad,
-      estado: data.infoEmpresa[0].estado,
-      direccion3: data.infoEmpresa[0].direccion3,
-      email: data.infoEmpresa[0].email,
-      ImagUrl: valor.imageURL,
-      colorWeb: valor.colorWeb,
-      instagram: '',
-      contactPhone: '',
-      contactEmail: '',
-      contactAddress: ''
-    }],
-    countryes: [{
-      countryId: Number(data.countryes.map(x => x.countryId)),
-      country: String(data.countryes.map(x => x.country)),
-      countryCode: String(data.countryes.map(x => x.countryCode))
-    }]
+    infoEmpresa: [
+      {
+        pagina_soporte: data.infoEmpresa[0].pagina_soporte,
+        twitter: data.infoEmpresa[0].twitter,
+        facebook: data.infoEmpresa[0].facebook,
+        whatsappLink: data.infoEmpresa[0].whatsappLink,
+        direccionSoporte: data.infoEmpresa[0].direccionSoporte,
+        telefono_soporte: data.infoEmpresa[0].telefono_soporte,
+        email_soporte: data.infoEmpresa[0].email_soporte,
+        nombre: data.infoEmpresa[0].nombre,
+        empresaid: data.infoEmpresa[0].empresaid,
+        rnc: data.infoEmpresa[0].rnc,
+        direccion1: data.infoEmpresa[0].direccion1,
+        telefono: data.infoEmpresa[0].telofono,
+        status: data.infoEmpresa[0].status,
+        pais: data.infoEmpresa[0].pais,
+        ciudad: data.infoEmpresa[0].ciudad,
+        estado: data.infoEmpresa[0].estado,
+        direccion3: data.infoEmpresa[0].direccion3,
+        email: data.infoEmpresa[0].email,
+        ImagUrl: valor.imageURL,
+        colorWeb: valor.colorWeb,
+        instagram: '',
+        contactPhone: '',
+        contactEmail: '',
+        contactAddress: ''
+      }
+    ],
+    countryes: [
+      {
+        countryId: Number(data.countryes.map(x => x.countryId)),
+        country: String(data.countryes.map(x => x.country)),
+        countryCode: String(data.countryes.map(x => x.countryCode))
+      }
+    ]
   }
 
   const DataRequest = UseFidelizacionHook(GetEmpresaInfo, valor.empresaId)
@@ -298,12 +323,10 @@ const FormCompany = ({ params }: CustomizerProps) => {
   const [pais] = useState<number>(68)
   const [prevPais, setPrevPais] = useState(pais)
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
-   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
-
-
+  const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
 
   const refresh = async () => {
-    const res = await GetEmpresaInfo(valor.empresaId);
+    const res = await GetEmpresaInfo(valor.empresaId)
 
     if (res.data && typeof res.data === 'object') {
       setinfoEmpresa(prevState => ({ ...prevState, ...res.data }))
@@ -346,7 +369,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
       .catch(error => console.error('Error fetching states:', error))
 
     setPrevPais(pais)
-  }, [infoEmpresa.infoEmpresa[0].pais, prevPais,infoEmpresa.infoEmpresa[0].estado])
+  }, [infoEmpresa.infoEmpresa[0].pais, prevPais, infoEmpresa.infoEmpresa[0].estado])
 
   const handleInputChange = (field: keyof any, value: any) => {
     setinfoEmpresa(prevState => ({
@@ -359,85 +382,97 @@ const FormCompany = ({ params }: CustomizerProps) => {
   }
 
   const saveCompanyInfo = async () => {
-  try {
-    let imageUrl = infoEmpresa.infoEmpresa[0].ImagUrl;
+    try {
+      let imageUrl = infoEmpresa.infoEmpresa[0].ImagUrl
 
-    if (files.length > 0) {
-      const file = files[0];
-      const formulario = new FormData();
-      
-      formulario.append('file', file);
+      if (files.length > 0) {
+        const file = files[0]
+        const formulario = new FormData()
 
-      const resp = await fetch('/api/Empresa', {
-        body: formulario,
-        method: 'POST'
-      });
+        formulario.append('file', file)
 
-      const res = await resp.json();
-      const { url } = res;
+        const resp = await fetch('/api/Empresa', {
+          body: formulario,
+          method: 'POST'
+        })
 
-      if (url) {
-        imageUrl = url;
-        setAlert({ 
-          message: 'El Logo se ha subido correctamente. La página se recargará en breve.', 
-          severity: 'success' 
-        });
-       
-        setTimeout(() => {
-          window.location.reload();
-        }, 3000);
-      } else {
-        setAlert({ message: 'ERROR al subir la imagen', severity: 'error' });
-        
-          return;
+        const res = await resp.json()
+        const { url } = res
+
+        if (url) {
+          imageUrl = url
+          setAlert({
+            message: 'El Logo se ha subido correctamente. La página se recargará en breve.',
+            severity: 'success'
+          })
+
+          setTimeout(() => {
+            window.location.reload()
+          }, 3000)
+        } else {
+          setAlert({ message: 'ERROR al subir la imagen', severity: 'error' })
+
+          return
+        }
       }
+
+      const updatedInfoEmpresa = {
+        ...infoEmpresa,
+        infoEmpresa: infoEmpresa.infoEmpresa.map(item => ({
+          ...item,
+          ImagUrl: imageUrl
+        }))
+      }
+
+      const response = await UpdateEmpresasContacsInfo(updatedInfoEmpresa, valor.empresaId)
+
+      setAlert({ message: response, severity: 'success' })
+
+      const values = localStorage.getItem('Values')
+
+      if (values) {
+        const valueRequest = JSON.parse(values)
+
+        valueRequest.imageURL = imageUrl
+        localStorage.setItem('Values', JSON.stringify(valueRequest))
+        refresh()
+      } else {
+        throw new Error('No se encontraron valores en el almacenamiento local')
+      }
+    } catch (error) {
+      setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' })
     }
-
-    const updatedInfoEmpresa = {
-      ...infoEmpresa,
-      infoEmpresa: infoEmpresa.infoEmpresa.map(item => ({
-        ...item,
-        ImagUrl: imageUrl
-      }))
-    };
-
-    const response = await UpdateEmpresasContacsInfo(updatedInfoEmpresa, valor.empresaId);
-    
-    setAlert({ message: response, severity: 'success' });
-
-    const values = localStorage.getItem('Values');
-
-    if (values) {
-      const valueRequest = JSON.parse(values);
-
-      valueRequest.imageURL = imageUrl;
-      localStorage.setItem('Values', JSON.stringify(valueRequest));
-      refresh();
-    } else {
-      throw new Error('No se encontraron valores en el almacenamiento local');
-    }
-  } catch (error) {
-    setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' });
   }
-};
 
   const saveContactInfo = async () => {
     try {
-      const response = await UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId);
+      const response = await UpdateEmpresasContacsInfo(infoEmpresa, valor.empresaId)
 
-      setAlert({ message: response, severity: 'success' });
-      refresh();
+      setAlert({ message: response, severity: 'success' })
+      refresh()
     } catch (error) {
-      setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' });
+      setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' })
     }
-  };
+  }
 
   setTimeout(() => setAlert(null), 5000)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', paddingTop: '40px', gap: '20px' }}>
       {alert && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999, padding: '10px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
           <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
             {alert.message}
           </Alert>
@@ -519,6 +554,29 @@ const FormCompany = ({ params }: CustomizerProps) => {
                 <CustomTextField
                   select
                   fullWidth
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+                  name='state'
+                  variant='outlined'
+                  placeholder='State'
+                  value={infoEmpresa.infoEmpresa[0].estado}
+                  onChange={e => {
+                    handleInputChange('estado', String(e.target.value))
+                  }}
+                >
+                  <MenuItem value=''>
+                    {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
+                  </MenuItem>
+                  {estadoOptions?.map(option => (
+                    <MenuItem key={option.regionId} value={option.regionId}>
+                      {option.region}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={4} sm={6} md={4} lg={3}>
+                <CustomTextField
+                  select
+                  fullWidth
                   label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
                   name='City'
                   variant='outlined'
@@ -529,30 +587,6 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   {ciudadOptions?.map(option => (
                     <MenuItem key={option.cityId} value={option.cityId}>
                       {option.city}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid>
-              <Grid item xs={4} sm={6} md={4} lg={3}>
-              <CustomTextField
-    select
-    fullWidth
-    label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
-    name='state'
-    variant='outlined'
-    placeholder='State'
-    value={infoEmpresa.infoEmpresa[0].estado}
-    onChange={e => {
-    
-      handleInputChange('estado', String(e.target.value));
-    }}
-  >
-                  <MenuItem value=''>
-                    {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
-                  </MenuItem>
-                  {estadoOptions?.map(option => (
-                    <MenuItem key={option.regionId} value={option.regionId}>
-                      {option.region}
                     </MenuItem>
                   ))}
                 </CustomTextField>
@@ -573,100 +607,127 @@ const FormCompany = ({ params }: CustomizerProps) => {
         </Card>
         {/* Contact Information Card */}
         <Card style={{ marginTop: '20px' }}>
-          <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.VisualizacionContacto || "Visualización de contacto dentro de App (Servicio al Cliente/Soporte)"} />
+          <CardHeader
+            title={
+              TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.VisualizacionContacto ||
+              'Visualización de contacto dentro de App (Servicio al Cliente/Soporte)'
+            }
+          />
           <CardContent>
             <Grid container spacing={3}>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion || "Dirección"}
-                  name="contactAddress"
-                  variant="outlined"
-                  placeholder="Dirección"
-                  value={infoEmpresa.infoEmpresa[0].direccionSoporte || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('direccionSoporte', e.target.value)}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Direccion || 'Dirección'}
+                  name='contactAddress'
+                  variant='outlined'
+                  placeholder='Dirección'
+                  value={infoEmpresa.infoEmpresa[0].direccionSoporte || ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    handleInputChange('direccionSoporte', e.target.value)
+                  }
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CorreoContacto || "Correo Electrónico de Contacto"}
-                  name="contactEmail"
-                  variant="outlined"
-                  placeholder="Correo de contacto"
-                  value={infoEmpresa.infoEmpresa[0].email_soporte || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('email_soporte', e.target.value)}
+                  label={
+                    TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.CorreoContacto ||
+                    'Correo Electrónico de Contacto'
+                  }
+                  name='contactEmail'
+                  variant='outlined'
+                  placeholder='Correo de contacto'
+                  value={infoEmpresa.infoEmpresa[0].email_soporte || ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    handleInputChange('email_soporte', e.target.value)
+                  }
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NumeroTelefono || "Número de Teléfono"}
-                  name="contactPhone"
-                  variant="outlined"
-                  placeholder="Número de teléfono"
-                  value={infoEmpresa.infoEmpresa[0].telefono_soporte || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('telefono_soporte', e.target.value)}
+                  label={
+                    TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.NumeroTelefono || 'Número de Teléfono'
+                  }
+                  name='contactPhone'
+                  variant='outlined'
+                  placeholder='Número de teléfono'
+                  value={infoEmpresa.infoEmpresa[0].telefono_soporte || ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    handleInputChange('telefono_soporte', e.target.value)
+                  }
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label="Enlace de WhatsApp"
-                  name="whatsappLink"
-                  variant="outlined"
-                  placeholder="URL de WhatsApp"
-                  value={infoEmpresa.infoEmpresa[0].whatsappLink || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('whatsappLink', e.target.value)}
+                  label='Enlace de WhatsApp'
+                  name='whatsappLink'
+                  variant='outlined'
+                  placeholder='URL de WhatsApp'
+                  value={infoEmpresa.infoEmpresa[0].whatsappLink || ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    handleInputChange('whatsappLink', e.target.value)
+                  }
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaInstagram || "Página de Instagram"}
-                  name="instagramPage"
-                  variant="outlined"
-                  placeholder="URL de Instagram"
-                  value={infoEmpresa.infoEmpresa[0].instagram || ""}
+                  label={
+                    TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaInstagram ||
+                    'Página de Instagram'
+                  }
+                  name='instagramPage'
+                  variant='outlined'
+                  placeholder='URL de Instagram'
+                  value={infoEmpresa.infoEmpresa[0].instagram || ''}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('instagram', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaFacebook || "Página de Facebook"}
-                  name="facebookPage"
-                  variant="outlined"
-                  placeholder="URL de Facebook"
-                  value={infoEmpresa.infoEmpresa[0].facebook || ""}
+                  label={
+                    TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaFacebook || 'Página de Facebook'
+                  }
+                  name='facebookPage'
+                  variant='outlined'
+                  placeholder='URL de Facebook'
+                  value={infoEmpresa.infoEmpresa[0].facebook || ''}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('facebook', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaX || "Página de X"}
-                  name="xPage"
-                  variant="outlined"
-                  placeholder="URL de X"
-                  value={infoEmpresa.infoEmpresa[0].twitter || ""}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaX || 'Página de X'}
+                  name='xPage'
+                  variant='outlined'
+                  placeholder='URL de X'
+                  value={infoEmpresa.infoEmpresa[0].twitter || ''}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('twitter', e.target.value)}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   fullWidth
-                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaWeb || "Página Web (opcional)"}
-                  name="webPage"
-                  variant="outlined"
-                  placeholder="URL de página web"
-                  value={infoEmpresa.infoEmpresa[0].pagina_soporte || ""}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('pagina_soporte', e.target.value)}
+                  label={
+                    TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.PaginaWeb || 'Página Web (opcional)'
+                  }
+                  name='webPage'
+                  variant='outlined'
+                  placeholder='URL de página web'
+                  value={infoEmpresa.infoEmpresa[0].pagina_soporte || ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    handleInputChange('pagina_soporte', e.target.value)
+                  }
                 />
               </Grid>
               <Grid item xs={12} style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
                 <Button
-                  variant="contained"
+                  variant='contained'
                   onClick={saveContactInfo}
                   style={{ minWidth: '140px' }}
                   disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
@@ -684,7 +745,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
             <Card className='step-2'>
               <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloCardLogo} />
               <CardContent>
-                <Grid container spacing={3} justifyContent="center">
+                <Grid container spacing={3} justifyContent='center'>
                   <Grid item xs={12}>
                     <div
                       style={{
@@ -696,7 +757,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                         position: 'relative',
-                        overflow: 'hidden',
+                        overflow: 'hidden'
                       }}
                     >
                       {Image ? (
@@ -706,23 +767,23 @@ const FormCompany = ({ params }: CustomizerProps) => {
                             height: '100%',
                             display: 'flex',
                             justifyContent: 'center',
-                            alignItems: 'center',
+                            alignItems: 'center'
                           }}
                         >
                           <img
                             src={valor.imageURL}
-                            alt="Logo"
+                            alt='Logo'
                             style={{
                               maxWidth: '200px',
                               maxHeight: '50px',
-                              objectFit: 'contain',
+                              objectFit: 'contain'
                             }}
                           />
                           <IconButton
                             onClick={() => handleRemoveImag()}
                             style={{ position: 'absolute', top: '10px', right: '10px' }}
                           >
-                            <i className="tabler-x text-xl" />
+                            <i className='tabler-x text-xl' />
                           </IconButton>
                         </div>
                       ) : null}
@@ -736,22 +797,22 @@ const FormCompany = ({ params }: CustomizerProps) => {
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            textAlign: 'center',
+                            textAlign: 'center'
                           }}
                         >
                           <input {...getInputProps()} />
-                          <div className="flex items-center flex-col">
-                            <Avatar variant="rounded" className="bs-12 is-12 mbe-9">
-                              <i className="tabler-upload" />
+                          <div className='flex items-center flex-col'>
+                            <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
+                              <i className='tabler-upload' />
                             </Avatar>
-                            <Typography variant="h5" className="mbe-2.5">
+                            <Typography variant='h5' className='mbe-2.5'>
                               {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.STituloCardLogo}
                             </Typography>
                             <Typography>
                               {TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.SubTituloCardLogo}
                             </Typography>
                             <br />
-                            <Button onClick={(e) => handlerVision(e)} className="btn-label-primary btn-sm">
+                            <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>
                               Browse Image
                             </Button>
                           </div>
@@ -763,7 +824,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
                     {files.length ? (
                       <div style={{ marginTop: '20px', textAlign: 'center' }}>
-                        <Typography variant="body2" color="textSecondary">
+                        <Typography variant='body2' color='textSecondary'>
                           La imagen seleccionada se cargará y guardará al presionar &quot;Guardar&quot;.
                         </Typography>
                       </div>
@@ -771,8 +832,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
                     <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
                       <Button
-                        color="error"
-                        variant="outlined"
+                        color='error'
+                        variant='outlined'
                         onClick={handleRemoveImag}
                         style={{ minWidth: '140px' }}
                         disabled={!Image && files.length === 0}
@@ -780,7 +841,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                         Eliminar Logo
                       </Button>
                       <Button
-                        variant="contained"
+                        variant='contained'
                         onClick={saveCompanyInfo}
                         style={{ minWidth: '140px' }}
                         disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
@@ -797,11 +858,11 @@ const FormCompany = ({ params }: CustomizerProps) => {
           {/* Color Selection Card */}
           <Grid item xs={12} md={6}>
             <Card>
-              <CardHeader title="Personalización de tu página" />
+              <CardHeader title='Personalización de tu página' />
               <CardContent>
-                <Grid container spacing={3} justifyContent="center">
+                <Grid container spacing={3} justifyContent='center'>
                   <Grid item xs={12} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <Typography variant='h6' gutterBottom align="center">
+                    <Typography variant='h6' gutterBottom align='center'>
                       Selecciona un color para tu página
                     </Typography>
                     <div className='flex items-center justify-center gap-2 flex-wrap'>
