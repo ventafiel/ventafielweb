@@ -68,7 +68,7 @@ export const GetTransaccionesPorMes = async params => {
 
 export const GetUltimasTransacciones = async params => {
   try {
-    const response = await fetch(`${Ecommerce}Ecommerce/Reportes/GetUltimasTransacciones?rnc_empresa=${params}`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Reportes/GetUltimasTransacciones?empresaid=${params}`, {
       method: 'GET'
     })
 
