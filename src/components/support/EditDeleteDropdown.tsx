@@ -12,7 +12,6 @@ import Paper from '@mui/material/Paper'
 import ClickAwayListener from '@mui/material/ClickAwayListener'
 import MenuList from '@mui/material/MenuList'
 import MenuItem from '@mui/material/MenuItem'
-import Card from '@mui/material/Card'
 
 // Type Imports
 
@@ -20,7 +19,6 @@ import Card from '@mui/material/Card'
 
 import DetallesDrawer from './DetallesDrawer'
 import OpenDialogOnElementClick from './OpenDialogOnElementClick'
-import type { CardProps } from '@mui/material/Card'
 import { CancelSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
 import type { RequestType } from '@/types/apps/Request'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -62,13 +60,6 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
     deleteTable()
   }
 
-  const CardDetalleProps: CardProps = {
-    children: (
-      <MenuItem className='gap-3'>
-        <i className='tabler-list-details text-textPrimary' /> {TraduccionPages(params).Support.detalle}
-      </MenuItem>
-    )
-  }
 
   return (
     <>
@@ -100,19 +91,24 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
               <ClickAwayListener onClickAway={handleClose}>
                 <MenuList onKeyDown={handleClose}>
                   <OpenDialogOnElementClick
-                    element={Card}
-                    elementProps={CardDetalleProps}
+                    element={MenuItem}
+                    elementProps={{
+                      className: 'gap-3',
+                      children: (
+                        <>
+                          <i className='tabler-list-details text-textPrimary' /> {TraduccionPages(params).Support.detalle}
+                        </>
+                      )
+                    }}
                     dialog={DetallesDrawer}
                     titulo={TraduccionPages(params).Support.detalleSolicitud}
                     data={data}
                     deleteTable={deleteTable}
                   />
 
-                  <Card>
-                    <MenuItem className='gap-3' onClick={handleCancelarSolicitud}>
-                      <i className='tabler-trash text-[22px]' /> {TraduccionPages(params).Support.cancelarSolicitud}
-                    </MenuItem>
-                  </Card>
+                  <MenuItem className='gap-3' onClick={handleCancelarSolicitud}>
+                    <i className='tabler-trash text-[22px]' /> {TraduccionPages(params).Support.cancelarSolicitud}
+                  </MenuItem>
                 </MenuList>
               </ClickAwayListener>
             </Paper>
