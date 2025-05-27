@@ -100,19 +100,24 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
               <ClickAwayListener onClickAway={handleClose}>
                 <MenuList onKeyDown={handleClose}>
                   <OpenDialogOnElementClick
-                    element={Card}
-                    elementProps={CardDetalleProps}
+                    element={MenuItem}
+                    elementProps={{
+                      className: 'gap-3',
+                      children: (
+                        <>
+                          <i className='tabler-list-details text-textPrimary' /> {TraduccionPages(params).Support.detalle}
+                        </>
+                      )
+                    }}
                     dialog={DetallesDrawer}
                     titulo={TraduccionPages(params).Support.detalleSolicitud}
                     data={data}
                     deleteTable={deleteTable}
                   />
 
-                  <Card>
-                    <MenuItem className='gap-3' onClick={handleCancelarSolicitud}>
-                      <i className='tabler-trash text-[22px]' /> {TraduccionPages(params).Support.cancelarSolicitud}
-                    </MenuItem>
-                  </Card>
+                  <MenuItem className='gap-3' onClick={handleCancelarSolicitud}>
+                    <i className='tabler-trash text-[22px]' /> {TraduccionPages(params).Support.cancelarSolicitud}
+                  </MenuItem>
                 </MenuList>
               </ClickAwayListener>
             </Paper>
