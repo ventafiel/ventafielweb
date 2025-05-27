@@ -362,6 +362,38 @@ export const UpdateEmpresasContacsInfo = async (params, empresaid) => {
   }
 }
 
+///Cambiar el logo de la web de la empresa
+
+export const UpdateEmpresasLogo = async (params, empresaid) => {
+  console.log(params.colorWeb, 'colores')
+
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateEmpresasContacsInfo?empresaid=${empresaid}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresa: {
+          empresaid: params.infoEmpresa[0].empresaid,
+          ImagUrl: params.infoEmpresa[0].ImagUrl,
+          colorWeb: params.infoEmpresa[0].colorWeb,
+        },
+
+        principal: params.contactoprincipal[0],
+        finanzas: params.contactopagos[0],
+        administrador_sistema: params.contactoSistema[0]
+      })
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
 // export const UpdateEmpresasEmpresaInfo = async params => {
 //   console.log(params.colorWeb, 'colores')
 
