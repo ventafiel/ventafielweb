@@ -9,7 +9,6 @@ import { useState, useEffect, useMemo } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -73,6 +72,7 @@ import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { Alert } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -149,6 +149,14 @@ const TableSupport = ({
   const [updated, setUpdateTable] = useState(false)
   const [deleted, setDeleteTable] = useState(false)
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
+
   const getData = async () => {
     GetRequest(valor.clientcode).then(response => {
       if (Array.isArray(response)) {
@@ -189,9 +197,10 @@ const TableSupport = ({
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
   const updateTable = () => {
+    setAlert({ message: 'Solicitud creada', severity: 'success' })
+    getData()
     setUpdateTable(updated => !updated)
     handleUpdateCards()
-    getData()
   }
 
   const deleteTable = () => {
@@ -232,28 +241,6 @@ const TableSupport = ({
 
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('action', {
         header: TraduccionPages(params).Support.acciones,
         cell: ({ row }) => (
@@ -490,138 +477,160 @@ const TableSupport = ({
   })
 
   return (
-    <Card>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <Typography className='hidden sm:block'>Show</Typography>
+    <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+      <Card>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <Typography className='hidden sm:block'>Show</Typography>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+            </div>
+          </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4 step-2'>
             <CustomTextField
               select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
+              id='select-month'
+              value={mes}
+              onChange={e => setMes(e.target.value)}
+              className='is-[200px]'
             >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
+              <MenuItem value={TraduccionPages(params).Support.filtros.ultimoMes}>
+                {TraduccionPages(params).Support.filtros.ultimoMes}
+              </MenuItem>
+              <MenuItem value={TraduccionPages(params).Support.filtros.ultimoDosMeses}>
+                {TraduccionPages(params).Support.filtros.ultimoDosMeses}
+              </MenuItem>
+              <MenuItem value={TraduccionPages(params).Support.filtros.ultimoTresMeses}>
+                {TraduccionPages(params).Support.filtros.ultimoTresMeses}
+              </MenuItem>
+              <MenuItem value={TraduccionPages(params).Support.filtros.todos}>
+                {TraduccionPages(params).Support.filtros.todos}
+              </MenuItem>
             </CustomTextField>
+            <CustomTextField
+              select
+              id='select-sucursal'
+              value={estado}
+              onChange={e => setEstado(parseInt(e.target.value))}
+              className='is-[200px]'
+            >
+              <MenuItem value={0}>{TraduccionPages(params).Support.filtros.nuevos}</MenuItem>
+              <MenuItem value={3}>{TraduccionPages(params).Support.filtros.enProgreso}</MenuItem>
+              <MenuItem value={4}>{TraduccionPages(params).Support.filtros.cerrada}</MenuItem>
+              <MenuItem value={5}>{TraduccionPages(params).Support.filtros.validada}</MenuItem>
+              <MenuItem value={9}>{TraduccionPages(params).Support.filtros.cancelada}</MenuItem>
+              <MenuItem value={14}>{TraduccionPages(params).Support.filtros.completada}</MenuItem>
+            </CustomTextField>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params).Support.buscar}
+              className='is-[250px] step-3'
+            />
+            <div className='step-4'>
+              <Buttonexport data={data} />
+            </div>
+            <div className='step-5'>
+              <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+            </div>
           </div>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
         </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4 step-2'>
-          <CustomTextField
-            select
-            id='select-month'
-            value={mes}
-            onChange={e => setMes(e.target.value)}
-            className='is-[200px]'
-          >
-            <MenuItem value={TraduccionPages(params).Support.filtros.ultimoMes}>
-              {TraduccionPages(params).Support.filtros.ultimoMes}
-            </MenuItem>
-            <MenuItem value={TraduccionPages(params).Support.filtros.ultimoDosMeses}>
-              {TraduccionPages(params).Support.filtros.ultimoDosMeses}
-            </MenuItem>
-            <MenuItem value={TraduccionPages(params).Support.filtros.ultimoTresMeses}>
-              {TraduccionPages(params).Support.filtros.ultimoTresMeses}
-            </MenuItem>
-            <MenuItem value={TraduccionPages(params).Support.filtros.todos}>
-              {TraduccionPages(params).Support.filtros.todos}
-            </MenuItem>
-          </CustomTextField>
-          <CustomTextField
-            select
-            id='select-sucursal'
-            value={estado}
-            onChange={e => setEstado(parseInt(e.target.value))}
-            className='is-[200px]'
-          >
-            <MenuItem value={0}>{TraduccionPages(params).Support.filtros.nuevos}</MenuItem>
-            <MenuItem value={3}>{TraduccionPages(params).Support.filtros.enProgreso}</MenuItem>
-            <MenuItem value={4}>{TraduccionPages(params).Support.filtros.cerrada}</MenuItem>
-            <MenuItem value={5}>{TraduccionPages(params).Support.filtros.validada}</MenuItem>
-            <MenuItem value={9}>{TraduccionPages(params).Support.filtros.cancelada}</MenuItem>
-            <MenuItem value={14}>{TraduccionPages(params).Support.filtros.completada}</MenuItem>
-          </CustomTextField>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params).Support.buscar}
-            className='is-[250px] step-3'
-          />
-          <div className='step-4'>
-            <Buttonexport data={data} />
-          </div>
-          <div className='step-5'>
-            <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
-          </div>
-        </div>
-      </CardContent>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-      />
-    </Card>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </>
+
   )
 }
 
