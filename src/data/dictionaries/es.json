@@ -330,6 +330,21 @@
     "detalleCancelar": "Detalle | Cancelar Solicitud",
     "detalleSolicitud": "Detalle de la Solicitud"
   },
+  "MetdoPago":{
+    "MetodosPago": "Metodos de Pago",
+    "CrearMetodoPago": "Añadir nuevo método de pago",
+    "EditarMetodoPago": "Editar Metodo de Pago",
+    "EliminarMetodoPago": "Eliminar Metodo de Pago",
+    "Nombre": "Nombre",
+    "Descripcion": "Descripcion",
+    "Tipo": "Tipo",
+    "Activo": "Activo",
+    "Inactivo": "Inactivo",
+    "Editar": "Editar",
+    "Guardar": "Guardar",
+    "Cancelar": "Eliminar",
+    "Archivar": "Archivar"
+  },
   "Giftcard": {
     "Clientes": "Clientes",
     "Balance": "Balance",

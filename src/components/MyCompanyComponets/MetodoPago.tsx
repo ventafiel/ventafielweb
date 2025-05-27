@@ -12,12 +12,16 @@ import type { CustomInputHorizontalDataW } from '@/@core/components/custom-input
 import DialogActivarTarjeta from './DialogActivarTarjeta'
 import DialogEditarPayment from './DialogEditarPayment'
 import IFrameCardNet from './IFrameCardNet'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
 
 // type PaymentProfile = {
 //   paymentProfileId: number
 //   Expiration: string
 //   Enabled: boolean
 // }
+
+
 const defaultPaymentProfile: CustomInputHorizontalDataW = {
   img: '',
   alt: '',
@@ -31,7 +35,12 @@ const defaultPaymentProfile: CustomInputHorizontalDataW = {
   customerId: 0
 }
 
+
+
 function MetodoPago() {
+
+  
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [open, setOpen] = useState<boolean>(false)
   const [openActivar, setOpenActivar] = useState<boolean>(false)
@@ -249,7 +258,7 @@ function MetodoPago() {
         customerId={customerId}
       />
       <DialogEditarPayment open={openEditar} onClose={handleClose} paymentProfile={selectedProfile} />
-      <CardHeader title='Tus Métodos de Pago' style={{ marginTop: '10px' }} />
+      <CardHeader title={TraduccionPages(useParams())?.MetdoPago.MetodosPago} style={{ marginTop: '10px' }} />
       <CardContent style={{ marginTop: '40px', width: '100%', height: '554px' }}>
         <Grid container spacing={{ xs: 2, md: 8 }} style={{ height: '100%' }}>
           {/* Lado izquierdo: Ocupa más espacio */}
@@ -305,7 +314,7 @@ function MetodoPago() {
             <br />
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <Button variant='tonal' size='medium' onClick={() => handleClickOpen()}>
-                Añadir nuevo método de pago
+                {TraduccionPages(useParams())?.MetdoPago.CrearMetodoPago}
               </Button>
             </div>
             {/* Aquí puedes agregar contenido adicional para el lado izquierdo */}

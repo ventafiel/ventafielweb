@@ -329,6 +329,21 @@
     "detalleCancelar": "Detail | Cancel Request",
     "detalleSolicitud": "Request Detail"
   },
+  "MetdoPago":{
+    "MetodosPago": "Payment Methods",
+    "CrearMetodoPago":  "Add new payment method",
+    "EditarMetodoPago": "Edit Payment Method",
+    "EliminarMetodoPago": "Delete Payment Method",
+    "Nombre": "Name",
+    "Descripcion": "Description",
+    "Tipo": "Type",
+    "Activo": "Active",
+    "Inactivo": "Inactive",
+    "Editar": "Edit",
+    "Guardar": "Save",
+    "Cancelar": "Delete",
+    "Archivar": "Archive"
+  },
   "Giftcard": {
     "Clientes": "Customers",
     "Balance": "Balance",

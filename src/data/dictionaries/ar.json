@@ -328,6 +328,21 @@
     "detalleCancelar": "Detail | Cancel Request",
     "detalleSolicitud": "Request Detail"
   },
+  "MetdoPago":{
+    "MetodosPago": "طرق الدفع",
+    "CrearMetodoPago":"إضافة طريقة دفع جديدة",
+    "EditarMetodoPago": "تعديل طريقة الدفع",
+    "EliminarMetodoPago": "حذف طريقة الدفع",
+    "Nombre": "الاسم",
+    "Descripcion": "الوصف",
+    "Tipo": "النوع",
+    "Activo": "نشط",
+    "Editar": "تعديل",
+    "Acciones": "إجراءات",
+    "Guardar": "حفظ",
+    "Cancelar": "حذف",
+    "Archivar": "أرشفة"
+  },
   "Giftcard": {
     "Clientes": "Customers",
     "Balance": "Balance",
