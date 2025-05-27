@@ -11,7 +11,8 @@ import LastTransaction from '@/components/E-Commerce/Reportes/Cards/LastTransact
 import LineAreaYearlySalesChart from '@/components/E-Commerce/Reportes/Cards/LineAreaYearlySalesChartForReportes'
 import { useEffect, useState } from 'react'
 import {
-  GetReportsDataEcommerce
+  GetReportsDataEcommerce,
+  GetUltimasTransacciones
 } from '@/libs/Ecommerce/ReportesRequestApi'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -57,8 +58,30 @@ export default function Reportes() {
   const [ProfitPorYear, SetProfitPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
   const [SalesPorYear, SetSalesPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
   const [OrderPorYear, SetOrderPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
-  const [datosTarjeta, SetdatosTarjeta] = useState([])
+  const [, SetdatosTarjeta] = useState([])
   const [totalMonto, SetTotalMonto] = useState(0);
+  const [dataT, setDataT] = useState<any[]>([]);
+
+
+  const fetchData = async () => {
+        try {
+
+            const response = await GetUltimasTransacciones(valor.empresaId);
+
+            setDataT(response as any[]);
+
+        } catch (err) {
+            console.error("Error fetching data:", err);
+            setDataT([]);
+
+        }
+    };
+
+
+    useEffect(() => {
+        fetchData();
+    }
+    , []);
 
   useEffect(() => {
     GetReportsDataEcommerce(params.empresaId).then(resp=>{
@@ -134,11 +157,11 @@ export default function Reportes() {
 
   
 
-  const data: any = datosTarjeta.map((transaccion: any) => ({
-    monto: transaccion.monto == null ? 0 : transaccion.monto,
+  const formattedTransactions: any = dataT.map((transaccion: any) => ({
+    monto: transaccion.total == null ? 0 : transaccion.total,
     status: transaccion.status,
-    fecha: transaccion.purchaseDate,
-    tarjetaid: transaccion.nombreCliente == null ? 'N/A' : transaccion.nombreCliente,
+    fecha: transaccion.fecha,
+    cliente: transaccion.cliente == null ? 'N/A' : transaccion.cliente,
     nombre_tarjeta: transaccion.ordenId == null ? '0' : transaccion.ordenId,
     imgName:transaccion.banderaUrl
     
@@ -216,7 +239,7 @@ export default function Reportes() {
           </Grid>
           <Grid container className='mt-4 ml-[14px]'>
             <Grid item xs={12}>
-              <LastTransaction data={data} />
+              <LastTransaction data={formattedTransactions} />
             </Grid>
           </Grid>
         </Grid>

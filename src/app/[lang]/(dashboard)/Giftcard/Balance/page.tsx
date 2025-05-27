@@ -217,7 +217,7 @@ export default function Giftcard({ params }: Props) {
       }),
 
       columnHelper.accessor('cedula', {
-        header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Cedula,
+        header: TraduccionPages(params).Giftcard.Clientes,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
