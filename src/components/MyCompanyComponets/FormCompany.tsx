@@ -408,7 +408,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
           setTimeout(() => {
             window.location.reload()
-          }, 3000)
+          }, 2000)
         } else {
           setAlert({ message: 'ERROR al subir la imagen', severity: 'error' })
 
