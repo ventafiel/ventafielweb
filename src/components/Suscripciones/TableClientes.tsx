@@ -46,7 +46,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { Checkbox, Chip, IconButton } from '@mui/material'
+import { Chip, IconButton } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
@@ -217,29 +217,6 @@ const TableSuscripcionesCliente = () => {
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
-
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('action', {
         header: TraduccionPages(param).Suscripciones.TablaClientes.acciones,
         cell: ({ row }) => (
