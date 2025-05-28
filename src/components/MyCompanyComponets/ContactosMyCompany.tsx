@@ -438,7 +438,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].telefono}
                     variant='outlined'
                     placeholder='Telefono'
-                    onChange={e => handleInputChange('telefono', String(e.target.value))}
+                    onChange={e => handleInputChange('direccion3', String(e.target.value))}
                   ></CustomTextField>
 
                   {/* <CustomTextField
