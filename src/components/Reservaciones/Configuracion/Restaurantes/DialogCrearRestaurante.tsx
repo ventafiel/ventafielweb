@@ -27,7 +27,7 @@ import {
   CreateReservaciones_Disponibles,
   GetDisponibilidad,
   UpdateReservacionDisponible,
-  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora 
+  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
@@ -173,7 +173,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
           }
 
           setHorasDisponiblesHoy(horasDelDia)
-          
+
         } else {
           setErrorMessage(`No se encontraron horarios para ${diaActual}`)
         }
@@ -197,7 +197,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
             setHorariosDisponibles(horariosFormateados)
 
-            const horariosNoDisponibles = horariosFormateados.filter(h => 
+            const horariosNoDisponibles = horariosFormateados.filter(h =>
               mesaDisponible.horarioDisponible.find(hs => hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
             )
 
@@ -251,7 +251,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         HoraFin: horasDisponiblesHoy.fin
       })
 
-      const horariosFormateados = result.map((horario: any)=> horario.substring(0, 5))
+      const horariosFormateados = result.map((horario: any) => horario.substring(0, 5))
 
       if (horariosFormateados.length === 0) {
         setErrorMessage('No hay horarios disponibles con el tiempo seleccionado')
@@ -262,7 +262,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         if (data?.id) {
 
           setHorariosStatus([])
-          
+
           setIsNewTimeCalculated(true)
         }
       }
@@ -287,7 +287,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const handleCreate = async () => {
     if (data?.id && tempSelectedHorario.length === 0 && !isNewTimeCalculated) {
       setErrorMessage('Debe seleccionar al menos un horario en modo edición antes de calcular un nuevo tiempo')
-      
+
       return
     }
 
@@ -355,7 +355,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               disponibilidadIntervalo: disponibilidadD,
               status: 'D'
             })
-          
+
           }
         }
       } else {
@@ -378,7 +378,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         }
 
         await PostCreateHorarioDisponibilidad(horarioParams)
-        
+
       }
 
       location.reload()
@@ -459,24 +459,45 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               variant='outlined'
               fullWidth
               type='number'
+              inputProps={{ min: 0 }}
               value={formData.Cantidad}
-              onChange={e => setFormData({ ...formData, Cantidad: Number(e.target.value) })}
+              onChange={e => {
+                if (Number(e.target.value) < 0) {
+                  e.target.value = '0'
+                }
+
+                setFormData({ ...formData, Cantidad: Number(e.target.value) })
+              }}
             />
             <CustomTextField
               label={'Capacidad de personas'}
               variant='outlined'
               fullWidth
               type='number'
+              inputProps={{ min: 0 }}
               value={formData.CantidadPersonas}
-              onChange={e => setFormData({ ...formData, CantidadPersonas: Number(e.target.value) })}
+              onChange={e => {
+                if (Number(e.target.value) < 0) {
+                  e.target.value = '0'
+                }
+
+                setFormData({ ...formData, CantidadPersonas: Number(e.target.value) })
+              }}
             />
             <CustomTextField
               label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
               variant='outlined'
               type='number'
               fullWidth
+              inputProps={{ min: 0 }}
               value={formData.Price}
-              onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
+              onChange={e => {
+                if (Number(e.target.value) < 0) {
+                  e.target.value = '0'
+                }
+
+                setFormData({ ...formData, Price: Number(e.target.value) })
+              }}
             />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Select
@@ -498,8 +519,15 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 label={'Tiempo Promedio'}
                 variant='outlined'
                 type='number'
+                inputProps={{ min: 0 }}
                 value={tiempoPromedio}
-                onChange={(e) => setTiempoPromedio(Number(e.target.value))}
+                onChange={(e) => {
+                  if (Number(e.target.value) < 0) {
+                    e.target.value = '0'
+                  }
+
+                  setTiempoPromedio(Number(e.target.value))
+                }}
               />
             </Box>
             <Button
