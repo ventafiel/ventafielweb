@@ -516,8 +516,8 @@ const FormCompany = ({ params }: CustomizerProps) => {
                   name='phone'
                   variant='outlined'
                   placeholder='Telefono'
-                  value={infoEmpresa.infoEmpresa[0].direccion3}
-                  onChange={e => handleInputChange('direccion3', e.target.value)}
+                  value={infoEmpresa.infoEmpresa[0].telefono}
+                  onChange={e => handleInputChange('telefono', e.target.value)}
                 />
               </Grid>
               <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -536,7 +536,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                 <CustomTextField
                   fullWidth
                   select
-                  label='Pais/Región'
+                  label='Pais'
                   name='Country'
                   variant='outlined'
                   value={infoEmpresa.infoEmpresa[0].pais}

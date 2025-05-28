@@ -438,7 +438,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].telefono}
                     variant='outlined'
                     placeholder='Telefono'
-                    onChange={e => handleInputChange('telefono', String(e.target.value))}
+                    onChange={e => handleInputChange('direccion3', String(e.target.value))}
                   ></CustomTextField>
 
                   {/* <CustomTextField
@@ -473,11 +473,11 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <States selectState={handleStateChange} defaulValue={infoEmpresa.contactoprincipal[0].estado} CitySelected={infoEmpresa.contactoprincipal[0].pais} />
+                  <States selectState={handleStateChange} defaulValue={infoEmpresa.contactoprincipal[0].estado} CitySelected={infoEmpresa.contactoprincipal[0].estado} />
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} countrySelected={infoEmpresa.contactoprincipal[0].estado} />
+                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} countrySelected={infoEmpresa.contactoprincipal[0].ciudad} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
