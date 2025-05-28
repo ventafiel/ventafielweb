@@ -536,7 +536,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                 <CustomTextField
                   fullWidth
                   select
-                  label='Pais/Región'
+                  label='Pais'
                   name='Country'
                   variant='outlined'
                   value={infoEmpresa.infoEmpresa[0].pais}

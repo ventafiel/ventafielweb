@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { TextField, MenuItem } from '@mui/material'
+import {  MenuItem } from '@mui/material'
 import { getAllCities } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 
 //import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -90,7 +90,7 @@ const Cities = ({ selectCity, defaulValue, countrySelected }: props) => {
             }}
         >
             {/* Campo de búsqueda */}
-            <MenuItem>
+         {/*   <MenuItem>
                 <TextField
                     autoFocus
                     placeholder="Buscar..."
@@ -101,7 +101,7 @@ const Cities = ({ selectCity, defaulValue, countrySelected }: props) => {
                     onClick={e => e.stopPropagation()} // Evita que el menú se cierre
                     onMouseDown={e => e.stopPropagation()} // También evita el cierre
                 />
-            </MenuItem>
+            </MenuItem>*/}
             {filteredCities.map(option => (
                 <MenuItem key={option.cityId} value={option.cityId}>
                     {option.city}
