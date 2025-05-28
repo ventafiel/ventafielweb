@@ -80,7 +80,8 @@ const UsuariosWeb = () => {
               borderTopRightRadius: '4px',
               borderBottomRightRadius: '4px',
               borderRightWidth: 0,
-              bgcolor: isActive ? darken(theme.palette.primary.main, 0.2) : 'inherit',
+              bgcolor: isActive ? theme.palette.primary.main : 'inherit',
+              color: isActive ? theme.palette.primary.contrastText : theme.palette.text.primary,
               '&:active': {
                 bgcolor: value === 1 ? darken(theme.palette.primary.main, 0.2) : 'rgba(0, 0, 0, 0.04)'
               }
