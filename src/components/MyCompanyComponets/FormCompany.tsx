@@ -32,7 +32,7 @@ import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import { UpdateEmpresasContacsInfo } from '@/libs/MiEmpresaApi/UserList'
+import { UpdateEmpresasContacsInfo,UpdateEmpresasLogo } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
 
 type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
@@ -408,7 +408,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
 
           setTimeout(() => {
             window.location.reload()
-          }, 3000)
+          }, 2000)
         } else {
           setAlert({ message: 'ERROR al subir la imagen', severity: 'error' })
 
@@ -424,7 +424,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
         }))
       }
 
-      const response = await UpdateEmpresasContacsInfo(updatedInfoEmpresa, valor.empresaId)
+      const response = await UpdateEmpresasLogo(updatedInfoEmpresa, valor.empresaId)
 
       setAlert({ message: response, severity: 'success' })
 
@@ -846,7 +846,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
                         style={{ minWidth: '140px' }}
                         disabled={VerficacionFuntions(String(pathname.substring(3)), 'LkConfirmar', modulos)}
                       >
-                        Guardar
+                        Cambiar Logo 
                       </Button>
                     </div>
                   </Grid>

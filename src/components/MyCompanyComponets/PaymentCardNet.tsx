@@ -228,7 +228,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
         </div>
       )}
       <Card>
-        <CardHeader title='Tus Métodos de Pago' style={{ marginTop: '10px' }} />
+        <CardHeader title='Tus Métodos de PagS' style={{ marginTop: '10px' }} />
         <CardContent style={{ marginTop: '40px', width: '100%', height: '554px' }}>
           <Grid container spacing={{ xs: 2, md: 2 }} style={{ height: '100%' }}>
             <Grid

@@ -194,12 +194,17 @@ const LoginPage = () => {
         <Card style={{ width: '400px', padding: '20px', boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)' }}>
           <CardContent>
             <Box display='flex' justifyContent='center' mb={2}>
-              <img
-                src={userRefer.image ?? '/images/logo/1.png'}
-                width={100}
-                style={{ borderRadius: '80px' }}
-                height={60}
-              ></img>
+         <img
+          src={userRefer.image ?? '/images/logo/1.png'}
+          style={{
+            width: '300x',
+            height: '60px',
+          
+           
+          }}
+          alt="Imagen"
+        />
+
             </Box>
             <br />
             <Typography variant='h5' component='h2' align='center' gutterBottom>

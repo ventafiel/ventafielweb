@@ -328,6 +328,21 @@
     "detalleCancelar": "Détail | Annuler la Demande",
     "detalleSolicitud": "Détail de la Demande"
   },
+  "MetdoPago":{
+    "MetodosPago": "Méthodes de paiement",
+    "CrearMetodoPago": "Ajouter une nouvelle méthode de paiement",
+    "EditarMetodoPago": "Modifier la méthode de paiement",
+    "EliminarMetodoPago": "Supprimer la méthode de paiement",
+    "Nombre": "Nom",
+    "Descripcion": "Description",
+    "Tipo": "Type",
+    "Activo": "Actif",
+    "Inactivo": "Inactif",
+    "Editar": "Modifier",
+    "Guardar": "Enregistrer",
+    "Cancelar": "Supprimer",
+    "Archivar": "Archiver"
+  },
   "Giftcard": {
     "Clientes": "Clients",
     "Balance": "Solde",
