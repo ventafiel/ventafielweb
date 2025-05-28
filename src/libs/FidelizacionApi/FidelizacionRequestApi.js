@@ -79,11 +79,11 @@ export const getConsumos = async params => {
 
 export const newTarjetaFidelizacion = async params => {
   const request = {
-    empresaId: params.empresaid,
-    name: params.nombre,
-    email: params.correo,
-    cedula: params.cedula,
-    password: params.contrasena,
+    EmpresaId: params.empresaid,
+    Nombre: params.nombre,
+    Correo: params.correo,
+    Cedula: params.cedula,
+    Password: params.contrasena,
     confirmPassword: params.contrasena
   }
 

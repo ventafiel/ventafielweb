@@ -502,10 +502,6 @@ const ClientesListTable = ({ params }: Props) => {
       return initialData
     }
 
-    if (data.length === 0) {
-      return initialData;
-    }
-
     const filteredData = data.filter(cliente =>
       cliente.nombre?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.correo?.toLowerCase().includes(search.toLowerCase()) ||
