@@ -406,7 +406,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               ))}
             </CustomTextField>
             <CustomTextField
-              label={'Articulo'} //TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+              label={'Mesas asignadas'} //TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
               fullWidth
               required={true}
               select
