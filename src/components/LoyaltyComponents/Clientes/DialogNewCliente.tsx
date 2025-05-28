@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 
 import type { Breakpoint } from '@mui/material'
-import { Box, Grid, MenuItem, Tab, Tabs } from '@mui/material'
+import { Alert, Box, Grid, MenuItem, Tab, Tabs } from '@mui/material'
 
 import CardContent from '@mui/material/CardContent'
 
@@ -284,11 +284,27 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
 
   const Title = type === 1 ? 'Crear Cliente' : 'Editar Cliente'
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+
   const handleCloseUpdate = async () => {
     const request = { ...clienteData, empresaid: empresaId }
 
     if (type === 1) {
-      await newTarjetaFidelizacion(request)
+      await newTarjetaFidelizacion(request).then((res) => {
+        if (String(res.message).includes('exitosamente')) {
+          setAlert({
+            message: res.message,
+            severity: 'success'
+          })
+        } else {
+          setAlert({
+            message: res.message,
+            severity: 'error'
+          })
+        }
+      })
     } else {
       await editTarjetaFidelizacion(request)
     }
@@ -314,8 +330,31 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
     setValueTap(newValue)
   }
 
+  setTimeout(() => {
+    setAlert(null)
+  }, 5000)
+
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
