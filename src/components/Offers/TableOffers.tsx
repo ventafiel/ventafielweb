@@ -306,7 +306,7 @@ const TableOffers = ({ tableData }: Props) => {
                   style={{ display: 'flex', alignContent: 'center', justifyContent: 'center', height: '65px' }}
                 >
                   {/* <Item>size=8</Item> */}
-                  {row.original.img1.includes('youtube') ? (
+                  {row.original?.img1?.includes('youtube') ? (
                     <iframe
                       width='100px'
                       height='50px'
@@ -320,8 +320,8 @@ const TableOffers = ({ tableData }: Props) => {
                     ></iframe>
                   ) : (
                     <img
-                      src={row.original.img1}
-                      alt={row.original.nombre}
+                      src={row.original?.img1}
+                      alt={row.original?.nombre}
                       width={'100px'}
                       height={'50px'}
                       style={{ borderRadius: '6px' }}
