@@ -65,6 +65,7 @@ export const InsertProducts = async params => {
         isEnable: params.isEnable,
         puntos: params.puntos,
         estadoId: params.estadoId,
+        PurchasePrice: params.purchasePrice,
 
         productImages: [
           {

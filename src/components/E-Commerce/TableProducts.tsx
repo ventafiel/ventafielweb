@@ -370,6 +370,20 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
+      columnHelper.accessor('purchasePrice', {
+        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.PrecioDescuento,
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {row.original.purchasePrice}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('quantity', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.QTY,
         cell: ({ row }) => (

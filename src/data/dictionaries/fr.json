@@ -872,6 +872,7 @@
         "Existencia": "Stock",
         "SKU": "SKU",
         "Precio": "Prix",
+        "PrecioDescuento": "Prix Remisé",
         "QTY": "Quantité",
         "Estado": "État",
         "Acciones": "Actions",
