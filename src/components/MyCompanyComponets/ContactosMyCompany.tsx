@@ -634,7 +634,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChangeContactoSistema('correo', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-                <Grid item xs={6} sm={6} md={4} lg={3}>
+         <Grid item xs={6} sm={6} md={4} lg={3}>
 
                   <Countries selectCountry={p => handleInputChangeContactoSistema('pais', p)} defaulValue={infoEmpresa.contactoSistema[0].pais} />
                 </Grid>
