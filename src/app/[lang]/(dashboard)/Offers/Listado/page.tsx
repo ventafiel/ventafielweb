@@ -54,6 +54,7 @@ import * as React from 'react'
 import { styled as stiledMaterial } from '@mui/material/styles';
 
 import Tooltip, { type TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
+import { inactivarOfferta } from '@/libs/OffersApi/ofertaRequest'
 
 //import { useParams } from 'next/navigation'
 
@@ -515,9 +516,42 @@ function Listado() {
                                       boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
                                       padding: '40px',
                                       marginLeft: '10px',
-                                      overflow: 'hidden'
+                                      overflow: 'hidden',
+                                      position: 'relative'
                                     }}
                                   >
+                                    <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 2 }}>
+                                      <OptionMenu
+                                        iconClassName='text-[22px] text-textSecondary step-5'
+                                        tourProps={5}
+                                        tourClass='step-6'
+                                        options={[
+                                          {
+                                            text: 'Editar Contenido',
+                                            icon: 'tabler-edit text-[22px]',
+                                            menuItemProps: {
+                                              className: 'flex items-center gap-2 text-textSecondary',
+                                              onClick: async () => {
+                                                handleClickOpen(offer, 1)
+                                              }
+                                            }
+                                          },
+                                          {
+                                            text: 'Eliminar Contenido',
+                                            icon: 'tabler-trash text-[22px]',
+                                            menuItemProps: {
+                                              className: 'flex items-center gap-2 text-textSecondary',
+                                              onClick: async () => {
+                                                await inactivarOfferta({ id: offer.id, empresaId: offer.empresaid })
+
+                                                //await RemoveOfferta({ id: row.original.id, empresaId })
+                                                setUpdateTrigger(!updateTrigger)
+                                              }
+                                            }
+                                          }
+                                        ]}
+                                      />
+                                    </div>
                                     <div
                                       className='card-title'
                                       style={{
@@ -530,7 +564,6 @@ function Listado() {
                                       }}
                                     >
                                       <Typography variant='h6'>
-                                        {/* <strong>{Te esperamos en @nocciolard 😋}</strong> */}
                                         <HtmlTooltip
                                           title={
                                             <React.Fragment>
@@ -547,6 +580,7 @@ function Listado() {
                                               : offer.nombre}
                                           </h3>
                                         </HtmlTooltip>
+
                                         <HtmlTooltip
                                           title={
                                             <React.Fragment>
