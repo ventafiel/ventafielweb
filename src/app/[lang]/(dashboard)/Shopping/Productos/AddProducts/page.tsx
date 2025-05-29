@@ -425,6 +425,7 @@ function AddProductos() {
         variantCategory: Number(VariantCategory),
         productConfg: value.productConfg,
         productConfgFood: value.productConfgFood,
+        purchasePrice: value.purchasePrice,
         imagenUrl: '', 
       };
 
