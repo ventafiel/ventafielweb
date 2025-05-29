@@ -49,7 +49,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
     empresaid: valor.empresaId
   }
 
-  const [ParametrosClientes, setParametrosClientes] = useState({ ...params })
+ // const [ParametrosClientes, setParametrosClientes] = useState({ ...params })
   const [paramsPayCardNet, setParamsPayCardNet] = useState({ ...paramsPayCardNetInit })
 
   const [estatusTranssaccion, setestatusTranssaccion] = useState<dialogtype>({
@@ -61,67 +61,43 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
   // const [estatusTranssaccion, setestatusTranssaccion] = useState<dialogtype[]>(transsacionArray)
   const [dialogOpen, setDialogOpen] = useState(false)
 
-  useEffect(() => {
-  const descripcionFacturas = facturas.map(factura => factura.invoiceNumber).join(', ')
-
-  setParamsPayCardNet(prevState => ({
-    ...prevState,
-    Descripcion: descripcionFacturas
-  }))
-  
-
-  GetClientInfo(ParametrosClientes).then(clientResult => {
-    setloading(true)
-    GetCustomer(clientResult[0].cardnetCustomerId)
-    
-      .then(result => {
-        if (result.response.paymentProfiles.length > 0) {
-          console.log(result)
-          setCardtsNet(result.response.paymentProfiles)
-          setNoCardsAvailable(false)
-            setloading(false)
-        } else {
-          setNoCardsAvailable(true)
-          
-        }
-      })
-      .catch(error => {
-        setloading(false)
+//
+useEffect(() => {
+  setloading(true)
+  GetClientInfo(params).then(result => {
+    GetCustomer(result[0].cardnetCustomerId)
+    .then(result => {
+      if (result.response.paymentProfiles.length > 0) {
+        console.log(result)
+        setCardtsNet(result.response.paymentProfiles)
+        setNoCardsAvailable(false)
+      } else {
         setNoCardsAvailable(true)
-        console.error('Error fetching client info:', error)
-        setCardtsNet([])
-      })
-  })
-}, [ParametrosClientes])
-
-  useEffect(() => {
-    GetClientInfo(params).then(result => {
-      setParametrosClientes(prevState => ({
-        ...prevState,
-        usuarioid: result.usuarioid
-      }))
-
-      console.log(result)
-      GetCustomer(result.cardnetCustomerId)
-      .then(result => {
-        if (result.response.paymentProfiles.length > 0) {
-          console.log(result)
-          setCardtsNet(result.response.paymentProfiles)
-          setNoCardsAvailable(false)
-        } else {
-          setNoCardsAvailable(true)
-        }
-      })
-      .catch(error => {
-        setloading(false)
-
-        setNoCardsAvailable(true)
-        console.error('Error fetching client info:', error)
-        setCardtsNet([])
-      })
-
+      }
     })
-  }, [])
+    .catch(error => {
+      setNoCardsAvailable(true)
+      console.error('Error fetching client info:', error)
+      setCardtsNet([])
+    })
+    .finally(() => {
+      setloading(false) 
+    })
+  })
+}, []) 
+
+
+useEffect(() => {
+  if (facturas.length > 0) {
+    const descripcionFacturas = facturas.map(factura => factura.invoiceNumber).join(', ')
+
+    setParamsPayCardNet(prevState => ({
+      ...prevState,
+      Descripcion: descripcionFacturas
+    }))
+  }
+}, [facturas])
+
 
   useEffect(() => {
     setParamsPayCardNet(prevState => ({
