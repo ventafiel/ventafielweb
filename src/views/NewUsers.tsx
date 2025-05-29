@@ -82,8 +82,8 @@ const LoginPage = () => {
     }
 
     await InsertReferido(params)
-      .then(({ isSuccessStatusCode }) => {
-        if (isSuccessStatusCode) {
+      .then(({ok }) => {
+        if (ok ) {
           setAlert({ message: 'Referido creado', severity: 'success' })
 
           InsertarCliente(params)
@@ -96,8 +96,6 @@ const LoginPage = () => {
       .catch(error => {
         setAlert({ message: error, severity: 'error' })
       })
-
-
 
   }
 

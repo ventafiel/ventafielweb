@@ -29,22 +29,32 @@ export const InsertReferimiento = async params => {
 }
 
 export const InsertReferido = async params => {
+  
+ 
 
   try {
     const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferido`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+       
       },
       body: JSON.stringify(params)
     })
 
-    return await response.json()
+    const data = await response.json()
+
+    return {
+      ok: response.ok,
+      status: response.status,
+      data
+    }
 
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error.message || 'Error de red')
   }
 }
+
 
 export const GetReferidos = async params => {
   try {
