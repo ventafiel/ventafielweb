@@ -159,3 +159,26 @@ export const InactivarSuscripcionUsuario = async params => {
     throw new Error(error)
   }
 }
+
+export const CancelarSuscripcionUsuario = async params => {
+  let data = {
+    usuarioid: params.usuarioid,
+    empresaid: params.empresaid,
+    suscripcionid: params.suscripcionid,
+    suscripcionUsuarioid: params.suscripcionUsuarioid
+  }
+
+  try {
+    const res = await fetch(`${Suscripciones}/suscripciones/usuarios/CancelarSuscripcionUsuario`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
