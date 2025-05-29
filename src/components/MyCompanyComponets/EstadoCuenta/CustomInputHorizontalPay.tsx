@@ -41,23 +41,23 @@ const CustomInputHorizontalPay = ({ data, selected, handleChange, gridProps }: p
           display: 'flex',
           alignItems: 'center',
           padding: '8px',
-          borderColor: selected ? 'blue' : 'grey'
+          borderColor: selected === data.token ? 'blue' : 'grey' // ✅ Corregir también esto
         }}
-      >
+>
         <Radio
-          checked={selected}
-          onChange={handleChange}
-          value={data.token}
-          name='custom-radios-basic'
-          sx={{ color: selected ? 'blue' : 'grey' }}
-        />
+            checked={selected === data.token} 
+            onChange={handleChange}
+            value={data.token}
+            name='custom-radios-basic'
+            sx={{ color: selected === data.token ? 'blue' : 'grey' }} 
+          />
         <img src={logo} alt='Visa Logo' style={{ marginLeft: '8px', marginRight: '16px', width: '40px' }} />
         <br />
         <br />
         <CardContent sx={{ padding: '15px' }}>
           <Typography variant='subtitle1'>**** **** **** {data.last4}</Typography>
           <Typography variant='body2' color='textSecondary'>
-            Vence {data.expiration.substring(0, 4)}/{data.expiration.substring(4, 2)}
+             Vence {data.expiration.substring(0, 2)}/{data.expiration.substring(2, 4)} 
           </Typography>
         </CardContent>
       </Card>

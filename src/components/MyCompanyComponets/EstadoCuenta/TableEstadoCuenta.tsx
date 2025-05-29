@@ -155,7 +155,10 @@ const TableEstadoCuenta = ({ param }: Props) => {
   // Hooks
   const { lang: locale } = useParams()
 
-  const addFactura = useFacturasSelecionadasStore(useShallow(state => state.addFactura))
+ const { addFactura, removeFactura } = useFacturasSelecionadasStore(useShallow(state => ({
+  addFactura: state.addFactura,
+  removeFactura: state.removeFactura
+})))
 
   const [cardpay, setcardpay] = useState<boolean>(false)
   const [visible, setvisible] = useState<boolean>(true)
@@ -163,40 +166,42 @@ const TableEstadoCuenta = ({ param }: Props) => {
   const columns = useMemo<ColumnDef<EstadoCuentaWithAction, any>[]>(
     () => [
       {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => {
-          if (row.getIsSelected()) {
-            const {
-              original: { importRemain, invoiceNumber }
-            } = row
-
-            console.log('adadafadfasfas')
-
-            // setInvoiceList({ importRemain, invoiceNumber })
-            addFactura({ importRemain, invoiceNumber })
+  id: 'select',
+  header: ({ table }) => (
+    <Checkbox
+      {...{
+        checked: table.getIsAllRowsSelected(),
+        indeterminate: table.getIsSomeRowsSelected(),
+        onChange: table.getToggleAllRowsSelectedHandler()
+      }}
+    />
+  ),
+  cell: ({ row }) => {
+    return (
+      <Checkbox
+        {...{
+          checked: row.getIsSelected(),
+          disabled: !row.getCanSelect(),
+          indeterminate: row.getIsSomeSelected(),
+          onChange: (event) => {
+            // Manejar la selección aquí
+            row.getToggleSelectedHandler()(event)
+            
+            const { importRemain, invoiceNumber } = row.original
+            
+            if (event.target.checked) {
+              // Si se selecciona, agregar al store
+              addFactura({ importRemain, invoiceNumber })
+            } else {
+              // Si se deselecciona, remover del store
+              removeFactura({ importRemain, invoiceNumber })
+            }
           }
-
-          return (
-            <Checkbox
-              {...{
-                checked: row.getIsSelected(),
-                disabled: !row.getCanSelect(),
-                indeterminate: row.getIsSomeSelected(),
-                onChange: row.getToggleSelectedHandler()
-              }}
-            />
-          )
-        }
-      },
+        }}
+      />
+    )
+  }
+},
 
       columnHelper.accessor('invoiceNumber', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa['#Factura'],
@@ -322,6 +327,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
   const [open, setOpen] = React.useState(false)
 
   const handleClickOpen = () => {
+    console.log(useFacturasSelecionadasStore.getState()); 
     setOpen(true)
   }
 
