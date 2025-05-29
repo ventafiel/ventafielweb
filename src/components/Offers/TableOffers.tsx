@@ -227,6 +227,7 @@ const TableOffers = ({ tableData }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
 
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
@@ -234,6 +235,10 @@ const TableOffers = ({ tableData }: Props) => {
   const [type, setType] = useState(0)
 
   const [updateTrigger, setUpdateTrigger] = useAtom(ListadoUpdateTrigger)
+
+  useEffect(() => {
+    setData(...[tableData])
+  }, [tableData])
 
   // const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
   //   null
@@ -306,7 +311,7 @@ const TableOffers = ({ tableData }: Props) => {
                   style={{ display: 'flex', alignContent: 'center', justifyContent: 'center', height: '65px' }}
                 >
                   {/* <Item>size=8</Item> */}
-                  {row.original.img1.includes('youtube') ? (
+                  {row.original?.img1?.includes('youtube') ? (
                     <iframe
                       width='100px'
                       height='50px'
@@ -320,8 +325,8 @@ const TableOffers = ({ tableData }: Props) => {
                     ></iframe>
                   ) : (
                     <img
-                      src={row.original.img1}
-                      alt={row.original.nombre}
+                      src={row.original?.img1}
+                      alt={row.original?.nombre}
                       width={'100px'}
                       height={'50px'}
                       style={{ borderRadius: '6px' }}
