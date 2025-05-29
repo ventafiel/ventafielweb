@@ -71,14 +71,18 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
   
 
   GetClientInfo(ParametrosClientes).then(clientResult => {
+    setloading(true)
     GetCustomer(clientResult[0].cardnetCustomerId)
+    
       .then(result => {
         if (result.response.paymentProfiles.length > 0) {
           console.log(result)
           setCardtsNet(result.response.paymentProfiles)
           setNoCardsAvailable(false)
+            setloading(false)
         } else {
           setNoCardsAvailable(true)
+          
         }
       })
       .catch(error => {
