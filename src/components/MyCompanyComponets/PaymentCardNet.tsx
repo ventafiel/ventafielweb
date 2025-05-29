@@ -32,7 +32,6 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
 
   const params = {
     empresaid: valor.empresaId,
-    usuarioid: 51511
   }
 
   const paramsPayCardNetInit = {
@@ -63,13 +62,16 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
   const [dialogOpen, setDialogOpen] = useState(false)
 
   useEffect(() => {
-    const descripcionFacturas = facturas.map(factura => factura.invoiceNumber).join(', ')
+  const descripcionFacturas = facturas.map(factura => factura.invoiceNumber).join(', ')
 
-    setParamsPayCardNet(prevState => ({
-      ...prevState,
-      Descripcion: descripcionFacturas
-    }))
-    GetCustomer(ParametrosClientes)
+  setParamsPayCardNet(prevState => ({
+    ...prevState,
+    Descripcion: descripcionFacturas
+  }))
+  
+
+  GetClientInfo(ParametrosClientes).then(clientResult => {
+    GetCustomer(clientResult[0].cardnetCustomerId)
       .then(result => {
         if (result.response.paymentProfiles.length > 0) {
           console.log(result)
@@ -81,12 +83,12 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
       })
       .catch(error => {
         setloading(false)
-
         setNoCardsAvailable(true)
         console.error('Error fetching client info:', error)
         setCardtsNet([])
       })
-  }, [ParametrosClientes])
+  })
+}, [ParametrosClientes])
 
   useEffect(() => {
     GetClientInfo(params).then(result => {
@@ -228,7 +230,7 @@ function PaymentCardNet({ visible, SalirdaPay }: props) {
         </div>
       )}
       <Card>
-        <CardHeader title='Tus Métodos de PagS' style={{ marginTop: '10px' }} />
+        <CardHeader title='Tus Métodos de Pago' style={{ marginTop: '10px' }} />
         <CardContent style={{ marginTop: '40px', width: '100%', height: '554px' }}>
           <Grid container spacing={{ xs: 2, md: 2 }} style={{ height: '100%' }}>
             <Grid
