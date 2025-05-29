@@ -227,6 +227,7 @@ const TableOffers = ({ tableData }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
 
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [openCreate, setOpenCreate] = useState<boolean>(false)
 
@@ -234,6 +235,10 @@ const TableOffers = ({ tableData }: Props) => {
   const [type, setType] = useState(0)
 
   const [updateTrigger, setUpdateTrigger] = useAtom(ListadoUpdateTrigger)
+
+  useEffect(() => {
+    setData(...[tableData])
+  }, [tableData])
 
   // const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
   //   null
