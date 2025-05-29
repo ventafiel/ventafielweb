@@ -52,7 +52,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { ClientesType, ConfiguracionType } from '@/types/apps/Suscripciones/SuscripcionesType'
-import { ActivarSuscripcionUsuario, InactivarSuscripcionUsuario, ReporteSuscripciones, ReporteSuscripcionesUsuarioEmpresa } from '@/libs/Suscripciones/SuscripcionesRequestApi'
+import { ActivarSuscripcionUsuario, CancelarSuscripcionUsuario, InactivarSuscripcionUsuario, ReporteSuscripciones, ReporteSuscripcionesUsuarioEmpresa } from '@/libs/Suscripciones/SuscripcionesRequestApi'
 import { updateTable } from '../Tutorial/atom'
 import { useAtom } from 'jotai'
 import { format } from 'date-fns'
@@ -181,7 +181,10 @@ const TableSuscripcionesCliente = () => {
         setUpdate(prev => !prev)
       })
 
-    } else {
+    } else if (currentStatus === 'CAN') {
+      handleDeleteUsuario(params)
+    }
+    else {
 
       ActivarSuscripcionUsuario(params).then(() => {
         setUpdate(prev => !prev)
@@ -189,7 +192,7 @@ const TableSuscripcionesCliente = () => {
     }
   }
 
-  const handleDeleteUsuario = () => {
+  const handleDeleteUsuario = (params: any) => {
     Swal.fire({
       title: '¿Estás seguro?',
       text: "No podrás revertir esta acción",
@@ -202,13 +205,25 @@ const TableSuscripcionesCliente = () => {
     }).then((result) => {
       if (result.isConfirmed) {
 
-        /*  DeleteProspecto(rowdata.id) */
-        setUpdate(prev => !prev)
-        Swal.fire(
-          'Eliminado!',
-          'La suscripcion del usuario ha sido eliminada.',
-          'success'
-        );
+        CancelarSuscripcionUsuario(params).then((res) => {
+          if (String(res).includes('correctamente')) {
+            setUpdate(prev => !prev)
+            Swal.fire(
+              'Eliminado!',
+              'La suscripcion del usuario ha sido eliminada.',
+              'success'
+            );
+
+          } else {
+            Swal.fire(
+              'Error',
+              'La suscripcion del usuario ha fallado al eliminarse.',
+              'error'
+            );
+          }
+
+          setUpdate(prev => !prev)
+        })
 
       }
     });
@@ -221,7 +236,7 @@ const TableSuscripcionesCliente = () => {
         header: TraduccionPages(param).Suscripciones.TablaClientes.acciones,
         cell: ({ row }) => (
           <div className='flex justify-start'>
-            <IconButton color='secondary' onClick={() => { handleDeleteUsuario() }}>
+            <IconButton color='secondary' onClick={() => { handleChangeStatus('CAN', row.original.usuarioid, row.original.suscripcionid, row.original.empresaid, row.original.id) }}>
               <i className='tabler-trash text-[23px]'></i>
             </IconButton>
             <IconButton color='secondary' onClick={() => { handleChangeStatus(row.original.status, row.original.usuarioid, row.original.suscripcionid, row.original.empresaid, row.original.id) }}>

@@ -125,7 +125,7 @@ const TableConfiguracion = () => {
   }, [update])
 
 
-  const handleClickOpen = (row: any, type: number) => {
+  const handleClickOpen = async (row: any, type: number) => {
     if (type == 0) {
 
       setDataEdit(row)
@@ -138,12 +138,14 @@ const TableConfiguracion = () => {
         empresaid: row.empresaid
       }
 
-      EliminarSuscripcion(params).then(() => {
+      await EliminarSuscripcion(params).then(() => {
         setUpdate(prev => !prev)
       })
 
     }
   }
+
+
 
   const handleClose = () => {
     setOpen(false)
@@ -214,7 +216,7 @@ const TableConfiguracion = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      handleClickOpen(row.original, 1)
+                      console.log(row.original)
                     }
                   }
                 }
