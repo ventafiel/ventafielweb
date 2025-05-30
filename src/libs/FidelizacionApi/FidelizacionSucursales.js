@@ -69,6 +69,24 @@ export const UpdateSucursal = async params => {
   }
 }
 
+
+
+export const ActivarSucursal = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/activarSucursal?sucursalid=${params}`, {
+      method: 'put',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
 export const InactivarSucursal = async params => {
   try {
     const response = await fetch(`${EmpresaApI}/Empresas/InactivarSucursal?sucursalid=${params}`, {
@@ -83,6 +101,8 @@ export const InactivarSucursal = async params => {
     throw new Error(error)
   }
 }
+
+
 
 export const InsertUsuarioTerminale = async (params, rnc, foto) => {
   console.log(params)
