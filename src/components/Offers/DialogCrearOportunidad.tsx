@@ -308,8 +308,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       descripcion: descripcion,
       fecha_inicio: initDate,
       fecha_fin: endDate,
-      img1: tipoContentido == 'youtube' ? img : (data?.img1 != '' && data?.img1 != undefined ? data?.img1 : imgData),
-      img2: tipoContentido == 'youtube' ? imgData : (data?.img2 != '' && data?.img2 != undefined ? data?.img2 : ''),
+      img1: tipoContentido == 'youtube' ? img
+        : (data?.img1 != '' &&
+          data?.img1 != undefined &&
+          img == undefined
+          ?
+          data?.img1 : imgData),
+      img2: tipoContentido == 'youtube' ? imgData
+        : (data?.img2 != '' &&
+          data?.img2 != undefined &&
+          imgData != undefined
+          ? data?.img2 : ''),
       estado: 'ACT'
     }
 
