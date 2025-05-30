@@ -78,15 +78,31 @@ type CustomerTypeWithAction = CustomersType & {
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
-  const itemRank = rankItem(row.getValue(columnId), value)
+  const rowValue = row.getValue(columnId)
 
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
+  // Si la columna es tarjetaid, hacer una búsqueda por inicio de secuencia
+  if (columnId === 'tarjetaid' && typeof rowValue === 'string' && typeof value === 'string') {
+    const matches = rowValue.toLowerCase().startsWith(value.toLowerCase())
 
-  // Return if the item should be filtered in/out
+    const rankingInfo: RankingInfo = {
+      
+      rankedValue: matches ? rowValue : '',
+      rank: matches ? 1 : 0,
+      passed: matches,
+      accessorIndex: 0,
+      accessorThreshold: 0
+    }
+    
+    addMeta({ itemRank: rankingInfo })
+
+    return matches
+  }
+
+  // Para otras columnas, mantener el comportamiento del fuzzy search
+  const itemRank = rankItem(rowValue, value)
+
+  addMeta({ itemRank })
+
   return itemRank.passed
 }
 
