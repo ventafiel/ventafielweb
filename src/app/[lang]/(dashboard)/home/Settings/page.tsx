@@ -180,12 +180,12 @@ const Page = () => {
 
   //   setValue({ ...value, imprime_boletos: newValue })
   // }
-
   const formatDate = (date: string) => {
-    if (!date) return ''
+    if (!date || date === '' || new Date(date).getFullYear()) {
+      return new Date().toISOString().split('T')[0] 
+    }
 
     const dateTime = new Date(date)
-
     const year = dateTime.getFullYear()
     const month = String(dateTime.getMonth() + 1).padStart(2, '0')
     const day = String(dateTime.getDate()).padStart(2, '0')
@@ -195,7 +195,7 @@ const Page = () => {
   }
 
   const formatDateToYYYYMMDD = (dateString: any) => {
-    if (!dateString) return ''
+    if (!dateString) return new Date().toISOString().split('T')[0] // Default to today's date if no date is provided
 
     const dateTime = new Date(dateString)
 
@@ -380,7 +380,7 @@ const Page = () => {
                     <TextField
                       className='is-[150px]'
                       type='date'
-                      value={formatDate(value?.fecha_limpiar_puntos ?? '')}
+                      value={formatDate(value?.fecha_limpiar_puntos ?? new Date().toISOString().split('T')[0])}
                       onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
                     ></TextField>
                   </div>
@@ -517,7 +517,7 @@ const Page = () => {
                     <TextField
                       type='date'
                       className='is-[150px]'
-                      value={formatDate(value?.fecha_limpiar_puntos ?? '')}
+                      value={formatDate(value?.fecha_limpiar_puntos ?? new Date().toISOString().split('T')[0])}
                       onChange={e => setValue({ ...value, fecha_limpiar_puntos: formatDateToYYYYMMDD(e.target.value) })}
                     ></TextField>
                   </div>
