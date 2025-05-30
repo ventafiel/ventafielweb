@@ -137,8 +137,7 @@ const TableSuscripcionesCliente = () => {
     })
   }, [])
 
-
-  useEffect(() => {
+  const getData = () => {
     const params = {
       empresaId: valor.empresaId,
       suscripcionId: suscripcionID
@@ -147,6 +146,10 @@ const TableSuscripcionesCliente = () => {
     ReporteSuscripcionesUsuarioEmpresa(params).then((response) => {
       setData(response)
     })
+  }
+
+  useEffect(() => {
+    getData()
   }, [update, suscripcionID])
 
   useEffect(() => {
@@ -178,6 +181,7 @@ const TableSuscripcionesCliente = () => {
     if (currentStatus === 'act' || currentStatus === 'ACT') {
 
       InactivarSuscripcionUsuario(params).then(() => {
+        getData()
         setUpdate(prev => !prev)
       })
 
@@ -207,13 +211,15 @@ const TableSuscripcionesCliente = () => {
 
         CancelarSuscripcionUsuario(params).then((res) => {
           if (String(res).includes('correctamente')) {
-            setUpdate(prev => !prev)
+            getData()
+
             Swal.fire(
               'Eliminado!',
               'La suscripcion del usuario ha sido eliminada.',
               'success'
             );
 
+            setUpdate(prev => !prev)
           } else {
             Swal.fire(
               'Error',
@@ -221,8 +227,6 @@ const TableSuscripcionesCliente = () => {
               'error'
             );
           }
-
-          setUpdate(prev => !prev)
         })
 
       }
