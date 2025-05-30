@@ -236,45 +236,46 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     handleRemoveAllFiles()
   }
 
-  const handleCloseUpdate = async () => {
-    const imgData = await UploadFile()
-
-    if (tipoContentido == 'youtube') {
-      setImg2(imgData!)
-    } else {
-      setImg(imgData!)
-    }
-
-    const request = {
-      id: data?.id,
-      empresaid: empresaId,
-      nombre: nombre,
-      categoriaid: Number(categoriaId),
-      descripcion: descripcion,
-      fecha_inicio: initDate,
-      fecha_fin: endDate,
-      img1: tipoContentido == 'youtube' ? img : imgData,
-      img2: tipoContentido == 'youtube' ? imgData : '',
-      estado: 'INA'
-    }
-
-    console.log('request ', request)
-
-    if (typeId == 0) {
-      await InsertOffert(request)
-    } else {
-      await UpdateOffert(request)
-    }
-
-    cleanData()
-    onCloseUpdate(typeId)
-
-    if (typeId == 0) {
-      setCurrentStep(8)
-    } else {
-      setCurrentStep(22)
-    }
-  }
+  /*
+    const handleCloseUpdate = async () => {
+      const imgData = await UploadFile()
+  
+      if (tipoContentido == 'youtube') {
+        setImg2(imgData!)
+      } else {
+        setImg(imgData!)
+      }
+  
+      const request = {
+        id: data?.id,
+        empresaid: empresaId,
+        nombre: nombre,
+        categoriaid: Number(categoriaId),
+        descripcion: descripcion,
+        fecha_inicio: initDate,
+        fecha_fin: endDate,
+        img1: tipoContentido == 'youtube' ? img : imgData,
+        img2: tipoContentido == 'youtube' ? imgData : '',
+        estado: 'INA'
+      }
+  
+      console.log('request ', request)
+  
+      if (typeId == 0) {
+        await InsertOffert(request)
+      } else {
+        await UpdateOffert(request)
+      }
+  
+      cleanData()
+      onCloseUpdate(typeId)
+  
+      if (typeId == 0) {
+        setCurrentStep(8)
+      } else {
+        setCurrentStep(22)
+      }
+    }*/
 
   const handlePostCloseUpdate = async () => {
     const imgData = await UploadFile()
@@ -545,9 +546,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                   Descartar
                 </Button>
-                <Button onClick={async () => await handleCloseUpdate()} variant='tonal'>
+                {/*<Button onClick={async () => await handleCloseUpdate()} variant='tonal'>
                   Guardar Oferta
-                </Button>
+                </Button>*/}
                 <Button
                   onClick={async () => {
                     // await UploadFile()
