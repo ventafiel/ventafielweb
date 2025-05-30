@@ -157,10 +157,18 @@ function Listado() {
     setUpdateTrigger(!updateTrigger)
   }
 
-  const handleClickOpenOportunidad = (datarow: any, categoriaId: number) => {
-    setContenido(datarow)
-    updateContenido('categoriaid', categoriaId)
-    setOpenCreateOportunidad(true)
+  const handleClickOpenOportunidad = (datarow: any, categoriaId: number, type: number) => {
+    if (type !== 1) {
+      setContenido(datarow)
+      updateContenido('categoriaid', categoriaId)
+      setOpenCreateOportunidad(true)
+      setType(type)
+    } else {
+      setType(type)
+      setContenido(datarow)
+      setOpenCreateOportunidad(true)
+    }
+
   }
 
   const updateContenido = (key: keyof OfertaItemsType, value: any) => {
@@ -328,7 +336,7 @@ function Listado() {
         onClose={handleCloseOportunidad}
         onCloseUpdate={handleCloseUpdateOportunidad}
         data={contenido}
-        typeId={0}
+        typeId={type}
       />
       <div>
         <Grid container display='flex' justifyContent='end' alignContent={'end'}>
@@ -396,7 +404,7 @@ function Listado() {
                                   icon: 'tabler-circle-plus text-[22px]',
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: () => handleClickOpenOportunidad(null, categoryData.id)
+                                    onClick: () => handleClickOpenOportunidad(null, categoryData.id, 0)
                                   }
                                 },
                                 {
@@ -532,7 +540,7 @@ function Listado() {
                                             menuItemProps: {
                                               className: 'flex items-center gap-2 text-textSecondary',
                                               onClick: async () => {
-                                                handleClickOpen(offer, 1)
+                                                handleClickOpenOportunidad(offer, 0, 1)
                                               }
                                             }
                                           },
