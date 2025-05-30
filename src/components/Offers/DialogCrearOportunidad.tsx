@@ -101,6 +101,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   const [UpFile, SetUpFile] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [tipoContentido, setTipoContentido] = useState<'youtube' | 'onlyImage'>('youtube')
+  const [isEdited, setIsEdited] = useState<boolean>(false)
 
   const Title = typeId == 0 ? 'Crear Contenido' : 'Editar Contenido'
 
@@ -132,9 +133,11 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       // setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
 
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      setIsEdited(true)
       SetUpFile('none')
     },
     onDropRejected: () => {
+      setIsEdited(false)
       console.log('Estre aqui no bultoooo ni paquete')
       toast.error('You can only upload 2 files & maximum size of 50 MB.', {
         autoClose: 3000
@@ -192,7 +195,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     event.preventDefault()
     SetUpFile('none')
     console.log(UpFile, 'asdasd')
-
     await UploadFile()
   }
 
@@ -203,7 +205,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   }
 
   const UploadFile = async () => {
-    if (files.length > 0 && files.length == 1) {
+    if (files.length > 0 && files.length == 1 && isEdited) {
       const file = files[0]
 
       const formulario = new FormData()
@@ -281,9 +283,19 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     const imgData = await UploadFile()
 
     if (tipoContentido == 'youtube') {
-      setImg2(imgData!)
+      if (imgData == undefined) {
+        setImg('')
+      } else {
+        setImg2(imgData!)
+      }
+
     } else {
-      setImg(imgData!)
+      if (imgData == undefined) {
+        setImg('')
+      } else {
+        setImg(imgData!)
+      }
+
     }
 
     console.log('imgData', imgData)
@@ -296,8 +308,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       descripcion: descripcion,
       fecha_inicio: initDate,
       fecha_fin: endDate,
-      img1: tipoContentido == 'youtube' ? img : imgData,
-      img2: tipoContentido == 'youtube' ? imgData : '',
+      img1: tipoContentido == 'youtube' ? img
+        : (data?.img1 != '' &&
+          data?.img1 != undefined &&
+          img == undefined
+          ?
+          data?.img1 : imgData),
+      img2: tipoContentido == 'youtube' ? imgData
+        : (data?.img2 != '' &&
+          data?.img2 != undefined &&
+          imgData != undefined
+          ? data?.img2 : ''),
       estado: 'ACT'
     }
 
