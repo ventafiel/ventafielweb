@@ -174,6 +174,8 @@
         "BotonAceptar": "Accept",
         "pais": "Country",
         "modificar": "Modify",
+        "Activar": "Activate",
+        "Desactivar": "Deactivate",
         "eliminar": "Delete",
         "newpass": "New Password",
         "oldpass": "Old Password",

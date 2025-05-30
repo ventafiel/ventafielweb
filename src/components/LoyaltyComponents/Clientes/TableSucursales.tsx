@@ -34,7 +34,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetSucursales, InactivarSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales, InactivarSucursal,ActivarSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // Type Imports
@@ -226,9 +226,25 @@ const SucursalesListTable = ({ params }: Props) => {
                     }
                   }
                 },
+                 {
+                  text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Activar,
+                  icon: 'tabler-check text-[22px]',
+                  menuItemProps: {
+                    onClick: () => {
+                      ActivarSucursal (row.original.empresaid)
+                        .then(response => {
+                          setAlert({ message: response, severity: 'success' })
+                          Refrescardata()
+                        })
+                        .catch(error => {
+                          setAlert({ message: error, severity: 'success' })
+                        })
+                    }
+                  }
+                },
                 {
-                  text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.eliminar,
-                  icon: 'tabler-trash text-[22px]',
+                  text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Desactivar,
+                  icon: 'tabler-ban text-[22px]',
                   menuItemProps: {
                     onClick: () => {
                       InactivarSucursal(row.original.empresaid)
