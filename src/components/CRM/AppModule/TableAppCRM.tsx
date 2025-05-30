@@ -87,6 +87,7 @@ import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelec
 import { /*atom,*/ useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes';
+import { AppFromCRM } from '../Atom';
 
 
 // import { position } from 'stylis';
@@ -249,6 +250,15 @@ const TableAppCRM = () => {
     const [CreatorId, setCreatorId] = useState<number>(0)
     const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
     const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
+
+    const [appFromCRM, setAppFromCRM] = useAtom(AppFromCRM)
+
+    useEffect(() => {
+        if (appFromCRM.fromCRM) {
+            setGlobalFilter(appFromCRM.search)
+            setAppFromCRM({ fromCRM: false, search: '' });
+        }
+    }, [appFromCRM])
 
     const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
         let allMonth: boolean = false
