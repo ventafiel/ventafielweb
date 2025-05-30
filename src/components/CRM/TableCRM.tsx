@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo } from 'react';
 
 // Next Imports
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 
 // MUI Imports
 import Card from '@mui/material/Card';
@@ -63,6 +63,7 @@ import { updateCards } from '@/components/Tutorial/atom';
 import { useAtom } from 'jotai';
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import { ProspectContactCode } from './AppModule/Atoms';
+import { AppFromCRM } from './Atom';
 
 
 declare module '@tanstack/table-core' {
@@ -156,6 +157,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const [/*contacCode*/, setContactCode] = useAtom(ProspectContactCode);
   const [searchTerm, setSearchTerm] = useState('');
 
+  const router = useRouter()
+  const [, setAppFromCRM] = useAtom(AppFromCRM)
 
 
   const LoadData = async () => {
@@ -437,12 +440,21 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                   }
                 },
                 {
-                  text: 'Crear App',
-                  icon: 'tabler-apps text-[22px]',
+                  text: (row.original.appStatus == null) ? 'Crear App' : 'Ir a App',
+                  icon: `tabler-${(row.original.appStatus == null) ? 'apps' : 'device-mobile'} text-[22px]`,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      handleClickOpenAppCreationDialog(row.original);
+                      if (row.original.appStatus == null) {
+                        handleClickOpenAppCreationDialog(row.original);
+                      } else {
+                        setAppFromCRM({
+                          fromCRM: true,
+                          search: String(row.original.companyName)
+                        })
+                        router.push('/AppModule')
+                      }
+
                     }
                   }
                 },
