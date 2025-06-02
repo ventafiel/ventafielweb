@@ -71,8 +71,11 @@ type FileProp = {
 
 const columns: GridColDef[] = [
   { field: 'config_id', headerName: 'ID', minWidth: 100 },
-  { field: 'size', headerName: 'Tamaño', minWidth: 150 },
-  { field: 'color', headerName: 'Color', minWidth: 150 },
+  { field: 'productOption', headerName: 'Opcion de Producto', minWidth: 150 },
+  { field: 'priceAdded', headerName: 'Precio Agregado', minWidth: 100 },
+
+  // { field: 'size', headerName: 'Tamaño', minWidth: 150 }, lo deje comentado por si se usara luego
+  // { field: 'color', headerName: 'Color', minWidth: 150 },
   {
     field: 'quantity',
     headerName: 'Cantidad',
@@ -566,7 +569,7 @@ function ViewProducts() {
               <br></br>
               <Paper sx={{ height: 400, width: '100%' }}>
                 <DataGrid
-                  rows={value?.productConfg}
+                  rows={value?.productConfgFood}
                   columns={columns}
                   getRowId={row => row.config_id}
                   initialState={{ pagination: { paginationModel } }}
