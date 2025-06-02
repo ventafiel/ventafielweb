@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import moment from 'moment'
 
 // MUI Imports
 import MenuItem from '@mui/material/MenuItem'
@@ -36,11 +37,10 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 import type { Locale } from '@/configs/i18n'
 import type { OperadoresType, Disponibilidad, Horarios, Servicios } from '@/types/apps/Reservaciones/OperadoresTypes'
-import moment from 'moment'
 import { CreateOperador, UpdateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
-import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type FileProp = {
   name: string
@@ -57,6 +57,62 @@ type OperariosData = {
 
 const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: OperariosData) => {
   const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
+
+
+  const [timeRangeByDay, setTimeRangeByDay] = useState<{[key: string]: { min: Date; max: Date }}>({})
+
+  useEffect(() => {
+  const fetchDisponibilidad = async () => {
+    try {
+      const disponibilidad = await GetDisponibilidad(UserInfo.empresaId)
+      const horario = disponibilidad?.horario?.[0]
+
+      if (!horario) return
+
+      const dias = [
+        'Lunes',
+        'Martes',
+        'Miercoles',
+        'Jueves',
+        'Viernes',
+        'Sabado',
+        'Domingo'
+      ]
+
+      const ranges: { [key: string]: { min: Date; max: Date } } = {}
+
+      dias.forEach(dia => {
+        const horaInicio = horario[`HoraInicio_${dia}`]
+        const horaFin = horario[`HoraFin_${dia}`]
+
+        if (horaInicio && horaFin) {
+          ranges[dia] = {
+            min: moment(horaInicio).toDate(),
+            max: moment(horaFin).toDate()
+          }
+        }
+      })
+
+      setTimeRangeByDay(ranges)
+    } catch (error) {
+      console.error('Error obteniendo disponibilidad:', error)
+    }
+  }
+
+  fetchDisponibilidad()
+}, [UserInfo.empresaId])
+
+  // Validate time is within business hours
+  // const validateTimeRange = (selectedDate: Date | null): boolean => {
+  //   if (!selectedDate) return false
+  //   const hours = moment(selectedDate).hours()
+  //   const minutes = moment(selectedDate).minutes()
+  //   const totalMinutes = hours * 60 + minutes
+  //   const minMinutes = 8 * 60  // 8:00 AM in minutes
+  //   const maxMinutes = 17 * 60 // 5:00 PM in minutes
+
+  //   return totalMinutes >= minMinutes && totalMinutes <= maxMinutes
+  // }
 
   //const datarequest = UseFidelizacionHook(GetServices, UserInfo.empresaId)
 
@@ -465,6 +521,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   value={DataHorario?.HoraInicio_Lunes}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-lunes'
+                  maxTime={timeRangeByDay?.Lunes?.max}
+                  minTime={timeRangeByDay?.Lunes?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Lunes: moment(date).format('h:mm a') })
                   }
@@ -485,6 +543,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario?.HoraFin_Lunes}
                   id='time-only-picker-hasta-lunes'
+                  maxTime={timeRangeByDay?.Lunes?.max}
+                  minTime={timeRangeByDay?.Lunes?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Lunes: moment(date).format('h:mm a') })
                   }
@@ -510,6 +570,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-martes'
+                  maxTime={timeRangeByDay?.Martes?.max}
+                  minTime={timeRangeByDay?.Martes?.min}
                   value={DataHorario?.HoraInicio_Martes}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Martes: moment(date).format('h:mm a') })
@@ -530,6 +592,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   showTimeSelectOnly
                   dateFormat='h:mm aa'
                   id='time-only-picker-hasta-martes'
+                  maxTime={timeRangeByDay?.Martes?.max}
+                  minTime={timeRangeByDay?.Martes?.min}
                   value={DataHorario?.HoraFin_Martes}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Martes: moment(date).format('h:mm a') })
@@ -557,6 +621,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   value={DataHorario?.HoraInicio_Miercoles}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-miercoles'
+                  maxTime={timeRangeByDay?.Miercoles?.max}
+                  minTime={timeRangeByDay?.Miercoles?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Miercoles: moment(date).format('h:mm a') })
                   }
@@ -577,6 +643,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   value={DataHorario?.HoraFin_Miercoles}
                   dateFormat='h:mm aa'
                   id='time-only-picker-hasta-miercoles'
+                  maxTime={timeRangeByDay?.Miercoles?.max}
+                  minTime={timeRangeByDay?.Miercoles?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Miercoles: moment(date).format('h:mm a') })
                   }
@@ -597,12 +665,14 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                 <AppReactDatepicker
                   className='is-[100px]'
                   showTimeSelect
+                  showTimeSelectOnly
                   selected={time}
                   timeIntervals={15}
-                  showTimeSelectOnly
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraInicio_Jueves}
                   id='time-only-picker-desde-jueves'
+                  maxTime={timeRangeByDay?.Jueves?.max}
+                  minTime={timeRangeByDay?.Jueves?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Jueves: moment(date).format('h:mm a') })
                   }
@@ -623,12 +693,13 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraFin_Jueves}
                   id='time-only-picker-hasta-jueves'
+                  maxTime={timeRangeByDay?.Jueves?.max}
+                  minTime={timeRangeByDay?.Jueves?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Jueves: moment(date).format('h:mm a') })
                   }
                   customInput={
                     <CustomTextField
-                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
                       fullWidth
                     />
                   }
@@ -649,6 +720,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraInicio_Viernes}
                   id='time-only-picker-desde-viernes'
+                  maxDate={timeRangeByDay?.Viernes?.max}
+                  minDate={timeRangeByDay?.Viernes?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Viernes: moment(date).format('h:mm a') })
                   }
@@ -669,6 +742,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraFin_Viernes}
                   id='time-only-picker-hasta-viernes'
+                  maxDate={timeRangeByDay?.Viernes?.max}
+                  minDate={timeRangeByDay?.Viernes?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Viernes: moment(date).format('h:mm a') })
                   }
@@ -695,6 +770,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraInicio_Sabado}
                   id='time-only-picker-desde-sabado'
+                  maxDate={timeRangeByDay?.Sabado?.max}
+                  minDate={timeRangeByDay?.Sabado?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraInicio_Sabado: moment(date).format('h:mm a') })
                   }
@@ -716,6 +793,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraFin_Sabado}
                   id='time-only-picker-hasta-sabado'
+                  maxDate={timeRangeByDay?.Sabado?.max}
+                  minDate={timeRangeByDay?.Sabado?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Sabado: moment(date).format('h:mm a') })
                   }
@@ -742,6 +821,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   value={DataHorario.HoraInicio_Domingo}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-domingo'
+                  maxTime={timeRangeByDay?.Domingo?.max}
+                  minTime={timeRangeByDay?.Domingo?.min}
                   onChange={(date: Date) => SetDataHorario({ ...DataHorario, HoraInicio_Domingo: date.toUTCString() })}
                   customInput={
                     <CustomTextField
@@ -760,6 +841,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   dateFormat='h:mm aa'
                   value={DataHorario.HoraFin_Domingo}
                   id='time-only-picker-hasta-domingo'
+                  maxTime={timeRangeByDay?.Domingo?.max}
+                  minTime={timeRangeByDay?.Domingo?.min}
                   onChange={(date: Date) =>
                     SetDataHorario({ ...DataHorario, HoraFin_Domingo: moment(date).format('h:mm a') })
                   }
