@@ -15,7 +15,7 @@ import classnames from 'classnames'
 import type { SidebarLeftProps, CalendarFiltersType } from '@/types/apps/Reservaciones/calendarTypes'
 
 // Styled Component Imports
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -49,7 +49,6 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     mdAbove,
     leftSidebarOpen,
     calendars,
-    calendarApi,
     handleSelectEvent,
     handleAllCalendars,
     handleCalendarsUpdate,
@@ -218,14 +217,14 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           </Button>
         </div>
         <Divider className='is-full' />
-        <AppReactDatepicker
+      {/*  <AppReactDatepicker
           inline
           onChange={date => calendarApi.gotoDate(date)}
           boxProps={{
             className: 'flex justify-center is-full',
             sx: { '& .react-datepicker': { boxShadow: 'none !important', border: 'none !important' } }
           }}
-        />
+        />*/}
         <Divider className='is-full' />
 
         <div className='flex flex-col p-6 is-full'>
