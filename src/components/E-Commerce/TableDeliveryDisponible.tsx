@@ -169,17 +169,6 @@ const TableDeliveryDisponible = ({ datosparams }: types) => {
           <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
             <Button 
               onClick={() => {
-                if (row.original.status === 'No está Disponible') {
-                  setAlert({ 
-                    severity: 'warning', 
-                    message: 'Este delivery no está disponible en este momento' 
-                  })
-                  setTimeout(() => {
-                    setAlert(null)
-                  }, 3000)
-
-                  return
-                }
 
                 UpdateDeliveryOrder(datosparams, row.original.id).then(() => {
 
