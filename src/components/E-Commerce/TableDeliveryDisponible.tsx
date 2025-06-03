@@ -167,20 +167,22 @@ const TableDeliveryDisponible = ({ datosparams }: types) => {
         header: TraduccionPages(params).Compras.CategoriaTabla.tabladelivery,
         cell: ({ row }) => (
           <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
-            <Button onClick={() => {
-              UpdateDeliveryOrder(datosparams, row.original.id).then(() => {
-                setAlert({ severity: 'success', message: 'Delivery asignado correctamente' })
-                window.location.reload()
-                setTimeout(() => {
+            <Button 
+              onClick={() => {
 
-                  setAlert(null)
-                }, 5000)
-              })
+                UpdateDeliveryOrder(datosparams, row.original.id).then(() => {
 
-            }}>
+                  setAlert({ severity: 'success', message: 'Delivery asignado correctamente' })
+                  window.location.reload()
+                  setTimeout(() => {
+                    setAlert(null)
+                  }, 5000)
+                })
+              }}
+              disabled={row.original.status === 'No está Disponible'}
+            >
               <i className="tabler-user-check"></i>
             </Button>
-
           </div>
         )
       }),
