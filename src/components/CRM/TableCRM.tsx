@@ -605,6 +605,19 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
+      columnHelper.accessor('contrato', {
+        header: 'Contratos',
+        cell: ({ row }) => (
+          <div className='flex items-center justify-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {formatAmount(Number(row.original.contrato))}
+
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('transacciones_diarias', {
         header: 'Transacciones Diarias',
         cell: ({ row }) => (

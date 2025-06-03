@@ -454,7 +454,7 @@ export const GetAppCategories = async () => {
 
 export const GetCustomerByRnc = async rnc => {
   try {
-    const response = await fetch(`http://localhost:44308/api/customers/GetCustomerByRnc?rnc=${rnc}`, {
+    const response = await fetch(`https://apicloud.magycorp.com:48028/api/customers/GetCustomerByRnc?rnc=${rnc}`, {
       method: 'GET'
     })
 
@@ -523,6 +523,61 @@ export const CrearSolicitudMercadeo = async params => {
           DirectionsTI: 1,
           DirecctionID: 41,
           DepartmentId: 51
+        })
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ContratoExiste = async clientCode => {
+  try {
+    const response = await fetch(
+      `https://apicloud.magycorp.com:48028/api/serviceRequests/ContractExists?clientcode=${clientCode}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CrearSolicitudContabilidad = async params => {
+  try {
+    const response = await fetch(
+      `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=41&CompanySelected=TB`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          Descripcion: `<p><strong>Código del cliente:</strong> ${params.clientCode}</p>`,
+          Tipo: 369,
+          Responsable: 0,
+          Status: 0,
+          Supervisor: 37,
+          Valoracion: 0,
+          Company: 'TB',
+          UserCreator: 166,
+          Attachment: null,
+          DescriptionShort: `Creación de contrato - ${params.clientCode}`,
+          PaymentDate: null,
+          DirectionsTI: null,
+          DirecctionID: 46,
+          DepartmentId: 38
         })
       }
     )
