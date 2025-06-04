@@ -45,7 +45,7 @@ import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes';
 import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import {
     CreateClient, CreateEmpresaInVentafiel, CreateContactoInEmpresaVentafiel,
-    CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories, CreateMagynetNotification
+    CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories
     ,
     UpdateClient, UpdateEmpresa, UpdateContactoInEmpresaVentafiel,
     UpdateAppForm,
@@ -742,14 +742,17 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         contactCode: client.Primary_Contact_No
                     }
 
-                    const NewNoticficationParams = {
+                    /*const NewNoticficationParams = {
                         Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
                         RelatedEntityID: `Código Cliente: ${client.No}`,
                         DepartmentFor: "Contabilidad",
                         Motivo: "Creacion Cliente"
                     }
 
-                    await CreateMagynetNotification(NewNoticficationParams)
+                    await CreateMagynetNotification(NewNoticficationParams)*/
+
+                    await fn_CreateEmpresaInVentafiel(clientParams)
+                    console.log(client.No)
 
                     ContratoExiste(client.No).then(async (exists) => {
                         if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
@@ -768,9 +771,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         appName: clientInformationForm.AppName
                     })
 
-                    await fn_CreateEmpresaInVentafiel(clientParams)
-
                 }).catch(async (client) => {
+                    console.log(client.No)
+                    let oldClientCode = ''
+
                     if (String(client.Message).includes('cliente ya existe en la base de datos')) {
                         await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
                             client.No = res.ClientCode
@@ -783,24 +787,35 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         contactCode: client.Primary_Contact_No
                     }
 
-                    const NewNoticficationParams = {
+                    /*const NewNoticficationParams = {
                         Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
                         RelatedEntityID: `Código Cliente: ${client.No}`,
                         DepartmentFor: "Contabilidad",
                         Motivo: "Creacion Cliente"
                     }
 
-                    await CreateMagynetNotification(NewNoticficationParams)
-
-                    await CrearSolicitudMercadeo({
-                        creadoPor: valor.empresaName,
-                        vendedor: clientInformationForm.ContactName,
-                        prospecto: clientInformationForm.BusinessName,
-                        appName: clientInformationForm.AppName
-                    })
+                    await CreateMagynetNotification(NewNoticficationParams)*/
 
                     try {
+                        console.log(client.No)
                         await fn_CreateEmpresaInVentafiel(clientParams)
+
+                        ContratoExiste(client.No).then(async (exists) => {
+                            if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+                                oldClientCode = client.No
+
+                                await CrearSolicitudContabilidad({
+                                    clientCode: client.No,
+                                })
+                            }
+                        })
+
+                        await CrearSolicitudMercadeo({
+                            creadoPor: valor.empresaName,
+                            vendedor: clientInformationForm.ContactName,
+                            prospecto: clientInformationForm.BusinessName,
+                            appName: clientInformationForm.AppName
+                        })
                     } catch (error) {
                         Swal.fire({
                             icon: 'error',
