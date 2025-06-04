@@ -771,6 +771,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     })
 
                 }).catch(async (client) => {
+                    console.log(client.No)
                     let oldClientCode = ''
 
                     if (String(client.Message).includes('cliente ya existe en la base de datos')) {
@@ -795,6 +796,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     await CreateMagynetNotification(NewNoticficationParams)*/
 
                     try {
+                        console.log(client.No)
                         await fn_CreateEmpresaInVentafiel(clientParams)
 
                         ContratoExiste(client.No).then(async (exists) => {
@@ -1637,7 +1639,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                             label={'RNC'}
                                                             required
                                                             size='small'
-                                                            
+
                                                             // disabled={whatIsThisFor === 2} // Disable when in modify mode
                                                             defaultValue={formData.appRNC || ""}
                                                             onInput={validate_appRNC}
