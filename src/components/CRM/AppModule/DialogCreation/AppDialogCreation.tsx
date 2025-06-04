@@ -54,7 +54,9 @@ import {
     /*CrearSolicitudMercadeo,*/
     GetCustomerByRnc,
     GetEmpresaByRnc,
-    CrearSolicitudMercadeo
+    CrearSolicitudMercadeo,
+    CrearSolicitudContabilidad,
+    ContratoExiste
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -726,6 +728,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 }
 
                 await CreateClient(params).then(async (client) => {
+                    let oldClientCode = ''
 
                     if (String(client.Message).includes('cliente ya existe en la base de datos')) {
                         await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
@@ -747,6 +750,16 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     }
 
                     await CreateMagynetNotification(NewNoticficationParams)
+
+                    ContratoExiste(client.No).then(async (exists) => {
+                        if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+                            oldClientCode = client.No
+
+                            await CrearSolicitudContabilidad({
+                                clientCode: client.No,
+                            })
+                        }
+                    })
 
                     await CrearSolicitudMercadeo({
                         creadoPor: valor.empresaName,
@@ -1136,14 +1149,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         await CreateAppForm(params).then(async () => {
 
             await PostNewApp(formData).then(async () => {
-                const NewNoticficationParams = {
-                    Description: `Nueva App Creada: ${formData.appName}; Para su Diseño`,
-                    DepartmentFor: "Mercadeo",
-                    RelatedEntityID: `RNC: ${formData.appRNC}`,
-                    Motivo: "Creacion de App"
-                }
-
-                await CreateMagynetNotification(NewNoticficationParams)
 
                 Swal.fire({
                     icon: 'success',

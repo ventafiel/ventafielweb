@@ -101,30 +101,97 @@ const renderTabPanels = (
   })
 }
 
-type props ={
-
-    tabData: TabType[]
-
+type props = {
+  tabData: TabType[]
 }
 
 export const EarningReportsWithTabs = ({ tabData }: props) => {
   const params = useParams()
 
-
-
   // States
   const [value, setValue] = useState<TabCategory>('orders')
+  const [timeFilter, setTimeFilter] = useState('Last Year')
+  const [filteredData, setFilteredData] = useState(tabData)
 
   // Hooks
   const theme = useTheme()
-
-  // Vars
 
   const handleChange = (event: SyntheticEvent, newValue: TabCategory) => {
     setValue(newValue)
   }
 
+  const filterDataByTime = (period: string, data: TabType[]) => {
+
+
+
+    const filteredData = data.map(item => {
+      const seriesData = [...(item.series[0] as ApexChartSeriesData).data as number[]]
+
+      switch (period) {
+        case 'Last Week':
+          return {
+            ...item,
+            series: [{
+              data: seriesData.slice(-7)
+            }]
+          }
+        case 'Last Month':
+          return {
+            ...item,
+            series: [{
+              data: seriesData.slice(-30)
+            }]
+          }
+        default: 
+          return item
+      }
+    })
+
+    return filteredData
+  }
+
+  const menuOptions = [
+    {
+      text: 'Last Week',
+      menuItemProps: {
+        onClick: () => {
+          setTimeFilter('Last Week')
+          setFilteredData(filterDataByTime('Last Week', tabData))
+        }
+      }
+    },
+    {
+      text: 'Last Month',
+      menuItemProps: {
+        onClick: () => {
+          setTimeFilter('Last Month')
+          setFilteredData(filterDataByTime('Last Month', tabData))
+        }
+      }
+    },
+    {
+      text: 'Last Year',
+      menuItemProps: {
+        onClick: () => {
+          setTimeFilter('Last Year')
+          setFilteredData(filterDataByTime('Last Year', tabData))
+        }
+      }
+    }
+  ]
+
   const colors = Array(12).fill(rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`))
+
+  const getAxisCategories = () => {
+    switch(timeFilter) {
+      case 'Last Week':
+        return ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom']
+      case 'Last Month':
+        return Array.from({length: 30}, (_, i) => (i + 1).toString())
+      default: // Last Year
+        return ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+    }
+  }
 
   const options: ApexOptions = {
     chart: {
@@ -172,7 +239,7 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
     xaxis: {
       axisTicks: { show: false },
 
-      categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+      categories: getAxisCategories(),
       labels: {
         style: {
           fontFamily: theme.typography.fontFamily,
@@ -228,7 +295,7 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
       <CardHeader
         title={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.EarningReports}
         subheader={TraduccionPages(params)?.Compras.ComprasSubMenu.Reportes.Resumengananciasanuales}
-        action={<OptionMenu options={['Last Week', 'Last Month', 'Last Year']} />}
+        action={<OptionMenu options={menuOptions} />}
       />
       <CardContent>
         <TabContext value={value}>
@@ -243,18 +310,18 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
               '& .MuiTab-root': { padding: '0 !important', border: '0 !important' }
             }}
           >
-            {renderTabs(value, tabData)}
+            {renderTabs(value, filteredData)}
             <Tab
               disabled
               value='add'
               label={
                 <div className='flex flex-col items-center justify-center is-[110px] bs-[100px] border border-dashed rounded-xl'>
-                
+
                 </div>
               }
             />
           </TabList>
-          {renderTabPanels(value, theme, options, colors, tabData)}
+          {renderTabPanels(value, theme, options, colors, filteredData)}
         </TabContext>
       </CardContent>
     </Card>

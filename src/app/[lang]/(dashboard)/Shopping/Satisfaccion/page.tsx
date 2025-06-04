@@ -147,7 +147,10 @@ function Satisfaccion() {
                   <Chip variant='tonal' size='small' color='primary' label={`+${totalOpinionesSemanal} Esta Semana`} />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  {Object.keys(opinionesPorEstrella).map(star => {
+                  {Object.keys(opinionesPorEstrella)
+                  .filter(star => parseInt(star) > 0)
+                  .sort((a, b) => parseInt(b) - parseInt(a))
+                  .map(star => {
                     const starNumber = parseInt(star)
                     const value = opinionesPorEstrella[starNumber]
                     const percentage = totalEstrellas ? (value / totalEstrellas) * 100 : 0
