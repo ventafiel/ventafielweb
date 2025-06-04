@@ -60,6 +60,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
+import DialogConfigRoles from './DialogConfigRoles'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -447,12 +448,17 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           Filtros={Roles != null ? Roles : []}
           params={useParams()}
         />
-        <Accesoss
+
+        <DialogConfigRoles
+          open={ViewAccesos}
+          handleClose={OncloseHandlerAccesos}
+        />
+        {/* <Accesoss
           open={ViewAccesos}
           onClose={OncloseHandlerAccesos}
           Filtros={Accesos != null ? Accesos : []}
           Products={Productos}
-        />
+        />*/}
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
