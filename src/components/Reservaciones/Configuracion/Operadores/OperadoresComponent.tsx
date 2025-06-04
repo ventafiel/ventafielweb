@@ -700,6 +700,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   }
                   customInput={
                     <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
                       fullWidth
                     />
                   }
