@@ -752,7 +752,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     await CreateMagynetNotification(NewNoticficationParams)*/
 
                     await fn_CreateEmpresaInVentafiel(clientParams)
-                    console.log(client.No)
 
                     ContratoExiste(client.No).then(async (exists) => {
                         if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
@@ -772,7 +771,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     })
 
                 }).catch(async (client) => {
-                    console.log(client.No)
                     let oldClientCode = ''
 
                     if (String(client.Message).includes('cliente ya existe en la base de datos')) {
@@ -797,7 +795,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     await CreateMagynetNotification(NewNoticficationParams)*/
 
                     try {
-                        console.log(client.No)
                         await fn_CreateEmpresaInVentafiel(clientParams)
 
                         ContratoExiste(client.No).then(async (exists) => {
