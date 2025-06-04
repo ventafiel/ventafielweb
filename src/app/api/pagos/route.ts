@@ -1,28 +1,28 @@
-import {core, orders} from '@paypal/checkout-server-sdk';
-import { NextResponse } from 'next/server'
+import { core, orders } from '@paypal/checkout-server-sdk';
+import { NextResponse } from 'next/server';
 
-const clientId = 'AYe6pQ-D72JjaCMcf4n5r-kdWb4szdlKcXjjam2PH-6-VMGujFSsqxLHuvc2pUUh9_6vOHAKVo5rbGrJ'
-const clientSecret = 'EBFNFO3La8GfpfGzz4JPreHRthkFLQarBJiT0mRv99zpLNhFOmklEhCuI1WEH7jFRbfQCvlTU38JQa_c'
+const clientId = 'Ac8b90ASPsBR0KYf';
+const clientSecret = 'EEG7eYZh33s6hFeeOe';
 
 // This sample uses SandboxEnvironment. In production, use LiveEnvironment
-const environment = new core.SandboxEnvironment(clientId, clientSecret)
-const client = new core.PayPalHttpClient(environment)
+const environment = new core.SandboxEnvironment(clientId, clientSecret);
+const client = new core.PayPalHttpClient(environment);
 
 export async function POST(req: Request) {
-  const facturas = await req.json()
+  const facturas = await req.json();
 
-  const total = facturas.reduce((acc: any, factura: any) => acc + factura.importRemain, 0)
-
+  const total = facturas.reduce((acc: any, factura: any) => acc + factura.importIn, 0);
+  
   const itemsWithNames = facturas.map((item: any) => ({
     name: item.invoiceNumber,
     unit_amount: {
       currency_code: 'USD',
-      value: item.importRemain
+      value: item.importRemain.toFixed(2) 
     },
     quantity: '1'
-  }))
+  }));
 
-  const request = new orders.OrdersCreateRequest()
+  const request = new orders.OrdersCreateRequest();
 
   request.requestBody({
     intent: 'CAPTURE',
@@ -58,20 +58,36 @@ export async function POST(req: Request) {
             },
             tax_total: {
               currency_code: 'USD',
-              value: '0.00' // Ajusta esto según sea necesario
+              value: '0.00' 
             }
           }
         },
         items: itemsWithNames
       }
     ]
-  })
+  });
 
-  const response = await client.execute(request)
+  // post a rest api para guardar la transaccion
 
-  // post a rest api para guardar la transacion
+try {
+    const response = await client.execute(request);
 
-  return NextResponse.json({
-    result: response.result.id
-  })
+ 
+    
+    return NextResponse.json({ result: response.result.id });
+  } catch (error) {
+
+    let detalles = 'Error desconocido';
+
+    if (error instanceof Error) {
+      detalles = error.message;
+    } else if (typeof error === 'string') {
+      detalles = error;
+    }
+
+    return NextResponse.json(
+      { error: 'Error al crear la orden en PayPal', detalles },
+      { status: 500 }
+    );
+  }
 }

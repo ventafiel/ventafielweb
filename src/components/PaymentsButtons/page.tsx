@@ -45,7 +45,7 @@ const PaymentsButton = ({ callback }: Props) => {
     <>
       <PayPalScriptProvider
         options={{
-          clientId: 'AYe6pQ-D72JjaCMcf4n5r-kdWb4szdlKcXjjam2PH-6-VMGujFSsqxLHuvc2pUUh9_6vOHAKVo5rbGrJ',
+          clientId: 'Ac8b90ASPsBREHUEYf',
           currency: 'USD'
         }}
       >
@@ -54,7 +54,8 @@ const PaymentsButton = ({ callback }: Props) => {
           createOrder={async () => {
             const facturas = getInvoices()
 
-            if (facturas && facturas.length == 0) {
+            
+           if (facturas && facturas.length == 0) {
               alert('No hay facturas seleccionadas')
               callback()
 
@@ -73,7 +74,7 @@ const PaymentsButton = ({ callback }: Props) => {
           }}
           onApprove={async (data, actions) => {
             // const { orderID, payerID, billingToken, paymentID /*paymentSource*/ } = data
-
+            console.log('data de pago', data)
             await actions.order?.capture().then(respuesta => {
               setresponsepayment(respuesta)
             })
