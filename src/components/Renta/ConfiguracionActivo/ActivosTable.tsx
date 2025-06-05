@@ -24,12 +24,7 @@ import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { Box, Chip } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import EditIcon from '@mui/icons-material/Edit'
-import DeleteIcon from '@mui/icons-material/Delete'
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
-import BlockIcon from '@mui/icons-material/Block'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+
 
 export type Activo = {
   id: number
@@ -135,13 +130,13 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
 
           const isActivo = rowData.estado === 'Activo';
           const toggleText = isActivo ? 'Desactivar' : 'Activar';
-          const icon = isActivo ? <BlockIcon fontSize="small" /> : <CheckCircleIcon fontSize="small" />;
+          const icon = isActivo ? <i className='tabler-ban text-[30px]' /> : <i className='tabler-upload text-[30px]' />;
 
           const options = [
-            { text: 'Ver', icon: <VisibilityIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
-            { text: 'Editar', icon: <EditIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
-            { text: 'Eliminar', icon: <DeleteIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
-            { text: 'Calendario', icon: <CalendarTodayIcon fontSize="small" />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
+            { text: 'Ver', icon: <i className='tabler-file-text text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
+            { text: 'Editar', icon: <i className='tabler-edit text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
+            { text: 'Eliminar', icon: <i className='tabler-trash text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
+            { text: 'Calendario', icon: <i className='tabler-calendar text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
             { text: toggleText, icon: icon , menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
           ]
 
@@ -198,6 +193,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
           <Chip
             label={row.original.estado}
             color={row.original.estado === 'Activo' ? 'success' : 'default'}
+            variant='tonal'
             size="small"
             sx={{
               fontWeight: 500,

@@ -355,7 +355,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     setSelectedActivo(activo)
 
     // verifica si esta activo o inactivo ,si esta activo envia H para que el backend entienda que es inactivo
-    const modalidadRenta = activo.estado === 'Activo' ? 'H' : 'Disponible' // puse una H porque eso espera el backend ,HAY QUE ARREGLARLO
+    const modalidadRenta = activo.estado === 'Activo' ? 'H' : 'Disponible' //TODO: puse una H porque eso espera el backend ,HAY QUE ARREGLARLO
 
     const updateParams = {
       id: activo.id,

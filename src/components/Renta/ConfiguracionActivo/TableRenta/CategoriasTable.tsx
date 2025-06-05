@@ -135,9 +135,9 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         const rowId = row.original.id
 
         const options = [
-          { text: 'Editar', menuItemProps: { onClick: () => handleMenuSelect('edit', rowId, row.original) } },
-          { text: 'Ver detalles', menuItemProps: { onClick: () => handleMenuSelect('view', rowId, row.original) } },
-          { text: 'Eliminar', menuItemProps: { onClick: () => handleMenuSelect('delete', rowId, row.original) } }
+          { text: 'Editar', icon: <i className='tabler-file-text text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('edit', rowId, row.original) } },
+          { text: 'Ver detalles', icon: <i className='tabler-eye text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('view', rowId, row.original) } },
+          { text: 'Eliminar', icon: <i className='tabler-trash text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('delete', rowId, row.original) } }
         ]
 
         return (
