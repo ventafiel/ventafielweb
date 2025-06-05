@@ -312,6 +312,18 @@ function Listado() {
   //   setfilteredData(filtered_data)
   // }
 
+  interface FormatDate {
+    (dateStr: string | undefined | null): string;
+  }
+
+  const formatDate: FormatDate = (dateStr) => {
+    if (!dateStr) return 'N/A';
+    const datePart = dateStr.split('T')[0];
+    const [year, month, day] = datePart.split('-');
+
+    return `${day}/${month}/${year}`;
+  };
+
   return (
     <>
       <Snackbar
@@ -604,12 +616,12 @@ function Listado() {
                                           </p>
                                         </HtmlTooltip>
                                       </Typography>
-                                      <Typography variant='body2'>
-                                        Publicacion: &nbsp; &nbsp; &nbsp; <strong>9/08/2024</strong>{' '}
-                                      </Typography>
-                                      <Typography variant='body2'>
-                                        Creacion: &nbsp; &nbsp; &nbsp; <strong>10/08/2024</strong>{' '}
-                                      </Typography>
+                                     <Typography variant='body2'>
+                                      Publicacion : <strong>{formatDate(offer.fecha_fin)}</strong>{' '}
+                                    </Typography>
+                                    <Typography variant='body2'>
+                                      Creacion : <strong>{formatDate(offer.fecha_inicio)}</strong>{' '}
+                                    </Typography>
                                     </div>
                                     <div
                                       className='card-body'
