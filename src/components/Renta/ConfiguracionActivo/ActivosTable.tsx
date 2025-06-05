@@ -193,6 +193,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
           <Chip
             label={row.original.estado}
             color={row.original.estado === 'Activo' ? 'success' : 'default'}
+            variant='tonal'
             size="small"
             sx={{
               fontWeight: 500,
