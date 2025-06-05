@@ -126,7 +126,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         referenciaPlaca,
         descripcion,
         precio: precio || 2,
-        modalidadRenta,
+        modalidadRenta: 'Disponible',
         minimoRenta: minimoRenta || 2,
         categoriaActivoId: categoriaActivoId || 2,
         categoriaName: categoriaName || '',
