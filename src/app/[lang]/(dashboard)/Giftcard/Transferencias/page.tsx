@@ -43,7 +43,7 @@ export default function Transferencias() {
     }
   ]
 
-  const promedioCompleto = cardsData?.transferenciasPromedioDiario.promedio_diario.toFixed(2) ?? 0
+  const promedioCompleto = cardsData?.transferenciasPromedioDiario.promedio_diario ?? 0
 
   const promedio = Number(promedioCompleto)
 
