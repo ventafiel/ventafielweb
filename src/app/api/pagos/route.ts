@@ -1,15 +1,28 @@
 import { core, orders } from '@paypal/checkout-server-sdk';
 import { NextResponse } from 'next/server';
 
-const clientId = 'Ac8b90ASPsBR0KYf';
-const clientSecret = 'EEG7eYZh33s6hFeeOe';
-
-// This sample uses SandboxEnvironment. In production, use LiveEnvironment
-const environment = new core.SandboxEnvironment(clientId, clientSecret);
-const client = new core.PayPalHttpClient(environment);
-
 export async function POST(req: Request) {
-  const facturas = await req.json();
+  const { facturas, paypalClientKey, paypalSupplierKey } = await req.json();
+ 
+
+  // Validación básica
+  if (!paypalClientKey || !paypalSupplierKey) {
+    return NextResponse.json(
+      { error: 'Faltan credenciales de PayPal' },
+      { status: 400 }
+    );
+  }
+
+  if (!facturas || facturas.length === 0) {
+    return NextResponse.json(
+      { error: 'No hay facturas para procesar' },
+      { status: 400 }
+    );
+  }
+
+  
+  const environment = new core.SandboxEnvironment(paypalClientKey, paypalSupplierKey);
+  const client = new core.PayPalHttpClient(environment);
 
   const total = facturas.reduce((acc: any, factura: any) => acc + factura.importIn, 0);
   
@@ -68,15 +81,11 @@ export async function POST(req: Request) {
   });
 
   // post a rest api para guardar la transaccion
-
-try {
+  try {
     const response = await client.execute(request);
-
- 
     
     return NextResponse.json({ result: response.result.id });
   } catch (error) {
-
     let detalles = 'Error desconocido';
 
     if (error instanceof Error) {
@@ -84,6 +93,8 @@ try {
     } else if (typeof error === 'string') {
       detalles = error;
     }
+
+    console.error('Error PayPal:', error);
 
     return NextResponse.json(
       { error: 'Error al crear la orden en PayPal', detalles },
