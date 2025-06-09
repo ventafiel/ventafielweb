@@ -63,128 +63,6 @@ interface ActivosContentProps {
   onCreateActivo: () => void
 }
 
-//FIXME: Diálogo para Editar Activo
-// const EditActivoDialog = ({
-//   open,
-//   onClose,
-//   onSubmit,
-//   error,
-//   isEditing,
-//   categorias,
-//   activo,
-// }: {
-//   open: boolean
-//   onClose: () => void
-//   onSubmit: (params: any) => Promise<void>
-//   error: string | null
-//   isEditing: boolean
-//   categorias: Categoria[]
-//   activo: Activo | null
-// }) => {
-//   const [formData, setFormData] = useState({
-//     id: activo?.id || 0,
-//     nombre: activo?.nombre || '',
-//     codigoSerial: activo?.numero || '',
-//     referenciaPlaca: '',
-//     descripcion: activo?.descripcion || '',
-//     precio: Number(activo?.precio?.replace('$', '').replace(/,/g, '')) || 0,
-//     modalidadRenta: activo?.estado === 'Activo' ? 'Disponible' : 'No Disponible',
-//     minimoRenta: 0,
-//     categoriaActivoId: 0,
-//     categoriaName: activo?.categoria || '',
-//     imagenUrl: activo?.avatar || '',
-//   })
-
-//   useEffect(() => {
-//     if (activo) {
-//       setFormData({
-//         id: activo.id,
-//         nombre: activo.nombre,
-//         codigoSerial: activo.numero,
-//         referenciaPlaca: '',
-//         descripcion: activo.descripcion || '',
-//         precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
-//         modalidadRenta: activo.estado === 'Activo' ? 'Disponible' : 'No Disponible',
-//         minimoRenta: 0,
-//         categoriaActivoId: 0,
-//         categoriaName: activo.categoria || '',
-//         imagenUrl: activo.avatar || '',
-//       })
-//     }
-//   }, [activo])
-
-//   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-//     const { name, value } = e.target
-
-//     if (name === 'categoriaActivoId') {
-//       const selectedCategoria = categorias.find((cat) => cat.id === Number(value))
-
-//       setFormData((prev) => ({
-//         ...prev,
-//         categoriaActivoId: Number(value),
-//         categoriaName: selectedCategoria ? selectedCategoria.nombre : '',
-//       }))
-//     } else {
-//       setFormData((prev) => ({
-//         ...prev,
-//         [name]: name === 'precio' || name === 'minimoRenta' ? Number(value) : value,
-//       }))
-//     }
-//   }
-
-//   const handleSubmit = () => {
-//     onSubmit(formData)
-//   }
-
-//   const handleClose = () => {
-//     setFormData({
-//       id: 0,
-//       nombre: '',
-//       codigoSerial: '',
-//       referenciaPlaca: '',
-//       descripcion: '',
-//       precio: 0,
-//       modalidadRenta: 'Disponible',
-//       minimoRenta: 0,
-//       categoriaActivoId: 0,
-//       categoriaName: '',
-//       imagenUrl: '',
-//     })
-//     onClose()
-//   }
-
-//   return (
-//     <Dialog open={open} onClose={handleClose}>
-//       <DialogTitle>Editar Activo</DialogTitle>
-//       <DialogContent>
-//         {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
-//         <CustomTextField label="Nombre" name="nombre" value={formData.nombre} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required />
-//         <CustomTextField label="Código Serial" name="codigoSerial" value={formData.codigoSerial} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
-//         <CustomTextField label="Referencia Placa" name="referenciaPlaca" value={formData.referenciaPlaca} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
-//         <CustomTextField label="Descripción" name="descripcion" value={formData.descripcion} onChange={handleInputChange} fullWidth multiline rows={3} sx={{ mt: 2 }} />
-//         <CustomTextField label="Precio" name="precio" type="number" value={formData.precio} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required />
-//         <CustomTextField select label="Modalidad Renta" name="modalidadRenta" value={formData.modalidadRenta} onChange={handleInputChange} fullWidth sx={{ mt: 2 }}>
-//           <MenuItem value="Disponible">Disponible</MenuItem>
-//           <MenuItem value="No Disponible">No Disponible</MenuItem>
-//         </CustomTextField>
-//         <CustomTextField label="Mínimo Renta" name="minimoRenta" type="number" value={formData.minimoRenta} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
-//         <CustomTextField select label="Categoría" name="categoriaActivoId" value={formData.categoriaActivoId || ''} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} required>
-//           <MenuItem value={0} disabled>Selecciona una categoría</MenuItem>
-//           {categorias.map((categoria) => (
-//             <MenuItem key={categoria.id} value={categoria.id}>{categoria.nombre}</MenuItem>
-//           ))}
-//         </CustomTextField>
-//         <CustomTextField label="URL Imagen" name="imagenUrl" value={formData.imagenUrl} onChange={handleInputChange} fullWidth sx={{ mt: 2 }} />
-//       </DialogContent>
-//       <DialogActions>
-//         <Button onClick={handleClose} disabled={isEditing}>Cancelar</Button>
-//         <Button onClick={handleSubmit} variant="contained" color="primary" disabled={isEditing || !formData.nombre || !formData.precio || formData.categoriaActivoId === 0}>
-//           {isEditing ? <CircularProgress size={24} /> : 'Guardar'}
-//         </Button>
-//       </DialogActions>
-//     </Dialog>
-//   )
-// }
 
 // Diálogo para Ver Detalles del Activo
 const ViewActivoDialog = ({
@@ -251,9 +129,9 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [openEditDialog, setOpenEditDialog] = useState(false)
   const [openViewDialog, setOpenViewDialog] = useState(false)
-  const [isEditing, setIsEditing] = useState(false)
+  const [, setIsEditing] = useState(false)
   const [isViewing, setIsViewing] = useState(false)
-  const [editError, setEditError] = useState<string | null>(null)
+  const [, setEditError] = useState<string | null>(null)
   const [viewError, setViewError] = useState<string | null>(null)
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [selectedActivo, setSelectedActivo] = useState<Activo | null>(null)
@@ -525,26 +403,14 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       </Box>
       )}
 
-            {openEditDialog && (
+      {openEditDialog && (
         <EditarActivo
           onClose={() => setOpenEditDialog(false)}
           onSubmit={handleEditSubmit}
-          error={editError}
-          isEditing={isEditing}
           categorias={categorias}
           activo={selectedActivo}
         />
       )}
-
-      {/* <EditActivoDialog
-        open={openEditDialog}
-        onClose={() => setOpenEditDialog(false)}
-        onSubmit={handleEditSubmit}
-        error={editError}
-        isEditing={isEditing}
-        categorias={categorias}
-        activo={selectedActivo}
-      /> */}
 
       <ViewActivoDialog
         open={openViewDialog}
