@@ -19,15 +19,19 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Checkbox, FormControlLabel, Switch } from '@mui/material'
 
 interface Props {
+    initialPrecio?: number
+    initialMontoDeposito?: number
+    initialInStock?: boolean
+    initialPrecioIncluyeImpuesto?: boolean
     onPrecioChange: (value: number) => void
     onMontoDepositoChange: (value: number) => void
     onInStockChange: (value: boolean) => void
     onPrecioIncluyeImpuestoChange: (value: boolean) => void
 }
 
-const Precio = ({ onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange }: Props) => {
-    const [precio, setPrecio] = useState(1)
-    const [montoDeposito, setMontoDeposito] = useState(1)
+const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange }: Props) => {
+    const [precio, setPrecio] = useState(initialPrecio || 1)
+    const [montoDeposito, setMontoDeposito] = useState(initialMontoDeposito || 1)
     const [inStock, setInStock] = useState(true)
     const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(true)
 

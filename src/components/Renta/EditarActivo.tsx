@@ -135,9 +135,7 @@ useEffect(() => {
             <Button variant="tonal" color="primary" onClick={handleSubmit} disabled={isSubmitting}>
               Actualizar Activo
             </Button>
-            {/* <Button variant="contained" color="primary" onClick={handleSubmit} disabled={isSubmitting}>
-              Publicar Activo
-            </Button> */}
+
           </Box>
         </Grid>
       </Grid>
@@ -146,13 +144,6 @@ useEffect(() => {
         <Grid item xs={12} md={8}>
           <Grid container spacing={4}>
             <Grid item xs={12}>
-
-              {/* <CustomTextField 
-              label="Nombre" 
-              name="nombre" 
-              value={formData.nombre} 
-              onChange={(e) => updateFormData('nombre', e.target.value)} 
-              fullWidth sx={{ mt: 2 }} required /> */}
                 
               <ActivoInfo
 
@@ -183,6 +174,11 @@ useEffect(() => {
           <Grid container spacing={4}>
             <Grid item xs={12}>
               <Precio
+                initialPrecio={formData.precio}
+                initialMontoDeposito={formData.montoDeposito}
+                initialPrecioIncluyeImpuesto={false}
+                initialInStock={formData.inStock}
+                
                 onPrecioChange={(value) => formData.precio = value}
                 onMontoDepositoChange={(value) => formData.montoDeposito = value}
                 onPrecioIncluyeImpuestoChange={(value) => value}
