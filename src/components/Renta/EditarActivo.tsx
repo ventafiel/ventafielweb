@@ -10,41 +10,16 @@ import Politicas from './NuevoActivo/Politicas';
 import InfoRenta from './NuevoActivo/InfoRenta';
 import Organizacion from './NuevoActivo/Organizacion';
 import SubirImagen from './NuevoActivo/SubirImagen';
+import type {Activo, Categoria} from '@/libs/Renta/RentaConfiguraciones';
 
 
-interface Categoria {
-  id: number
-  empresaId: number
-  nombre: string
-  estado: string
-  descripcion: string
-  avatar?: string
-}
-
-export type Activo = {
-  id: number
-  numero: string
-  nombre: string
-  categoria: string
-  precio: string
-  estado: string
-  descripcion: string
-  avatar?: string
-}
-
-
-
-const EditarActivo = ({
-    onClose,
-    onSubmit,
-    categorias,
-    activo,
-}: {
-    onClose: () => void
-    onSubmit: (params: any) => Promise<void>
+const EditarActivo = ({ onClose, onSubmit, categorias, activo,}: { 
+  onClose: () => void
+  onSubmit: (params: any) => Promise<void>
   categorias: Categoria[]
   activo: Activo | null
 }) => {
+
   const [formData, setFormData] = useState({
     id: activo?.id || 0,
     nombre: activo?.nombre || '',
@@ -178,7 +153,7 @@ useEffect(() => {
                 initialMontoDeposito={formData.montoDeposito}
                 initialPrecioIncluyeImpuesto={false}
                 initialInStock={formData.inStock}
-                
+
                 onPrecioChange={(value) => formData.precio = value}
                 onMontoDepositoChange={(value) => formData.montoDeposito = value}
                 onPrecioIncluyeImpuestoChange={(value) => value}
