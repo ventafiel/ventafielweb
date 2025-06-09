@@ -20,6 +20,7 @@ import {
 
 // Style Imports
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useTheme } from '@mui/material/styles'
 
 //mport type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
 
@@ -130,6 +131,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   }
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
+  const theme = useTheme()
 
   // Efectos
   useEffect(() => {
@@ -564,25 +566,29 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                       <Box
                         key={index}
                         sx={{
-                          width: 60,
-                          height: 40,
-                          border: '2px solid',
-                          borderColor: isNotActive ? '#ed5a5a' : 'grey.700',
-                          borderRadius: 1,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: data?.id && !isNewTimeCalculated ? 'pointer' : 'not-allowed',
-                          backgroundColor: isNotActive ? '#f48fb1' : 'grey.900',
-                          color: isNotActive ? 'white' : 'black.900',
-                          opacity: (data?.id && !isNewTimeCalculated) ? 1 : 0.6,
-                          pointerEvents: data?.id && !isNewTimeCalculated ? 'auto' : 'none',
-                          '&:hover': data?.id && !isNewTimeCalculated ? {
-                            borderColor: '#d32f2f',
-                            backgroundColor: '#f48fb1',
-                            color: 'white'
-                          } : {}
-                        }}
+                      width: 60,
+                      height: 40,
+                      border: '2px solid',
+                      borderColor: isNotActive ? theme.palette.error.main : theme.palette.divider,
+                      borderRadius: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: data?.id && !isNewTimeCalculated ? 'pointer' : 'not-allowed',
+                      backgroundColor: isNotActive 
+                        ? theme.palette.error.light 
+                        : theme.palette.background.paper,
+                      color: isNotActive 
+                        ? theme.palette.error.contrastText 
+                        : theme.palette.text.primary,
+                      opacity: (data?.id && !isNewTimeCalculated) ? 1 : 0.6,
+                      pointerEvents: data?.id && !isNewTimeCalculated ? 'auto' : 'none',
+                      '&:hover': data?.id && !isNewTimeCalculated ? {
+                        borderColor: theme.palette.error.dark,
+                        backgroundColor: theme.palette.error.light,
+                        color: theme.palette.error.contrastText
+                      } : {}
+                    }}
                         onClick={() => handleHorarioClick(hora)}
                       >
                         <Typography variant='body2' sx={{ fontSize: '0.8rem' }}>{hora}</Typography>
