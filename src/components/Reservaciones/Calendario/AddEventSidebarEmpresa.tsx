@@ -185,37 +185,39 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const { setValue, clearErrors, handleSubmit } = useForm({ defaultValues: { title: '' } })
 
-  const resetToStoredValues = useCallback(() => {
-    SetOperador({ ...Operador, operadoresFiltro: [] })
+ const resetToStoredValues = useCallback(() => {
+  SetOperador({ ...Operador, operadoresFiltro: [] })
 
-    if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
-      const event = calendars.selectedEvent
+  if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
+    const event = calendars.selectedEvent
 
-      setValue('title', event?.title || '')
+    setValue('title', event?.title || '')
 
-      const Articulovalues = Servicio.servicios?.find(x => x.Id == event?.eventId)
+    const Articulovalues = Servicio.servicios?.find(x => x.Id == event?.eventId)
+    const Operadoress = Operador.operadores?.filter(x => x.ServicioId == event?.eventId)
 
-      const Operadoress = Operador.operadores?.filter(x => x.ServicioId == event?.eventId)
+    if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
 
-      if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
+    // "convierte las fechas de inicio y fin a un objeto Date"
+    const startDate = event?.start ? new Date(event.start) : new Date()
+    const endDate = event?.end ? new Date(event.end) : new Date()
 
-
-      setFormData({
-        title: event?.title || '',
-        StartDate: event?.start ?? new Date(),
-        EndDate: event?.end ?? new Date(),
-        description: '',
-        articulo: event?.articulo ?? 0,
-        EventType: event?.eventId || 0,
-        EventTypes: [{ id: 1, nombre: 'Terraza' }],
-        Operador: 0,
-        allDay: false,
-        QTY: 1,
-        price: Number(Articulovalues?.Precio),
-        Total: 0
-      })
-    }
-  }, [setFormData, calendars.selectedEvent])
+    setFormData({
+      title: event?.title || '',
+      StartDate: startDate,  
+      EndDate: endDate,      
+      description: '',
+      articulo: event?.articulo ?? 0,
+      EventType: event?.eventId || 0,
+      EventTypes: [{ id: 1, nombre: 'Terraza' }],
+      Operador: 0,
+      allDay: false,
+      QTY: 1,
+      price: Number(Articulovalues?.Precio),
+      Total: 0
+    })
+  }
+}, [setFormData, calendars.selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)

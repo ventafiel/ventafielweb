@@ -230,7 +230,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   }, [data])
   const dataContries = UseFidelizacionRequestApi(getAllCountries)
   const tipoCliente = UseFidelizacionRequestApi(getTipoCliente, { empresaId })
-  const referidos = UseFidelizacionRequestApi(getReferidos, { empresaId: 8 })
+  const referidos = UseFidelizacionRequestApi(getReferidos, { empresaId })
 
   useEffect(() => {
     if (referidos) {
