@@ -12,7 +12,7 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
-import { Button, CircularProgress, TextField/*, Grid*/ } from '@mui/material';
+import { Button, CircularProgress, Grid, TextField/*, Grid*/ } from '@mui/material';
 import Chip from '@mui/material/Chip'
 
 // Third-party Imports
@@ -1025,6 +1025,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
       {/* Contenido de la Tabla */}
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <Grid container spacing={2}>
+                    {/* Business Information */}
+                    
           <div className='flex items-center justify-between gap-4'>
             <div className='flex items-center gap-2'>
               <DebouncedInput
@@ -1078,6 +1081,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
               <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
               <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
 
+              <br />
+              <br />
+              <br />
 
             </div>
           </div>
@@ -1098,6 +1104,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
               <i className='tabler-plus text-[24px]'></i>Nuevo
             </Button>
           </div>
+          </Grid>
         </CardContent>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
