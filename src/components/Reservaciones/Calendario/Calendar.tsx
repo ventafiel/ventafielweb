@@ -82,6 +82,7 @@ const Calendar = (props: CalenderProps) => {
     events: enabledEvents,
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'dayGridMonth',
+     eventDisplay: 'list-item', 
     headerToolbar: {
       start: 'sidebarToggle, prev, next, title',
       end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
@@ -121,6 +122,12 @@ const Calendar = (props: CalenderProps) => {
       ? Docs: https://fullcalendar.io/docs/navLinks
     */
     navLinks: true,
+
+     eventDidMount(info:any) {
+      info.el.style.whiteSpace = 'normal';
+      info.el.style.overflow = 'visible';
+      info.el.title = info.event.title; // Tooltip al hacer hover
+    },
 
     eventClassNames({ event: calendarEvent }: any) {
       // @ts-ignore
