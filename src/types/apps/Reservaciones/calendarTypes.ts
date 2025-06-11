@@ -23,11 +23,13 @@ export type EventType = {
   id: number
   url: string
   title: string
+  description:string,
   allDay: boolean
   end: Date | string
   start: Date | string
   articulo: number,
   eventId: number,
+  isEnable:boolean
   
   extendedProps: {
     calendar?: string

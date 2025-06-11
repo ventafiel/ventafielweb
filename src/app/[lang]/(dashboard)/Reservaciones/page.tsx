@@ -52,12 +52,15 @@ function Calendario() {
   }, [TipoNegocio.data])
 
   const Datos: any = []
+  
+//TODO:Calendario: este forEach trae lo datos del calendario de reservaciones 
 
   Data?.forEach(x => {
     Datos.push({
       id: x.id,
       url: '',
       title: x.title,
+      description:x.description, 
       start: new Date(x.startDate),
       end: new Date(x.endDate),
       allDay: x.allDay,
@@ -65,7 +68,8 @@ function Calendario() {
         calendar: x.eventType
       },
       articulo: x.articulo,
-      eventId: x.eventId
+      eventId: x.eventId,
+      isEnable: x.isEnable
     })
   })
 

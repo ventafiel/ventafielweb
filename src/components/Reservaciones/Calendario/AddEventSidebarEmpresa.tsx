@@ -29,7 +29,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservacion_Personal, DeleteReservasRequest, DeleteReservasRquest, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservacion_Personal, DeleteReservasRequest, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 

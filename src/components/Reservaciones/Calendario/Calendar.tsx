@@ -33,6 +33,7 @@ type CalenderProps = {
 // Vars
 const blankEvent: AddEventType = {
   title: '',
+  description:'',
   start: '',
   end: '',
   allDay: false,
@@ -43,7 +44,8 @@ const blankEvent: AddEventType = {
     description: ''
   },
   articulo: 0,
-  eventId: 0
+  eventId: 0,
+  isEnable:false,
 }
 
 const Calendar = (props: CalenderProps) => {
@@ -72,9 +74,16 @@ const Calendar = (props: CalenderProps) => {
     }
   }, [calendarApi, setCalendarApi])
 
+  const enabledEvents = calendars.events.filter(event => event.isEnable === true);
+
+  // Log events when calendarOptions is (re)created
+  console.log('Eventos del calendario actualizados:', calendars.events);
+  console.log(`Habilitados: ${JSON.stringify(enabledEvents)}`);
+
+
   // calendarOptions(Props)
   const calendarOptions = {
-    events: calendars.events,
+    events: enabledEvents,
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'dayGridMonth',
     headerToolbar: {
@@ -128,6 +137,7 @@ const Calendar = (props: CalenderProps) => {
     },
 
     eventClick({ event: clickedEvent, jsEvent }: any) {
+      console.log('Evento seleccionado:', clickedEvent);
       jsEvent.preventDefault()
 
       handleSelectEvent(clickedEvent)
@@ -159,6 +169,8 @@ const Calendar = (props: CalenderProps) => {
       ev.start = info.date
       ev.end = info.date
       ev.allDay = false
+     
+     
 
       handleSelectEvent(ev)
       handleAddEventSidebarToggle()
