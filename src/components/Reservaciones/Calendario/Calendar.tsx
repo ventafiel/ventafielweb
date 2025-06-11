@@ -76,10 +76,6 @@ const Calendar = (props: CalenderProps) => {
 
   const enabledEvents = calendars.events.filter(event => event.isEnable === true);
 
-  // Log events when calendarOptions is (re)created
-  console.log('Eventos del calendario actualizados:', calendars.events);
-  console.log(`Habilitados: ${JSON.stringify(enabledEvents)}`);
-
 
   // calendarOptions(Props)
   const calendarOptions = {
@@ -137,7 +133,7 @@ const Calendar = (props: CalenderProps) => {
     },
 
     eventClick({ event: clickedEvent, jsEvent }: any) {
-      console.log('Evento seleccionado:', clickedEvent);
+      
       jsEvent.preventDefault()
 
       handleSelectEvent(clickedEvent)
