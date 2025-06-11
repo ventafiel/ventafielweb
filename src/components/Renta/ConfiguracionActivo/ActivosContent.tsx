@@ -133,7 +133,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   }
 
 
-  //TODO: hacer que llame aqui
+  
   const handleEditActivo = (activo: Activo) => {
     setSelectedActivo(activo)
     setOpenEditDialog(true)
