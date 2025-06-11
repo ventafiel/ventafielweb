@@ -196,6 +196,77 @@ export const  UpdateReservacion_Personal = async params => {
   }
 }
 
+export const DeleteReservasRequest = async (empresaid, reservationid) => {
+  try {
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${empresaid}&reservationid=${reservationid}`,
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
+    }
+
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+
+
+/*
+export const DeleteReservas = async params => {
+  const url = `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${params.empresaid}&reservationid=${params.reservationid}`
+  
+  console.log('DELETE URL:', url)
+  console.log('Parámetros:', params)
+  
+  try {
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        // Agregar aquí cualquier header de autenticación que necesites
+        // 'Authorization': `Bearer ${token}`,
+      }
+    })
+
+    console.log('Response status:', response.status)
+    console.log('Response headers:', response.headers)
+
+    if (!response.ok) {
+      // Leer el contenido de la respuesta para ver qué error devuelve
+      const errorText = await response.text()
+      console.error('Error response:', errorText)
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    // Verificar si la respuesta tiene contenido
+    const contentType = response.headers.get('content-type')
+    if (contentType && contentType.includes('application/json')) {
+      const result = await response.json()
+      console.log('Response JSON:', result)
+      return true
+    } else {
+      // Si no es JSON, puede que sea exitoso pero sin contenido
+      console.log('Respuesta exitosa sin JSON')
+      return true
+    }
+  } catch (error) {
+    console.error('Error en DeleteReservas:', error)
+    return false
+  }
+}*/
+
+
+
+
 export const UpdateReservacionDisponible = async params => {
   try {
     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {

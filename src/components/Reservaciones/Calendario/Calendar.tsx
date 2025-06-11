@@ -33,6 +33,7 @@ type CalenderProps = {
 // Vars
 const blankEvent: AddEventType = {
   title: '',
+  description:'',
   start: '',
   end: '',
   allDay: false,
@@ -43,7 +44,8 @@ const blankEvent: AddEventType = {
     description: ''
   },
   articulo: 0,
-  eventId: 0
+  eventId: 0,
+  isEnable:false,
 }
 
 const Calendar = (props: CalenderProps) => {
@@ -72,11 +74,15 @@ const Calendar = (props: CalenderProps) => {
     }
   }, [calendarApi, setCalendarApi])
 
+  const enabledEvents = calendars.events.filter(event => event.isEnable === true);
+
+
   // calendarOptions(Props)
   const calendarOptions = {
-    events: calendars.events,
+    events: enabledEvents,
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'dayGridMonth',
+     eventDisplay: 'list-item', 
     headerToolbar: {
       start: 'sidebarToggle, prev, next, title',
       end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
@@ -117,6 +123,12 @@ const Calendar = (props: CalenderProps) => {
     */
     navLinks: true,
 
+     eventDidMount(info:any) {
+      info.el.style.whiteSpace = 'normal';
+      info.el.style.overflow = 'visible';
+      info.el.title = info.event.title; // Tooltip al hacer hover
+    },
+
     eventClassNames({ event: calendarEvent }: any) {
       // @ts-ignore
       const colorName = calendarsColor[calendarEvent._def.extendedProps.calendar]
@@ -128,6 +140,7 @@ const Calendar = (props: CalenderProps) => {
     },
 
     eventClick({ event: clickedEvent, jsEvent }: any) {
+      
       jsEvent.preventDefault()
 
       handleSelectEvent(clickedEvent)
@@ -159,6 +172,8 @@ const Calendar = (props: CalenderProps) => {
       ev.start = info.date
       ev.end = info.date
       ev.allDay = false
+     
+     
 
       handleSelectEvent(ev)
       handleAddEventSidebarToggle()

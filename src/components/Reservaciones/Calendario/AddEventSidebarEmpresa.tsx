@@ -29,7 +29,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservacion_Personal, DeleteReservasRequest, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -235,13 +235,16 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     setCurrentStep(5)
   }
 
-  const handleDeleteButtonClick = () => {
+  const handleDeleteButtonClick = async () => {
     if (calendars.selectedEvent) {
-      handleDeleteEvent(parseInt(calendars.selectedEvent.id))
-    }
+      const reservationId = parseInt(calendars.selectedEvent.id)
+      const empresaId = InfoUser.empresaId
 
-    calendarApi.getEventById(calendars.selectedEvent.id).remove()
-    handleSidebarClose()
+      await DeleteReservasRequest(empresaId, reservationId)
+      calendarApi.getEventById(calendars.selectedEvent.id).remove()
+      handleDeleteEvent(reservationId)
+      handleSidebarClose()
+    }
   }
 
   const handleStartDate = (date: Date) => {
