@@ -1,7 +1,6 @@
 'use client'
 
 // React Imports
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
@@ -13,24 +12,63 @@ import CustomTextField from '@core/components/mui/TextField'
 import { InputLabel } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { useState, useEffect } from 'react'
-import { EditorState } from 'draft-js'
+import { EditorState, ContentState } from 'draft-js'
 
-// Styled Component Imports
-
+// ✅ Agregar props iniciales
 type props = {
+    initialName?: string
+    initialSerial?: string
+    initialReference?: string
+    initialDescription?: string
     onNameChange: (value: string) => void
     onSerialChange: (value: string) => void
     onReferenceChange: (value: string) => void
     onDescriptionChange: (value: string) => void
 }
 
-const ActivoInfo = ({ onNameChange, onSerialChange, onReferenceChange, onDescriptionChange }: props) => {
-    // Hooks
-    const [name, setName] = useState('')
-    const [serial, setSerial] = useState('')
-    const [reference, setReference] = useState('')
-    const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
+const ActivoInfo = ({ 
+    initialName = '',
+    initialSerial = '',
+    initialReference = '',
+    initialDescription = '',
+    onNameChange, 
+    onSerialChange, 
+    onReferenceChange, 
+    onDescriptionChange 
+}: props) => {
+    
+    const [name, setName] = useState(initialName)
+    const [serial, setSerial] = useState(initialSerial)
+    const [reference, setReference] = useState(initialReference)
+    
 
+    const [descriptionValue, setDescriptionValue] = useState(() => {
+        if (initialDescription) {
+            return EditorState.createWithContent(ContentState.createFromText(initialDescription))
+        }
+
+        return EditorState.createEmpty()
+    })
+
+    useEffect(() => {
+        setName(initialName)
+    }, [initialName])
+
+    useEffect(() => {
+        setSerial(initialSerial)
+    }, [initialSerial])
+
+    useEffect(() => {
+        setReference(initialReference)
+    }, [initialReference])
+
+    useEffect(() => {
+        if (initialDescription) {
+            setDescriptionValue(EditorState.createWithContent(ContentState.createFromText(initialDescription)))
+        }
+    }, [initialDescription])
+
+  
     useEffect(() => {
         onNameChange(name)
     }, [name, onNameChange])
@@ -46,7 +84,6 @@ const ActivoInfo = ({ onNameChange, onSerialChange, onReferenceChange, onDescrip
     useEffect(() => {
         onDescriptionChange(descriptionValue.getCurrentContent().getPlainText())
     }, [descriptionValue, onDescriptionChange])
-
 
     return (
         <Card>
