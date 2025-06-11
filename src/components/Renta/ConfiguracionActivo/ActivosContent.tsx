@@ -12,111 +12,20 @@ import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import AddIcon from '@mui/icons-material/Add'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import CircularProgress from '@mui/material/CircularProgress'
-
+import ViewActivoDialog from './ViewDialog'
 import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
 import ActivosTable from './ActivosTable'
 import EditarActivo from '../EditarActivo';
+import type {RentaActivos , Activo , Categoria} from '@/libs/Renta/RentaConfiguraciones';
 
 // Interfaces
-export interface RentaActivos {
-  id: number
-  empresaId: number
-  nombre: string
-  codigoSerial: string
-  referenciaPlaca: string
-  descripcion: string
-  precio: number
-  modalidadRenta: string
-  minimoRenta: number
-  categoriaActivoId: number
-  categoriaName: string
-  imagen: { id: number; empresaId: number; activoId: number; url: string }
-}
 
-export type Activo = {
-  id: number
-  numero: string
-  nombre: string
-  categoria: string
-  precio: string
-  estado: string
-  descripcion: string
-  avatar?: string
-}
-
-interface Categoria {
-  id: number
-  empresaId: number
-  nombre: string
-  estado: string
-  descripcion: string
-  avatar?: string
-}
 
 interface ActivosContentProps {
   onCreateActivo: () => void
 }
 
-
-// Diálogo para Ver Detalles del Activo
-const ViewActivoDialog = ({
-  open,
-  onClose,
-  activoDetails,
-  loading,
-  error,
-}: {
-  open: boolean
-  onClose: () => void
-  activoDetails: RentaActivos | null
-  loading: boolean
-  error: string | null
-}) => {
-  return (
-    <Dialog open={open} onClose={onClose}>
-      <DialogTitle>Detalles del Activo</DialogTitle>
-      <DialogContent>
-        {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}>
-            <CircularProgress />
-          </Box>
-        ) : error ? (
-          <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>
-        ) : activoDetails ? (
-          <Box>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>ID:</strong> {activoDetails.id}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Empresa ID:</strong> {activoDetails.empresaId}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Nombre:</strong> {activoDetails.nombre}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Código Serial:</strong> {activoDetails.codigoSerial || 'N/A'}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Referencia Placa:</strong> {activoDetails.referenciaPlaca || 'N/A'}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Descripción:</strong> {activoDetails.descripcion || 'N/A'}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Precio:</strong> ${activoDetails.precio.toLocaleString()}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Modalidad Renta:</strong> {activoDetails.modalidadRenta}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Mínimo Renta:</strong> {activoDetails.minimoRenta}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Categoría ID:</strong> {activoDetails.categoriaActivoId}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}><strong>Nombre Categoría:</strong> {activoDetails.categoriaName}</Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Imagen:</strong> {activoDetails.imagen?.url ? (
-                <a href={activoDetails.imagen.url} target="_blank" rel="noopener noreferrer">{activoDetails.imagen.url}</a>
-              ) : 'N/A'}
-            </Typography>
-          </Box>
-        ) : (
-          <Typography>No se encontraron detalles del activo.</Typography>
-        )}
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cerrar</Button>
-      </DialogActions>
-    </Dialog>
-  )
-}
 
 const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const [searchTerm, setSearchTerm] = useState('')
@@ -224,7 +133,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   }
 
 
-  //TODO: hacer que llame aqui
+  
   const handleEditActivo = (activo: Activo) => {
     setSelectedActivo(activo)
     setOpenEditDialog(true)
