@@ -30,23 +30,23 @@ export const GetUser = async params => {
   try {
     const response = await fetch(`${EmpresaApI}/Users/GetUser?usuarioid=${params}`, {
       method: 'GET'
-    });
+    })
 
     if (!response.ok) {
-      throw new Error(`Error HTTP: ${response.status}`);
+      throw new Error(`Error HTTP: ${response.status}`)
     }
-    
-    const text = await response.text();
+
+    const text = await response.text()
 
     if (!text) {
-      return null;
+      return null
     }
 
-    return JSON.parse(text);
+    return JSON.parse(text)
   } catch (error) {
-    throw new Error(`GetUser error: ${error.message}`);
+    throw new Error(`GetUser error: ${error.message}`)
   }
-};
+}
 
 export const GetRolesList = async params => {
   try {
@@ -77,6 +77,23 @@ export const GetRol = async params => {
     const response = await fetch(`${EmpresaApI}/Roles/GetRol?EmpresaID=${params.empresaId}&RolID=${params.RolId}`, {
       method: 'GET'
     })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const createNewRol = async params => {
+  try {
+    const response = await fetch(
+      `${EmpresaApI}/Roles/CreateNewRol?nombre=${params.nombre}&usuarioid=${params.usuarioid}&clienteid=${params.clienteid}&empresaid=${params.empresaid}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params.permisos)
+      }
+    )
 
     return response.json()
   } catch (error) {
@@ -251,16 +268,15 @@ export const CreateUsuario = async params => {
       throw new Error(`Error ${response.status}: ${errorText || response.statusText}`)
     }
 
-    const contentType = response.headers.get('content-type');
+    const contentType = response.headers.get('content-type')
 
     if (!contentType || !contentType.includes('application/json')) {
-      
-      const text = await response.text();
+      const text = await response.text()
 
-      throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${text}`);
+      throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${text}`)
     }
 
-    return await response.json(); // Parse as JSON instead of text
+    return await response.json() // Parse as JSON instead of text
   } catch (error) {
     throw new Error(`Error al crear el usuario: ${error.message}`)
   }
@@ -283,15 +299,15 @@ export const CreateUserByCliente = async params => {
       throw new Error(`Error ${response.status}: ${errorText || response.statusText}`)
     }
 
-    const contentType = response.headers.get('content-type');
+    const contentType = response.headers.get('content-type')
 
     if (!contentType || !contentType.includes('application/json')) {
-      const text = await response.text();
-      
-      throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${text}`);
+      const text = await response.text()
+
+      throw new Error(`Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${text}`)
     }
 
-    return await response.json(); // Parse as JSON
+    return await response.json() // Parse as JSON
   } catch (error) {
     throw new Error(`Error al crear el usuario: ${error.message}`)
   }
@@ -377,7 +393,7 @@ export const UpdateEmpresasLogo = async (params, empresaid) => {
         empresa: {
           empresaid: params.infoEmpresa[0].empresaid,
           ImagUrl: params.infoEmpresa[0].ImagUrl,
-          colorWeb: params.infoEmpresa[0].colorWeb,
+          colorWeb: params.infoEmpresa[0].colorWeb
         },
 
         principal: params.contactoprincipal[0],
@@ -391,8 +407,6 @@ export const UpdateEmpresasLogo = async (params, empresaid) => {
     throw new Error(error)
   }
 }
-
-
 
 // export const UpdateEmpresasEmpresaInfo = async params => {
 //   console.log(params.colorWeb, 'colores')

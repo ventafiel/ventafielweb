@@ -43,14 +43,13 @@ import { GetProducts, GetRol, DeleteRol } from '@/libs/MiEmpresaApi/UserList'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import type { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
+import { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
 import CreateRol from './CreateNewRol'
-import Accesoss from './RolesAccesos'
 
 // Util Imports
 
@@ -59,7 +58,8 @@ import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
+
+//import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
 import DialogConfigRoles from './DialogConfigRoles'
 
 declare module '@tanstack/table-core' {
@@ -143,13 +143,18 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
-  const [Accesos, SetAccesos] = useState([])
-  const [Roles, SetRoles] = useState([])
-  const [Productos, SetProductos] = useState<ProductoType | undefined>()
 
-  const OpenModalCreateNewUser = () => {
+  /*const [, SetAccesos] = useState([])
+  const [Roles, SetRoles] = useState([])
+  const [, SetProductos] = useState<ProductoType | undefined>()*/
+
+  /*const OpenModalCreateNewUser = () => {
     SetRoles([])
     SetViewModal(true)
+  }*/
+
+  const OpenCreateRol = () => {
+    SetViewAccesos(true)
   }
 
   const OncloseHandler = () => {
@@ -160,7 +165,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     SetViewAccesos(false)
   }
 
-  const HandlerAccesos = async (rolid: number) => {
+  /*const HandlerAccesos = async (rolid: number) => {
     const Params = {
       empresaId: Values.empresaId,
       RolId: rolid
@@ -173,7 +178,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     SetProductos(...[ProductosRequest])
     SetViewAccesos(true)
   }
-
+*/
   const HandlerDelete = async (row: any) => {
     const Params = { rolid: row.rolid, empresaId: Values.empresaId }
 
@@ -265,7 +270,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                        HandlerAccesos(row.original.rolid)
+                        //HandlerAccesos(row.original.rolid)
                       }
                     }
                   }
@@ -380,7 +385,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           <Button
             variant='contained'
             startIcon={<i className='tabler-plus' />}
-            onClick={OpenModalCreateNewUser}
+            onClick={() => { OpenCreateRol() }}
             className='is-full sm:is-auto step-29'
           >
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoRol}
