@@ -27,7 +27,7 @@ import DialogLocalidades from './Localidades/DialogLocalidades'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
-import { DeleteService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { DeleteMesas } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import Swal from 'sweetalert2'
 
 
@@ -64,10 +64,9 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   const handleEliminar = () => {
-
     const params = {
-      ServicioId: data.Id,
-      EmpresaId: infoUSer.empresaId
+      ServicioId: data.id,
+      EmpresaId: infoUSer.empresaId,
     }
 
     Swal.fire({
@@ -76,29 +75,34 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       icon: 'question',
       showCancelButton: true,
       preConfirm: async () => {
-        await DeleteService(params)
-          .then(resp => {
-            if (resp) {
-              Swal.fire({
-                text: 'Servicio Eliminado correctamente',
-                icon: 'success',
-              }).then(() => {
-                if (finish != undefined) {
-                  finish(true)
-                }
+        try {
+          const result = await DeleteMesas(params)
 
-                handleClose()
-              })
-            }
-            else
-              Swal.fire({
-                text: 'No se ha Podido Eliminar este Servicio',
-                icon: 'error'
-              })
+          if (result) {
+            Swal.fire({
+              text: 'Servicio Eliminado correctamente',
+              icon: 'success',
+            }).then(() => {
+              if (finish != undefined) {
+                finish(true)
+              }
+
+              handleClose()
+
+              // Refresh the parent component's data
+              if (finish) {
+                finish(true)
+              }
+            })
+          }
+        } catch (error) {
+          Swal.fire({
+            text: 'No se ha Podido Eliminar este Servicio',
+            icon: 'error'
           })
+        }
       }
     })
-
   }
 
   useEffect(() => {
