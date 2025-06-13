@@ -161,38 +161,38 @@ export const CreateReservacion_Personal = async params => {
   }
 }
 
-export const  UpdateReservacion_Personal = async params => {
+export const UpdateReservacion_Personal = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
+    // Primero hacer el fetch y guardar la respuesta
+    const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservas`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         title: params.title,
-        empresaid: params.empresaid,
-        tipoNegocio: params.tipoNegocio,
-        Articulo: params.Articulo,
-        description: params.description,
-        startDate: params.startDate,
-        endDate: params.endDate,
-        allDay: params.allDay,
-        EventTypeBool: params.EventType,
-        executed: params.executed,
-        isEnable: params.isEnable,
-        reservacion_Personal: {
-          empresaID: params.empresaid,
-          title: params.title,
-          descripcion: params.description,
-          operador: {
-            id: params.Articulo
-          }
-        },
-        UsuarioId: params.usuarioId
+        StartDate: params.startDate,   
+        EndDate: params.endDate,        
+        AllDay: params.allDay,         
+        Description: params.description,
+        eventType: params.EventType,    
+        Id: params.reservacionId,            
+        Empresaid: params.empresaId
       })
-    })
+    });
+
+     if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    return { success: true, data }; 
+
+
   } catch (error) {
-    throw new Error(error)
+   
+    throw new Error(`No se pudo actualizar la reservación: ${error.message}`);
   }
 }
 
@@ -272,7 +272,8 @@ export const UpdateReservacionDisponible = async params => {
     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify({
         Id: params.Id,
