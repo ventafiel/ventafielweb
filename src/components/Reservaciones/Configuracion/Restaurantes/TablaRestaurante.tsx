@@ -93,11 +93,17 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
   // States
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
   const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>([])
+
+  const refreshData = async () => {
+    const dataRequest = await GetReservaciones_Disponible(InfoUser.empresaId)
+    
+    setData(dataRequest)
+    setInitialData(dataRequest)
+  }
 
   const UpdateStatus = async (row: any) => {
     const params = {
@@ -108,9 +114,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
     await UpdateReservacionDisponibleStatus(params)
 
-    const dataRequest = await GetReservaciones_Disponible(params.empresaid)
-
-    setData(dataRequest)
+    await refreshData()
   }
 
   useEffect(() => {
@@ -125,7 +129,12 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       columnHelper.accessor('editar', {
         header: 'Acciones',
         cell: ({ row }) => (
-          <EditDeleteDropdown tipoNegocio={'restaurante'} data={row.original} title='Editar Articulo' />
+          <EditDeleteDropdown 
+            tipoNegocio={'restaurante'} 
+            data={row.original} 
+            title='Editar Articulo' 
+            finish={refreshData}
+          />
         )
       }),
       columnHelper.accessor('nombre', {

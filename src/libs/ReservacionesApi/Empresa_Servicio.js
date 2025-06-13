@@ -182,3 +182,18 @@ export const DeleteService = async params => {
     throw new Error(error)
   }
 }
+
+
+export const DeleteMesas = async params =>{
+  try{
+    await fetch(`${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    return true
+  }catch(error){
+    throw new Error(error)
+  }
+}
