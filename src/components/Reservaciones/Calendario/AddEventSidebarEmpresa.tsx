@@ -29,7 +29,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservacion_Personal, DeleteReservasRequest, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservacion_Personal,DeleteReservasRequest,UpdateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -157,6 +157,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const [VisibleUpdateSuccessAlert, SetVisibleUpdateSuccessAlert] = useState(false)
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
 
   const params = useParams()
@@ -196,6 +197,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     const Articulovalues = Servicio.servicios?.find(x => x.Id == event?.eventId)
     const Operadoress = Operador.operadores?.filter(x => x.ServicioId == event?.eventId)
 
+    
     if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
 
     // "convierte las fechas de inicio y fin a un objeto Date"
@@ -232,6 +234,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     handleAddEventSidebarToggle()
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
+    SetVisibleUpdateSuccessAlert(false)
     setCurrentStep(5)
   }
 
@@ -279,6 +282,63 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     location.reload()
   }
 
+// Agregar esta función después de handleCreate
+const handleUpdate = async () => {
+  if (!calendars.selectedEvent) return;
+
+  const params = {
+    reservacionId: parseInt(calendars.selectedEvent.id), // ID de la reservación a actualizar
+    empresaId: InfoUser.empresaId,
+    tipoNegocio: TipoNegocios,
+    title: formData.title,
+    Articulo: formData.articulo,
+    startDate: FormateDate(formData.StartDate),
+    endDate: FormateDate(formData.EndDate),
+    description: formData.description,
+    EventType: formData.EventType.toString(),
+    allDay: formData.allDay,
+    QTY: formData.QTY,
+    price: parseFloat(formData.price.toString() + '.00'),
+    executed: false,
+    isEnable: true,
+    total: parseFloat(formData.price.toString() + '.00'),
+    usuarioId: InfoUser.usuarioid
+  }
+
+  try {
+   const result = await UpdateReservacion_Personal(params)
+
+   
+    if (result.success) {
+      // Mostrar mensaje de éxito
+      SetVisibleUpdateSuccessAlert(true)
+      
+      // Ocultar después de 3 segundos y recargar
+      setTimeout(() => {
+        SetVisibleUpdateSuccessAlert(false)
+        calendarApi.refetchEvents()
+        handleSidebarClose()
+        location.reload()
+      },3000)
+    }
+  } catch (error) {
+    throw Error("no pudo actualizar")
+    
+  }
+}
+
+// Modificar la función que maneja el submit
+const handleFormSubmit = async () => {
+  if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
+    // Si hay un evento seleccionado, actualizar
+    await handleUpdate()
+  } else {
+    // Si no hay evento seleccionado, crear uno nuevo
+    await handleCreate()
+  }
+}
+
+
   const RenderSidebarFooter = () => {
     return (
       <div className='flex gap-4'>
@@ -286,9 +346,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
           Reset
         </Button>
 
-        <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
-          Save
-        </Button>
+          <Button 
+        type='submit' 
+        variant='contained' 
+        disabled={VisibleTrueAlert == false}
+      >
+        {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Update' : 'Save'}
+      </Button>
       </div>
     )
   }
@@ -314,11 +378,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   }
 
   const alert = () => {
-    if (VisibleFalseAlert) {
-      return <Alert severity='error'>Reservacion no Disponible</Alert>
-    } else if (VisibleTrueAlert) {
-      return <Alert severity='success'>Reservacion Disponible</Alert>
-    }
+    if (VisibleUpdateSuccessAlert) {
+    return <Alert severity='success'>Se actualizó correctamente</Alert>
+  } else if (VisibleFalseAlert) {
+    return <Alert severity='error'>Reservacion no Disponible</Alert>
+  } else if (VisibleTrueAlert) {
+    return <Alert severity='success'>Reservacion Disponible</Alert>
+  }
   }
 
   const availability = () => {
@@ -399,7 +465,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
           : { options: { wheelPropagation: false, suppressScrollX: true } })}
       >
         <Box className='sidebar-body plb-5 pli-6 step-5'>
-          <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
+          <form onSubmit={handleSubmit(handleFormSubmit)} autoComplete='off' className='flex flex-col gap-6'>
             <CustomTextField
               label={'titulo'} //TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
               fullWidth
