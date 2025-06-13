@@ -37,13 +37,13 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import { GetProducts, GetRol, DeleteRol } from '@/libs/MiEmpresaApi/UserList'
+import { /*GetProducts, GetRol,*/ DeleteRol } from '@/libs/MiEmpresaApi/UserList'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import type { ThemeColor } from '@core/types'
-import { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
+import type { Roles } from '@/types/apps/MiEmpresa/RolesTypes'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
@@ -143,10 +143,13 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
+  const [isEdit, setIsEdit] = useState(false)
+  const [rolid, setRolid] = useState<number>(0)
 
-  /*const [, SetAccesos] = useState([])
-  const [Roles, SetRoles] = useState([])
-  const [, SetProductos] = useState<ProductoType | undefined>()*/
+  // const [, SetAccesos] = useState([])
+  const [Roles,] = useState([])
+
+  //const [, SetProductos] = useState<ProductoType | undefined>()
 
   /*const OpenModalCreateNewUser = () => {
     SetRoles([])
@@ -177,22 +180,22 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
     SetViewAccesos(true)
-  }
-*/
+  }*/
+
   const HandlerDelete = async (row: any) => {
     const Params = { rolid: row.rolid, empresaId: Values.empresaId }
 
     await DeleteRol(Params).then(() => Refrescardata())
   }
 
-  const HandlerRol = async (row: any) => {
+  /*const HandlerRol = async (row: any) => {
     const Params: any = {
       Rol: [{ rolid: row.rolid, nombre: row.nombre }]
     }
-
+ 
     SetRoles(...[Params])
     SetViewModal(true)
-  }
+  }*/
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -244,7 +247,9 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                        HandlerRol(row.original)
+                        setIsEdit(true)
+                        setRolid(row.original.rolid)
+                        SetViewAccesos(true)
                       }
                     }
                   },
@@ -358,8 +363,8 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   //   }, [pais, UserTerminalesData, setData])
 
   return (
-    <Card>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+    <Card className='overflow-x-hidden'>
+      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4 overflow-x-hidden'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
             <DebouncedInput
@@ -392,7 +397,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           </Button>
         </div>
       </CardContent>
-      <div className='overflow-x-auto'>
+      <div >
         <table className={tableStyles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -456,7 +461,9 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
         <DialogConfigRoles
           open={ViewAccesos}
+          isEdit={isEdit}
           handleClose={OncloseHandlerAccesos}
+          rolid={rolid}
         />
         {/* <Accesoss
           open={ViewAccesos}

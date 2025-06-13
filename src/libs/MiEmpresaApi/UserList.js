@@ -101,6 +101,21 @@ export const createNewRol = async params => {
   }
 }
 
+export const GetRolPermiso = async params => {
+  try {
+    const response = await fetch(
+      `${EmpresaApI}/Roles/GetRolAccesos?rolid=${params.rolid}&empresaid=${params.empresaid}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetRolByCliente = async params => {
   try {
     const response = await fetch(

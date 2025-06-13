@@ -1,6 +1,6 @@
 import CustomTextField from '@/@core/components/mui/TextField'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
-import { createNewRol } from '@/libs/MiEmpresaApi/UserList'
+import { createNewRol, GetRolPermiso } from '@/libs/MiEmpresaApi/UserList'
 import type { Accesos, Modulo, ModulosPermiso, opcionesDto, Submodulos } from '@/types/apps/MiEmpresa/RolesTypes'
 import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
@@ -9,6 +9,8 @@ import React, { useEffect, useState } from 'react'
 type Props = {
   open: boolean
   handleClose: () => void
+  isEdit?: boolean
+  rolid?: number
 }
 
 type newRol = {
@@ -19,7 +21,10 @@ type newRol = {
   permisos: Array<ModulosPermiso>
 }
 
-const DialogConfigRoles = ({ open, handleClose }: Props) => {
+const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
+  //IsEdit
+  const [dataRol, setDataRol] = useState<ModulosPermiso[]>([])
+
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const { modulos } = valor as { modulos: Modulo[] }
   const [currentModule, setCurrentModule] = useState<number>(modulos.length > 0 ? modulos[0].moduloid : 0)
@@ -94,6 +99,91 @@ const DialogConfigRoles = ({ open, handleClose }: Props) => {
       // Poner alert de muiii
     }
   }
+
+  const GetRolPermisos = async () => {
+    if (isEdit && rolid && rolid !== 0) {
+
+      try {
+        const rolData = await GetRolPermiso({
+          rolid: rolid ?? 0,
+          empresaid: valor.empresaId
+        });
+
+        if (rolData) {
+          setDataRol(rolData);
+
+          // Procesar los permisos para establecer los checkboxes
+          const submodulosWithAccesos: Submodulos[] = []
+
+          rolData.forEach((modulo: ModulosPermiso) => {
+            modulo.submodulos.forEach((submodulo: Submodulos) => {
+              // Encontrar el submódulo actual en la lista de módulos para obtener el nombre
+              const moduloInfo = modulos.find(m => m.moduloid === modulo.moduloid)
+              let submoduloNombre = submodulo.nombre
+
+              if (moduloInfo) {
+                const opciones = Array.isArray(moduloInfo.opcionesDto)
+                  ? moduloInfo.opcionesDto
+                  : [moduloInfo.opcionesDto]
+
+                const submoduloInfo = opciones.find(opt => opt.submoduloid === submodulo.submoduloid)
+
+                if (submoduloInfo?.nombre) {
+                  submoduloNombre = submoduloInfo.nombre
+                }
+              }
+
+              // Crear el array de accesos con todos los accesos posibles
+              const accesosCompletos = accesos.map(acceso => {
+                const accesoExistente = submodulo.accesos.find(a => a.accesoid === acceso.accesoid)
+
+
+                return {
+                  ...acceso,
+                  isActive: accesoExistente ? accesoExistente.isActive : false
+                }
+              })
+
+              // Solo agregar si tiene al menos un acceso activo
+              const tieneAccesosActivos = accesosCompletos.some(a => a.isActive)
+
+              if (tieneAccesosActivos) {
+                submodulosWithAccesos.push({
+                  submoduloid: submodulo.submoduloid,
+                  nombre: submoduloNombre,
+                  accesos: accesosCompletos
+                })
+              }
+            })
+          })
+
+          setNrSubmodulos(submodulosWithAccesos)
+        }
+      } catch (error) {
+        console.error('Error loading role permissions:', error)
+      }
+    }
+  }
+
+  // Reset form when dialog opens/closes
+  useEffect(() => {
+    if (open) {
+      if (isEdit && rolid && rolid !== 0) {
+        GetRolPermisos()
+      } else {
+        // Reset for new role
+        setNewRole({
+          rolid: 0,
+          nombre: '',
+          usuarioid: valor.usuarioid,
+          empresaid: valor.empresaId,
+          permisos: []
+        })
+        setNrSubmodulos([])
+        setDataRol([])
+      }
+    }
+  }, [open, isEdit, rolid])
 
   const handleCheckbox = (submoduloid: number, accesoid: number) => {
     setNrSubmodulos(prev => {
@@ -185,17 +275,18 @@ const DialogConfigRoles = ({ open, handleClose }: Props) => {
               Nombre del rol
             </Typography>
             <CustomTextField
+              disabled={isEdit}
               required
               inputProps={{ minLength: 1 }}
               placeholder="Ingrese un nombre para el rol"
               fullWidth
-              value={newRole.nombre}
+              value={(isEdit ? dataRol[0]?.nombre : newRole.nombre) || ''}
               onChange={e => setNewRole({ ...newRole, nombre: e.target.value })}
             />
           </Box>
 
           <Box mb={3}>
-            <Typography variant="subtitle1" gutterBottom>
+            <Typography variant="h5" gutterBottom>
               Módulos
             </Typography>
             <Box display="flex" alignItems="center" justifyContent="center" mb={2}>
