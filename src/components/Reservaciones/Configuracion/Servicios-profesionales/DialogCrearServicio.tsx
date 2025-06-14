@@ -25,7 +25,7 @@ import { useAtom } from 'jotai'
 import { serviciosActualizar } from './atom'
 
 
-type UnidadTiempo = 'dias' | 'horas' | 'minutos'
+type UnidadTiempo = |'Años'|'Meses'| 'dias' | 'horas' | 'minutos'
 
 
 type RoleDialogProps = {
@@ -179,7 +179,9 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                   fullWidth
                   value={formData?.Unidad}
                   onChange={(e) => setFormData({ ...formData, Unidad: e.target.value as UnidadTiempo })}
-                >
+                > 
+                  <MenuItem value="año">Año</MenuItem>
+                  <MenuItem value="Meses">Meses</MenuItem>
                   <MenuItem value="dias">Dias</MenuItem>
                   <MenuItem value="horas">Horas</MenuItem>
                   <MenuItem value="minutos">Minutos</MenuItem>
@@ -212,11 +214,11 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
             </Grid>
           </DialogContent>
           <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-            <Button variant='contained' type='submit' onClick={handlerSubmite}>
-              {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonGuardar}
-            </Button>
             <Button variant='tonal' type='reset' color='secondary' onClick={handleClose}>
               {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCancelar}
+            </Button>
+            <Button variant='contained' type='submit' onClick={handlerSubmite}>
+              {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonGuardar}
             </Button>
           </DialogActions>
         </form>
