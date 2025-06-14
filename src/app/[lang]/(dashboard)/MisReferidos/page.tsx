@@ -1,10 +1,11 @@
 'use client'
 
+import TableMisReferidos from '@/components/MisReferidosComponents/TableMisReferidos'
 import React from 'react'
 
 
 export default function MisReferidos() {
     return (
-        <h1>hola</h1>
+        <TableMisReferidos />
     )
 }
