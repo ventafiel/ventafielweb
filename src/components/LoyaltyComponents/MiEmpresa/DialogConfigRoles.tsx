@@ -74,7 +74,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
           ...s,
           accesos: s.accesos.filter(a => a.isActive).map(a => ({
             ...a,
-            acciones: [{ accionid: 0, nombre: '0', isActive: true }]
+            acciones: a.acciones.filter(ac => ac.isActive).map(ac => ({
+              ...ac
+            }))
           }))
         }))
       }
@@ -93,6 +95,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
         empresaid: newRole.empresaid,
         permisos: permisos
       });
+
       handleClose()
 
     } catch (error) {
@@ -112,12 +115,11 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
         if (rolData) {
           setDataRol(rolData);
 
-          // Procesar los permisos para establecer los checkboxes
           const submodulosWithAccesos: Submodulos[] = []
 
           rolData.forEach((modulo: ModulosPermiso) => {
             modulo.submodulos.forEach((submodulo: Submodulos) => {
-              // Encontrar el submódulo actual en la lista de módulos para obtener el nombre
+
               const moduloInfo = modulos.find(m => m.moduloid === modulo.moduloid)
               let submoduloNombre = submodulo.nombre
 
@@ -133,10 +135,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
                 }
               }
 
-              // Crear el array de accesos con todos los accesos posibles
               const accesosCompletos = accesos.map(acceso => {
                 const accesoExistente = submodulo.accesos.find(a => a.accesoid === acceso.accesoid)
-
 
                 return {
                   ...acceso,
@@ -144,7 +144,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
                 }
               })
 
-              // Solo agregar si tiene al menos un acceso activo
               const tieneAccesosActivos = accesosCompletos.some(a => a.isActive)
 
               if (tieneAccesosActivos) {
@@ -165,13 +164,11 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
     }
   }
 
-  // Reset form when dialog opens/closes
   useEffect(() => {
     if (open) {
       if (isEdit && rolid && rolid !== 0) {
         GetRolPermisos()
       } else {
-        // Reset for new role
         setNewRole({
           rolid: 0,
           nombre: '',
@@ -275,7 +272,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
               Nombre del rol
             </Typography>
             <CustomTextField
-              disabled={isEdit}
               required
               inputProps={{ minLength: 1 }}
               placeholder="Ingrese un nombre para el rol"
