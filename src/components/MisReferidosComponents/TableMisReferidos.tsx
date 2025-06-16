@@ -11,6 +11,7 @@ import type { MisReferidosType } from '@/types/apps/MisReferidosType/MisReferido
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
+import CreateRefDialog from './CreateRefDialog'
 
 
 
@@ -29,6 +30,8 @@ const TableMisReferidos = () => {
 
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState<MisReferidosType[]>([])
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
 
     useEffect(() => { }, [])
 
@@ -59,74 +62,74 @@ const TableMisReferidos = () => {
                 )
             },
 
-            columnHelper.accessor('cliente', {
+            columnHelper.accessor('referido', {
                 header: 'Numero',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.cliente}
+                                {row.original.referido}
                             </Typography>
                             {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('estado', {
-                header: 'Estado',
+            columnHelper.accessor('telefono', {
+                header: 'Telefono',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.estado}
+                                {row.original.telefono}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('fecha', {
-                header: 'Fecha',
+            columnHelper.accessor('correo', {
+                header: 'Correo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.fecha ? row.original.fecha.split('T')[0] : ''}
+                                {row.original.correo}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('monto', {
-                header: 'Monto',
+            columnHelper.accessor('UsuarioName', {
+                header: 'Usuario',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.monto}
+                                {row.original.UsuarioName}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('comision', {
-                header: 'Comision',
+            columnHelper.accessor('UsuarioCorreo', {
+                header: 'Correo',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.comision}
+                                {row.original.UsuarioCorreo}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('pago', {
-                header: 'Pago',
+            columnHelper.accessor('foto', {
+                header: 'Foto',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.pago}
+                                {row.original.foto}
                             </Typography>
                         </div>
                     </div>
@@ -171,16 +174,28 @@ const TableMisReferidos = () => {
     const [page] = useState(1)
 
     const [total, setTotal] = useState(0)
+    const [create, setCreate] = useState<boolean>(false)
 
+
+    const handleOnClick = () => {
+        setCreate(true)
+      }
+    
+      const handleClose = () => {
+        setCreate(false)
+      }
+      
 
 
     const fetchData = async () => {
-        try {           
-            // const filtrosCopy = { ...filtros };
+        try {
+            setLoading(true)
+            setError(null)
+            
+            const response = await GetMisReferidos(params.empresaId)
 
-            const response = await GetMisReferidos(params.empresaId);
 
-            if (!response || !response.misReferidos) {
+            if (response.length === 0) {
                 setData([]);
                 setTotal(0);
 
@@ -188,12 +203,15 @@ const TableMisReferidos = () => {
 
             }
 
-            setData(response.misReferidos as MisReferidosType[]);
+            setData(response as MisReferidosType[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
-            console.error("Error fetching data:", err);
-            setData([]);
-            setTotal(0);
+            console.error("Error fetching data:", err)
+            setError(err instanceof Error ? err.message : 'Error al obtener los datos')
+            setData([])
+            setTotal(0)
+        } finally {
+            setLoading(false)
         }
     };
 
@@ -220,12 +238,24 @@ const TableMisReferidos = () => {
 
     return (
         <div>
-           
+            <CreateRefDialog
+                open={create}
+                onClose={handleClose}
+                Refrescardata={fetchData}
+                usuarioId={params.usuarioId}
+                empresaid={params.empresaId}
+            />
+
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
                         Mis Referidos
                     </Typography>
+                    {error && (
+                        <Typography color="error" className="mt-2">
+                            {error}
+                        </Typography>
+                    )}
                 </CardContent>
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
@@ -324,10 +354,12 @@ const TableMisReferidos = () => {
 
                         <Button
                             variant='contained'
-                            onClick={fetchData}
+                            onClick={handleOnClick}
                         >
-                            Buscar
+                            Agregar Referido
                         </Button>
+
+                        
                         <Buttonexport data={data} />
                     </div>
                 </CardContent>
@@ -364,13 +396,13 @@ const TableMisReferidos = () => {
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {data.length === 0 ? (
+                                        {loading ? (
+                                            <CircularProgress disableShrink />
+                                        ) : data.length === 0 ? (
                                             <Typography variant='h6' color='textSecondary'>
                                                 NO DATA FOUND
                                             </Typography>
-                                        ) : (
-                                            <CircularProgress disableShrink />
-                                        )}
+                                        ) : null}
                                     </td>
                                 </tr>
                             </tbody>

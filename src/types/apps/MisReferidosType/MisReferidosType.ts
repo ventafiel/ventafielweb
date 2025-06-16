@@ -1,9 +1,23 @@
 export type MisReferidosType = {
-    clienteid: number
-    estado: string
-    cliente: string
+    Id: number
+    referido: string
+    telefono: string
+    correo: string
     fecha: string
-    monto: number
-    comision: number
-    pago: number
+    UsuarioName: string
+    UsuarioCorreo: string
+    foto: string
+    completado: boolean
+    codigo: string
+  }
+
+
+  export type ReferidoFormData = {
+  nombre: string
+  telefono: string
+  correo: string
+  completado: boolean
+  usuarioId: number
+  empresaid: number
+  codigo: string
 }
