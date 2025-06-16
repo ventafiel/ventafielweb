@@ -13,3 +13,21 @@ export const GetMisReferidos = async params => {
       throw new error(error)
     }
   }
+
+
+
+export const CreateReferido = async (params) => {
+    try{
+        const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferido`,{
+           method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+            body: JSON.stringify(params)
+        })
+        
+        return response.json()
+    }catch(error){
+        throw new error(error)
+    }
+}
