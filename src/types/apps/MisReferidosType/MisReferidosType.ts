@@ -16,7 +16,7 @@ export type MisReferidosType = {
   nombre: string
   telefono: string
   correo: string
-  completado: boolean
+  completado: number
   usuarioId: number
   empresaid: number
   codigo: string

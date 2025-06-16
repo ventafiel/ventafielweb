@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField} from '@mui/material'
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, TextField} from '@mui/material'
 import { useState } from 'react'
 import type {ReferidoFormData}  from '@/types/apps/MisReferidosType/MisReferidosType'
 import { CreateReferido } from '@/libs/MisReferidosApi/ReferidosRequest'
@@ -22,7 +22,7 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
     nombre: '',
     telefono: '',
     correo: '',
-    completado: false,
+    completado: 0,
     usuarioId,
     empresaid,
     codigo: ''
@@ -54,8 +54,9 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
             <TextField
               fullWidth
               label="Cliente ID"
-              name="clienteId"
-              type="number"
+              name="Nombre"
+              type="string"
+              placeholder="Nombre del Cliente"
               value={formData.nombre}
               onChange={handleChange}
             />
@@ -63,9 +64,10 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
-              label="Activo ID"
-              name="activoId"
-              type="number"
+              label="Telefono"
+              name="telefono"
+              type="string"
+              placeholder="Telefono del Cliente"
               value={formData.telefono}
               onChange={handleChange}
             />
@@ -75,20 +77,10 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
-              label="Monto"
-              name="monto"
-              type="number"
+              label="Correo"
+              name="correo"
+              type="string"
               value={formData.correo}
-              onChange={handleChange}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Descuento"
-              name="descuento"
-              type="number"
-              value={formData.completado}
               onChange={handleChange}
             />
           </Grid>
@@ -97,8 +89,8 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
-              label="Factura"
-              name="factura"
+              label="usuarioId"
+              name="usuarioId"
               value={formData.usuarioId}
               onChange={handleChange}
             />
@@ -112,29 +104,31 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
               onChange={handleChange}
             />
           </Grid>
-          {/* <Grid item xs={12} sm={6}>
+          <Grid item xs={12} sm={6}>
             <TextField
-              select
-              fullWidth
-              label="Estatus"
-              name="status"
-              value={formData.empresaid}
-              onChange={handleChange}
-            >
-              <MenuItem value="PENDIENTE">PENDIENTE</MenuItem>
-              <MenuItem value="RESERVADA">RESERVADA</MenuItem>
-            </TextField>
-          </Grid> */}
+                select
+                fullWidth
+                label="Completado"
+                name="completado"
+                value={formData.completado}
+                onChange={handleChange}
+                >
+                <MenuItem value={1}>
+                    {1 === formData.completado ? 'Sí' : 'Sí'}
+                </MenuItem>
+                <MenuItem value={0}>
+                    {0 === formData.completado ? 'No' : 'No'}
+                </MenuItem>
+                </TextField>
+          </Grid>
 
           {/* Notas */}
 
           <Grid item xs={12}>
             <TextField
               fullWidth
-              label="Notas"
-              name="notes"
-              multiline
-              rows={4}
+              label="codigo"
+              name="codigo"
               value={formData.codigo}
               onChange={handleChange}
             />
