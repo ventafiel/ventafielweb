@@ -1,4 +1,5 @@
 export type ProspectosTableTypes = {
+  appName?: string
   id?: number
   name?: string
   phoneNumber?: string

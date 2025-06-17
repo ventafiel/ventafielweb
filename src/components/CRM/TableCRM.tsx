@@ -66,6 +66,7 @@ import { ProspectContactCode } from './AppModule/Atoms';
 import { AppFromCRM } from './Atom';
 
 
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>;
@@ -232,7 +233,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
 
 
-
+ 
 
   useEffect(() => {
     setIsLoading(true);
@@ -430,7 +431,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Editar',
+                  text: 'Editar', 
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -450,9 +451,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                       } else {
                         setAppFromCRM({
                           fromCRM: true,
-                          search: String(row.original.companyName)
+                          search: String(row.original.appName)
                         })
-                        router.push('/AppModule')
+                        router.push('/AppModule') 
                       }
 
                     }
@@ -466,8 +467,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                     onClick: async () => {
                       handleClickOpen(row.original, 1);
                     }
-                  }
-                },
+                  } 
+                }, 
                 ...(
                   userInfo.correo == "abalaguer@tennosbusiness.com" ? [
                     {
