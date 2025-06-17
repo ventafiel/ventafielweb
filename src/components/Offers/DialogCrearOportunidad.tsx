@@ -120,11 +120,10 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
     onDrop: (acceptedFiles: File[]) => {
-      console.log('imagen length: ', img.length)
-      console.log('tipo contenido: ', tipoContentido)
+   
 
       if (typeId == 1) {
-        console.log('llegue')
+       
         setTipoContentido(img.length > 0 && tipoContentido != 'onlyImage' ? 'youtube' : 'onlyImage')
       } else {
         setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
@@ -138,7 +137,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     },
     onDropRejected: () => {
       setIsEdited(false)
-      console.log('Estre aqui no bultoooo ni paquete')
+      
       toast.error('You can only upload 2 files & maximum size of 50 MB.', {
         autoClose: 3000
       })
@@ -199,7 +198,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
   const handlerVision = (event: any) => async () => {
     event.preventDefault()
     SetUpFile('none')
-    console.log(UpFile, 'asdasd')
+  
     await UploadFile()
   }
 
@@ -320,8 +319,6 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     img2: finalImg2,
     estado: 'ACT'
   }
-
-  console.log('request ', request)
 
   if (typeId == 0) {
     await InsertOffert(request)
