@@ -86,14 +86,20 @@ export const GetRol = async params => {
 
 export const createNewRol = async params => {
   try {
-    const response = await fetch(
-      `${EmpresaApI}/Roles/CreateNewRol?nombre=${params.nombre}&usuarioid=${params.usuarioid}&clienteid=${params.clienteid}&empresaid=${params.empresaid}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params.permisos)
-      }
-    )
+    const response = await fetch(`${EmpresaApI}/Roles/CreateNewRol`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre: params.nombre,
+        usuarioid: params.usuarioid,
+        clienteid: params.clienteid,
+        empresaid: params.empresaid,
+        rol: params.rol,
+        isEdit: params.isEdit,
+        permisos: params.permisos,
+        delPermisos: params.delPermisos
+      })
+    })
 
     return response.json()
   } catch (error) {

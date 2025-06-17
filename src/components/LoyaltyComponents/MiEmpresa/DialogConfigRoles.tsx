@@ -21,9 +21,17 @@ type newRol = {
   permisos: Array<ModulosPermiso>
 }
 
-const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
+type Permiso = {
+  nombre: string
+  permisoid: number
+  submoduloid: number
+  accesoid: number
+  accionid: number | null
+  moduloid: number
+}
+
+const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) => {
   //IsEdit
-  const [dataRol, setDataRol] = useState<ModulosPermiso[]>([])
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const { modulos } = valor as { modulos: Modulo[] }
@@ -31,6 +39,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
   const [currentPage, setCurrentPage] = useState<number>(0)
   const [submodulos, setSubmodulos] = useState<opcionesDto[]>([])
   const [nrSubmodulos, setNrSubmodulos] = useState<Submodulos[]>([])
+
+  const [iniPermisos, setIniPermisos] = useState<Permiso[]>([])
 
   const [accesos] = useState<Accesos[]>(
     [
@@ -87,77 +97,94 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
       return
     }
 
+
+    const deletedPermisoids: number[] = []
+
+    if (isEdit && iniPermisos.length > 0) {
+      iniPermisos.forEach(iniPermiso => {
+        const stillExists = nrSubmodulos.some(nrSub =>
+          nrSub.submoduloid === iniPermiso.submoduloid &&
+          nrSub.accesos.some(acc => acc.accesoid === iniPermiso.accesoid && acc.isActive)
+        )
+
+        if (!stillExists) {
+          deletedPermisoids.push(iniPermiso.permisoid)
+        }
+      })
+    }
+
     try {
       await createNewRol({
         nombre: newRole.nombre,
         usuarioid: newRole.usuarioid,
         clienteid: valor.clienteId,
         empresaid: newRole.empresaid,
-        permisos: permisos
-      });
-
-      handleClose()
+        permisos: permisos,
+        rol: rolid ?? 0,
+        isEdit: isEdit,
+        delPermisos: deletedPermisoids
+      }).then(() => {
+        handleClose()
+      })
 
     } catch (error) {
+      handleClose()
+
       // Poner alert de muiii
     }
   }
 
   const GetRolPermisos = async () => {
     if (isEdit && rolid && rolid !== 0) {
-
       try {
         const rolData = await GetRolPermiso({
           rolid: rolid ?? 0,
           empresaid: valor.empresaId
         });
 
-        if (rolData) {
-          setDataRol(rolData);
-
-          const submodulosWithAccesos: Submodulos[] = []
-
-          rolData.forEach((modulo: ModulosPermiso) => {
-            modulo.submodulos.forEach((submodulo: Submodulos) => {
-
-              const moduloInfo = modulos.find(m => m.moduloid === modulo.moduloid)
-              let submoduloNombre = submodulo.nombre
-
-              if (moduloInfo) {
-                const opciones = Array.isArray(moduloInfo.opcionesDto)
-                  ? moduloInfo.opcionesDto
-                  : [moduloInfo.opcionesDto]
-
-                const submoduloInfo = opciones.find(opt => opt.submoduloid === submodulo.submoduloid)
-
-                if (submoduloInfo?.nombre) {
-                  submoduloNombre = submoduloInfo.nombre
-                }
-              }
-
-              const accesosCompletos = accesos.map(acceso => {
-                const accesoExistente = submodulo.accesos.find(a => a.accesoid === acceso.accesoid)
-
-                return {
-                  ...acceso,
-                  isActive: accesoExistente ? accesoExistente.isActive : false
-                }
-              })
-
-              const tieneAccesosActivos = accesosCompletos.some(a => a.isActive)
-
-              if (tieneAccesosActivos) {
-                submodulosWithAccesos.push({
-                  submoduloid: submodulo.submoduloid,
-                  nombre: submoduloNombre,
-                  accesos: accesosCompletos
-                })
-              }
-            })
-          })
-
-          setNrSubmodulos(submodulosWithAccesos)
+        if (rolData.length > 0) {
+          setIniPermisos(rolData);
+          setNewRole(prev => ({
+            ...prev,
+            nombre: rolData[0].nombre
+          }));
         }
+
+        const submodulosMap = new Map<number, Submodulos>();
+
+        rolData.forEach((item: Permiso) => {
+          const { submoduloid, accesoid } = item;
+
+          const submoduloInfo = modulos.flatMap(m =>
+            Array.isArray(m.opcionesDto) ? m.opcionesDto : [m.opcionesDto]
+          ).find(s => s.submoduloid === submoduloid);
+
+          if (!submodulosMap.has(submoduloid)) {
+            submodulosMap.set(submoduloid, {
+              submoduloid,
+              nombre: submoduloInfo?.nombre ?? '',
+              accesos: accesos.map(a => ({
+                ...a,
+                isActive: a.accesoid === accesoid
+              }))
+            });
+          } else {
+            const existingSubmodulo = submodulosMap.get(submoduloid)!;
+
+            const updatedAccesos = existingSubmodulo.accesos.map(a => ({
+              ...a,
+              isActive: a.isActive || a.accesoid === accesoid
+            }));
+
+            submodulosMap.set(submoduloid, {
+              ...existingSubmodulo,
+              accesos: updatedAccesos
+            });
+          }
+        });
+
+        setNrSubmodulos(Array.from(submodulosMap.values()));
+
       } catch (error) {
         console.error('Error loading role permissions:', error)
       }
@@ -177,7 +204,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
           permisos: []
         })
         setNrSubmodulos([])
-        setDataRol([])
       }
     }
   }, [open, isEdit, rolid])
@@ -232,7 +258,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
     }
   }, [currentModule])
 
-  // Initialize with first module when dialog opens
   useEffect(() => {
     if (open && modulos.length > 0 && currentModule === 0) {
       setCurrentModule(modulos[0].moduloid)
@@ -276,7 +301,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit, rolid }: Props) => {
               inputProps={{ minLength: 1 }}
               placeholder="Ingrese un nombre para el rol"
               fullWidth
-              value={(isEdit ? dataRol[0]?.nombre : newRole.nombre) || ''}
+              value={newRole.nombre}
               onChange={e => setNewRole({ ...newRole, nombre: e.target.value })}
             />
           </Box>

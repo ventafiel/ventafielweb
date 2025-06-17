@@ -1137,7 +1137,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             BusinessCountry: clientInformationForm.BusinessCountry
         }
 
-        await CreateContactoInEmpresaVentafiel(params).then(async (/*contact*/) => {
+        await CreateContactoInEmpresaVentafiel(params).then(async () => {
 
             await fn_CreateAppForm(empresaId);
         })

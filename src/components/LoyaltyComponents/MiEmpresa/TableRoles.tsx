@@ -166,6 +166,8 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const OncloseHandlerAccesos = () => {
     SetViewAccesos(false)
+    setIsEdit(false)
+    setRolid(0)
   }
 
   /*const HandlerAccesos = async (rolid: number) => {

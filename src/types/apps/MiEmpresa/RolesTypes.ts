@@ -11,7 +11,7 @@ export type opcionesDto = {
 export type Modulo = {
   moduloid: number
   nombre?: string
-  opcionesDto: opcionesDto | opcionesDto[]
+  opcionesDto: opcionesDto
 }
 
 export type Acciones = {
