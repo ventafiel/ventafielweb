@@ -42,6 +42,8 @@ type Sucursales = {
   estado: string
   ciudad: string
   telefono: string
+  latitud: string   
+  longitud: string   
 }
 
 type DatosPais = {
@@ -112,7 +114,9 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     pais: '',
     estado: '',
     ciudad: '',
-    telefono: ''
+    telefono: '',
+    latitud:'',
+    longitud:''
   })
 
   const handleInputChange = (field: keyof Sucursales, value: string | number) => {
@@ -317,6 +321,24 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
                     </MenuItem>
                   ))}
                 </CustomTextField>
+              </Grid>
+              <Grid item xs={6}>
+                <CustomTextField
+                  label="Latitud"
+                  fullWidth
+                  value={data.latitud}
+                  onChange={e => handleInputChange('latitud', e.target.value)}
+                  placeholder="18.4695521"
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <CustomTextField
+                  label="Longitud"
+                  fullWidth
+                  value={data.longitud}
+                  onChange={e => handleInputChange('longitud', e.target.value)}
+                  placeholder="-69.8116203999998"
+                />
               </Grid>
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                 <Button onClick={handleClose} variant='tonal' color='secondary'>

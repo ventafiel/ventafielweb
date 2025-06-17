@@ -32,7 +32,9 @@ export const InsertNewSucursal = async params => {
         pais: params.pais,
         estado: params.estado,
         ciudad: params.ciudad,
-        telefono: params.telefono
+        telefono: params.telefono,
+        latitud:params.latitud,
+        longitud:params.longitud
       })
     })
 
@@ -59,7 +61,9 @@ export const UpdateSucursal = async params => {
         pais: params.paisid,
         estado: params.estadoid,
         ciudad: params.ciudadid,
-        telefono: params.direccion3
+        telefono: params.direccion3,
+        latitud:params.latitud,
+        longitud:params.longitud
       })
     })
 
