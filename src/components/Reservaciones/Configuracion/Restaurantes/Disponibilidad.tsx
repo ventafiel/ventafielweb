@@ -1,13 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
-
 import Typography from '@mui/material/Typography'
-
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-
-//import DialogContentText from '@mui/material/DialogContentText'
-
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { Button, Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -25,54 +19,76 @@ type OperariosData = {
 
 const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) => {
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
-
-  const [DataHorario, SetDataHorario] = useState<Horarios>([] as any)
-  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>([] as any)
+  const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
+  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>({} as Disponibilidad)
+  const params = useParams()
+  const { lang: locale } = useParams()
+  const [time] = useState<Date | null | undefined>(new Date())
 
   useEffect(() => {
     const initialData2: Horarios = {
-      HoraInicio_Lunes: moment(Horarios?.HoraInicio_Lunes || new Date()).format('h:mm a'),
-      HoraFin_Lunes: moment(Horarios?.HoraFin_Lunes || new Date()).format('h:mm a'),
-      HoraInicio_Martes: moment(Horarios?.HoraInicio_Martes || new Date()).format('h:mm a'),
-      HoraFin_Martes: moment(Horarios?.HoraFin_Martes || new Date()).format('h:mm a'),
-      HoraInicio_Miercoles: moment(Horarios?.HoraInicio_Miercoles || new Date()).format('h:mm a'),
-      HoraFin_Miercoles: moment(Horarios?.HoraFin_Miercoles || new Date()).format('h:mm a'),
-      HoraInicio_Jueves: moment(Horarios?.HoraInicio_Jueves || new Date()).format('h:mm a'),
-      HoraFin_Jueves: moment(Horarios?.HoraFin_Jueves || new Date()).format('h:mm a'),
-      HoraInicio_Viernes: moment(Horarios?.HoraInicio_Viernes || new Date()).format('h:mm a'),
-      HoraFin_Viernes: moment(Horarios?.HoraFin_Viernes || new Date()).format('h:mm a'),
-      HoraInicio_Sabado: moment(Horarios?.HoraInicio_Sabado || new Date()).format('h:mm a'),
-      HoraFin_Sabado: moment(Horarios?.HoraFin_Sabado || new Date()).format('h:mm a'),
-      HoraInicio_Domingo: moment(Horarios?.HoraInicio_Domingo || new Date()).format('h:mm a'),
-      HoraFin_Domingo: moment(Horarios?.HoraFin_Domingo || new Date()).format('h:mm a')
+      HoraInicio_Lunes: disponibilidad?.Lunes ? moment(Horarios?.HoraInicio_Lunes || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Lunes: disponibilidad?.Lunes ? moment(Horarios?.HoraFin_Lunes || new Date()).format('h:mm a') : '00:00 am',
+      HoraInicio_Martes: disponibilidad?.Martes ? moment(Horarios?.HoraInicio_Martes || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Martes: disponibilidad?.Martes ? moment(Horarios?.HoraFin_Martes || new Date()).format('h:mm a') : '00:00 am',
+      HoraInicio_Miercoles: disponibilidad?.Miercoles ? moment(Horarios?.HoraInicio_Miercoles || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Miercoles: disponibilidad?.Miercoles ? moment(Horarios?.HoraFin_Miercoles || new Date()).format('h:mm a') : '00:00 am',
+      HoraInicio_Jueves: disponibilidad?.Jueves ? moment(Horarios?.HoraInicio_Jueves || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Jueves: disponibilidad?.Jueves ? moment(Horarios?.HoraFin_Jueves || new Date()).format('h:mm a') : '00:00 am',
+      HoraInicio_Viernes: disponibilidad?.Viernes ? moment(Horarios?.HoraInicio_Viernes || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Viernes: disponibilidad?.Viernes ? moment(Horarios?.HoraFin_Viernes || new Date()).format('h:mm a') : '00:00 am',
+      HoraInicio_Sabado: disponibilidad?.Sabado ? moment(Horarios?.HoraInicio_Sabado || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Sabado: disponibilidad?.Sabado ? moment(Horarios?.HoraFin_Sabado || new Date()).format('h:mm a') : '00:00 am',
+      HoraInicio_Domingo: disponibilidad?.Domingo ? moment(Horarios?.HoraInicio_Domingo || new Date()).format('h:mm a') : '00:00 am',
+      HoraFin_Domingo: disponibilidad?.Domingo ? moment(Horarios?.HoraFin_Domingo || new Date()).format('h:mm a') : '00:00 am',
     }
 
     const initialData3: Disponibilidad = {
       Lunes: disponibilidad?.Lunes || false,
-      Martes: disponibilidad?.Martes,
-      Miercoles: disponibilidad?.Miercoles,
-      Jueves: disponibilidad?.Jueves,
-      Viernes: disponibilidad?.Viernes,
-      Sabado: disponibilidad?.Sabado,
-      Domingo: disponibilidad?.Domingo
+      Martes: disponibilidad?.Martes || false,
+      Miercoles: disponibilidad?.Miercoles || false,
+      Jueves: disponibilidad?.Jueves || false,
+      Viernes: disponibilidad?.Viernes || false,
+      Sabado: disponibilidad?.Sabado || false,
+      Domingo: disponibilidad?.Domingo || false,
     }
-
-    // Set Data
 
     SetDataHorario(initialData2)
     SetDataDisponibilidad(initialData3)
-  }, [disponibilidad])
-
-  const params = useParams()
-  const { lang: locale } = useParams()
-
-  const [time] = useState<Date | null | undefined>(new Date())
+  }, [disponibilidad, Horarios])
 
   const HandlerOperador = async () => {
+    const today = new Date().toISOString().split('T')[0]
+
+const formatTimeToDateTime = (timeString) => {
+    if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
+    const date = moment().format('YYYY-MM-DD'); // Usa la fecha actual
+    const time = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
+    
+    return `${date} ${time}`; // Combina fecha y hora
+};
+
+    const formattedHorarios = {
+      HoraInicio_Lunes: DataDisponibilidad.Lunes ? formatTimeToDateTime(DataHorario.HoraInicio_Lunes) : `${today} 00:00:00`,
+      HoraFin_Lunes: DataDisponibilidad.Lunes ? formatTimeToDateTime(DataHorario.HoraFin_Lunes) : `${today} 00:00:00`,
+      HoraInicio_Martes: DataDisponibilidad.Martes ? formatTimeToDateTime(DataHorario.HoraInicio_Martes) : `${today} 00:00:00`,
+      HoraFin_Martes: DataDisponibilidad.Martes ? formatTimeToDateTime(DataHorario.HoraFin_Martes) : `${today} 00:00:00`,
+      HoraInicio_Miercoles: DataDisponibilidad.Miercoles ? formatTimeToDateTime(DataHorario.HoraInicio_Miercoles) : `${today} 00:00:00`,
+      HoraFin_Miercoles: DataDisponibilidad.Miercoles ? formatTimeToDateTime(DataHorario.HoraFin_Miercoles) : `${today} 00:00:00`,
+      HoraInicio_Jueves: DataDisponibilidad.Jueves ? formatTimeToDateTime(DataHorario.HoraInicio_Jueves) : `${today} 00:00:00`,
+      HoraFin_Jueves: DataDisponibilidad.Jueves ? formatTimeToDateTime(DataHorario.HoraFin_Jueves) : `${today} 00:00:00`,
+      HoraInicio_Viernes: DataDisponibilidad.Viernes ? formatTimeToDateTime(DataHorario.HoraInicio_Viernes) : `${today} 00:00:00`,
+      HoraFin_Viernes: DataDisponibilidad.Viernes ? formatTimeToDateTime(DataHorario.HoraFin_Viernes) : `${today} 00:00:00`,
+      HoraInicio_Sabado: DataDisponibilidad.Sabado ? formatTimeToDateTime(DataHorario.HoraInicio_Sabado) : `${today} 00:00:00`,
+      HoraFin_Sabado: DataDisponibilidad.Sabado ? formatTimeToDateTime(DataHorario.HoraFin_Sabado) : `${today} 00:00:00`,
+      HoraInicio_Domingo: DataDisponibilidad.Domingo ? formatTimeToDateTime(DataHorario.HoraInicio_Domingo) : `${today} 00:00:00`,
+      HoraFin_Domingo: DataDisponibilidad.Domingo ? formatTimeToDateTime(DataHorario.HoraFin_Domingo) : `${today} 00:00:00`,
+    }
+
     if (disponibilidad) {
-      await UpdateDisponibilidad(UserInfo.empresaId, DataHorario, DataDisponibilidad)
+      await UpdateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad)
     } else {
-      await CreateDisponibilidad(UserInfo.empresaId, DataHorario, DataDisponibilidad)
+      await CreateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad)
     }
 
     location.reload()
@@ -121,6 +137,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Lunes}
                 />
                 <br />
                 <AppReactDatepicker
@@ -141,6 +158,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Lunes}
                 />
               </Grid>
               <Grid xs={1.6}>
@@ -167,6 +185,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Martes}
                 />
                 <br />
                 <AppReactDatepicker
@@ -187,6 +206,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Martes}
                 />
               </Grid>
               <Grid xs={1.6}>
@@ -213,6 +233,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Miercoles}
                 />
                 <br />
                 <AppReactDatepicker
@@ -233,6 +254,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Miercoles}
                 />
               </Grid>
               <Grid xs={1.6}>
@@ -259,6 +281,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Jueves}
                 />
                 <br />
                 <AppReactDatepicker
@@ -279,6 +302,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Jueves}
                 />
               </Grid>
               <Grid xs={1.6}>
@@ -305,6 +329,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Viernes}
                 />
                 <br />
                 <AppReactDatepicker
@@ -325,13 +350,13 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Viernes}
                 />
               </Grid>
               <Grid xs={1.6}>
-              <Checkbox
+                <Checkbox
                   checked={DataDisponibilidad.Sabado ?? false}
-                  onChange={(e, value) => {
-                    SetDataDisponibilidad({ ...DataDisponibilidad, Sabado: value });}}
+                  onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, Sabado: value })}
                 />
                 <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sabado}</label>
                 <AppReactDatepicker
@@ -352,9 +377,9 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Sabado}
                 />
                 <br />
-
                 <AppReactDatepicker
                   className='is-[100px]'
                   showTimeSelect
@@ -373,6 +398,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Sabado}
                 />
               </Grid>
               <Grid xs={1.6}>
@@ -390,13 +416,16 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                   value={DataDisponibilidad.Domingo ? DataHorario.HoraInicio_Domingo : '00:00 am'}
                   dateFormat='h:mm aa'
                   id='time-only-picker-desde-domingo'
-                  onChange={(date: Date) => SetDataHorario({ ...DataHorario, HoraInicio_Domingo: moment(date).format('h:mm a') })}
+                  onChange={(date: Date) =>
+                    SetDataHorario({ ...DataHorario, HoraInicio_Domingo: moment(date).format('h:mm a') })
+                  }
                   customInput={
                     <CustomTextField
                       label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Domingo}
                 />
                 <br />
                 <AppReactDatepicker
@@ -417,6 +446,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
                       fullWidth
                     />
                   }
+                  disabled={!DataDisponibilidad.Domingo}
                 />
               </Grid>
             </Grid>
