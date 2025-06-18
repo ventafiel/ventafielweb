@@ -230,8 +230,8 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('rolid', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Codigo,
+      columnHelper.accessor('nombre', {
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreRol,
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
@@ -286,19 +286,19 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.rolid}
+                {row.original.nombre}
               </Typography>
             </div>
           </div>
         )
       }),
       columnHelper.accessor('nombre', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreRol,
-        cell: ({ row }) => (
+        header: 'Accesos',
+        cell: () => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+
               </Typography>
             </div>
           </div>

@@ -6,6 +6,7 @@ export type Roles = {
 export type opcionesDto = {
   submoduloid: number
   nombre?: string
+  accionesDtos: Acciones[]
 }
 
 export type Modulo = {

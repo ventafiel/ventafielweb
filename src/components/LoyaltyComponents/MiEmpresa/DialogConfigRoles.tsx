@@ -1,10 +1,11 @@
 import CustomTextField from '@/@core/components/mui/TextField'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
 import { createNewRol, GetRolPermiso } from '@/libs/MiEmpresaApi/UserList'
-import type { Accesos, Modulo, ModulosPermiso, opcionesDto, Submodulos } from '@/types/apps/MiEmpresa/RolesTypes'
+import type { Accesos, Acciones, Modulo, ModulosPermiso, opcionesDto, Submodulos } from '@/types/apps/MiEmpresa/RolesTypes'
 import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
 import React, { useEffect, useState } from 'react'
+import DialogAcciones from './Roles/DialogAcciones'
 
 type Props = {
   open: boolean
@@ -41,6 +42,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const [nrSubmodulos, setNrSubmodulos] = useState<Submodulos[]>([])
 
   const [iniPermisos, setIniPermisos] = useState<Permiso[]>([])
+
+  const [openAcciones, setOpenAcciones] = useState<boolean>(false)
+  const [acciones, setAcciones] = useState<Acciones[]>([])
 
   const [accesos] = useState<Accesos[]>(
     [
@@ -283,115 +287,130 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   }
 
   return (
-    <Dialog onClose={handleClose} open={open} maxWidth="md" fullWidth>
-      <DialogTitle>
-        <Typography variant="h4" align="center">
-          Agregar nuevo rol
-        </Typography>
-        <DialogCloseButton onClick={handleClose} />
-      </DialogTitle>
-      <CardContent >
-        <form>
-          <Box mb={3}>
-            <Typography variant="subtitle1" gutterBottom>
-              Nombre del rol
-            </Typography>
-            <CustomTextField
-              required
-              inputProps={{ minLength: 1 }}
-              placeholder="Ingrese un nombre para el rol"
-              fullWidth
-              value={newRole.nombre}
-              onChange={e => setNewRole({ ...newRole, nombre: e.target.value })}
-            />
-          </Box>
-
-          <Box mb={3}>
-            <Typography variant="h5" gutterBottom>
-              Módulos
-            </Typography>
-            <Box display="flex" alignItems="center" justifyContent="center" mb={2}>
-              <IconButton
-                onClick={handlePrevPage}
-                disabled={currentPage === 0}
-                size="small"
-              >
-                <ChevronLeft />
-              </IconButton>
-              <Typography variant="body2" sx={{ mx: 2 }}>
-                {currentPage + 1} de {totalPages}
+    <>
+      <DialogAcciones
+        open={openAcciones}
+        handleClose={() => setOpenAcciones(false)}
+        acciones={acciones}
+      />
+      <Dialog onClose={handleClose} open={open} maxWidth="md" fullWidth>
+        <DialogTitle>
+          <Typography variant="h4" align="center">
+            Agregar nuevo rol
+          </Typography>
+          <DialogCloseButton onClick={handleClose} />
+        </DialogTitle>
+        <CardContent >
+          <form>
+            <Box mb={3}>
+              <Typography variant="subtitle1" gutterBottom>
+                Nombre del rol
               </Typography>
-              <IconButton
-                onClick={handleNextPage}
-                disabled={currentPage === totalPages - 1}
-                size="small"
-              >
-                <ChevronRight />
-              </IconButton>
+              <CustomTextField
+                required
+                inputProps={{ minLength: 1 }}
+                placeholder="Ingrese un nombre para el rol"
+                fullWidth
+                value={newRole.nombre}
+                onChange={e => setNewRole({ ...newRole, nombre: e.target.value })}
+              />
             </Box>
-            <Grid container spacing={2} justifyContent="center">
-              {currentModules.map((modulo, idx) => (
-                <Grid item xs={12} sm={6} md={3} key={modulo.nombre ?? idx} display="flex" justifyContent="center">
-                  <Button key={modulo.nombre ?? idx} variant={currentModule == modulo.moduloid ? 'contained' : 'tonal'} fullWidth onClick={() => setCurrentModule(modulo.moduloid)}>
-                    {modulo.nombre}
-                  </Button>
-                </Grid>
-              ))}
-            </Grid>
-          </Box>
+
+            <Box mb={3}>
+              <Typography variant="h5" gutterBottom>
+                Módulos
+              </Typography>
+              <Box display="flex" alignItems="center" justifyContent="center" mb={2}>
+                <IconButton
+                  onClick={handlePrevPage}
+                  disabled={currentPage === 0}
+                  size="small"
+                >
+                  <ChevronLeft />
+                </IconButton>
+                <Typography variant="body2" sx={{ mx: 2 }}>
+                  {currentPage + 1} de {totalPages}
+                </Typography>
+                <IconButton
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages - 1}
+                  size="small"
+                >
+                  <ChevronRight />
+                </IconButton>
+              </Box>
+              <Grid container spacing={2} justifyContent="center">
+                {currentModules.map((modulo, idx) => (
+                  <Grid item xs={12} sm={6} md={3} key={modulo.nombre ?? idx} display="flex" justifyContent="center">
+                    <Button key={modulo.nombre ?? idx} variant={currentModule == modulo.moduloid ? 'contained' : 'tonal'} fullWidth onClick={() => setCurrentModule(modulo.moduloid)}>
+                      {modulo.nombre}
+                    </Button>
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
 
 
-          <Box mb={3}>
-            <Typography variant="subtitle1" gutterBottom>
-              Acceso de {newRole.nombre}
-            </Typography>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell></TableCell>
-                  {accesos.map((header) => (
-                    <TableCell key={header.accesoid} sx={{ width: '60px', padding: '10px', textAlign: 'center' }}>
-                      {header.nombre}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {submodulos.length > 0 ?
-                  submodulos.map((row) => (
-                    <TableRow key={row.submoduloid}>
-                      <TableCell>{row.nombre}</TableCell>
-                      {accesos.map((acceso) => (
-                        <TableCell key={acceso.accesoid} sx={{ width: '50px', padding: '4px', textAlign: 'center' }}>
-                          <Checkbox
-                            size="small"
-                            checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
-                            onChange={() => handleCheckbox(row.submoduloid, acceso.accesoid)}
-                          />
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                  :
-                  <Typography variant="subtitle1" gutterBottom>
-                    Este módulo no cuenta con submódulos
-                  </Typography>
-                }
-              </TableBody>
-            </Table>
-          </Box>
+            <Box mb={3}>
+              <Typography variant="subtitle1" gutterBottom>
+                Acceso de {newRole.nombre}
+              </Typography>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell></TableCell>
+                    {accesos.map((header) => (
+                      <TableCell key={header.accesoid} sx={{ width: '60px', padding: '10px', textAlign: 'center' }}>
+                        {header.nombre}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {submodulos.length > 0 ?
+                    submodulos.map((row) => (
+                      <TableRow key={row.submoduloid}>
+                        <TableCell>{row.nombre}</TableCell>
+                        {accesos.map((acceso) => (
+                          <TableCell key={acceso.accesoid} sx={{ width: '50px', padding: '4px', textAlign: 'center' }}>
+                            <Checkbox
+                              size="small"
+                              checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
+                              onChange={() => {
+                                handleCheckbox(row.submoduloid, acceso.accesoid)
 
-          <Box display="flex" justifyContent="center" gap={2}>
-            <Button variant="contained" color="primary" onClick={sendData}>
-              Enviar
-            </Button>
-            <Button variant="outlined" color="secondary" onClick={handleClose}>
-              Cancelar
-            </Button>
-          </Box>
-        </form>
-      </CardContent>
-    </Dialog>
+                                if (!nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive) {
+
+                                  setAcciones(submodulos.find(s => s.submoduloid === row.submoduloid)?.accionesDtos || [])
+                                  setOpenAcciones(true)
+                                }
+                              }}
+                            />
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))
+                    :
+                    <Typography variant="subtitle1" gutterBottom>
+                      Este módulo no cuenta con submódulos
+                    </Typography>
+                  }
+                </TableBody>
+              </Table>
+            </Box>
+
+            <Box display="flex" justifyContent="center" gap={2}>
+              <Button variant="contained" color="primary" onClick={sendData}>
+                Enviar
+              </Button>
+              <Button variant="outlined" color="secondary" onClick={handleClose}>
+                Cancelar
+              </Button>
+            </Box>
+          </form>
+        </CardContent>
+      </Dialog>
+    </>
   )
 }
 
