@@ -17,6 +17,10 @@ type OperariosData = {
   disponibilidad: Disponibilidad
 }
 
+interface FormatTimeToDateTime {
+  (timeString: string): string;
+}
+
 const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) => {
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
   const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
@@ -60,12 +64,14 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
   const HandlerOperador = async () => {
     const today = new Date().toISOString().split('T')[0]
 
-const formatTimeToDateTime = (timeString) => {
-    if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
-    const date = moment().format('YYYY-MM-DD'); // Usa la fecha actual
-    const time = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
-    
-    return `${date} ${time}`; // Combina fecha y hora
+
+
+const formatTimeToDateTime: FormatTimeToDateTime = (timeString) => {
+  if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
+  const date: string = moment().format('YYYY-MM-DD'); // Usa la fecha actual
+  const time: string = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
+
+  return `${date} ${time}`; // Combina fecha y hora
 };
 
     const formattedHorarios = {
