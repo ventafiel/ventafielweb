@@ -53,7 +53,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
   const [timeRangeByDay, setTimeRangeByDay] = useState<{ [key: string]: { min: Date; max: Date } }>({})
  
-  console.log()
+
   useEffect(() => {
     const fetchDisponibilidad = async () => {
       try {
@@ -192,6 +192,22 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
       }
     }
   }, [data, Horarios, disponibilidad, servicios, UserInfo.empresaId])
+
+  const getDayTranslation = (day: string) => {
+  const translations = TraduccionPages(params)?.Reseervaciones?.ConfiguracionOperadores;
+  const dayKey = day.toLowerCase();
+  
+  switch (dayKey) {
+    case 'lunes': return translations?.lunes;
+    case 'martes': return translations?.martes;
+    case 'miercoles': return translations?.miercoles;
+    case 'jueves': return translations?.jueves;
+    case 'viernes': return translations?.viernes;
+    case 'sabado': return translations?.sabado;
+    case 'domingo': return translations?.domingo;
+    default: return day;
+  }
+};
 
   const params = useParams()
   const { lang: locale } = useParams()
@@ -456,60 +472,49 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
               <Typography variant={'h3'}>Disponibilidad</Typography>
             </Grid>
             <Grid item xs={12} container justifyContent={'center'} marginLeft={7}>
-              {['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'].map(dia => (
-                <Grid key={dia} xs={1.6}>
-                  <Checkbox
-                    checked={DataDisponibilidad[dia] ?? false}
-                    onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, [dia]: value })}
-                  />
-                  <label>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores[dia.toLowerCase()]}</label>
-                  <br />
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    placeholderText='Desde'
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    value={DataHorario[`HoraInicio_${dia}`]}
-                    dateFormat='h:mm aa'
-                    id={`time-only-picker-desde-${dia.toLowerCase()}`}
-                    maxTime={timeRangeByDay[dia]?.max}
-                    minTime={timeRangeByDay[dia]?.min}
-                    onChange={(date: Date) =>
-                      SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}`]: moment(date).format('h:mm a') })
-                    }
-                    customInput={
-                      <CustomTextField
+              {['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'].map(dia => {
+                return (
+                  <Grid key={dia} xs={1.6}>
+                    <Checkbox
+                      checked={DataDisponibilidad[dia as keyof Disponibilidad] ?? false}
+                      onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, [dia as keyof Disponibilidad]: value })} />
+                    <label>{getDayTranslation(dia)}</label>
+                    <br />
+                    <AppReactDatepicker
+                      className='is-[100px]'
+                      showTimeSelect
+                      placeholderText='Desde'
+                      selected={time}
+                      timeIntervals={15}
+                      showTimeSelectOnly
+                      value={DataHorario[`HoraInicio_${dia}` as keyof Horarios]}
+                      dateFormat='h:mm aa'
+                      id={`time-only-picker-desde-${dia.toLowerCase()}`}
+                      maxTime={timeRangeByDay[dia]?.max}
+                      minTime={timeRangeByDay[dia]?.min}
+                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}`]: moment(date).format('h:mm a') })}
+                      customInput={<CustomTextField
                         label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth
-                      />
-                    }
-                  />
-                  <br />
-                  <AppReactDatepicker
-                    className='is-[100px]'
-                    showTimeSelect
-                    selected={time}
-                    timeIntervals={15}
-                    showTimeSelectOnly
-                    dateFormat='h:mm aa'
-                    value={DataHorario[`HoraFin_${dia}`]}
-                    id={`time-only-picker-hasta-${dia.toLowerCase()}`}
-                    maxTime={timeRangeByDay[dia]?.max}
-                    minTime={timeRangeByDay[dia]?.min}
-                    onChange={(date: Date) =>
-                      SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })
-                    }
-                    customInput={
-                      <CustomTextField
+                        fullWidth />} />
+                    <br />
+                    <AppReactDatepicker
+                      className='is-[100px]'
+                      showTimeSelect
+                      selected={time}
+                      timeIntervals={15}
+                      showTimeSelectOnly
+                      dateFormat='h:mm aa'
+                      value={DataHorario[`HoraFin_${dia}` as keyof Horarios]}
+                      id={`time-only-picker-hasta-${dia.toLowerCase()}`}
+                      maxTime={timeRangeByDay[dia]?.max}
+                      minTime={timeRangeByDay[dia]?.min}
+                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}` as keyof Horarios]: moment(date).format('h:mm a') })}
+                      customInput={<CustomTextField
                         label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth
-                      />
-                    }
-                  />
-                </Grid>
-              ))}
+                        fullWidth />} />
+                  </Grid>
+                )
+              })}
             </Grid>
             <Grid item xs={12} marginLeft={125}>
               <div className='flex items-center gap-4'>
