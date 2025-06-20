@@ -13,6 +13,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
 import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
 import OptionMenu from '@/@core/components/option-menu'
+import DetalleClienteDialog from './DialogDetalleCliente'
 
 
 
@@ -33,10 +34,20 @@ const TableAutorizaciones = () => {
     const [data, setData] = useState<MisReferidosType[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [open, setOpen] = useState(false)
+    
 
     useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
+
+    const handleOpen = () => {
+        setOpen(true)
+    }
+
+    const handleCloseDetalle = () => {
+        setOpen(false)
+    }
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -78,13 +89,21 @@ const TableAutorizaciones = () => {
                             },
                             menuItemProps: {
                               disabled: false,
+                              onClick: () => { handleOpen() }
+        
+                            }
+                          },
+                          {
+                            text: 'Aprobacion de servicio',
+                            icon: 'tabler-edit text-[22px]',
+                            linkProps: {
+                              className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                            },
+                            menuItemProps: {
+                              disabled: false,
                               onClick: () => {
-        
-                               console.log(row.original)
-        
-        
+                                console.log(row.original)
                               }
-        
                             }
                           },
                           {
@@ -100,7 +119,7 @@ const TableAutorizaciones = () => {
                               }
                             }
                           },
-                    
+                          
         
                         ]}
                       />
@@ -294,6 +313,12 @@ const TableAutorizaciones = () => {
                 Refrescardata={fetchData}
                 usuarioId={params.usuarioId}
                 empresaid={params.empresaId}
+            />
+
+            <DetalleClienteDialog
+                open={open}
+                onClose={handleCloseDetalle}
+                data={data}
             />
 
             <Card className='mt-5'>
