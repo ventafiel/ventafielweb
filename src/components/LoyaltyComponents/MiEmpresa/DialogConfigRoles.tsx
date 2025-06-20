@@ -40,6 +40,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const [currentPage, setCurrentPage] = useState<number>(0)
   const [submodulos, setSubmodulos] = useState<opcionesDto[]>([])
   const [nrSubmodulos, setNrSubmodulos] = useState<Submodulos[]>([])
+  const [editingSubmodulo, setEditingSubmodulo] = useState<{ submoduloid: number; accesoid: number } | null>(null)
 
   const [iniPermisos, setIniPermisos] = useState<Permiso[]>([])
 
@@ -48,11 +49,11 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
   const [accesos] = useState<Accesos[]>(
     [
-      { accesoid: 1, nombre: 'Ver', acciones: [], isActive: false },
-      { accesoid: 2, nombre: 'Modificar', acciones: [], isActive: false },
-      { accesoid: 3, nombre: 'Crear', acciones: [], isActive: false },
-      { accesoid: 4, nombre: 'Eliminar', acciones: [], isActive: false },
-      { accesoid: 5, nombre: 'Exportar', acciones: [], isActive: false }
+      { accesoid: 1, nombre: 'Ver', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 2, nombre: 'Modificar', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 3, nombre: 'Crear', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 4, nombre: 'Eliminar', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 5, nombre: 'Exportar', acciones: [], isActive: false, permisoid: 0 }
     ]
   )
 
@@ -101,20 +102,38 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       return
     }
 
-
     const deletedPermisoids: number[] = []
 
     if (isEdit && iniPermisos.length > 0) {
+      // Comparar permisos iniciales con los actuales
       iniPermisos.forEach(iniPermiso => {
-        const stillExists = nrSubmodulos.some(nrSub =>
-          nrSub.submoduloid === iniPermiso.submoduloid &&
-          nrSub.accesos.some(acc => acc.accesoid === iniPermiso.accesoid && acc.isActive)
-        )
+        const submodulo = nrSubmodulos.find(nrSub => nrSub.submoduloid === iniPermiso.submoduloid);
 
-        if (!stillExists) {
-          deletedPermisoids.push(iniPermiso.permisoid)
+        if (!submodulo) {
+          // El submodulo ya no existe, agregar el permisoid a eliminados
+          deletedPermisoids.push(iniPermiso.permisoid);
+
+          return;
         }
-      })
+
+        const acceso = submodulo.accesos.find(acc => acc.accesoid === iniPermiso.accesoid);
+
+        if (!acceso || !acceso.isActive) {
+          // El acceso ya no está activo, agregar el permisoid a eliminados
+          deletedPermisoids.push(iniPermiso.permisoid);
+
+          return;
+        }
+
+        // Si es un permiso de acción, verificar si la acción sigue activa
+        if (iniPermiso.accionid) {
+          const accion = acceso.acciones.find(acc => acc.accionid === iniPermiso.accionid);
+
+          if (!accion || !accion.isActive) {
+            deletedPermisoids.push(iniPermiso.permisoid);
+          }
+        }
+      });
     }
 
     try {
@@ -138,6 +157,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }
   }
 
+  //Data al editar
   const GetRolPermisos = async () => {
     if (isEdit && rolid && rolid !== 0) {
       try {
@@ -154,31 +174,81 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           }));
         }
 
+        // Crear un mapa para agrupar permisos por submodulo y acceso
+        const permisosMap = new Map<string, Permiso[]>();
+
+        rolData.forEach((permiso: Permiso) => {
+          const key = `${permiso.submoduloid}-${permiso.accesoid}`;
+
+          if (!permisosMap.has(key)) {
+            permisosMap.set(key, []);
+          }
+
+          permisosMap.get(key)!.push(permiso);
+        });
+
         const submodulosMap = new Map<number, Submodulos>();
 
-        rolData.forEach((item: Permiso) => {
-          const { submoduloid, accesoid } = item;
+        // Procesar cada submodulo
+        permisosMap.forEach((permisos, key) => {
+          const [submoduloid, accesoid] = key.split('-').map(Number);
 
-          const submoduloInfo = modulos.flatMap(m =>
-            Array.isArray(m.opcionesDto) ? m.opcionesDto : [m.opcionesDto]
-          ).find(s => s.submoduloid === submoduloid);
+          const submoduloInfo = modulos.reduce((acc, m) => {
+            const opciones = Array.isArray(m.opcionesDto) ? m.opcionesDto : [m.opcionesDto];
+
+
+            return [...acc, ...opciones];
+          }, [] as opcionesDto[]).find(s => s.submoduloid === submoduloid);
+
+          if (!submoduloInfo) return;
+
+          const accionesSubmodulo = submoduloInfo.accionesDtos || [];
+
+          // Encontrar el permisoid del acceso (permiso sin accionid)
+          const accesoPermiso = permisos.find(p => p.accionid === null);
+          const permisoidAcceso = accesoPermiso?.permisoid || 0;
+
+          // Mapear acciones con sus permisoid
+          const accionesMapeadas = accionesSubmodulo.map((accion: Acciones) => {
+            const accionPermiso = permisos.find(p => p.accionid === accion.accionid);
+
+
+            return {
+              ...accion,
+              isActive: !!accionPermiso,
+              permisoid: accionPermiso?.permisoid || 0
+            };
+          });
 
           if (!submodulosMap.has(submoduloid)) {
+            // Crear nuevo submodulo
             submodulosMap.set(submoduloid, {
               submoduloid,
-              nombre: submoduloInfo?.nombre ?? '',
+              nombre: submoduloInfo.nombre ?? '',
               accesos: accesos.map(a => ({
                 ...a,
-                isActive: a.accesoid === accesoid
+                isActive: a.accesoid === accesoid,
+                permisoid: a.accesoid === accesoid ? permisoidAcceso : 0,
+                acciones: a.accesoid === accesoid ? accionesMapeadas : accionesSubmodulo.map((acc: Acciones) => ({ ...acc, isActive: false, permisoid: 0 }))
               }))
             });
           } else {
+            // Actualizar submodulo existente
             const existingSubmodulo = submodulosMap.get(submoduloid)!;
 
-            const updatedAccesos = existingSubmodulo.accesos.map(a => ({
-              ...a,
-              isActive: a.isActive || a.accesoid === accesoid
-            }));
+            const updatedAccesos = existingSubmodulo.accesos.map(a => {
+              if (a.accesoid === accesoid) {
+                return {
+                  ...a,
+                  isActive: true,
+                  permisoid: permisoidAcceso,
+                  acciones: accionesMapeadas
+                };
+              }
+
+
+              return a;
+            });
 
             submodulosMap.set(submoduloid, {
               ...existingSubmodulo,
@@ -187,10 +257,25 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           }
         });
 
-        setNrSubmodulos(Array.from(submodulosMap.values()));
+        const submodulosArray = Array.from(submodulosMap.values());
+
+        setNrSubmodulos(submodulosArray);
+
+        // Setear accionesAct con todas las acciones activas
+        const todasLasAccionesActivas: Acciones[] = [];
+
+        submodulosArray.forEach(submodulo => {
+          submodulo.accesos.forEach(acceso => {
+            acceso.acciones.forEach(accion => {
+              if (accion.isActive && !todasLasAccionesActivas.find(a => a.accionid === accion.accionid)) {
+                todasLasAccionesActivas.push(accion);
+              }
+            });
+          });
+        });
 
       } catch (error) {
-        console.error('Error loading role permissions:', error)
+        console.error('Error', error)
       }
     }
   }
@@ -199,6 +284,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     if (open) {
       if (isEdit && rolid && rolid !== 0) {
         GetRolPermisos()
+
       } else {
         setNewRole({
           rolid: 0,
@@ -211,6 +297,50 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       }
     }
   }, [open, isEdit, rolid])
+
+
+  useEffect(() => {
+    if (acciones.length > 0) {
+      setNrSubmodulos(prev =>
+        prev.map(submodulo => ({
+          ...submodulo,
+          accesos: submodulo.accesos.map(acceso => ({
+            ...acceso,
+            acciones: acciones.map(acc => ({
+              ...acc,
+            }))
+          }))
+        }))
+      );
+    }
+  }, [acciones])
+
+  useEffect(() => {
+    if (editingSubmodulo) {
+      setNrSubmodulos(prev =>
+        prev.map(submodulo => {
+          if (submodulo.submoduloid !== editingSubmodulo.submoduloid) {
+            return submodulo;
+          }
+
+          return {
+            ...submodulo,
+            accesos: submodulo.accesos.map(acceso => {
+              if (acceso.accesoid !== editingSubmodulo.accesoid) {
+                return acceso;
+              }
+
+              return {
+                ...acceso,
+                acciones: acciones
+              };
+            })
+          };
+        })
+      );
+      setEditingSubmodulo(null);
+    }
+  }, [acciones, editingSubmodulo])
 
   const handleCheckbox = (submoduloid: number, accesoid: number) => {
     setNrSubmodulos(prev => {
@@ -239,7 +369,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           nombre: submoduloInfo?.nombre ?? '',
           accesos: accesos.map(a => ({
             ...a,
-            isActive: a.accesoid === accesoid
+            isActive: a.accesoid === accesoid,
+            permisoid: 0,
+            acciones: submoduloInfo?.accionesDtos.map(dto => ({ ...dto, isActive: false, permisoid: 0 })) || []
           }))
         }
 
@@ -292,8 +424,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         open={openAcciones}
         handleClose={() => setOpenAcciones(false)}
         acciones={acciones}
+        setAcciones={(e) => setAcciones(e)}
       />
-      <Dialog onClose={handleClose} open={open} maxWidth="md" fullWidth>
+      <Dialog onClose={handleClose} open={open} maxWidth="md" fullWidth sx={{ '& .MuiDialog-paper': { overflowX: 'hidden' } }}>
         <DialogTitle>
           <Typography variant="h4" align="center">
             Agregar nuevo rol
@@ -377,11 +510,24 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                               size="small"
                               checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
                               onChange={() => {
+                                const submoduloState = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
+                                const isCurrentlyActive = !!submoduloState?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive;
+
                                 handleCheckbox(row.submoduloid, acceso.accesoid)
 
-                                if (!nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive) {
+                                if (!isCurrentlyActive && row.accionesDtos && row.accionesDtos.length > 0) {
+                                  const accionesExistentes = submoduloState?.accesos.find(a => a.accesoid === acceso.accesoid)?.acciones;
 
-                                  setAcciones(submodulos.find(s => s.submoduloid === row.submoduloid)?.accionesDtos || [])
+                                  const accionesParaDialogo = (accionesExistentes && accionesExistentes.length > 0)
+                                    ? accionesExistentes
+                                    : row.accionesDtos.map(accion => ({
+                                      ...accion,
+                                      permisoid: 0,
+                                      isActive: false,
+                                    }));
+
+                                  setAcciones(accionesParaDialogo);
+                                  setEditingSubmodulo({ submoduloid: row.submoduloid, accesoid: acceso.accesoid });
                                   setOpenAcciones(true)
                                 }
                               }}

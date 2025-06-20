@@ -19,6 +19,7 @@ export type Acciones = {
   accionid: number
   nombre: string
   isActive: boolean
+  permisoid: number
 }
 
 export type Accesos = {
@@ -26,6 +27,7 @@ export type Accesos = {
   nombre: string
   acciones: Acciones[]
   isActive: boolean
+  permisoid: number
 }
 
 export type Submodulos = {
