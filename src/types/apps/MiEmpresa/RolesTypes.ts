@@ -20,11 +20,17 @@ export type Modulo = {
   opcionesDto: opcionesDto
 }
 
+/**
+ * Acciones que se pueden realizar
+ */
 export type Acciones = {
   accionid: number
   nombre: string
-  isActive: boolean
-  permisoid: number
+  isActive?: boolean
+  permisoid?: number
+
+  /** ID del acceso al que pertenece la acción (Ver, Crear, etc.). */
+  accesoid?: number
 }
 
 export type Accesos = {

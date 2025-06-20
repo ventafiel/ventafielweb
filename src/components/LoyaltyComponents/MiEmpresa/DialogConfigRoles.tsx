@@ -198,7 +198,10 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   }
 
   /**
-   * Obtiene los permisos actuales del rol en modo edición y los mapea al estado
+   * Obtiene los permisos actuales del rol en modo edición y los mapea al estado.
+   * Procesa los permisos recibidos, agrupándolos por submódulo y acceso.
+   * Para cada acceso, filtra y mapea las acciones correspondientes que vienen del JSON de `modulos`,
+   * marcando como activas (`isActive`) aquellas que el rol ya tiene asignadas.
    */
   const GetRolPermisos = async () => {
     if (isEdit && rolid && rolid !== 0) {
@@ -236,12 +239,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         permisosMap.forEach((permisos, key) => {
           const [submoduloid, accesoid] = key.split('-').map(Number);
 
-          const submoduloInfo = modulos.reduce((acc, m) => {
-            const opciones = Array.isArray(m.opcionesDto) ? m.opcionesDto : [m.opcionesDto];
+          const submoduloInfo = modulos.flatMap(m => Array.isArray(m.opcionesDto) ? m.opcionesDto : (m.opcionesDto ? [m.opcionesDto] : [])).find(s => s.submoduloid === submoduloid);
 
-
-            return [...acc, ...opciones];
-          }, [] as opcionesDto[]).find(s => s.submoduloid === submoduloid);
 
           if (!submoduloInfo) return;
           const accionesSubmodulo = submoduloInfo.accionesDtos || [];
@@ -251,8 +250,10 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           const permisoidAcceso = accesoPermiso?.permisoid || 0;
 
 
-          // Mapea acciones con su permisoid y estado activo
-          const accionesMapeadas = accionesSubmodulo.map((accion: Acciones) => {
+          // Mapea acciones con su permisoid y estado activo, filtrando por el acceso actual
+          const accionesDelAccesoActual = accionesSubmodulo.filter((accion: Acciones) => accion.accesoid === accesoid);
+
+          const accionesMapeadas = accionesDelAccesoActual.map((accion: Acciones) => {
             const accionPermiso = permisos.find(p => p.accionid === accion.accionid);
 
 
@@ -268,12 +269,26 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
             submodulosMap.set(submoduloid, {
               submoduloid,
               nombre: submoduloInfo.nombre ?? '',
-              accesos: accesos.map(a => ({
-                ...a,
-                isActive: a.accesoid === accesoid,
-                permisoid: a.accesoid === accesoid ? permisoidAcceso : 0,
-                acciones: a.accesoid === accesoid ? accionesMapeadas : accionesSubmodulo.map((acc: Acciones) => ({ ...acc, isActive: false, permisoid: 0 }))
-              }))
+              accesos: accesos.map(a => {
+                const accionesParaEsteAcceso = accionesSubmodulo.filter((accDto: Acciones) => accDto.accesoid === a.accesoid)
+
+                if (a.accesoid === accesoid) {
+                  return {
+                    ...a,
+                    isActive: true,
+                    permisoid: permisoidAcceso,
+                    acciones: accionesMapeadas
+                  }
+                }
+
+
+                return {
+                  ...a,
+                  isActive: false,
+                  permisoid: 0,
+                  acciones: accionesParaEsteAcceso.map((acc: Acciones) => ({ ...acc, isActive: false, permisoid: 0 }))
+                }
+              })
             });
           } else {
             // Actualiza submódulo existente
@@ -328,24 +343,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }
   }, [open, isEdit, rolid])
 
-  // Efecto: Cuando cambian las acciones, actualiza el estado de acciones en el submódulo/acceso en edición
-  useEffect(() => {
-    if (acciones.length > 0) {
-      setNrSubmodulos(prev =>
-        prev.map(submodulo => ({
-          ...submodulo,
-          accesos: submodulo.accesos.map(acceso => ({
-            ...acceso,
-            acciones: acciones.map(acc => ({
-              ...acc,
-            }))
-          }))
-        }))
-      );
-    }
-  }, [acciones])
-
   // Efecto: Cuando se edita un submódulo/acceso, actualiza solo ese acceso con las nuevas acciones
+  // gatillado por el cierre del diálogo de acciones.
   useEffect(() => {
     if (editingSubmodulo) {
       setNrSubmodulos(prev =>
@@ -354,14 +353,12 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
             return submodulo;
           }
 
-
           return {
             ...submodulo,
             accesos: submodulo.accesos.map(acceso => {
               if (acceso.accesoid !== editingSubmodulo.accesoid) {
                 return acceso;
               }
-
 
               return {
                 ...acceso,
@@ -371,18 +368,27 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           };
         })
       );
-      setEditingSubmodulo(null);
     }
   }, [acciones, editingSubmodulo])
 
+  // Efecto: Cuando se cierra el diálogo de acciones, se limpia el estado de edición para
+  // evitar que futuras actualizaciones de acciones afecten a un submódulo incorrecto.
+  useEffect(() => {
+    if (!openAcciones) {
+      setEditingSubmodulo(null);
+    }
+  }, [openAcciones])
+
   /**
-   * Maneja el check/uncheck de un acceso para un submódulo
-   * Si se activa, agrega el submódulo al estado; si se desactiva y no quedan accesos activos, lo elimina
+   * Maneja el check/uncheck de un acceso para un submódulo.
+   * Si se activa un acceso por primera vez para un submódulo, lo inicializa en el estado `nrSubmodulos`,
+   * asignando a cada uno de sus accesos las acciones correspondientes filtradas por `accesoid` desde el JSON.
+   * Si se desactiva el último acceso activo de un submódulo, lo elimina del estado.
    */
-  const handleCheckbox = (submoduloid: number, accesoid: number) => {
+  const handleCheckbox = (submodulid: number, accesoid: number) => {
     setNrSubmodulos(prev => {
-      const existingSubmodulo = prev.find(s => s.submoduloid === submoduloid)
-      const submoduloInfo = submodulos.find(s => s.submoduloid === submoduloid)
+      const existingSubmodulo = prev.find(s => s.submoduloid === submodulid)
+      const submoduloInfo = submodulos.find(s => s.submoduloid === submodulid)
 
       if (existingSubmodulo) {
         const updatedAccesos = existingSubmodulo.accesos.map(a =>
@@ -392,24 +398,26 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         const hasActiveAccess = updatedAccesos.some(a => a.isActive)
 
         if (!hasActiveAccess) {
-          return prev.filter(s => s.submoduloid !== submoduloid)
+          return prev.filter(s => s.submoduloid !== submodulid)
         }
 
 
         return prev.map(s =>
-          s.submoduloid === submoduloid
+          s.submoduloid === submodulid
             ? { ...s, accesos: updatedAccesos }
             : s
         )
       } else {
         const newSubmodulo: Submodulos = {
-          submoduloid,
+          submoduloid: submodulid,
           nombre: submoduloInfo?.nombre ?? '',
           accesos: accesos.map(a => ({
             ...a,
             isActive: a.accesoid === accesoid,
             permisoid: 0,
-            acciones: submoduloInfo?.accionesDtos.map(dto => ({ ...dto, isActive: false, permisoid: 0 })) || []
+            acciones: (submoduloInfo?.accionesDtos || [])
+              .filter(dto => dto.accesoid === a.accesoid)
+              .map(dto => ({ ...dto, isActive: false, permisoid: 0 }))
           }))
         }
 
@@ -552,34 +560,87 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                         <TableCell>{row.nombre}</TableCell>
                         {accesos.map((acceso) => (
                           <TableCell key={acceso.accesoid} sx={{ width: '50px', padding: '4px', textAlign: 'center' }}>
-                            <Checkbox
-                              size="small"
-                              checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
-                              onChange={() => {
-                                const submoduloState = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
-                                const isCurrentlyActive = !!submoduloState?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive;
-
-                                handleCheckbox(row.submoduloid, acceso.accesoid)
-
-
-                                // Si el acceso se activa y tiene acciones, abre el diálogo de acciones
-                                if (!isCurrentlyActive && row.accionesDtos && row.accionesDtos.length > 0) {
-                                  const accionesExistentes = submoduloState?.accesos.find(a => a.accesoid === acceso.accesoid)?.acciones;
-
-                                  const accionesParaDialogo = (accionesExistentes && accionesExistentes.length > 0)
-                                    ? accionesExistentes
-                                    : row.accionesDtos.map(accion => ({
-                                      ...accion,
-                                      permisoid: 0,
-                                      isActive: false,
-                                    }));
-
-                                  setAcciones(accionesParaDialogo);
-                                  setEditingSubmodulo({ submoduloid: row.submoduloid, accesoid: acceso.accesoid });
-                                  setOpenAcciones(true)
+                            <Box
+                              sx={{
+                                position: 'relative',
+                                display: 'inline-block',
+                                '&:hover .actions-tooltip': {
+                                  display: row.accionesDtos && row.accionesDtos.length > 0 ? 'block' : 'none'
                                 }
                               }}
-                            />
+                            >
+                              <Checkbox
+                                size="small"
+                                checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
+                                onChange={() => {
+                                  const submoduloActual = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
+                                  const accesoActual = !!submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive;
+
+                                  handleCheckbox(row.submoduloid, acceso.accesoid)
+
+                                  // Si el acceso se activa y tiene acciones, abre el diálogo de acciones
+                                  if (!accesoActual && row.accionesDtos && row.accionesDtos.length > 0) {
+                                    // Buscar el acceso específico
+                                    const accionesExistentes = submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.acciones;
+
+                                    const accionesParaDialogo = (accionesExistentes && accionesExistentes.length > 0 && accionesExistentes.some(ac => ac.isActive))
+                                      ? accionesExistentes
+                                      : row.accionesDtos.filter(accion => accion.accesoid === acceso.accesoid).map(accion => ({
+                                        ...accion,
+                                        permisoid: 0,
+                                        isActive: false,
+                                      }));
+
+                                    setAcciones(accionesParaDialogo);
+                                    setEditingSubmodulo({ submoduloid: row.submoduloid, accesoid: acceso.accesoid });
+                                    setOpenAcciones(true)
+                                  }
+                                }}
+                              />
+                              {row.accionesDtos && row.accionesDtos.length > 0 && (
+                                <Box
+                                  className="actions-tooltip"
+                                  sx={{
+                                    display: 'none',
+                                    position: 'absolute',
+                                    top: '100%',
+                                    left: '50%',
+                                    transform: 'translateX(-50%)',
+                                    backgroundColor: 'background.paper',
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    borderRadius: 1,
+                                    padding: 1,
+                                    zIndex: 1000,
+                                    minWidth: 120,
+                                    boxShadow: 2
+                                  }}
+                                >
+                                  <Button
+                                    size="small"
+                                    variant="text"
+                                    onClick={() => {
+                                      const submoduloState = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
+                                      const accionesExistentes = submoduloState?.accesos.find(a => a.accesoid === acceso.accesoid)?.acciones;
+
+                                      const accionesParaDialogo = (accionesExistentes && accionesExistentes.length > 0 && accionesExistentes.some(ac => ac.isActive))
+                                        ? accionesExistentes
+                                        : row.accionesDtos.filter(accion => accion.accesoid === acceso.accesoid).map(accion => ({
+                                          ...accion,
+                                          permisoid: 0,
+                                          isActive: false,
+                                        }));
+
+                                      setAcciones(accionesParaDialogo);
+                                      setEditingSubmodulo({ submoduloid: row.submoduloid, accesoid: acceso.accesoid });
+                                      setOpenAcciones(true);
+                                    }}
+                                  >
+                                    Acciones
+                                  </Button>
+                                </Box>
+                              )}
+                            </Box>
                           </TableCell>
                         ))}
                       </TableRow>
