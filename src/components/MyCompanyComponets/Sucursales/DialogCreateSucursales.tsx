@@ -119,16 +119,18 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     longitud:''
   })
 
-  const handleInputChange = (field: keyof Sucursales, value: string | number) => {
-    setData(prevData => ({
-      ...prevData,
-      [field]: value
-    }))
-  }
+const handleInputChange = (field: keyof Sucursales, value: string | number) => {
+  setData(prevData => ({
+    ...prevData,
+    [field]: value,
+  
+    ...(field === 'estado' && { ciudad: '' })
+  }))
+}
 
-  const [pais] = useState<number>(68)
+ // const [pais] = useState<number>(68)
 
-  const [prevPais, setPrevPais] = useState(pais)
+ // const [prevPais, setPrevPais] = useState(pais)
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
 
@@ -138,30 +140,40 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     null
   )
 
-  useEffect(() => {
-    getAllCities(data.pais)
+
+useEffect(() => {
+  if (data.estado) {
+    getAllCities(data.estado) 
       .then(result => {
         setCiudadOptions(result)
       })
       .catch(error => {
         console.error('Error fetching cities:', error)
+        setCiudadOptions([])
       })
+  } else {
+    setCiudadOptions([])
+  }
+}, [data.estado])
 
+// UseEffect para estados
+useEffect(() => {
+  if (data.pais) {
     getAllStates(data.pais)
       .then(result => {
         setEstadoOptions(result)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
+        setEstadoOptions([])
       })
+  } else {
+    setEstadoOptions([])
+  }
+}, [data.pais])
 
-    setPrevPais(pais)
-  }, [data.pais, prevPais])
+ 
 
-  setTimeout(() => {
-    if (alert) window.location.reload()
-    setAlert(null)
-  }, 5000)
 
   const InsertarData = () => {
     InsertNewSucursal(data)
@@ -286,6 +298,24 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
                   ))}
                 </CustomTextField>
               </Grid>
+                            <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+                  select
+                  fullWidth
+                  name='state'
+                  variant='outlined'
+                  placeholder='State'
+                  value={data.estado}
+                  onChange={e => handleInputChange('estado', String(e.target.value))}
+                >
+                  {estadoOptions?.map(option => (
+                    <MenuItem key={option.regionId} value={option.regionId}>
+                      {option.region}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
               <Grid item xs={4}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
@@ -304,24 +334,7 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
                   ))}
                 </CustomTextField>
               </Grid>
-              <Grid item xs={4}>
-                <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
-                  select
-                  fullWidth
-                  name='state'
-                  variant='outlined'
-                  placeholder='State'
-                  value={data.estado}
-                  onChange={e => handleInputChange('estado', String(e.target.value))}
-                >
-                  {estadoOptions?.map(option => (
-                    <MenuItem key={option.regionId} value={option.regionId}>
-                      {option.region}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid>
+
               <Grid item xs={6}>
                 <CustomTextField
                   label="Latitud"
