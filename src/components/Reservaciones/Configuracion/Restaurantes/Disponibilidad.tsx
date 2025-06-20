@@ -10,7 +10,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@/configs/i18n'
 import type { Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import moment from 'moment'
-import { CreateDisponibilidad, UpdateDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { CreateDisponibilidad,UpdateDisponibilidad} from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type OperariosData = {
   Horarios: Horarios
