@@ -14,7 +14,7 @@
 
 //export const ReferimientosApi = 'https://localhost:7210/api'
 
-//export const ReservacionesApi = 'http://localhost:5082/api'
+//export const ReservacionesApi = 'https://localhost:7242/api'
 
 //export const TicketsApi = 'https://localhost:7247/api'
 
