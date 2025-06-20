@@ -1637,16 +1637,12 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                             label={'RNC'}
                                                             required
                                                             size='small'
-
-                                                            // disabled={(whatIsThisFor === 0 && !!formData.appName) || whatIsThisFor === 1}
+                                                            disabled={whatIsThisFor === 2} // Disable when in modify mode
                                                             defaultValue={formData.appRNC || ""}
                                                             onInput={validate_appRNC}
                                                             onBlur={validate_appRNC}
                                                             onChange={e => { setFormData({ ...formData, appRNC: e.target.value }) }}
-
-                                                            // defaultValue="Hello World"
                                                             helperText={formValidation.appNameText}
-
                                                         />
                                                     </Grid>
                                                     <Grid item xs={3}>
