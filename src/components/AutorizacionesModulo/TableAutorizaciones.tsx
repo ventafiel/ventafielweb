@@ -14,6 +14,7 @@ import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
 import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
 import OptionMenu from '@/@core/components/option-menu'
 import DetalleClienteDialog from './DialogDetalleCliente'
+import AprovationDialog from './AprovationDialog'
 
 
 
@@ -35,6 +36,15 @@ const TableAutorizaciones = () => {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [open, setOpen] = useState(false)
+    const [openAprovation, setOpenAprovation] = useState(false)
+
+    const handleOpenAprovation = () => {
+        setOpenAprovation(true)
+    }
+
+    const handleCloseAprovation = () => {
+        setOpenAprovation(false)
+    }
     
 
     useEffect(() => { }, [])
@@ -102,7 +112,7 @@ const TableAutorizaciones = () => {
                             menuItemProps: {
                               disabled: false,
                               onClick: () => {
-                                console.log(row.original)
+                                handleOpenAprovation()
                               }
                             }
                           },
@@ -318,6 +328,12 @@ const TableAutorizaciones = () => {
             <DetalleClienteDialog
                 open={open}
                 onClose={handleCloseDetalle}
+                data={data}
+            />
+
+            <AprovationDialog
+                open={openAprovation}
+                onClose={handleCloseAprovation}
                 data={data}
             />
 
