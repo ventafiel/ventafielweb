@@ -229,6 +229,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   const handleRemoveFile = (file: FileProp) => {
     const uploadedFiles = files
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
+    
     setFiles([...filtered])
   }
 
@@ -237,6 +238,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
     const fixedDate: string = '2025-06-18'; // Fecha fija como en el ejemplo
     const time: string = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
+
     return `${fixedDate} ${time}`; // Combina fecha fija y hora
   }
 
@@ -376,6 +378,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                         if (selected.length === 0) {
                           return <em>Servicios...</em>
                         }
+
                         return selected.join(', ')
                       }}
                     >
