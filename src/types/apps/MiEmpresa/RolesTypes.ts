@@ -1,6 +1,11 @@
 export type Roles = {
   rolid: number
   nombre: string
+  modulos: moduloDTO[]
+}
+export type moduloDTO = {
+  moduloid: number
+  nombre?: string
 }
 
 export type opcionesDto = {

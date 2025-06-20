@@ -61,6 +61,7 @@ import { useParams } from 'next/navigation'
 
 //import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
 import DialogConfigRoles from './DialogConfigRoles'
+import { getModuleIcon, getModuleName } from '@/utils/moduleIcons'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -294,11 +295,52 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
       }),
       columnHelper.accessor('nombre', {
         header: 'Accesos',
-        cell: () => (
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-
+                <div className='flex items-center gap-1'>
+                  {row.original.modulos?.map(modulo => (
+                    <Button
+                      key={modulo.moduloid}
+                      variant="tonal"
+                      size="small"
+                      title={getModuleName(modulo?.moduloid, params)}
+                      sx={{
+                        cursor: 'default',
+                        minWidth: '28px',
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        padding: 0
+                      }}
+                    >
+                      <i className={getModuleIcon(modulo?.moduloid, params) + ' text-[20px]'} />
+                    </Button>
+                  ))}
+                </div>
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('nombre', {
+        header: '          ',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('nombre', {
+        header: '        ',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
               </Typography>
             </div>
           </div>
