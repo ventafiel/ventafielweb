@@ -222,7 +222,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 >
                   {dictionary['navigation'].Suscripciones}
                 </MenuItem>
-
+                <MenuItem
+                  href={`/${locale}/Autorizaciones`}
+                  icon={<i className='tabler-refresh-dot' />}
+                  style={{ display: !VerificarMen('/Autorizaciones') ? 'none' : 'flex' }}
+                >
+                  Autorizaciones
+                </MenuItem>
               </MenuSection>
             )}
 

@@ -43,6 +43,7 @@ import { usuario } from '@/app/AppSubMenus/usuario'
 import { MiCuenta } from '@/app/AppSubMenus/MiCuenta'
 import { getGiftcardC } from '@/app/AppSubMenus/GiftcardC'
 import { getMisReferidos } from '@/app/AppSubMenus/MisReferidos'
+import getAutorizaciones from '@/app/AppSubMenus/Autorizaciones'
 
 
 // Importaciones de utilidades
@@ -158,6 +159,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/MisReferidos'):
           data = await getMisReferidos(locale)
+          break
+        case pathname.includes('/Autorizaciones'):
+          data = await getAutorizaciones(locale)
           break
         default:
           data = await getHome(locale)
