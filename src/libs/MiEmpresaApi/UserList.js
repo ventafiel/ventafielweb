@@ -140,7 +140,7 @@ export const GetRolByCliente = async params => {
 export const GetProducts = async params => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Roles/GetProductos?tipo=p&RolID=${params.RolId}&EmpresaID=${params.empresaId}`,
+      `${EmpresaApI}/Roles/GetProductos?tipo=${params.tipo}&RolID=${params.RolId}&EmpresaID=${params.EmpresaID}`,
       {
         method: 'GET'
       }
@@ -170,7 +170,7 @@ export const GetProductosCliente = async params => {
 export const GetModulos = async params => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Roles/GetModulos?tipo=p&ProductoID=${params.productoId}&Rolid=${params.RolId}&EmpresaID=${params.empresaId}`,
+      `${EmpresaApI}/Roles/GetModulos?tipo=${params.tipo}&ProductoID=${params.ProductoId}&Rolid=${params.Rolid}&EmpresaID=${params.EmpresaID}`,
       {
         method: 'GET'
       }
@@ -185,7 +185,7 @@ export const GetModulos = async params => {
 export const GetAcciones = async params => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Roles/GetPermisos?tipo=p&ProductoID=${params.productoId}&Modulo=${params.ModuloId}&Rolid=${params.RolId}&EmpresaID=${params.empresaId}`,
+      `${EmpresaApI}/Roles/GetPermisos?tipo=${params.tipo}&moduloid=${params.moduloid}&submoduloid=${params.submoduloid}&Rolid=${params.Rolid}&EmpresaID=${params.EmpresaID}`,
       {
         method: 'GET'
       }
