@@ -27,6 +27,7 @@ import {
 } from '@mui/material';
 import {
   Close as CloseIcon,
+ 
   Phone as PhoneIcon,
   Email as EmailIcon,
   Message as MessageIcon,
@@ -141,115 +142,108 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
         sx: { minHeight: '80vh' }
       }}
     >
-      <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2 }}>
-        <Typography variant="h6">Detalle del Cliente</Typography>
-        <IconButton onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
+      <DialogTitle sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pb: 0, pt: 4 }}>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Typography variant="h6" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 16 }}>
+            Solicitud #{data?.solicitud || '29329'}
+          </Typography>
+          <IconButton onClick={onClose} sx={{ ml: 2 }}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </DialogTitle>
 
       <DialogContent>
-        {/* Header con información del cliente */}
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
-          <Avatar
-            sx={{ width: 80, height: 80, mr: 3 }}
-            src={data?.avatar}
-            alt={data?.nombre}
-          />
-          
-          <Grid container spacing={2} sx={{ flexGrow: 1 }}>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Nombre</Typography>
-              <Typography variant="body1">{data?.nombre || 'Remedio'}</Typography>
-            </Grid>
-            
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Correo Electrónico</Typography>
-              <Typography variant="body1">{data?.email || 'remedio@sistemaelectronico.com'}</Typography>
-            </Grid>
-            
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Teléfono</Typography>
-              <Typography variant="body1">{data?.telefono || '829-000-0000'}</Typography>
-            </Grid>
-            
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Cédula (ID)</Typography>
-              <Typography variant="body1">{data?.cedula || '000-0000000-0'}</Typography>
+        {/* Header y segunda fila en el mismo Grid para alineación */}
+        <Grid container spacing={24} sx={{ justifyContent: 'center', alignItems: 'center', maxWidth: 1100, mx: 'auto', mb: 3, mt: 2 }}>
+          {/* Foto */}
+          <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center' }}>
+            <Avatar
+              sx={{ width: 200, height: 200, boxShadow: 2 }}
+              src={data?.avatar}
+              alt={data?.nombre}
+            />
+          </Grid>
+          {/* Datos principales */}
+          <Grid item xs={12} md={8}>
+            <Grid container spacing={8}>
+              <Grid item xs={12} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Nombre</Typography>
+                <TextField value={data?.nombre || 'Arturo Balaguer'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Correo Electrónico</Typography>
+                <TextField value={data?.email || 'terroso@entrenosbusiness.com'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Teléfono</Typography>
+                <TextField value={data?.telefono || '809-123-4567'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Cédula (ID)</Typography>
+                <TextField value={data?.cedula || '214-31654-6'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
+              <Grid item xs={12} md={3}>
+                <TextField
+                  select
+                  fullWidth
+                  label="País"
+                  defaultValue="República Dominicana"
+                  size="small"
+                >
+                  <MenuItem value="República Dominicana">República Dominicana</MenuItem>
+                  <MenuItem value="Estados Unidos">Estados Unidos</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Estado"
+                  defaultValue="Florida"
+                  size="small"
+                >
+                  <MenuItem value="Florida">Florida</MenuItem>
+                  <MenuItem value="Miami">Miami</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Ciudad"
+                  defaultValue="Miami"
+                  size="small"
+                >
+                  <MenuItem value="Miami">Miami</MenuItem>
+                  <MenuItem value="Orlando">Orlando</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Aseguradora"
+                  defaultValue="Ferretera"
+                  size="small"
+                >
+                  <MenuItem value="Ferretera">Ferretera</MenuItem>
+                  <MenuItem value="Humano">Humano</MenuItem>
+                  <MenuItem value="Universal">Universal</MenuItem>
+                </TextField>
+              </Grid>
             </Grid>
           </Grid>
-
           {/* Botones de contacto */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, ml: 2 }}>
-            <IconButton size="small" sx={{ bgcolor: 'success.main', color: 'white', '&:hover': { bgcolor: 'success.dark' } }}>
+          <Grid item xs={12} md={2} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <IconButton size="small" sx={{ bgcolor: 'success.main', color: 'white', '&:hover': { bgcolor: 'success.dark' }, mb: 1 }}>
               <PhoneIcon fontSize="small" />
             </IconButton>
             <IconButton size="small" sx={{ bgcolor: 'info.main', color: 'white', '&:hover': { bgcolor: 'info.dark' } }}>
               <EmailIcon fontSize="small" />
             </IconButton>
-          </Box>
-        </Box>
-
-        {/* Segunda fila con más información */}
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item xs={12} md={2}>
-            <TextField
-              select
-              fullWidth
-              label="País"
-              defaultValue="República Dominicana"
-              size="small"
-            >
-              <MenuItem value="República Dominicana">República Dominicana</MenuItem>
-              <MenuItem value="Estados Unidos">Estados Unidos</MenuItem>
-            </TextField>
-          </Grid>
-          
-          <Grid item xs={12} md={2}>
-            <TextField
-              select
-              fullWidth
-              label="Estado"
-              defaultValue="Florida"
-              size="small"
-            >
-              <MenuItem value="Florida">Florida</MenuItem>
-              <MenuItem value="Miami">Miami</MenuItem>
-            </TextField>
-          </Grid>
-          
-          <Grid item xs={12} md={2}>
-            <TextField
-              select
-              fullWidth
-              label="Ciudad"
-              defaultValue="Miami"
-              size="small"
-            >
-              <MenuItem value="Miami">Miami</MenuItem>
-              <MenuItem value="Orlando">Orlando</MenuItem>
-            </TextField>
-          </Grid>
-          
-          <Grid item xs={12} md={3}>
-            <TextField
-              select
-              fullWidth
-              label="Aseguradora"
-              defaultValue="Humano"
-              size="small"
-            >
-              <MenuItem value="Humano">Humano</MenuItem>
-              <MenuItem value="Universal">Universal</MenuItem>
-            </TextField>
-          </Grid>
-          
-          <Grid item xs={12} md={3}>
-            <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
-              <Button variant="outlined" size="small">
-                Export
-              </Button>
-            </Box>
           </Grid>
         </Grid>
 
