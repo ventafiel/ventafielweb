@@ -123,7 +123,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
       })
     })
   } catch (error) {
-    console.error("Error en CreateDisponibilidad:", error)
+    
     throw new Error(error)
   }
 }
