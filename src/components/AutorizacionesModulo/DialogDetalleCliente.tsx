@@ -12,28 +12,19 @@ import {
   Tabs,
   Tab,
   Box,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Button,
-  Pagination,
-  Select,
-  FormControl,
-  InputLabel
+
 } from '@mui/material';
 import {
   Close as CloseIcon,
  
   Phone as PhoneIcon,
   Email as EmailIcon,
-  Message as MessageIcon,
-  FileDownload as FileDownloadIcon,
-  Add as AddIcon
+
 } from '@mui/icons-material';
+
+import ResultadosTab from './ResultadosTab';
+import IndicacionesTab from './IndicacionesTab';
+import ServiciosTab from './ServiciosTab';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -259,309 +250,45 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
           {/* Tab Panel - Servicios */}
           <TabPanel value={valueTap} index={0}>
-            <TableContainer component={Paper} elevation={0}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>ACCIÓN</TableCell>
-                    <TableCell>NOMBRE DEL ARCHIVO O TÍTULO</TableCell>
-                    <TableCell>TIPO</TableCell>
-                    <TableCell>FECHA</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {serviciosData.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell>
-                        <IconButton size="small">
-                          <MessageIcon />
-                        </IconButton>
-                      </TableCell>
-                      <TableCell>{row.solicitud}</TableCell>
-                      <TableCell>{row.tipo}</TableCell>
-                      <TableCell>{row.fecha}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+            <ServiciosTab serviciosData={serviciosData} />
           </TabPanel>
 
           {/* Tab Panel - Resultados */}
           <TabPanel value={valueTap} index={1}>
-            {/* Filtros */}
-            <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
-              <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel>Mes</InputLabel>
-                <Select
-                  value={mesFilter}
-                  label="Mes"
-                  onChange={(e) => setMesFilter(e.target.value)}
-                >
-                  <MenuItem value="">Todos</MenuItem>
-                  <MenuItem value="enero">Enero</MenuItem>
-                  <MenuItem value="febrero">Febrero</MenuItem>
-                  <MenuItem value="marzo">Marzo</MenuItem>
-                </Select>
-              </FormControl>
-              
-              <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel>Año</InputLabel>
-                <Select
-                  value={anoFilter}
-                  label="Año"
-                  onChange={(e) => setAnoFilter(e.target.value)}
-                >
-                  <MenuItem value="">Todos</MenuItem>
-                  <MenuItem value="2024">2024</MenuItem>
-                  <MenuItem value="2023">2023</MenuItem>
-                  <MenuItem value="2022">2022</MenuItem>
-                </Select>
-              </FormControl>
-              
-              <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={estadoFilter}
-                  label="Estado"
-                  onChange={(e) => setEstadoFilter(e.target.value)}
-                >
-                  <MenuItem value="">Todos</MenuItem>
-                  <MenuItem value="completado">Completado</MenuItem>
-                  <MenuItem value="pendiente">Pendiente</MenuItem>
-                </Select>
-              </FormControl>
-              
-              <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel>Tipo</InputLabel>
-                <Select
-                  value={tipoFilter}
-                  label="Tipo"
-                  onChange={(e) => setTipoFilter(e.target.value)}
-                >
-                  <MenuItem value="">Todos</MenuItem>
-                  <MenuItem value="sangre">Análisis de Sangre</MenuItem>
-                  <MenuItem value="orina">Análisis de Orina</MenuItem>
-                </Select>
-              </FormControl>
-              
-              <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}>
-                <Button 
-                  variant="outlined" 
-                  size="small" 
-                  startIcon={<FileDownloadIcon />}
-                >
-                  Export
-                </Button>
-                <Button 
-                  variant="contained" 
-                  size="small" 
-                  startIcon={<AddIcon />}
-                >
-                  Subir Resultados
-                </Button>
-              </Box>
-            </Box>
-
-            {/* Selector de filas por página */}
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-              <FormControl size="small" sx={{ minWidth: 60 }}>
-                <Select
-                  value={rowsPerPage}
-                  onChange={(e) => setRowsPerPage(Number(e.target.value))}
-                  sx={{ '& .MuiSelect-select': { py: 1 } }}
-                >
-                  <MenuItem value={5}>5</MenuItem>
-                  <MenuItem value={10}>10</MenuItem>
-                  <MenuItem value={25}>25</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-
-            <TableContainer component={Paper} elevation={0}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>ACCIÓN</TableCell>
-                    <TableCell>NOMBRE DEL ARCHIVO O TÍTULO</TableCell>
-                    <TableCell>TIPO</TableCell>
-                    <TableCell>FECHA</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {resultadosData
-                    .slice((page - 1) * rowsPerPage, page * rowsPerPage)
-                    .map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell>
-                        <IconButton size="small" color="primary">
-                          <FileDownloadIcon fontSize="small" />
-                        </IconButton>
-                      </TableCell>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Box
-                            sx={{
-                              width: 24,
-                              height: 24,
-                              backgroundColor: '#e3f2fd',
-                              borderRadius: '4px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          >
-                            <FileDownloadIcon sx={{ fontSize: 16, color: '#1976d2' }} />
-                          </Box>
-                          {row.archivo}
-                        </Box>
-                      </TableCell>
-                      <TableCell>{row.tipo}</TableCell>
-                      <TableCell>{row.fecha}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            
-            {/* Footer con información de paginación */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-              <Typography variant="body2" color="textSecondary">
-                Showing 1 to {Math.min(rowsPerPage, resultadosData.length)} of {resultadosData.length} entries
-              </Typography>
-              
-              <Pagination
-                count={totalPages}
-                page={page}
-                onChange={handlePageChange}
-                color="primary"
-                size="small"
-                showFirstButton
-                showLastButton
-              />
-            </Box>
+            <ResultadosTab
+              resultadosData={resultadosData}
+              mesFilter={mesFilter}
+              setMesFilter={setMesFilter}
+              anoFilter={anoFilter}
+              setAnoFilter={setAnoFilter}
+              estadoFilter={estadoFilter}
+              setEstadoFilter={setEstadoFilter}
+              tipoFilter={tipoFilter}
+              setTipoFilter={setTipoFilter}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+              totalPages={totalPages}
+              handlePageChange={handlePageChange}
+            />
           </TabPanel>
 
           {/* Tab Panel - Indicaciones */}
           <TabPanel value={valueTap} index={2}>
-            {/* Filtros y barra de acciones */}
-            <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center', flexWrap: 'wrap' }}>
-              <FormControl size="small" sx={{ minWidth: 100 }}>
-                <InputLabel>Mes</InputLabel>
-                <Select
-                  value={mesFilter}
-                  label="Mes"
-                  onChange={(e) => setMesFilter(e.target.value)}
-                >
-                  <MenuItem value="">Mes</MenuItem>
-                  <MenuItem value="enero">Enero</MenuItem>
-                  <MenuItem value="febrero">Febrero</MenuItem>
-                  <MenuItem value="marzo">Marzo</MenuItem>
-                </Select>
-              </FormControl>
-              <FormControl size="small" sx={{ minWidth: 100 }}>
-                <InputLabel>Año</InputLabel>
-                <Select
-                  value={anoFilter}
-                  label="Año"
-                  onChange={(e) => setAnoFilter(e.target.value)}
-                >
-                  <MenuItem value="">Año</MenuItem>
-                  <MenuItem value="2025">2025</MenuItem>
-                  <MenuItem value="2024">2024</MenuItem>
-                  <MenuItem value="2023">2023</MenuItem>
-                </Select>
-              </FormControl>
-              <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel>Estado</InputLabel>
-                <Select
-                  value={estadoFilter}
-                  label="Estado"
-                  onChange={(e) => setEstadoFilter(e.target.value)}
-                >
-                  <MenuItem value="">Estado</MenuItem>
-                  <MenuItem value="activa">Activa</MenuItem>
-                  <MenuItem value="completada">Completada</MenuItem>
-                </Select>
-              </FormControl>
-              <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel>Tipo</InputLabel>
-                <Select
-                  value={tipoFilter}
-                  label="Tipo"
-                  onChange={(e) => setTipoFilter(e.target.value)}
-                >
-                  <MenuItem value="">Tipo</MenuItem>
-                  <MenuItem value="medicamento">Medicamento</MenuItem>
-                  <MenuItem value="dieta">Dieta</MenuItem>
-                </Select>
-              </FormControl>
-              <Box sx={{ minWidth: 200, ml: 2 }}>
-                <TextField size="small" placeholder="Buscar" fullWidth />
-              </Box>
-              <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
-                <Button variant="outlined" size="small" startIcon={<FileDownloadIcon />}>Export</Button>
-                <Button variant="contained" size="small" startIcon={<AddIcon />}>+ Subir Indicaciones</Button>
-              </Box>
-            </Box>
-            {/* Selector de filas por página */}
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-              <FormControl size="small" sx={{ minWidth: 60 }}>
-                <Select
-                  value={rowsPerPage}
-                  onChange={(e) => setRowsPerPage(Number(e.target.value))}
-                  sx={{ '& .MuiSelect-select': { py: 1 } }}
-                >
-                  <MenuItem value={5}>5</MenuItem>
-                  <MenuItem value={10}>10</MenuItem>
-                  <MenuItem value={25}>25</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-            {/* Tabla de indicaciones */}
-            <TableContainer component={Paper} elevation={0}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>ACCIÓN</TableCell>
-                    <TableCell>NOMBRE DEL ARCHIVO O TÍTULO</TableCell>
-                    <TableCell>TIPO</TableCell>
-                    <TableCell>FECHA</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {indicacionesData.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell>
-                        <IconButton size="small">
-                          <MessageIcon />
-                        </IconButton>
-                      </TableCell>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Box
-                            sx={{
-                              width: 24,
-                              height: 24,
-                              backgroundColor: '#f5f5f5',
-                              borderRadius: '4px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          >
-                            <FileDownloadIcon sx={{ fontSize: 16, color: '#757575' }} />
-                          </Box>
-                          {row.titulo}
-                        </Box>
-                      </TableCell>
-                      <TableCell>{row.tipo}</TableCell>
-                      <TableCell>{row.fecha}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+            <IndicacionesTab
+              indicacionesData={indicacionesData}
+              mesFilter={mesFilter}
+              setMesFilter={setMesFilter}
+              anoFilter={anoFilter}
+              setAnoFilter={setAnoFilter}
+              estadoFilter={estadoFilter}
+              setEstadoFilter={setEstadoFilter}
+              tipoFilter={tipoFilter}
+              setTipoFilter={setTipoFilter}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
           </TabPanel>
         </Box>
       </DialogContent>
