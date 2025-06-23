@@ -1637,7 +1637,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                             label={'RNC'}
                                                             required
                                                             size='small'
-                                                            disabled={whatIsThisFor === 2} // Disable when in modify mode
+                                                            
+                                                            // disabled={whatIsThisFor === 2} // Disable when in modify mode
                                                             defaultValue={formData.appRNC || ""}
                                                             onInput={validate_appRNC}
                                                             onBlur={validate_appRNC}
