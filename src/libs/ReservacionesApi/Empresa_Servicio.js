@@ -92,6 +92,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        empresaId: empresaId,
         horario: {
           empresaID: empresaId,
           horaInicio_Lunes: horario.HoraInicio_Lunes,
@@ -122,6 +123,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
       })
     })
   } catch (error) {
+    console.error("Error en CreateDisponibilidad:", error)
     throw new Error(error)
   }
 }
