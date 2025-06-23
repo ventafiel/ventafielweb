@@ -110,6 +110,27 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     setPage(value);
   };
 
+  const [indicacionesData] = useState([
+    {
+      id: 1,
+      titulo: 'Ibuprofeno cada 8 horas',
+      tipo: 'Medicamento',
+      fecha: '2/5/2025',
+    },
+    {
+      id: 2,
+      titulo: 'Ibuprofeno cada 8 horas',
+      tipo: 'Medicamento',
+      fecha: '2/5/2025',
+    },
+    {
+      id: 3,
+      titulo: 'Ibuprofeno cada 8 horas',
+      tipo: 'Medicamento',
+      fecha: '2/5/2025',
+    },
+  ]);
+
   return (
     <Dialog
       open={open}
@@ -515,9 +536,8 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {/* Datos de ejemplo similares a la imagen */}
-                  {[1,2,3].map((id) => (
-                    <TableRow key={id}>
+                  {indicacionesData.map((row) => (
+                    <TableRow key={row.id}>
                       <TableCell>
                         <IconButton size="small">
                           <MessageIcon />
@@ -538,11 +558,11 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                           >
                             <FileDownloadIcon sx={{ fontSize: 16, color: '#757575' }} />
                           </Box>
-                          Ibuprofeno cada 8 horas
+                          {row.titulo}
                         </Box>
                       </TableCell>
-                      <TableCell>2/5/2025</TableCell>
-                      <TableCell>2/5/2025</TableCell>
+                      <TableCell>{row.tipo}</TableCell>
+                      <TableCell>{row.fecha}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
