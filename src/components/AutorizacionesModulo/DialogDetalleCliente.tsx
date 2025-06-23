@@ -20,7 +20,6 @@ import {
   TableRow,
   Paper,
   Button,
-  Chip,
   Pagination,
   Select,
   FormControl,
@@ -103,11 +102,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     { id: 3, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
     { id: 4, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
     { id: 5, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
-  ];
-
-  const indicacionesData = [
-    { id: 1, indicacion: 'Dieta baja en sodio', estado: 'Activa', fecha: '2/5/2020' },
-    { id: 2, indicacion: 'Ejercicio moderado', estado: 'Completada', fecha: '1/5/2020' },
   ];
 
   const totalPages = Math.ceil(resultadosData.length / rowsPerPage);
@@ -435,33 +429,120 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
           {/* Tab Panel - Indicaciones */}
           <TabPanel value={valueTap} index={2}>
+            {/* Filtros y barra de acciones */}
+            <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center', flexWrap: 'wrap' }}>
+              <FormControl size="small" sx={{ minWidth: 100 }}>
+                <InputLabel>Mes</InputLabel>
+                <Select
+                  value={mesFilter}
+                  label="Mes"
+                  onChange={(e) => setMesFilter(e.target.value)}
+                >
+                  <MenuItem value="">Mes</MenuItem>
+                  <MenuItem value="enero">Enero</MenuItem>
+                  <MenuItem value="febrero">Febrero</MenuItem>
+                  <MenuItem value="marzo">Marzo</MenuItem>
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ minWidth: 100 }}>
+                <InputLabel>Año</InputLabel>
+                <Select
+                  value={anoFilter}
+                  label="Año"
+                  onChange={(e) => setAnoFilter(e.target.value)}
+                >
+                  <MenuItem value="">Año</MenuItem>
+                  <MenuItem value="2025">2025</MenuItem>
+                  <MenuItem value="2024">2024</MenuItem>
+                  <MenuItem value="2023">2023</MenuItem>
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel>Estado</InputLabel>
+                <Select
+                  value={estadoFilter}
+                  label="Estado"
+                  onChange={(e) => setEstadoFilter(e.target.value)}
+                >
+                  <MenuItem value="">Estado</MenuItem>
+                  <MenuItem value="activa">Activa</MenuItem>
+                  <MenuItem value="completada">Completada</MenuItem>
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel>Tipo</InputLabel>
+                <Select
+                  value={tipoFilter}
+                  label="Tipo"
+                  onChange={(e) => setTipoFilter(e.target.value)}
+                >
+                  <MenuItem value="">Tipo</MenuItem>
+                  <MenuItem value="medicamento">Medicamento</MenuItem>
+                  <MenuItem value="dieta">Dieta</MenuItem>
+                </Select>
+              </FormControl>
+              <Box sx={{ minWidth: 200, ml: 2 }}>
+                <TextField size="small" placeholder="Buscar" fullWidth />
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
+                <Button variant="outlined" size="small" startIcon={<FileDownloadIcon />}>Export</Button>
+                <Button variant="contained" size="small" startIcon={<AddIcon />}>+ Subir Indicaciones</Button>
+              </Box>
+            </Box>
+            {/* Selector de filas por página */}
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+              <FormControl size="small" sx={{ minWidth: 60 }}>
+                <Select
+                  value={rowsPerPage}
+                  onChange={(e) => setRowsPerPage(Number(e.target.value))}
+                  sx={{ '& .MuiSelect-select': { py: 1 } }}
+                >
+                  <MenuItem value={5}>5</MenuItem>
+                  <MenuItem value={10}>10</MenuItem>
+                  <MenuItem value={25}>25</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+            {/* Tabla de indicaciones */}
             <TableContainer component={Paper} elevation={0}>
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableCell>INDICACIÓN</TableCell>
-                    <TableCell>ESTADO</TableCell>
-                    <TableCell>FECHA</TableCell>
                     <TableCell>ACCIÓN</TableCell>
+                    <TableCell>NOMBRE DEL ARCHIVO O TÍTULO</TableCell>
+                    <TableCell>TIPO</TableCell>
+                    <TableCell>FECHA</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {indicacionesData.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell>{row.indicacion}</TableCell>
-                      <TableCell>
-                        <Chip 
-                          label={row.estado} 
-                          color={row.estado === 'Activa' ? 'primary' : 'default'}
-                          size="small"
-                        />
-                      </TableCell>
-                      <TableCell>{row.fecha}</TableCell>
+                  {/* Datos de ejemplo similares a la imagen */}
+                  {[1,2,3].map((id) => (
+                    <TableRow key={id}>
                       <TableCell>
                         <IconButton size="small">
                           <MessageIcon />
                         </IconButton>
                       </TableCell>
+                      <TableCell>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Box
+                            sx={{
+                              width: 24,
+                              height: 24,
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: '4px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          >
+                            <FileDownloadIcon sx={{ fontSize: 16, color: '#757575' }} />
+                          </Box>
+                          Ibuprofeno cada 8 horas
+                        </Box>
+                      </TableCell>
+                      <TableCell>2/5/2025</TableCell>
+                      <TableCell>2/5/2025</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
