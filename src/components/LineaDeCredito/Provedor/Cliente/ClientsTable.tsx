@@ -80,6 +80,12 @@ import type { paramsNavigationLC } from './atoms'
 import CreateNewClientDIalog from './CreateNewClientDIalog'
 import GenerarUsuario from '@/components/Tickets/GenerarUsuario'
 
+// Permisos imports
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -301,12 +307,13 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
+              <PermisosAcciones
+                submoduloId={SUBMODULE_IDS.CLIENTES_LC}
                 options={[
                   {
                     text: ' Detalle Cliente',
                     icon: 'tabler-calendar text-[22px]',
+                    accionId: ACTION_IDS.DETALLE_CLIENTE,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -339,6 +346,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   {
                     text: ' Editar',
                     icon: 'tabler-edit text-[22px]',
+                    accionId: ACTION_IDS.EDITAR_CLIENTE,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -354,6 +362,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   {
                     text: ' Recarga de Balance',
                     icon: 'tabler-users text-[22px]',
+                    accionId: ACTION_IDS.RECARGA_BALANCE,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -368,6 +377,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   {
                     text: ' Disminuir Balance',
                     icon: 'tabler-settings text-[22px]',
+                    accionId: ACTION_IDS.DISMINUIR_BALANCE,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -382,6 +392,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   {
                     text: ' Ajuste Cuenta por Cobrar',
                     icon: 'tabler-arrows-down-up text-[22px]',
+                    accionId: ACTION_IDS.AJUSTE_CXC,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -396,6 +407,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   {
                     text: ' Realizar Cobro',
                     icon: 'tabler-currency-dollar text-[22px]',
+                    accionId: ACTION_IDS.REALIZAR_COBRO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -410,6 +422,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   {
                     text: ' Generar Usuario',
                     icon: 'tabler-user text-[22px]',
+                    accionId: ACTION_IDS.GENERAR_USUARIO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -424,7 +437,14 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                   }
 
                 ]}
-              />
+              >
+                {(filteredOptions) => (
+                  <OptionMenu
+                    iconClassName='text-[22px] text-textSecondary'
+                    options={filteredOptions}
+                  />
+                )}
+              </PermisosAcciones>
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
@@ -956,16 +976,20 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
             <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { setPage(1); _getClientes(); }}>
               Buscar
             </Button>
-            <Buttonexport data={data} />
-            <Button
-              size='medium'
-              variant='contained'
-              onClick={() => {
-                setCreate(true)
-              }}
-            >
-              Crear Cliente
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR}>
+              <Button
+                size='medium'
+                variant='contained'
+                onClick={() => {
+                  setCreate(true)
+                }}
+              >
+                Crear Cliente
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </CardContent>
 
