@@ -118,16 +118,16 @@ export const usePermisosRolesStore = create<PermissionsState>((set, get) => ({
     const { modulos } = get()
 
     // Buscar submódulos cuyo nombre coincida (ignorando mayúsculas/minúsculas)
-    const submodulosCoincidentes = modulos
+    const submodulos = modulos
       .flatMap(modulo => modulo.submodulos || [])
       .filter(sub => sub.nombre.toLowerCase() === submoduloName.toLowerCase())
 
-    if (submodulosCoincidentes.length === 0) {
+    if (submodulos.length === 0) {
       return false
     }
 
     // Verificar si alguna acción dentro de los submódulos coincide con el nombre de la acción
-    return submodulosCoincidentes.some(sub =>
+    return submodulos.some(sub =>
       (sub.accionesDtos || []).some(accion => accion.nombre.toLowerCase() === accionName.toLowerCase())
     )
   },

@@ -28,7 +28,7 @@ export const usePermissions = () => {
   const initializePermissions = () => {
     try {
       const values = localStorage.getItem('Values')
-      let hasConfig = false
+      let hasPermiso = false
 
       if (values) {
         const parsedValues = JSON.parse(values)
@@ -38,24 +38,24 @@ export const usePermissions = () => {
         // Caso 1: El objeto raíz tiene una propiedad `modulos`
         if (parsedValues.modulos && Array.isArray(parsedValues.modulos)) {
           modulesToStore = parsedValues.modulos
-          hasConfig = true
+          hasPermiso = true
         }
 
         // Caso 2: El objeto raíz tiene una propiedad `opcionesdto`
         else if (parsedValues.opcionesdto && Array.isArray(parsedValues.opcionesdto)) {
           modulesToStore = convertOpcionesDtoToModulos(parsedValues.opcionesdto)
-          hasConfig = true
+          hasPermiso = true
         }
 
         // Caso 3: El objeto raíz es directamente un array de módulos
         else if (Array.isArray(parsedValues)) {
           modulesToStore = parsedValues
-          hasConfig = true
+          hasPermiso = true
         }
 
-        if (hasConfig) {
+        if (hasPermiso) {
           // Normalizar la estructura: renombrar `opcionesDto` a `submodulos`
-          const normalizedModules = modulesToStore.map((mod: any) => {
+          const modulos = modulesToStore.map((mod: any) => {
             if (mod.opcionesDto && !mod.submodulos) {
               const { opcionesDto, ...rest } = mod
 
@@ -65,7 +65,7 @@ export const usePermissions = () => {
             return mod
           })
 
-          setModulos(normalizedModules)
+          setModulos(modulos)
         } else {
           setHasPermissionsConfig(false)
         }
@@ -73,7 +73,7 @@ export const usePermissions = () => {
         setHasPermissionsConfig(false)
       }
     } catch (error) {
-      console.error('Error al inicializar permisos:', error)
+      console.error('Error:', error)
       setHasPermissionsConfig(false) // En caso de error, no hay config
     }
   }
