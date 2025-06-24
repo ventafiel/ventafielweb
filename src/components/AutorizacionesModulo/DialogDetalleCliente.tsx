@@ -7,24 +7,24 @@ import {
   Avatar,
   Typography,
   Grid,
-  TextField,
   MenuItem,
   Tabs,
   Tab,
   Box,
 
+
 } from '@mui/material';
 import {
   Close as CloseIcon,
  
-  Phone as PhoneIcon,
-  Email as EmailIcon,
+
 
 } from '@mui/icons-material';
 
 import ResultadosTab from './ResultadosTab';
 import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
+import CustomTextField from '@/@core/components/mui/TextField';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -147,7 +147,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
       <DialogContent>
         {/* Header y segunda fila en el mismo Grid para alineación */}
-        <Grid container spacing={24} sx={{ justifyContent: 'center', alignItems: 'center', maxWidth: 1100, mx: 'auto', mb: 3, mt: 2 }}>
+        <Grid container spacing={24} sx={{ justifyContent: 'left', alignItems: 'center', maxWidth: 1100, mx: 'auto', mb: 3, mt: 2 }}>
           {/* Foto */}
           <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center' }}>
             <Avatar
@@ -157,27 +157,44 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             />
           </Grid>
           {/* Datos principales */}
+          
           <Grid item xs={12} md={8}>
-            <Grid container spacing={8}>
-              <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center', mb: 0.5 }}>
+
+          {/* Iconos */}
+          <div className="flex gap-3">
+            <div className="bg-green-400 rounded-full w-10 h-10 flex items-center justify-center text-white">
+                <i className='tabler-id' />
+            </div>
+            <div className="bg-cyan-500 rounded-full w-10 h-10 flex items-center justify-center text-white">
+                <i className='tabler-id-badge' />
+            </div>
+          </div>
+          
+          </Grid>
+            <Grid container spacing={2}>
+            
+              <Grid item xs={4} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Nombre</Typography>
-                <TextField value={data?.nombre || 'Arturo Balaguer'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.nombre} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={4} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Correo Electrónico</Typography>
-                <TextField value={data?.email || 'terroso@entrenosbusiness.com'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.email} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={4} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Teléfono</Typography>
-                <TextField value={data?.telefono || '809-123-4567'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.telefono} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={4} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Cédula (ID)</Typography>
-                <TextField value={data?.cedula || '214-31654-6'} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.cedula} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
+              
               {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
-              <Grid item xs={12} md={3}>
-                <TextField
+              
+              <Grid item xs={4} md={3}>
+                <CustomTextField
                   select
                   fullWidth
                   label="País"
@@ -186,10 +203,10 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 >
                   <MenuItem value="República Dominicana">República Dominicana</MenuItem>
                   <MenuItem value="Estados Unidos">Estados Unidos</MenuItem>
-                </TextField>
+                </CustomTextField>
               </Grid>
-              <Grid item xs={12} md={3}>
-                <TextField
+              <Grid item xs={4} md={3}>
+                <CustomTextField
                   select
                   fullWidth
                   label="Estado"
@@ -198,10 +215,10 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 >
                   <MenuItem value="Florida">Florida</MenuItem>
                   <MenuItem value="Miami">Miami</MenuItem>
-                </TextField>
+                </CustomTextField>
               </Grid>
-              <Grid item xs={12} md={3}>
-                <TextField
+              <Grid item xs={4} md={3}>
+                <CustomTextField
                   select
                   fullWidth
                   label="Ciudad"
@@ -210,10 +227,10 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 >
                   <MenuItem value="Miami">Miami</MenuItem>
                   <MenuItem value="Orlando">Orlando</MenuItem>
-                </TextField>
+                </CustomTextField>
               </Grid>
-              <Grid item xs={12} md={3}>
-                <TextField
+              <Grid item xs={4} md={3}>
+                <CustomTextField
                   select
                   fullWidth
                   label="Aseguradora"
@@ -223,19 +240,21 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                   <MenuItem value="Ferretera">Ferretera</MenuItem>
                   <MenuItem value="Humano">Humano</MenuItem>
                   <MenuItem value="Universal">Universal</MenuItem>
-                </TextField>
+                </CustomTextField>
               </Grid>
+              
             </Grid>
           </Grid>
+          
           {/* Botones de contacto */}
-          <Grid item xs={12} md={2} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+          {/* <Grid item xs={12} md={2} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
             <IconButton size="small" sx={{ bgcolor: 'success.main', color: 'white', '&:hover': { bgcolor: 'success.dark' }, mb: 1 }}>
               <PhoneIcon fontSize="small" />
             </IconButton>
             <IconButton size="small" sx={{ bgcolor: 'info.main', color: 'white', '&:hover': { bgcolor: 'info.dark' } }}>
               <EmailIcon fontSize="small" />
             </IconButton>
-          </Grid>
+          </Grid> */}
         </Grid>
 
         {/* Tabs */}

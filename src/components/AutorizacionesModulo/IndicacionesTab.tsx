@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Box, FormControl, InputLabel, Select, MenuItem, Button, TextField, IconButton } from '@mui/material';
+import { Box, FormControl, InputLabel, Select, MenuItem, Button, TextField } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import AddIcon from '@mui/icons-material/Add';
-import MessageIcon from '@mui/icons-material/Message';
+
+
 import {
   useReactTable,
   getCoreRowModel,
@@ -20,6 +20,7 @@ import classnames from 'classnames';
 import tableStyles from '@core/styles/table.module.css';
 import { rankItem } from '@tanstack/match-sorter-utils';
 import OptionMenu from '@/@core/components/option-menu';
+import Buttonexport from '../utils/Buttonexport';
 
 interface IndicacionesType {
   id: number;
@@ -80,8 +81,8 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
   const columns = useMemo<ColumnDef<IndicacionesColumnType, any>[]>(
     () => [
       {
-        id: 'archivo',
-        header: 'Archivo',
+        id: 'Acciones',
+        header: 'Acciones',
         cell: ({ row }) => (
           <OptionMenu
             iconClassName='text-[22px] text-textSecondary'
@@ -104,15 +105,6 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
               }
             ]}
           />
-        )
-      },
-      {
-        id: 'accion',
-        header: 'ACCIÓN',
-        cell: () => (
-          <IconButton size="small">
-            <MessageIcon />
-          </IconButton>
         )
       },
       columnHelper.accessor('titulo', {
@@ -214,8 +206,14 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
           <TextField size="small" placeholder="Buscar" fullWidth />
         </Box>
         <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
-          <Button variant="outlined" size="small" startIcon={<FileDownloadIcon />}>Export</Button>
-          <Button variant="contained" size="small" startIcon={<AddIcon />}>+ Subir Indicaciones</Button>
+          <Buttonexport data={indicacionesData}/>
+          <Button 
+            variant='contained'
+            
+            //Morphy
+            onClick={() => {  }}>
+            Subir Indicaciones
+          </Button>
         </Box>
       </Box>
       {/* Selector de filas por página */}
