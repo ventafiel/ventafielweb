@@ -156,28 +156,33 @@ const FormCompany = ({ params }: CustomizerProps) => {
     handleInputChange('ImagUrl', '')
   }
 
-  const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
-    const { settings, isColorFromPrimaryConfig, handleChange } = props
-    const [debouncedColor, setDebouncedColor] = useState(settings.primaryColor ?? PrimaryColorConfig[0].main)
+const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
+  const { settings, isColorFromPrimaryConfig, handleChange } = props
 
-    useDebounce(() => handleChange('primaryColor', debouncedColor), 200, [debouncedColor])
+  const [debouncedColor, setDebouncedColor] = useState(
+    isColorFromPrimaryConfig === 'custom' 
+      ? settings.primaryColor ?? PrimaryColorConfig[0].main 
+      : PrimaryColorConfig[0].main
+  )
 
-    return (
-      <>
-        <HexColorPicker
-          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? PrimaryColorConfig[0].main : '#eee'}
-          onChange={setDebouncedColor}
-        />
-        <HexColorInput
-          className={styles.colorInput}
-          color={!isColorFromPrimaryConfig ? settings.primaryColor ?? PrimaryColorConfig[0].main : '#eee'}
-          onChange={setDebouncedColor}
-          prefixed
-          placeholder='Type a color'
-        />
-      </>
-    )
-  }
+  useDebounce(() => handleChange('primaryColor', debouncedColor), 200, [debouncedColor])
+
+  return (
+    <>
+      <HexColorPicker
+        color={debouncedColor}
+        onChange={setDebouncedColor}
+      />
+      <HexColorInput
+        className={styles.colorInput}
+        color={debouncedColor}
+        onChange={setDebouncedColor}
+        prefixed
+        placeholder='Type a color'
+      />
+    </>
+  )
+}
 
   const fileList = files.map((file: FileProp) => (
     <ListItem key={file.name}>
@@ -858,7 +863,7 @@ const FormCompany = ({ params }: CustomizerProps) => {
           {/* Color Selection Card */}
           <Grid item xs={12} md={6}>
             <Card>
-              <CardHeader title='Personalización de tu página' />
+              <CardHeader title={TraduccionPages(params)!.Empresa.EmpresaSubMenu.CardInfoDiseño.TituloColores} />
               <CardContent>
                 <Grid container spacing={3} justifyContent='center'>
                   <Grid item xs={12} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
