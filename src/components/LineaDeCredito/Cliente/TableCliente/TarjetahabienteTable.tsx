@@ -156,7 +156,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
     return data.filter(item => item.status === statusFilter)
   }, [data, statusFilter])
 
-  const table = useReactTable({
+  const table = useReactTable({d 
     data: filteredData,
     columns,
     filterFns: { fuzzy: fuzzyFilter },

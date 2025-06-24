@@ -508,10 +508,10 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       id={`time-only-picker-hasta-${dia.toLowerCase()}`}
                       maxTime={timeRangeByDay[dia]?.max}
                       minTime={timeRangeByDay[dia]?.min}
-                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}` as keyof Horarios]: moment(date).format('h:mm a') })}
+                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })}
                       customInput={<CustomTextField
-                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth />} />
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                      fullWidth />} />
                   </Grid>
                 )
               })}
