@@ -209,6 +209,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                   {dictionary['navigation'].Renta}
                 </MenuItem>
                 <MenuItem
+                  href={`/${locale}/Autorizaciones`}
+                  icon={<i className='tabler-shield-check' />}
+                  style={{ display: !VerificarMen('/Autorizaciones') ? 'none' : 'flex' }}
+                >
+                  Autorizaciones
+                </MenuItem>
+                <MenuItem
                   href={`/${locale}/Reservaciones`}
                   icon={<i className='tabler-calendar-time' />}
                   style={{ display: !VerificarMen('/Reservaciones') ? 'none' : 'flex' }}
@@ -222,13 +229,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 >
                   {dictionary['navigation'].Suscripciones}
                 </MenuItem>
-                <MenuItem
-                  href={`/${locale}/Autorizaciones`}
-                  icon={<i className='tabler-refresh-dot' />}
-                  style={{ display: !VerificarMen('/Autorizaciones') ? 'none' : 'flex' }}
-                >
-                  Autorizaciones
-                </MenuItem>
+                
               </MenuSection>
             )}
 
