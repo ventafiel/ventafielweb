@@ -78,6 +78,24 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
 
+  const months = [
+    { value: '1', label: 'Enero' },
+    { value: '2', label: 'Febrero' },
+    { value: '3', label: 'Marzo' },
+    { value: '4', label: 'Abril' },
+    { value: '5', label: 'Mayo' },
+    { value: '6', label: 'Junio' },
+    { value: '7', label: 'Julio' },
+    { value: '8', label: 'Agosto' },
+    { value: '9', label: 'Septiembre' },
+    { value: '10', label: 'Octubre' },
+    { value: '11', label: 'Noviembre' },
+    { value: '12', label: 'Diciembre' }
+  ];
+  
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
+
   const columns = useMemo<ColumnDef<IndicacionesColumnType, any>[]>(
     () => [
       {
@@ -172,18 +190,18 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
           <InputLabel>Mes</InputLabel>
           <Select value={mesFilter} label="Mes" onChange={e => setMesFilter(e.target.value)}>
             <MenuItem value="">Mes</MenuItem>
-            <MenuItem value="enero">Enero</MenuItem>
-            <MenuItem value="febrero">Febrero</MenuItem>
-            <MenuItem value="marzo">Marzo</MenuItem>
+            {months.map(month => (
+              <MenuItem key={month.value} value={month.value}>{month.label}</MenuItem>
+            ))}
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 100 }}>
           <InputLabel>Año</InputLabel>
           <Select value={anoFilter} label="Año" onChange={e => setAnoFilter(e.target.value)}>
             <MenuItem value="">Año</MenuItem>
-            <MenuItem value="2025">2025</MenuItem>
-            <MenuItem value="2024">2024</MenuItem>
-            <MenuItem value="2023">2023</MenuItem>
+            {years.map(year => (
+              <MenuItem key={year} value={year}>{year}</MenuItem>
+            ))}
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 120 }}>

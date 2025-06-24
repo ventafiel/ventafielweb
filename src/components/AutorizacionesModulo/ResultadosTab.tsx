@@ -36,7 +36,26 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
   setRowsPerPage,
   totalPages,
   handlePageChange
-}) => (
+}) => {
+  const months = [
+    { value: '1', label: 'Enero' },
+    { value: '2', label: 'Febrero' },
+    { value: '3', label: 'Marzo' },
+    { value: '4', label: 'Abril' },
+    { value: '5', label: 'Mayo' },
+    { value: '6', label: 'Junio' },
+    { value: '7', label: 'Julio' },
+    { value: '8', label: 'Agosto' },
+    { value: '9', label: 'Septiembre' },
+    { value: '10', label: 'Octubre' },
+    { value: '11', label: 'Noviembre' },
+    { value: '12', label: 'Diciembre' }
+  ];
+  
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
+
+  return (
   <>
     {/* Filtros */}
     <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
@@ -44,18 +63,18 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
         <InputLabel>Mes</InputLabel>
         <Select value={mesFilter} label="Mes" onChange={e => setMesFilter(e.target.value)}>
           <MenuItem value="">Todos</MenuItem>
-          <MenuItem value="enero">Enero</MenuItem>
-          <MenuItem value="febrero">Febrero</MenuItem>
-          <MenuItem value="marzo">Marzo</MenuItem>
+          {months.map(month => (
+            <MenuItem key={month.value} value={month.value}>{month.label}</MenuItem>
+          ))}
         </Select>
       </FormControl>
       <FormControl size="small" sx={{ minWidth: 120 }}>
         <InputLabel>Año</InputLabel>
         <Select value={anoFilter} label="Año" onChange={e => setAnoFilter(e.target.value)}>
           <MenuItem value="">Todos</MenuItem>
-          <MenuItem value="2024">2024</MenuItem>
-          <MenuItem value="2023">2023</MenuItem>
-          <MenuItem value="2022">2022</MenuItem>
+          {years.map(year => (
+            <MenuItem key={year} value={year}>{year}</MenuItem>
+          ))}
         </Select>
       </FormControl>
       <FormControl size="small" sx={{ minWidth: 120 }}>
@@ -140,6 +159,6 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
       />
     </Box>
   </>
-);
+)};
 
 export default ResultadosTab;

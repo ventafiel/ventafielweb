@@ -135,7 +135,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     >
       <DialogTitle sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pb: 0, pt: 4 }}>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Typography variant="h6" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
+          <Typography variant="h4" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
           <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 16 }}>
             Solicitud #{data?.solicitud || '29329'}
           </Typography>
