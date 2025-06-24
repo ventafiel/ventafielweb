@@ -130,13 +130,13 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
 
           const isActivo = rowData.estado === 'Activo';
           const toggleText = isActivo ? 'Desactivar' : 'Activar';
-          const icon = isActivo ? <i className='tabler-ban text-[30px]' /> : <i className='tabler-upload text-[30px]' />;
+          const icon = isActivo ? <i className='tabler-ban text-[20px]' /> : <i className='tabler-upload text-[30px]' />;
 
           const options = [
-            { text: 'Ver', icon: <i className='tabler-file-text text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
-            { text: 'Editar', icon: <i className='tabler-edit text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
-            { text: 'Eliminar', icon: <i className='tabler-trash text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
-            { text: 'Calendario', icon: <i className='tabler-calendar text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
+            { text: 'Ver', icon: <i className='tabler-file-text text-[20px] p-2' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
+            { text: 'Editar', icon: <i className='tabler-edit text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
+            { text: 'Eliminar', icon: <i className='tabler-trash text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
+            { text: 'Calendario', icon: <i className='tabler-calendar text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
             { text: toggleText, icon: icon , menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
           ]
 
