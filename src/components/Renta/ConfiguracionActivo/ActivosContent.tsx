@@ -303,7 +303,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       {openViewDialog && (
         <>
           <Box sx={{ mb: 2 }}>
-            <Button variant="outlined" color="secondary" onClick={() => setOpenViewDialog(false)}>
+            <Button variant="tonal" color="primary" onClick={() => setOpenViewDialog(false)}>
               Volver
             </Button>
           </Box>

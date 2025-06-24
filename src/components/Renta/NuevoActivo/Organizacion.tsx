@@ -21,6 +21,7 @@ import { GetAllActivoCategoriaByEmpresaId } from '@/libs/Renta/Activo';
 interface Props {
   onCategoriaChange: (value: number) => void;
   onCategoriaName: (value: string) => void;
+  readOnly?: boolean;
 }
 
 interface Categoria {
@@ -30,7 +31,7 @@ interface Categoria {
   description?: string;
 }
 
-const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
+const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: Props) => {
   const [categoriaId, setCategoriaId] = useState<number>(0); // ID de la categoría seleccionada
   const [categorias, setCategorias] = useState<Categoria[]>([]); // Lista de categorías
   const Values = JSON.parse(localStorage.getItem('Values')!);
@@ -97,6 +98,7 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
               placeholder="Selecciona una categoría"
               value={categoriaId}
               onChange={(e) => handleCategoriaChange(Number(e.target.value))}
+              disabled={readOnly}
             >
               <MenuItem value={0}>Selecciona una categoría</MenuItem>
               {categorias.map((item) => (
@@ -119,6 +121,7 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName }: Props) => {
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
+              disabled={readOnly}
             >
               <AddIcon />
             </IconButton>
