@@ -122,16 +122,89 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
    */
   const getSubmodulo = async (moduloId: number) => {
     try {
-
       const response = await GetModulos({
         EmpresaID: valor.empresaId,
         Rolid: Number(valor.usuarioRolId),
         tipo: valor.tipoUsuariO,
         ProductoId: moduloId
-      })
+      });
 
+      // Actualiza el módulo correspondiente en el estado
+      setModulos(prevModulos =>
+        prevModulos.map(mod =>
+          mod.moduloid === moduloId
+            ? { ...mod, opcionesDto: response }
+            : mod
+        )
+      );
+
+      // Si está en modo edición, actualiza los permisos de los submódulos
+      if (isEdit && iniPermisos.length > 0) {
+        // Filtrar permisos que correspondan al módulo actual
+        const permisosDelModulo = iniPermisos.filter(permiso => permiso.moduloid === moduloId);
+
+        // Actualizar el estado de submódulos con los permisos existentes
+        setNrSubmodulos(prevSubmodulos => {
+          const nuevosSubmodulos: Submodulos[] = [];
+
+          response.forEach((submodulo: any) => {
+            // Buscar permisos que coincidan con este submódulo
+            const permisosDelSubmodulo = permisosDelModulo.filter(
+              permiso => permiso.submoduloid === submodulo.submoduloid
+            );
+
+            if (permisosDelSubmodulo.length > 0) {
+              // Crear el submódulo con accesos y acciones marcadas como activas
+              const submoduloConPermisos: Submodulos = {
+                submoduloid: submodulo.submoduloid,
+                nombre: submodulo.nombre,
+                accesos: accesos.map(acceso => {
+                  // Buscar si hay un permiso para este acceso
+                  const permisoAcceso = permisosDelSubmodulo.find(
+                    p => p.accesoid === acceso.accesoid && p.accionid === null
+                  );
+
+                  // Filtrar acciones que correspondan a este acceso
+                  const accionesDelAcceso = (submodulo.accionesDtos || []).filter(
+                    (accion: any) => accion.accesoid === acceso.accesoid
+                  );
+
+                  // Mapear acciones con su estado activo basado en permisos
+                  const accionesMapeadas = accionesDelAcceso.map((accion: any) => {
+                    const permisoAccion = permisosDelSubmodulo.find(
+                      p => p.accionid === accion.accionid
+                    );
+
+                    return {
+                      ...accion,
+                      isActive: !!permisoAccion,
+                      permisoid: permisoAccion?.permisoid || 0
+                    };
+                  });
+
+                  return {
+                    ...acceso,
+                    isActive: !!permisoAcceso,
+                    permisoid: permisoAcceso?.permisoid || 0,
+                    acciones: accionesMapeadas
+                  };
+                })
+              };
+
+              nuevosSubmodulos.push(submoduloConPermisos);
+            }
+          });
+
+          // Combinar submódulos existentes con los nuevos
+          const submodulosExistentes = prevSubmodulos.filter(
+            s => !response.some((r: any) => r.submoduloid === s.submoduloid)
+          );
+
+          return [...submodulosExistentes, ...nuevosSubmodulos];
+        });
+      }
     } catch (error) {
-      console.error('Error obteniendo submódulos:', error)
+      console.error('Error obteniendo submódulos:', error);
     }
   }
 
@@ -485,7 +558,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         setSubmodulos(opciones)
       }
     }
-  }, [currentModule])
+  }, [currentModule, modulos])
 
   // Efecto: Al abrir el diálogo, selecciona el primer módulo si no hay uno seleccionado
   useEffect(() => {
@@ -575,7 +648,10 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
               <Grid container spacing={2} justifyContent="center">
                 {currentModules.map((modulo, idx) => (
                   <Grid item xs={12} sm={6} md={3} key={modulo.nombre ?? idx} display="flex" justifyContent="center">
-                    <Button key={modulo.nombre ?? idx} variant={currentModule == modulo.moduloid ? 'contained' : 'tonal'} fullWidth onClick={() => setCurrentModule(modulo.moduloid)}>
+                    <Button key={modulo.nombre ?? idx} variant={currentModule == modulo.moduloid ? 'contained' : 'tonal'} fullWidth onClick={() => {
+                      setCurrentModule(modulo.moduloid);
+                      getSubmodulo(modulo.moduloid);
+                    }}>
                       {modulo.nombre}
                     </Button>
                   </Grid>
