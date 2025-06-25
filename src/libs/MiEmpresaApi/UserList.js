@@ -185,7 +185,7 @@ export const GetModulos = async params => {
 export const GetAcciones = async params => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Roles/GetPermisos?tipo=${params.tipo}&moduloid=${params.moduloid}&submoduloid=${params.submoduloid}&Rolid=${params.Rolid}&EmpresaID=${params.EmpresaID}`,
+      `${EmpresaApI}/Roles/GetPermisos?moduloid=${params.moduloid}&submoduloid=${params.submoduloid}`,
       {
         method: 'GET'
       }

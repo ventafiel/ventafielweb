@@ -3,7 +3,7 @@
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
-import { createNewRol, GetProducts, GetRolPermiso } from '@/libs/MiEmpresaApi/UserList'
+import { createNewRol, GetModulos, GetProducts, GetRolPermiso } from '@/libs/MiEmpresaApi/UserList'
 import type { Accesos, Acciones, Modulo, ModulosPermiso, opcionesDto, Submodulos } from '@/types/apps/MiEmpresa/RolesTypes'
 import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
@@ -91,18 +91,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     ]
   )
 
-
-  // Estado del nuevo rol a crear o editar
-  const [newRole, setNewRole] = useState<newRol>({
-    rolid: 0,
-    nombre: '',
-    usuarioid: valor.usuarioid,
-    empresaid: valor.empresaId,
-    permisos: []
-  })
-
   const getModulos = async () => {
     try {
+
       const response = await GetProducts({
         EmpresaID: valor.empresaId,
         RolId: Number(valor.usuarioRolId),
@@ -113,8 +104,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         setModulos(response)
 
         // Selecciona el primer módulo si hay módulos disponibles
-        if (response.productos.length > 0) {
-          setCurrentModule(response.productos[0].moduloid)
+        if (response.length > 0) {
+          setCurrentModule(response[0].moduloid)
         }
       }
     } catch (error) {
@@ -125,6 +116,35 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   useEffect(() => {
     getModulos()
   }, [])
+
+  /**
+   * Obtiene los submódulos de un módulo específico
+   */
+  const getSubmodulo = async (moduloId: number) => {
+    try {
+
+      const response = await GetModulos({
+        EmpresaID: valor.empresaId,
+        Rolid: Number(valor.usuarioRolId),
+        tipo: valor.tipoUsuariO,
+        ProductoId: moduloId
+      })
+
+    } catch (error) {
+      console.error('Error obteniendo submódulos:', error)
+    }
+  }
+
+
+
+  // Estado del nuevo rol a crear o editar
+  const [newRole, setNewRole] = useState<newRol>({
+    rolid: 0,
+    nombre: '',
+    usuarioid: valor.usuarioid,
+    empresaid: valor.empresaId,
+    permisos: []
+  })
 
   /**
    * Envía los datos del nuevo rol o edición al backend
@@ -189,6 +209,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
           return;
         }
+
 
         // Si es un permiso de acción, verificar si la acción sigue activa
         if (iniPermiso.accionid) {
