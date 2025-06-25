@@ -24,6 +24,7 @@ type props = {
     onSerialChange: (value: string) => void
     onReferenceChange: (value: string) => void
     onDescriptionChange: (value: string) => void
+    readOnly?: boolean
 }
 
 const ActivoInfo = ({ 
@@ -34,7 +35,8 @@ const ActivoInfo = ({
     onNameChange, 
     onSerialChange, 
     onReferenceChange, 
-    onDescriptionChange 
+    onDescriptionChange,
+    readOnly = false
 }: props) => {
     
     const [name, setName] = useState(initialName)
@@ -97,6 +99,7 @@ const ActivoInfo = ({
                             placeholder='Product Title'
                             value={name}
                             onChange={(e) => setName(e.target.value)}
+                            disabled={readOnly}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -106,6 +109,7 @@ const ActivoInfo = ({
                             placeholder='0123-4567'
                             value={serial}
                             onChange={(e) => setSerial(e.target.value)}
+                            disabled={readOnly}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -115,6 +119,7 @@ const ActivoInfo = ({
                             placeholder='Product Title'
                             value={reference}
                             onChange={(e) => setReference(e.target.value)}
+                            disabled={readOnly}
                         />
                     </Grid>
                     <Grid item xs={12}>
@@ -126,6 +131,7 @@ const ActivoInfo = ({
                                 <AppReactDraftWysiwyg
                                     editorState={descriptionValue}
                                     onEditorStateChange={setDescriptionValue}
+                                    readOnly={readOnly}
                                 />
                             </div>
                         </div>

@@ -18,9 +18,10 @@ import { MenuItem } from '@mui/material'
 interface props {
     onModalidadRentaChange: (value: string) => void
     onTiempoMinimoRentaChange: (value: number) => void
+    readOnly?: boolean
 }
 
-const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props) => {
+const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange, readOnly = false }: props) => {
     const [modalidadRenta, setModalidadRenta] = useState('H')
     const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState(1)
 
@@ -45,6 +46,7 @@ const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props)
                                 setModalidadRenta(e.target.value);
                                 onModalidadRentaChange(e.target.value)
                             }}
+                            disabled={readOnly}
                         >
                             <MenuItem value="H">Horas</MenuItem>
                             <MenuItem value="D">Días</MenuItem>
@@ -60,6 +62,7 @@ const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange }: props)
                                 setTiempoMinimoRenta(Number(e.target.value));
                                 onTiempoMinimoRentaChange(Number(e.target.value));
                             }}
+                            disabled={readOnly}
                         />
                     </Grid>
                 </Grid>

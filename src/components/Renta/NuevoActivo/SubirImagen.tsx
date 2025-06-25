@@ -2,11 +2,18 @@ import { Box, Button, Card, CardContent, CardHeader, Link, Typography } from '@m
 import { useState } from 'react';
 import DialogUrl from './DialogUrl';
 
-const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string | null) => void; onImageUploaded: (files: File[]) => void }) => {
+interface SubirImagenProps {
+    onImageUrl: (url: string | null) => void;
+    onImageUploaded: (files: File[]) => void;
+    readOnly?: boolean;
+}
+
+const SubirImagen = ({ onImageUrl, onImageUploaded, readOnly = false }: SubirImagenProps) => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [open, setOpenCreate] = useState(false);
 
     const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (readOnly) return;
         const file = event.target.files?.[0];
 
         if (file) {
@@ -24,6 +31,7 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
     };
 
     const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
+        if (readOnly) return;
         event.preventDefault();
         const file = event.dataTransfer.files?.[0];
 
@@ -42,6 +50,7 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
     };
 
     const handleOpen = () => {
+        if (readOnly) return;
         setOpenCreate(true);
     };
 
@@ -54,6 +63,7 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
 
     // Nueva función para quitar la imagen
     const handleRemoveImage = () => {
+        if (readOnly) return;
         setImagePreview(null);
         onImageUploaded([]); // Limpiar imageFiles
         onImageUrl(null); // Limpiar imageUrl
@@ -74,9 +84,11 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
                     title='Imagen de Producto'
                     titleTypographyProps={{ fontSize: 16 }}
                     action={
-                        <Link href='#' underline='hover' fontSize={14} onClick={handleOpen}>
-                            Add media from URL
-                        </Link>
+                        !readOnly && (
+                            <Link href='#' underline='hover' fontSize={14} onClick={handleOpen}>
+                                Add media from URL
+                            </Link>
+                        )
                     }
                 />
                 <CardContent
@@ -85,25 +97,27 @@ const SubirImagen = ({ onImageUrl, onImageUploaded }: { onImageUrl: (url: string
                         border: '2px dashed #ccc',
                         borderRadius: '8px',
                         textAlign: 'center',
-                        cursor: 'pointer',
+                        cursor: readOnly ? 'not-allowed' : 'pointer',
                     }}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={dropImage}
+                    onDragOver={readOnly ? undefined : (e) => e.preventDefault()}
+                    onDrop={readOnly ? undefined : dropImage}
                 >
                     {imagePreview ? (
                         <Box sx={{ margin: '1rem', textAlign: 'center' }}>
                             <img src={imagePreview} alt='Preview' style={{ maxWidth: '100%', maxHeight: '200px' }} />
-                            <Button
-                                variant='outlined'
-                                color='secondary'
-                                onClick={handleRemoveImage}
-                                sx={{ marginTop: '1rem' }}
-                            >
-                                Quitar imagen
-                            </Button>
+                            {!readOnly && (
+                                <Button
+                                    variant='outlined'
+                                    color='secondary'
+                                    onClick={handleRemoveImage}
+                                    sx={{ marginTop: '1rem' }}
+                                >
+                                    Quitar imagen
+                                </Button>
+                            )}
                         </Box>
                     ) : (
-                        <>
+                        !readOnly && <>
                             <Box sx={{ margin: '1rem', width: '40px', height: '40px', backgroundColor: '#f5f5f5', display: 'inline-flex', justifyContent: 'center', alignItems: 'center', borderRadius: '0.5rem' }}>
                                 <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
                             </Box>

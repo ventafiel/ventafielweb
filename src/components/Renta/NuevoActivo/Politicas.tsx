@@ -4,9 +4,10 @@ import { useState } from 'react';
 
 interface Props {
     onPoliticasChange: (value: string) => void;
+    readOnly?: boolean;
 }
 
-const Politicas = ({ onPoliticasChange }: Props) => {
+const Politicas = ({ onPoliticasChange, readOnly = false }: Props) => {
     const [politicas, setPoliticas] = useState<string>('');
 
     return (
@@ -26,7 +27,7 @@ const Politicas = ({ onPoliticasChange }: Props) => {
                         setPoliticas(e.target.value);
                         onPoliticasChange(String(e.target.value));
                     }}
-
+                    disabled={readOnly}
                 />
             </CardContent>
         </Card>

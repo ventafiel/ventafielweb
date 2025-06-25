@@ -27,9 +27,10 @@ interface Props {
     onMontoDepositoChange: (value: number) => void
     onInStockChange: (value: boolean) => void
     onPrecioIncluyeImpuestoChange: (value: boolean) => void
+    readOnly?: boolean
 }
 
-const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange }: Props) => {
+const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange, readOnly = false }: Props) => {
     const [precio, setPrecio] = useState(initialPrecio || 1)
     const [montoDeposito, setMontoDeposito] = useState(initialMontoDeposito || 1)
     const [inStock, setInStock] = useState(true)
@@ -56,6 +57,7 @@ const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDe
                                 setPrecio(Number(e.target.value));
                                 onPrecioChange(Number(e.target.value));
                             }}
+                            disabled={readOnly}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -69,6 +71,7 @@ const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDe
                                 setMontoDeposito(Number(e.target.value))
                                 onMontoDepositoChange(Number(e.target.value));
                             }}
+                            disabled={readOnly}
                         />
                     </Grid>
                     <Grid item xs={12}>
@@ -80,6 +83,7 @@ const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDe
                                         setPrecioIncluyeImpuesto(e.target.checked)
                                         onPrecioIncluyeImpuestoChange(e.target.checked);
                                     }}
+                                    disabled={readOnly}
                                 />
                             }
                             label={
@@ -104,6 +108,7 @@ const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDe
                                 setInStock(e.target.checked);
                                 onInStockChange(e.target.checked);
                             }}
+                            disabled={readOnly}
                         />
                     </Grid>
                 </Grid>

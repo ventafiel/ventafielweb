@@ -12,7 +12,6 @@ import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import AddIcon from '@mui/icons-material/Add'
-import ViewActivoDialog from './ViewDialog'
 import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
 import ActivosTable from './ActivosTable'
@@ -39,12 +38,10 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const [openEditDialog, setOpenEditDialog] = useState(false)
   const [openViewDialog, setOpenViewDialog] = useState(false)
   const [, setIsEditing] = useState(false)
-  const [isViewing, setIsViewing] = useState(false)
-  const [, setEditError] = useState<string | null>(null)
-  const [viewError, setViewError] = useState<string | null>(null)
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [selectedActivo, setSelectedActivo] = useState<Activo | null>(null)
-  const [activoDetails, setActivoDetails] = useState<RentaActivos | null>(null)
+  const [viewLoading, setViewLoading] = useState(false)
+  const [viewError, setViewError] = useState<string | null>(null)
 
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
   const empresaId = valor.empresaId
@@ -100,25 +97,6 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       console.error('Error al obtener categorías:', err)
       setCategorias([])
       setError('Error al cargar las categorías. Por favor, intenta de nuevo.')
-    }
-  }
-
-  const fetchActivoDetails = async (id: number) => {
-    try {
-      setIsViewing(true)
-      setViewError(null)
-      const data = await GetActivoById(id)
-
-      setActivoDetails(data)
-      setOpenViewDialog(true)
-    } catch (err) {
-      if (err instanceof Error) {
-        setViewError(`No se pudo cargar los detalles del activo: ${err.message}`)
-      } else {
-        setViewError(`No se pudo cargar los detalles del activo: ${String(err)}`)
-      }
-    } finally {
-      setIsViewing(false)
     }
   }
 
@@ -179,13 +157,38 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   }
 
 
-  const handleViewActivo = (id: number) => {
-    fetchActivoDetails(id)
+  const handleViewActivo = async (id: number) => {
+    setViewLoading(true);
+    setViewError(null);
+    setOpenViewDialog(true);
+
+    try {
+      const data = await GetActivoById(id);
+
+      // Mapear los datos recibidos a la estructura Activo
+      const activo: Activo = {
+        id: data.id,
+        numero: data.codigoSerial || data.referenciaPlaca || 'N/A',
+        nombre: data.nombre,
+        categoria: data.categoriaName,
+        precio: `$${data.precio?.toLocaleString()}`,
+        estado: data.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
+        descripcion: data.descripcion,
+        avatar: data.imagen?.url || undefined,
+      };
+
+      setSelectedActivo(activo);
+    } catch (err) {
+      setViewError('No se pudo cargar el detalle del activo.');
+      setSelectedActivo(null);
+    } finally {
+      setViewLoading(false);
+    }
   }
 
   const handleEditSubmit = async (params: any) => {
     if (!empresaId) {
-      setEditError('No se encontró el ID de la empresa.')
+      setError('No se encontró el ID de la empresa.')
 
       return
     }
@@ -223,9 +226,9 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
       setActivos((prev) => prev.map((activo) => (activo.id === updatedActivo.id ? updatedActivo : activo)))
       setOpenEditDialog(false)
-      setEditError(null)
+      setError(null)
     } catch (err) {
-      setEditError(`No se pudo actualizar el activo: ${err instanceof Error ? err.message : String(err)}`)
+      setError(`No se pudo actualizar el activo: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setIsEditing(false)
     }
@@ -321,15 +324,26 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         />
       )}
 
-      <ViewActivoDialog
-        open={openViewDialog}
-        onClose={() => setOpenViewDialog(false)}
-        activoDetails={activoDetails}
-        loading={isViewing}
-        error={viewError}
-      />
+      {openViewDialog && (
+        <>
+         
+          {viewLoading ? (
+            <Box sx={{ p: 4, textAlign: 'center' }}>Cargando...</Box>
+          ) : viewError ? (
+            <Box sx={{ p: 4, textAlign: 'center', color: 'error.main' }}>{viewError}</Box>
+          ) : (
+            <EditarActivo
+              onClose={() => setOpenViewDialog(false)}
+              onSubmit={handleEditSubmit}
+              categorias={categorias}
+              activo={selectedActivo}
+              readOnly={true}
+            />
+          )}
+        </>
+      )}
 
-      {!openEditDialog && (
+      {!openEditDialog && !openViewDialog && (
       <ActivosTable
         data={filteredActivos}
         searchTerm={searchTerm}
