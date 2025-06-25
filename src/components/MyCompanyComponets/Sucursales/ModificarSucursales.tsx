@@ -216,24 +216,6 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
-                  select
-                  fullWidth
-                  name='City'
-                  variant='outlined'
-                  placeholder='City'
-                  value={Number(data?.ciudadid)}
-                  onChange={e => handleInputChange('ciudadid', String(e.target.value))}
-                >
-                  {ciudadOptions.map(option => (
-                    <MenuItem key={option.cityId} value={option.cityId}>
-                      {option.city}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid>
-              <Grid item xs={4}>
-                <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
                   select
                   fullWidth
@@ -250,6 +232,25 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   ))}
                 </CustomTextField>
               </Grid>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
+                  select
+                  fullWidth
+                  name='City'
+                  variant='outlined'
+                  placeholder='City'
+                  value={Number(data?.ciudadid)}
+                  onChange={e => handleInputChange('ciudadid', String(e.target.value))}
+                >
+                  {ciudadOptions.map(option => (
+                    <MenuItem key={option.cityId} value={option.cityId}>
+                      {option.city}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              
                 <Grid item xs={6}>
                   <CustomTextField
                     label="Latitud"
