@@ -104,6 +104,13 @@ useEffect(() => {
             subheader={readOnly ? '' : 'Orders placed across your store'}
           />
         </Grid>
+        
+        <Grid item>
+            <Button variant="tonal" color="primary" onClick={handleClose}>
+              Volver
+            </Button>
+        </Grid>
+
         {!readOnly && (
           <Grid item>
             <Box display="flex" gap={2}>

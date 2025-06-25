@@ -326,11 +326,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
       {openViewDialog && (
         <>
-          <Box sx={{ mb: 2 }}>
-            <Button variant="tonal" color="primary" onClick={() => setOpenViewDialog(false)}>
-              Volver
-            </Button>
-          </Box>
+         
           {viewLoading ? (
             <Box sx={{ p: 4, textAlign: 'center' }}>Cargando...</Box>
           ) : viewError ? (
