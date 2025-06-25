@@ -516,11 +516,11 @@ export const CrearSolicitudMercadeo = async params => {
           Supervisor: 37,
           Valoracion: 0,
           Company: 'TB',
-          UserCreator: 37,
+          UserCreator: 213,
           Attachment: null,
           DescriptionShort: `${params.appName} - Creación de aplicación, personalización.`,
           PaymentDate: null,
-          DirectionsTI: 1,
+          DirectionsTI: null,
           DirecctionID: 41,
           DepartmentId: 51
         })
