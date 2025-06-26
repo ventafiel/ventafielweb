@@ -270,10 +270,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       }
     }).filter(Boolean) as ModulosPermiso[]
 
-    if (permisos.length === 0) {
-      // Poner alert de muiii
-      return
-    }
 
     // Detecta permisos eliminados en modo edición
     const deletedPermisoids: number[] = []
@@ -306,6 +302,11 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           }
         }
       });
+    }
+
+    if (permisos.length === 0 && deletedPermisoids.length === 0) {
+      // Poner alert de muiii
+      return
     }
 
     try {
@@ -355,13 +356,15 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         const permisosMap = new Map<string, Permiso[]>();
 
         rolData.forEach((permiso: Permiso) => {
-          const key = `${permiso.submoduloid}-${permiso.accesoid}`;
+          if (permiso.submoduloid != 0 && permiso.moduloid != 0) {
+            const key = `${permiso.submoduloid}-${permiso.accesoid}`;
 
-          if (!permisosMap.has(key)) {
-            permisosMap.set(key, []);
+            if (!permisosMap.has(key)) {
+              permisosMap.set(key, []);
+            }
+
+            permisosMap.get(key)!.push(permiso);
           }
-
-          permisosMap.get(key)!.push(permiso);
         });
         const submodulosMap = new Map<number, Submodulos>();
 

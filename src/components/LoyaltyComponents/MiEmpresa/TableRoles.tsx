@@ -169,6 +169,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     SetViewAccesos(false)
     setIsEdit(false)
     setRolid(0)
+    Refrescardata()
   }
 
   /*const HandlerAccesos = async (rolid: number) => {
