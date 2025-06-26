@@ -1,10 +1,45 @@
-import React from 'react';
-import { Box, FormControl, InputLabel, Select, MenuItem, Button, TableContainer, Paper, Table, TableHead, TableRow, TableCell, TableBody, IconButton, Typography, Pagination } from '@mui/material';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Box, FormControl, InputLabel, Select, MenuItem, Button, TextField } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import AddIcon from '@mui/icons-material/Add';
+import {
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  getPaginationRowModel,
+  flexRender,
+  createColumnHelper,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues
+} from '@tanstack/react-table';
+import type { ColumnDef, FilterFn } from '@tanstack/react-table';
+import classnames from 'classnames';
+import tableStyles from '@core/styles/table.module.css';
+import { rankItem } from '@tanstack/match-sorter-utils';
+import OptionMenu from '@/@core/components/option-menu';
+import Buttonexport from '../utils/Buttonexport';
+
+interface ResultadoType {
+  id: number;
+  archivo: string;
+  tipo: string;
+  fecha: string;
+}
+
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+  const itemRank = rankItem(row.getValue(columnId), value);
+
+  addMeta({ itemRank });
+  
+  return itemRank.passed;
+};
+
+export type ResultadosColumnType = ResultadoType;
 
 interface ResultadosTabProps {
-  resultadosData: { id: number; archivo: string; tipo: string; fecha: string }[];
+  resultadosData: ResultadoType[];
   mesFilter: string;
   setMesFilter: (v: string) => void;
   anoFilter: string;
@@ -13,13 +48,11 @@ interface ResultadosTabProps {
   setEstadoFilter: (v: string) => void;
   tipoFilter: string;
   setTipoFilter: (v: string) => void;
-  page: number;
-  setPage: (v: number) => void;
   rowsPerPage: number;
   setRowsPerPage: (v: number) => void;
-  totalPages: number;
-  handlePageChange: (e: React.ChangeEvent<unknown>, v: number) => void;
 }
+
+const columnHelper = createColumnHelper<ResultadosColumnType>();
 
 const ResultadosTab: React.FC<ResultadosTabProps> = ({
   resultadosData,
@@ -31,12 +64,12 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
   setEstadoFilter,
   tipoFilter,
   setTipoFilter,
-  page,
   rowsPerPage,
-  setRowsPerPage,
-  totalPages,
-  handlePageChange
+  setRowsPerPage
 }) => {
+  const [rowSelection, setRowSelection] = useState({});
+  const [globalFilter, setGlobalFilter] = useState('');
+
   const months = [
     { value: '1', label: 'Enero' },
     { value: '2', label: 'Febrero' },
@@ -55,10 +88,93 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
+  const columns = useMemo<ColumnDef<ResultadosColumnType, any>[]>(
+    () => [
+      {
+        id: 'Acciones',
+        header: 'Acciones',
+        cell: ({ row }) => (
+          <OptionMenu
+            iconClassName='text-[22px] text-textSecondary'
+            options={[
+              {
+                text: 'Descargar archivo',
+                icon: 'tabler-download',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    {row}
+                    
+                    // Lógica de descarga
+                  }
+                }
+              }
+            ]}
+          />
+        )
+      },
+      columnHelper.accessor('archivo', {
+        header: 'NOMBRE DEL ARCHIVO O TÍTULO',
+        cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ width: 24, height: 24, backgroundColor: '#f5f5f5', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <FileDownloadIcon sx={{ fontSize: 16, color: '#757575' }} />
+            </Box>
+            {row.original.archivo}
+          </Box>
+        )
+      }),
+      columnHelper.accessor('tipo', {
+        header: 'TIPO',
+        cell: ({ cell }) => cell.getValue()
+      }),
+      columnHelper.accessor('fecha', {
+        header: 'FECHA',
+        cell: ({ cell }) => cell.getValue()
+      })
+    ],
+    []
+  );
+
+  const table = useReactTable({
+    data: resultadosData as ResultadosColumnType[],
+    columns,
+    filterFns: {
+      fuzzy: fuzzyFilter
+    },
+    state: {
+      rowSelection,
+      globalFilter
+    },
+    initialState: {
+      pagination: {
+        pageSize: 10
+      }
+    },
+    enableRowSelection: true,
+    globalFilterFn: fuzzyFilter,
+    onRowSelectionChange: setRowSelection,
+    getCoreRowModel: getCoreRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues()
+  });
+
+  useEffect(() => {
+    table.setPageSize(rowsPerPage);
+  }, [rowsPerPage, table]);
+
   return (
   <>
     {/* Filtros */}
-    <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
+    <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center', flexWrap: 'wrap' }}>
       <FormControl size="small" sx={{ minWidth: 120 }}>
         <InputLabel>Mes</InputLabel>
         <Select value={mesFilter} label="Mes" onChange={e => setMesFilter(e.target.value)}>
@@ -93,9 +209,18 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
           <MenuItem value="orina">Análisis de Orina</MenuItem>
         </Select>
       </FormControl>
-      <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}>
-        <Button variant="outlined" size="small" startIcon={<FileDownloadIcon />}>Export</Button>
-        <Button variant="contained" size="small" startIcon={<AddIcon />}>Subir Resultados</Button>
+      <Box sx={{ minWidth: 200, ml: 2 }}>
+          <TextField size="small" placeholder="Buscar" fullWidth onChange={e => setGlobalFilter(e.target.value)} />
+      </Box>
+      <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
+        <Buttonexport data={resultadosData}/>
+        <Button variant="contained" size="small" startIcon={<AddIcon />}
+          onClick={() => {
+            // Lógica para subir resultados
+          }}
+        >
+          Subir Resultados
+        </Button>
       </Box>
     </Box>
     {/* Selector de filas por página */}
@@ -108,56 +233,56 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
         </Select>
       </FormControl>
     </Box>
-    <TableContainer component={Paper} elevation={0}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>ACCIÓN</TableCell>
-            <TableCell>NOMBRE DEL ARCHIVO O TÍTULO</TableCell>
-            <TableCell>TIPO</TableCell>
-            <TableCell>FECHA</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {resultadosData
-            .slice((page - 1) * rowsPerPage, page * rowsPerPage)
-            .map(row => (
-              <TableRow key={row.id}>
-                <TableCell>
-                  <IconButton size="small" color="primary">
-                    <FileDownloadIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-                <TableCell>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box sx={{ width: 24, height: 24, backgroundColor: '#e3f2fd', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <FileDownloadIcon sx={{ fontSize: 16, color: '#1976d2' }} />
-                    </Box>
-                    {row.archivo}
-                  </Box>
-                </TableCell>
-                <TableCell>{row.tipo}</TableCell>
-                <TableCell>{row.fecha}</TableCell>
-              </TableRow>
+    <div className="overflow-x-auto">
+      <table className={tableStyles.table}>
+        <thead>
+          {table.getHeaderGroups().map(headerGroup => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map(header => (
+                <th key={header.id}>
+                  {header.isPlaceholder ? null : (
+                    <>
+                      <div
+                        className={classnames({
+                          'flex items-center': header.column.getIsSorted(),
+                          'cursor-pointer select-none': header.column.getCanSort()
+                        })}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {{
+                          asc: <i className='tabler-chevron-up text-xl' />,
+                          desc: <i className='tabler-chevron-down text-xl' />
+                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                      </div>
+                    </>
+                  )}
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+        {table.getFilteredRowModel().rows.length === 0 ? (
+          <tbody>
+            <tr>
+              <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                No data available
+              </td>
+            </tr>
+          </tbody>
+        ) : (
+          <tbody>
+            {table.getRowModel().rows.slice(0, table.getState().pagination.pageSize).map(row => (
+              <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                {row.getVisibleCells().map(cell => (
+                  <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                ))}
+              </tr>
             ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-    {/* Footer con información de paginación */}
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-      <Typography variant="body2" color="textSecondary">
-        Showing 1 to {Math.min(rowsPerPage, resultadosData.length)} of {resultadosData.length} entries
-      </Typography>
-      <Pagination
-        count={totalPages}
-        page={page}
-        onChange={handlePageChange}
-        color="primary"
-        size="small"
-        showFirstButton
-        showLastButton
-      />
-    </Box>
+          </tbody>
+        )}
+      </table>
+    </div>
   </>
 )};
 
