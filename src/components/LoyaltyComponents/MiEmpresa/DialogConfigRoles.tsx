@@ -195,12 +195,25 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
             }
           });
 
-          // Combinar submódulos existentes con los nuevos
-          const submodulosExistentes = prevSubmodulos.filter(
-            s => !response.some((r: any) => r.submoduloid === s.submoduloid)
-          );
+          // Actualizar solo los submódulos del módulo actual, manteniendo los de otros módulos
+          return prevSubmodulos.map(existingSubmodulo => {
+            // Si este submódulo existe en la respuesta del módulo actual, actualizarlo
+            const nuevoSubmodulo = nuevosSubmodulos.find(n => n.submoduloid === existingSubmodulo.submoduloid);
 
-          return [...submodulosExistentes, ...nuevosSubmodulos];
+            if (nuevoSubmodulo) {
+              return nuevoSubmodulo;
+            }
+
+
+            // Si no, mantener el submódulo existente
+            return existingSubmodulo;
+          }).concat(
+
+            // Agregar submódulos nuevos que no existían antes
+            nuevosSubmodulos.filter(nuevo =>
+              !prevSubmodulos.some(existing => existing.submoduloid === nuevo.submoduloid)
+            )
+          );
         });
       }
     } catch (error) {
