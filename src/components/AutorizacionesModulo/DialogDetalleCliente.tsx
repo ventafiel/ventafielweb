@@ -75,7 +75,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [anoFilter, setAnoFilter] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('');
   const [tipoFilter, setTipoFilter] = useState('');
-  const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -95,12 +94,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     { id: 4, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
     { id: 5, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
   ];
-
-  const totalPages = Math.ceil(resultadosData.length / rowsPerPage);
-
-  const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
-  };
 
   const [indicacionesData] = useState([
     {
@@ -163,12 +156,19 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
           {/* Iconos */}
           <div className="flex gap-3">
-            <div className="bg-green-400 rounded-full w-10 h-10 flex items-center justify-center text-white">
-                <i className='tabler-id' />
+          <div
+              className="rounded-full w-10 h-10 flex items-center justify-center"
+              style={{ backgroundColor: '#28C76F29' }}
+            >
+              <i className="tabler-id" style={{ color: '#28C76F' }} />
             </div>
-            <div className="bg-cyan-500 rounded-full w-10 h-10 flex items-center justify-center text-white">
-                <i className='tabler-id-badge' />
-            </div>
+
+            <div
+                className="rounded-full w-10 h-10 flex items-center justify-center"
+                style={{ backgroundColor: '#00BAD129' }}
+              >
+                <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
+              </div>
           </div>
           
           </Grid>
@@ -284,12 +284,8 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
               setEstadoFilter={setEstadoFilter}
               tipoFilter={tipoFilter}
               setTipoFilter={setTipoFilter}
-              page={page}
-              setPage={setPage}
               rowsPerPage={rowsPerPage}
               setRowsPerPage={setRowsPerPage}
-              totalPages={totalPages}
-              handlePageChange={handlePageChange}
             />
           </TabPanel>
 
