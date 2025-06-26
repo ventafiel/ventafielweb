@@ -106,6 +106,21 @@ export const InactivarSucursal = async params => {
   }
 }
 
+export const DeleteSucursal = async params => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/DeleteSucursal?rnc=${params}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 
 
 export const InsertUsuarioTerminale = async (params, rnc, foto) => {

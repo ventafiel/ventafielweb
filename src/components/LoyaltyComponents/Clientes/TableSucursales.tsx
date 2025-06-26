@@ -34,7 +34,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetSucursales, InactivarSucursal,ActivarSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales, InactivarSucursal,ActivarSucursal, DeleteSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // Type Imports
@@ -248,6 +248,22 @@ const SucursalesListTable = ({ params }: Props) => {
                   menuItemProps: {
                     onClick: () => {
                       InactivarSucursal(row.original.empresaid)
+                        .then(response => {
+                          setAlert({ message: response, severity: 'success' })
+                          Refrescardata()
+                        })
+                        .catch(error => {
+                          setAlert({ message: error, severity: 'success' })
+                        })
+                    }
+                  }
+                },
+                {
+                  text: 'Eliminar',
+                  icon: 'tabler-trash text-[22px]',
+                  menuItemProps: {
+                    onClick: () => {
+                      DeleteSucursal(row.original.rnc)
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
