@@ -232,7 +232,7 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
           open={openSubirArchivo}
           onClose={() => setOpenSubirArchivo(false)}
           
-          //eslint-disable-next-line es para poder compilar sin errores hasta que se agregue la logica de subir archivo 
+          //eslint-disaBless-next-line es para poder compilar sin errores hasta que se agregue la logica de subir archivo 
 
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           onGuardar={(titulo, archivo) => {
