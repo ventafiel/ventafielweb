@@ -21,6 +21,7 @@ import tableStyles from '@core/styles/table.module.css';
 import { rankItem } from '@tanstack/match-sorter-utils';
 import OptionMenu from '@/@core/components/option-menu';
 import Buttonexport from '../utils/Buttonexport';
+import DialogoSubirArchivo from './DialogoSubirArchivo';
 
 interface IndicacionesType {
   id: number;
@@ -77,6 +78,8 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
 }) => {
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
+  const [openSubirArchivo, setOpenSubirArchivo] = useState(false);
+
 
   const months = [
     { value: '1', label: 'Enero' },
@@ -225,11 +228,24 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
         </Box>
         <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
           <Buttonexport data={indicacionesData}/>
-          <Button 
+           <DialogoSubirArchivo
+          open={openSubirArchivo}
+          onClose={() => setOpenSubirArchivo(false)}
+          
+          //eslint-disable-next-line es para poder compilar sin errores hasta que se agregue la logica de subir archivo 
+
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          onGuardar={(titulo, archivo) => {
+            //console.log('Título:', titulo);
+            //console.log('Archivo:', archivo);
+
+            // Logica para manejar el archivo subido
+          }}
+        />
+           <Button 
             variant='contained'
-            
-            //Morphy
-            onClick={() => {  }}>
+            onClick={() => setOpenSubirArchivo(true)}
+          >
             Subir Indicaciones
           </Button>
         </Box>
