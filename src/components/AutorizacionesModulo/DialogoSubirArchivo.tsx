@@ -8,6 +8,7 @@ import {
  Typography,
  Button,
  Box,
+ useTheme,
 } from '@mui/material';
 import {
  Close as CloseIcon,
@@ -23,15 +24,16 @@ interface DialogoSubirArchivoProps {
 
 const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
  open,
- onClose,//
+ onClose,
  onGuardar
 }) => {
+ const theme = useTheme();
  const [titulo, setTitulo] = useState('');
  const [archivo, setArchivo] = useState<File | null>(null);
 
  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
    const file = event.target.files?.[0] || null;
-
+   
    setArchivo(file);
  };
 
@@ -80,21 +82,31 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
 
        <Box
          sx={{
-           border: '2px dashed #e0e0e0',
+           border: `2px dashed ${theme.palette.divider}`,
            borderRadius: 2,
            py: 8,
            px: 4,
            textAlign: 'center',
-           backgroundColor: '#fafafa',
+           backgroundColor: theme.palette.mode === 'dark' 
+             ? theme.palette.grey[700] 
+             : theme.palette.grey[50],
            cursor: 'pointer',
            '&:hover': {
-             backgroundColor: '#f5f5f5',
-             borderColor: '#d0d0d0'
+             backgroundColor: theme.palette.mode === 'dark'
+               ? theme.palette.grey[800]
+               : theme.palette.grey[100],
+             borderColor: theme.palette.mode === 'dark'
+               ? theme.palette.grey[600]
+               : theme.palette.grey[400]
            }
          }}
          onClick={() => document.getElementById('file-input')?.click()}
        >
-         <FileIcon sx={{ fontSize: 48, color: '#bdbdbd', mb: 2 }} />
+         <FileIcon sx={{ 
+           fontSize: 48, 
+           color: theme.palette.text.disabled, 
+           mb: 2 
+         }} />
          <Typography variant="body1" color="textSecondary" sx={{ mb: 1 }}>
            Insertar Documento
          </Typography>
@@ -103,14 +115,9 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
          </Typography>
          <Button
            variant="outlined"
+           color="primary"
            sx={{
              textTransform: 'none',
-             borderColor: '#2196f3',
-             color: '#2196f3',
-             '&:hover': {
-               borderColor: '#1976d2',
-               backgroundColor: 'rgba(33, 150, 243, 0.04)'
-             }
            }}
          >
            Buscar Archivo
@@ -137,11 +144,15 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
          onClick={handleClose}
          sx={{
            textTransform: 'none',
-           color: '#666',
-           backgroundColor: '#f5f5f5',
+           color: theme.palette.text.secondary,
+           backgroundColor: theme.palette.mode === 'dark'
+             ? theme.palette.grey[800]
+             : theme.palette.grey[100],
            px: 3,
            '&:hover': {
-             backgroundColor: '#eeeeee'
+             backgroundColor: theme.palette.mode === 'dark'
+               ? theme.palette.grey[700]
+               : theme.palette.grey[200]
            }
          }}
        >
@@ -150,13 +161,10 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
        <Button
          onClick={handleGuardar}
          variant="contained"
+         color="primary"
          sx={{
            textTransform: 'none',
-           backgroundColor: '#2196f3',
            px: 3,
-           '&:hover': {
-             backgroundColor: '#1976d2'
-           }
          }}
        >
          Guardar
