@@ -25,7 +25,7 @@ export const ACTION_IDS = {
   EDITAR: 81,
   ELIMINAR: 82,
   VER: 83,
-  EXPORTAR: 84,
+  EXPORTAR: 71,
   IMPORTAR: 85,
 
   // Acciones de reportes

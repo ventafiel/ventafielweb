@@ -7,7 +7,7 @@ import { createNewRol, GetModulos, GetProducts, GetRolPermiso } from '@/libs/MiE
 import type { Accesos, Acciones, Modulo, ModulosPermiso, opcionesDto, Submodulos } from '@/types/apps/MiEmpresa/RolesTypes'
 import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import DialogAcciones from './Roles/DialogAcciones'
 
 /**
@@ -55,6 +55,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [modulos, setModulos] = useState<Modulo[]>([])
 
+  // Estado para controlar si se deben cargar los submódulos
+  const [shouldLoadSubmodulos, setShouldLoadSubmodulos] = useState<boolean>(false)
+
   // Estado para el módulo actual seleccionado
   const [currentModule, setCurrentModule] = useState<number>(modulos.length > 0 ? modulos[0].moduloid : 0)
 
@@ -84,14 +87,14 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const [accesos] = useState<Accesos[]>(
     [
       { accesoid: 1, nombre: 'Ver', acciones: [], isActive: false, permisoid: 0 },
-      { accesoid: 2, nombre: 'Modificar', acciones: [], isActive: false, permisoid: 0 },
-      { accesoid: 3, nombre: 'Crear', acciones: [], isActive: false, permisoid: 0 },
-      { accesoid: 4, nombre: 'Eliminar', acciones: [], isActive: false, permisoid: 0 },
-      { accesoid: 5, nombre: 'Exportar', acciones: [], isActive: false, permisoid: 0 }
+      { accesoid: 2, nombre: 'Crear', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 3, nombre: 'Modificar', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 4, nombre: 'Exportar', acciones: [], isActive: false, permisoid: 0 },
+      { accesoid: 6, nombre: 'Eliminar', acciones: [], isActive: false, permisoid: 0 }
     ]
   )
 
-  const getModulos = async () => {
+  const getModulos = useCallback(async () => {
     try {
 
       const response = await GetProducts({
@@ -106,21 +109,20 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         // Selecciona el primer módulo si hay módulos disponibles
         if (response.length > 0) {
           setCurrentModule(response[0].moduloid)
+
+          // Activar la carga de submódulos solo cuando se cargan los módulos iniciales
+          setShouldLoadSubmodulos(true)
         }
       }
     } catch (error) {
       console.error('Error obteniendo módulos:', error)
     }
-  }
-
-  useEffect(() => {
-    getModulos()
-  }, [])
+  }, [valor.empresaId, valor.usuarioRolId, valor.tipoUsuariO])
 
   /**
    * Obtiene los submódulos de un módulo específico
    */
-  const getSubmodulo = async (moduloId: number) => {
+  const getSubmodulo = useCallback(async (moduloId: number) => {
     try {
       const response = await GetModulos({
         EmpresaID: valor.empresaId,
@@ -219,7 +221,27 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     } catch (error) {
       console.error('Error obteniendo submódulos:', error);
     }
-  }
+  }, [valor.empresaId, valor.usuarioRolId, valor.tipoUsuariO, isEdit, iniPermisos, accesos])
+
+  const getSubmodulos = useCallback((modulosArray: Modulo[]) => {
+    modulosArray.forEach((m) => {
+      getSubmodulo(m.moduloid);
+    })
+  }, [getSubmodulo])
+
+  useEffect(() => {
+    getModulos()
+  }, [getModulos])
+
+  // Cargar submódulos cuando se active el flag y haya módulos disponibles
+  useEffect(() => {
+    if (shouldLoadSubmodulos && modulos.length > 0) {
+      getSubmodulos(modulos)
+
+      // Desactivar el flag para evitar cargas innecesarias
+      setShouldLoadSubmodulos(false)
+    }
+  }, [shouldLoadSubmodulos, modulos, getSubmodulos])
 
 
 
@@ -390,7 +412,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           const accionesMapeadas = accionesDelAccesoActual.map((accion: Acciones) => {
             const accionPermiso = permisos.find(p => p.accionid === accion.accionid);
 
-
             return {
               ...accion,
               isActive: !!accionPermiso,
@@ -474,6 +495,10 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         })
         setNrSubmodulos([])
       }
+
+
+      // Reiniciar el flag de carga de submódulos cuando se abre el diálogo
+      setShouldLoadSubmodulos(false)
     }
   }, [open, isEdit, rolid])
 
@@ -666,7 +691,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                   <Grid item xs={12} sm={6} md={3} key={modulo.nombre ?? idx} display="flex" justifyContent="center">
                     <Button key={modulo.nombre ?? idx} variant={currentModule == modulo.moduloid ? 'contained' : 'tonal'} fullWidth onClick={() => {
                       setCurrentModule(modulo.moduloid);
-                      getSubmodulo(modulo.moduloid);
                     }}>
                       {modulo.nombre}
                     </Button>
@@ -710,13 +734,14 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                                 size="small"
                                 checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
                                 onChange={() => {
-                                  const submoduloActual = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
-                                  const accesoActual = !!submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive;
+                                  //const submoduloActual = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
+
+                                  //const accesoActual = !!submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive;
 
                                   handleCheckbox(row.submoduloid, acceso.accesoid)
 
                                   // Si el acceso se activa y tiene acciones, abre el diálogo de acciones
-                                  if (!accesoActual && row.accionesDtos && row.accionesDtos.length > 0) {
+                                  /*if (!accesoActual && row.accionesDtos && row.accionesDtos.length > 0) {
                                     // Buscar el acceso específico
                                     const accionesExistentes = submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.acciones;
 
@@ -731,7 +756,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                                     setAcciones(accionesParaDialogo);
                                     setEditingSubmodulo({ submoduloid: row.submoduloid, accesoid: acceso.accesoid });
                                     setOpenAcciones(true)
-                                  }
+                                  }*/
                                 }}
                               />
                               {row.accionesDtos && row.accionesDtos.length > 0 && (
