@@ -180,6 +180,7 @@ useEffect(() => {
       .then(response => {
         setAlert({ message: response, severity: 'success' })
         Refrescardata()
+        window.location.reload()
 
         onClose()
       })
