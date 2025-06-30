@@ -60,6 +60,11 @@ const languageData: LanguageDataType[] = [
     langCode: 'ar',
     langName: 'Arabic',
     flagIcon: 'https://flagcdn.com/w320/sa.png'
+  },
+  {
+    langCode: 'cn',
+    langName: 'Chinese',
+    flagIcon: 'https://flagcdn.com/w320/cn.png'
   }
 ]
 
