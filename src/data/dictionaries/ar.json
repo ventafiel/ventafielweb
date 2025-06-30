@@ -1,10 +1,10 @@
 {
   "navigation": {
-  "Puntos": "puntos",
+  "Puntos": "النقاط",
     "Consumos": "الاستهلاك",
     "Usuario": "المستخدم",
     "Renta": "الإيجار",
-    "Ventas": "Ventas",
+    "Ventas": "المبيعات",
     "Productos": "المنتجات",
     "Fidelizacion": "الولاء",
     "GiftCard": "بطاقة هدية",
@@ -21,293 +21,293 @@
     "Salir": "الخروج",
     "Reservaciones": "الحجوزات",
     "Calendario": "التقويم",
-    "CRM": "Prospectos",
-    "CRMModule": "CRM",
-    "Suscripciones": "Subscriptions",
-    "AppModule": "App",
-    "MiCuenta": "My account"
+    "CRM": "العملاء المتوقعون",
+    "CRMModule": "إدارة علاقات العملاء",
+    "Suscripciones": "الاشتراكات",
+    "AppModule": "تطبيق",
+    "MiCuenta": "حسابي"
   },
   "FidelizacionSubmenu": {
-    "Usuarios": "Users",
-    "Clientes": "Customers",
+    "Usuarios": "المستخدمون",
+    "Clientes": "العملاء",
     "ClientesMenu": {
       "chartPuntosEmitidos": {
-        "titulo": "Points Issued",
-        "Subtitulo": "Last month"
+        "titulo": "النقاط المصدرة",
+        "Subtitulo": "الشهر الماضي"
       },
       "chartCantidadClientes": {
-        "titulo": "Number of Clients",
-        "Subtitulo": "Last week"
+        "titulo": "عدد العملاء",
+        "Subtitulo": "الأسبوع الماضي"
       },
       "Funciones": {
-        "NuevoCliente": "New Client",
-        "Buscar": "Search",
-        "Exportar": "Export",
-        "Grabar": "Save"
+        "NuevoCliente": "عميل جديد",
+        "Buscar": "بحث",
+        "Exportar": "تصدير",
+        "Grabar": "حفظ"
       },
       "chartPuntosPendientes": {
-        "titulo": "Pending Points",
-        "Subtitulo": "Last Month"
+        "titulo": "النقاط المعلقة",
+        "Subtitulo": "الشهر الماضي"
       },
       "TablasFidelizacion": {
-        "Nombre": "Name",
-        "Puntos": "Points",
-        "Tarjeta": "Card",
-        "Telefono": "Phone",
-        "Correo": "Email",
-        "Pais": "Country",
-        "Estado": "State",
-        "Ciudad": "City",
-        "Tipo": "Type",
-        "ID": "ID",
-        "Fecha": "Date",
-        "Valor": "Value",
-        "Boletos": "Tickets",
-        "Identificacion": "Identification",
-        "Detalle": "Detail",
-        "Cantidad": "Quantity"
+        "Nombre": "الاسم",
+        "Puntos": "النقاط",
+        "Tarjeta": "بطاقة",
+        "Telefono": "الهاتف",
+        "Correo": "البريد الإلكتروني",
+        "Pais": "الدولة",
+        "Estado": "الحالة",
+        "Ciudad": "المدينة",
+        "Tipo": "النوع",
+        "ID": "المعرف",
+        "Fecha": "التاريخ",
+        "Valor": "القيمة",
+        "Boletos": "تذاكر",
+        "Identificacion": "الهوية",
+        "Detalle": "التفاصيل",
+        "Cantidad": "الكمية"
       },
       "LabelsFidelizacion": {
-        "Clientes": "Clients",
-        "Estado": "State",
-        "Ciudad": "City",
-        "Tipo": "Type",
-        "ConsumoAnual": "Annual Consumption",
-        "Ganancias": "Profits",
-        "PorcentajeConsumoMes": "Monthly Consumption Percentage",
-        "PromedioConsumo": "Average Consumption",
-        "CantidadTransacciones": "Transaction Count",
-        "ResumenGanaciasSemanales": "Weekly Profit Summary",
-        "ReporteConsumo": "Consumption Report",
-        "Año": "Year",
-        "Mes": "Month",
-        "Sucursal": "Branch",
-        "Montoparacalcularpuntos": "Minimum Consumption Amount for Point Issuance",
-        "Cantidaddepuntosregalar": "Amount of points to give away",
-        "PuntosporReferimiento": "Points per referral",
-        "ValordeCadaPunto": "Value of each point",
-        "MontoparaEmitirBoletos": "Amount to issue tickets",
-        "ImprimirTotaldePuntos": "Print Total points",
-        "CantidadDeBoletosEmitir": "Quantity of tickets to issue",
-        "FechaParaLimpiarPuntos": "Date to clear points",
-        "RedimirBoletos": "Redeem tickets for points",
-        "DiasParaVencer": "Days to expire points",
-        "PuntosParaGenerarBoletos": "Points to generate tickets",
-        "ImprimirBoletos": "Print tickets",
-        "ConfiguracionFidelizacion": "Loyalty Program Settings"
+        "Clientes": "العملاء",
+        "Estado": "الحالة",
+        "Ciudad": "المدينة",
+        "Tipo": "النوع",
+        "ConsumoAnual": "الاستهلاك السنوي",
+        "Ganancias": "الأرباح",
+        "PorcentajeConsumoMes": "نسبة الاستهلاك الشهري",
+        "PromedioConsumo": "متوسط الاستهلاك",
+        "CantidadTransacciones": "عدد المعاملات",
+        "ResumenGanaciasSemanales": "ملخص الأرباح الأسبوعية",
+        "ReporteConsumo": "تقرير الاستهلاك",
+        "Año": "السنة",
+        "Mes": "الشهر",
+        "Sucursal": "الفرع",
+        "Montoparacalcularpuntos": "الحد الأدنى للاستهلاك لإصدار النقاط",
+        "Cantidaddepuntosregalar": "عدد النقاط الممنوحة",
+        "PuntosporReferimiento": "النقاط لكل إحالة",
+        "ValordeCadaPunto": "قيمة كل نقطة",
+        "MontoparaEmitirBoletos": "المبلغ لإصدار التذاكر",
+        "ImprimirTotaldePuntos": "طباعة إجمالي النقاط",
+        "CantidadDeBoletosEmitir": "عدد التذاكر المطلوب إصدارها",
+        "FechaParaLimpiarPuntos": "تاريخ تصفية النقاط",
+        "RedimirBoletos": "استبدال التذاكر بالنقاط",
+        "DiasParaVencer": "أيام انتهاء صلاحية النقاط",
+        "PuntosParaGenerarBoletos": "النقاط اللازمة لإصدار التذاكر",
+        "ImprimirBoletos": "طباعة التذاكر",
+        "ConfiguracionFidelizacion": "إعدادات برنامج الولاء"
       }
     },
-    "Sorteo": "Raffle",
-    "Reportes": "Reports",
-    "Sucursales": "Branches",
-    "Tutorial": "Tutorial",
-    "Tour": "Tour",
-    "Configuracion": "Settings"
+    "Sorteo": "السحب",
+    "Reportes": "التقارير",
+    "Sucursales": "الفروع",
+    "Tutorial": "دليل المستخدم",
+    "Tour": "جولة",
+    "Configuracion": "الإعدادات"
   },
   "renta": {
-    "Calendario": "Calendar",
-    "Configuracion": "Settings",
-    "Satisfaccion": "Satisfaction",
-    "Usuarios": "Users",
-    "Renta": "Rental",
-    "Clientes": "Customers",
-    "Ordenes": "Orders",
-    "Sucursales": "Branches"
+    "Calendario": "التقويم",
+    "Configuracion": "الإعدادات",
+    "Satisfaccion": "الرضا",
+    "Usuarios": "المستخدمون",
+    "Renta": "الإيجار",
+    "Clientes": "العملاء",
+    "Ordenes": "الطلبات",
+    "Sucursales": "الفروع"
   },
   "Empresa": {
-    "Generales": "General",
-    "Sucursales": "Branches",
-    "Usuario": "Users",
-    "Usuario_Terminales": "Terminals User",
-    "Usuario_Plataforma": "Platform User",
-    "EstadoCuenta": "Account Status",
-    "TerminosCondiciones": "Terms and Conditions",
-    "Tutoriales": "Tutorials",
-    "terminales": "Terminals",
+    "Generales": "عام",
+    "Sucursales": "الفروع",
+    "Usuario": "المستخدمون",
+    "Usuario_Terminales": "مستخدمو الأجهزة الطرفية",
+    "Usuario_Plataforma": "مستخدم المنصة",
+    "EstadoCuenta": "حالة الحساب",
+    "TerminosCondiciones": "الشروط والأحكام",
+    "Tutoriales": "الدروس",
+    "terminales": "الأجهزة الطرفية",
     "EmpresaTabs": {
-      "usuariosWeb": "Web Users",
-      "usuariosTerminales": "Terminal Users",
-      "listaUsuarios": "Users List",
-      "RolesPermisos": "Roles and Permissions"
+      "usuariosWeb": "مستخدمو الويب",
+      "usuariosTerminales": "مستخدمو الأجهزة الطرفية",
+      "listaUsuarios": "قائمة المستخدمين",
+      "RolesPermisos": "الأدوار والصلاحيات"
     },
     "EmpresaSubMenu": {
       "LabelsEmpresa": {
-        "InformacionGeneral": "General Information",
-        "CardTitulo1": "Main Contact",
-        "CardTitulo2": "Billing and Payments Contact",
-        "CardTitulo3": "System Administrator Contact",
-        "NombreEmpresa": "Company Name",
-        "SelectTurno": "Select a shift",
-        "MorningShift": "Morning Shift",
-        "AfternoonShift": "Afternoon Shift",
-        "NightShift": "Night Shift",
-        "Inactivar": "Inactivate",
-        "Actualizar": "Update User",
-        "Direccion": "Address",
-        "Pais/Region": "Country/Region",
-        "Ciudad": "City",
-        "Estado": "State",
-        "Telefono": "Phone",
-        "Correo": "Email",
-        "Sucursales": "Branches",
-        "Usuarios": "Users",
-        "Roles/Permisos": "Roles/Permissions",
-        "CrearUsuario": "Create User",
-        "ModificarUsuario": "Modify User",
-        "Nombre": "Name",
-        "Cedula": "ID Card",
-        "clave": "Terminal Pin",
-        "turno": "Shift",
-        "admin": "Administrator",
-        "Recarga": "Recharge Mobile",
-        "limite": "Limit",
-        "Contraseña": "Password",
-        "RepetirContraseña": "Repeat Password",
-        "Codigo": "Code",
-        "Rol": "Role",
-        "AdministraSitio": "Manage Site",
-        "OtorgaAcceso": "Grant Access to Clients",
-        "CrearRol": "Create Role",
-        "NombreRol": "Role Name",
-        "Terminales": "Terminals",
-        "BotonAceptar": "Accept",
-        "pais": "Country",
-        "modificar": "Modify",
+        "InformacionGeneral": "معلومات عامة",
+        "CardTitulo1": "جهة الاتصال الرئيسية",
+        "CardTitulo2": "جهة الاتصال للفوترة والمدفوعات",
+        "CardTitulo3": "جهة اتصال مسؤول النظام",
+        "NombreEmpresa": "اسم الشركة",
+        "SelectTurno": "اختر وردية",
+        "MorningShift": "وردية صباحية",
+        "AfternoonShift": "وردية مسائية",
+        "NightShift": "وردية ليلية",
+        "Inactivar": "تعطيل",
+        "Actualizar": "تحديث المستخدم",
+        "Direccion": "العنوان",
+        "Pais/Region": "الدولة/المنطقة",
+        "Ciudad": "المدينة",
+        "Estado": "الحالة",
+        "Telefono": "الهاتف",
+        "Correo": "البريد الإلكتروني",
+        "Sucursales": "الفروع",
+        "Usuarios": "المستخدمون",
+        "Roles/Permisos": "الأدوار/الصلاحيات",
+        "CrearUsuario": "إنشاء مستخدم",
+        "ModificarUsuario": "تعديل مستخدم",
+        "Nombre": "الاسم",
+        "Cedula": "رقم الهوية",
+        "clave": "رمز الجهاز الطرفي",
+        "turno": "الوردية",
+        "admin": "مسؤول النظام",
+        "Recarga": "شحن الجوال",
+        "limite": "الحد",
+        "Contraseña": "كلمة المرور",
+        "RepetirContraseña": "تأكيد كلمة المرور",
+        "Codigo": "الرمز",
+        "Rol": "الدور",
+        "AdministraSitio": "إدارة الموقع",
+        "OtorgaAcceso": "منح صلاحية للعملاء",
+        "CrearRol": "إنشاء دور",
+        "NombreRol": "اسم الدور",
+        "Terminales": "الأجهزة الطرفية",
+        "BotonAceptar": "موافق",
+        "pais": "الدولة",
+        "modificar": "تعديل",
         "Activar": "تفعيل",
         "Desactivar": "تعطيل",
-        "eliminar": "Delete",
-        "newpass": "New Password",
-        "oldpass": "Old Password",
-        "confpass": "Confirm New Password",
-        "VisualizacionContacto": "Contact display within App (Customer Service/Support)",
-        "CorreoContacto": "Contact Email",
-        "NumeroTelefono": "Phone Number",
-        "PaginaInstagram": "Instagram Page",
-        "PaginaFacebook": "Facebook Page",
-        "PaginaX": "X Page",
-        "PaginaWeb": "Website (optional)",
-        "Guardar": "Save"
+        "eliminar": "حذف",
+        "newpass": "كلمة مرور جديدة",
+        "oldpass": "كلمة المرور القديمة",
+        "confpass": "تأكيد كلمة المرور الجديدة",
+        "VisualizacionContacto": "عرض جهة الاتصال داخل التطبيق (خدمة العملاء/الدعم)",
+        "CorreoContacto": "البريد الإلكتروني لجهة الاتصال",
+        "NumeroTelefono": "رقم الهاتف",
+        "PaginaInstagram": "صفحة إنستغرام",
+        "PaginaFacebook": "صفحة فيسبوك",
+        "PaginaX": "صفحة X",
+        "PaginaWeb": "الموقع الإلكتروني (اختياري)",
+        "Guardar": "حفظ"
       },
       "formcontactos": {
-        "nombre": "Name",
-        "ID": "ID",
-        "Direccion": "Address",
-        "Pais": "Country",
-        "ciudad": "City",
-        "estado": "State",
-        "telefono": "Phone",
-        "correo": "Email"
+        "nombre": "الاسم",
+        "ID": "المعرف",
+        "Direccion": "العنوان",
+        "Pais": "الدولة",
+        "ciudad": "المدينة",
+        "estado": "الحالة",
+        "telefono": "الهاتف",
+        "correo": "البريد الإلكتروني"
       },
       "TablasEmpresa": {
-        "Clientes": "Customers",
-        "ClientesID": "Customer ID",
-        "status": "status",
-        "sucursalid": "Branch ID",
-        "Pais": "Country",
-        "Codigo": "Code",
-        "NombreUsuario": "Username",
-        "Turno": "Shift",
-        "Limite": "Limit",
-        "Administrador": "Administrator",
-        "RecargaCelular": "Mobile Recharge",
-        "Identificacion": "Identification",
-        "UsuarioID": "User ID",
-        "CorreoUsuario": "User Email",
-        "Rol": "Role",
-        "AdministraSitio": "Manage Site",
-        "NombreRol": "Role Name",
-        "Nombre": "Name",
-        "Serial": "Serial",
-        "Modelo": "Model",
-        "Grupo": "Group",
-        "Linea1": "Line 1",
-        "Linea2": "Line 2",
-        "Linea3": "Line 3",
-        "Sorteo": "Draw",
-        "Estado": "Status",
-        "#Factura": "#Invoice",
-        "FechaFactura": "Invoice Date",
-        "FechaVencimiento": "Due Date",
-        "Monto": "Amount",
-        "BalancePendiente": "Outstanding Balance",
-        "Descripcion": "Description"
+        "Clientes": "العملاء",
+        "ClientesID": "معرف العميل",
+        "status": "الحالة",
+        "sucursalid": "معرف الفرع",
+        "Pais": "الدولة",
+        "Codigo": "الرمز",
+        "NombreUsuario": "اسم المستخدم",
+        "Turno": "الوردية",
+        "Limite": "الحد",
+        "Administrador": "المسؤول",
+        "RecargaCelular": "شحن الجوال",
+        "Identificacion": "الهوية",
+        "UsuarioID": "معرف المستخدم",
+        "CorreoUsuario": "بريد المستخدم",
+        "Rol": "الدور",
+        "AdministraSitio": "إدارة الموقع",
+        "NombreRol": "اسم الدور",
+        "Nombre": "الاسم",
+        "Serial": "الرقم التسلسلي",
+        "Modelo": "الطراز",
+        "Grupo": "المجموعة",
+        "Linea1": "الخط 1",
+        "Linea2": "الخط 2",
+        "Linea3": "الخط 3",
+        "Sorteo": "السحب",
+        "Estado": "الحالة",
+        "#Factura": "#فاتورة",
+        "FechaFactura": "تاريخ الفاتورة",
+        "FechaVencimiento": "تاريخ الاستحقاق",
+        "Monto": "المبلغ",
+        "BalancePendiente": "الرصيد المستحق",
+        "Descripcion": "الوصف"
       },
       "Funciones": {
-        "Confirmar": "Confirm",
-        "Buscar": "Search",
-        "publicar": "Post photo",
-        "NuevaSucursal": "New Branch",
-        "Exportar": "Export",
-        "NuevoUsuario": "New User",
-        "NuevoRol": "New Role",
-        "Modificar": "Modify",
-        "Eliminar": "Delete",
-        "ConfigurarPermisos": "Configure Permissions",
-        "AsignarRol": "Assign Role",
-        "Restablecer": "Reset Password",
-        "Guardar": "Save",
-        "Cancelar": "Cancel",
-        "NuevoCliente": "New Client",
-        "ActivarTerminal": "Activate Terminal",
-        "Pagar": "Pay"
+        "Confirmar": "تأكيد",
+        "Buscar": "بحث",
+        "publicar": "نشر صورة",
+        "NuevaSucursal": "فرع جديد",
+        "Exportar": "تصدير",
+        "NuevoUsuario": "مستخدم جديد",
+        "NuevoRol": "دور جديد",
+        "Modificar": "تعديل",
+        "Eliminar": "حذف",
+        "ConfigurarPermisos": "إعداد الصلاحيات",
+        "AsignarRol": "تعيين دور",
+        "Restablecer": "إعادة تعيين كلمة المرور",
+        "Guardar": "حفظ",
+        "Cancelar": "إلغاء",
+        "NuevoCliente": "عميل جديد",
+        "ActivarTerminal": "تفعيل الجهاز الطرفي",
+        "Pagar": "دفع"
       },
       "chartsEmpresa": {
-        "TotalUsuario": "Total Users",
-        "UsuariosActivos": "Active Users",
-        "Usuariosinactivos": "Inactive Users",
-        "QuelaSemanaPasada": "Than Last Week",
-        "ServiciosActivos": "Active Services",
-        "UltimaSemana": "Last Week",
-        "Terminales": "Terminals",
-        "Activas": "Active",
-        "Inactivas": "Inactive",
-        "Total": "Total",
-        "TerminalesActivas": "Active Terminals",
-        "TerminalesInactivas": "Inactive Terminals"
+        "TotalUsuario": "إجمالي المستخدمين",
+        "UsuariosActivos": "المستخدمون النشطون",
+        "Usuariosinactivos": "المستخدمون غير النشطين",
+        "QuelaSemanaPasada": "عن الأسبوع الماضي",
+        "ServiciosActivos": "الخدمات النشطة",
+        "UltimaSemana": "الأسبوع الماضي",
+        "Terminales": "الأجهزة الطرفية",
+        "Activas": "نشطة",
+        "Inactivas": "غير نشطة",
+        "Total": "الإجمالي",
+        "TerminalesActivas": "الأجهزة الطرفية النشطة",
+        "TerminalesInactivas": "الأجهزة الطرفية غير النشطة"
       },
       "CardInfoDiseño": {
-        "TituloColores": "Customize your Page color",
-        "TituloCardLogo": "Customize your Page",
-        "STituloCardLogo": "Upload your logo here",
-        "SubTituloCardLogo": "PNG with Transparent Background 512 x 512 px maximum",
-        "BotonUpload": "Browse Image"
+        "TituloColores": "تخصيص لون الصفحة",
+        "TituloCardLogo": "تخصيص صفحتك",
+        "STituloCardLogo": "قم برفع شعارك هنا",
+        "SubTituloCardLogo": "PNG بخلفية شفافة 512 × 512 بكسل كحد أقصى",
+        "BotonUpload": "تصفح صورة"
       },
       "DialogSucursal": {
-        "tituloModificar": "Modify Branch",
-        "tituloCrear": "Create Branch",
-        "rnc": "Branch ID",
-        "nombre": "Name",
-        "texto1": "Office Address",
-        "texto2": "Branch Address",
-        "texto3": "Phone Number",
-        "boton1": "Save",
-        "boton2": "Cancel"
+        "tituloModificar": "تعديل الفرع",
+        "tituloCrear": "إنشاء فرع",
+        "rnc": "معرف الفرع",
+        "nombre": "الاسم",
+        "texto1": "عنوان المكتب",
+        "texto2": "عنوان الفرع",
+        "texto3": "رقم الهاتف",
+        "boton1": "حفظ",
+        "boton2": "إلغاء"
       }
     }
   },
   "Support": {
-    "Soporte": "Support",
-    "Contactos": "Contacts",
+    "Soporte": "الدعم",
+    "Contactos": "جهات الاتصال",
     "carts": {
-      "solicitudesPendientes": "Pending Requests",
-      "solicitudesDiarias": "Daily Closed Requests",
-      "solicitudesPorMes": "Requests Per Month",
-      "cumplimientoSLA": "SLA Compliance",
-      "indice": "Satisfaction Index"
+      "solicitudesPendientes": "الطلبات المعلقة",
+      "solicitudesDiarias": "الطلبات اليومية المغلقة",
+      "solicitudesPorMes": "الطلبات لكل شهر",
+      "cumplimientoSLA": "الالتزام باتفاقية مستوى الخدمة",
+      "indice": "مؤشر الرضا"
     },
     "filtros": {
-      "ultimoMes": "Last Month",
-      "ultimoDosMeses": "Last Two Months",
-      "ultimoTresMeses": "Last Three Months",
-      "todos": "All",
-      "nuevos": "New",
-      "enProgreso": "In Progress",
-      "cerrada": "Closed",
-      "validada": "Validated",
-      "cancelada": "Canceled",
-      "completada": "Completed"
+      "ultimoMes": "الشهر الماضي",
+      "ultimoDosMeses": "آخر شهرين",
+      "ultimoTresMeses": "آخر ثلاثة أشهر",
+      "todos": "الكل",
+      "nuevos": "جديد",
+      "enProgreso": "قيد التنفيذ",
+      "cerrada": "مغلقة",
+      "validada": "تم التحقق",
+      "cancelada": "ملغاة",
+      "completada": "مكتملة"
     },
-    "buscar": "Search",
+    "buscar": "بحث",
     "nuevaSolicitud": "New Request",
     "acciones": "Actions",
     "nSolicitud": "Request Number",
@@ -346,1337 +346,1341 @@
     "Archivar": "أرشفة"
   },
   "Giftcard": {
-    "Clientes": "Customers",
-    "Balance": "Balance",
-    "Sucursales": "Branches",
-    "Compras": "Purchases",
-    "Ventas": "Sales",
-    "Transferencias": "Transfers",
-    "Reprote": "Reissue",
-    "Configuracion": "Configuration",
+    "Clientes": "العملاء",
+    "Balance": "الرصيد",
+    "Sucursales": "الفروع",
+    "Compras": "المشتريات",
+    "Ventas": "المبيعات",
+    "Transferencias": "التحويلات",
+    "Reprote": "إعادة الإصدار",
+    "Configuracion": "الإعدادات",
     "GiftCardMenu": {
       "Labels": {
-        "Clientes": "Customer",
-        "Alafecha": "To date",
-        "EstadoClientes": "Client Status",
-        "Activos": "Active",
-        "Inactivos": "Inactive",
-        "ComprasAnual": "Annual Purchases",
-        "ConsumoAnual": "Annual Consumption",
-        "Balance": "Balance",
-        "BalanceDisponible": "Available Balance in Customer",
-        "Transferencias": "Transfers",
-        "Año": "Year",
-        "Mes": "Month",
-        "VentasTotales": "Total Sales",
-        "VentasLocales": "Local Sales",
-        "UltimoMes": "Last Month",
-        "VentasInternacionales": "International Sales",
-        "PromedioDiario": "Daily Average",
-        "TransferenciasAnuales": "Annual Transfers",
-        "TransferenciasTotales": "Total Transfers",
-        "TransferenciasLocales": "Local Transfers",
-        "TransferenciasInternacionales": "International Transfers",
-        "Transacciones": "Transactions"
+        "Clientes": "عميل",
+        "Alafecha": "حتى الآن",
+        "EstadoClientes": "حالة العميل",
+        "Activos": "نشط",
+        "Inactivos": "غير نشط",
+        "ComprasAnual": "المشتريات السنوية",
+        "ConsumoAnual": "الاستهلاك السنوي",
+        "Balance": "الرصيد",
+        "BalanceDisponible": "الرصيد المتاح للعميل",
+        "Transferencias": "التحويلات",
+        "Año": "السنة",
+        "Mes": "الشهر",
+        "VentasTotales": "إجمالي المبيعات",
+        "VentasLocales": "المبيعات المحلية",
+        "UltimoMes": "الشهر الماضي",
+        "VentasInternacionales": "المبيعات الدولية",
+        "PromedioDiario": "المتوسط اليومي",
+        "TransferenciasAnuales": "التحويلات السنوية",
+        "TransferenciasTotales": "إجمالي التحويلات",
+        "TransferenciasLocales": "التحويلات المحلية",
+        "TransferenciasInternacionales": "التحويلات الدولية",
+        "Transacciones": "المعاملات"
       },
       "Funciones": {
-        "Buscar": "Search",
-        "AñadirCliente": "Add Client"
+        "Buscar": "بحث",
+        "AñadirCliente": "إضافة عميل"
       },
       "Tablas": {
-        "#Tarjeta": "#Card",
-        "Balance": "Balance",
-        "Estado": "State",
-        "Cedula": "ID",
-        "FechaUltimaRecarga": "Last Reload Date",
-        "MontoUltimaRecarga": "Last Reload Amount",
-        "FechaUltimoConsumo": "Last Consumption Date",
-        "MontoUltimoConsumo": "Last Consumption Amount",
-        "#Trans": "#Trans",
-        "Fecha": "Date",
-        "Monto": "Amount",
-        "Cliente": "Customer",
-        "TarjetaID": "Card ID",
-        "Pais": "Country",
-        "Tarjeta": "Card",
-        "Receptor": "Receiver",
-        "UltimoConsumo": "Last Consumption"
+        "#Tarjeta": "#بطاقة",
+        "Balance": "الرصيد",
+        "Estado": "الحالة",
+        "Cedula": "الهوية",
+        "FechaUltimaRecarga": "تاريخ آخر شحن",
+        "MontoUltimaRecarga": "مبلغ آخر شحن",
+        "FechaUltimoConsumo": "تاريخ آخر استهلاك",
+        "MontoUltimoConsumo": "مبلغ آخر استهلاك",
+        "#Trans": "#معاملة",
+        "Fecha": "التاريخ",
+        "Monto": "المبلغ",
+        "Cliente": "عميل",
+        "TarjetaID": "معرف البطاقة",
+        "Pais": "الدولة",
+        "Tarjeta": "بطاقة",
+        "Receptor": "المستلم",
+        "UltimoConsumo": "آخر استهلاك"
       }
     }
   },
   "Tickets": {
-    "Tickets": "Tickets",
+    "Tickets": "تذاكر",
     "TicketsCards": {
-      "ticketsActivos": "Active Tickets",
-      "ticketsNewSus": "1.2k new subscriber",
-      "ticketsInactivos": "Inactive Tickets",
-      "ticketsNewOrd": "2.4k new orders",
-      "emitidosTitulo": "Issued This Year",
-      "ClienteTitulo": "Clients",
-      "emitidosConsumidos": "Consumed",
-      "emitidosPendientes": "Pending",
-      "ventasTitulo": "Sales This Year",
-      "totalTitulo": "Total Customers",
-      "totalSemana": "Last Week",
-      "totalCobrarTitulo": "Account Receivable"
+      "ticketsActivos": "تذاكر نشطة",
+      "ticketsNewSus": "١٫٢ ألف مشترك جديد",
+      "ticketsInactivos": "تذاكر غير نشطة",
+      "ticketsNewOrd": "٢٫٤ ألف طلب جديد",
+      "emitidosTitulo": "تم إصدارها هذا العام",
+      "ClienteTitulo": "العملاء",
+      "emitidosConsumidos": "تم استهلاكها",
+      "emitidosPendientes": "قيد الانتظار",
+      "ventasTitulo": "المبيعات هذا العام",
+      "totalTitulo": "إجمالي العملاء",
+      "totalSemana": "الأسبوع الماضي",
+      "totalCobrarTitulo": "حسابات القبض"
     },
     "TicketsClientes": {
-      "idTicket": "Ticket Number",
-      "ClienteTickets": "Customer Name",
-      "statusTickets": "Ticket Status",
-      "factura": "Invoice Number",
-      "sucursalconsumo": "Branch of Consumption",
-      "consumofecha": "Date of Consumption",
-      "totaltickets": "Total Tickets",
-      "Activo": "Active",
-      "ActivoSub": "Last Week"
+      "idTicket": "رقم التذكرة",
+      "ClienteTickets": "اسم العميل",
+      "statusTickets": "حالة التذكرة",
+      "factura": "رقم الفاتورة",
+      "sucursalconsumo": "فرع الاستهلاك",
+      "consumofecha": "تاريخ الاستهلاك",
+      "totaltickets": "إجمالي التذاكر",
+      "Activo": "نشط",
+      "ActivoSub": "الأسبوع الماضي"
     },
     "CreateClientTickets": {
-      "Nombre": "Company",
-      "IdRNC": "RNC or ID",
-      "Referencia": "Reference",
-      "Razon": "Business Name",
-      "tipoCom": "Receipt Type",
-      "correo": "Email Address",
-      "telefono": "Phone Number",
-      "Direccion": "Address",
-      "Ubicacion": "Area/City",
-      "TipoCliente": "Client Type",
-      "SwitchEstado": "State",
-      "SwitchGenerarNcf": "Generate NCF when Consumed",
-      "SwitcActivaLC": "Activate Credit Line",
-      "tipoCon": "Type of Consumption",
-      "Grupo": "Customer Group",
-      "FechaLC": "Credit Limit Date",
-      "LimiteC": "Credit Limit",
-      "tolerancia": "GPS Tolerance in Minutes",
-      "terminos": "Terms"
+      "Nombre": "الشركة",
+      "IdRNC": "رقم الهوية أو السجل التجاري",
+      "Referencia": "مرجع",
+      "Razon": "الاسم التجاري",
+      "tipoCom": "نوع الإيصال",
+      "correo": "البريد الإلكتروني",
+      "telefono": "رقم الهاتف",
+      "Direccion": "العنوان",
+      "Ubicacion": "المنطقة/المدينة",
+      "TipoCliente": "نوع العميل",
+      "SwitchEstado": "الحالة",
+      "SwitchGenerarNcf": "توليد NCF عند الاستهلاك",
+      "SwitcActivaLC": "تفعيل خط الائتمان",
+      "tipoCon": "نوع الاستهلاك",
+      "Grupo": "مجموعة العملاء",
+      "FechaLC": "تاريخ حد الائتمان",
+      "LimiteC": "حد الائتمان",
+      "tolerancia": "هامش GPS بالدقائق",
+      "terminos": "الشروط"
     },
     "AjusteCliente": {
-      "tipoRecarga": "Type of Recharge",
-      "conceptoRecarga": "Recharge Concept",
-      "montoRecarga": "Recharge Amount",
-      "switchComprobante": "Generate Fiscal Receipt",
-      "tipoDismi": "Type of Decrease",
-      "conceptoDismi": "Decrease Concept",
-      "MontDismui": "Decrease Amount",
-      "switchcxc": "Update Accounts Receivable",
-      "cxc": "Accounts Receivable",
-      "operacion": "Operation",
-      "ConceptoCXC": "Adjustment Concept",
-      "MontoCXC": "Amount",
-      "formaPago": "Payment Method",
-      "ConceptoPago": "Payment Concept",
-      "MontoPago": "Payment Amount",
-      "noreferencia": "Reference No.",
-      "terminos": "Terms",
-      "LimiteCredito": "Credit Limit Date",
-      "BalancePre": "Prepaid Balance",
-      "BalanceCre": "Credit Balance",
-      "BalanceCXC": "Accounts Receivable Balance",
-      "tipodisminucion1": "Credit",
-      "tipodisminucion2": "Prepaid"
+      "tipoRecarga": "نوع الشحن",
+      "conceptoRecarga": "مفهوم الشحن",
+      "montoRecarga": "مبلغ الشحن",
+      "switchComprobante": "توليد إيصال ضريبي",
+      "tipoDismi": "نوع التخفيض",
+      "conceptoDismi": "مفهوم التخفيض",
+      "MontDismui": "مبلغ التخفيض",
+      "switchcxc": "تحديث حسابات القبض",
+      "cxc": "حسابات القبض",
+      "operacion": "العملية",
+      "ConceptoCXC": "مفهوم التعديل",
+      "MontoCXC": "المبلغ",
+      "formaPago": "طريقة الدفع",
+      "ConceptoPago": "مفهوم الدفع",
+      "MontoPago": "مبلغ الدفع",
+      "noreferencia": "رقم المرجع",
+      "terminos": "الشروط",
+      "LimiteCredito": "تاريخ حد الائتمان",
+      "BalancePre": "رصيد مسبق الدفع",
+      "BalanceCre": "رصيد ائتماني",
+      "BalanceCXC": "رصيد حسابات القبض",
+      "tipodisminucion1": "ائتمان",
+      "tipodisminucion2": "مسبق الدفع"
     },
     "listPaymentMethods": {
-      "cheque": "Cheque",
-      "transferencia": "Bank Transfer",
-      "efectivo": "Cash",
-      "tarjeta": "Card",
-      "otro": "Other"
+      "cheque": "شيك",
+      "transferencia": "تحويل بنكي",
+      "efectivo": "نقدًا",
+      "tarjeta": "بطاقة",
+      "otro": "أخرى"
     },
-    "EditarCliente": "Edit Client",
-    "DisminuirBalance": "Decrease Balance",
-    "AumentarBalance": "Increase Balance",
-    "cxcCliente": "Adjust Accounts Receivable",
-    "funcionpago": "Payment Function",
-    "recargarbalance": "Reload Balance",
+    "EditarCliente": "تعديل العميل",
+    "DisminuirBalance": "تقليل الرصيد",
+    "AumentarBalance": "زيادة الرصيد",
+    "cxcCliente": "تعديل حسابات القبض",
+    "funcionpago": "وظيفة الدفع",
+    "recargarbalance": "إعادة شحن الرصيد",
     "EstadoCuenta": {
-      "titulo": "Account Status",
-      "id": "Id",
-      "Numero": "Number",
-      "Fecha": "Date",
-      "Monto": "Amount",
-      "Concepto": "Concept",
-      "TIpo": "Type",
-      "Usuario": "User",
-      "CardCredito": "Credit",
-      "CardDebito": "Debit",
-      "CardBalance": "Balance",
-      "CardTransacciones": "Transactions"
+      "titulo": "حالة الحساب",
+      "id": "المعرف",
+      "Numero": "الرقم",
+      "Fecha": "التاريخ",
+      "Monto": "المبلغ",
+      "Concepto": "المفهوم",
+      "TIpo": "النوع",
+      "Usuario": "المستخدم",
+      "CardCredito": "ائتمان",
+      "CardDebito": "خصم",
+      "CardBalance": "الرصيد",
+      "CardTransacciones": "المعاملات"
     },
     "TicketsFiltro": {
-      "titulo": "Tickets",
-      "numeroTickets": "Ticket Number",
-      "valor": "Value",
-      "secuenciaInicio": "Sequence Start",
-      "secuenciaFin": "Sequence End",
+      "titulo": "تذاكر",
+      "numeroTickets": "رقم التذكرة",
+      "valor": "القيمة",
+      "secuenciaInicio": "بداية التسلسل",
+      "secuenciaFin": "نهاية التسلسل",
       "nfc": "NFC",
-      "factura": "Invoice",
-      "terminal": "Terminal",
-      "seleccionaTerminal": "Select Terminal",
-      "lugarConsumo": "Consumption Place",
-      "seleccionaFechaInicio": "Select start date",
-      "fechaInicio": "Start Date",
-      "seleccionaFechaFin": "Select end date",
-      "fechaFin": "End Date",
-      "estado": "Status",
-      "todos": "All",
-      "disponible": "Available for assignment",
-      "activo": "Active",
-      "inactivo": "Inactive",
-      "consumido": "Consumed",
-      "cancelado": "Cancelled",
-      "asignadoA": "Assigned to"
+      "factura": "فاتورة",
+      "terminal": "جهاز طرفي",
+      "seleccionaTerminal": "اختر الجهاز الطرفي",
+      "lugarConsumo": "مكان الاستهلاك",
+      "seleccionaFechaInicio": "اختر تاريخ البدء",
+      "fechaInicio": "تاريخ البدء",
+      "seleccionaFechaFin": "اختر تاريخ الانتهاء",
+      "fechaFin": "تاريخ الانتهاء",
+      "estado": "الحالة",
+      "todos": "الكل",
+      "disponible": "متاح للتخصيص",
+      "activo": "نشط",
+      "inactivo": "غير نشط",
+      "consumido": "تم الاستهلاك",
+      "cancelado": "ملغى",
+      "asignadoA": "مخصص لـ"
     },
     "TicketsTable": {
-      "numero": "Number",
-      "secuencia": "Sequence",
-      "valor": "Value",
-      "status": "Status",
-      "nombreCliente": "Customer Name",
-      "fechaEmision": "Issuance Date",
+      "numero": "الرقم",
+      "secuencia": "التسلسل",
+      "valor": "القيمة",
+      "status": "الحالة",
+      "nombreCliente": "اسم العميل",
+      "fechaEmision": "تاريخ الإصدار",
       "nfc": "NFC",
-      "fechaConsumo": "Consumption Date",
-      "empresaConsumo": "Consumption Company",
-      "productoConsumo": "Consumption Product",
-      "cantidadConsumo": "Consumption Quantity",
-      "usuarioConsumo": "Consumption User",
-      "terminal": "Terminal"
+      "fechaConsumo": "تاريخ الاستهلاك",
+      "empresaConsumo": "شركة الاستهلاك",
+      "productoConsumo": "منتج الاستهلاك",
+      "cantidadConsumo": "كمية الاستهلاك",
+      "usuarioConsumo": "مستخدم الاستهلاك",
+      "terminal": "جهاز طرفي"
     },
-    "Productos": "Products",
-    "ProductosTabla": {
-      "titulo": "Winners",
-      "boton": "Add Product",
-      "buscar": "Search",
-      "codigo": "Code",
-      "codigoBarra": "Barcode",
-      "nombreProducto": "Product Name",
-      "precioVenta": "Selling Price",
-      "unidadMedida": "Unit of Measure",
-      "tiene": "Has Tax",
-      "porcentaje": "Tax Percentage",
-      "dividir": "Split Quantity",
-      "monto": "Ticket Generation Amount",
-      "propina": "Legal Tip",
-      "numero": "Number",
-      "precio": "Price",
-      "unidad": "Unit",
-      "diez": "Ten",
-      "vente": "Twenty",
-      "trenta": "Thirty",
-      "si": "Yes",
-      "no": "No",
-      "programarCambio": "Schedule Price Change",
-      "diaCambio": "Price Change Day",
-      "aceptar": "Accept",
-      "cancelar": "Cancel",
-      "datosNoDisponibles": "Data not available"
+      "Productos": "المنتجات",
+      "ProductosTabla": {
+      "titulo": "الفائزون",
+      "boton": "إضافة منتج",
+      "buscar": "بحث",
+      "codigo": "الرمز",
+      "codigoBarra": "الرمز الشريطي",
+      "nombreProducto": "اسم المنتج",
+      "precioVenta": "سعر البيع",
+      "unidadMedida": "وحدة القياس",
+      "tiene": "يشمل ضريبة",
+      "porcentaje": "نسبة الضريبة",
+      "dividir": "تقسيم الكمية",
+      "monto": "مبلغ توليد التذكرة",
+      "propina": "إكرامية قانونية",
+      "numero": "الرقم",
+      "precio": "السعر",
+      "unidad": "الوحدة",
+      "diez": "عشرة",
+      "vente": "عشرون",
+      "trenta": "ثلاثون",
+      "si": "نعم",
+      "no": "لا",
+      "programarCambio": "جدولة تغيير السعر",
+      "diaCambio": "يوم تغيير السعر",
+      "aceptar": "قبول",
+      "cancelar": "إلغاء",
+      "datosNoDisponibles": "البيانات غير متوفرة"
     },
-    "Ordenes": "Orders",
-    "OrdenesCard": {
+      "Ordenes": "Orders",
+      "OrdenesCard": {
       "ordenes": "Orders",
       "porConsumir": "To Consume",
       "total": "Total",
       "activos": "Active",
       "inactivos": "Inactive"
     },
-    "OrdenesTabla": {
-      "buscar": "Search Ticket",
-      "acciones": "Actions",
-      "numero": "Number",
-      "fecha": "Date",
-      "cantidad": "Quantity",
-      "consumidos": "Consumed",
-      "valor": "Value",
-      "porConsumir": "Remaining",
-      "rnc": "RNC",
-      "nombre": "Name",
-      "ncf": "NCF",
-      "estado": "Status",
-      "ordenCapturada": "Captured Order",
-      "referencia": "Reference",
-      "fechaInicio": "Start Date",
-      "fechaFin": "End Date"
-    },
-    "Verificacion_de_Tickets": "Tickets Verification",
-    "Verificacion_de_Tickets_Filtro": {
-      "titulo": "Verification of Tickets",
-      "empresa": "Company",
-      "cliente": "Client",
-      "busqueda": "Search",
-      "busquedaPlaceholder": "Separate tickets by commas “,”",
-      "buscar": "Search",
-      "validarTicket": "Validate Tickets"
-    },
-    "Verificacion_de_Tickets_Tabla": {
-      "numero": "Number",
-      "secuencia": "Sequence",
-      "valor": "Value",
-      "status": "Status",
-      "nombre": "Name",
-      "fechaEmision": "Issue Date",
-      "fechaConsumo": "Consumption Date",
-      "productoConsumo": "Consumption Product",
-      "cantidadConsumo": "Consumption Quantity",
-      "usuarioConsumo": "Consumption User",
-      "estacion": "Station",
-      "usuarioVerificado": "Verified User",
-      "fechaVerificado": "Verification Date",
-      "ncfVerificado": "Verified NCF"
-    },
-    "Verificacion_de_Tickets_Dialog": {
-      "titulo": "Validate Tickets",
-      "ncf": "NCF",
-      "ncfPlaceholder": "Enter NCF"
-    },
-    "Lista_Clientes": "Client List",
-    "Configuracion": "Settings",
-    "ConfiguracionCard": {
-      "agregarValor": "Add Value",
-      "accion": "Action",
-      "valorDelTicket": "Ticket Value"
-    },
-    "ConfiguracionDialog": {
-      "titulo": "Create New Denomination",
-      "guardar": "Save",
-      "cancelar": "Cancel"
-    },
-    "Generar": "Generate Tickets",
-    "Auditoria": "Audit",
-    "AuditoriaTabla": {
-      "titulo": "Ticket Audit",
-      "fechaInicio": "Start Date",
-      "fechaInicioPlaceholder": "Select Start Date",
-      "fechaFin": "End Date",
-      "fechaFinPlaceholder": "Select End Date",
-      "buscar": "Search Ticket",
-      "fecha": "Date",
-      "valor": "Value",
-      "motivo": "Reason",
-      "ticketNumero": "Ticket Number",
-      "asunto": "Subject",
-      "sucursal": "Branch",
-      "cliente": "Client"
-    },
+      "OrdenesTabla": {
+      "buscar": "بحث التذكرة",
+      "acciones": "الإجراءات",
+      "numero": "الرقم",
+      "fecha": "التاريخ",
+      "cantidad": "الكمية",
+      "consumidos": "المستهلك",
+      "valor": "القيمة",
+      "porConsumir": "المتبقي",
+      "rnc": "الرقم الضريبي",
+      "nombre": "الاسم",
+      "ncf": "رمز الفاتورة",
+      "estado": "الحالة",
+      "ordenCapturada": "الطلب الملتقط",
+      "referencia": "المرجع",
+      "fechaInicio": "تاريخ البدء",
+      "fechaFin": "تاريخ الانتهاء"
+      },
+        "Verificacion_de_Tickets": "التحقق من التذاكر",
+      "Verificacion_de_Tickets_Filtro": {
+      "titulo": "التحقق من التذاكر",
+      "empresa": "الشركة",
+      "cliente": "العميل",
+      "busqueda": "بحث",
+      "busquedaPlaceholder": "افصل التذاكر بفواصل",
+      "buscar": "بحث",
+      "validarTicket": "التحقق من التذاكر"
+      },
+      "Verificacion_de_Tickets_Tabla": {
+      "numero": "الرقم",
+      "secuencia": "التسلسل",
+      "valor": "القيمة",
+      "status": "الحالة",
+      "nombre": "الاسم",
+      "fechaEmision": "تاريخ الإصدار",
+      "fechaConsumo": "تاريخ الاستهلاك",
+      "productoConsumo": "منتج الاستهلاك",
+      "cantidadConsumo": "كمية الاستهلاك",
+      "usuarioConsumo": "مستخدم الاستهلاك",
+      "estacion": "المحطة",
+      "usuarioVerificado": "المستخدم الذي تم التحقق منه",
+      "fechaVerificado": "تاريخ التحقق",
+      "ncfVerificado": "رمز الفاتورة المُتحقق منه"
+      },
+      "Verificacion_de_Tickets_Dialog": {
+        "titulo": "التحقق من التذاكر",
+        "ncf": "رمز الفاتورة",
+        "ncfPlaceholder": "أدخل رمز الفاتورة"
+      },
+      "Lista_Clientes": "قائمة العملاء",
+      "Configuracion": "الإعدادات",
+      "ConfiguracionCard": {
+        "agregarValor": "إضافة قيمة",
+        "accion": "الإجراء",
+        "valorDelTicket": "قيمة التذكرة"
+      },
+      "ConfiguracionDialog": {
+        "titulo": "إنشاء فئة جديدة",
+        "guardar": "حفظ",
+        "cancelar": "إلغاء"
+      },
+        "Generar": "توليد التذاكر",
+        "Auditoria": "التدقيق",
+        "AuditoriaTabla": {
+          "titulo": "تدقيق التذاكر",
+          "fechaInicio": "تاريخ البدء",
+          "fechaInicioPlaceholder": "اختر تاريخ البدء",
+          "fechaFin": "تاريخ الانتهاء",
+          "fechaFinPlaceholder": "اختر تاريخ الانتهاء",
+          "buscar": "بحث التذكرة",
+          "fecha": "التاريخ",
+          "valor": "القيمة",
+          "motivo": "السبب",
+          "ticketNumero": "رقم التذكرة",
+          "asunto": "الموضوع",
+          "sucursal": "الفرع",
+          "cliente": "العميل"
+        },
     "TablaTicketsClientes": {
-      "Nombre": "Name",
-      "Fecha": "Creation Date",
-      "Status": "Status",
-      "clienteRnc": "RNC",
-      "balance": "Balance",
-      "disponible_distribuir": "Balance to Distribute"
+      "Nombre": "الاسم",
+      "Fecha": "تاريخ الإنشاء",
+      "Status": "الحالة",
+      "clienteRnc": "رقم العميل الضريبي",
+      "balance": "الرصيد",
+      "disponible_distribuir": "الرصيد المتاح للتوزيع"
     },
     "TicketsCardPrincipal": {
-      "Titulo1": "Tickets",
-      "Titulo2": "Consumed",
-      "Titulo3": "Pending",
-      "Titulo4": "Inactive"
+      "Titulo1": "تذاكر",
+      "Titulo2": "تم الاستهلاك",
+      "Titulo3": "قيد الانتظار",
+      "Titulo4": "غير نشطة"
     },
-    "BotonGenerar": "Generate Tickets",
+    "BotonGenerar": "توليد التذاكر",
     "TablaGeneracionTickets": {
-      "Titulo": "Generate",
-      "Columan1": "Add",
-      "Columan2": "Denomination",
-      "Columan3": "Total Amount",
-      "Boton": "Clear"
+      "Titulo": "توليد",
+      "Columan1": "إضافة",
+      "Columan2": "الفئة",
+      "Columan3": "المبلغ الإجمالي",
+      "Boton": "مسح"
     },
     "CardAuditoria": {
-      "Orden": "Captured Order",
-      "Factura": "Invoice",
-      "Referencia": "Reference",
-      "Empresa": "Company",
-      "Cliente": "Client",
-      "statusTickets": "Ticket Status",
-      "Titulo1": "Ticket Audit",
-      "Titulo2": "Filter",
-      "Titulo3": "General Information"
+      "Orden": "الطلب الملتقط",
+      "Factura": "فاتورة",
+      "Referencia": "مرجع",
+      "Empresa": "شركة",
+      "Cliente": "عميل",
+      "statusTickets": "حالة التذكرة",
+      "Titulo1": "تدقيق التذاكر",
+      "Titulo2": "تصفية",
+      "Titulo3": "معلومات عامة"
     }
   },
-  "Comprobante": {
-    "Comprobantes": "Receipts",
-    "Secuencias": "Sequences",
-    "Productos": "Products",
-    "Reporte_Venta": "Sales Report",
-    "Cliente_Final": "Final Client",
-    "Usuarios": "Users",
-    "Terminales": "Terminals",
-    "Configuracion": "Settings",
-    "Tutorial": "Tutorial"
-  },
-  "Sorteo": {
-    "Parametro": "Parameters",
-    "ParametroTable": {
-      "TituloPrincipal": "Draw Parameters",
-      "TituloSecundario": "Line of messages, winners and losers",
-      "inputCompania": "Company",
-      "inputSecPermisos": "Instant Prize Section:",
-      "inputSecuenciaInstantanea": "Current Instant Sequence:",
-      "inputLimiteSorteo": "Instant Draw Limit:",
-      "inputFechaLimite": "Ticket Generation Deadline:",
-      "inputMontoMinimo": "Minimum Prize Generation Amount:",
-      "inputsLineaDeMensaje": "Message Line",
-      "inputsLineaGanador": "Winner Line",
-      "inputsLineaPerdedor": "Loser Line",
-      "inputImprimir": "Print Tickets",
-      "botonGrabar": "Save"
+    "Comprobante": {
+      "Comprobantes": "الإيصالات",
+      "Secuencias": "التسلسلات",
+      "Productos": "المنتجات",
+      "Reporte_Venta": "تقرير المبيعات",
+      "Cliente_Final": "العميل النهائي",
+      "Usuarios": "المستخدمون",
+      "Terminales": "الأجهزة الطرفية",
+      "Configuracion": "الإعدادات",
+      "Tutorial": "الدليل"
     },
-    "BoletosAuto": "Automatic Tickets",
-    "BoletosAutoFiltro": {
-      "buscar": "Search",
-      "botonAceptar": "Accept",
-      "inputFechaInicio": "Start Date",
-      "inputFechaFin": "End Date",
-      "inputOperarios": "Operators",
-      "inputEstado": "Status",
-      "inputTerminales": "Terminals"
+     "Sorteo": {
+      "Parametro": "المعلمات",
+      "ParametroTable": {
+        "TituloPrincipal": "معلمات السحب",
+        "TituloSecundario": "سطر الرسائل، الفائزين والخاسرين",
+        "inputCompania": "الشركة",
+        "inputSecPermisos": "قسم الجوائز الفورية:",
+        "inputSecuenciaInstantanea": "التسلسل الفوري الحالي:",
+        "inputLimiteSorteo": "الحد الأقصى للسحب الفوري:",
+        "inputFechaLimite": "الموعد النهائي لتوليد التذكرة:",
+        "inputMontoMinimo": "الحد الأدنى لمبلغ توليد الجائزة:",
+        "inputsLineaDeMensaje": "سطر الرسالة",
+        "inputsLineaGanador": "سطر الفائز",
+        "inputsLineaPerdedor": "سطر الخاسر",
+        "inputImprimir": "طباعة التذاكر",
+        "botonGrabar": "حفظ"
+      },
+      "BoletosAuto": "التذاكر التلقائية",
+      "BoletosAutoFiltro": {
+        "buscar": "بحث",
+        "botonAceptar": "قبول",
+        "inputFechaInicio": "تاريخ البدء",
+        "inputFechaFin": "تاريخ الانتهاء",
+        "inputOperarios": "المشغلون",
+        "inputEstado": "الحالة",
+        "inputTerminales": "الأجهزة الطرفية"
+      },
+      "BoletosAutoTabla": {
+        "boleto": "التذكرة",
+        "fechaCreacion": "تاريخ الإنشاء",
+        "est": "الحالة",
+        "nombre": "الاسم",
+        "cedula": "بطاقة الهوية",
+        "telefono": "الهاتف",
+        "celular": "الجوال",
+        "direccion": "العنوان",
+        "terminal": "الجهاز الطرفي",
+        "operario": "المشغل"
+      
     },
-    "BoletosAutoTabla": {
-      "boleto": "Ticket",
-      "fechaCreacion": "Creation Date",
-      "est": "Status",
-      "nombre": "Name",
-      "cedula": "ID Card",
-      "telefono": "Phone",
-      "celular": "Cellphone",
-      "direccion": "Address",
-      "terminal": "Terminal",
-      "operario": "Operator"
-    },
-    "PrimosInsta": "Instant Prizes",
+        "PrimosInsta": "الجوائز الفورية",
     "PremiosInstaTable": {
-      "buscar": "Search",
-      "botonCrear": "Create Award",
-      "codigo": "Code",
-      "nombre": "Name",
-      "grupoTerminal": "Terminal Group",
-      "cantidad": "Quantity",
-      "action": "Action"
+      "buscar": "بحث",
+      "botonCrear": "إنشاء جائزة",
+      "codigo": "الرمز",
+      "nombre": "الاسم",
+      "grupoTerminal": "مجموعة الأجهزة الطرفية",
+      "cantidad": "الكمية",
+      "action": "الإجراء"
     },
     "PrimosInstaDialog": {
-      "tituloCrear": "Create Instant Prize",
-      "tituloModificar": "Modify Instant Prize",
-      "codigo": "Code",
-      "nombre": "Name",
-      "cantidad": "Quantity",
-      "grupo": "Group",
-      "botonGuardar": "Save",
-      "botonCancelar": "Cancel"
+      "tituloCrear": "إنشاء جائزة فورية",
+      "tituloModificar": "تعديل جائزة فورية",
+      "codigo": "الرمز",
+      "nombre": "الاسم",
+      "cantidad": "الكمية",
+      "grupo": "المجموعة",
+      "botonGuardar": "حفظ",
+      "botonCancelar": "إلغاء"
     },
-    "GanadoresSorteoInsta": "Instant Draw Winners",
+    "GanadoresSorteoInsta": "الفائزون في السحب الفوري",
     "GanadoresSorteoInstaTabla": {
-      "titulo": "Winners",
-      "numero": "Number",
-      "fecha": "Date",
-      "cedula": "ID",
-      "operario": "Operator",
-      "terminal": "Terminal",
-      "producto": "Product",
-      "cantidad": "Quantity",
-      "monto": "Amount",
-      "impuesto": "Tax",
-      "total": "Total",
-      "premioOtorgado": "Awarded Prize",
-      "cantidaPremios": "Number of Prizes"
+      "titulo": "الفائزون",
+      "numero": "الرقم",
+      "fecha": "التاريخ",
+      "cedula": "رقم الهوية",
+      "operario": "المشغل",
+      "terminal": "الجهاز الطرفي",
+      "producto": "المنتج",
+      "cantidad": "الكمية",
+      "monto": "المبلغ",
+      "impuesto": "الضريبة",
+      "total": "الإجمالي",
+      "premioOtorgado": "الجائزة الممنوحة",
+      "cantidaPremios": "عدد الجوائز"
     },
-    "ResumenGanadores": "Instant Winners Summary"
-  },
-  "Compras": {
-    "Crear": "Create",
-    "Usuarios": "Users",
-    "Clientes": "Customers",
-    "Categoria": "Category",
-    "telefono": "Phone",
-    "sexo": "Gender",
-    "Trackerid": "Tracker ID",
-    "placa": "License Plate",
-    "buscarDelivery": "Search Delivery",
-    "tituloDialogCrear": "Create New Delivery",
-    "tituloDialogActualizar": "Update Delivery",
-    "fechaCreacion": "Creation Date",
-    "CategoriaTabla": {
-      "buscarCategoria": "Search Category",
-      "botonCrear": "Add Category",
-      "categoria": "Category",
-      "tabladelivery": "Assign",
-      "totalProductos": "Total Products",
-      "totalGanacias": "Total Profits",
-      "estado": "State",
-      "acciones": "Actions",
-      "Completados": "Completed",
-      "Fallido": "Failed",
-      "Pagos": "Pending Payments",
-      "Reembolsados": "Refunded"
+    "ResumenGanadores": "ملخص الفائزين الفوريين"
+    },
+    "Compras": {
+      "Crear": "إنشاء",
+      "Usuarios": "المستخدمون",
+      "Clientes": "العملاء",
+      "Categoria": "الفئة",
+      "telefono": "الهاتف",
+      "sexo": "الجنس",
+      "Trackerid": "معرّف التتبع",
+      "placa": "لوحة الترخيص",
+      "buscarDelivery": "بحث عن التوصيل",
+      "tituloDialogCrear": "إنشاء توصيل جديد",
+      "tituloDialogActualizar": "تحديث التوصيل",
+      "fechaCreacion": "تاريخ الإنشاء",
+      "CategoriaTabla": {
+        "buscarCategoria": "بحث الفئة",
+        "botonCrear": "إضافة فئة",
+        "categoria": "الفئة",
+        "tabladelivery": "تعيين",
+        "totalProductos": "إجمالي المنتجات",
+        "totalGanacias": "إجمالي الأرباح",
+        "estado": "الحالة",
+        "acciones": "الإجراءات",
+        "Completados": "مكتمل",
+        "Fallido": "فشل",
+        "Pagos": "المدفوعات المعلقة",
+        "Reembolsados": "تم استردادها"
+      }
     },
     "CategoriaDrawer": {
-      "tituloAgregar": "Add New Category",
-      "tituloModificar": "Modify Category",
-      "titulo": "Title",
-      "tituloPlaceholder": "Enter category title",
-      "slug": "Slug",
-      "slugPlaceholder": "Enter slug",
-      "adjunto": "Attachment",
-      "adjuntoPlaceholder": "No file chosen",
-      "elegir": "Choose",
-      "categoriaPrincipal": "Main Category",
-      "categoriaPrincipalPlaceholder": "Select main category",
-      "descripcion": "Description",
-      "descripcionPlaceholder": "Enter category description...",
-      "estado": "Select category status",
-      "add": "Add",
-      "descartar": "Discard"
-    },
-    "CategoriaDropDown": {
-      "modificar": "Modify",
-      "eliminar": "Delete"
-    },
-    "CategoriaEliminar": {
-      "titulo": "Are you sure?",
-      "subtitulo": "This action is irreversible, the category will be deleted.",
-      "botonEliminar": "Delete Category",
-      "botonCancelar": "Cancel"
-    },
-    "Productos": "Products",
-    "Ordenes": "Orders",
-    "Reportes": "Reports",
-    "Satisfaccion": "Satisfaction",
-    "Delivery": "Delivery",
-    "Referidos": "Referrals",
-    "Tutoriales": "Tutorials",
-    "ComprasSubMenu": {
-      "Labels": {
-        "VentasEnLaTienda": "In-Store Sales",
-        "VentasdeSitioWeb": "Website Sales",
-        "Descuento": "Discount",
-        "Afiliados": "Affiliates",
-        "Ordenes": "Orders",
-        "Filtro": "Filter",
-        "PagosPendientes": "Pending Payments",
-        "Completados": "Completed",
-        "Reembolsados": "Refunded",
-        "Fallido": "Failed",
-        "Habilitar/Deshabilitar": "Enable/Disable"
+        "tituloAgregar": "إضافة فئة جديدة",
+        "tituloModificar": "تعديل الفئة",
+        "titulo": "العنوان",
+        "tituloPlaceholder": "أدخل عنوان الفئة",
+        "slug": "المعرف المختصر",
+        "slugPlaceholder": "أدخل المعرف المختصر",
+        "adjunto": "مرفق",
+        "adjuntoPlaceholder": "لم يتم اختيار ملف",
+        "elegir": "اختر",
+        "categoriaPrincipal": "الفئة الرئيسية",
+        "categoriaPrincipalPlaceholder": "اختر الفئة الرئيسية",
+        "descripcion": "الوصف",
+        "descripcionPlaceholder": "أدخل وصف الفئة...",
+        "estado": "اختر حالة الفئة",
+        "add": "إضافة",
+        "descartar": "تجاهل"
       },
-      "Funciones": {
-        "Buscar": "Search",
-        "AñadirProducto": "Add Product",
-        "Modificar": "Modify",
-        "Eliminar": "Delete",
-        "Elegir": "Choose"
+      "CategoriaDropDown": {
+        "modificar": "تعديل",
+        "eliminar": "حذف"
       },
-      "Tablas": {
-        "Producto": "Product",
-        "Categoria": "Category",
-        "Existencia": "Stock",
-        "SKU": "SKU",
-        "Precio": "Price",
-        "QTY": "QTY",
-        "Estado": "Status",
-        "Acciones": "Actions",
-        "Orden": "Order",
-        "Fecha": "Date",
-        "Cliente": "Client",
-        "Pago": "Payment",
-        "Metodo": "Method",
-        "Accion": "Action"
+      "CategoriaEliminar": {
+        "titulo": "هل أنت متأكد؟",
+        "subtitulo": "هذا الإجراء لا يمكن التراجع عنه، وسيتم حذف الفئة.",
+        "botonEliminar": "حذف الفئة",
+        "botonCancelar": "إلغاء"
       },
-      "Drawer": {
-        "SubtitulodelProducto": "Product Subtitle",
-        "Avatar": "Avatar",
-        "Existencia": "Stock",
-        "Precio": "Price",
-        "Qty": "Qty",
-        "SKU": "SKU",
-        "Status": "Status"
+      "Productos": "المنتجات",
+      "Ordenes": "الطلبات",
+      "Reportes": "التقارير",
+      "Satisfaccion": "الرضا",
+      "Delivery": "التوصيل",
+      "Referidos": "الإحالات",
+      "Tutoriales": "الدروس التعليمية",
+      "ComprasSubMenu": {
+        "Labels": {
+          "VentasEnLaTienda": "مبيعات المتجر",
+          "VentasdeSitioWeb": "مبيعات الموقع الإلكتروني",
+          "Descuento": "الخصم",
+          "Afiliados": "الشركاء",
+          "Ordenes": "الطلبات",
+          "Filtro": "تصفية",
+          "PagosPendientes": "المدفوعات المعلقة",
+          "Completados": "مكتمل",
+          "Reembolsados": "تم الاسترداد",
+          "Fallido": "فشل",
+          "Habilitar/Deshabilitar": "تفعيل/تعطيل"
+        },
+        "Funciones": {
+          "Buscar": "بحث",
+          "AñadirProducto": "إضافة منتج",
+          "Modificar": "تعديل",
+          "Eliminar": "حذف",
+          "Elegir": "اختر"
+        },
+        "Tablas": {
+          "Producto": "المنتج",
+          "Categoria": "الفئة",
+          "Existencia": "المخزون",
+          "SKU": "رمز التخزين",
+          "Precio": "السعر",
+          "QTY": "الكمية",
+          "Estado": "الحالة",
+          "Acciones": "الإجراءات",
+          "Orden": "الطلب",
+          "Fecha": "التاريخ",
+          "Cliente": "العميل",
+          "Pago": "الدفع",
+          "Metodo": "الطريقة",
+          "Accion": "الإجراء"
+        
+      },
+     "Drawer": {
+        "SubtitulodelProducto": "عنوان المنتج",
+        "Avatar": "الصورة الرمزية",
+        "Existencia": "المخزون",
+        "Precio": "السعر",
+        "Qty": "الكمية",
+        "SKU": "رمز التخزين",
+        "Status": "الحالة"
       },
       "AñadirProducto": {
-        "AñadirNuevoProducto": "Add New Product",
-        "ModificarProducto": "Modify Product",
-        "VerProducto": "See Product",
-        "Descartar": "Discard",
-        "GuardarProducto": "Save Product",
-        "Pedidosrealizados": "Orders placed in your stores",
-        "Nombre": "Name",
-        "SKU": "SKU",
-        "Code": "Bar Code",
-        "Descripcion": "Description (Optional)",
-        "Precios": "Prices",
-        "PrecioBase": "Base Price",
-        "PurchasePrice": "Purchase Price",
-        "ProductsDetails": "Product Details",
-        "variants": "Variants",
-        "QTY": "Quantity",
-        "Cobrarimpuestos": "Charge taxes on this product",
-        "Enstock": "In stock",
-        "ImagenProducto": "Product Image",
-        "DropFiles": "Drop files here or click to upload.",
-        "DropSub": "Drop files here or click Browse on your machine",
-        "Organizar": "Organize",
-        "Proveedor": "Supplier",
-        "Categoria": "Category",
-        "Recopilación": "Collection",
-        "Status": "Status",
-        "Inventory": "Inventory",
-        "Variantes": "Variants",
-        "addedPrice": "Added Price",
-        "productOption": "Product Option",
-        "AddAnotherOption": "Add another option"
+        "AñadirNuevoProducto": "إضافة منتج جديد",
+        "ModificarProducto": "تعديل المنتج",
+        "VerProducto": "عرض المنتج",
+        "Descartar": "تجاهل",
+        "GuardarProducto": "حفظ المنتج",
+        "Pedidosrealizados": "الطلبات التي تم إجراؤها في متاجرك",
+        "Nombre": "الاسم",
+        "SKU": "رمز التخزين",
+        "Code": "الرمز الشريطي",
+        "Descripcion": "الوصف (اختياري)",
+        "Precios": "الأسعار",
+        "PrecioBase": "السعر الأساسي",
+        "PurchasePrice": "سعر الشراء",
+        "ProductsDetails": "تفاصيل المنتج",
+        "variants": "الخيارات",
+        "QTY": "الكمية",
+        "Cobrarimpuestos": "فرض الضرائب على هذا المنتج",
+        "Enstock": "في المخزون",
+        "ImagenProducto": "صورة المنتج",
+        "DropFiles": "اسحب الملفات هنا أو انقر لتحميل.",
+        "DropSub": "اسحب الملفات هنا أو انقر لاختيار من جهازك",
+        "Organizar": "تنظيم",
+        "Proveedor": "المورد",
+        "Categoria": "الفئة",
+        "Recopilación": "التجميع",
+        "Status": "الحالة",
+        "Inventory": "المخزون",
+        "Variantes": "الخيارات",
+        "addedPrice": "السعر المضاف",
+        "productOption": "خيار المنتج",
+        "AddAnotherOption": "إضافة خيار آخر"
       },
       "OrderDetails": {
-        "OrderDetails": "Order Details",
-        "Producto": "Product",
-        "Precio": "Price",
-        "QTY": "QTY",
-        "Total": "Total",
-        "Subtotal": "Subtotal",
-        "TarifaEnvio": "Shipping Fee",
-        "Impuesto": "Tax",
-        "Actividadenvio": "Shipping Activity",
-        "Detallespersonalizados": "Custom Details",
-        "ContactInfo": "Contact Information",
-        "Email": "Email",
-        "Movil": "Mobile",
-        "Edit": "Edit",
-        "DireccionEnvio": "Shipping Address",
-        "DireccionFacturacion": "Billing Address",
-        "Noseencontroningunregistro": "No records found"
+        "OrderDetails": "تفاصيل الطلب",
+        "Producto": "المنتج",
+        "Precio": "السعر",
+        "QTY": "الكمية",
+        "Total": "الإجمالي",
+        "Subtotal": "المجموع الفرعي",
+        "TarifaEnvio": "رسوم الشحن",
+        "Impuesto": "الضريبة",
+        "Actividadenvio": "نشاط الشحن",
+        "Detallespersonalizados": "تفاصيل مخصصة",
+        "ContactInfo": "معلومات الاتصال",
+        "Email": "البريد الإلكتروني",
+        "Movil": "الجوال",
+        "Edit": "تعديل",
+        "DireccionEnvio": "عنوان الشحن",
+        "DireccionFacturacion": "عنوان الفاتورة",
+        "Noseencontroningunregistro": "لم يتم العثور على أي سجلات"
       },
       "Clientes": {
-        "ID": "ID",
-        "Nombre": "Name",
-        "TarjetaId": "Card ID",
-        "Habilitado": "Enabled",
-        "Crear": "Create",
-        "CrearCliente": "Create Customer",
-        "EditarCliente": "Edit Customer",
-        "Correo": "Email",
-        "Contraseña": "Password",
-        "Repetir": "Repeat Password",
-        "Habilitar": "Enable",
-        "Deshabilitar": "Disable",
-        "ListadoClientes": "Customer List",
-        "Esunacategoriaprincipal": "Is it a main category?"
+        "ID": "المعرف",
+        "Nombre": "الاسم",
+        "TarjetaId": "معرف البطاقة",
+        "Habilitado": "مفعل",
+        "Crear": "إنشاء",
+        "CrearCliente": "إنشاء عميل",
+        "EditarCliente": "تعديل العميل",
+        "Correo": "البريد الإلكتروني",
+        "Contraseña": "كلمة المرور",
+        "Repetir": "إعادة كلمة المرور",
+        "Habilitar": "تفعيل",
+        "Deshabilitar": "تعطيل",
+        "ListadoClientes": "قائمة العملاء",
+        "Esunacategoriaprincipal": "هل هي فئة رئيسية؟"
       },
       "Reportes": {
-        "Ordenes": "Orders",
-        "SemanaPasada": "Last Week",
-        "Transacciones": "Transactions",
-        "AñoPasado": "Last Year",
-        "Beneficiototal": "Total Profit",
-        "TotalTransacciones": "Total Transactions",
-        "Crecimientodeingresos": "Revenue Growth",
-        "InformeSemanal": "Weekly Report",
-        "EarningReports": "Earning Reports",
-        "Ventas": "Sales",
-        "Beneficios": "Profits",
-        "Ingreso": "Revenue",
-        "UltimasTransacciones": "Latest Transactions",
-        "cliente": "Client",
-        "Fecha": "Date",
-        "Estado": "Status",
-        "Monto": "Amount",
-        "VentasporPaises": "Sales by Countries",
-        "Resumenventasmensuales": "Monthly Sales Summary",
-        "Resumengananciasanuales": "Annual Profit Summary"
-      }
-    }
-  },
-  "Referimiento": {
-    "Referidos": "Referrals",
-    "ReferidosCards": {
-      "UsuariosReferidos": {
-        "titulo": "Referred Users",
-        "subtitulo": "Last Month"
+        "Ordenes": "الطلبات",
+        "SemanaPasada": "الأسبوع الماضي",
+        "Transacciones": "المعاملات",
+        "AñoPasado": "العام الماضي",
+        "Beneficiototal": "الربح الإجمالي",
+        "TotalTransacciones": "إجمالي المعاملات",
+        "Crecimientodeingresos": "نمو الإيرادات",
+        "InformeSemanal": "التقرير الأسبوعي",
+        "EarningReports": "تقارير الأرباح",
+        "Ventas": "المبيعات",
+        "Beneficios": "الأرباح",
+        "Ingreso": "الإيرادات",
+        "UltimasTransacciones": "أحدث المعاملات",
+        "cliente": "العميل",
+        "Fecha": "التاريخ",
+        "Estado": "الحالة",
+        "Monto": "المبلغ",
+        "VentasporPaises": "المبيعات حسب الدول",
+        "Resumenventasmensuales": "ملخص المبيعات الشهرية",
+        "Resumengananciasانuales": "ملخص الأرباح السنوية"
       },
-      "Indice": {
-        "titulo": "Referral Conversion Rate",
-        "subtitulo": "10k more spending than last month"
-      },
-      "Conversiones": {
-        "titulo": "Pending Conversions",
-        "subtitulo": "This Month"
-      },
-      "Promedio": {
-        "titulo": "Daily Referral Average",
-        "subtitulo": "Last Week"
-      },
-      "Clientes": {
-        "titulo": "Potential Clients Generated",
-        "subtitulo": "Monthly Reports"
-      }
-    },
-    "ReferidosTabla": {
-      "buscar": "Search",
-      "nuevoReferido": "New Referral",
-      "cliente": "Client/Referrer",
-      "beneficio": "Benefit",
-      "creditoDisponible": "Available Credit",
-      "consumido": "Consumed",
-      "pais": "Country",
-      "estado": "State",
-      "ciudad": "City",
-      "porcentajeReferidor": "Referrer %",
-      "detalles": "Details"
-    },
-    "ReferidosTablaDetalles": {
-      "listaDeReferidos": "Referral List",
-      "referido": "Referred",
-      "telefono": "Phone",
-      "codigo": "Code",
-      "estado": "State",
-      "completado": "Completed",
-      "pendiente": "Pending",
-      "buscar": "Search",
-      "porcentaje_referido": "referred %"
-    },
-    "dialogNuevoReferido": {
-      "nuevoReferido": "New Referral",
-      "agregarNuevoReferido": "Add New Referral",
-      "nombre": "Name",
-      "telefono": "Phone",
-      "correo": "Email",
-      "correoPlaceholder": "name@email.com",
-      "cancelar": "Cancel",
-      "agregar": "Add",
-      "mensaje": "You must create a referral configuration to be able to create a referral"
-    },
-    "Configuracion": "Settings",
-    "ConfiguracionFormulario": {
-      "titulo": "Referral Settings",
-      "porcentajeReferidor": "Referrer Percentage",
-      "porcentajeReferido": "Referred Percentage",
-      "tipoReferidor": "Application Type for Referrer",
-      "tipoReferido": "Application Type for Referred",
-      "tipoPlaceholderUno": "First Purchase",
-      "tipoPlaceholderDos": "All Purchases",
-      "guardar": "Save",
-      "cancelar": "Cancel",
-      "mensaje": "A configuration for this company already exists",
-      "Referidor": "Referrer",
-      "Referido": "Referee"
-    }
-  },
-  "Reseervaciones": {
-    "Listado": "List",
-    "ListadoCards": {
-      "Reservas": {
-        "titulo": "Reservations",
-        "subtitulo": "Current month"
-      },
-      "Crecimiento": {
-        "titulo": "Revenue growth",
-        "subtitulo": "Weekly report"
-      },
-      "Resumen": {
-        "titulo": "Sales summary",
-        "orden": "Order",
-        "visitas": "Visits"
-      }
-    },
-    "DrawerAddReservaciones": {
-      "titulo": "Title",
-      "Descripcion": "Description",
-      "Duracion": "Duration",
-      "Fecha": "Date",
-      "QTY": "Quantity",
-      "price": "Price",
-      "Total": "Total"
-    },
-    "ListadoTabla": {
-      "Title": "Reservations",
-      "boton": "New Reservation",
-      "id": "id",
-      "fecha": "date",
-      "duracion": "duration",
-      "Descripcion": "Description",
-      "isEnable": "Enable",
-      "EventType": "Event",
-      "Execute": "Execute"
-    },
-    "Calendario": "Calendar",
-    "CalendarioSideBar": {
-      "botonAgregarEvento": "Add Event",
-      "tituloFiltro": "Event Filters",
-      "verTodos": "View All",
-      "personal": "Personal",
-      "negocio": "Business",
-      "familia": "Family",
-      "feriado": "Holiday",
-      "etc": "ETC"
-    },
-    "Configuracion": "Setting",
-    "ConfiguracionTags": {
-      "tipoNegocio": "Business Type",
-      "mesa": "Tables",
-      "serviciosProfesionales": "Professional Services",
-      "empresaServicios": "Service Company",
-      "operadores": "Operators"
-    },
-    "ConfiguracionCheckCards": {
-      "tituloRestaurante": "Item Reservations",
-      "DescripcionRestaurante": "Business Type for",
-      "subtituloRestaurante": [
-        "Bars",
-        "Nightclubs",
-        "Dining Rooms"
-      ],
-      "tituloServiciosProfesionales": "Professional Services",
-      "subtituloServiciosProfesionales": "Doctors, Mechanics, Electricians, Barbers, Event Planners, etc.",
-      "tituloEmpresaServicio": "Service Company",
-      "subtituloEmpresaServicio": "Clinics, Automotive Centers, Beauty Salons, Barbershops, Travel Agencies, etc."
-    },
-    "ConfiguracionMesa": {
-      "botonCrear": "Create Table",
-      "botonModificar": "Modify Table",
-      "botonGuardar": "Save",
-      "botonCancelar": "Cancel",
-      "titulo": "Table List",
-      "nombre": "Name",
-      "mesa": "Tables",
-      "cantidadMesas": "Number of Tables",
-      "cantidadPersonas": "Number of People",
-      "localizacion": "Zone",
-      "tipo": "Type",
-      "precio": "Price"
-    },
-    "ConfiguracionServicios": {
-      "botonCrear": "Create Service",
-      "botonModificar": "Modify Service",
-      "botonGuardar": "Save",
-      "botonCancelar": "Cancel",
-      "buscar": "Search",
-      "titulo": "List of services",
-      "nombre": "Name",
-      "nombreDelServicio": "Service Name",
-      "nombreDelServicioPlaceholder": "Drying",
-      "tiempo": "Time",
-      "tiempoPlaceholder": "1 Hour",
-      "precio": "Price",
-      "descripcion": "Description",
-      "descripcionPlaceholder": "Description..."
-    },
-    "ConfiguracionDropDown": {
-      "titulo": "Modify / Delete",
-      "modificar": "Modify",
-      "eliminar": "Delete"
-    },
-    "ConfiguracionOperadores": {
-      "botonCrear": "Create Operator",
-      "buscar": "Search Operator",
-      "titulo": "Operators List",
-      "operadores": "Operator",
-      "whatsapp": "Whatsapp",
-      "cedula": "ID",
-      "puesto": "Position",
-      "disponibilidad": "Availability",
-      "subirFoto": "Upload Operator's Photo",
-      "descripcionFoto1": "Allowed file types: *.jpeg, *.jpg, *.png, and *.gif",
-      "descripcionFoto2": "Maximum file size: 2 MB per file",
-      "nombreOperador": "Operator's Name",
-      "correo": "Email",
-      "activo": "Active",
-      "incativo": "Inactive",
-      "lunes": "Monday",
-      "martes": "Tuesday",
-      "miercoles": "Wednesday",
-      "jueves": "Thursday",
-      "viernes": "Friday",
-      "sabado": "Saturday",
-      "domingo": "Sunday",
-      "desde": "From",
-      "hasta": "To",
-      "descripcion": "Operator's Description",
-      "botonGuardar": "Save",
-      "botonCancelar": "Cancel",
-      "fotoError": "You can only upload 2 files with a maximum size of 2 MB each."
-    }
-  },
-  "Suscripciones": {
-    "Usuarios": "users",
-    "Clientes": "Clients",
-    "Configuracion": "Configuration",
-    "Tutoriales": "Tutorials",
-    "Cards": {
-      "total": "total",
-      "cantidad_de_clientes": "Number of Clients",
-      "ultima_semana": "Last Week",
-      "suscripciones_inactivas": "Inactive Subscriptions",
-      "semana_pasada": "Last Week",
-      "monto_total_del_mes": "Total Amount of the Month",
-      "activas": "Active",
-      "inactivas": "Inactive",
-      "indice_de_renovacion": "Renewal Rate",
-      "gasto": "Expenses More Than Last Month"
-    },
-    "TablaClientes": {
-      "tipo_de_suscripcion": "Subscription Type",
-      "todos": "All",
-      "buscar": "Search",
-      "estado": "Status",
-      "cliente": "Client",
-      "total": "Total",
-      "fecha_de_asunto": "Subject Date",
-      "balance": "Balance",
-      "acciones": "Actions",
-      "activo": "active",
-      "inactivo": "inactive",
-      "pago": "payment",
-      "eliminarMesage1": "Are you sure?",
-      "eliminarMesage2": "You won’t be able to revert this action",
-      "eliminarMesage3": "Deleted!",
-      "eliminarMesage4": "The user's subscription has been deleted.",
-      "btnEliminar": "Yes, delete!",
-      "btnCancelar": "Cancel"
-    },
-    "ConfiguracionPage": {
-      "lista_de_suscripciones": "Subscription List",
-      "todos": "All",
-      "activos": "Active",
-      "inactivos": "Inactive",
-      "buscar": "Search",
-      "btnCrear": "Create",
-      "editar": "Edit",
-      "eliminar": "Delete",
-      "nombre": "Name",
-      "tipo_de_pago": "Payment Type",
-      "estado": "Status",
-      "descripcion": "Description",
-      "Modal": {
-        "tipo_de_pago": {
-          "unico": "One-time Payment",
-          "diario": "Daily",
-          "semanal": "Weekly",
-          "quincenal": "Biweekly",
-          "mensual": "Monthly",
-          "trimestral": "Quarterly",
-          "semestral": "Semiannual",
-          "Anual": "Annual"
+        "Referimiento": {
+          "Referidos": "الإحالات",
+          "ReferidosCards": {
+            "UsuariosReferidos": {
+              "titulo": "المستخدمون المحالون",
+              "subtitulo": "الشهر الماضي"
+            },
+            "Indice": {
+              "titulo": "معدل تحويل الإحالات",
+              "subtitulo": "إنفاق أكثر بـ 10k من الشهر الماضي"
+            },
+            "Conversiones": {
+              "titulo": "التحويلات المعلقة",
+              "subtitulo": "هذا الشهر"
+            },
+            "Promedio": {
+              "titulo": "متوسط الإحالات اليومية",
+              "subtitulo": "الأسبوع الماضي"
+            },
+            "Clientes": {
+              "titulo": "العملاء المحتملون الذين تم توليدهم",
+              "subtitulo": "التقارير الشهرية"
+            }
+          },
+          "ReferidosTabla": {
+            "buscar": "بحث",
+            "nuevoReferido": "إحالة جديدة",
+            "cliente": "العميل/المحيل",
+            "beneficio": "الفائدة",
+            "creditoDisponible": "الرصيد المتاح",
+            "consumido": "المستهلك",
+            "pais": "الدولة",
+            "estado": "الولاية",
+            "ciudad": "المدينة",
+            "porcentajeReferidor": "نسبة المحيل",
+            "detalles": "التفاصيل"
+          },
+          "ReferidosTablaDetalles": {
+            "listaDeReferidos": "قائمة الإحالات",
+            "referido": "المحال",
+            "telefono": "الهاتف",
+            "codigo": "الرمز",
+            "estado": "الحالة",
+            "completado": "مكتمل",
+            "pendiente": "معلق",
+            "buscar": "بحث",
+            "porcentaje_referido": "نسبة المحال"
+          },
+          "dialogNuevoReferido": {
+            "nuevoReferido": "إحالة جديدة",
+            "agregarNuevoReferido": "إضافة إحالة جديدة",
+            "nombre": "الاسم",
+            "telefono": "الهاتف",
+            "correo": "البريد الإلكتروني",
+            "correoPlaceholder": "name@email.com",
+            "cancelar": "إلغاء",
+            "agregar": "إضافة",
+            "mensaje": "يجب عليك إنشاء تكوين إحالة لإنشاء إحالة"
+          },
+          "Configuracion": "الإعدادات",
+          "ConfiguracionFormulario": {
+            "titulo": "إعدادات الإحالة",
+            "porcentajeReferidor": "نسبة المحيل",
+            "porcentajeReferido": "نسبة المحال",
+            "tipoReferidor": "نوع التطبيق للمُحال",
+            "tipoReferido": "نوع التطبيق للمُحال عليه",
+            "tipoPlaceholderUno": "الشراء الأول",
+            "tipoPlaceholderDos": "جميع المشتريات",
+            "guardar": "حفظ",
+            "cancelar": "إلغاء",
+            "mensaje": "تكوين لهذه الشركة موجود بالفعل",
+            "Referidor": "المُحيل",
+            "Referido": "المحال عليه"
+          },
+          "Reseervaciones": {
+            "Listado": "القائمة",
+            "ListadoCards": {
+              "Reservas": {
+                "titulo": "الحجوزات",
+                "subtitulo": "الشهر الحالي"
+              },
+              "Crecimiento": {
+                "titulo": "نمو الإيرادات",
+                "subtitulo": "التقرير الأسبوعي"
+              },
+              "Resumen": {
+                "titulo": "ملخص المبيعات",
+                "orden": "الطلب",
+                "visitas": "الزيارات"
+              }
+            },
+            "DrawerAddReservaciones": {
+              "titulo": "العنوان",
+              "Descripcion": "الوصف",
+              "Duracion": "المدة",
+              "Fecha": "التاريخ",
+              "QTY": "الكمية",
+              "price": "السعر",
+              "Total": "الإجمالي"
+            },
+            "ListadoTabla": {
+              "Title": "الحجوزات",
+              "boton": "حجز جديد",
+              "id": "المعرف",
+              "fecha": "التاريخ",
+              "duracion": "المدة",
+              "Descripcion": "الوصف",
+              "isEnable": "تم التفعيل",
+              "EventType": "الحدث",
+              "Execute": "تنفيذ"
+            },
+            "Calendario": "التقويم",
+            "CalendarioSideBar": {
+              "botonAgregarEvento": "إضافة حدث",
+              "tituloFiltro": "مرشحات الحدث",
+              "verTodos": "عرض الكل",
+              "personal": "شخصي",
+              "negocio": "أعمال",
+              "familia": "عائلة",
+              "feriado": "عطلة",
+              "etc": "إلخ"
+            },
+            "Configuracion": "الإعداد",
+            "ConfiguracionTags": {
+              "tipoNegocio": "نوع العمل",
+              "mesa": "طاولات",
+              "serviciosProfesionales": "خدمات مهنية",
+              "empresaServicios": "شركة خدمات",
+              "operadores": "المشغلون"
+            },
+            "ConfiguracionCheckCards": {
+              "tituloRestaurante": "حجوزات العناصر",
+              "DescripcionRestaurante": "نوع الأعمال لـ",
+              "subtituloRestaurante": [
+                "الحانات",
+                "النوادي الليلية",
+                "غرف الطعام"
+              ],
+              "tituloServiciosProfesionales": "الخدمات المهنية",
+              "subtituloServiciosProfesionales": "الأطباء، الميكانيكيون، الكهربائيون، الحلاقون، منظمو الفعاليات، إلخ.",
+              "tituloEmpresaServicio": "شركة خدمات",
+              "subtituloEmpresaServicio": "العيادات، مراكز السيارات، صالونات التجميل، محلات الحلاقة، وكالات السفر، إلخ."
+            },
+            "ConfiguracionMesa": {
+              "botonCrear": "إنشاء طاولة",
+              "botonModificar": "تعديل الطاولة",
+              "botonGuardar": "حفظ",
+              "botonCancelar": "إلغاء",
+              "titulo": "قائمة الطاولات",
+              "nombre": "الاسم",
+              "mesa": "الطاولات",
+              "cantidadMesas": "عدد الطاولات",
+              "cantidadPersonas": "عدد الأشخاص",
+              "localizacion": "المنطقة",
+              "tipo": "النوع",
+              "precio": "السعر"
+            }
+          }
         },
-        "crear_suscripcion": "Create Subscription",
-        "editar_suscripcion": "Edit Subscription",
-        "precio": "Price",
-        "cantidad_maxima": "Maximum Number of Subscriptions",
-        "terminos": "Terms and Conditions",
-        "cancelar": "Cancel",
-        "guardar": "Save"
-      }
+
+    "ConfiguracionServicios": {
+  "botonCrear": "إنشاء خدمة",
+  "botonModificar": "تعديل الخدمة",
+  "botonGuardar": "حفظ",
+  "botonCancelar": "إلغاء",
+  "buscar": "بحث",
+  "titulo": "قائمة الخدمات",
+  "nombre": "الاسم",
+  "nombreDelServicio": "اسم الخدمة",
+  "nombreDelServicioPlaceholder": "التجفيف",
+  "tiempo": "الوقت",
+  "tiempoPlaceholder": "1 ساعة",
+  "precio": "السعر",
+  "descripcion": "الوصف",
+  "descripcionPlaceholder": "الوصف..."
+},
+"ConfiguracionDropDown": {
+  "titulo": "تعديل / حذف",
+  "modificar": "تعديل",
+  "eliminar": "حذف"
+},
+"ConfiguracionOperadores": {
+  "botonCrear": "إنشاء مشغل",
+  "buscar": "بحث مشغل",
+  "titulo": "قائمة المشغلين",
+  "operadores": "المشغل",
+  "whatsapp": "واتساب",
+  "cedula": "الهوية",
+  "puesto": "المسمى الوظيفي",
+  "disponibilidad": "التوافر",
+  "subirFoto": "رفع صورة المشغل",
+  "descripcionFoto1": "أنواع الملفات المسموح بها: *.jpeg، *.jpg، *.png، و *.gif",
+  "descripcionFoto2": "أقصى حجم للملف: 2 ميجابايت لكل ملف",
+  "nombreOperador": "اسم المشغل",
+  "correo": "البريد الإلكتروني",
+  "activo": "نشط",
+  "incativo": "غير نشط",
+  "lunes": "الإثنين",
+  "martes": "الثلاثاء",
+  "miercoles": "الأربعاء",
+  "jueves": "الخميس",
+  "viernes": "الجمعة",
+  "sabado": "السبت",
+  "domingo": "الأحد",
+  "desde": "من",
+  "hasta": "إلى",
+  "descripcion": "وصف المشغل",
+  "botonGuardar": "حفظ",
+  "botonCancelar": "إلغاء",
+  "fotoError": "يمكنك فقط رفع 2 ملفات بحد أقصى حجم 2 ميجابايت لكل ملف."
+},
+"Suscripciones": {
+  "Usuarios": "المستخدمين",
+  "Clientes": "العملاء",
+  "Configuracion": "الإعدادات",
+  "Tutoriales": "الدروس",
+  "Cards": {
+    "total": "الإجمالي",
+    "cantidad_de_clientes": "عدد العملاء",
+    "ultima_semana": "الأسبوع الماضي",
+    "suscripciones_inactivas": "الاشتراكات غير النشطة",
+    "semana_pasada": "الأسبوع الماضي",
+    "monto_total_del_mes": "الإجمالي الشهري",
+    "activas": "نشطة",
+    "inactivas": "غير نشطة",
+    "indice_de_renovacion": "معدل التجديد",
+    "gasto": "المصروفات أكثر من الشهر الماضي"
+  },
+  "TablaClientes": {
+    "tipo_de_suscripcion": "نوع الاشتراك",
+    "todos": "الكل",
+    "buscar": "بحث",
+    "estado": "الحالة",
+    "cliente": "العميل",
+    "total": "الإجمالي",
+    "fecha_de_asunto": "تاريخ الموضوع",
+    "balance": "الرصيد",
+    "acciones": "الإجراءات",
+    "activo": "نشط",
+    "inactivo": "غير نشط",
+    "pago": "الدفع",
+    "eliminarMesage1": "هل أنت متأكد؟",
+    "eliminarMesage2": "لن تتمكن من التراجع عن هذا الإجراء",
+    "eliminarMesage3": "تم الحذف!",
+    "eliminarMesage4": "تم حذف اشتراك المستخدم.",
+    "btnEliminar": "نعم، احذف!",
+    "btnCancelar": "إلغاء"
+  },
+  "ConfiguracionPage": {
+    "lista_de_suscripciones": "قائمة الاشتراكات",
+    "todos": "الكل",
+    "activos": "نشطة",
+    "inactivos": "غير نشطة",
+    "buscar": "بحث",
+    "btnCrear": "إنشاء",
+    "editar": "تعديل",
+    "eliminar": "حذف",
+    "nombre": "الاسم",
+    "tipo_de_pago": "نوع الدفع",
+    "estado": "الحالة",
+    "descripcion": "الوصف",
+    "Modal": {
+      "tipo_de_pago": {
+        "unico": "دفع لمرة واحدة",
+        "diario": "يومي",
+        "semanal": "أسبوعي",
+        "quincenal": "كل أسبوعين",
+        "mensual": "شهري",
+        "trimestral": "ربعي",
+        "semestral": "نصف سنوي",
+        "Anual": "سنوي"
+      },
+      "crear_suscripcion": "إنشاء اشتراك",
+      "editar_suscripcion": "تعديل الاشتراك",
+      "precio": "السعر",
+      "cantidad_maxima": "الحد الأقصى للاشتراكات",
+      "terminos": "الشروط والأحكام",
+      "cancelar": "إلغاء",
+      "guardar": "حفظ"
     }
+  }
+},
+"Ofertas": {
+  "Listado": "القائمة",
+  "Reportes": "التقارير",
+  "Configuracion": "الإعدادات"
+},
+"CRM": {
+  "prospecto": "العميل المحتمل",
+  "submenu": {
+    "prospecto": "العميل المحتمل",
+    "cliente": "العميل",
+    "ventas": "المبيعات",
+    "comisiones": "العمولات",
+    "vendedores": "البائعين",
+    "estado_de_cuenta": "كشف الحساب",
+    "entrenamiento": "التدريب",
+    "Tutoriales": "الدروس"
   },
-  "Ofertas": {
-    "Listado": "Listing",
-    "Reportes": "Reports",
-    "Configuracion": "Configuration"
+  "FormClientes": {
+    "Title": "إنشاء عميل",
+    "BusinessName": "اسم العمل",
+    "BusinessRNC": "RNC العمل",
+    "BusinessAdress": "العنوان",
+    "BusinessCountry": "البلد",
+    "BusinessCity": "المدينة",
+    "BusinessState": "القطاع/الولاية",
+    "BusinessPhone": "الهاتف",
+    "BusinessEmail": "البريد الإلكتروني",
+    "ClientType": "نوع العميل",
+    "Create": "إنشاء",
+    "Edit": "تعديل"
   },
-  "CRM": {
-    "prospecto": "prospect",
-    "submenu": {
-      "prospecto": "Prospect",
-      "cliente": "Client",
-      "ventas": "Sales",
-      "comisiones": "Commissions",
-      "vendedores": "Sellers",
-      "estado_de_cuenta": "Account Statement",
-      "entrenamiento": "Training",
-      "Tutoriales": "Tutorials"
-    },
-    "FormClientes": {
-      "Title": "Client Creation",
-      "BusinessName": "Business Name",
-      "BusinessRNC": "Business RNC",
-      "BusinessAdress": "Address",
-      "BusinessCountry": "Country",
-      "BusinessCity": "City",
-      "BusinessState": "Sector/State",
-      "BusinessPhone": "Phone",
-      "BusinessEmail": "Email",
-      "ClientType": "Type of Client",
-      "Create": "Create",
-      "Edit": "Edit"
-    },
-    "FormContactos": {
-      "ContactName": "Nombre de Contacto",
-      "SocialNetOrSiteLink": "Link de Red Social o Página Web",
-      "ContactPhone": "Teléfono de Contacto",
-      "ContactEmail": "Correo Electrónico de Contacto"
-    },
-    "FormApp": {
-      "AppName": "Nombre de la Aplicación",
-      "AppCategory": "Categoria",
-      "AppWebLink": "Página Web (Opcional)",
-      "AppShortDescription": "Descripción Breve de la Aplicación",
-      "AppDescription": "Descripción Completa de la Aplicación",
-      "AppPrivacyPolices": "Enlace a Política de Privacidad",
-      "AppInstagram": "Enlace a Página de Instagram"
-    },
-    "FormProducts": {
-      "ProductType": "Tipo de Producto",
-      "ReservationType": "Tipo de Reservación"
-    }
+  "FormContactos": {
+    "ContactName": "اسم الاتصال",
+    "SocialNetOrSiteLink": "رابط الشبكة الاجتماعية أو الموقع الإلكتروني",
+    "ContactPhone": "هاتف الاتصال",
+    "ContactEmail": "البريد الإلكتروني للاتصال"
   },
+  "FormApp": {
+    "AppName": "اسم التطبيق",
+    "AppCategory": "الفئة",
+    "AppWebLink": "رابط الموقع (اختياري)",
+    "AppShortDescription": "وصف مختصر للتطبيق",
+    "AppDescription": "الوصف الكامل للتطبيق",
+    "AppPrivacyPolices": "رابط سياسة الخصوصية",
+    "AppInstagram": "رابط صفحة إنستغرام"
+  },
+  "FormProducts": {
+    "ProductType": "نوع المنتج",
+    "ReservationType": "نوع الحجز"
+  }
+}
+,
   "Tutorial": {
-    "botonAgregar": "Add a tutorial",
-    "botonEditar": "Edit",
-    "botonEliminar": "Delete",
+  "botonAgregar": "إضافة درس",
+  "botonEditar": "تعديل",
+  "botonEliminar": "حذف",
     "formulario": {
       "header": "Add Tutorial",
       "titulo": "Title",
       "producto": "Product",
-      "modulo": "Module",
-      "link": "YouTube Link",
-      "botonValidar": "Validate link",
-      "acerca": "About the Course",
-      "descripcion": "Description"
+      "modulo": "الوحدة",
+      "link": "رابط يوتيوب",
+      "botonValidar": "تحقق من الرابط",
+      "acerca": "حول الدورة",
+      "descripcion": "الوصف"
     }
   },
   "CreditLine": {
-    "Panel": "Panel",
-    "Client": "Clients",
-    "Reports": "Reports",
-    "Tutorials": "Tutorials",
+    "Panel": "لوحة التحكم",
+    "Client": "العملاء",
+    "Reports": "التقارير",
+    "Tutorials": "الدروس",
     "Cliente": {
       "recargas": {
         "recargaAutomatica": {
-          "recargaAutomatica": "Automatic Recharge",
-          "crearRecargaAutomatica": "Create an automatic recharge",
-          "editarRecargaAutomatica": "Edit an automatic recharge",
-          "eliminarRecargaAutomatica": "Delete an automatic recharge",
+          "recargaAutomatica": "إعادة الشحن التلقائي",
+          "crearRecargaAutomatica": "إنشاء إعادة شحن تلقائي",
+          "editarRecargaAutomatica": "تعديل إعادة الشحن التلقائي",
+          "eliminarRecargaAutomatica": "حذف إعادة الشحن التلقائي",
           "recargaType": {
-            "dia": "Day",
+            "dia": "اليوم",
             "accion": {
-              "accion": "Action",
-              "Aumentar": "Increase",
-              "Reemplazar": "Replace",
-              "Completar": "Complete"
+              "accion": "الإجراء",
+              "Aumentar": "زيادة",
+              "Reemplazar": "استبدال",
+              "Completar": "إكمال"
             },
             "tipo": {
-              "tipo": "Type",
-              "monto": "Amount",
-              "asignacionFija": "Fixed Allocation"
+              "tipo": "النوع",
+              "monto": "المبلغ",
+              "asignacionFija": "تخصيص ثابت"
             },
-            "monto": "Amount",
-            "grupo": "Group",
-            "subgrupo": "Sub-group",
-            "empresa": "Company",
+            "monto": "المبلغ",
+            "grupo": "المجموعة",
+            "subgrupo": "المجموعة الفرعية",
+            "empresa": "الشركة",
             "status": {
-              "status": "Status",
-              "activo": "Active",
-              "inactivo": "Inactive"
+              "status": "الحالة",
+              "activo": "نشط",
+              "inactivo": "غير نشط"
+             } 
             }
           },
-          "opciones": {
-            "Salir": "Quit",
-            "Guardar": "Save",
-            "crearRecargaAutomatica": "Create an automatic recharge",
-            "Editar": "Edit an automatic recharge",
-            "Buscar": "Search",
-            "grupos": "Groups",
-            "subgrupos": "Sub-groups",
-            "tarjetas": "Cards"
-          }
+      "opciones": {
+          "Salir": "إغلاق",
+          "Guardar": "حفظ",
+          "crearRecargaAutomatica": "إنشاء شحن تلقائي",
+          "Editar": "تعديل الشحن التلقائي",
+          "Buscar": "بحث",
+          "grupos": "المجموعات",
+          "subgrupos": "المجموعات الفرعية",
+          "tarjetas": "البطاقات"
+        }
+ }
         }
       },
-      "Tarjetas": {
-        "title": "My Cards",
-        "opciones": {
-          "Salir": "Cancel",
-          "Guardar": "Save",
-          "solicitarNuevaTarjeta": "Request new Card",
-          "Editar": "Edit",
-          "Buscar": "Search",
-          "grupos": "Groups",
-          "subgrupos": "Sub-groups",
-          "Consultar": "Consult",
-          "tarjetas": "Cards",
-          "RecargarBalance": "Recharge Balance",
-          "ActivarAPPBalance": "Activate APP Balance",
-          "DisminuirBalance": "Reduce Balance",
-          "CancelarTarjeta": "Cancel Card",
-          "ReporteAuditoria": "Audit Report",
-          "detalleTarjeta": "Card Details"
-        },
-        "tarjetaType": {
-          "numero": "Number",
-          "tarjetahabiente": "Card Holder",
-          "balance": "Balance",
-          "tanque": "Tank",
-          "controlada": "Controlled",
-          "asignacion": "Assignment",
-          "tipoConsumo": "Type of Consumption",
-          "tipoAutorizacion": "Type of Authorization",
-          "montoTope": "Maximum Amount",
-          "Grupo": "Group",
-          "Subgrupo": "Sub-group",
-          "Celular": "Cellular",
-          "Vehiculo": "Vehicle",
-          "Placa": "Plate",
-          "Kilometraje": "Kilometer",
-          "Status": "Status",
-          "Emision": "Issue Date",
-          "Vence": "Expiry Date",
-          "Concepto": "Concept",
-          "Accion": "Action",
-          "A": "Increase",
-          "C": "Complete",
-          "R": "Replace"
-        },
-        "cards": {
-          "TotalDisponible": "Total Available",
-          "DisponiblePrepago": "Total prepaid",
-          "DisponibleCredito": "Total credit",
-          "CuentasPorPagar": "Accounts payable",
-          "LimiteCredito": "Credit limit",
-          "Activas": "Active",
-          "Inactivas": "Inactive",
-          "BalanceEnTarjetas": "Balance in Cards"
-        },
-        "dialogs": {
-          "montoADisminuir": "Amount to decrease",
-          "montoArecargar": "Amount to reload",
-          "disminuirBalance": "Decrease Balance",
-          "recargar": "Recharge",
-          "cerrar": "Close",
-          "codigoActivacion": "Activation Code",
-          "codigoActivacionAppBalance": "App Balance Activation Code",
-          "EventosTarjeta": "Card Events",
-          "Auditoria": {
-            "eventoId": "EventID",
-            "tarjeta": "Card",
-            "usuario": "User",
-            "fecha": "Date",
-            "evento": "Event"
+        "Tarjetas": {
+          "title": "بطاقاتي",
+          "opciones": {
+            "Salir": "إلغاء",
+            "Guardar": "حفظ",
+            "solicitarNuevaTarjeta": "طلب بطاقة جديدة",
+            "Editar": "تعديل",
+            "Buscar": "بحث",
+            "grupos": "المجموعات",
+            "subgrupos": "الفرعية",
+            "Consultar": "استشارة",
+            "tarjetas": "البطاقات",
+            "RecargarBalance": "إعادة شحن الرصيد",
+            "ActivarAPPBalance": "تفعيل رصيد التطبيق",
+            "DisminuirBalance": "تقليص الرصيد",
+            "CancelarTarjeta": "إلغاء البطاقة",
+            "ReporteAuditoria": "تقرير التدقيق",
+            "detalleTarjeta": "تفاصيل البطاقة"
+          },
+          "tarjetaType": {
+            "numero": "الرقم",
+            "tarjetahabiente": "صاحب البطاقة",
+            "balance": "الرصيد",
+            "tanque": "خزان",
+            "controlada": "مراقب",
+            "asignacion": "التخصيص",
+            "tipoConsumo": "نوع الاستهلاك",
+            "tipoAutorizacion": "نوع التفويض",
+            "montoTope": "المبلغ الأقصى",
+            "Grupo": "المجموعة",
+            "Subgrupo": "المجموعة الفرعية",
+            "Celular": "الهاتف المحمول",
+            "Vehiculo": "المركبة",
+            "Placa": "اللوحة",
+            "Kilometraje": "عدد الكيلومترات",
+            "Status": "الحالة",
+            "Emision": "تاريخ الإصدار",
+            "Vence": "تاريخ الانتهاء",
+            "Concepto": "المفهوم",
+            "Accion": "الإجراء",
+            "A": "زيادة",
+            "C": "إكمال",
+            "R": "استبدال"
+          },
+          "cards": {
+            "TotalDisponible": "إجمالي المتاح",
+            "DisponiblePrepago": "إجمالي المدفوع مسبقاً",
+            "DisponibleCredito": "إجمالي الائتمان",
+            "CuentasPorPagar": "الحسابات المستحقة الدفع",
+            "LimiteCredito": "حد الائتمان",
+            "Activas": "نشط",
+            "Inactivas": "غير نشط",
+            "BalanceEnTarjetas": "الرصيد في البطاقات"
+          },
+          "dialogs": {
+            "montoADisminuir": "المبلغ لتقليصه",
+            "montoArecargar": "المبلغ لإعادة الشحن",
+            "disminuirBalance": "تقليص الرصيد",
+            "recargar": "إعادة شحن",
+            "cerrar": "إغلاق",
+            "codigoActivacion": "رمز التفعيل",
+            "codigoActivacionAppBalance": "رمز تفعيل رصيد التطبيق",
+            "EventosTarjeta": "أحداث البطاقة",
+            "Auditoria": {
+              "eventoId": "معرف الحدث",
+              "tarjeta": "البطاقة",
+              "usuario": "المستخدم",
+              "fecha": "التاريخ",
+              "evento": "الحدث"
+            }
           }
         }
-      }
-    }
-  },
+,
   "botonExportar": "Export",
   "FrequentlyAskedQuestions": {
     "ID1": {
       "id": "1",
-      "title": "Client Management",
-      "subtitle": "Frequently asked questions about client management",
+      "title": "إدارة العملاء",
+      "subtitle": "الأسئلة الشائعة حول إدارة العملاء",
       "icon": "person",
       "questionsAnswers": {
         "id1": {
-          "question": "How to view a client's cards?",
-          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"View cards\"."
+          "question": "كيف يمكنني عرض بطاقات العميل؟",
+          "answer": "نعم. انتقل إلى \"العملاء\"، ثم إلى \"الإدارة\"، ستجد قائمة العملاء. حدد العميل، ثم انتقل إلى قائمة الإجراءات واختر \"عرض البطاقات\"."
         },
         "id2": {
-          "question": "How to view the expiration date of the cards?",
-          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"View cards\". A sub-screen appears where the expiration date is in the last column."
+          "question": "كيف يمكنني معرفة تاريخ انتهاء صلاحية البطاقات؟",
+          "answer": "نعم. انتقل إلى \"العملاء\"، ثم إلى \"الإدارة\"، ستجد قائمة العملاء. حدد العميل، ثم انتقل إلى قائمة الإجراءات واختر \"عرض البطاقات\". ستظهر شاشة فرعية حيث يوجد تاريخ الانتهاء في العمود الأخير."
         },
         "id3": {
-          "question": "How to apply payments to a client?",
-          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"Apply payments\". A sub-screen appears with all the client's information."
+          "question": "كيف يمكنني تطبيق المدفوعات على العميل؟",
+          "answer": "نعم. انتقل إلى \"العملاء\"، ثم إلى \"الإدارة\"، ستجد قائمة العملاء. حدد العميل، ثم انتقل إلى قائمة الإجراءات واختر \"تطبيق المدفوعات\". ستظهر شاشة فرعية تحتوي على جميع معلومات العميل."
         },
         "id4": {
-          "question": "How to decrease a client's balance?",
-          "answer": "Yes. Go to \"Clients\", enter \"Administration\", there is the client list. Check the client, go to the action wheel, and choose \"Decrease balance\". A sub-screen appears that asks for payment information."
+          "question": "كيف يمكنني تقليل رصيد العميل؟",
+          "answer": "نعم. انتقل إلى \"العملاء\"، ثم إلى \"الإدارة\"، ستجد قائمة العملاء. حدد العميل، ثم انتقل إلى قائمة الإجراءات واختر \"تقليل الرصيد\". ستظهر شاشة فرعية تطلب منك معلومات الدفع."
         }
       }
     },
-    "ID2": {
-      "id": "2",
-      "title": "Queries and Reports",
-      "subtitle": "Frequently asked questions about queries and reports",
-      "icon": "query_stats",
-      "questionsAnswers": {
-        "id1": {
-          "question": "How to cancel a transaction?",
-          "answer": "Yes. Go to \"Query\", enter \"Transaction\", filter by dates and cardholder. Check the transaction, go to the action wheel, choose \"Cancel\", and the transaction will turn red and the amount will be credited back to the client."
+        "ID2": {
+          "id": "2",
+          "title": "الاستعلامات والتقارير",
+          "subtitle": "الأسئلة الشائعة حول الاستعلامات والتقارير",
+          "icon": "query_stats",
+          "questionsAnswers": {
+            "id1": {
+              "question": "كيف يمكنني إلغاء معاملة؟",
+              "answer": "نعم. انتقل إلى \"الاستعلام\"، ثم إلى \"المعاملات\"، وقم بالتصفية حسب التواريخ وصاحب البطاقة. حدد المعاملة، ثم انتقل إلى قائمة الإجراءات واختر \"إلغاء\"، وستتحول المعاملة إلى اللون الأحمر وسيتم إعادة المبلغ إلى العميل."
+            },
+            "id2": {
+              "question": "كيف يمكنني تصفية المعاملات حسب الفرع؟",
+              "answer": "نعم. انتقل إلى \"الاستعلام\"، ثم إلى \"المعاملات\"، وحدد الفرع والتواريخ، ثم اضغط على \"تحديث\". سيتم تصفية المعاملات للفرع المحدد."
+            },
+            "id3": {
+              "question": "كيف يمكنني تصدير البيانات إلى Excel؟",
+              "answer": "نعم. في قسم \"المعاملات\"، يمكنك عرض البيانات حسب العملاء، أصحاب البطاقات، وحسب الفرع، جميعها محددة باللون الأحمر. يمكنك تصدير هذه البيانات إلى Excel وTXT."
+            },
+            "id4": {
+              "question": "كيف يمكنني إنشاء مشغل جديد؟",
+              "answer": "نعم. انتقل إلى \"الإدارة\"، ثم إلى \"المشغلين\"، وفي قائمة الإجراءات اختر \"إنشاء\". ستظهر شاشة فرعية تطلب منك إدخال التفاصيل المختلفة."
+            }
+          }
         },
-        "id2": {
-          "question": "How to filter transactions by branch?",
-          "answer": "Yes. Go to \"Query\", enter \"Transaction\", select the branch and dates, and click \"Refresh\". The transactions for the selected branch will be filtered."
-        },
-        "id3": {
-          "question": "How to export data to Excel?",
-          "answer": "Yes. In the \"Transaction\" section, you can view data by clients, cardholders, and by branch, all marked in red. You can export this data in Excel and TXT."
-        },
-        "id4": {
-          "question": "How to create a new operator?",
-          "answer": "Yes. Go to \"Administration\", enter \"Operators\", in the action wheel choose \"Create\". A sub-screen will appear requesting various details."
-        }
-      }
-    },
-    "ID3": {
+        "ID3": {
       "id": "3",
-      "title": "Product and Service Management",
-      "subtitle": "Frequently asked questions about products and services",
+      "title": "إدارة المنتجات والخدمات",
+      "subtitle": "الأسئلة الشائعة حول المنتجات والخدمات",
       "icon": "category",
       "questionsAnswers": {
         "id1": {
-          "question": "How to modify a product?",
-          "answer": "Yes. Go to \"Administration\", enter \"Products and Services\", check the product in the list, go to the action wheel, and choose \"Modify\". A sub-screen will appear with the product information."
+          "question": "كيف يمكن تعديل منتج؟",
+          "answer": "نعم. اذهب إلى \"الإدارة\"، ثم إلى \"المنتجات والخدمات\"، حدد المنتج من القائمة، ثم اضغط على عجلة الإجراءات واختر \"تعديل\". ستظهر شاشة فرعية تحتوي على معلومات المنتج."
         },
         "id2": {
-          "question": "Is there a limit to the number of products that can be created?",
-          "answer": "There is no limit to the number of products that can be created."
+          "question": "هل هناك حد لعدد المنتجات التي يمكن إنشاؤها؟",
+          "answer": "لا يوجد حد لعدد المنتجات التي يمكن إنشاؤها."
         }
       }
     },
     "ID4": {
       "id": "4",
-      "title": "Data Export",
-      "subtitle": "Frequently asked questions about data export",
+      "title": "تصدير البيانات",
+      "subtitle": "الأسئلة الشائعة حول تصدير البيانات",
       "icon": "file_download",
       "questionsAnswers": {
         "id1": {
-          "question": "How to export transaction data to Excel?",
-          "answer": "Yes. In \"Query\", enter \"Transaction\", select the dates, go to the action wheel, and choose \"Export to Excel\"."
+          "question": "كيف يمكن تصدير بيانات المعاملات إلى Excel؟",
+          "answer": "نعم. في قسم \"الاستعلام\"، ادخل إلى \"المعاملات\"، اختر التواريخ، اضغط على عجلة الإجراءات، واختر \"تصدير إلى Excel\"."
         },
         "id2": {
-          "question": "How to export account statements to Excel?",
-          "answer": "Yes. In \"Company\", enter \"Account Statement\", filter the dates you need, and in the action wheel, you can export them to Excel."
+          "question": "كيف يمكن تصدير كشف الحساب إلى Excel؟",
+          "answer": "نعم. في قسم \"الشركة\"، ادخل إلى \"كشف الحساب\"، حدد التواريخ المطلوبة، ومن خلال عجلة الإجراءات يمكنك تصديرها إلى Excel."
         },
         "id3": {
-          "question": "How to export recharges and payments to Excel?",
-          "answer": "Yes. In \"Query\", enter \"Recharges and Payments\", filter by client, select the dates you need, click \"Refresh\", and in the action wheel, you can export them to Excel."
+          "question": "كيف يمكن تصدير الشحنات والمدفوعات إلى Excel؟",
+          "answer": "نعم. في قسم \"الاستعلام\"، ادخل إلى \"الشحنات والمدفوعات\"، حدد العميل والتواريخ المطلوبة، اضغط على \"تحديث\"، ومن خلال عجلة الإجراءات يمكنك تصديرها إلى Excel."
         }
       }
     },
-    "ID5": {
+   "ID5": {
       "id": "5",
-      "title": "User Management",
-      "subtitle": "Frequently asked questions about user management",
+      "title": "إدارة المستخدمين",
+      "subtitle": "الأسئلة الشائعة حول إدارة المستخدمين",
       "icon": "security",
       "questionsAnswers": {
         "id1": {
-          "question": "How to create a new user?",
-          "answer": "Yes. In \"Security\", enter \"Users\", in the action wheel choose \"Create\". A screen will appear with the necessary data and roles for creation."
+          "question": "كيف يمكن إنشاء مستخدم جديد؟",
+          "answer": "نعم. في قسم \"الأمان\"، ادخل إلى \"المستخدمين\"، ومن عجلة الإجراءات اختر \"إنشاء\". ستظهر شاشة تحتوي على البيانات والأدوار اللازمة لإنشاء المستخدم."
         }
       }
-    }
-  },
-  "AppModule": {
-    "Tabla": {
-      "Encabezados": [
-        "Actions",
-        "App's Name",
-        "Creator",
-        "Status",
-        "Manager",
-        "Date",
-        "Last update",
-        "Elapsed time",
-        "Id",
-        "Total Days",
-        "Days in State",
-        "Seller"
-      ]
     },
-    "Encabezado": {
-      "Titulos": [
-        "Month",
-        "Year"
-      ]
-    },
-    "Search": "Search",
-    "Btn_new": "New",
-    "Actions_Helper": {
-      "Ver": "View",
-      "Cambiar_estado": "Change status",
-      "Modificar": "Modify",
-      "Eliminar": "Delete"
-    },
-    "Status_list": [
-      "All items",
-      "Not started",
-      "In design",
-      "In customization",
-      "Test Google",
-      "Production Google",
-      "Test IOS",
-      "Production IOS",
-      "Test Google + IOS",
-      "Production Google + IOS",
-      "customized"
-    ],
-    "AppStoresInfo": {
-      "Google": {
-        "Pagina_web": "Web page"
+ "AppModule": {
+  "Tabla": {
+        "Encabezados": [
+          "الإجراءات",
+          "اسم التطبيق",
+          "المنشئ",
+          "الحالة",
+          "المدير",
+          "التاريخ",
+          "آخر تحديث",
+          "المدة المنقضية",
+          "المعرف",
+          "إجمالي الأيام",
+          "الأيام في الحالة",
+          "البائع"
+        ]
       },
-      "Categoria_Aplicacion": "Application category",
-      "Politica_Privacidad": "Privacy policy",
-      "Descripcion_Corta": "Short description",
-      "Descripcion_Completa": "Full description"
-    },
-    "Buttons": {
-      "Subir_Archivos": "Upload files",
-      "Descargar_Archivos": "Download File",
-      "Cancelar": "Cancel",
-      "Guardar": "Save",
-      "Buscar": "Search",
-      "Exportar": "Export",
-      "Continuar": "Continue"
-    },
-    "NuevaApp": {
-      "Titulo": "Creating a new App"
-    },
-    "ModificarApp": {
-      "Titulo": "App Modification"
-    },
-    "CambiarEstado": {
-      "Titulo": "Change of State and Responsible"
-    },
-    "EliminarApp": {
-      "Titulo": "App Removal",
-      "Descripcion": "Are you sure you want to delete this App?"
-    },
-    "VerDetalles": {
-      "Titulo": "History of status changes",
-      "Inputs": {
-        "NombreApp": "Application name",
-        "ClienteApp": "Client Name"
+      "Encabezado": {
+        "Titulos": [
+          "الشهر",
+          "السنة"
+        ]
+      },
+      "Search": "بحث",
+      "Btn_new": "جديد",
+      "Actions_Helper": {
+        "Ver": "عرض",
+        "Cambiar_estado": "تغيير الحالة",
+        "Modificar": "تعديل",
+        "Eliminar": "حذف"
+      },
+      "Status_list": [
+        "جميع العناصر",
+        "لم يبدأ بعد",
+        "قيد التصميم",
+        "قيد التخصيص",
+        "اختبار Google",
+        "إنتاج Google",
+        "اختبار iOS",
+        "إنتاج iOS",
+        "اختبار Google + iOS",
+        "إنتاج Google + iOS",
+        "مخصص"
+      ],
+      "AppStoresInfo": {
+        "Google": {
+          "Pagina_web": "الصفحة الإلكترونية"
+        },
+        "Categoria_Aplicacion": "فئة التطبيق",
+        "Politica_Privacidad": "سياسة الخصوصية",
+        "Descripcion_Corta": "وصف قصير",
+        "Descripcion_Completa": "وصف كامل"
+      },
+      "Buttons": {
+        "Subir_Archivos": "رفع الملفات",
+        "Descargar_Archivos": "تنزيل الملف",
+        "Cancelar": "إلغاء",
+        "Guardar": "حفظ",
+        "Buscar": "بحث",
+        "Exportar": "تصدير",
+        "Continuar": "متابعة"
+      },
+      "NuevaApp": {
+        "Titulo": "إنشاء تطبيق جديد"
+      },
+      "ModificarApp": {
+        "Titulo": "تعديل التطبيق"
+      },
+      "CambiarEstado": {
+        "Titulo": "تغيير الحالة والمسؤول"
+      },
+      "EliminarApp": {
+        "Titulo": "حذف التطبيق",
+        "Descripcion": "هل أنت متأكد أنك تريد حذف هذا التطبيق؟"
+      },
+      "VerDetalles": {
+        "Titulo": "سجل تغييرات الحالة",
+        "Inputs": {
+          "NombreApp": "اسم التطبيق",
+          "ClienteApp": "اسم العميل"
+        }
       }
+    },
+ "MesesDelAño": [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر"
+],
+"NoHayDatos": "لا توجد بيانات متاحة",
+"Messages": {
+  "Creado": {
+    "Titulo": "تم الإنشاء",
+    "Mensaje": "تم الإنشاء بنجاح",
+    "Error": {
+      "Titulo": "خطأ",
+      "Mensaje": "تعذر الإنشاء"
     }
   },
-  "MesesDelAño": [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ],
-  "NoHayDatos": "No data available",
-  "Messages": {
-    "Creado": {
-      "Titulo": "Created",
-      "Mensaje": "Created successfully",
-      "Error": {
-        "Titulo": "Error",
-        "Mensaje": "Could not create"
-      }
-    },
-    "Eliminado": {
-      "Titulo": "Deleted",
-      "Mensaje": "Deleted successfully",
-      "Error": {
-        "Titulo": "Error",
-        "Mensaje": "Could not delete"
-      }
-    },
-    "CambioEstado": {
-      "Titulo": "Status changed",
-      "Mensaje": "The status has been changed",
-      "Error": {
-        "Titulo": "Error",
-        "Mensaje": "Failed to change status"
-      }
+  "Eliminado": {
+    "Titulo": "تم الحذف",
+    "Mensaje": "تم الحذف بنجاح",
+    "Error": {
+      "Titulo": "خطأ",
+      "Mensaje": "تعذر الحذف"
     }
   },
-  "UsuarioCliente": {
-    "Roles": "Roles"
-  },
-  "GiftcardC": {
-    "name": "Tarjetas de Regalo",
-    "Boletos": "Boletos",
-    "Consumos": "Consumos"
+  "CambioEstado": {
+    "Titulo": "تم تغيير الحالة",
+    "Mensaje": "تم تغيير الحالة بنجاح",
+    "Error": {
+      "Titulo": "خطأ",
+      "Mensaje": "فشل في تغيير الحالة"
+    }
   }
-}
+},
+"UsuarioCliente": {
+  "Roles": "الأدوار"
+},
+"GiftcardC": {
+  "name": "بطاقات الهدايا",
+  "Boletos": "البطاقات",
+  "Consumos": "الاستهلاك"
+}}
+ }}
+
