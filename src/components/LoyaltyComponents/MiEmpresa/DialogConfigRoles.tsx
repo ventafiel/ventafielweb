@@ -69,6 +69,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
   // Submódulos seleccionados y configurados
   const [nrSubmodulos, setNrSubmodulos] = useState<Submodulos[]>([])
+  const [nrSubmodulosIni, setNrSubmodulosIni] = useState<Submodulos[]>([])
 
   // Submódulo y acceso en edición de acciones
   const [editingSubmodulo, setEditingSubmodulo] = useState<{ submoduloid: number; accesoid: number } | null>(null)
@@ -229,11 +230,12 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     })
   }, [getSubmodulo])
 
+  // useEffect para cargar los módulos al montar el componente
   useEffect(() => {
     getModulos()
   }, [getModulos])
 
-  // Cargar submódulos cuando se active el flag y haya módulos disponibles
+  // useEffect para cargar los submódulos cuando se activa el flag y hay módulos disponibles
   useEffect(() => {
     if (shouldLoadSubmodulos && modulos.length > 0) {
       getSubmodulos(modulos)
@@ -245,6 +247,159 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
 
 
+  // useEffect para inicializar el estado del nuevo rol
+  useEffect(() => {
+    if (open) {
+      if (isEdit && rolid && rolid !== 0) {
+        GetRolPermisos()
+      } else {
+        setNewRole({
+          rolid: 0,
+          nombre: '',
+          usuarioid: valor.usuarioid,
+          empresaid: valor.empresaId,
+          permisos: []
+        })
+        setNrSubmodulos([])
+      }
+
+
+      // Reiniciar el flag de carga de submódulos cuando se abre el diálogo
+      setShouldLoadSubmodulos(false)
+    }
+  }, [open, isEdit, rolid])
+
+  // useEffect para actualizar las acciones de un submódulo/acceso cuando se edita
+  useEffect(() => {
+    if (editingSubmodulo) {
+      setNrSubmodulos(prev =>
+        prev.map(submodulo => {
+          if (submodulo.submoduloid !== editingSubmodulo.submoduloid) {
+            return submodulo;
+          }
+
+
+          return {
+            ...submodulo,
+            accesos: submodulo.accesos.map(acceso => {
+              if (acceso.accesoid !== editingSubmodulo.accesoid) {
+                return acceso;
+              }
+
+
+              return {
+                ...acceso,
+                acciones: acciones
+              };
+            })
+          };
+        })
+      );
+    }
+  }, [acciones, editingSubmodulo])
+
+  // useEffect para limpiar el estado de edición de acciones al cerrar el diálogo de acciones
+  useEffect(() => {
+    if (!openAcciones) {
+      setEditingSubmodulo(null);
+    }
+  }, [openAcciones])
+
+  /**
+   * handleCheckbox
+   * Maneja el check/uncheck de un acceso para un submódulo.
+   * Si se activa un acceso por primera vez para un submódulo, lo inicializa en el estado `nrSubmodulos`,
+   * asignando a cada uno de sus accesos las acciones correspondientes filtradas por `accesoid` desde el JSON.
+   * Si se desactiva el último acceso activo de un submódulo, lo elimina del estado.
+   * @param submodulid - ID del submódulo
+   * @param accesoid - ID del acceso
+   */
+  const handleCheckbox = (submodulid: number, accesoid: number) => {
+    setNrSubmodulos(prev => {
+      const existingSubmodulo = prev.find(s => s.submoduloid === submodulid)
+      const submoduloInfo = submodulos.find(s => s.submoduloid === submodulid)
+
+      if (existingSubmodulo) {
+        const updatedAccesos = existingSubmodulo.accesos.map(a =>
+          a.accesoid === accesoid ? { ...a, isActive: !a.isActive } : a
+        )
+
+        const hasActiveAccess = updatedAccesos.some(a => a.isActive)
+
+        if (!hasActiveAccess) {
+          return prev.filter(s => s.submoduloid !== submodulid)
+        }
+
+
+        return prev.map(s =>
+          s.submoduloid === submodulid
+            ? { ...s, accesos: updatedAccesos }
+            : s
+        )
+      } else {
+        // Si es la primera vez que se activa un acceso para este submódulo
+        const newSubmodulo: Submodulos = {
+          submoduloid: submodulid,
+          nombre: submoduloInfo?.nombre ?? '',
+          accesos: accesos.map(a => ({
+            ...a,
+            isActive: a.accesoid === accesoid,
+            permisoid: 0,
+            acciones: (submoduloInfo?.accionesDtos || [])
+              .filter(dto => dto.accesoid === a.accesoid)
+              .map(dto => ({ ...dto, isActive: false, permisoid: 0 }))
+          }))
+        }
+
+
+        return [...prev, newSubmodulo]
+      }
+    })
+  }
+
+  // useEffect para actualizar los submódulos mostrados cuando cambia el módulo actual
+  useEffect(() => {
+    if (currentModule != 0) {
+      const found = modulos.find(modulo => modulo.moduloid == currentModule)
+
+      if (found) {
+        const opciones = Array.isArray(found.opcionesDto)
+          ? found.opcionesDto
+          : [found.opcionesDto]
+
+        setSubmodulos(opciones)
+      }
+    }
+  }, [currentModule, modulos])
+
+  // useEffect para seleccionar el primer módulo al abrir el diálogo si no hay uno seleccionado
+  useEffect(() => {
+    if (open && modulos.length > 0 && currentModule === 0) {
+      setCurrentModule(modulos[0].moduloid)
+    }
+  }, [open, modulos])
+
+  // Variables y funciones para la paginación de módulos
+  const modulesPerPage = 10
+  const totalPages = Math.ceil(modulos.length / modulesPerPage)
+  const startIndex = currentPage * modulesPerPage
+  const endIndex = startIndex + modulesPerPage
+  const currentModules = modulos.slice(startIndex, endIndex)
+
+  // Función para avanzar a la siguiente página de módulos
+  const handleNextPage = () => {
+    if (currentPage < totalPages - 1) {
+      setCurrentPage(currentPage + 1)
+    }
+  }
+
+  // Función para retroceder a la página anterior de módulos
+  const handlePrevPage = () => {
+    if (currentPage > 0) {
+      setCurrentPage(currentPage - 1)
+    }
+  }
+
   // Estado del nuevo rol a crear o editar
   const [newRole, setNewRole] = useState<newRol>({
     rolid: 0,
@@ -254,6 +409,52 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     permisos: []
   })
 
+  // Función para obtener solo los submódulos/accesos/acciones que han cambiado respecto al estado inicial
+  const getChangedSubmodulos = (actual: Submodulos[], inicial: Submodulos[]) => {
+    return actual.map(submod => {
+      const submodIni = inicial.find(s => s.submoduloid === submod.submoduloid);
+
+      if (!submodIni) return submod; // Si es nuevo, incluir todo
+
+      // Accesos cambiados
+      const accesosCambiados = submod.accesos.map(acceso => {
+        const accesoIni = submodIni.accesos.find(a => a.accesoid === acceso.accesoid);
+
+        if (!accesoIni) return acceso; // Si es nuevo, incluir todo
+
+        // Si isActive cambió o alguna acción cambió, incluir
+        const accionesCambiadas = acceso.acciones.filter(accion => {
+          const accionIni = accesoIni.acciones.find(a => a.accionid === accion.accionid);
+
+
+          return accionIni ? accion.isActive !== accionIni.isActive : accion.isActive; // Nueva acción o cambió estado
+        });
+
+        const accesoCambio = acceso.isActive !== accesoIni.isActive || accionesCambiadas.length > 0;
+
+        if (accesoCambio) {
+          return {
+            ...acceso,
+            acciones: accionesCambiadas
+          };
+        }
+
+
+        return null;
+      }).filter(Boolean);
+
+      if (accesosCambiados.length > 0) {
+        return {
+          ...submod,
+          accesos: accesosCambiados
+        };
+      }
+
+
+      return null;
+    }).filter(Boolean);
+  };
+
   /**
    * Envía los datos del nuevo rol o edición al backend
    * Valida los permisos y detecta permisos eliminados en edición
@@ -261,18 +462,20 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const sendData = async () => {
     if (newRole.nombre.length < 1) return
 
-    // Construye la estructura de permisos a enviar
+    // Solo enviar los submódulos/accesos/acciones que han cambiado
+    const submodulosCambiados = getChangedSubmodulos(nrSubmodulos, nrSubmodulosIni);
+
+    // Construye la estructura de permisos a enviar SOLO con los cambios
     const permisos: ModulosPermiso[] = modulos.map(modulo => {
-      const submodsModulo = nrSubmodulos.filter(s => {
-        // Verifica si el submódulo pertenece al módulo y tiene accesos activos
+      const submodsModulo = submodulosCambiados.filter(s => {
+        if (!s) return false;
+
         const pertenece = Array.isArray(modulo.opcionesDto)
-          ? modulo.opcionesDto.some(o => o.submoduloid === s.submoduloid)
-          : modulo.opcionesDto.submoduloid === s.submoduloid
-
-        const tieneAccesos = s.accesos?.some(a => a.isActive)
+          ? modulo.opcionesDto.some(o => o && o.submoduloid === s.submoduloid)
+          : modulo.opcionesDto && modulo.opcionesDto.submoduloid === s.submoduloid;
 
 
-        return pertenece && tieneAccesos
+        return pertenece && s.accesos?.some((a): a is Accesos => !!a && (Boolean(a.isActive) || (Array.isArray(a.acciones) && a.acciones.length > 0)))
       })
 
       if (submodsModulo.length === 0) return null
@@ -280,18 +483,19 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       return {
         moduloid: modulo.moduloid,
         nombre: modulo.nombre ?? '',
-        submodulos: submodsModulo.map(s => ({
-          ...s,
-          accesos: s.accesos.filter(a => a.isActive).map(a => ({
-            ...a,
-            acciones: a.acciones.filter(ac => ac.isActive).map(ac => ({
-              ...ac
-            }))
+        submodulos: submodsModulo
+          .filter((s): s is Submodulos => !!s)
+          .map(s => ({
+            ...s,
+            accesos: (s.accesos || [])
+              .filter((a): a is Accesos => !!a && (Boolean(a.isActive) || (Array.isArray(a.acciones) && a.acciones.length > 0)))
+              .map(a => ({
+                ...a,
+                acciones: (a.acciones || []).filter((ac): ac is Acciones => !!ac && Boolean(ac.isActive))
+              }))
           }))
-        }))
       }
     }).filter(Boolean) as ModulosPermiso[]
-
 
     // Detecta permisos eliminados en modo edición
     const deletedPermisoids: number[] = []
@@ -314,8 +518,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           return;
         }
 
-
-        // Si es un permiso de acción, verificar si la acción sigue activa
         if (iniPermiso.accionid) {
           const accion = acceso.acciones.find(acc => acc.accionid === iniPermiso.accionid);
 
@@ -337,7 +539,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         usuarioid: newRole.usuarioid,
         clienteid: valor.clienteId,
         empresaid: newRole.empresaid,
-        permisos: permisos,
+        permisos: permisos, // solo cambios
         rol: rolid ?? 0,
         isEdit: isEdit,
         delPermisos: deletedPermisoids
@@ -472,159 +674,12 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         const submodulosArray = Array.from(submodulosMap.values());
 
         setNrSubmodulos(submodulosArray);
+        setNrSubmodulosIni(submodulosArray)
 
         // (Opcional) Setea acciones activas globales si se requiere
       } catch (error) {
         console.error('Error', error)
       }
-    }
-  }
-
-  // Efecto: Cuando se abre el diálogo, inicializa el estado según si es edición o creación
-  useEffect(() => {
-    if (open) {
-      if (isEdit && rolid && rolid !== 0) {
-        GetRolPermisos()
-      } else {
-        setNewRole({
-          rolid: 0,
-          nombre: '',
-          usuarioid: valor.usuarioid,
-          empresaid: valor.empresaId,
-          permisos: []
-        })
-        setNrSubmodulos([])
-      }
-
-
-      // Reiniciar el flag de carga de submódulos cuando se abre el diálogo
-      setShouldLoadSubmodulos(false)
-    }
-  }, [open, isEdit, rolid])
-
-  // Efecto: Cuando se edita un submódulo/acceso, actualiza solo ese acceso con las nuevas acciones
-  // gatillado por el cierre del diálogo de acciones.
-  useEffect(() => {
-    if (editingSubmodulo) {
-      setNrSubmodulos(prev =>
-        prev.map(submodulo => {
-          if (submodulo.submoduloid !== editingSubmodulo.submoduloid) {
-            return submodulo;
-          }
-
-          return {
-            ...submodulo,
-            accesos: submodulo.accesos.map(acceso => {
-              if (acceso.accesoid !== editingSubmodulo.accesoid) {
-                return acceso;
-              }
-
-              return {
-                ...acceso,
-                acciones: acciones
-              };
-            })
-          };
-        })
-      );
-    }
-  }, [acciones, editingSubmodulo])
-
-  // Efecto: Cuando se cierra el diálogo de acciones, se limpia el estado de edición para
-  // evitar que futuras actualizaciones de acciones afecten a un submódulo incorrecto.
-  useEffect(() => {
-    if (!openAcciones) {
-      setEditingSubmodulo(null);
-    }
-  }, [openAcciones])
-
-  /**
-   * Maneja el check/uncheck de un acceso para un submódulo.
-   * Si se activa un acceso por primera vez para un submódulo, lo inicializa en el estado `nrSubmodulos`,
-   * asignando a cada uno de sus accesos las acciones correspondientes filtradas por `accesoid` desde el JSON.
-   * Si se desactiva el último acceso activo de un submódulo, lo elimina del estado.
-   */
-  const handleCheckbox = (submodulid: number, accesoid: number) => {
-    setNrSubmodulos(prev => {
-      const existingSubmodulo = prev.find(s => s.submoduloid === submodulid)
-      const submoduloInfo = submodulos.find(s => s.submoduloid === submodulid)
-
-      if (existingSubmodulo) {
-        const updatedAccesos = existingSubmodulo.accesos.map(a =>
-          a.accesoid === accesoid ? { ...a, isActive: !a.isActive } : a
-        )
-
-        const hasActiveAccess = updatedAccesos.some(a => a.isActive)
-
-        if (!hasActiveAccess) {
-          return prev.filter(s => s.submoduloid !== submodulid)
-        }
-
-
-        return prev.map(s =>
-          s.submoduloid === submodulid
-            ? { ...s, accesos: updatedAccesos }
-            : s
-        )
-      } else {
-        const newSubmodulo: Submodulos = {
-          submoduloid: submodulid,
-          nombre: submoduloInfo?.nombre ?? '',
-          accesos: accesos.map(a => ({
-            ...a,
-            isActive: a.accesoid === accesoid,
-            permisoid: 0,
-            acciones: (submoduloInfo?.accionesDtos || [])
-              .filter(dto => dto.accesoid === a.accesoid)
-              .map(dto => ({ ...dto, isActive: false, permisoid: 0 }))
-          }))
-        }
-
-
-        return [...prev, newSubmodulo]
-      }
-    })
-  }
-
-  // Efecto: Cuando cambia el módulo actual, actualiza los submódulos mostrados
-  useEffect(() => {
-    if (currentModule != 0) {
-      const found = modulos.find(modulo => modulo.moduloid == currentModule)
-
-      if (found) {
-        const opciones = Array.isArray(found.opcionesDto)
-          ? found.opcionesDto
-          : [found.opcionesDto]
-
-        setSubmodulos(opciones)
-      }
-    }
-  }, [currentModule, modulos])
-
-  // Efecto: Al abrir el diálogo, selecciona el primer módulo si no hay uno seleccionado
-  useEffect(() => {
-    if (open && modulos.length > 0 && currentModule === 0) {
-      setCurrentModule(modulos[0].moduloid)
-    }
-  }, [open, modulos])
-
-  // Paginación de módulos
-  const modulesPerPage = 10
-  const totalPages = Math.ceil(modulos.length / modulesPerPage)
-  const startIndex = currentPage * modulesPerPage
-  const endIndex = startIndex + modulesPerPage
-  const currentModules = modulos.slice(startIndex, endIndex)
-
-  // Navegación de páginas de módulos
-  const handleNextPage = () => {
-    if (currentPage < totalPages - 1) {
-      setCurrentPage(currentPage + 1)
-    }
-  }
-
-  const handlePrevPage = () => {
-    if (currentPage > 0) {
-      setCurrentPage(currentPage - 1)
     }
   }
 
