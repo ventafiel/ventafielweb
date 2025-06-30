@@ -226,3 +226,15 @@ export const getAllStates = async CountryID => {
     console.log(error)
   }
 }
+
+export const GetAllDireccionUsuario = async  usuarioId => {
+  try {
+    const response = await fetch(`/Fidelizacion/customer/GetAllDireccionUsuario?usuarioId=${usuarioId}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new error(error)
+  }
+}

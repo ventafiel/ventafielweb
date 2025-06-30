@@ -17,6 +17,7 @@ import TimelineContent from '@mui/lab/TimelineContent'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import { GetOrdenesDetalles, GetOrders, CountOrdersByClient } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetAllDireccionUsuario } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { useEffect, useState } from 'react'
 import type { OrdenType, productosType } from '@/types/apps/Shopping/Ordenes'
 
@@ -135,6 +136,8 @@ export default function OrdenesDetail() {
     }
   })
 
+  const [direccionEnvio, setDireccionEnvio] = useState<string>('No tiene direccion de envio')
+
   useEffect(() => {
     GetOrdenesDetalles(orden)
       .then(result => {
@@ -179,6 +182,18 @@ export default function OrdenesDetail() {
       })
   }, [valor.empresaId])
 
+  useEffect(() => {
+ 
+    const usuarioId = dataCliente[0]?.usuarioId || valor.usuarioid
+  
+    if (usuarioId) {
+      GetAllDireccionUsuario(usuarioId)
+        .then(result => {
+          setDireccionEnvio(result[0]?.direccion || 'No tiene dirección de envío')
+        })
+        .catch(() => setDireccionEnvio('No tiene dirección de envío'))
+    }
+  }, [dataCliente, valor.usuarioid])
 
   function getTimeElapsed(startTimeString: any) {
     if (!startTimeString) {
@@ -438,7 +453,7 @@ export default function OrdenesDetail() {
               </div>
               <div>
                 <Typography className='font-medium' color='text.secundary' width={150}>
-                  {`${dirEnvio}`}
+                  {direccionEnvio}
                 </Typography>
               </div>
               
