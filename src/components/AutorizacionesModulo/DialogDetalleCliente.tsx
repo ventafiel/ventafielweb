@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
-  DialogContent,
   IconButton,
   Avatar,
   Typography,
@@ -12,7 +11,6 @@ import {
   Tab,
   Box,
   CardContent,
-  Divider,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -22,7 +20,6 @@ import ResultadosTab from './ResultadosTab';
 import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -169,71 +166,69 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             <Grid container spacing={2}>
             
               <Grid item xs={12} sm={6} md={3}>
-                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Nombre</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Nombre</Typography>
                 <CustomTextField value={data?.nombre} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Correo Electrónico</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Correo Electrónico</Typography>
                 <CustomTextField value={data?.email} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Teléfono</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Teléfono</Typography>
                 <CustomTextField value={data?.telefono} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Cédula (ID)</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Cédula (ID)</Typography>
                 <CustomTextField value={data?.cedula} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               
               {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
               
               <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>País</Typography>
                 <CustomTextField
                   select
                   fullWidth
-                  label="País"
                   defaultValue="República Dominicana"
                   size="small"
+                  sx={{ mt: 0.5 }}
                 >
                   <MenuItem value="República Dominicana">República Dominicana</MenuItem>
-                  <MenuItem value="Estados Unidos">Estados Unidos</MenuItem>
                 </CustomTextField>
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
+              <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Estado</Typography>
                 <CustomTextField
                   select
                   fullWidth
-                  label="Estado"
                   defaultValue="Florida"
                   size="small"
+                  sx={{ mt: 0.5 }}
                 >
-                  <MenuItem value="Florida">Florida</MenuItem>
-                  <MenuItem value="Miami">Miami</MenuItem>
+                  <MenuItem value="Florida">Santo Domingo</MenuItem>
                 </CustomTextField>
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
+              <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Ciudad</Typography>
                 <CustomTextField
                   select
                   fullWidth
-                  label="Ciudad"
                   defaultValue="Miami"
                   size="small"
+                  sx={{ mt: 0.5 }}
                 >
-                  <MenuItem value="Miami">Miami</MenuItem>
-                  <MenuItem value="Orlando">Orlando</MenuItem>
                 </CustomTextField>
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
+              <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Aseguradora</Typography>
                 <CustomTextField
                   select
                   fullWidth
-                  label="Aseguradora"
                   defaultValue="Ferretera"
                   size="small"
+                  sx={{ mt: 0.5 }}
                 >
-                  <MenuItem value="Ferretera">Ferretera</MenuItem>
                   <MenuItem value="Humano">Humano</MenuItem>
-                  <MenuItem value="Universal">Universal</MenuItem>
                 </CustomTextField>
               </Grid>
               
