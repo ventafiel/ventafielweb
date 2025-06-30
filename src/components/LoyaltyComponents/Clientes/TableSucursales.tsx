@@ -267,6 +267,7 @@ const SucursalesListTable = ({ params }: Props) => {
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
+                          window.location.reload()
                         })
                         .catch(error => {
                           setAlert({ message: error, severity: 'success' })
