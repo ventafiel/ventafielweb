@@ -456,12 +456,17 @@ export default function OrdenesDetail() {
                   {direccionEnvio}
                 </Typography>
               </div>
-              
               <br />
-                <Typography className='font-medium' color='text.secundary' width={150}>
-                  {dataCliente[0].DeliveryName === '' ? 'No tiene Delivery Asignado' : <strong>Delivery: </strong>}{dataCliente[0].DeliveryName}
+              <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
+                <Typography variant='h5' color='text.primary'>
+                  Delivery
                 </Typography>
-              
+              </div>
+              <div>
+                <Typography className='font-medium' color='text.secundary' width={150}>
+                  {dataCliente[0].DeliveryName === '' ? 'No tiene Delivery Asignado' : dataCliente[0].DeliveryName}
+                </Typography>
+              </div>
               <br />
               <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                 <Typography variant='h5' color='text.primary'>
