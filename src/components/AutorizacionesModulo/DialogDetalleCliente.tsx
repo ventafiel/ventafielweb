@@ -11,20 +11,18 @@ import {
   Tabs,
   Tab,
   Box,
-
-
+  CardContent,
+  Divider,
 } from '@mui/material';
 import {
   Close as CloseIcon,
- 
-
-
 } from '@mui/icons-material';
 
 import ResultadosTab from './ResultadosTab';
 import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -138,62 +136,58 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
         </Box>
       </DialogTitle>
 
-      <DialogContent>
+      <CardContent>
         {/* Header y segunda fila en el mismo Grid para alineación */}
-        <Grid container spacing={24} sx={{ justifyContent: 'left', alignItems: 'center', maxWidth: 1100, mx: 'auto', mb: 3, mt: 2 }}>
+        <Grid container spacing={2} sx={{ justifyContent: 'left', alignItems: 'center', mb: 3, mt: 2 }}>
           {/* Foto */}
           <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center' }}>
             <Avatar
-              sx={{ width: 200, height: 200, boxShadow: 2 }}
+              sx={{ width: 170, height: 170, boxShadow: 2 }}
               src={data?.avatar}
               alt={data?.nombre}
             />
           </Grid>
           {/* Datos principales */}
           
-          <Grid item xs={12} md={8}>
-          <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center', mb: 0.5 }}>
+          <Grid item xs={12} md={10}>
+            <div className="flex gap-3 mb-4">
+              <div
+                  className="rounded-full w-10 h-10 flex items-center justify-center"
+                  style={{ backgroundColor: '#28C76F29' }}
+                >
+                  <i className="tabler-id" style={{ color: '#28C76F' }} />
+                </div>
 
-          {/* Iconos */}
-          <div className="flex gap-3">
-          <div
-              className="rounded-full w-10 h-10 flex items-center justify-center"
-              style={{ backgroundColor: '#28C76F29' }}
-            >
-              <i className="tabler-id" style={{ color: '#28C76F' }} />
+                <div
+                    className="rounded-full w-10 h-10 flex items-center justify-center"
+                    style={{ backgroundColor: '#00BAD129' }}
+                  >
+                    <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
+                  </div>
             </div>
-
-            <div
-                className="rounded-full w-10 h-10 flex items-center justify-center"
-                style={{ backgroundColor: '#00BAD129' }}
-              >
-                <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
-              </div>
-          </div>
-          
-          </Grid>
+            
             <Grid container spacing={2}>
             
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Nombre</Typography>
                 <CustomTextField value={data?.nombre} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Correo Electrónico</Typography>
                 <CustomTextField value={data?.email} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Teléfono</Typography>
                 <CustomTextField value={data?.telefono} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 14 }}>Cédula (ID)</Typography>
                 <CustomTextField value={data?.cedula} size="small" fullWidth InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               
               {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
               
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   select
                   fullWidth
@@ -205,7 +199,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                   <MenuItem value="Estados Unidos">Estados Unidos</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   select
                   fullWidth
@@ -217,7 +211,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                   <MenuItem value="Miami">Miami</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   select
                   fullWidth
@@ -229,7 +223,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                   <MenuItem value="Orlando">Orlando</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={4} md={3}>
+              <Grid item xs={12} sm={6} md={3}>
                 <CustomTextField
                   select
                   fullWidth
@@ -306,7 +300,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             />
           </TabPanel>
         </Box>
-      </DialogContent>
+      </CardContent>
     </Dialog>
   );
 };
