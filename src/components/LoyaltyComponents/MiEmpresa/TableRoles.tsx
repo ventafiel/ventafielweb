@@ -37,7 +37,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import { GetProducts, GetRol, DeleteRol } from '@/libs/MiEmpresaApi/UserList'
+import { /*GetProducts, GetRol,*/ DeleteRol } from '@/libs/MiEmpresaApi/UserList'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -50,7 +50,6 @@ import CircularProgress from '@mui/material/CircularProgress'
 
 import CustomTextField from '@core/components/mui/TextField'
 import CreateRol from './CreateNewRol'
-import Accesoss from './RolesAccesos'
 
 // Util Imports
 
@@ -59,7 +58,10 @@ import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
+
+//import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
+import DialogConfigRoles from './DialogConfigRoles'
+import { getModuleIcon, getModuleName } from '@/utils/moduleIcons'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -142,13 +144,21 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
-  const [Accesos, SetAccesos] = useState([])
-  const [Roles, SetRoles] = useState([])
-  const [Productos, SetProductos] = useState<ProductoType | undefined>()
+  const [isEdit, setIsEdit] = useState(false)
+  const [rolid, setRolid] = useState<number>(0)
 
-  const OpenModalCreateNewUser = () => {
+  // const [, SetAccesos] = useState([])
+  const [Roles,] = useState([])
+
+  //const [, SetProductos] = useState<ProductoType | undefined>()
+
+  /*const OpenModalCreateNewUser = () => {
     SetRoles([])
     SetViewModal(true)
+  }*/
+
+  const OpenCreateRol = () => {
+    SetViewAccesos(true)
   }
 
   const OncloseHandler = () => {
@@ -157,9 +167,12 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const OncloseHandlerAccesos = () => {
     SetViewAccesos(false)
+    setIsEdit(false)
+    setRolid(0)
+    Refrescardata()
   }
 
-  const HandlerAccesos = async (rolid: number) => {
+  /*const HandlerAccesos = async (rolid: number) => {
     const Params = {
       empresaId: Values.empresaId,
       RolId: rolid
@@ -171,7 +184,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     SetAccesos(...[DataRequest])
     SetProductos(...[ProductosRequest])
     SetViewAccesos(true)
-  }
+  }*/
 
   const HandlerDelete = async (row: any) => {
     const Params = { rolid: row.rolid, empresaId: Values.empresaId }
@@ -179,14 +192,14 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
     await DeleteRol(Params).then(() => Refrescardata())
   }
 
-  const HandlerRol = async (row: any) => {
+  /*const HandlerRol = async (row: any) => {
     const Params: any = {
       Rol: [{ rolid: row.rolid, nombre: row.nombre }]
     }
-
+ 
     SetRoles(...[Params])
     SetViewModal(true)
-  }
+  }*/
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -219,8 +232,8 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
-      columnHelper.accessor('rolid', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.Codigo,
+      columnHelper.accessor('nombre', {
+        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreRol,
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
@@ -238,7 +251,9 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                        HandlerRol(row.original)
+                        setIsEdit(true)
+                        setRolid(row.original.rolid)
+                        SetViewAccesos(true)
                       }
                     }
                   },
@@ -264,7 +279,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                        HandlerAccesos(row.original.rolid)
+                        //HandlerAccesos(row.original.rolid)
                       }
                     }
                   }
@@ -273,19 +288,60 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.rolid}
+                {row.original.nombre}
               </Typography>
             </div>
           </div>
         )
       }),
       columnHelper.accessor('nombre', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.NombreRol,
+        header: 'Accesos',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+                <div className='flex items-center gap-1'>
+                  {row.original.modulos?.map(modulo => (
+                    <Button
+                      key={modulo.moduloid}
+                      variant="tonal"
+                      size="small"
+                      title={getModuleName(modulo?.moduloid, params)}
+                      sx={{
+                        cursor: 'default',
+                        minWidth: '28px',
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        padding: 0
+                      }}
+                    >
+                      <i className={getModuleIcon(modulo?.moduloid, params) + ' text-[20px]'} />
+                    </Button>
+                  ))}
+                </div>
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('nombre', {
+        header: '          ',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('nombre', {
+        header: '        ',
+        cell: ({ }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
               </Typography>
             </div>
           </div>
@@ -352,8 +408,8 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   //   }, [pais, UserTerminalesData, setData])
 
   return (
-    <Card>
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+    <Card className='overflow-x-hidden'>
+      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4 overflow-x-hidden'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
             <DebouncedInput
@@ -379,14 +435,14 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           <Button
             variant='contained'
             startIcon={<i className='tabler-plus' />}
-            onClick={OpenModalCreateNewUser}
+            onClick={() => { OpenCreateRol() }}
             className='is-full sm:is-auto step-29'
           >
             {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoRol}
           </Button>
         </div>
       </CardContent>
-      <div className='overflow-x-auto'>
+      <div >
         <table className={tableStyles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -447,12 +503,19 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           Filtros={Roles != null ? Roles : []}
           params={useParams()}
         />
-        <Accesoss
+
+        <DialogConfigRoles
+          open={ViewAccesos}
+          isEdit={isEdit}
+          handleClose={OncloseHandlerAccesos}
+          rolid={rolid}
+        />
+        {/* <Accesoss
           open={ViewAccesos}
           onClose={OncloseHandlerAccesos}
           Filtros={Accesos != null ? Accesos : []}
           Products={Productos}
-        />
+        />*/}
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
