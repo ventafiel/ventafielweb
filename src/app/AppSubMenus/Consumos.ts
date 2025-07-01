@@ -3,7 +3,6 @@ import enTranslations from '@/data/dictionaries/en.json'
 import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
-import cnTranslations from '@/data/dictionaries/cn.json'
 
 // import arTranslations from '@/data/dictionaries/ar.json'
 
@@ -25,9 +24,7 @@ export function Consumos(locale: string): RouteItem[] {
     case 'ar':
       translations = arTranslations
       break
-    case 'cn':
-      translations = cnTranslations
-      break
+  
     default:
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       translations = enTranslations
