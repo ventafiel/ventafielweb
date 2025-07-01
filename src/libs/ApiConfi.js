@@ -4,7 +4,7 @@
 
 //export const EmpresaApI = 'https://localhost:7060/api'
 
-export const AuthApI = 'https://localhost:7018/api'
+//export const AuthApI = 'https://localhost:7018/api'
 
 //export const GiftCardApi = 'http://localhost:5241/api'
 
@@ -30,13 +30,13 @@ export const AuthApI = 'https://localhost:7018/api'
 
 // export const SorteoApI = 'https://localhost:7015/api'
 
-export const EmpresaApI = 'https://localhost:7060/api'
+//export const EmpresaApI = 'https://localhost:7060/api'
 
 // export const CardNetApi = 'https://localhost:7169/api'
 
 // export const MagyNetApi = "http://localhost:44308/api"
 
-export const lineacredito = 'https://localhost:7144/api'
+//export const lineacredito = 'https://localhost:7144/api'
 
 //export const lineacredito = 'https://localhost:7144/api'
 
@@ -50,17 +50,17 @@ export const renta = 'https://renta.api.tennosbusiness.com/api'
 
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
-//export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
+export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
-//export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
+export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 
 export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
 export const ComprobantesApI = 'https://comprobantes.api.tennosbusiness.com/api'
 
-//export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
+export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
 
 export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/api'
 
