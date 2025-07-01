@@ -351,22 +351,23 @@ const TableVendedores = () => {
   }, [supervisorId, data]) */
 
   useEffect(() => {
-    if (estado == 'TODOS') {
+    let filtrados = data;
 
-      setFilterData(data)
-
-    } else if (estado == 'ACT') {
-
-      const filteredData = data.filter(item => item.status === 'ACT');
-
-      setFilterData(filteredData)
-    } else if (estado == 'INA') {
-
-      const filteredData = data.filter(item => item.status === 'INA');
-
-      setFilterData(filteredData)
+    // Filtrar por supervisor si corresponde
+    if (supervisorId !== 0) {
+      filtrados = filtrados.filter(item => Number(item.superViserSellerId) === Number(supervisorId));
     }
-  }, [estado, data])
+
+    // Filtrar por estado si corresponde
+    if (estado === 'ACT') {
+      filtrados = filtrados.filter(item => item.status === 'ACT');
+    } else if (estado === 'INA') {
+      filtrados = filtrados.filter(item => item.status === 'INA');
+    }
+    // Si es 'TODOS', no se filtra por estado
+
+    setFilterData(filtrados);
+  }, [supervisorId, data, estado]);
 
   const [moreInfo, setMoreInfo] = useState<Employee>()
 
