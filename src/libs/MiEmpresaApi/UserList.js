@@ -241,9 +241,12 @@ export const UpdateRol = async params => {
 
 export const DeleteRol = async params => {
   try {
-    await fetch(`${EmpresaApI}/Roles/DeleteRol?empresaid=${params.empresaId}&clienteid=0&rolid=${params.rolid}`, {
-      method: 'DELETE'
-    })
+    await fetch(
+      `${EmpresaApI}/Roles/DeleteRol?empresaid=${params.empresaId}&clienteid=${params.clienteid}&rolid=${params.rolid}`,
+      {
+        method: 'DELETE'
+      }
+    )
   } catch (error) {
     throw new Error(error)
   }
