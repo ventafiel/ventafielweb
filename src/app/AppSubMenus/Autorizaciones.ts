@@ -2,6 +2,8 @@ import type { RouteItem } from '@/types/apps/RouteItemType'
 import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import enTranslations from '@/data/dictionaries/en.json'
+import arTranslations from '@/data/dictionaries/ar.json'
+import cnTranslations from '@/data/dictionaries/cn.json'
 
 export default function Autorizaciones(locale: string): RouteItem[] {
   let translations
@@ -16,12 +18,21 @@ export default function Autorizaciones(locale: string): RouteItem[] {
     case 'fr':
       translations = frTranslations
       break
+    case 'ar':
+      translations = arTranslations
+      break
+    case 'cn':
+      translations = cnTranslations
+      break
     default:
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       translations = enTranslations
       break
   }
 
+  const giftcard = (translations as any).Giftcard;
+
   return [
-    { name: translations.Giftcard.Clientes, route: '/Autorizaciones' },
+    { name: giftcard.Clientes, route: '/Autorizaciones' },
   ]
 }

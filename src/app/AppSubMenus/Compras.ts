@@ -4,6 +4,8 @@ import esTranslations from '@/data/dictionaries/es.json'
 import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 
+import cnTranslations from '@/data/dictionaries/cn.json'
+
 import type { RouteItem } from '@/types/apps/RouteItemType'
 
 export function Compras(locale: string): RouteItem[] {
@@ -22,25 +24,30 @@ export function Compras(locale: string): RouteItem[] {
     case 'ar':
       translations = arTranslations
       break
+    case 'cn':
+      translations = cnTranslations
+      break
     default:
       translations = enTranslations
       break
   }
 
+  const compras = (translations as any).Compras;
+
   return [
-    { name: translations.Compras.Ordenes, route: '/Shopping/Ordenes' },
-    { name: translations.Compras.Clientes, route: '/Shopping/Clientes' },
+    { name: compras.Ordenes, route: '/Shopping/Ordenes' },
+    { name: compras.Clientes, route: '/Shopping/Clientes' },
 
-    // { name: translations.Compras.Crear, route: '/Shopping' },
-    { name: translations.Compras.Categoria, route: '/Shopping/Categoria' },
-    { name: translations.Compras.Productos, route: '/Shopping/Productos' },
-    { name: translations.Compras.Reportes, route: '/Shopping/Reportes' },
+    // { name: compras.Crear, route: '/Shopping' },
+    { name: compras.Categoria, route: '/Shopping/Categoria' },
+    { name: compras.Productos, route: '/Shopping/Productos' },
+    { name: compras.Reportes, route: '/Shopping/Reportes' },
 
-    { name: translations.Compras.Usuarios, route: '/Shopping/Usuarios' },
-    { name: translations.Compras.Satisfaccion, route: '/Shopping/Satisfaccion' },
-    { name: translations.Compras.Delivery, route: '/Shopping/Delivery' },
+    { name: compras.Usuarios, route: '/Shopping/Usuarios' },
+    { name: compras.Satisfaccion, route: '/Shopping/Satisfaccion' },
+    { name: compras.Delivery, route: '/Shopping/Delivery' },
 
-    //{ name: translations.Compras.Referidos, route: '/Shopping/Referidos' },
-    { name: translations.Compras.Tutoriales, route: '/Shopping/Tutoriales' }
+    //{ name: compras.Referidos, route: '/Shopping/Referidos' },
+    { name: compras.Tutoriales, route: '/Shopping/Tutoriales' }
   ]
 }

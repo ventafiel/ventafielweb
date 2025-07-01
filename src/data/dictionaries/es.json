@@ -611,7 +611,7 @@
       "empresa": "Empresa",
       "cliente": "Cliente",
       "busqueda": "Busqueda",
-      "busquedaPlaceholder": "Separar tickets por comas “,”",
+      "busquedaPlaceholder": "Separar tickets por comas ','",
       "buscar": "Buscar",
       "validarTicket": "Validar Tickets"
     },
@@ -1407,11 +1407,11 @@
       "comisiones": "Comisiones",
       "vendedores": "Vendedores",
       "estado_de_cuenta": "Estado de Cuenta",
-      "entrenamiento": "Entrenamientos",
+      "entrenamiento": "Entrenamiento",
       "Tutoriales": "Tutoriales"
     },
     "FormClientes": {
-      "Title": "Creación de  Cliente",
+      "Title": "Creación de Cliente",
       "BusinessName": "Nombre de la Empresa",
       "BusinessRNC": "RNC de la Empresa",
       "BusinessAdress": "Dirección",
@@ -1419,20 +1419,20 @@
       "BusinessCity": "Ciudad",
       "BusinessState": "Sector/Estado",
       "BusinessPhone": "Teléfono",
-      "BusinessEmail": "Correo Electronico",
+      "BusinessEmail": "Correo Electrónico",
       "ClientType": "Tipo de Cliente",
       "Create": "Crear",
       "Edit": "Editar"
     },
     "FormContactos": {
       "ContactName": "Nombre de Contacto",
-      "SocialNetOrSiteLink": "Link de Red Social o Página Web",
+      "SocialNetOrSiteLink": "Enlace de Red Social o Página Web",
       "ContactPhone": "Teléfono de Contacto",
       "ContactEmail": "Correo Electrónico de Contacto"
     },
     "FormApp": {
       "AppName": "Nombre de la Aplicación",
-      "AppCategory": "Categoria",
+      "AppCategory": "Categoría",
       "AppWebLink": "Página Web (Opcional)",
       "AppShortDescription": "Descripción Breve de la Aplicación",
       "AppDescription": "Descripción Completa de la Aplicación",
