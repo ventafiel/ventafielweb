@@ -61,7 +61,7 @@ const NavbarContent: React.FC = () => {
 
   if (Array.isArray(locale)) locale = locale[0]
 
-  const validLocales: string[] = ['es', 'en', 'fr', 'ar']
+  const validLocales: string[] = ['es', 'en', 'fr', 'ar','cn']
 
   if (!validLocales.includes(locale)) {
     locale = 'en'
