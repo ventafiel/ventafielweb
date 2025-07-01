@@ -27,10 +27,12 @@ export function Suscripciones(locale: string): RouteItem[] {
       break
   }
 
+  const suscripciones = (translations as any).Suscripciones;
+
   return [
-    { name: translations.Suscripciones.Clientes, route: '/Suscripciones' },
-    { name: translations.Suscripciones.Configuracion, route: '/Suscripciones/Configuracion' },
-    { name: translations.Suscripciones.Tutoriales, route: '/Suscripciones/Tutoriales' },
-    { name: translations.Suscripciones.Usuarios, route: '/Suscripciones/Usuarios' }
+    { name: suscripciones.Clientes, route: '/Suscripciones' },
+    { name: suscripciones.Configuracion, route: '/Suscripciones/Configuracion' },
+    { name: suscripciones.Tutoriales, route: '/Suscripciones/Tutoriales' },
+    { name: suscripciones.Usuarios, route: '/Suscripciones/Usuarios' }
   ]
 }

@@ -25,10 +25,14 @@ export function Referimientos(locale: string): RouteItem[] {
       break
   }
 
+  const referimiento = (translations as any).Referimiento;
+  const empresa = (translations as any).Empresa;
+  const suscripciones = (translations as any).Suscripciones;
+
   return [
-    { name: translations.Referimiento.Referidos, route: '/Referral' },
-    { name: translations.Referimiento.Configuracion, route: '/Referral/Configuration' },
-    { name: translations.Empresa.Tutoriales, route: '/Referral/Tutoriales' },
-    { name: translations.Suscripciones.Usuarios, route: '/Referral/Usuarios' }
+    { name: referimiento.Referidos, route: '/Referral' },
+    { name: referimiento.Configuracion, route: '/Referral/Configuration' },
+    { name: empresa.Tutoriales, route: '/Referral/Tutoriales' },
+    { name: suscripciones.Usuarios, route: '/Referral/Usuarios' }
   ]
 }

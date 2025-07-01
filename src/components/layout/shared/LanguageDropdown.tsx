@@ -56,11 +56,16 @@ const languageData: LanguageDataType[] = [
     flagIcon: 'https://flagcdn.com/w320/fr.png'
   },
 
-  /*{
+  {
     langCode: 'ar',
     langName: 'Arabic',
     flagIcon: 'https://flagcdn.com/w320/sa.png'
-  }*/
+  },
+  {
+    langCode: 'cn',
+    langName: 'Chinese',
+    flagIcon: 'https://flagcdn.com/w320/cn.png'
+  }
 ]
 
 const LanguageDropdown = () => {
