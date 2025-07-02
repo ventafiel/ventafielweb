@@ -18,12 +18,6 @@ import CustomTextField from '@/@core/components/mui/TextField'
 
 import Typography from '@mui/material/Typography'
 
-// Third-party Imports
-
-// React Imports
-
-// MUI Imports
-
 import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
@@ -70,7 +64,6 @@ const paginationModel = { page: 0, pageSize: 5 }
 function AddProductos() {
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
 
-  // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
 
   useEffect(() => {
@@ -315,7 +308,7 @@ function AddProductos() {
     {
       field: 'actions',
       headerName: 'Acciones',
-      width: 180,
+      width: 220,
       renderCell: (params: any) => (
         <>
           <Button
@@ -326,7 +319,7 @@ function AddProductos() {
               setStockSucursal([params.row.quantity || 0, 0, 0]);
               setOpenStockDialog(true);
             }}
-            startIcon={<Inventory2OutlinedIcon sx={{ color: theme.palette.primary.main, mr: 1 }} />}
+            startIcon={<Inventory2OutlinedIcon sx={{ color: theme.palette.primary.main, mr: 0.5 }} />}
           >
             Gestionar Stock
           </Button>
@@ -334,6 +327,7 @@ function AddProductos() {
             onClick={() => handleDeleteClick(params.row.config_id)}
             color="secondary"
             aria-label="delete"
+            sx={{ ml: 1 }}
           >
             <DeleteIcon />
           </IconButton>
@@ -378,9 +372,6 @@ function AddProductos() {
 
 
   ]
-
-  // Hooks
-
 
   // funcion para guardar el producto
   const GuardarProducto = async (params: ProductosTypes2) => {
