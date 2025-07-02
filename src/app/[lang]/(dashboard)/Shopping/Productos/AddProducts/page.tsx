@@ -58,6 +58,12 @@ import DeleteIcon from '@mui/icons-material/Delete';
 
 //import EditIcon from '@mui/icons-material/Edit';
 
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import { useTheme } from '@mui/material/styles';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -111,6 +117,12 @@ function AddProductos() {
   const [/*ProductQuantity*/, setProductQuantity] = useState<Number>(0)
 
   // const [variantcantidad, setvariantcantidad] = useState(0)
+
+  const [openStockDialog, setOpenStockDialog] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<productConfg | null>(null);
+  const [stockSucursal, setStockSucursal] = useState([0, 0, 0]);
+
+  const theme = useTheme();
 
   const handleSizeChange = (event: SelectChangeEvent) => {
     setsize(event.target.value)
@@ -302,17 +314,22 @@ function AddProductos() {
     },
     {
       field: 'actions',
-      headerName: 'Actions',
-      width: 150,
+      headerName: 'Acciones',
+      width: 180,
       renderCell: (params: any) => (
         <>
-          {/* <IconButton
-            onClick={() => handleEditClick(params.row.config_id)}
-            color="primary"
-            aria-label="edit"
+          <Button
+            variant="text"
+            size="small"
+            onClick={() => {
+              setSelectedVariant(params.row);
+              setStockSucursal([params.row.quantity || 0, 0, 0]);
+              setOpenStockDialog(true);
+            }}
+            startIcon={<Inventory2OutlinedIcon sx={{ color: theme.palette.primary.main, mr: 1 }} />}
           >
-            <EditIcon />
-          </IconButton> */}
+            Gestionar Stock
+          </Button>
           <IconButton
             onClick={() => handleDeleteClick(params.row.config_id)}
             color="secondary"
@@ -323,8 +340,6 @@ function AddProductos() {
         </>
       ),
     }
-
-
   ]
 
   const columnsFood: GridColDef[] = [
@@ -818,6 +833,9 @@ function AddProductos() {
                   <MenuItem value={2}>
                     Comida
                   </MenuItem>
+                  <MenuItem value={2}>
+                    chaqueta
+                  </MenuItem>
                   {/*productSizes.map(ps => (
                       <MenuItem key={ps.size_id} value={ps.size}>
                         {ps.size}
@@ -847,7 +865,7 @@ function AddProductos() {
                       <Select
                         labelId='demo-select-small-label'
                         id='demo-select-small'
-                        value={size /*value?.productConfg.size*/}
+                        value={size}
                         label='Tamaño'
                         onChange={handleSizeChange}
                       >
@@ -868,7 +886,7 @@ function AddProductos() {
                       <Select
                         labelId='demo-select-small-label'
                         id='demo-select-small'
-                        value={color /*value?.productConfg.color*/}
+                        value={color}
                         label='Color'
                         onChange={handleColorChange}
                       >
@@ -883,31 +901,15 @@ function AddProductos() {
                       </Select>
                     </FormControl>
                   </Grid>
-
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
-                      <TextField
-                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                        id='outlined-size-small'
-                        value={quantity /*value?.productConfg.quantity*/}
-                        onChange={handlequantityChange}
-                        size='small'
-                        style={{ width: '100px' }}
-                      />
-                    </FormControl>
-                  </Grid>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
                   <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
                       <Button
                         variant='contained'
                         size='small'
                         onClick={() => {
-
-                          if (size == '' || color == '' || Number(quantity) == 0) {
-
+                          if (size == '' || color == '') {
                             setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
-
                             setTimeout(() => {
                               setAlert(null)
                             }, 8000)
@@ -916,11 +918,10 @@ function AddProductos() {
                               config_id: variantCounter,
                               size: size,
                               color: color,
-                              quantity: Number(quantity),
+                              quantity: 0,
                               eneable: true
                             })
                           }
-
                         }}
                       >
                         <i className='tabler-plus' />
@@ -928,7 +929,6 @@ function AddProductos() {
                     </FormControl>
                   </Grid>
                 </Grid>
-
                 <br></br>
                 <Paper sx={{ height: 400, width: '100%' }}>
                   <DataGrid
@@ -1034,6 +1034,73 @@ function AddProductos() {
           </Card>
         </Grid>
       </Grid>
+      {openStockDialog && (
+        <Dialog open={openStockDialog} onClose={() => setOpenStockDialog(false)} maxWidth="xs" fullWidth>
+          <DialogTitle sx={{ textAlign: 'center', fontWeight: 600, fontSize: 24, pb: 1 }}>
+            Gestionar Stock
+          </DialogTitle>
+          <DialogContent>
+            {selectedVariant && (
+              <Box mb={3} mt={1}>
+                <Typography component="span" sx={{ color: theme.palette.text.secondary, fontWeight: 500, fontSize: 16 }}>
+                  Variante:
+                </Typography>
+                <Typography component="span" sx={{ fontWeight: 700, color: theme.palette.text.primary, fontSize: 16, ml: 1 }}>
+                  {selectedVariant.size} / {selectedVariant.color}
+                </Typography>
+              </Box>
+            )}
+            <Box display="flex" flexDirection="column" gap={4} minWidth={350}>
+              {[0, 1, 2].map(idx => (
+                <Box key={idx} display="flex" alignItems="center" justifyContent="space-between" gap={3}>
+                  <Typography sx={{ fontSize: 16, minWidth: 90, color: theme.palette.text.primary }}>{`Sucursal ${idx + 1}`}</Typography>
+                  <TextField
+                    label="Cantidad"
+                    type="number"
+                    value={stockSucursal[idx]}
+                    onChange={e => {
+                      const val = Number(e.target.value);
+                      const newArr = [...stockSucursal];
+
+                      newArr[idx] = isNaN(val) ? 0 : val;
+                      setStockSucursal(newArr);
+                    }}
+                    size="small"
+                    sx={{ width: 140 }}
+                  />
+                </Box>
+              ))}
+            </Box>
+          </DialogContent>
+          <DialogActions sx={{ justifyContent: 'center', pb: 3, pt: 2 }}>
+            <Button onClick={() => setOpenStockDialog(false)} color="secondary" variant="outlined" sx={{ minWidth: 120 }}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedVariant) {
+                  
+                  const total = stockSucursal.reduce((a, b) => a + b, 0);
+                  
+                  const updated = value.productConfg.map(v =>
+                    v.config_id === selectedVariant.config_id
+                      ? { ...v, quantity: total }
+                      : v
+                  );
+                  
+                  setValue({ ...value, productConfg: updated });
+                  
+                  setOpenStockDialog(false);
+                }
+              }}
+              variant="contained"
+              sx={{ minWidth: 120 }}
+            >
+              Guardar
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </div>
   )
 }
