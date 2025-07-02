@@ -28,6 +28,7 @@ interface Country {
   countryId: number
   country: string
   countryCode: string
+  currencyCode : string
 }
 
 type Sucursales = {
@@ -39,6 +40,7 @@ type Sucursales = {
   direccion2: string
   direccion3: string
   pais: string
+  currencyCode : string
   estado: string
   ciudad: string
   telefono: string
@@ -112,6 +114,7 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     direccion2: '',
     direccion3: '',
     pais: '',
+    currencyCode: '',
     estado: '',
     ciudad: '',
     telefono: '',
@@ -120,13 +123,25 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
   })
 
 const handleInputChange = (field: keyof Sucursales, value: string | number) => {
-  setData(prevData => ({
-    ...prevData,
-    [field]: value,
-  
-    ...(field === 'estado' && { ciudad: '' })
-  }))
-}
+  if (field === 'pais') {
+    // Busca el país seleccionado
+    const selectedCountry = countryOptions.find(option => option.countryId === value);
+    
+    setData(prevData => ({
+      ...prevData,
+      pais: String(value),
+      currencyCode: selectedCountry?.currencyCode || '', // setea la moneda por defecto
+      estado: '', // limpia estado y ciudad si cambias de país
+      ciudad: ''
+    }));
+  } else {
+    setData(prevData => ({
+      ...prevData,
+      [field]: value,
+      ...(field === 'estado' && { ciudad: '' })
+    }));
+  }
+};
 
  // const [pais] = useState<number>(68)
 
@@ -335,8 +350,26 @@ useEffect(() => {
                   ))}
                 </CustomTextField>
               </Grid>
-
-              <Grid item xs={6}>
+              <Grid item xs={4}>
+                <CustomTextField
+                  label='Moneda'
+                  select
+                  fullWidth
+                  value={data.currencyCode}
+                  onChange={e => handleInputChange('currencyCode', String(e.target.value))}
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  {countryOptions
+                    .map(option => option.currencyCode)
+                    .filter((value, index, self) => value && self.indexOf(value) === index) // monedas únicas
+                    .map(currency => (
+                      <MenuItem key={currency} value={currency}>
+                        {currency}
+                      </MenuItem>
+                    ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={4}>
                 <CustomTextField
                   label="Latitud"
                   fullWidth
@@ -345,7 +378,7 @@ useEffect(() => {
                   placeholder="18.4695521"
                 />
               </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={4}>
                 <CustomTextField
                   label="Longitud"
                   fullWidth
@@ -354,6 +387,7 @@ useEffect(() => {
                   placeholder="-69.8116203999998"
                 />
               </Grid>
+                
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                   {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
