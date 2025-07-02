@@ -5,7 +5,7 @@ export const VerficacionFuntions = (OriginPath: string, IdFuntion: string, modul
   const OpcionesDto = Submodulos.opcionesDto.find((item: any) => item.link === OriginPath)
 
   if (!OpcionesDto) {
-    return OpcionesDto.accionesDtos.some((item: any) => item.link === IdFuntion)
+    return OpcionesDto?.accionesDtos?.some((item: any) => item.link === IdFuntion)
   } else {
     return false
   }
