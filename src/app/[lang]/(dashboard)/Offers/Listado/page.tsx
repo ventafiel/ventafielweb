@@ -616,12 +616,12 @@ function Listado() {
                                           </p>
                                         </HtmlTooltip>
                                       </Typography>
-                                     <Typography variant='body2'>
-                                      Publicacion : <strong>{formatDate(offer.fecha_fin)}</strong>{' '}
-                                    </Typography>
-                                    <Typography variant='body2'>
-                                      Creacion : <strong>{formatDate(offer.fecha_inicio)}</strong>{' '}
-                                    </Typography>
+                                      <Typography variant='body2'>
+                                        Publicacion : <strong>{formatDate(offer.fecha_fin)}</strong>{' '}
+                                      </Typography>
+                                      <Typography variant='body2'>
+                                        Creacion : <strong>{formatDate(offer.fecha_inicio)}</strong>{' '}
+                                      </Typography>
                                     </div>
                                     <div
                                       className='card-body'

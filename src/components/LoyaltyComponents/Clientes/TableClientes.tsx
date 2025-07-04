@@ -70,6 +70,9 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
 import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 import { useTour } from '@reactour/tour'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -275,12 +278,16 @@ const ClientesListTable = ({ params }: Props) => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.LOYALTY_CLIENTES}
               options={[
                 {
                   text: 'Editar Cliente',
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.EDITAR_CLIENTE_LOYALTY,
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -289,7 +296,14 @@ const ClientesListTable = ({ params }: Props) => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -668,16 +682,20 @@ const ClientesListTable = ({ params }: Props) => {
 
             {/* <Button onClick={() => setIsOpen(true)}>Tour</Button> */}
             <div className='step-4'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_LOYALTY}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => handleClickOpen(null, 1)}
-              className='is-full sm:is-auto step-5'
-            >
-              {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.NUEVO_CLIENTE_LOYALTY}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={() => handleClickOpen(null, 1)}
+                className='is-full sm:is-auto step-5'
+              >
+                {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
