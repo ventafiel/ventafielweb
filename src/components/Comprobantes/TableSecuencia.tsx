@@ -42,6 +42,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import Alert from '@mui/material/Alert'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -273,21 +276,19 @@ const TableSecuencia = ({
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-11'
-              tourClass='step-12'
-              tourProps={11}
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.NCF_SECUENCIAS}
               options={[
                 {
                   text: 'Modificar NCF',
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.MODIFICAR_NCF,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
                   menuItemProps: {
                     onClick: () => {
                       handleClickOpen(row.original)
-
                       console.log(row.original, 'tabla')
                     }
                   }
@@ -295,14 +296,16 @@ const TableSecuencia = ({
                 {
                   text: 'Eliminar NCF',
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_NCF,
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
                   menuItemProps: {
                     onClick: () => {
                       const params = {
                         rnc: row.original.rnc,
                         ncfids: row.original.ncfid,
                         tipo: row.original.tipoid
-
-
                       }
 
                       DeleteSecuencia(params)
@@ -317,23 +320,35 @@ const TableSecuencia = ({
                         })
                         .catch(error => {
                           console.error('Error:', error)
-
                           setAlert({ message: 'Failed to create secuencia', severity: 'error' })
                         })
                       setTimeout(() => {
                         setAlert(null)
                       }, 5000)
-                    },
-                    className: 'flex items-center gap-2 text-textSecondary'
+                    }
                   }
                 },
                 {
                   text: 'Refrescar',
                   icon: 'tabler-refresh text-[22px]',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    onClick: () => refrescar()
+                  }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-11'
+                  tourClass='step-12'
+                  tourProps={11}
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -421,7 +436,9 @@ const TableSecuencia = ({
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
               <div className='step-14'>
-                <FunctionSecuencias updateTable={updateTable} />
+                <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_NCF}>
+                  <FunctionSecuencias updateTable={updateTable} />
+                </AccionPermisoWrapper>
               </div>
             </div>
           </div>
@@ -433,7 +450,9 @@ const TableSecuencia = ({
               className='is-[250px]'
             />
 
-            <Buttonexport data={data} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_NCF}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
             <Button variant='contained' onClick={refrescar} className='is-full sm:is-auto'>
               Refrescar
             </Button>

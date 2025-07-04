@@ -41,6 +41,8 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -345,7 +347,9 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
           <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
             Buscar
           </Button>
-          <Buttonexport data={data} />
+          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
+            <Buttonexport data={data} />
+          </AccionPermisoWrapper>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

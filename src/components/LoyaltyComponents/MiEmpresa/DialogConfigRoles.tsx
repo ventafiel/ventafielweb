@@ -691,7 +691,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         open={openAcciones}
         handleClose={() => setOpenAcciones(false)}
         acciones={acciones}
-        setAcciones={(e) => setAcciones(e)}
+        setAcciones={(e) => {
+          setAcciones(e)
+        }}
       />
       {/* Diálogo principal de configuración de roles */}
       <Dialog onClose={handleClose} open={open} maxWidth="md" fullWidth sx={{ '& .MuiDialog-paper': { overflowX: 'hidden' } }}>
@@ -792,6 +794,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                                   //const submoduloActual = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
 
                                   //const accesoActual = !!submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive;
+
 
                                   handleCheckbox(row.submoduloid, acceso.accesoid)
 

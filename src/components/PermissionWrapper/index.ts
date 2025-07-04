@@ -9,7 +9,7 @@ export { usePermissions } from '@/hooks/usePermissions'
 export type { AccionDto, Submodulo, Modulo, PermissionsState } from '@/types/PermissionsTypes'
 
 // Exportar constantes
-export { ACTION_IDS, ACTION_NAMES, SUBMODULE_IDS, SUBMODULE_NAMES } from '@/const/actionIds'
+export { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 
 // Exportar store
 export { usePermisosRolesStore } from '@/store/PermisosRolesStore'

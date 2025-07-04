@@ -40,6 +40,11 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import OptionMenu from '@/@core/components/option-menu'
+import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetAllFinalClients } from '@/libs/ComprobantesApi/ClienteFinalRequest'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -59,9 +64,6 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import DialogClienteFinal from './DialogClienteFinal'
-import OptionMenu from '@/@core/components/option-menu'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetAllFinalClients } from '@/libs/ComprobantesApi/ClienteFinalRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -359,14 +361,16 @@ const TableComprobanteClienteFinal = () => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <Buttonexport data={data} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto step-24'
-              onClick={() => handleClickOpen(null, 1)}
-            >
-              Nuevo Cliente Final
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CLIENTE_FINAL}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                className='is-full sm:is-auto step-24'
+                onClick={() => handleClickOpen(null, 1)}
+              >
+                Nuevo Cliente Final
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </CardContent>
         <div className='overflow-x-auto'>

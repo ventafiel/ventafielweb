@@ -46,6 +46,8 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -365,7 +367,9 @@ const TablaAuditoria = ({ tableData }: { tableData?: any[] }) => {
               placeholder={TraduccionPages(params).Tickets.AuditoriaTabla.buscar}
               className='is-full sm:is-auto'
             />
-            <Buttonexport data={data} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_AUDITORIA}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
             {/* <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
