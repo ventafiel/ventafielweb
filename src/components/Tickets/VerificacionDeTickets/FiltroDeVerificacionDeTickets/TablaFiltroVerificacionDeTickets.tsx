@@ -45,6 +45,8 @@ import { useParams } from 'next/navigation'
 import DialogValidarTicket from '@/components/Tickets/VerificacionDeTickets/DialogValidarTicket'
 import { ValidarTickets } from '@/libs/Tickets/TicketsMain.js'
 import Alert from '@mui/material/Alert'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -350,18 +352,18 @@ const TablaFiltroVerificacionDeTickets = ({ tableData }: { tableData: any }) => 
             <Buttonexport data={tableData} />
           </div>
           <CardContent className='flex justify-between flex-row-reverse'>
-            <Button
-              variant='contained'
-              size='medium'
-              className='step-9'
-              onClick={() => {
-                TicketsAValidar()
-
-                // setModalOpen(true)
-              }}
-            >
-              {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.VALIDAR_TICKETS}>
+              <Button
+                variant='contained'
+                size='medium'
+                className='step-9'
+                onClick={() => {
+                  TicketsAValidar()
+                }}
+              >
+                {TraduccionPages(params).Tickets.Verificacion_de_Tickets_Filtro.validarTicket}
+              </Button>
+            </AccionPermisoWrapper>
           </CardContent>
         </div>
         <div className='overflow-x-auto'>

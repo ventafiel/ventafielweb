@@ -81,6 +81,9 @@ import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import { useRouter } from 'next/navigation'
 import AnularComprobanteModal from './DialogAnularNcf'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '../PermisosAcciones'
+import AccionPermisoWrapper from '../AccionPermisoWrapper'
 
 
 declare module '@tanstack/table-core' {
@@ -207,8 +210,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   // const [dialogType, setDialogType] = useState<number>(0)
   const [dataCustomer, setDataCustomer] = useState<number | undefined>()
-  
-  
+
+
 
   const params = {
     rnc: Values.rnc,
@@ -229,7 +232,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   const [total, setTotal] = useState(0);
 
- 
+
 
   useEffect(() => {
     handleAnioState(String(año))
@@ -244,7 +247,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   //TODO: traer comprobantes
 
- const handleClickOpen = (rowdata: string) => {
+  const handleClickOpen = (rowdata: string) => {
     // setDialogType(type)
 
     if (dataCustomer === undefined) {
@@ -255,9 +258,9 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
     setOpenAnular(true)
   }
-  
 
-  
+
+
 
   const GetComprobantes = async () => {
 
@@ -342,52 +345,65 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
                 onChange: row.getToggleSelectedHandler()
               }}
             />
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
-              options={[
-                {
-                  text: 'Imprimir factura pequeña',
-                  icon: 'tabler-file-type-pdf',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+            <div style={{ display: 'inline-block', marginRight: '10px' }}>
+              <PermisosAcciones
+                submoduloId={SUBMODULE_IDS.VOUCHERS}
+                options={[
+                  {
+                    text: 'Imprimir factura pequeña',
+                    icon: 'tabler-file-type-pdf text-[22px]',
+                    accionId: ACTION_IDS.IMPRIMIR_FACTURA_PEQUENA,
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        router.push('/Vouchers/Prints/FacturaPequena');
+                        setFactura(row.original as FacturaType);
+                      }
+                    }
                   },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      router.push('/Vouchers/Prints/FacturaPequena');
-                      setFactura(row.original as FacturaType);
+                  {
+                    text: 'Imprimir factura grande',
+                    icon: 'tabler-file-type-pdf text-[22px]',
+                    accionId: ACTION_IDS.IMPRIMIR_FACTURA_GRANDE,
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        router.push('/Vouchers/Prints/FacturaGrande');
+                        setFactura(row.original as FacturaType);
+                      }
+                    }
+                  },
+                  {
+                    text: 'Anular comprobante',
+                    icon: 'tabler-ban text-[22px]',
+                    accionId: ACTION_IDS.ANULAR_COMPROBANTE,
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        handleClickOpen(row.original.numero)
+                      }
                     }
                   }
-                },
-                {
-                  text: 'Imprimir factura grande',
-                  icon: 'tabler-file-type-pdf',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      router.push('/Vouchers/Prints/FacturaGrande');
-                      setFactura(row.original as FacturaType);
-                    }
-                  }
-                },
-                {
-                  text: 'Anular comprobante',
-                  icon: 'tabler-ban',
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      handleClickOpen(row.original.numero)
-                    }
-                  }
-                }
-              ]}
-            />
+                ]}
+              >
+                {(filteredOptions) => (
+                  <OptionMenu
+                    iconClassName='text-[22px] text-textSecondary'
+                    options={filteredOptions}
+                  />
+                )}
+              </PermisosAcciones>
+            </div>
+
           </>
         )
       },
@@ -616,167 +632,171 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   return (
     <>
-    <div className=''>
-            <AnularComprobanteModal
-              open={openAnular}
-              onClose={OncloseHandler2}
+      <div className=''>
+        <AnularComprobanteModal
+          open={openAnular}
+          onClose={OncloseHandler2}
 
-              onConfirm={(data) => {
-                
-                console.log('Anulación enviada:', data)
-              }}
-              
-              // data={dataParaAnularModal}
-            />
-          </div>
-    <Card>
-      <ListTableOptions
-        FiltroData={dataFiltro}
-        title='Comprobantes'
-        formaPago={true}
-      />
+          onConfirm={(data) => {
 
-      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
-              className='is-[250px] step-3'
-            />
-          </div>
-        </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <Typography className='hidden sm:block'>Show</Typography>
+            console.log('Anulación enviada:', data)
+          }}
 
-          {/*//TODO:  2. Componente encargado de elegir el numero que se quiere traer de filas, el onChange dispara el cambio de rows*/}
-          <CustomTextField
-            select
-            value={table.getState().pagination.pageSize}
-            onChange={(e) => {
-              table.setPageSize(Number(e.target.value))
-              setValoresFiltro((prevValue) => ({
-                ...prevValue,
-                rows: Number(e.target.value),
-                page: 1
-              }))
-
-            }}
-            className='is-[70px]'
-          >
-            <MenuItem value='10'>10</MenuItem>
-            <MenuItem value='25'>25</MenuItem>
-            <MenuItem value='50'>50</MenuItem>
-          </CustomTextField>
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { GetComprobantes() }}>
-            Buscar
-          </Button>
-          <div className='step-4'>
-            <Buttonexport data={data} />
-          </div>
-          <Button
-            variant='contained'
-            startIcon={<i className='tabler-plus' />}
-            className='is-full sm:is-auto step-5'
-
-          >
-            Crear Factura
-          </Button>
-        </div>
-      </CardContent>
-      <div className='overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {(table.getFilteredRowModel().rows.length == 0) ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        component={() =>
-
-          //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
-          //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
-          <TablePaginationComponentv2
-            table={table}
-            total={total}
-            onChange={(e) => {
-              setValoresFiltro((prevValue) => ({
-                ...prevValue,
-                page: e
-              }))
-            }}
-            selectedPage={ValoresFiltro.page}
-          />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-          setValoresFiltro((prevValue) => ({
-            ...prevValue,
-            page: page
-          }))
-        }}
-        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-      />
-      <Grid>
-        <DialogCreateFactura
-          open={openCreate}
-          onClose={OncloseHandler}
-          Filtros={FiltroData != null ? FiltroData : []}
+        // data={dataParaAnularModal}
         />
-      </Grid>
-    </Card>
-          </>
+      </div>
+      <Card>
+        <ListTableOptions
+          FiltroData={dataFiltro}
+          title='Comprobantes'
+          formaPago={true}
+        />
+
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <div className='flex items-center justify-between gap-4'>
+            <div className='flex items-center gap-2'>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder='Buscar'
+                className='is-[250px] step-3'
+              />
+            </div>
+          </div>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Typography className='hidden sm:block'>Show</Typography>
+
+            {/*//TODO:  2. Componente encargado de elegir el numero que se quiere traer de filas, el onChange dispara el cambio de rows*/}
+            <CustomTextField
+              select
+              value={table.getState().pagination.pageSize}
+              onChange={(e) => {
+                table.setPageSize(Number(e.target.value))
+                setValoresFiltro((prevValue) => ({
+                  ...prevValue,
+                  rows: Number(e.target.value),
+                  page: 1
+                }))
+
+              }}
+              className='is-[70px]'
+            >
+              <MenuItem value='10'>10</MenuItem>
+              <MenuItem value='25'>25</MenuItem>
+              <MenuItem value='50'>50</MenuItem>
+            </CustomTextField>
+            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { GetComprobantes() }}>
+              Buscar
+            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
+              <div className='step-4'>
+                <Buttonexport data={data} />
+              </div>
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.VOUCHER_CREAR_FACTURA}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                className='is-full sm:is-auto step-5'
+                onClick={() => setOpenCreate(true)}
+              >
+                Crear Factura
+              </Button>
+            </AccionPermisoWrapper>
+          </div>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {(table.getFilteredRowModel().rows.length == 0) ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        <TablePagination
+          component={() =>
+
+            //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
+            //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
+            <TablePaginationComponentv2
+              table={table}
+              total={total}
+              onChange={(e) => {
+                setValoresFiltro((prevValue) => ({
+                  ...prevValue,
+                  page: e
+                }))
+              }}
+              selectedPage={ValoresFiltro.page}
+            />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+            setValoresFiltro((prevValue) => ({
+              ...prevValue,
+              page: page
+            }))
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+        <Grid>
+          <DialogCreateFactura
+            open={openCreate}
+            onClose={OncloseHandler}
+            Filtros={FiltroData != null ? FiltroData : []}
+          />
+        </Grid>
+      </Card>
+    </>
   )
 }
 

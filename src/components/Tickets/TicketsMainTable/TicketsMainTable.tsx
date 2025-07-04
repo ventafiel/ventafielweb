@@ -79,6 +79,8 @@ import { paginationTickets } from './TicketsMainFilters/atom'
 import { ActivarTicket, AnularTicket, GetTicketsCount, InactivarTicket } from '@/libs/Tickets/TicketsMain'
 import type { TicketsParamsSchema } from '@/app/[lang]/(dashboard)/Tickets/page'
 import OptionMenu from '@/@core/components/option-menu'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -284,12 +286,13 @@ const TicketsMainTable = ({
       {
         id: 'select',
         cell: ({ row }) => (
-          <OptionMenu
-            iconClassName='text-[22px] text-textSecondary'
+          <PermisosAcciones
+            submoduloId={SUBMODULE_IDS.TICKETS_MAIN}
             options={[
               {
                 text: ' Activar',
                 icon: 'tabler-calendar text-[22px]',
+                accionId: ACTION_IDS.ACTIVAR_TICKET,
                 linkProps: {
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
@@ -298,12 +301,12 @@ const TicketsMainTable = ({
                   onClick: () => {
                     AccionesTicket(String(row.original.ticketid), 'ACT')
                   }
-
                 }
               },
               {
                 text: ' Inactivar ',
                 icon: 'tabler-calendar text-[22px]',
+                accionId: ACTION_IDS.INACTIVAR_TICKET,
                 linkProps: {
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
@@ -312,12 +315,12 @@ const TicketsMainTable = ({
                   onClick: () => {
                     AccionesTicket(String(row.original.ticketid), 'INA')
                   }
-
                 }
               },
               {
                 text: ' Anular ',
                 icon: 'tabler-calendar text-[22px]',
+                accionId: ACTION_IDS.ANULAR_TICKET,
                 linkProps: {
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
@@ -326,11 +329,17 @@ const TicketsMainTable = ({
                   onClick: () => {
                     AccionesTicket(String(row.original.ticketid), 'ANU')
                   }
-
                 }
               }
             ]}
-          />
+          >
+            {(filteredOptions) => (
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={filteredOptions}
+              />
+            )}
+          </PermisosAcciones>
         )
       },
       columnHelper.accessor('ticketid', {

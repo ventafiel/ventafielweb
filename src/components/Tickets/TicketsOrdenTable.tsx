@@ -49,6 +49,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -219,12 +222,13 @@ const TicketsOrdenTable = () => {
         header: 'Acciones',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.TICKETS_ORDEN}
               options={[
                 {
                   text: 'Ver Tickets',
                   icon: 'tabler-eye text-[22px]',
+                  accionId: ACTION_IDS.VER_TICKETS,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -245,6 +249,7 @@ const TicketsOrdenTable = () => {
                 {
                   text: 'Activar Tickets',
                   icon: 'tabler-ticket text-[22px]',
+                  accionId: ACTION_IDS.ACTIVAR_TICKETS,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -270,6 +275,7 @@ const TicketsOrdenTable = () => {
                 {
                   text: 'Anular Orden',
                   icon: 'tabler-circle-x text-[22px]',
+                  accionId: ACTION_IDS.ANULAR_ORDEN,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -293,8 +299,9 @@ const TicketsOrdenTable = () => {
                   }
                 },
                 {
-                  text: 'Inactivas Orden',
+                  text: 'Inactivar Orden',
                   icon: 'tabler-circle-x text-[22px]',
+                  accionId: ACTION_IDS.INACTIVAR_ORDEN,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -318,7 +325,14 @@ const TicketsOrdenTable = () => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         )
       }),
@@ -610,7 +624,9 @@ const TicketsOrdenTable = () => {
               className='is-full sm:is-auto'
             />
             <div className='step-6'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_TICKETS}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
             <Button
               color='primary'
