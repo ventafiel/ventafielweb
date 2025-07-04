@@ -45,10 +45,7 @@ import tableStyles from '@core/styles/table.module.css'
 import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import type { SnackbarCloseReason } from '@mui/material'
 import { Alert, CardContent, Snackbar } from '@mui/material'
-import OptionMenu from '@core/components/option-menu'
-import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
-import PermisosAcciones from '@/components/PermisosAcciones'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
 import Buttonexport from '@/components/utils/Buttonexport'
 
@@ -191,16 +188,14 @@ const UserListTable = () => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <PermisosAcciones
-              submoduloId={SUBMODULE_IDS.LOYALTY_REPORTES}
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary step-17'
+              tourProps={17}
+              tourClass='step-18'
               options={[
                 {
                   text: 'Editar Contenido',
                   icon: 'tabler-edit text-[22px]',
-                  accionId: ACTION_IDS.EDITAR_CATEGORIA_CONTENIDO,
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -211,29 +206,17 @@ const UserListTable = () => {
                 {
                   text: 'Eliminar Contenido',
                   icon: 'tabler-trash text-[22px]',
-                  accionId: ACTION_IDS.ELIMINAR_CATEGORIA_CONTENIDO,
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       await RemoveOfferta({ id: row.original.id, empresaId })
+
                       setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
                     }
                   }
                 }
               ]}
-            >
-              {(filteredOptions) => (
-                <OptionMenu
-                  iconClassName='text-[22px] text-textSecondary step-17'
-                  tourProps={17}
-                  tourClass='step-18'
-                  options={filteredOptions}
-                />
-              )}
-            </PermisosAcciones>
+            />
           </div>
         ),
         enableSorting: false
@@ -368,9 +351,7 @@ const UserListTable = () => {
                   <MenuItem value='25'>25</MenuItem>
                   <MenuItem value='50'>50</MenuItem>
                 </CustomTextField>
-                <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REPORTES_LOYALTY}>
-                  <Buttonexport data={data} />
-                </AccionPermisoWrapper>
+                <Buttonexport data={data} />
                 <Button
                   variant='contained'
                   startIcon={<i className='tabler-plus' />}
