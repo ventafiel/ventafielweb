@@ -11,6 +11,8 @@ import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
 import { usePathname } from 'next/navigation'
 import ButtonCreate from '@/components/Tutorial/ButtonCreate'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 const TutorialPage = () => {
   const [update] = useAtom(updatePlayList)
@@ -51,11 +53,13 @@ const TutorialPage = () => {
               <VideoList dataPlayList={data} />
             </Grid>
             <Grid item xs={12} className='flex justify-end'>
-              <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_LOYALTY}>
+                <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
+              </AccionPermisoWrapper>
             </Grid>
           </Grid>
         </Grid>
-      </Grid>
+      </Grid >
     </>
   )
 }
