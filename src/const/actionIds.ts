@@ -9,6 +9,7 @@ export const ACTION_IDS = {
   GENERAR_USUARIO: 70,
   EDITAR_CLIENTE: 65,
   DETALLE_CLIENTE: 64,
+  CREAR_CLIENTE: 71, // <-- Missing
 
   // Acciones de Tutorials
   VER_TUTORIAL: 73,
