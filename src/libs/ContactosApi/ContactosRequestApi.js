@@ -62,6 +62,19 @@ export const GetRequest = async params => {
   }
 }
 
+export const getsolicitudescliente = async params => {
+  try {
+    const { clienteId, empresaId } = params;
+    const response = await fetch(`${SoporteApI}/Soporte/solicitudescliente?clienteId=${clienteId}&empresaId=${empresaId}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetRequestCard = async params => {
   try {
     const response = await fetch(`${SoporteApI}/Soporte/getsupportrequestcards?clientcode=${params}`, {

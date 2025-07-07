@@ -32,6 +32,7 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import { format } from 'date-fns'
 
 // import {
 //   getAllCustomers,
@@ -61,14 +62,14 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
-import type { RequestType } from '@/types/apps/Request'
+import type { SupportRequestMappedType } from '@/types/apps/Request'
 
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
 import ButtonCrear from './ButtonCrear'
 import EditDeleteDropdown from './EditDeleteDropdown'
-import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
+import { getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -83,7 +84,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type TerminalsTypeWithAction = RequestType & {
+type TerminalsTypeWithAction = SupportRequestMappedType & {
   action?: string
 }
 
@@ -147,13 +148,27 @@ const TableSupport = () => {
     null
   )
 
+  const params2 = { clienteId: valor.clienteId, empresaId: valor.empresaId };
+
   setTimeout(() => {
     setAlert(null)
   }, 5000)
 
   const getData = async () => {
-    GetRequest(valor.clientcode).then(response => {
+    getsolicitudescliente(params2).then(response => {
       if (Array.isArray(response)) {
+
+        const mappedResponse: SupportRequestMappedType[] = response.map(item => ({
+          clienteID: item.clienteID,
+          empresaID: item.empresaID,
+          titulo: item.titulo,
+          tipoSolicitud: item.tipoSolicitud,
+          fechaSolicitud: item.fechaSolicitud,
+          descripcion: item.descripcion,
+          estado: item.estado,
+          adjunto: item.adjunto
+        }))
+
         const now = new Date()
 
         let startDate: Date | null = null
@@ -175,10 +190,11 @@ const TableSupport = () => {
             startDate = null
         }
 
-        const responseFiltradoEstado = response.filter(item => item.statuss === estado)
+        // const responseFiltradoEstado = mappedResponse.filter(item => item.estado === (estado === 1 ? 'Completado' : 'Pendiente'))
+        const responseFiltradoEstado = mappedResponse;
 
         const responseFiltradoFecha: any = responseFiltradoEstado.filter(item => {
-          const itemDate = new Date(item.fecha)
+          const itemDate = new Date(item.fechaSolicitud)
 
           return startDate ? itemDate >= startDate : true
         })
@@ -240,210 +256,92 @@ const TableSupport = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EditDeleteDropdown data={row.original} deleteTable={deleteTable} />
+              {/* Cast para evitar error de tipo si es necesario */}
+              <EditDeleteDropdown data={row.original as any} deleteTable={deleteTable} />
             </div>
           </div>
         )
       }),
-
-      columnHelper.accessor('serviceRequestId', {
-        header: TraduccionPages(params).Support.nSolicitud,
+      columnHelper.accessor('clienteID', {
+        header: 'Cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.serviceRequestId}
+                {row.original.clienteID}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('fechaSolicitud', {
         header: TraduccionPages(params).Support.fecha,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
+              {row.original.fechaSolicitud
+                  ? format(new Date(row.original.fechaSolicitud), 'dd/MM/yyyy')
+                  : ''}
               </Typography>
             </div>
           </div>
         )
       }),
-
-      columnHelper.accessor('createdBy', {
-        header: TraduccionPages(params).Support.creadoPor,
+      columnHelper.accessor('titulo', {
+        header: TraduccionPages(params).Support.titulo || 'Título',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.createdBy}
+                {row.original.titulo}
               </Typography>
             </div>
           </div>
         )
       }),
-
-      columnHelper.accessor('serviceType', {
-        header: TraduccionPages(params).Support.tipo,
+      columnHelper.accessor('tipoSolicitud', {
+        header: TraduccionPages(params).Support.tipo || 'Tipo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.serviceTypeId == 375
-                  ? TraduccionPages(params).Support.soporteWeb
-                  : row.original.serviceTypeId == 376
-                    ? TraduccionPages(params).Support.APP
-                    : row.original.serviceTypeId == 377
-                      ? TraduccionPages(params).Support.terminales
-                      : row.original.serviceTypeId == 378
-                        ? TraduccionPages(params).Support.nuevoDesarrollo
-                        : row.original.serviceTypeId}
+                {row.original.tipoSolicitud}
               </Typography>
             </div>
           </div>
         )
       }),
-
-      columnHelper.accessor('product', {
-        header: TraduccionPages(params).Support.producto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.productCode == 32
-                  ? TraduccionPages(params).navigation.Fidelizacion
-                  : row.original.productCode == 33
-                    ? TraduccionPages(params).navigation.GiftCard
-                    : row.original.productCode == 34
-                      ? TraduccionPages(params).navigation.Sorteo
-                      : row.original.productCode == 35
-                        ? TraduccionPages(params).navigation.Ofertas
-                        : row.original.productCode == 36
-                          ? TraduccionPages(params).navigation.Compras
-                          : row.original.productCode == 37
-                            ? TraduccionPages(params).navigation.Reservaciones
-                            : row.original.productCode == 38
-                              ? TraduccionPages(params).navigation.Tickets
-                              : row.original.productCode == 39
-                                ? TraduccionPages(params).navigation.Referimientos
-                                : row.original.productCode == 40
-                                  ? TraduccionPages(params).navigation.Linesacredito
-                                  : ''}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      /* columnHelper.accessor('reference', {
-        header: 'Referencia',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.reference}
-              </Typography>
-            </div>
-          </div>
-        )
-      }), */
-
-      /* columnHelper.accessor('cantidad', {
-        header: 'Cantidad',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.cantidad}
-              </Typography>
-            </div>
-          </div>
-        )
-      }), */
-      /* columnHelper.accessor('Tecnico', {
-        header: 'Tecnico Asignado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.Tecnico}
-              </Typography>
-            </div>
-          </div>
-        )
-      }), */
-
-      columnHelper.accessor('statuss', {
+      columnHelper.accessor('estado', {
         header: TraduccionPages(params).Support.estado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.statuss == 0
-                  ? TraduccionPages(params).Support.filtros.nuevos
-                  : row.original.statuss == 3
-                    ? TraduccionPages(params).Support.filtros.enProgreso
-                    : row.original.statuss == 4
-                      ? TraduccionPages(params).Support.filtros.cerrada
-                      : row.original.statuss == 5
-                        ? TraduccionPages(params).Support.filtros.validada
-                        : row.original.statuss == 9
-                          ? TraduccionPages(params).Support.filtros.cancelada
-                          : row.original.statuss == 14
-                            ? TraduccionPages(params).Support.filtros.completada
-                            : ''}
+                {row.original.estado === 'Completado' ? 'Completado' : 'Pendiente'}
               </Typography>
             </div>
           </div>
         )
       }),
-
-      /*
-      columnHelper.accessor('sla', {
-
-        header: 'SLA',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.sla}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('valoracionId', {
-        header: 'Calificacion',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.valoracionId} - 5
-              </Typography>
-            </div>
-          </div>
-        )
-      }), */
-      columnHelper.accessor('comentary', {
+      columnHelper.accessor('descripcion', {
         header: TraduccionPages(params).Support.descripcion,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.comentary}
+                {row.original.descripcion}
               </Typography>
             </div>
           </div>
         )
-      })
+      }),
     ],
     [data, mes, estado]
   )
 
   const table = useReactTable({
-    data: data as RequestType[],
+    data: data as SupportRequestMappedType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
