@@ -9,6 +9,7 @@ import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButt
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
 import React, { useEffect, useState, useCallback } from 'react'
 import DialogAcciones from './Roles/DialogAcciones'
+import { AuthInfo, AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
 
 /**
  * Props del componente DialogConfigRoles
@@ -455,6 +456,22 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }).filter(Boolean);
   };
 
+  const refrescarModulosSesion = async () => {
+    const AuthRequest = await AuthLogin({
+      user: localStorage.getItem('email'),
+      password: localStorage.getItem('password'),
+      tipo: valor.tipoUsuariO
+    })
+
+    if (AuthRequest.statuscode == 200) {
+      const valueRequest = await AuthInfo(AuthRequest.responseMessage)
+
+      localStorage.setItem('Values', JSON.stringify(valueRequest))
+      localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
+      localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
+    }
+  }
+
   /**
    * Envía los datos del nuevo rol o edición al backend
    * Valida los permisos y detecta permisos eliminados en edición
@@ -544,13 +561,16 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         isEdit: isEdit,
         delPermisos: deletedPermisoids
       }).then(() => {
+        refrescarModulosSesion()
         handleClose()
       })
     } catch (error) {
+      refrescarModulosSesion()
       handleClose()
 
       // Poner alert de muiii
     }
+
   }
 
   /**
