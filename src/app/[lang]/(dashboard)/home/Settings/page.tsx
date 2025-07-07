@@ -270,7 +270,7 @@ const Page = () => {
                     <TextField
                       className='is-[150px]'
                       type='Number'
-                      value={Number((value?.monto_calcular_puntos || 0).toFixed(2))}
+                      value={Number((Math.max(0,value?.monto_calcular_puntos || 0).toFixed(2)))}
                       name='monto_calcular_puntos'
                       onChange={e => setValue({ ...value, monto_calcular_puntos: Number(e.target.value) })}
                       InputProps={{
