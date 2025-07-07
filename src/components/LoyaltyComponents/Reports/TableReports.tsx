@@ -47,6 +47,8 @@ import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 // import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -753,7 +755,9 @@ const TableReports = ({ params }: Props) => {
           >
             {TraduccionPages(params).FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
           </Button>
-          <Buttonexport data={data} />
+          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REPORTES_LOYALTY}>
+            <Buttonexport data={data} />
+          </AccionPermisoWrapper>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>
