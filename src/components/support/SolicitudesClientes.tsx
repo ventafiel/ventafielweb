@@ -71,8 +71,6 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
   const [tipoDeSolicitudOptions] = useState<any[]>([
     { id: 375, value: TraduccionPages(params).Support.soporteWeb },
     { id: 376, value: TraduccionPages(params).Support.APP },
-    { id: 377, value: TraduccionPages(params).Support.terminales },
-    { id: 378, value: TraduccionPages(params).Support.nuevoDesarrollo },
     { id: 500, value: 'Solicitud de tarjeta' },
   ])
 
