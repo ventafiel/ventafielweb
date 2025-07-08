@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Autorizaciones": "Autorisations",
     "Puntos": "Points",
     "Consumos": "Consommations",
     "Usuario": "Utilisateur",
@@ -330,7 +331,7 @@
     "detalleCancelar": "Détail | Annuler la Demande",
     "detalleSolicitud": "Détail de la Demande"
   },
-  "MetdoPago":{
+  "MetdoPago": {
     "MetodosPago": "Méthodes de paiement",
     "CrearMetodoPago": "Ajouter une nouvelle méthode de paiement",
     "EditarMetodoPago": "Modifier la méthode de paiement",

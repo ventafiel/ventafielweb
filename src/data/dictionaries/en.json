@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Autorizaciones": "Authorizations",
     "Puntos": "Points",
     "GiftcardC": "Gift Card",
     "Consumos": "Consumoptions",
@@ -331,9 +332,9 @@
     "detalleCancelar": "Detail | Cancel Request",
     "detalleSolicitud": "Request Detail"
   },
-  "MetdoPago":{
+  "MetdoPago": {
     "MetodosPago": "Payment Methods",
-    "CrearMetodoPago":  "Add new payment method",
+    "CrearMetodoPago": "Add new payment method",
     "EditarMetodoPago": "Edit Payment Method",
     "EliminarMetodoPago": "Delete Payment Method",
     "Nombre": "Name",
