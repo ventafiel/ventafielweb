@@ -269,19 +269,6 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                         HandlerDelete(row.original)
                       }
                     }
-                  },
-                  {
-                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ConfigurarPermisos,
-                    icon: 'tabler-lock text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                        //HandlerAccesos(row.original.rolid)
-                      }
-                    }
                   }
                 ]}
               />

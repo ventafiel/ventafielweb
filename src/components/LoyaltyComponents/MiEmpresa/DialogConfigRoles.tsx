@@ -9,6 +9,9 @@ import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButt
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
 import React, { useEffect, useState, useCallback } from 'react'
 import DialogAcciones from './Roles/DialogAcciones'
+import { useParams } from 'next/navigation'
+import { AuthInfo, AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
+import { getModuleIcon, getModuleName } from '@/utils/moduleIcons'
 
 /**
  * Props del componente DialogConfigRoles
@@ -385,6 +388,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const startIndex = currentPage * modulesPerPage
   const endIndex = startIndex + modulesPerPage
   const currentModules = modulos.slice(startIndex, endIndex)
+  const params = useParams()
 
   // Función para avanzar a la siguiente página de módulos
   const handleNextPage = () => {
@@ -454,6 +458,22 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       return null;
     }).filter(Boolean);
   };
+
+  const refrescarModulosSesion = async () => {
+    const AuthRequest = await AuthLogin({
+      user: localStorage.getItem('email'),
+      password: localStorage.getItem('password'),
+      tipo: valor.tipoUsuariO
+    })
+
+    if (AuthRequest.statuscode == 200) {
+      const valueRequest = await AuthInfo(AuthRequest.responseMessage)
+
+      localStorage.setItem('Values', JSON.stringify(valueRequest))
+      localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
+      localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
+    }
+  }
 
   /**
    * Envía los datos del nuevo rol o edición al backend
@@ -544,13 +564,16 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         isEdit: isEdit,
         delPermisos: deletedPermisoids
       }).then(() => {
+        refrescarModulosSesion()
         handleClose()
       })
     } catch (error) {
+      refrescarModulosSesion()
       handleClose()
 
       // Poner alert de muiii
     }
+
   }
 
   /**
@@ -749,7 +772,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                     <Button key={modulo.nombre ?? idx} variant={currentModule == modulo.moduloid ? 'contained' : 'tonal'} fullWidth onClick={() => {
                       setCurrentModule(modulo.moduloid);
                     }}>
-                      {modulo.nombre}
+                      <i className={getModuleIcon(modulo?.moduloid, params) + ' text-[20px]'} />
+                      <span style={{ marginLeft: 8 }}>{getModuleName(modulo?.moduloid, params)}</span>
                     </Button>
                   </Grid>
                 ))}

@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "Autorizaciones": "Autorizaciones",
     "Puntos": "Puntos",
     "Consumos": "Consumos",
     "Usuario": "Usuario",
@@ -332,7 +333,7 @@
     "detalleCancelar": "Detalle | Cancelar Solicitud",
     "detalleSolicitud": "Detalle de la Solicitud"
   },
-  "MetdoPago":{
+  "MetdoPago": {
     "MetodosPago": "Metodos de Pago",
     "CrearMetodoPago": "Añadir nuevo método de pago",
     "EditarMetodoPago": "Editar Metodo de Pago",

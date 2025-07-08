@@ -229,7 +229,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 >
                   {dictionary['navigation'].Suscripciones}
                 </MenuItem>
-                
+
               </MenuSection>
             )}
 
