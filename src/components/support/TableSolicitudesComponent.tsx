@@ -161,6 +161,7 @@ const TableSupport = () => {
         const mappedResponse: SupportRequestMappedType[] = response.map(item => ({
           clienteID: item.clienteID,
           empresaID: item.empresaID,
+          nombreCliente: item.nombreCliente,
           titulo: item.titulo,
           tipoSolicitud: item.tipoSolicitud,
           fechaSolicitud: item.fechaSolicitud,
@@ -262,13 +263,13 @@ const TableSupport = () => {
           </div>
         )
       }),
-      columnHelper.accessor('clienteID', {
+      columnHelper.accessor('nombreCliente', {
         header: 'Cliente',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.clienteID}
+                {row.original.nombreCliente}
               </Typography>
             </div>
           </div>
