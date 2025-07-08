@@ -86,3 +86,18 @@ export const GetRequestCard = async params => {
     throw new Error(error)
   }
 }
+
+export const addsolicitudcliente = async (solicitud) => {
+  try {
+    const response = await fetch(`${SoporteApI}/Soporte/addsolicitudcliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(solicitud)
+    });
+    return response.json();
+  } catch (error) {
+    throw new Error(error);
+  }
+}

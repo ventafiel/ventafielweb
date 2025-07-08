@@ -67,13 +67,13 @@ import type { SupportRequestMappedType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import ButtonCrear from './ButtonCrear'
 import EditDeleteDropdown from './EditDeleteDropdown'
 import { getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { Alert } from '@mui/material'
+import ButtonCrear2 from './ButtonCrear2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -451,7 +451,8 @@ const TableSupport = () => {
               <Buttonexport data={data} />
             </div>
             <div className='step-5'>
-              <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+              {/* <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} /> */}
+              <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
             </div>
           </div>
         </CardContent>
