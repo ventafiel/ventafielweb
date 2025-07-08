@@ -29,7 +29,7 @@ export const ACTION_IDS = {
   CREAR_NCF: 77,
   MODIFICAR_NCF: 78,
   ELIMINAR_NCF: 79,
-  EXPORTAR_2: 82,
+  EXPORTAR_NCF: 82,
 
   //Comprobantes - Cliente Final
   CREAR_CLIENTE_FINAL: 80,
