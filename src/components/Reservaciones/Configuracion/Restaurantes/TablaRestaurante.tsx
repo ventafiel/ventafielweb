@@ -39,6 +39,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Util Imports
 
@@ -129,12 +131,14 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       columnHelper.accessor('editar', {
         header: 'Acciones',
         cell: ({ row }) => (
-          <EditDeleteDropdown 
-            tipoNegocio={'restaurante'} 
-            data={row.original} 
-            title='Editar Articulo' 
-            finish={refreshData}
-          />
+          <AccionPermisoWrapper accionId={ACTION_IDS.MODIFICAR_MESA}>
+            <EditDeleteDropdown 
+              tipoNegocio={'restaurante'} 
+              data={row.original} 
+              title='Editar Articulo' 
+              finish={refreshData}
+            />
+          </AccionPermisoWrapper>
         )
       }),
       columnHelper.accessor('nombre', {
@@ -301,13 +305,17 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             </CustomTextField>
 
             <div className='step-9'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_MESAS}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
             <div className='step-10'>
-              <ButtonCrear
-                buttonTitle={'Agregar Mesa'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
-                tipoNegocio={'restaurante'}
-              />
+              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_MESA}>
+                <ButtonCrear
+                  buttonTitle={'Agregar Mesa'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+                  tipoNegocio={'restaurante'}
+                />
+              </AccionPermisoWrapper>
             </div>
           </div>
         </div>
@@ -337,6 +345,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
                       )}
                     </th>
                   ))}
+
                 </tr>
               ))}
             </thead>
@@ -359,6 +368,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
                         {row.getVisibleCells().map(cell => (
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
+
                       </tr>
                     )
                   })}

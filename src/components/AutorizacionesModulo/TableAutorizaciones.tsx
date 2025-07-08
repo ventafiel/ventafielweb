@@ -15,6 +15,9 @@ import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
 import OptionMenu from '@/@core/components/option-menu'
 import DetalleClienteDialog from './DialogDetalleCliente'
 import AprovationDialog from './AprovationDialog'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 
 
@@ -45,7 +48,7 @@ const TableAutorizaciones = () => {
     const handleCloseAprovation = () => {
         setOpenAprovation(false)
     }
-    
+
 
     useEffect(() => { }, [])
 
@@ -86,60 +89,67 @@ const TableAutorizaciones = () => {
             columnHelper.accessor('Id', {
                 header: 'ID',
                 cell: ({ row }) => (
-                  <div>
-                    <div style={{ display: 'inline-block', marginRight: '10px' }}>
-                      <OptionMenu
-                        iconClassName='text-[22px] text-textSecondary'
-                        options={[
-                          {
-                            text: ' Detalle Cliente',
-                            icon: 'tabler-calendar text-[22px]',
-                            linkProps: {
-                              className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                            },
-                            menuItemProps: {
-                              disabled: false,
-                              onClick: () => { handleOpen() }
-        
-                            }
-                          },
-                          {
-                            text: 'Aprobacion de servicio',
-                            icon: 'tabler-edit text-[22px]',
-                            linkProps: {
-                              className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                            },
-                            menuItemProps: {
-                              disabled: false,
-                              onClick: () => {
-                                handleOpenAprovation()
-                              }
-                            }
-                          },
-                          {
-                            text: ' Editar',
-                            icon: 'tabler-edit text-[22px]',
-                            linkProps: {
-                              className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                            },
-                            menuItemProps: {
-                              disabled: false,
-                              onClick: () => {
-                                console.log(row.original)
-                              }
-                            }
-                          },
-                          
-        
-                        ]}
-                      />
+                    <div>
+                        <div style={{ display: 'inline-block', marginRight: '10px' }}>
+                            <PermisosAcciones
+                                submoduloId={SUBMODULE_IDS.AUTORIZACIONES}
+                                options={[
+                                    {
+                                        text: ' Detalle Cliente',
+                                        icon: 'tabler-calendar text-[22px]',
+                                        accionId: ACTION_IDS.DETALLE_CLIENTE_AUTORIZACIONES,
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => { handleOpen() }
+                                        }
+                                    },
+                                    {
+                                        text: 'Aprobación de servicio',
+                                        icon: 'tabler-check text-[22px]',
+                                        accionId: ACTION_IDS.APROBACION_SERVICIO,
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                handleOpenAprovation()
+                                            }
+                                        }
+                                    },
+                                    {
+                                        text: ' Editar',
+                                        icon: 'tabler-edit text-[22px]',
+                                        accionId: ACTION_IDS.EDITAR_AUTORIZACIONES,
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                console.log(row.original)
+                                            }
+                                        }
+                                    }
+                                ]}
+                            >
+                                {(filteredOptions) => (
+                                    <OptionMenu
+                                        iconClassName='text-[22px] text-textSecondary'
+                                        options={filteredOptions}
+                                    />
+                                )}
+                            </PermisosAcciones>
+                        </div>
+                        <div style={{ display: 'inline-block' }}>
+
+                        </div>
                     </div>
-                    <div style={{ display: 'inline-block' }}>
-                      
-                    </div>
-                  </div>
                 )
-              }),
+            }),
 
             columnHelper.accessor('nombre', {
                 header: 'Numero',
@@ -258,19 +268,19 @@ const TableAutorizaciones = () => {
 
     const handleOnClick = () => {
         setCreate(true)
-      }
-    
-      const handleClose = () => {
+    }
+
+    const handleClose = () => {
         setCreate(false)
-      }
-      
+    }
+
 
 
     const fetchData = async () => {
         try {
             setLoading(true)
             setError(null)
-            
+
             const response = await GetMisReferidos(params.empresaId)
 
 
@@ -294,7 +304,7 @@ const TableAutorizaciones = () => {
         }
     };
 
-   
+
 
     const [filtros, setFiltros] = useState({
         fecha_desde: '',
@@ -310,7 +320,7 @@ const TableAutorizaciones = () => {
 
 
 
-    
+
     useEffect(() => {
         fetchData();
     }, [page, rows]);
@@ -443,15 +453,18 @@ const TableAutorizaciones = () => {
                             className='is-[250px]'
                         /> */}
 
-                        <Button
-                            variant='contained'
-                            onClick={handleOnClick}
-                        >
-                            Agregar Nuevo Usuario
-                        </Button>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_NUEVO_USUARIO_AUTORIZACIONES}>
+                            <Button
+                                variant='contained'
+                                onClick={handleOnClick}
+                            >
+                                Agregar Nuevo Usuario
+                            </Button>
+                        </AccionPermisoWrapper>
 
-                        
-                        <Buttonexport data={data} />
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_AUTORIZACIONES}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
