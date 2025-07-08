@@ -23,3 +23,14 @@ export type RequestType = {
   cantidad?: number
   file?: File[]
 }
+
+export type SupportRequestMappedType = {
+  clienteID: number;
+  empresaID: number;
+  titulo: string;
+  tipoSolicitud: string;
+  fechaSolicitud: string;
+  descripcion: string;
+  estado: string;
+  adjunto: string;
+};

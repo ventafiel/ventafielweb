@@ -62,6 +62,19 @@ export const GetRequest = async params => {
   }
 }
 
+export const getsolicitudescliente = async params => {
+  try {
+    const { clienteId, empresaId } = params;
+    const response = await fetch(`${SoporteApI}/Soporte/solicitudescliente?clienteId=${clienteId}&empresaId=${empresaId}`, {
+      method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetRequestCard = async params => {
   try {
     const response = await fetch(`${SoporteApI}/Soporte/getsupportrequestcards?clientcode=${params}`, {
@@ -71,5 +84,20 @@ export const GetRequestCard = async params => {
     return response.json()
   } catch (error) {
     throw new Error(error)
+  }
+}
+
+export const addsolicitudcliente = async (solicitud) => {
+  try {
+    const response = await fetch(`${SoporteApI}/Soporte/addsolicitudcliente`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(solicitud)
+    });
+    return response.json();
+  } catch (error) {
+    throw new Error(error);
   }
 }
