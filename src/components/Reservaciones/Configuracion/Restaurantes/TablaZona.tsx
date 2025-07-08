@@ -40,6 +40,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Util Imports
 
@@ -158,7 +160,9 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       columnHelper.accessor('editar', {
         header: '',
         cell: ({ row }) => (
-          <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion' />
+          <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_ZONA}>
+            <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion' />
+          </AccionPermisoWrapper>
         )
       }),
       columnHelper.accessor('ID', {
@@ -274,12 +278,16 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ZONAS}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
             <div className='step-17'>
-              <ButtonCrear
-                buttonTitle={'Crear Zona'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
-                tipoNegocio={'Localidades'}
-              />
+              <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_ZONA}>
+                <ButtonCrear
+                  buttonTitle={'Crear Zona'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+                  tipoNegocio={'Localidades'}
+                />
+              </AccionPermisoWrapper>
             </div>
           </div>
         </div>

@@ -40,8 +40,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
-
-// Util Imports
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -156,7 +156,16 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({ row }) => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={row.original} title='Editar Servicios' finish={setOnDelete} />
+        cell: ({ row }) => (
+          <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
+            <EditDeleteDropdown
+              tipoNegocio={'servicio'}
+              data={row.original}
+              title='Editar Servicio'
+              finish={setOnDelete}
+            />
+          </AccionPermisoWrapper>
+        )
       }),
       columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
@@ -265,11 +274,16 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
-            <ButtonCrear
-              buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear}
-              tipoNegocio={'servicios-profesionales'}
-            />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SERVICIOS}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
+
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_SERVICIO}>
+              <ButtonCrear
+                buttonTitle={'Crear Servicio'}
+                tipoNegocio={'servicio'}
+              />
+            </AccionPermisoWrapper>
           </div>
         </div>
         <div className='overflow-x-auto'>

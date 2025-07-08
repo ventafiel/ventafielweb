@@ -11,6 +11,8 @@ import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
 import { usePathname } from 'next/navigation'
 import ButtonCreate from '@/components/Tutorial/ButtonCreate'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 const TutorialPage = () => {
   const [update] = useAtom(updatePlayList)
@@ -19,7 +21,6 @@ const TutorialPage = () => {
   const pathname = usePathname()
 
   const pathParts = pathname.split('/').filter(Boolean)
-
   const productName = pathParts.length > 0 ? pathParts[1] : ''
 
   useEffect(() => {
@@ -28,15 +29,15 @@ const TutorialPage = () => {
     })
   }, [update])
 
-  console.log(data)
-
   const handleOpenDrawer = () => {
     setOpen(prev => !prev)
   }
 
   return (
     <>
-      <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
+      <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_OFFERS}>
+        <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
+      </AccionPermisoWrapper>
       <Grid container spacing={4}>
         <Grid item xs={8.6}>
           <TutorialContent />
@@ -47,7 +48,9 @@ const TutorialPage = () => {
               <VideoList dataPlayList={data} />
             </Grid>
             <Grid item xs={12} className='flex justify-end'>
-              <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_OFFERS}>
+                <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
+              </AccionPermisoWrapper>
             </Grid>
           </Grid>
         </Grid>
