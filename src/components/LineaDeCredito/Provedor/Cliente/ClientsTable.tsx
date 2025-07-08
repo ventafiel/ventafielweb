@@ -979,7 +979,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
-            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR}>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CLIENTE}>
               <Button
                 size='medium'
                 variant='contained'
