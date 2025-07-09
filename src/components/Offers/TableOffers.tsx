@@ -77,6 +77,9 @@ import { ListadoUpdateTrigger } from '@/app/[lang]/(dashboard)/Offers/Listado/pa
 import { useAtom } from 'jotai'
 import { /*GetOfferta,*/ inactivarOfferta /*, activarOfferta, RemoveOfferta*/ } from '@/libs/OffersApi/ofertaRequest'
 import Buttonexport from '../utils/Buttonexport'
+import AccionPermisoWrapper from '../AccionPermisoWrapper'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '../PermisosAcciones'
 
 //import CustomAvatar from '@/@core/components/mui/Avatar'
 //import TableOffertStyles from './TableOffers.module.css'
@@ -251,26 +254,24 @@ const TableOffers = ({ tableData }: Props) => {
 
         cell: ({ row }) => (
           <div className='flex items-center' style={{ width: '50px' }}>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-5'
-              tourProps={5}
-              tourClass='step-6'
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.CONTENIDO}
               options={[
                 {
                   text: 'Editar Contenido',
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.EDITAR_CONTENIDO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       handleClickOpen(row.original, 1)
-
-                      //handleClickOpen(row.original, 1)
                     }
                   }
                 },
                 {
                   text: 'Eliminar Contenido',
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_CONTENIDO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -285,14 +286,21 @@ const TableOffers = ({ tableData }: Props) => {
                         row.original
                       )
                       await inactivarOfferta({ id: row.original.id, empresaId: row.original.empresaid })
-
-                      //await RemoveOfferta({ id: row.original.id, empresaId })
                       setUpdateTrigger(!updateTrigger)
                     }
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-5'
+                  tourProps={5}
+                  tourClass='step-6'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -515,7 +523,12 @@ const TableOffers = ({ tableData }: Props) => {
             placeholder={'Buscar' /*TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar*/}
             className='is-full sm:is-auto step-3'
           />
-          <Buttonexport data={data} />
+          <AccionPermisoWrapper
+            submoduloId={SUBMODULE_IDS.CONTENIDO}
+            accionId={ACTION_IDS.EXPORTAR}
+          >
+            <Buttonexport data={data} />
+          </AccionPermisoWrapper>
         </div>
 
         <div className='overflow-x-auto'>

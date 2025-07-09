@@ -49,6 +49,11 @@ import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
 import Buttonexport from '@/components/utils/Buttonexport'
 
+// Imports para permisos
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -188,14 +193,13 @@ const UserListTable = () => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-17'
-              tourProps={17}
-              tourClass='step-18'
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.CONTENIDO}
               options={[
                 {
                   text: 'Editar Contenido',
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.EDITAR_CATEGORIA_OFFERS,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -206,6 +210,7 @@ const UserListTable = () => {
                 {
                   text: 'Eliminar Contenido',
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_CATEGORIA_OFFERS,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -216,7 +221,16 @@ const UserListTable = () => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-17'
+                  tourProps={17}
+                  tourClass='step-18'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -249,23 +263,28 @@ const UserListTable = () => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button
-              className='step-16'
-              onClick={async () => {
-                if (row.original.estado === 'ACT') {
-                  await inactivarOfferta({ id: row.original.id, empresaId })
-                } else {
-                  await activarOfferta({ id: row.original.id, empresaId })
-                }
-
-                setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
-              }}
-              style={{ color: row.original.estado === 'ACT' ? 'black' : 'gray' }}
+            <AccionPermisoWrapper
+              submoduloId={SUBMODULE_IDS.CONTENIDO}
+              accionId={ACTION_IDS.EDITAR_CATEGORIA_OFFERS}
             >
-              <i
-                className={row.original.estado === 'ACT' ? 'tabler-eye text-[22px]' : 'tabler-eye-off text-[22px]'}
-              ></i>
-            </Button>
+              <Button
+                className='step-16'
+                onClick={async () => {
+                  if (row.original.estado === 'ACT') {
+                    await inactivarOfferta({ id: row.original.id, empresaId })
+                  } else {
+                    await activarOfferta({ id: row.original.id, empresaId })
+                  }
+
+                  setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)
+                }}
+                style={{ color: row.original.estado === 'ACT' ? 'black' : 'gray' }}
+              >
+                <i
+                  className={row.original.estado === 'ACT' ? 'tabler-eye text-[22px]' : 'tabler-eye-off text-[22px]'}
+                ></i>
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         ),
         enableSorting: false
@@ -351,15 +370,25 @@ const UserListTable = () => {
                   <MenuItem value='25'>25</MenuItem>
                   <MenuItem value='50'>50</MenuItem>
                 </CustomTextField>
-                <Buttonexport data={data} />
-                <Button
-                  variant='contained'
-                  startIcon={<i className='tabler-plus' />}
-                  onClick={() => handleClickOpen(null, 0)}
-                  className='is-full sm:is-auto'
+                <AccionPermisoWrapper
+                  submoduloId={SUBMODULE_IDS.CONTENIDO}
+                  accionId={ACTION_IDS.EXPORTAR}
                 >
-                  Crear Contenido
-                </Button>
+                  <Buttonexport data={data} />
+                </AccionPermisoWrapper>
+                <AccionPermisoWrapper
+                  submoduloId={SUBMODULE_IDS.CONTENIDO}
+                  accionId={ACTION_IDS.CREAR_CONTENIDO_CATEGORIA}
+                >
+                  <Button
+                    variant='contained'
+                    startIcon={<i className='tabler-plus' />}
+                    onClick={() => handleClickOpen(null, 0)}
+                    className='is-full sm:is-auto'
+                  >
+                    Crear Contenido
+                  </Button>
+                </AccionPermisoWrapper>
               </div>
             </div>
             <div className='overflow-x-auto'>
@@ -388,6 +417,7 @@ const UserListTable = () => {
                           )}
                         </th>
                       ))}
+
                     </tr>
                   ))}
                 </thead>
