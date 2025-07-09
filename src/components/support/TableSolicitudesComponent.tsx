@@ -67,13 +67,14 @@ import type { SupportRequestMappedType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import EditDeleteDropdown from './EditDeleteDropdown'
 import { getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { Alert } from '@mui/material'
 import ButtonCrear2 from './ButtonCrear2'
+import SolicitudesClientesEditDrawer from './SolicitudesClientesEditDrawer'
+import OptionMenu from '@/@core/components/option-menu'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -142,11 +143,16 @@ const TableSupport = () => {
   const [rowSelection, setRowSelection] = useState({})
 
   const [updated, setUpdateTable] = useState(false)
-  const [deleted, setDeleteTable] = useState(false)
+  const [deleted] = useState(false)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  const [editOpen, setEditOpen] = useState(false)
+  const [editData, setEditData] = useState<SupportRequestMappedType>()
+
+  
 
   const params2 = { clienteId: valor.clienteId, empresaId: valor.empresaId };
 
@@ -159,6 +165,7 @@ const TableSupport = () => {
       if (Array.isArray(response)) {
 
         const mappedResponse: SupportRequestMappedType[] = response.map(item => ({
+          SolicitudID: item.solicitudID,
           clienteID: item.clienteID,
           empresaID: item.empresaID,
           nombreCliente: item.nombreCliente,
@@ -214,10 +221,7 @@ const TableSupport = () => {
 
   }
 
-  const deleteTable = () => {
-    setDeleteTable(deleted => !deleted)
-
-  }
+  
 
   const [data, setData] = useState([])
 
@@ -256,10 +260,25 @@ const TableSupport = () => {
         header: TraduccionPages(params).Support.acciones,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <div>
-              {/* Cast para evitar error de tipo si es necesario */}
-              <EditDeleteDropdown data={row.original as any} deleteTable={deleteTable} />
-            </div>
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary step-17'
+              tourProps={17}
+              tourClass='step-18'
+              options={[
+                {
+                  text: 'Editar Contenido',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      setEditData(row.original);
+                      setEditOpen(true);
+                    }
+                  }
+                }
+                
+              ]}
+            />
           </div>
         )
       }),
@@ -523,6 +542,7 @@ const TableSupport = () => {
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
+      <SolicitudesClientesEditDrawer open={editOpen} setOpen={setEditOpen} data={editData} updateTable={updateTable} />
     </>
 
   )

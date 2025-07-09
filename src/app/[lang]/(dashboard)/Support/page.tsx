@@ -1,17 +1,23 @@
+'use client'
+
 import SolicitudesProveedoresPage from '@/components/support/SolicitudesProveedor'
 import TableSolicitudesComponent from '@/components/support/TableSolicitudesComponent'
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 const Solicitudes = () => {
-  let tipoUsuario = null;
+  const [tipoUsuariO, setTipoUsuariO] = useState<string | null>(null);
 
-  if (typeof window !== 'undefined') {
+  useEffect(() => {
     const values = localStorage.getItem('Values');
-    
-    tipoUsuario = values ? JSON.parse(values).tipoUsuario : null;
-  }
+    const tipo = values ? JSON.parse(values).tipoUsuariO : null;
 
-  return tipoUsuario === 'c' ? <TableSolicitudesComponent /> : <SolicitudesProveedoresPage />;
+    setTipoUsuariO(tipo);
+  }, []);
+
+  return tipoUsuariO === 'c'
+    ? <TableSolicitudesComponent />
+    : <SolicitudesProveedoresPage />;
 }
 
-export default Solicitudes
+export default Solicitudes;
+

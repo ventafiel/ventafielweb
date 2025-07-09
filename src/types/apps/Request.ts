@@ -25,6 +25,7 @@ export type RequestType = {
 }
 
 export type SupportRequestMappedType = {
+  SolicitudID: number;
   clienteID: number;
   nombreCliente: string;
   empresaID: number;
