@@ -62,6 +62,9 @@ import { useParams } from 'next/navigation'
 //import type { ProductoType } from '../../../types/apps/MiEmpresa/UsuariosTypes';
 import DialogConfigRoles from './DialogConfigRoles'
 import { getModuleIcon, getModuleName } from '@/utils/moduleIcons'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -237,14 +240,13 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary step-31'
-                tourClass='step-32'
-                tourProps={31}
+              <PermisosAcciones
+                submoduloId={SUBMODULE_IDS.USUARIOS_MI_EMPRESA}
                 options={[
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
                     icon: 'tabler-edit text-[22px]',
+                    accionId: ACTION_IDS.EDITAR_ROL,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -260,6 +262,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
                     icon: 'tabler-trash text-[22px]',
+                    accionId: ACTION_IDS.ELIMINAR_ROL,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -271,7 +274,16 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                     }
                   }
                 ]}
-              />
+              >
+                {(filteredOptions) => (
+                  <OptionMenu
+                    iconClassName='text-[22px] text-textSecondary step-31'
+                    tourClass='step-32'
+                    tourProps={31}
+                    options={filteredOptions}
+                  />
+                )}
+              </PermisosAcciones>
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
@@ -418,15 +430,19 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            startIcon={<i className='tabler-plus' />}
-            onClick={() => { OpenCreateRol() }}
-            className='is-full sm:is-auto step-29'
-          >
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoRol}
-          </Button>
+          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ROLES}>
+            <Buttonexport data={data} />
+          </AccionPermisoWrapper>
+          <AccionPermisoWrapper accionId={ACTION_IDS.NUEVO_ROL}>
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              onClick={() => { OpenCreateRol() }}
+              className='is-full sm:is-auto step-29'
+            >
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoRol}
+            </Button>
+          </AccionPermisoWrapper>
         </div>
       </CardContent>
       <div >

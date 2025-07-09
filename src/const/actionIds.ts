@@ -72,7 +72,7 @@ export const ACTION_IDS = {
 
   // ***** Tutoriales *****
   AGREGAR_TUTORIAL_TICKETS: 130,
-  AGREGAR_TUTORIAL_OFFERS: 130,
+  AGREGAR_TUTORIAL_OFFERS: 180,
   AGREGAR_TUTORIAL_HOME: 130,
   AGREGAR_TUTORIAL_RESERVACIONES: 130,
 
@@ -83,12 +83,84 @@ export const ACTION_IDS = {
   DESHABILITAR_USUARIO_ECOMMERCE: 134,
 
   // ***** Editar Zona *****
-  EDITAR_ZONA: 135
+  EDITAR_ZONA: 135,
+
+  // ***** Referimientos *****
+  EXPORTAR_REFERIMIENTOS: 168,
+  COMPARTIR_LINK: 169,
+
+  // ***** Tutoriales Referral *****
+  AGREGAR_TUTORIAL_REFERRAL: 170,
+
+  // ***** Usuarios Sistema *****
+  EDITAR_USUARIO_SISTEMA: 171,
+  DESHABILITAR_USUARIO_SISTEMA: 172,
+  EXPORTAR_USUARIOS_SISTEMA: 173,
+  CREAR_USUARIO_SISTEMA: 174,
+
+  // ***** Contenido *****
+  EDITAR_CONTENIDO: 175,
+  ELIMINAR_CONTENIDO: 176,
+  CREAR_CONTENIDO: 177,
+  EDITAR_CATEGORIA_CONTENIDO: 178,
+  ELIMINAR_CATEGORIA_CONTENIDO: 179,
+
+  // ***** Sucursales *****
+  NUEVA_SUCURSAL: 181,
+  EXPORTAR_SUCURSALES: 182,
+  MODIFICAR_SUCURSAL: 183,
+  ACTIVAR_SUCURSAL: 184,
+  DESACTIVAR_SUCURSAL: 185,
+  ELIMINAR_SUCURSAL: 186,
+
+  // ***** Usuarios Mi Empresa *****
+  USUARIOS_WEB: 187,
+  USUARIOS_TERMINALES: 188,
+
+  // ***** Usuarios Web - Tabs *****
+  ROLES_Y_PERMISOS: 189,
+  LISTA_DE_USUARIOS: 190,
+
+  // ***** Lista de Usuarios - Acciones *****
+  MODIFICAR_USUARIO_LISTA: 191,
+  ELIMINAR_USUARIO_LISTA: 192,
+  RESTABLECER_CLAVE_USUARIO: 193,
+  EXPORTAR_LISTA_USUARIOS: 194,
+  NUEVO_USUARIO_LISTA: 195,
+
+  // ***** Estado de Cuenta *****
+  ESTADO_DE_CUENTA: 206,
+
+  // ***** Acciones Estado de Cuenta *****
+  PAGAR: 196,
+
+  // ***** Método de Pago *****
+  METODO_DE_PAGO: 197,
+
+  // ***** Terminales *****
+  EXPORTAR_TERMINALES: 198,
+  ACTIVAR_TERMINAL: 199,
+  INACTIVAR_TERMINAL: 200,
+
+  // ***** Tutoriales MyCompany *****
+  AGREGAR_TUTORIAL_MYCOMPANY: 201,
+
+  // ***** Roles y Permisos - Acciones *****
+  ELIMINAR_ROL: 202,
+  EDITAR_ROL: 203,
+  NUEVO_ROL: 204,
+  EXPORTAR_ROLES: 205,
+
+  // ***** Usuarios Terminales - Acciones *****
+  MODIFICAR_USUARIO_TERMINAL: 207,
+  ELIMINAR_USUARIO_TERMINAL: 208,
+  EXPORTAR_USUARIOS_TERMINAL: 209,
+  NUEVO_USUARIO_TERMINAL: 210
 } as const
 
 // Nombres de acciones comunes
 export const ACTION_NAMES = {
-  RECARGA_BALANCE: 'Recarga Balance',
+  RECARGA_BALANCE: 'Rv                       ecarga Balance',
   DISMINUIR_BALANCE: 'Disminuir Balance',
   AJUSTE_CXC: 'Ajuste Cuenta por Cobrar',
   REALIZAR_COBRO: 'Realizar Cobro',
@@ -117,5 +189,14 @@ export const SUBMODULE_IDS = {
   OPERADORES: 74,
   ZONAS: 74,
   TUTORIALES: 111,
-  USUARIOS_ECOMMERCE: 133
+  USUARIOS_ECOMMERCE: 133,
+  REFERIMIENTOS: 91,
+  TUTORIALES_REFERRAL: 114,
+  USUARIOS_SISTEMA: 134,
+  CONTENIDO: 88,
+  SUCURSALES: 47,
+  USUARIOS_MI_EMPRESA: 51,
+  ESTADO_CUENTA: 50,
+  TERMINALES: 52,
+  TUTORIALES_MYCOMPANY: 105
 } as const

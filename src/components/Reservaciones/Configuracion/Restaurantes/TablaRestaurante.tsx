@@ -39,7 +39,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
-import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import { ACTION_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Util Imports
@@ -102,7 +102,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
   const refreshData = async () => {
     const dataRequest = await GetReservaciones_Disponible(InfoUser.empresaId)
-    
+
     setData(dataRequest)
     setInitialData(dataRequest)
   }
@@ -132,10 +132,10 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         header: 'Acciones',
         cell: ({ row }) => (
           <AccionPermisoWrapper accionId={ACTION_IDS.MODIFICAR_MESA}>
-            <EditDeleteDropdown 
-              tipoNegocio={'restaurante'} 
-              data={row.original} 
-              title='Editar Articulo' 
+            <EditDeleteDropdown
+              tipoNegocio={'restaurante'}
+              data={row.original}
+              title='Editar Articulo'
               finish={refreshData}
             />
           </AccionPermisoWrapper>

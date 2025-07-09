@@ -65,6 +65,8 @@ import { useShallow } from 'zustand/react/shallow'
 import Box from '@mui/material/Box'
 import PaymentCardNet from '../PaymentCardNet'
 import { useTour } from '@reactour/tour'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -155,10 +157,10 @@ const TableEstadoCuenta = ({ param }: Props) => {
   // Hooks
   const { lang: locale } = useParams()
 
- const { addFactura, removeFactura } = useFacturasSelecionadasStore(useShallow(state => ({
-  addFactura: state.addFactura,
-  removeFactura: state.removeFactura
-})))
+  const { addFactura, removeFactura } = useFacturasSelecionadasStore(useShallow(state => ({
+    addFactura: state.addFactura,
+    removeFactura: state.removeFactura
+  })))
 
   const [cardpay, setcardpay] = useState<boolean>(false)
   const [visible, setvisible] = useState<boolean>(true)
@@ -166,42 +168,42 @@ const TableEstadoCuenta = ({ param }: Props) => {
   const columns = useMemo<ColumnDef<EstadoCuentaWithAction, any>[]>(
     () => [
       {
-  id: 'select',
-  header: ({ table }) => (
-    <Checkbox
-      {...{
-        checked: table.getIsAllRowsSelected(),
-        indeterminate: table.getIsSomeRowsSelected(),
-        onChange: table.getToggleAllRowsSelectedHandler()
-      }}
-    />
-  ),
-  cell: ({ row }) => {
-    return (
-      <Checkbox
-        {...{
-          checked: row.getIsSelected(),
-          disabled: !row.getCanSelect(),
-          indeterminate: row.getIsSomeSelected(),
-          onChange: (event) => {
-            // Manejar la selección aquí
-            row.getToggleSelectedHandler()(event)
-            
-            const { importRemain, invoiceNumber } = row.original
-            
-            if (event.target.checked) {
-              // Si se selecciona, agregar al store
-              addFactura({ importRemain, invoiceNumber })
-            } else {
-              // Si se deselecciona, remover del store
-              removeFactura({ importRemain, invoiceNumber })
-            }
-          }
-        }}
-      />
-    )
-  }
-},
+        id: 'select',
+        header: ({ table }) => (
+          <Checkbox
+            {...{
+              checked: table.getIsAllRowsSelected(),
+              indeterminate: table.getIsSomeRowsSelected(),
+              onChange: table.getToggleAllRowsSelectedHandler()
+            }}
+          />
+        ),
+        cell: ({ row }) => {
+          return (
+            <Checkbox
+              {...{
+                checked: row.getIsSelected(),
+                disabled: !row.getCanSelect(),
+                indeterminate: row.getIsSomeSelected(),
+                onChange: (event) => {
+                  // Manejar la selección aquí
+                  row.getToggleSelectedHandler()(event)
+
+                  const { importRemain, invoiceNumber } = row.original
+
+                  if (event.target.checked) {
+                    // Si se selecciona, agregar al store
+                    addFactura({ importRemain, invoiceNumber })
+                  } else {
+                    // Si se deselecciona, remover del store
+                    removeFactura({ importRemain, invoiceNumber })
+                  }
+                }
+              }}
+            />
+          )
+        }
+      },
 
       columnHelper.accessor('invoiceNumber', {
         header: TraduccionPages(param).Empresa.EmpresaSubMenu.TablasEmpresa['#Factura'],
@@ -327,7 +329,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
   const [open, setOpen] = React.useState(false)
 
   const handleClickOpen = () => {
-    console.log(useFacturasSelecionadasStore.getState()); 
+    console.log(useFacturasSelecionadasStore.getState());
     setOpen(true)
   }
 
@@ -373,19 +375,21 @@ const TableEstadoCuenta = ({ param }: Props) => {
                 <MenuItem value='25'>25</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
               </CustomTextField>
-              <Button
-                variant='contained'
-                onClick={() => {
-                  //console.log('pagar was clicked')
-                  handleClickOpen()
-                }}
-                component={Link}
-                startIcon={<i className='tabler-currency-dollar' />}
-                href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
-                className='is-full sm:is-auto step-40'
-              >
-                {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
-              </Button>
+              <AccionPermisoWrapper accionId={ACTION_IDS.PAGAR}>
+                <Button
+                  variant='contained'
+                  onClick={() => {
+                    //console.log('pagar was clicked')
+                    handleClickOpen()
+                  }}
+                  component={Link}
+                  startIcon={<i className='tabler-currency-dollar' />}
+                  href={getLocalizedUrl('/MyCompany/EstadoCuenta', locale as Locale)}
+                  className='is-full sm:is-auto step-40'
+                >
+                  {TraduccionPages(param).Empresa.EmpresaSubMenu.Funciones.Pagar}
+                </Button>
+              </AccionPermisoWrapper>
               <img src='/images/cardnet.png' alt='CardNet' />
             </div>
           </div>

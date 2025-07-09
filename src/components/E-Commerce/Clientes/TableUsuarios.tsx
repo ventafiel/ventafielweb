@@ -261,12 +261,12 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <PermisosAcciones
-                            submoduloId={SUBMODULE_IDS.USUARIOS_ECOMMERCE}
+                            submoduloId={SUBMODULE_IDS.USUARIOS_ECOMMERCE || SUBMODULE_IDS.USUARIOS_SISTEMA}
                             options={[
                                 {
                                     text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                                     icon: 'tabler-edit text-[22px]',
-                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE,
+                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE || ACTION_IDS.EDITAR_USUARIO_SISTEMA,
                                     linkProps: {
                                         className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                     },
@@ -284,7 +284,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                                     icon: row.original.isEnable
                                         ? 'tabler-user-off text-[22px]'
                                         : 'tabler-user-check text-[22px]',
-                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE,
+                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE || ACTION_IDS.DESHABILITAR_USUARIO_SISTEMA,
                                     linkProps: {
                                         className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                     },
@@ -479,10 +479,10 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                             <MenuItem value='25'>25</MenuItem>
                             <MenuItem value='50'>50</MenuItem>
                         </CustomTextField>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE}>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE || ACTION_IDS.EXPORTAR_USUARIOS_SISTEMA}>
                             <Buttonexport data={data != null ? data : []} />
                         </AccionPermisoWrapper>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_USUARIO_ECOMMERCE}>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_USUARIO_ECOMMERCE || ACTION_IDS.CREAR_USUARIO_SISTEMA}>
                             <Button
                                 className='step-9'
                                 variant='contained'

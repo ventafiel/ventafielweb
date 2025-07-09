@@ -6,12 +6,15 @@ import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 interface TabPanelProps {
   children?: React.ReactNode
   index: number
   value: number
 }
+
 
 function CustomTabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props
@@ -73,11 +76,16 @@ const Page = () => {
             />
           </Tabs>
         </Box>
+
         <CustomTabPanel value={value} index={0}>
-          <UsuariosWeb />
+          <AccionPermisoWrapper accionId={ACTION_IDS.USUARIOS_WEB}>
+            <UsuariosWeb />
+          </AccionPermisoWrapper>
         </CustomTabPanel>
         <CustomTabPanel value={value} index={1}>
-          <UsuariosTerminales />
+          <AccionPermisoWrapper accionId={ACTION_IDS.USUARIOS_TERMINALES}>
+            <UsuariosTerminales />
+          </AccionPermisoWrapper>
         </CustomTabPanel>
       </Box>
     </div>

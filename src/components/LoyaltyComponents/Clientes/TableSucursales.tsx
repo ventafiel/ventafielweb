@@ -34,8 +34,11 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetSucursales, InactivarSucursal,ActivarSucursal, DeleteSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales, InactivarSucursal, ActivarSucursal, DeleteSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import CircularProgress from '@mui/material/CircularProgress'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -208,14 +211,13 @@ const SucursalesListTable = ({ params }: Props) => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-18'
-              tourClass='step-19'
-              tourProps={18}
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.SUCURSALES}
               options={[
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.modificar,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.MODIFICAR_SUCURSAL,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -226,12 +228,13 @@ const SucursalesListTable = ({ params }: Props) => {
                     }
                   }
                 },
-                 {
+                {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Activar,
                   icon: 'tabler-check text-[22px]',
+                  accionId: ACTION_IDS.ACTIVAR_SUCURSAL,
                   menuItemProps: {
                     onClick: () => {
-                      ActivarSucursal (row.original.empresaid)
+                      ActivarSucursal(row.original.empresaid)
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
@@ -245,6 +248,7 @@ const SucursalesListTable = ({ params }: Props) => {
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Desactivar,
                   icon: 'tabler-ban text-[22px]',
+                  accionId: ACTION_IDS.DESACTIVAR_SUCURSAL,
                   menuItemProps: {
                     onClick: () => {
                       InactivarSucursal(row.original.empresaid)
@@ -261,6 +265,7 @@ const SucursalesListTable = ({ params }: Props) => {
                 {
                   text: 'Eliminar',
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_SUCURSAL,
                   menuItemProps: {
                     onClick: () => {
                       DeleteSucursal(row.original.rnc)
@@ -276,7 +281,16 @@ const SucursalesListTable = ({ params }: Props) => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-18'
+                  tourClass='step-19'
+                  tourProps={18}
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -500,16 +514,20 @@ const SucursalesListTable = ({ params }: Props) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <div className='step-15'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SUCURSALES}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto step-16'
-              onClick={handleOnClick}
-            >
-              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevaSucursal}
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SUCURSAL}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                className='is-full sm:is-auto step-16'
+                onClick={handleOnClick}
+              >
+                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevaSucursal}
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
@@ -542,37 +560,37 @@ const SucursalesListTable = ({ params }: Props) => {
               ))}
             </thead>
             {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
-    <tbody>
-      <tr>
-        <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-          <CircularProgress disableShrink />
-                    </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                      No hay datos
-                    </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  {table
-                    .getRowModel()
-                    .rows.slice(0, table.getState().pagination.pageSize)
-                    .map(row => {
-                      return (
-                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                          {row.getVisibleCells().map(cell => (
-                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                          ))}
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              )}
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    <CircularProgress disableShrink />
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    No hay datos
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            )}
           </table>
         </div>
         <TablePagination

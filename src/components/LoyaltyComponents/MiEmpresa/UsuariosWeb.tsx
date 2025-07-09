@@ -7,6 +7,8 @@ import { useParams } from 'next/navigation'
 import { darken } from '@mui/system'
 import { useTheme } from '@mui/material/styles'
 import { useTour } from '@reactour/tour'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -92,10 +94,14 @@ const UsuariosWeb = () => {
           </Button>
         </Box>
         <CustomTabPanel value={value} index={0}>
-          <UsersList />
+          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_REFERRAL}>
+            <UsersList />
+          </AccionPermisoWrapper>
         </CustomTabPanel>
         <CustomTabPanel value={value} index={1}>
-          <RolesList />
+          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_REFERRAL}>
+            <RolesList />
+          </AccionPermisoWrapper>
         </CustomTabPanel>
       </Box>
     </div>

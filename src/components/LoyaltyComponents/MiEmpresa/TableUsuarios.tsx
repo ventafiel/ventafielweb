@@ -53,6 +53,9 @@ import UsuarioRol from './UsuarioRol'
 import CustomAvatar from '@core/components/mui/Avatar'
 import CircularProgress from '@mui/material/CircularProgress'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Util Imports
 
@@ -161,18 +164,18 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
     SetViewAsignar(false)
   }
 
- /* const HandlerAsignarRol = async (row: any) => {
-    const DataRequest = await GetRolesList(Values.empresaId)
-
-    const Params: any = {
-      Roles: [...DataRequest],
-      Usuario: [{ usuarioid: row.usuarioid, nombre: row.nombre }],
-      Rol: row.rol
-    }
-
-    SetAsignar(...[Params])
-    SetViewAsignar(true)
-  }*/
+  /* const HandlerAsignarRol = async (row: any) => {
+     const DataRequest = await GetRolesList(Values.empresaId)
+ 
+     const Params: any = {
+       Roles: [...DataRequest],
+       Usuario: [{ usuarioid: row.usuarioid, nombre: row.nombre }],
+       Rol: row.rol
+     }
+ 
+     SetAsignar(...[Params])
+     SetViewAsignar(true)
+   }*/
 
   const HandlerModificar = async (row: any) => {
     const DataRequest = await GetRolesList(Values.empresaId)
@@ -231,14 +234,13 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary step-25'
-                tourClass='step-26'
-                tourProps={25}
+              <PermisosAcciones
+                submoduloId={SUBMODULE_IDS.USUARIOS_MI_EMPRESA}
                 options={[
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
                     icon: 'tabler-edit text-[22px]',
+                    accionId: ACTION_IDS.MODIFICAR_USUARIO_LISTA,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -249,23 +251,10 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                       }
                     }
                   },
-
-                 /* {
-                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.AsignarRol,
-                    icon: 'tabler-hierarchy-2 text-[22px]',
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                        HandlerAsignarRol(row.original)
-                      }
-                    }
-                  },*/
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
                     icon: 'tabler-trash text-[22px]',
+                    accionId: ACTION_IDS.ELIMINAR_USUARIO_LISTA,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -279,6 +268,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Restablecer,
                     icon: 'tabler-lock text-[22px]',
+                    accionId: ACTION_IDS.RESTABLECER_CLAVE_USUARIO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -292,7 +282,16 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                     }
                   }
                 ]}
-              />
+              >
+                {(filteredOptions) => (
+                  <OptionMenu
+                    iconClassName='text-[22px] text-textSecondary step-25'
+                    tourClass='step-26'
+                    tourProps={25}
+                    options={filteredOptions}
+                  />
+                )}
+              </PermisosAcciones>
             </div>
             <div style={{ display: 'inline-block' }}>
               <Typography className='font-medium' color='text.primary'>
@@ -454,15 +453,19 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            <Buttonexport data={data} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={OpenModalCreateNewUser}
-              className='is-full sm:is-auto step-22'
-            >
-              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_LISTA_USUARIOS}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.NUEVO_USUARIO_LISTA}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={OpenModalCreateNewUser}
+                className='is-full sm:is-auto step-22'
+              >
+                {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </CardContent>
         <div className='overflow-x-auto'>

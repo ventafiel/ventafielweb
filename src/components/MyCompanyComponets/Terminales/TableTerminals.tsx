@@ -36,6 +36,9 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -163,14 +166,13 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
         header: 'Action',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-44'
-              tourClass='step-45'
-              tourProps={44}
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.TERMINALES}
               options={[
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.ActivarTerminal,
                   icon: 'tabler-power text-[22px]',
+                  accionId: ACTION_IDS.ACTIVAR_TERMINAL,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -186,6 +188,7 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Inactivar,
                   icon: 'tabler-circle-off text-[22px]',
+                  accionId: ACTION_IDS.INACTIVAR_TERMINAL,
                   menuItemProps: {
                     onClick: () => {
                       ChangeStatusTerminal(Values.rnc, row.original.terminalid, 'INA').then(resp => {
@@ -196,7 +199,16 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-44'
+                  tourClass='step-45'
+                  tourProps={44}
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -450,7 +462,9 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
             <Button variant='tonal' startIcon={<i className='tabler-search' />} className='is-full sm:is-auto'>
               {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Buscar}
             </Button>
-            <Buttonexport data={data} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_TERMINALES}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
