@@ -56,6 +56,11 @@ import { styled as stiledMaterial } from '@mui/material/styles';
 import Tooltip, { type TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
 import { inactivarOfferta } from '@/libs/OffersApi/ofertaRequest'
 
+// Imports para permisos
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
 //import { useParams } from 'next/navigation'
 
 // Estilos personalizados para ocultar el Radio tradicional
@@ -385,9 +390,14 @@ function Listado() {
               </ButtonGroup>
             </RadioGroup>
 
-            <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
-              <i className='tabler-circle-plus' />
-            </Button>
+            <AccionPermisoWrapper
+              submoduloId={SUBMODULE_IDS.CONTENIDO}
+              accionId={ACTION_IDS.CREAR_CONTENIDO_CATEGORIA}
+            >
+              <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
+                <i className='tabler-circle-plus' />
+              </Button>
+            </AccionPermisoWrapper>
           </Grid>
         </Grid>
 
@@ -406,14 +416,13 @@ function Listado() {
                             </Typography>
                           </Grid>
                           <Grid item xs={6} display='flex' justifyContent='end' gap={3}>
-                            <OptionMenu
-                              iconClassName='text-[22px] text-textSecondary step-5'
-                              tourProps={5}
-                              tourClass='step-6'
+                            <PermisosAcciones
+                              submoduloId={SUBMODULE_IDS.CONTENIDO}
                               options={[
                                 {
                                   text: 'Crear Contenido a esta Categoria',
                                   icon: 'tabler-circle-plus text-[22px]',
+                                  accionId: ACTION_IDS.CREAR_CONTENIDO_CATEGORIA,
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => handleClickOpenOportunidad(null, categoryData.id, 0)
@@ -422,6 +431,7 @@ function Listado() {
                                 {
                                   text: 'Editar Categoria de Contenido',
                                   icon: 'tabler-edit text-[22px]',
+                                  accionId: ACTION_IDS.EDITAR_CATEGORIA_CONTENIDO,
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => handleClickOpen(categoryData, 1)
@@ -430,6 +440,7 @@ function Listado() {
                                 {
                                   text: 'Eliminar Categoria de Contenido',
                                   icon: 'tabler-trash text-[22px]',
+                                  accionId: ACTION_IDS.ELIMINAR_CATEGORIA_CONTENIDO,
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: async () => {
@@ -441,7 +452,16 @@ function Listado() {
                                   }
                                 }
                               ]}
-                            />
+                            >
+                              {(filteredOptions) => (
+                                <OptionMenu
+                                  iconClassName='text-[22px] text-textSecondary step-5'
+                                  tourProps={5}
+                                  tourClass='step-6'
+                                  options={filteredOptions}
+                                />
+                              )}
+                            </PermisosAcciones>
                           </Grid>
                         </Grid>
                       </Grid>
@@ -541,14 +561,13 @@ function Listado() {
                                     }}
                                   >
                                     <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 2 }}>
-                                      <OptionMenu
-                                        iconClassName='text-[22px] text-textSecondary step-5'
-                                        tourProps={5}
-                                        tourClass='step-6'
+                                      <PermisosAcciones
+                                        submoduloId={SUBMODULE_IDS.CONTENIDO}
                                         options={[
                                           {
                                             text: 'Editar Contenido',
                                             icon: 'tabler-edit text-[22px]',
+                                            accionId: ACTION_IDS.EDITAR_CONTENIDO,
                                             menuItemProps: {
                                               className: 'flex items-center gap-2 text-textSecondary',
                                               onClick: async () => {
@@ -559,18 +578,26 @@ function Listado() {
                                           {
                                             text: 'Eliminar Contenido',
                                             icon: 'tabler-trash text-[22px]',
+                                            accionId: ACTION_IDS.ELIMINAR_CONTENIDO,
                                             menuItemProps: {
                                               className: 'flex items-center gap-2 text-textSecondary',
                                               onClick: async () => {
                                                 await inactivarOfferta({ id: offer.id, empresaId: offer.empresaid })
-
-                                                //await RemoveOfferta({ id: row.original.id, empresaId })
                                                 setUpdateTrigger(!updateTrigger)
                                               }
                                             }
                                           }
                                         ]}
-                                      />
+                                      >
+                                        {(filteredOptions) => (
+                                          <OptionMenu
+                                            iconClassName='text-[22px] text-textSecondary step-5'
+                                            tourProps={5}
+                                            tourClass='step-6'
+                                            options={filteredOptions}
+                                          />
+                                        )}
+                                      </PermisosAcciones>
                                     </div>
                                     <div
                                       className='card-title'

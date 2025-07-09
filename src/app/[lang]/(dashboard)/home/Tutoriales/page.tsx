@@ -42,7 +42,7 @@ const TutorialPage = () => {
 
   return (
     <>
-      <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_HOME}>
+      <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_LOYALTY}>
         <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
       </AccionPermisoWrapper>
       <Grid container spacing={4}>

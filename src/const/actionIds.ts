@@ -75,6 +75,7 @@ export const ACTION_IDS = {
 
   // Fidelizacion - Tutorial
   AGREGAR_TUTORIAL_LOYALTY: 105,
+  AGREGAR_TUTORIAL_HOME: 105,
 
   // Acciones de Tutorials
   VER_TUTORIAL: 73,
@@ -108,6 +109,9 @@ export const ACTION_IDS = {
   // ***** Calendario *****
   AGREGAR_EVENTO: 122,
   AÑADIR_DIA_FERIADO: 123,
+
+  // ***** Reservas *****
+  AGREGAR_TUTORIAL_RESERVACIONES: 130,
 
   // ***** Mesas *****
   AGREGAR_MESA: 124,
@@ -154,7 +158,10 @@ export const ACTION_IDS = {
   // ***** Contenido *****
   EDITAR_CONTENIDO: 175,
   ELIMINAR_CONTENIDO: 176,
+  AGREGAR_TUTORIAL_OFFERS: 211,
   CREAR_CONTENIDO: 177,
+  EDITAR_CATEGORIA_OFFERS: 178,
+  ELIMINAR_CATEGORIA_OFFERS: 179,
 
   // ***** Sucursales *****
   NUEVA_SUCURSAL: 181,
