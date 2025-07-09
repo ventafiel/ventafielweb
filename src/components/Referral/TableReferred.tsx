@@ -39,6 +39,8 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -121,7 +123,7 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
-const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) => {
+const TableReferimientos = ({ code }: { updateCards: () => void, code: string }) => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -149,15 +151,15 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
 
   const handlerClikc = async () => {
 
-    if(code.length == 0){
+    if (code.length == 0) {
 
       const params = {
         Empresa: valor.empresaId,
         Usuario: valor.usuarioid
       }
-  
+
       const codigo = await InsertReferimiento(params)
-  
+
       code = codigo;
 
     }
@@ -235,22 +237,22 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              {row.original.completado ? 
+              {row.original.completado ?
                 <Typography className='font-medium' color='text.primary'>
-                <CustomAvatar variant='circular' skin='light' color='success'>
-                  <i className={classnames('tabler-check', `text-[28px]`)} />
-                </CustomAvatar>
-              </Typography>
-               
-               : 
-               <Typography className='font-medium' color='text.primary'>
-                <CustomAvatar variant='circular' skin='light' color='error'>
-                  <i className={classnames('tabler-x', `text-[28px]`)} />
-                </CustomAvatar>
-              </Typography>
-              
+                  <CustomAvatar variant='circular' skin='light' color='success'>
+                    <i className={classnames('tabler-check', `text-[28px]`)} />
+                  </CustomAvatar>
+                </Typography>
+
+                :
+                <Typography className='font-medium' color='text.primary'>
+                  <CustomAvatar variant='circular' skin='light' color='error'>
+                    <i className={classnames('tabler-x', `text-[28px]`)} />
+                  </CustomAvatar>
+                </Typography>
+
               }
-              
+
             </div>
           </div>
         )
@@ -341,12 +343,16 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code:string }) 
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <div className='step-3'>
-            <Buttonexport data={data} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIMIENTOS}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
           </div>
           <div className='step-4'>
-          <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={()=> handlerClikc()}>
-            Compartir Link
-          </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.COMPARTIR_LINK}>
+              <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={() => handlerClikc()}>
+                Compartir Link
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </div>
       </CardContent>

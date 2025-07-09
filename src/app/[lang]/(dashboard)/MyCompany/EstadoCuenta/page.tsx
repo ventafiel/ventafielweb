@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import TableEstadoCuenta from '@/components/MyCompanyComponets/EstadoCuenta/TableEstadoCuenta'
 import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
 import { useTour } from '@reactour/tour'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -86,16 +88,19 @@ export default function EstadoCuenta() {
               setCurrentStep(3)
             }}
           />
-          
+
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
-      <TableEstadoCuenta param={useParams()} />
-
+        <AccionPermisoWrapper accionId={ACTION_IDS.ESTADO_DE_CUENTA}>
+          <TableEstadoCuenta param={useParams()} />
+        </AccionPermisoWrapper>
         {/* <FormCompany params={useParams()} /> */}
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <MetodoPago></MetodoPago>
+        <AccionPermisoWrapper accionId={ACTION_IDS.METODO_DE_PAGO}>
+          <MetodoPago></MetodoPago>
+        </AccionPermisoWrapper>
       </CustomTabPanel>
 
     </div>

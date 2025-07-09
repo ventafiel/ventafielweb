@@ -27,6 +27,8 @@ import { useTour } from '@reactour/tour'
 import { MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 type ServicesFilresTypes = {
   result?: {
@@ -195,29 +197,32 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         }}
       >
         <div className='is-full p-2'>
-          <Button
-            fullWidth
-            variant='contained'
-            onClick={handleSidebarToggleSidebar}
-            startIcon={<i className='tabler-plus' />}
-            className='step-4'
-          >
-            {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
-          </Button>
+          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_EVENTO}>
+            <Button
+              fullWidth
+              variant='contained'
+              onClick={handleSidebarToggleSidebar}
+              startIcon={<i className='tabler-plus' />}
+              className='step-4'
+            >
+              {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
+            </Button>
+          </AccionPermisoWrapper>
         </div>
         <div className='is-full p-2'>
-          <Button
-            fullWidth
-            variant='tonal'
-            onClick={handleSidebarToggleSidebarHoliday}
-            startIcon={<i className='tabler-plus' />}
-          >
-            {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
-
-          </Button>
+          <AccionPermisoWrapper accionId={ACTION_IDS.AÑADIR_DIA_FERIADO}>
+            <Button
+              fullWidth
+              variant='tonal'
+              onClick={handleSidebarToggleSidebarHoliday}
+              startIcon={<i className='tabler-plus' />}
+            >
+              {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
+            </Button>
+          </AccionPermisoWrapper>
         </div>
         <Divider className='is-full' />
-      {/*  <AppReactDatepicker
+        {/*  <AppReactDatepicker
           inline
           onChange={date => calendarApi.gotoDate(date)}
           boxProps={{

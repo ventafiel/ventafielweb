@@ -40,6 +40,9 @@ import DialogCreaNewUserTerminal from './DialogCreaNewUserTerminal'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -174,12 +177,13 @@ const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Prop
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
+              <PermisosAcciones
+                submoduloId={SUBMODULE_IDS.USUARIOS_MI_EMPRESA}
                 options={[
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
                     icon: 'tabler-edit text-[22px]',
+                    accionId: ACTION_IDS.MODIFICAR_USUARIO_TERMINAL,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -193,6 +197,7 @@ const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Prop
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
                     icon: 'tabler-trash text-[22px]',
+                    accionId: ACTION_IDS.ELIMINAR_USUARIO_TERMINAL,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -205,7 +210,14 @@ const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Prop
                     }
                   }
                 ]}
-              />
+              >
+                {(filteredOptions) => (
+                  <OptionMenu
+                    iconClassName='text-[22px] text-textSecondary'
+                    options={filteredOptions}
+                  />
+                )}
+              </PermisosAcciones>
             </div>
           </div>
         )
@@ -416,18 +428,22 @@ const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Prop
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Buttonexport data={data} />
-          <Button
-            variant='contained'
-            startIcon={<i className='tabler-plus' />}
-            className='is-full sm:is-auto step-36'
-            onClick={() => {
-              SetNewUSer([])
-              SetViewModal(true)
-            }}
-          >
-            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
-          </Button>
+          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_USUARIOS_TERMINAL}>
+            <Buttonexport data={data} />
+          </AccionPermisoWrapper>
+          <AccionPermisoWrapper accionId={ACTION_IDS.NUEVO_USUARIO_TERMINAL}>
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              className='is-full sm:is-auto step-36'
+              onClick={() => {
+                SetNewUSer([])
+                SetViewModal(true)
+              }}
+            >
+              {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.NuevoUsuario}
+            </Button>
+          </AccionPermisoWrapper>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

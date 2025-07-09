@@ -44,6 +44,9 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { DeleteOperador, GetOperadores } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -162,23 +165,18 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   //TODO: Agregar funcion de editar y eliminar
   const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
-      // columnHelper.accessor('editar', {
-      //   header: '',
-      //   cell: () => 
-      // }),
-
       columnHelper.accessor('Id', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.operadores,
         cell: ({ row }) => (
           <div>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <OptionMenu
-                iconClassName='text-[22px] text-textSecondary'
+              <PermisosAcciones
+                submoduloId={SUBMODULE_IDS.OPERADORES}
                 options={[
                   {
                     text: 'Editar',
                     icon: 'tabler-edit text-[22px]',
+                    accionId: ACTION_IDS.MODIFICAR_OPERARIO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -191,20 +189,25 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                   {
                     text: 'Eliminar',
                     icon: 'tabler-trash text-[22px]',
+                    accionId: ACTION_IDS.ELIMINAR_OPERARIO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
                     menuItemProps: {
                       onClick: () => {
                         EliminarOperador(row.original)
-                        
                       }
                     }
                   }
-                ]}>
-
-              </OptionMenu>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
+                ]}
+              >
+                {(filteredOptions) => (
+                  <OptionMenu
+                    iconClassName='text-[22px] text-textSecondary'
+                    options={filteredOptions}
+                  />
+                )}
+              </PermisosAcciones>
             </div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
               <Typography color='text.primary' className='font-medium'>
@@ -347,31 +350,27 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
               placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.buscar}
               className='is-full sm:is-auto'
             />
-            <Button
-              color='secondary'
-              variant='tonal'
-              startIcon={<i className='tabler-upload' />}
-              className='is-full sm:is-auto'
-            >
-              {TraduccionPages(params)?.botonExportar}
-            </Button>
-            <Button
-              color='primary'
-              startIcon={<i className='tabler-plus' />}
-              variant='contained'
-              className='is-full sm:is-auto'
-              href='Configuracion/AddOperarios'
-            >
-              Crear Operario
-            </Button>
-            {/* <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setAddUserOpen(!addUserOpen)}
-              className='is-full sm:is-auto'
-            >
-              Añadir producto
-            </Button> */}
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_OPERADORES}>
+              <Button
+                color='secondary'
+                variant='tonal'
+                startIcon={<i className='tabler-upload' />}
+                className='is-full sm:is-auto'
+              >
+                {TraduccionPages(params)?.botonExportar}
+              </Button>
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_OPERARIO}>
+              <Button
+                color='primary'
+                startIcon={<i className='tabler-plus' />}
+                variant='contained'
+                className='is-full sm:is-auto'
+                href='Configuracion/AddOperarios'
+              >
+                Crear Operario
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -400,6 +399,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                       )}
                     </th>
                   ))}
+
                 </tr>
               ))}
             </thead>

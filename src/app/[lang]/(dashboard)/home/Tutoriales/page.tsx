@@ -42,7 +42,9 @@ const TutorialPage = () => {
 
   return (
     <>
-      <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
+      <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_HOME}>
+        <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
+      </AccionPermisoWrapper>
       <Grid container spacing={4}>
         <Grid item xs={8.6}>
           <TutorialContent />
@@ -53,13 +55,13 @@ const TutorialPage = () => {
               <VideoList dataPlayList={data} />
             </Grid>
             <Grid item xs={12} className='flex justify-end'>
-              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_LOYALTY}>
+              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_HOME}>
                 <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
               </AccionPermisoWrapper>
             </Grid>
           </Grid>
         </Grid>
-      </Grid >
+      </Grid>
     </>
   )
 }
