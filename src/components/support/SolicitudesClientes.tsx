@@ -17,8 +17,8 @@ import { toast } from 'react-toastify' */
 import CustomTextField from '@core/components/mui/TextField'
 
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
-import type { RequestType } from '@/types/apps/Request'
-import { addsolicitudcliente } from '@/libs/ContactosApi/ContactosRequestApi'
+import type { SupportRequestMappedType } from '@/types/apps/Request'
+import { addsolicitudcliente, editsolicitudcliente } from '@/libs/ContactosApi/ContactosRequestApi'
 import { Grid, InputLabel } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { EditorState, convertToRaw } from 'draft-js'
@@ -30,7 +30,7 @@ type Props = {
   open: boolean
   setOpen: (open: boolean) => void
   titulo: string
-  data?: RequestType
+  data?: SupportRequestMappedType
   updateTable: () => void
 }
 
@@ -54,17 +54,21 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const initialData: RequestType = {
-    productCode: data?.productCode || 0,
-    serviceTypeId: data?.serviceTypeId || 0,
-    cantidad: data?.cantidad || 0,
-    comentary: data?.comentary || '',
-    reference: '',
-    file: []
+  const initialData: SupportRequestMappedType = {
+    SolicitudID: data?.SolicitudID || 0,
+    clienteID: data?.clienteID || valor.clienteId,
+    nombreCliente: data?.nombreCliente || '',
+    empresaID: data?.empresaID || valor.empresaId,
+    titulo: data?.titulo || '',
+    tipoSolicitud: data?.tipoSolicitud || '',
+    fechaSolicitud: data?.fechaSolicitud || new Date().toISOString(),
+    descripcion: data?.descripcion || '',
+    estado: data?.estado || 'Pendiente',
+    adjunto: data?.adjunto || ''
   }
 
   // States
-  const [formData, setFormData] = useState<RequestType>(initialData)
+  const [formData, setFormData] = useState<SupportRequestMappedType>(initialData)
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
   let descripcion = ''
 
@@ -74,49 +78,6 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
     { id: 500, value: 'Solicitud de tarjeta' },
   ])
 
-//   const [productoOptions] = useState<any[]>([
-//     { id: 32, value: TraduccionPages(params).navigation.Fidelizacion },
-//     { id: 33, value: TraduccionPages(params).navigation.GiftCard },
-//     { id: 34, value: TraduccionPages(params).navigation.Sorteo },
-//     { id: 35, value: TraduccionPages(params).navigation.Ofertas },
-//     { id: 36, value: TraduccionPages(params).navigation.Compras },
-//     { id: 37, value: TraduccionPages(params).navigation.Reservaciones },
-//     { id: 38, value: TraduccionPages(params).navigation.Tickets },
-//     { id: 39, value: TraduccionPages(params).navigation.Referimientos },
-//     { id: 40, value: TraduccionPages(params).navigation.Linesacredito },
-//     { id: 41, value: TraduccionPages(params).navigation.CRMModule },
-//   ])
-
-  /* const { getRootProps, getInputProps } = useDropzone({
-    maxFiles: 1,
-    maxSize: 2000000,
-    accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
-    },
-    onDrop: acceptedFiles => {
-      setFormData({ ...formData, file: acceptedFiles.map((file: File) => Object.assign(file)) })
-    },
-    onDropRejected: () => {
-      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-        autoClose: 3000
-      })
-    }
-  }) */
-
-  /* const renderFilePreview = (file: FileProp) => {
-    if (file.type.startsWith('image')) {
-      return <img width={150} height={120} alt={file.name} src={URL.createObjectURL(file as any)} />
-    } else {
-      return <i className='tabler-file-description' />
-    }
-  } */
-
-  /* const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = formData.file
-    const filtered = uploadedFiles?.filter((i: FileProp) => i.name !== file.name)
-
-    setFormData({ ...formData, file: filtered })
-  } */
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -127,54 +88,49 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
       descripcion += `${item.text} \n`
     })
 
-    const params = {
-      clienteID: valor.clienteId, // id real del cliente
-      empresaID: valor.empresaId, // id real de la empresa
-      titulo: formData.reference, // título de la solicitud
-      tipoSolicitud: tipoDeSolicitudOptions.find(option => option.id === formData.serviceTypeId)?.value || '', // nombre del tipo de solicitud
-      fechaSolicitud: new Date().toISOString(),
+    const params: SupportRequestMappedType = {
+      SolicitudID: data?.SolicitudID || 0,
+      clienteID: formData.clienteID,
+      nombreCliente: formData.nombreCliente,
+      empresaID: formData.empresaID,
+      titulo: formData.titulo,
+      tipoSolicitud: formData.tipoSolicitud,
+      fechaSolicitud: formData.fechaSolicitud,
       descripcion: descripcion,
-      estado: 'Pendiente',
-      adjunto: '', // Ajustar si hay adjunto
+      estado: formData.estado,
+      adjunto: formData.adjunto
     }
 
     setOpen(false)
     setCurrentStep(10)
-    await addsolicitudcliente(params)
+
+    if (data) {
+      await editsolicitudcliente(params.SolicitudID,params)
+    } else {
+      await addsolicitudcliente(params)
+    }
+
     setFormData(initialData)
     setDescriptionValue(EditorState.createEmpty())
     updateTable()
   }
 
-  /* const fileList = formData.file?.map((file: FileProp) => (
-    <ListItem key={file.name}>
-      <div className='file-details'>
-        <div className='file-preview'>{renderFilePreview(file)}</div>
-        <div>
-          <Typography className='file-name'>{file.name}</Typography>
-          <Typography className='file-size' variant='body2'>
-            {Math.round(file.size / 100) / 10 > 1000
-              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-          </Typography>
-        </div>
-      </div>
-      <IconButton onClick={() => handleRemoveFile(file)}>
-        <i className='tabler-x text-xl' />
-      </IconButton>
-    </ListItem>
-  )) */
+ 
 
   const handleReset = () => {
     setOpen(false)
     setCurrentStep(10)
     setFormData({
-      productCode: 0,
-      serviceTypeId: 0,
-      cantidad: 0,
-      comentary: '',
-      reference: '',
-      file: []
+      SolicitudID: 0,
+      clienteID: valor.clienteId,
+      nombreCliente: '',
+      empresaID: valor.empresaId,
+      titulo: '',
+      tipoSolicitud: '',
+      fechaSolicitud: new Date().toISOString(),
+      descripcion: '',
+      estado: 'Pendiente',
+      adjunto: ''
     })
   }
 
@@ -207,8 +163,8 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
                 fullWidth
                 className='step-6'
                 placeholder=''
-                value={formData.reference}
-                onChange={e => setFormData({ ...formData, reference: e.target.value })}
+                value={formData.titulo}
+                onChange={e => setFormData({ ...formData, titulo: e.target.value })}
               />
             </Grid>
             <Grid item xs={4}>
@@ -217,36 +173,19 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
                 fullWidth
                 className='step-7'
                 id='Solicitud'
-                value={formData.serviceTypeId}
-                onChange={e => setFormData({ ...formData, serviceTypeId: parseInt(e.target.value) })}
+                value={formData.tipoSolicitud}
+                onChange={e => setFormData({ ...formData, tipoSolicitud: e.target.value })}
                 label={TraduccionPages(params).Support.tipoDeSolicitud}
                 inputProps={{ placeholder: 'Seleccione un tipo de servicio' }}
               >
                 {tipoDeSolicitudOptions.map(option => (
-                  <MenuItem key={option.id} value={option.id}>
+                  <MenuItem key={option.id} value={option.value}>
                     {option.value}
                   </MenuItem>
                 ))}
               </CustomTextField>
             </Grid>
-            {/* <Grid item xs={4}>
-              <CustomTextField
-                select
-                fullWidth
-                className='step-8'
-                id='Producto'
-                value={formData.productCode}
-                onChange={e => setFormData({ ...formData, productCode: parseInt(e.target.value) })}
-                label={TraduccionPages(params).Support.producto}
-                inputProps={{ placeholder: 'seleccionar' }}
-              >
-                {productoOptions.map(option => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.value}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid> */}
+            
           </Grid>
           <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
             {TraduccionPages(params).Support.descripcion}
@@ -257,66 +196,7 @@ const AgregarSolicitud = ({ open, setOpen, titulo, data, updateTable }: Props) =
               onEditorStateChange={data => setDescriptionValue(data)}
             />
           </div>
-          {/* <CustomTextField
-            label='Descripcion'
-            rows={10}
-            multiline
-            fullWidth
-            placeholder=''
-            value={formData.comentary}
-            onChange={e => setFormData({ ...formData, comentary: e.target.value })}
-          /> */}
-          {/* <Grid
-            item
-            xs={12}
-            display='flex'
-            justifyContent='center'
-            alignItems='center'
-            style={{ borderRadius: '20px', border: 'dashed 3px #2F2B3D1F' }}
-          >
-            <div {...getRootProps({ className: 'dropzone' })}>
-              <input {...getInputProps()} />
-              <div className='flex items-center flex-col' style={{ alignItems: 'center', alignContent: 'center' }}>
-                <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                  <i className='tabler-upload' />
-                </Avatar>
-                <Typography variant='h4' className='mbe-2.5'>
-                  Sube tu Imagen Aqui
-                </Typography>
-                <Typography>
-                  Archivos de tipo .png, .jpg, .jpeg y .gif{' '}
-                  <a href='/' onClick={e => handlerVision(e)} className='text-textPrimary no-underline'></a>{' '}
-                </Typography>
-                <br />
-                <Button onClick={e => handlerVision(e)} className='btn-label-primary btn-sm'>
-                  Browse Image
-                </Button>
-                <br />
-              </div>
-            </div>
-            {formData.file?.length ? (
-              <>
-                <List>{fileList}</List>
-              </>
-            ) : null}
-          </Grid> */}
-          {/* <Grid container spacing={6} alignItems='center'>
-            <Grid item xs={10.2}>
-              <CustomTextField
-                label='Adjuntar imagen'
-                fullWidth
-                placeholder='Ningun archivo elegido'
-                value={formData.file}
-                onChange={e => setFormData({ ...formData, file: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={1.8} className='pt-12'>
-              <Button color='primary' variant='tonal' component='label' role={undefined} tabIndex={-1} className='h-9'>
-                Elegir
-                <VisuallyHiddenInput type='file' />
-              </Button>
-            </Grid>
-          </Grid> */}
+          
           <div className='flex justify-end gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>
               {TraduccionPages(params).Support.cancelar}
