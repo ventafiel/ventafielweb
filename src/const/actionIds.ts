@@ -1,14 +1,80 @@
 // IDs de acciones comunes
 export const ACTION_IDS = {
-  //*****Línea de credito*****
-  // Acciones de Clientes
+  //Línea de crédito - Cliente
+  DETALLE_CLIENTE: 64,
+  EDITAR_CLIENTE: 65,
   RECARGA_BALANCE: 66,
   DISMINUIR_BALANCE: 67,
   AJUSTE_CXC: 68,
   REALIZAR_COBRO: 69,
   GENERAR_USUARIO: 70,
-  EDITAR_CLIENTE: 65,
-  DETALLE_CLIENTE: 64,
+  EXPORTAR: 71,
+  CREAR_CLIENTE: 116,
+
+  //Línea de crédito - Reportes
+  REPORTE_POR_TERMINAL: 109,
+  REPORTE_RECARGAS: 110,
+  REPORTE_CIERRE_TURNOS: 111,
+  CALIFICACION_SERVICIOS: 112,
+  REPORTE_CONSUMOS: 113,
+  RESUMEN_CONSUMOS: 114,
+  CONSUMO_LECTURA_GPS: 115,
+
+  // Comprobantes - Inicio
+  IMPRIMIR_FACTURA_PEQUENA: 73,
+  IMPRIMIR_FACTURA_GRANDE: 74,
+  ANULAR_COMPROBANTE: 75,
+  VOUCHER_CREAR_FACTURA: 76,
+
+  //Comprobantes - Secuencia
+  CREAR_NCF: 77,
+  MODIFICAR_NCF: 78,
+  ELIMINAR_NCF: 79,
+  EXPORTAR_NCF: 82,
+
+  //Comprobantes - Cliente Final
+  CREAR_CLIENTE_FINAL: 80,
+
+  // Comprobantes - Tutorial
+  AGREGAR_TUTORIAL: 81,
+
+  //Comprobantes - Reporte de ventas
+  EXPORTAR_3: 83,
+
+  // Tickets
+  ACTIVAR_TICKET: 84,
+  INACTIVAR_TICKET: 85,
+  ANULAR_TICKET: 86,
+
+  // Tickets- Ordenes
+  INACTIVAR_ORDEN: 87,
+  ANULAR_ORDEN: 88,
+  ACTIVAR_TICKETS: 89,
+  VER_TICKETS: 90,
+  EXPORTAR_TICKETS: 91,
+
+  //Tickets - validacion de tickets
+  VALIDAR_TICKETS: 92,
+
+  // Tickets - Auditoria
+  EXPORTAR_AUDITORIA: 96,
+
+  // Tickets - Tutorial
+  AGREGAR_TUTORIAL_TICKETS: 97,
+
+  // Fidelizacion - Cliente
+  EDITAR_CLIENTE_LOYALTY: 98,
+  NUEVO_CLIENTE_LOYALTY: 99,
+  EXPORTAR_LOYALTY: 100,
+
+  //Fidelizacion - Reportes
+  ELIMINAR_CATEGORIA_CONTENIDO: 101,
+  EDITAR_CATEGORIA_CONTENIDO: 102,
+  CREAR_CONTENIDO_CATEGORIA: 103,
+  EXPORTAR_REPORTES_LOYALTY: 104,
+
+  // Fidelizacion - Tutorial
+  AGREGAR_TUTORIAL_LOYALTY: 105,
 
   // Acciones de Tutorials
   VER_TUTORIAL: 73,
@@ -26,18 +92,11 @@ export const ACTION_IDS = {
   EDITAR: 81,
   ELIMINAR: 82,
   VER: 83,
-  EXPORTAR: 71,
   IMPORTAR: 85,
 
   // Acciones de reportes
   GENERAR_REPORTE: 86,
   DESCARGAR_REPORTE: 87,
-
-  //Comprobantes - Secuencia
-  CREAR_NCF: 77,
-  MODIFICAR_NCF: 78,
-  ELIMINAR_NCF: 79,
-  EXPORTAR_NCF: 82,
 
   // ***** Autorizaciones *****
   AGREGAR_NUEVO_USUARIO_AUTORIZACIONES: 117,
@@ -70,12 +129,6 @@ export const ACTION_IDS = {
   CREAR_ZONA: 128,
   EXPORTAR_ZONAS: 129,
 
-  // ***** Tutoriales *****
-  AGREGAR_TUTORIAL_TICKETS: 130,
-  AGREGAR_TUTORIAL_OFFERS: 180,
-  AGREGAR_TUTORIAL_HOME: 130,
-  AGREGAR_TUTORIAL_RESERVACIONES: 130,
-
   // ***** Usuarios E-Commerce *****
   CREAR_USUARIO_ECOMMERCE: 131,
   EXPORTAR_USUARIOS_ECOMMERCE: 132,
@@ -102,8 +155,6 @@ export const ACTION_IDS = {
   EDITAR_CONTENIDO: 175,
   ELIMINAR_CONTENIDO: 176,
   CREAR_CONTENIDO: 177,
-  EDITAR_CATEGORIA_CONTENIDO: 178,
-  ELIMINAR_CATEGORIA_CONTENIDO: 179,
 
   // ***** Sucursales *****
   NUEVA_SUCURSAL: 181,
@@ -160,7 +211,7 @@ export const ACTION_IDS = {
 
 // Nombres de acciones comunes
 export const ACTION_NAMES = {
-  RECARGA_BALANCE: 'Rv                       ecarga Balance',
+  RECARGA_BALANCE: 'Recarga Balance',
   DISMINUIR_BALANCE: 'Disminuir Balance',
   AJUSTE_CXC: 'Ajuste Cuenta por Cobrar',
   REALIZAR_COBRO: 'Realizar Cobro',
@@ -198,5 +249,18 @@ export const SUBMODULE_IDS = {
   USUARIOS_MI_EMPRESA: 51,
   ESTADO_CUENTA: 50,
   TERMINALES: 52,
-  TUTORIALES_MYCOMPANY: 105
+  TUTORIALES_MYCOMPANY: 105,
+  TICKETS_TUTORIALES: 112,
+  LOYALTY_CLIENTES: 60,
+  LOYALTY_REPORTES: 61,
+  LOYALTY_TUTORIALES: 108,
+  NCF_SECUENCIAS: 55,
+  CLIENTE_FINAL: 57,
+  COMPROBANTES_VENTAS: 56,
+  TICKETS_MAIN: 75,
+  TICKETS_ORDEN: 77,
+  TICKETS_VERIFICACION: 78,
+  TICKETS_AUDITORIA: 80,
+  TICKETS_CLIENTES: 125,
+  REPORTES_LC: 126
 } as const
