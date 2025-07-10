@@ -86,6 +86,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   // Acciones disponibles para el submódulo/acceso en edición
   const [acciones, setAcciones] = useState<Acciones[]>([])
 
+  // Check para seleccionar/desmarcar todos los checkboxes de accesos
+  const [handleSelectAllCheckbox, setHandleSelectAllCheckbox] = useState<boolean>(false)
+
 
   // Accesos base (Ver, Modificar, Crear, Eliminar, Exportar)
   const [accesos] = useState<Accesos[]>(
@@ -307,6 +310,29 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       setEditingSubmodulo(null);
     }
   }, [openAcciones])
+
+  // useEffect para marcar/desnmarcar todos los checkboxes de accesos
+  useEffect(() => {
+    if (nrSubmodulos.length > 0) {
+      setNrSubmodulos(prev =>
+        prev.map(submodulo => {
+          return {
+            ...submodulo,
+            accesos: submodulo.accesos.map(acceso => {
+              return {
+                ...acceso,
+                isActive: handleSelectAllCheckbox,
+                acciones: acceso.acciones.map(accion => ({
+                  ...accion,
+                  isActive: handleSelectAllCheckbox
+                }))
+              };
+            })
+          };
+        })
+      );
+    }
+  }, [handleSelectAllCheckbox])
 
   /**
    * handleCheckbox
@@ -781,9 +807,22 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
             </Box>
             {/* Tabla de submódulos y accesos */}
             <Box mb={3}>
-              <Typography variant="subtitle1" gutterBottom>
-                Acceso de {newRole.nombre}
-              </Typography>
+              <Box display="flex" justifyContent="space-between" alignItems="center">
+                <Typography variant="subtitle1" gutterBottom>
+                  Acceso de {newRole.nombre}
+                </Typography>
+                <Box display="flex" alignItems="center" gap={1}>
+                  <Checkbox
+                    value={handleSelectAllCheckbox}
+                    onChange={() => { setHandleSelectAllCheckbox(!handleSelectAllCheckbox) }}
+                    checked={handleSelectAllCheckbox}
+                  />
+                  <Typography variant="subtitle1">
+                    {handleSelectAllCheckbox ? 'Deseleccionar todo' : 'Seleccionar todo'}
+                  </Typography>
+                </Box>
+              </Box>
+
               <Table>
                 <TableHead>
                   <TableRow>
@@ -812,7 +851,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                               }}
                             >
                               <Checkbox
-                                size="small"
                                 checked={nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive || false}
                                 onChange={() => {
                                   //const submoduloActual = nrSubmodulos.find(s => s.submoduloid === row.submoduloid);
@@ -826,7 +864,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                                   /*if (!accesoActual && row.accionesDtos && row.accionesDtos.length > 0) {
                                     // Buscar el acceso específico
                                     const accionesExistentes = submoduloActual?.accesos.find(a => a.accesoid === acceso.accesoid)?.acciones;
-
+  
                                     const accionesParaDialogo = (accionesExistentes && accionesExistentes.length > 0 && accionesExistentes.some(ac => ac.isActive))
                                       ? accionesExistentes
                                       : row.accionesDtos.filter(accion => accion.accesoid === acceso.accesoid).map(accion => ({
@@ -834,7 +872,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                                         permisoid: 0,
                                         isActive: false,
                                       }));
-
+  
                                     setAcciones(accionesParaDialogo);
                                     setEditingSubmodulo({ submoduloid: row.submoduloid, accesoid: acceso.accesoid });
                                     setOpenAcciones(true)
