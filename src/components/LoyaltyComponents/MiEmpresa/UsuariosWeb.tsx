@@ -94,12 +94,12 @@ const UsuariosWeb = () => {
           </Button>
         </Box>
         <CustomTabPanel value={value} index={0}>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_REFERRAL}>
+          <AccionPermisoWrapper accionId={ACTION_IDS.LISTA_DE_USUARIOS}>
             <UsersList />
           </AccionPermisoWrapper>
         </CustomTabPanel>
         <CustomTabPanel value={value} index={1}>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_REFERRAL}>
+          <AccionPermisoWrapper accionId={ACTION_IDS.ROLES_Y_PERMISOS}>
             <RolesList />
           </AccionPermisoWrapper>
         </CustomTabPanel>
