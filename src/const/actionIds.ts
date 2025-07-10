@@ -216,18 +216,6 @@ export const ACTION_IDS = {
   NUEVO_USUARIO_TERMINAL: 210
 } as const
 
-// Nombres de acciones comunes
-export const ACTION_NAMES = {
-  RECARGA_BALANCE: 'Recarga Balance',
-  DISMINUIR_BALANCE: 'Disminuir Balance',
-  AJUSTE_CXC: 'Ajuste Cuenta por Cobrar',
-  REALIZAR_COBRO: 'Realizar Cobro',
-  GENERAR_USUARIO: 'Generar Usuario',
-  EDITAR_CLIENTE: 'Editar',
-  DETALLE_CLIENTE: 'Detalle Cliente',
-  CREAR_CLIENTE: 'Crear Cliente'
-} as const
-
 // IDs de submodulos comunes
 export const SUBMODULE_IDS = {
   TUTORIALS: 149,
