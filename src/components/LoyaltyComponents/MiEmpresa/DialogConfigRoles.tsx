@@ -331,8 +331,30 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           };
         })
       );
+    } else if (!isEdit && nrSubmodulos.length === 0 && submodulos.length > 0) {
+      console.log(submodulos, nrSubmodulos)
+      setNrSubmodulos(() =>
+        submodulos.map(submodulo => {
+          return {
+            submoduloid: submodulo.submoduloid,
+            nombre: submodulo.nombre ?? '',
+            accesos: accesos.map(acceso => {
+              return {
+                ...acceso,
+                isActive: handleSelectAllCheckbox,
+                acciones: (submodulo.accionesDtos || [])
+                  .filter(dto => dto.accesoid === acceso.accesoid)
+                  .map(accion => ({
+                    ...accion,
+                    isActive: handleSelectAllCheckbox
+                  }))
+              };
+            })
+          };
+        })
+      );
     }
-  }, [handleSelectAllCheckbox])
+  }, [handleSelectAllCheckbox, submodulos])
 
   /**
    * handleCheckbox
