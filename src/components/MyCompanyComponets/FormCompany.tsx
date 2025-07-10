@@ -164,19 +164,33 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
       ? settings.primaryColor ?? PrimaryColorConfig[0].main 
       : PrimaryColorConfig[0].main
   )
+  
+  const [inputValue, setInputValue] = useState(debouncedColor)
 
-  useDebounce(() => handleChange('primaryColor', debouncedColor), 200, [debouncedColor])
+  useDebounce(() => {
+    if (/^#([0-9A-Fa-f]{6})$/.test(inputValue)) {
+      setDebouncedColor(inputValue)
+      handleChange('primaryColor', inputValue)
+    }
+  }, 2000, [inputValue])
+
+  useEffect(() => {
+    setInputValue(debouncedColor)
+  }, [debouncedColor])
 
   return (
     <>
       <HexColorPicker
         color={debouncedColor}
-        onChange={setDebouncedColor}
+        onChange={color => {
+          setDebouncedColor(color)
+          setInputValue(color)
+        }}
       />
       <HexColorInput
         className={styles.colorInput}
-        color={debouncedColor}
-        onChange={setDebouncedColor}
+        color={inputValue}
+        onChange={setInputValue}
         prefixed
         placeholder='Type a color'
       />
