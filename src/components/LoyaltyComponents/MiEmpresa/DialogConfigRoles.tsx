@@ -308,6 +308,54 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }
   }, [openAcciones])
 
+<<<<<<< HEAD
+=======
+  // useEffect para marcar/desnmarcar todos los checkboxes de accesos
+  useEffect(() => {
+    if (nrSubmodulos.length > 0) {
+      setNrSubmodulos(prev =>
+        prev.map(submodulo => {
+          return {
+            ...submodulo,
+            accesos: submodulo.accesos.map(acceso => {
+              return {
+                ...acceso,
+                isActive: handleSelectAllCheckbox,
+                acciones: acceso.acciones.map(accion => ({
+                  ...accion,
+                  isActive: handleSelectAllCheckbox
+                }))
+              };
+            })
+          };
+        })
+      );
+    } else if (!isEdit && nrSubmodulos.length === 0 && submodulos.length > 0) {
+      console.log(submodulos, nrSubmodulos)
+      setNrSubmodulos(() =>
+        submodulos.map(submodulo => {
+          return {
+            submoduloid: submodulo.submoduloid,
+            nombre: submodulo.nombre ?? '',
+            accesos: accesos.map(acceso => {
+              return {
+                ...acceso,
+                isActive: handleSelectAllCheckbox,
+                acciones: (submodulo.accionesDtos || [])
+                  .filter(dto => dto.accesoid === acceso.accesoid)
+                  .map(accion => ({
+                    ...accion,
+                    isActive: handleSelectAllCheckbox
+                  }))
+              };
+            })
+          };
+        })
+      );
+    }
+  }, [handleSelectAllCheckbox, submodulos])
+
+>>>>>>> 8db446e9 (Select All 2)
   /**
    * handleCheckbox
    * Maneja el check/uncheck de un acceso para un submódulo.
