@@ -58,7 +58,19 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
     Precio: data?.Precio || 0
   };
 
-  const [formData, setFormData] = useState<ServiciosTypes>(initialData);
+  const getInitialData = () => ({
+    editar: '',
+    Id: 0,
+    Empresaid: infoUSer.empresaId,
+    Nombre: '',
+    Descripcion: '',
+    Duracion: 0,
+    Unidad: '',
+    FechaCreacion: '',
+    Precio: 0
+  });
+
+  const [formData, setFormData] = useState<ServiciosTypes>(getInitialData());
 
   const handlerSubmite = async () => {
     const datosAEnviar = {
@@ -76,9 +88,8 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
         await CreateServices(datosAEnviar).then((res) => {
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
-
             setRefresh(true)
-
+            setFormData(getInitialData()); // Limpia el formulario después de crear
             setOpen(false);
           } else {
             setAlert({ message: res, severity: 'error' });
