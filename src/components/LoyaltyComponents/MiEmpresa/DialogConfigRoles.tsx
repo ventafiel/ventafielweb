@@ -313,7 +313,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
   // useEffect para marcar/desnmarcar todos los checkboxes de accesos
   useEffect(() => {
-    if (nrSubmodulos.length > 0) {
+    if (nrSubmodulos.length > 0 && isEdit) {
       setNrSubmodulos(prev =>
         prev.map(submodulo => {
           return {
@@ -331,7 +331,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
           };
         })
       );
-    } else if (!isEdit && nrSubmodulos.length === 0 && submodulos.length > 0) {
+    } else if (!isEdit && submodulos.length > 0) {
       console.log(submodulos, nrSubmodulos)
       setNrSubmodulos(() =>
         submodulos.map(submodulo => {
@@ -414,6 +414,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       const found = modulos.find(modulo => modulo.moduloid == currentModule)
 
       if (found) {
+        setHandleSelectAllCheckbox(false)
+
         const opciones = Array.isArray(found.opcionesDto)
           ? found.opcionesDto
           : [found.opcionesDto]
