@@ -82,3 +82,29 @@ export const CancelSolicitud = async params => {
     throw new Error(error)
   }
 }
+
+export const postEnviarATennos = async params => {
+  const token = await getToken()
+  let formData = new FormData()
+
+  // Campos mínimos requeridos para enviar a tennos
+  formData.append('ClientCode', params.ClientCode)
+  formData.append('companyCode', params.companyCode)
+  formData.append('contactCode', params.contactCode)
+  formData.append('serviceTypeId', params.serviceTypeId)
+  
+
+  try {
+    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/Ventafiel/NewSolicitud`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: formData
+    })
+    
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
