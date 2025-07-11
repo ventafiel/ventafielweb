@@ -68,6 +68,7 @@ import type { SupportRequestMappedType } from '@/types/apps/Request'
 
 import tableStyles from '@core/styles/table.module.css'
 import { getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
+import { postEnviarATennos } from '@/libs/ContactosApi/SolicitudRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -304,7 +305,18 @@ const TableSupport = () => {
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',
                       onClick: async () => {
-                        // falta la api
+                        try {
+                          await postEnviarATennos({
+                            ClientCode: row.original.clienteID,
+                            companyCode: row.original.empresaID,
+                            contactCode: row.original.SolicitudID, 
+                            serviceTypeId: row.original.tipoSolicitud
+                          });
+                          setAlert({ message: 'Solicitud enviada a tennos correctamente', severity: 'success' });
+                          getData();
+                        } catch (error) {
+                          setAlert({ message: 'Error al enviar a tennos', severity: 'error' });
+                        }
                       }
                     }
                   }
