@@ -116,3 +116,17 @@ export const editsolicitudcliente = async (solicitudID, solicitud) => {
     throw new Error(error);
   }
 }
+
+export const cancelsolicitudcliente = async (id) => {
+  try {
+    const response = await fetch(`${SoporteApI}/Soporte/cancelsolicitudcliente?id=${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    return response.json();
+  } catch (error) {
+    throw new Error(error);
+  }
+}

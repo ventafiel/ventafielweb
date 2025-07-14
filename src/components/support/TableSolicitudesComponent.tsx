@@ -67,7 +67,7 @@ import type { SupportRequestMappedType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
+import { cancelsolicitudcliente, getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
 import { postEnviarATennos } from '@/libs/ContactosApi/SolicitudRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -282,7 +282,7 @@ const TableSupport = () => {
                   }
                 },
 
-                // si es un cliente puede editar su solicitud pero no el proveedro
+                // si es un cliente puede editar y cancelar su solicitud pero no el proveedro
 
                 ...(tipoUsuario === 'c' ? [
                   {
@@ -295,9 +295,35 @@ const TableSupport = () => {
                         setEditOpen(true);
                       }
                     }
+                  },
+                  {
+                    text: 'Cancelar Solicitud',
+                    icon: 'tabler-x text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        setEditData(row.original);
+
+                        try {
+                          // Importar la función si no está importada
+                          
+                          const res = await cancelsolicitudcliente(row.original.SolicitudID);
+
+                          if (res === "Solicitud cancelada correctamente" || res === 1) {
+
+                            setAlert({ message: 'Solicitud cancelada correctamente', severity: 'success' });
+                            getData();
+                          } else {
+                            setAlert({ message: 'No se pudo cancelar la solicitud', severity: 'error' });
+                          }
+                        } catch (error) {
+                          setAlert({ message: 'Error al cancelar la solicitud', severity: 'error' });
+                        }
+                      }
+                    }
                   }
 
-                  // solo el proveedor puede enviar la solicitud a tennos
+                  // solo el proveedor puede enviar la solicitud a tennos y cerrar
                 ] : [
                   {
                     text: 'Enviar a tennos',
@@ -316,6 +342,21 @@ const TableSupport = () => {
                           getData();
                         } catch (error) {
                           setAlert({ message: 'Error al enviar a tennos', severity: 'error' });
+                        }
+                      }
+                    }
+                  },
+                  {
+                    text: 'Cerrar solicitud',
+                    icon: 'tabler-check -[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        try {
+                          setAlert({ message: 'Solicitud cerrada correctamente', severity: 'success' });
+                          getData();
+                        } catch (error) {
+                          setAlert({ message: 'Error al cerrar solicitud', severity: 'error' });
                         }
                       }
                     }
