@@ -11,6 +11,7 @@ export type moduloDTO = {
 export type opcionesDto = {
   submoduloid: number
   nombre?: string
+  moduloid?: number
   accionesDtos: Acciones[]
 }
 
@@ -45,6 +46,7 @@ export type Submodulos = {
   submoduloid: number
   nombre: string
   accesos: Accesos[]
+  moduloid?: number
 }
 
 export type ModulosPermiso = {
