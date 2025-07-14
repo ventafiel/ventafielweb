@@ -86,8 +86,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   // Acciones disponibles para el submódulo/acceso en edición
   const [acciones, setAcciones] = useState<Acciones[]>([])
 
-  // Check para seleccionar/desmarcar todos los checkboxes de accesos
-  const [handleSelectAllCheckbox, setHandleSelectAllCheckbox] = useState<boolean>(false)
+  // Elimina el estado handleSelectAllCheckbox
+  // const [handleSelectAllCheckbox, setHandleSelectAllCheckbox] = useState<boolean>(false)
 
 
   // Accesos base (Ver, Modificar, Crear, Eliminar, Exportar)
@@ -312,19 +312,62 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }
   }, [openAcciones])
 
-  // Manejar el selectAll de accesos del módulo actual
+  // Nueva función para seleccionar/deseleccionar todos los accesos del módulo actual
   const handleSelectAll = (checked: boolean) => {
-    if (!isEdit) {
-      setNrSubmodulos(prev => {
+    setNrSubmodulos(prev => {
+      if (isEdit) {
+        // Submódulos del módulo actual
+        const allCurrentModuleSubs = submodulos.filter(s => s.moduloid === currentModule);
+
+
+        // Los que ya existen en nrSubmodulos
+        const existentes = prev.filter(s => s.moduloid === currentModule).map(submodulo => ({
+          ...submodulo,
+          accesos: submodulo.accesos.map(acceso => ({
+            ...acceso,
+            isActive: checked,
+            acciones: acceso.acciones.map(accion => ({
+              ...accion,
+              isActive: checked
+            }))
+          }))
+        }));
+
+
+        // Los que no existen en nrSubmodulos
+        const existentesIds = new Set(existentes.map(s => s.submoduloid));
+
+        const nuevos = allCurrentModuleSubs
+          .filter(submodulo => !existentesIds.has(submodulo.submoduloid))
+          .map(submodulo => ({
+            moduloid: submodulo.moduloid,
+            submoduloid: submodulo.submoduloid,
+            nombre: submodulo.nombre ?? '',
+            accesos: accesos.map(acceso => ({
+              ...acceso,
+              isActive: checked,
+              acciones: (submodulo.accionesDtos || [])
+                .filter(dto => dto.accesoid === acceso.accesoid)
+                .map(accion => ({
+                  ...accion,
+                  isActive: checked
+                }))
+            }))
+          }));
+
+
         // Mantener submódulos de otros módulos
         const otrosModulos = prev.filter(sub => sub.moduloid !== currentModule);
 
 
-        // Actualizar o crear submódulos solo del módulo actual
+        return [...otrosModulos, ...existentes, ...nuevos];
+      } else {
+        // En creación, actualiza o crea submódulos del módulo actual a partir de submodulos
+        const otrosModulos = prev.filter(sub => sub.moduloid !== currentModule);
+
         const submodulosActualizados = submodulos
           .filter(submodulo => submodulo.moduloid === currentModule)
           .map(submodulo => {
-            // Buscar si ya existe en el estado
             const existente = prev.find(s => s.submoduloid === submodulo.submoduloid);
 
             if (existente) {
@@ -360,11 +403,20 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
 
         return [...otrosModulos, ...submodulosActualizados];
-      });
-      setHandleSelectAllCheckbox(checked);
-    } else {
-    }
+      }
+    });
   };
+
+  // Calcula dinámicamente si el checkbox de seleccionar todo debe estar marcado
+  const isAllSelected = (() => {
+    const submods = nrSubmodulos.filter(s => s.moduloid === currentModule);
+
+    if (submods.length === 0) return false;
+
+    return submods.every(submodulo =>
+      submodulo.accesos.every(acceso => acceso.isActive)
+    );
+  })();
 
   /**
    * handleCheckbox
@@ -425,7 +477,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       const found = modulos.find(modulo => modulo.moduloid == currentModule)
 
       if (found) {
-        setHandleSelectAllCheckbox(false)
+        // setHandleSelectAllCheckbox(false) // Eliminado
 
         const opciones = Array.isArray(found.opcionesDto)
           ? found.opcionesDto
@@ -632,14 +684,10 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         delPermisos: deletedPermisoids
       }).then(() => {
         refrescarModulosSesion()
-        setNrSubmodulos([])
-        setHandleSelectAllCheckbox(false)
         handleClose()
       })
     } catch (error) {
       refrescarModulosSesion()
-      setNrSubmodulos([])
-      setHandleSelectAllCheckbox(false)
       handleClose()
 
       // Poner alert de muiii
@@ -691,7 +739,15 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         permisosMap.forEach((permisos, key) => {
           const [submoduloid, accesoid] = key.split('-').map(Number);
 
-          const submoduloInfo = modulos.flatMap(m => Array.isArray(m.opcionesDto) ? m.opcionesDto : (m.opcionesDto ? [m.opcionesDto] : [])).find(s => s.submoduloid === submoduloid);
+
+          // El problema es que al hacer flatMap sobre m.opcionesDto, se pierden las referencias al moduloid original.
+          // Para mantener el moduloid, se debe mapear cada submódulo junto con el moduloid de su módulo padre.
+          const submoduloInfo = modulos
+            .flatMap(m =>
+              (Array.isArray(m.opcionesDto) ? m.opcionesDto : (m.opcionesDto ? [m.opcionesDto] : []))
+                .map(s => ({ ...s, moduloid: m.moduloid }))
+            )
+            .find(s => s.submoduloid === submoduloid);
 
 
           if (!submoduloInfo) return;
@@ -727,6 +783,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                 if (a.accesoid === accesoid) {
                   return {
                     ...a,
+                    moduloid: submoduloInfo.moduloid,
                     isActive: true,
                     permisoid: permisoidAcceso,
                     acciones: accionesMapeadas
@@ -736,6 +793,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
                 return {
                   ...a,
+                  moduloid: submoduloInfo.moduloid,
                   isActive: false,
                   permisoid: 0,
                   acciones: accionesParaEsteAcceso.map((acc: Acciones) => ({ ...acc, isActive: false, permisoid: 0 }))
@@ -750,6 +808,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
               if (a.accesoid === accesoid) {
                 return {
                   ...a,
+                  moduloid: submoduloInfo.moduloid,
                   isActive: true,
                   permisoid: permisoidAcceso,
                   acciones: accionesMapeadas
@@ -786,7 +845,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         open={openAcciones}
         handleClose={() => {
           setOpenAcciones(false)
-          setHandleSelectAllCheckbox(false)
+
+          // setHandleSelectAllCheckbox(false) // Eliminado
         }}
         acciones={acciones}
         setAcciones={(e) => {
@@ -797,7 +857,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       <Dialog onClose={handleClose} open={open} maxWidth="md" fullWidth sx={{ '& .MuiDialog-paper': { overflowX: 'hidden' } }}>
         <DialogTitle>
           <Typography variant="h4" align="center">
-            Agregar nuevo rol
+            {isEdit ? 'Editar rol' : 'Agregar nuevo rol'}
           </Typography>
           <DialogCloseButton onClick={handleClose} />
         </DialogTitle>
@@ -862,17 +922,11 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                 </Typography>
                 <Box display="flex" alignItems="center" gap={1}>
                   <Checkbox
-                    value={handleSelectAllCheckbox}
+                    checked={isAllSelected}
                     onChange={e => handleSelectAll(e.target.checked)}
-                    checked={
-                      (!isEdit) ?
-                        submodulos.length > 0 && submodulos.every(row => accesos.every(acceso => nrSubmodulos.find(s => s.submoduloid === row.submoduloid)?.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive))
-                        :
-                        nrSubmodulos.length > 0 && nrSubmodulos.every(row => accesos.every(acceso => row.accesos.find(a => a.accesoid === acceso.accesoid)?.isActive))
-                    }
                   />
                   <Typography variant="subtitle1">
-                    {handleSelectAllCheckbox ? 'Deseleccionar todo' : 'Seleccionar todo'}
+                    {isAllSelected ? 'Deseleccionar todo' : 'Seleccionar todo'}
                   </Typography>
                 </Box>
               </Box>
