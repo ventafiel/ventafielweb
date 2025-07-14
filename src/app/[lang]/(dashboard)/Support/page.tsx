@@ -1,3 +1,13 @@
+/**
+ * Página de soporte (Support)
+ *
+ * Este componente determina el tipo de usuario (cliente o proveedor) leyendo el valor 'tipoUsuariO' desde localStorage.
+ * Dependiendo del tipo:
+ *   - Si el usuario es un cliente ('c'), se muestra la tabla de solicitudes del cliente (TableSolicitudesComponent).
+ *   - Si el usuario es proveedor (cualquier otro valor), se muestra la página de solicitudes para proveedores (SolicitudesProveedoresPage).
+ *
+ * El valor de 'tipoUsuariO' se obtiene de localStorage bajo la clave 'Values', que debe ser un objeto JSON con la propiedad 'tipoUsuariO'.
+ */
 'use client'
 
 import SolicitudesProveedoresPage from '@/components/support/SolicitudesProveedor'

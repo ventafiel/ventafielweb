@@ -68,6 +68,7 @@ import type { SupportRequestMappedType } from '@/types/apps/Request'
 
 import tableStyles from '@core/styles/table.module.css'
 import { getsolicitudescliente } from '@/libs/ContactosApi/ContactosRequestApi'
+import { postEnviarATennos } from '@/libs/ContactosApi/SolicitudRequestApi'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -75,6 +76,7 @@ import { Alert } from '@mui/material'
 import ButtonCrear2 from './ButtonCrear2'
 import SolicitudesClientesEditDrawer from './SolicitudesClientesEditDrawer'
 import OptionMenu from '@/@core/components/option-menu'
+import DetallesSolicitud from './DetallesSolicitud'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -135,6 +137,7 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const tipoUsuario = valor.tipoUsuariO
   const params = useParams()
 
   const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.ultimoMes)
@@ -151,6 +154,8 @@ const TableSupport = () => {
 
   const [editOpen, setEditOpen] = useState(false)
   const [editData, setEditData] = useState<SupportRequestMappedType>()
+  const [viewDialogOpen, setViewDialogOpen] = useState(false)
+  const [viewData, setViewData] = useState<SupportRequestMappedType | null>(null)
 
   
 
@@ -266,17 +271,56 @@ const TableSupport = () => {
               tourClass='step-18'
               options={[
                 {
-                  text: 'Editar Contenido',
-                  icon: 'tabler-edit text-[22px]',
+                  text: 'Ver detalles',
+                  icon: 'tabler-eye text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      setEditData(row.original);
-                      setEditOpen(true);
+                      setViewData(row.original);
+                      setViewDialogOpen(true);
                     }
                   }
-                }
-                
+                },
+
+                // si es un cliente puede editar su solicitud pero no el proveedro
+
+                ...(tipoUsuario === 'c' ? [
+                  {
+                    text: 'Editar Contenido',
+                    icon: 'tabler-edit text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        setEditData(row.original);
+                        setEditOpen(true);
+                      }
+                    }
+                  }
+
+                  // solo el proveedor puede enviar la solicitud a tennos
+                ] : [
+                  {
+                    text: 'Enviar a tennos',
+                    icon: 'tabler-check -[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        try {
+                          await postEnviarATennos({
+                            ClientCode: row.original.clienteID,
+                            companyCode: row.original.empresaID,
+                            contactCode: row.original.SolicitudID, 
+                            serviceTypeId: row.original.tipoSolicitud
+                          });
+                          setAlert({ message: 'Solicitud enviada a tennos correctamente', severity: 'success' });
+                          getData();
+                        } catch (error) {
+                          setAlert({ message: 'Error al enviar a tennos', severity: 'error' });
+                        }
+                      }
+                    }
+                  }
+                ])
               ]}
             />
           </div>
@@ -543,6 +587,7 @@ const TableSupport = () => {
         />
       </Card>
       <SolicitudesClientesEditDrawer open={editOpen} setOpen={setEditOpen} data={editData} updateTable={updateTable} />
+      <DetallesSolicitud open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} data={viewData} />
     </>
 
   )
