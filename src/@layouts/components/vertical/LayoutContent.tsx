@@ -43,7 +43,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
   const datos = JSON.parse(window.localStorage.getItem('Values')!)
 
   const VerificarMenu = (Path: string) => {
-    return modulos.some((item: any) => Path.includes(item.link))
+    return modulos?.some((item: any) => Path.includes(item.link))
   }
 
   const verificacionSubmodulo = (path: string) => {
