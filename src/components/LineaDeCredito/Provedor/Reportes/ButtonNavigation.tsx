@@ -80,18 +80,12 @@ export default function ButtonNavigation({ tabContentList }: props) {
                                     onSelect={handleDropdownSelect}
                                 />
                             </AccionPermisoWrapper>
+                            <Tab value='ReporteRecargas' label='Reporte de recargas' className='ml-2 mr-2' />
 
-                            <AccionPermisoWrapper accionId={ACTION_IDS.REPORTE_RECARGAS}>
-                                <Tab value='ReporteRecargas' label='Reporte de recargas' className='ml-2 mr-2' />
-                            </AccionPermisoWrapper>
+                            <Tab value='ReporteCierreDeTurno' label='Reporte de Cierre de Turno' className='ml-2 mr-2' />
 
-                            <AccionPermisoWrapper accionId={ACTION_IDS.REPORTE_CIERRE_TURNOS}>
-                                <Tab value='ReporteCierreDeTurno' label='Reporte de Cierre de Turno' className='ml-2 mr-2' />
-                            </AccionPermisoWrapper>
+                            <Tab value='CalificacionServicio' label='Calificación de Servicios' className='mr-2' />
 
-                            <AccionPermisoWrapper accionId={ACTION_IDS.CALIFICACION_SERVICIOS}>
-                                <Tab value='CalificacionServicio' label='Calificación de Servicios' className='mr-2' />
-                            </AccionPermisoWrapper>
                         </CustomTabList>
                     </Grid>
                     <Grid item xs={12}>

@@ -133,7 +133,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             valuesData = { ...valueRequest, imageURL: 'https://nyc3.digitaloceanspaces.com/imagenesventalfiel/e06a6357-0559-45b7-86b3-80e7b6471869.png' };
           }
 
-          localStorage.setItem('Values', JSON.stringify(valuesData))
+          localStorage.setItem('Values', JSON.stringify(Type === 'v' ? valuesData : valueRequest))
           localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
           localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
 
