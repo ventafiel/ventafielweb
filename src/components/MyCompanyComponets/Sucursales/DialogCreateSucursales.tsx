@@ -125,13 +125,13 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
 const handleInputChange = (field: keyof Sucursales, value: string | number) => {
   if (field === 'pais') {
     // Busca el país seleccionado
-    const selectedCountry = countryOptions.find(option => option.countryId === value);
+    const selectedCountry = countryOptions.find(option => option.countryId === Number(value));
     
     setData(prevData => ({
       ...prevData,
       pais: String(value),
-      currencyCode: selectedCountry?.currencyCode || '', // setea la moneda por defecto
-      estado: '', // limpia estado y ciudad si cambias de país
+      currencyCode: selectedCountry?.currencyCode || '', 
+      estado: '', 
       ciudad: ''
     }));
   } else {
@@ -194,7 +194,9 @@ useEffect(() => {
     InsertNewSucursal(data)
       .then(response => {
         setAlert({ message: response, severity: 'success' })
+
         Refrescardata()
+        
         window.location.reload()
 
         onClose()

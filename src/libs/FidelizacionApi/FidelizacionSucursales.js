@@ -25,6 +25,7 @@ export const InsertNewSucursal = async params => {
         empresaid: params.empresaid,
         nombre: params.nombre,
         nuevornc: params.nuevornc,
+        CurrencycurrencyCode: params.currencyCode,
         realrnc: params.realrnc,
         direccion1: params.direccion1,
         direccion2: params.direccion2,
