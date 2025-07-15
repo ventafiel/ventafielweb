@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, Checkbox, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -10,8 +10,8 @@ import { fuzzyFilter } from '../GiftCards/GiftcardsTable/ConsumoGiftcardTable'
 import type { MisReferidosType } from '@/types/apps/MisReferidosType/MisReferidosType'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
-import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
 import CreateRefDialog from './CreateRefDialog'
+import OptionMenu from '@/@core/components/option-menu'
 
 
 
@@ -39,28 +39,29 @@ const TableMisReferidos = () => {
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
-            {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
+            columnHelper.accessor('action', {
+                header: 'Action',
                 cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
+                  <div className='flex items-center'>
+                    <OptionMenu
+                      iconClassName='text-[22px] text-textSecondary'
+                      options={[
+                        {
+                          text: 'Ver detalles',
+                          icon: 'tabler-edit text-[22px]',
+                          menuItemProps: {
+                            className: 'flex items-center gap-2 text-textSecondary',
+                            onClick: async () => {
+                              (row.original, 1)
+                            }
+                          }
+                        },
+                      ]}
                     />
-                )
-            },
+                  </div>
+                ),
+                enableSorting: false
+              }),
 
             columnHelper.accessor('referido', {
                 header: 'Numero',
@@ -192,7 +193,7 @@ const TableMisReferidos = () => {
             setLoading(true)
             setError(null)
             
-            const response = await GetMisReferidos(params.empresaId)
+            const response = await (params.empresaId) //poner data 
 
 
             if (response.length === 0) {
