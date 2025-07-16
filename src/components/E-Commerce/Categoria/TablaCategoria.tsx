@@ -57,6 +57,9 @@ import ButtonCrear from './ButtonCrear'
 import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 //import { Values } from '../../../types/apps/UserInfo'
 //import Accesos from '../../LoyaltyComponents/MiEmpresa/RolesAccesos'
@@ -190,14 +193,12 @@ const TablaCategoria = () => {
         header: TraduccionPages(params).Compras.CategoriaTabla.acciones,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-20'
-              tourProps={20}
-              tourClass='step-21'
+            <PermisosAcciones
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.EDITAR_CATEGORIA_ECOMMERCE,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -209,6 +210,7 @@ const TablaCategoria = () => {
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.Funciones.Eliminar,
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_CATEGORIA_ECOMMERCE,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -238,7 +240,16 @@ const TablaCategoria = () => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-20'
+                  tourProps={20}
+                  tourClass='step-21'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         )
 
@@ -271,7 +282,7 @@ const TablaCategoria = () => {
       }),
       columnHelper.accessor('totalGanacias', {
         header: TraduccionPages(params).Compras.CategoriaTabla.totalGanacias,
-        cell: ({ row } ) => (
+        cell: ({ row }) => (
           <Typography className='capitalize justify-center' color='text.primary'>
             {row.original.totalGanacias ?? 0}$
           </Typography>
@@ -298,7 +309,7 @@ const TablaCategoria = () => {
         )
       }),
 
-      
+
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -367,13 +378,17 @@ const TablaCategoria = () => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CATEGORIAS_ECOMMERCE}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
             <div className='step-17'>
-              <ButtonCrear
-                buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
-                Dialog={AddCategoryDrawer}
-                updateTable={updateTable}
-              />
+              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_NUEVA_CATEGORIA}>
+                <ButtonCrear
+                  buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
+                  Dialog={AddCategoryDrawer}
+                  updateTable={updateTable}
+                />
+              </AccionPermisoWrapper>
             </div>
           </div>
         </div>

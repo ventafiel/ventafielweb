@@ -63,6 +63,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
 import { ActivateCard, AnularCard, InactivateCard } from '@/libs/GiftCardApi/ClientesRequest'
 import EditCardDrawer from './EditCardDrawer'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -85,14 +87,14 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const matches = rowValue.toLowerCase().startsWith(value.toLowerCase())
 
     const rankingInfo: RankingInfo = {
-      
+
       rankedValue: matches ? rowValue : '',
       rank: matches ? 1 : 0,
       passed: matches,
       accessorIndex: 0,
       accessorThreshold: 0
     }
-    
+
     addMeta({ itemRank: rankingInfo })
 
     return matches
@@ -168,14 +170,12 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
         header: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.Accion,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-4'
-              tourProps={4}
-              tourClass='step-5'
+            <PermisosAcciones
               options={[
                 {
                   text: row.original.status == 'INA' ? TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.activar : TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.desactivar,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.DESACTIVAR_GIFTCARD,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -194,6 +194,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                 {
                   text: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.desactivaTarjeta,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.CANCELAR_TARJETA,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -208,6 +209,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                 {
                   text: TraduccionPages(params).Giftcard.GiftCardMenu.Tablas.ModificarInformacion,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.MODIFICAR_INFORMACION_GIFTCARD,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -216,7 +218,16 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-4'
+                  tourProps={4}
+                  tourClass='step-5'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false

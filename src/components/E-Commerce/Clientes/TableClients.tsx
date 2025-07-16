@@ -48,6 +48,9 @@ import type { OrdersByClientsType } from '@/types/apps/Shopping/ClientesTypes'
 import OptionMenu from '@/@core/components/option-menu'
 
 import { GetOrdersByClients } from '@/libs/Ecommerce/UsersPurchasesApi'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -138,12 +141,12 @@ const TableClients = () => {
                 cell: ({ row }) => (
                     <div>
                         <div style={{ display: 'inline-block', marginRight: '10px' }}>
-                            <OptionMenu
-                                iconClassName='text-[22px] text-textSecondary'
+                            <PermisosAcciones
                                 options={[
                                     {
-                                        text: ' ',
+                                        text: 'Detalle Cliente',
                                         icon: 'tabler-calendar text-[22px]',
+                                        accionId: ACTION_IDS.DETALLE_CLIENTE_ORDEN,
                                         linkProps: {
                                             className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                         },
@@ -152,11 +155,17 @@ const TableClients = () => {
                                             onClick: () => {
                                                 console.error(row)
                                             }
-
                                         }
                                     }
                                 ]}
-                            />
+                            >
+                                {(filteredOptions) => (
+                                    <OptionMenu
+                                        iconClassName='text-[22px] text-textSecondary'
+                                        options={filteredOptions}
+                                    />
+                                )}
+                            </PermisosAcciones>
                         </div>
                         <div style={{ display: 'inline-block' }}>
                             <Typography className='font-medium' color='text.primary'></Typography>
@@ -282,7 +291,9 @@ const TableClients = () => {
 
 
                         <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
-                        <Buttonexport data={{ ...data }} />
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_ECOMMERCE}>
+                            <Buttonexport data={{ ...data }} />
+                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>

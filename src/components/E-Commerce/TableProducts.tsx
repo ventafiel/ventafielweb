@@ -39,7 +39,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import { DeleteProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { DeleteProducts, EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -49,7 +49,7 @@ import { CardContent, Chip, FormControlLabel, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import { EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+
 
 // import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
@@ -61,6 +61,9 @@ import { useTour } from '@reactour/tour'
 import { useRouter } from 'next/navigation'
 import { useAtom } from 'jotai'
 import { ProductsDataAtom } from './Products/ProductsAtoms'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -241,14 +244,12 @@ const TableProducts = ({ tableData, params }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-33'
-              tourProps={33}
-              tourClass='step-34'
+            <PermisosAcciones
               options={[
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.VerProducto,
                   icon: 'tabler-file-description text-[22px]',
+                  accionId: ACTION_IDS.VER_PRODUCTO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -265,6 +266,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.EDITAR_PRODUCTO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -282,6 +284,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                     ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Deshabilitar
                     : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
                   icon: 'tabler-upload text-[22px]',
+                  accionId: ACTION_IDS.DESHABILITAR_PRODUCTO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -292,18 +295,27 @@ const TableProducts = ({ tableData, params }: Props) => {
                 {
                   text: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.eliminar,
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_PRODUCTO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       console.log('eliminar')
-                      
+
                       Eliminar(row.original)
                     }
                   }
                 }
-                
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-33'
+                  tourProps={33}
+                  tourClass='step-34'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         )
       }),
@@ -317,8 +329,8 @@ const TableProducts = ({ tableData, params }: Props) => {
                 <strong>{row.original.nombre}</strong>
                 <br />
                 {row.original.descripcion.length > 50
-                ? row.original.descripcion.slice(0, 50) + '...'
-                : row.original.descripcion}
+                  ? row.original.descripcion.slice(0, 50) + '...'
+                  : row.original.descripcion}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -513,15 +525,19 @@ const TableProducts = ({ tableData, params }: Props) => {
               placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
               className='is-full sm:is-auto'
             />
-            <Buttonexport data={data != null ? data : []} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              className='is-full sm:is-auto step-26'
-              href='Productos/AddProducts'
-            >
-              {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_PRODUCTOS}>
+              <Buttonexport data={data != null ? data : []} />
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.AÑADIR_PRODUCTO}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                className='is-full sm:is-auto step-26'
+                href='Productos/AddProducts'
+              >
+                {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </div>
         <div className='overflow-x-auto'>

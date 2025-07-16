@@ -52,6 +52,8 @@ import { Grid } from '@mui/material'
 import { GetAllTrans } from '@/libs/GiftCardApi/SalesRequest'
 import { format } from 'date-fns'
 import Buttonexport from '../utils/Buttonexport'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -403,7 +405,9 @@ const TableVentas = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_VENTAS_GIFTCARD}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
           </Grid>
         </div>
