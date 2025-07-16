@@ -261,12 +261,12 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <PermisosAcciones
-                            submoduloId={SUBMODULE_IDS.USUARIOS_ECOMMERCE || SUBMODULE_IDS.USUARIOS_SISTEMA}
+                            submoduloId={SUBMODULE_IDS.USUARIOS_ECOMMERCE || SUBMODULE_IDS.USUARIOS_SISTEMA || SUBMODULE_IDS.ECOMMERCE_USUARIOS_ADICIONAL}
                             options={[
                                 {
                                     text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                                     icon: 'tabler-edit text-[22px]',
-                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE || ACTION_IDS.EDITAR_USUARIO_SISTEMA,
+                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE || ACTION_IDS.EDITAR_USUARIO_SISTEMA || ACTION_IDS.EDITAR_USUARIO_ECOMMERCE_ADICIONAL,
                                     linkProps: {
                                         className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                     },
@@ -284,7 +284,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                                     icon: row.original.isEnable
                                         ? 'tabler-user-off text-[22px]'
                                         : 'tabler-user-check text-[22px]',
-                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE || ACTION_IDS.DESHABILITAR_USUARIO_SISTEMA,
+                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE || ACTION_IDS.DESHABILITAR_USUARIO_SISTEMA || ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE_ADICIONAL,
                                     linkProps: {
                                         className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                     },
@@ -479,10 +479,10 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                             <MenuItem value='25'>25</MenuItem>
                             <MenuItem value='50'>50</MenuItem>
                         </CustomTextField>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE || ACTION_IDS.EXPORTAR_USUARIOS_SISTEMA}>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE || ACTION_IDS.EXPORTAR_USUARIOS_SISTEMA || ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE_ADICIONAL}>
                             <Buttonexport data={data != null ? data : []} />
                         </AccionPermisoWrapper>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_USUARIO_ECOMMERCE || ACTION_IDS.CREAR_USUARIO_SISTEMA}>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_USUARIO_ECOMMERCE || ACTION_IDS.CREAR_USUARIO_SISTEMA || ACTION_IDS.CREAR_USUARIO_ECOMMERCE_ADICIONAL}>
                             <Button
                                 className='step-9'
                                 variant='contained'

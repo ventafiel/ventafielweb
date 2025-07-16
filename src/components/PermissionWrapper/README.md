@@ -4,11 +4,11 @@ Este sistema permite controlar el acceso a acciones y módulos basado en los per
 
 ## Componentes Principales
 
-### 1. PermissionWrapper
+### 1. AccionPermisoWrapper
 
 Componente que envuelve elementos y los muestra/oculta basado en permisos.
 
-### 2. PermissionFilter
+### 2. PermisosAcciones
 
 Componente que filtra opciones de menú basado en permisos.
 
@@ -18,40 +18,40 @@ Hook personalizado que proporciona funciones para verificar permisos.
 
 ## Uso Básico
 
-### PermissionWrapper
+### AccionPermisoWrapper
 
 ```tsx
-import PermissionWrapper from '@/components/PermissionWrapper'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS, ACTION_NAMES } from '@/const/actionIds'
 
 // Verificar por ID de acción
-<PermissionWrapper accionId={ACTION_IDS.AJUSTE_CXC}>
+<AccionPermisoWrapper accionId={ACTION_IDS.AJUSTE_CXC}>
   <Button>Ajuste CxC</Button>
-</PermissionWrapper>
+</AccionPermisoWrapper>
 
 // Verificar por nombre de acción
-<PermissionWrapper accionName={ACTION_NAMES.AJUSTE_CXC}>
+<AccionPermisoWrapper accionName={ACTION_NAMES.AJUSTE_CXC}>
   <Button>Ajuste CxC</Button>
-</PermissionWrapper>
+</AccionPermisoWrapper>
 
 // Verificar por submodulo y acción
-<PermissionWrapper
+<AccionPermisoWrapper
   submoduloId={SUBMODULE_IDS.CLIENTES}
   accionId={ACTION_IDS.AJUSTE_CXC}
 >
   <Button>Ajuste CxC</Button>
-</PermissionWrapper>
+</AccionPermisoWrapper>
 
 // Con fallback
-<PermissionWrapper
+<AccionPermisoWrapper
   accionId={ACTION_IDS.AJUSTE_CXC}
   fallback={<div>No tienes permisos para esta acción</div>}
 >
   <Button>Ajuste CxC</Button>
-</PermissionWrapper>
+</AccionPermisoWrapper>
 ```
 
-### PermissionFilter
+### PermisosAcciones
 
 ```tsx
 import PermisosAcciones from '@/components/PermisosAcciones'

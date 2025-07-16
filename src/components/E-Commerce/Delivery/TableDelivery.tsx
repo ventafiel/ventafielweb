@@ -59,6 +59,9 @@ import DialogDelivery from './DialogDelivery'
 import { formatDate } from '@/utils/Formatter'
 import Alert from '@mui/material/Alert'
 import Chip from '@mui/material/Chip'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 
 declare module '@tanstack/table-core' {
@@ -204,14 +207,12 @@ const TableDelivery = () => {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
         cell: ({ row }) => (
           <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-11'
-              tourClass='step-12'
-              tourProps={11}
+            <PermisosAcciones
               options={[
                 {
                   text: 'Modificar Delivery',
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.MODIFICAR_DELIVERY,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -226,6 +227,7 @@ const TableDelivery = () => {
                 {
                   text: 'Eliminar Delivery',
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_DELIVERY,
                   linkProps: {
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
@@ -244,7 +246,16 @@ const TableDelivery = () => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-11'
+                  tourClass='step-12'
+                  tourProps={11}
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         )
       }),
@@ -411,11 +422,15 @@ const TableDelivery = () => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
-            <Button onClick={() => {
-              SetViewModal(true)
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_DELIVERY}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_NUEVO_DELIVERY}>
+              <Button onClick={() => {
+                SetViewModal(true)
 
-            }} size='large' variant='contained' color='primary'  >{TraduccionPages(params).Compras.tituloDialogCrear}</Button>
+              }} size='large' variant='contained' color='primary'  >{TraduccionPages(params).Compras.tituloDialogCrear}</Button>
+            </AccionPermisoWrapper>
             <div className='step-17'>
 
             </div>

@@ -53,6 +53,8 @@ import { GetSatisfaccion } from '@/libs/ShoppingApi/OrdenesRequest'
 
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -375,7 +377,9 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
                 1 &nbsp;&nbsp; <Icon className='tabler-star-filled' />
               </MenuItem>
             </CustomTextField>
-            <Buttonexport data={data != null ? data : []} />
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SATISFACCION}>
+              <Buttonexport data={data != null ? data : []} />
+            </AccionPermisoWrapper>
           </div>
         </div>
         <div className='overflow-x-auto'>

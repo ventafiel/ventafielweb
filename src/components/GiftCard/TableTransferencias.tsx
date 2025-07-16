@@ -62,6 +62,8 @@ import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetTransferenciaByEmpresa } from '@/libs/GiftCardApi/TransferenciasRequest'
 import { format } from 'date-fns'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -404,7 +406,9 @@ const TableTransferencias = ({ params }: Props) => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Buttonexport data={data} />
+          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_TRANSFERENCIAS_GIFTCARD}>
+            <Buttonexport data={data} />
+          </AccionPermisoWrapper>
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

@@ -42,12 +42,15 @@ import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetOrders, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
-import { format} from 'date-fns'
+import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import sweealert from 'sweetalert2'
 import DialogDeliveryAsing from './DialogDeliveryAsing'
+import { ACTION_IDS } from '@/const/actionIds'
+import PermisosAcciones from '../PermisosAcciones'
+import AccionPermisoWrapper from '../AccionPermisoWrapper'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -64,10 +67,10 @@ type UsersTypeWithAction = any & {
 
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  
+
   const searchValue = value.replace('#', '');
-  
- 
+
+
   if (!Number.isNaN(parseInt(searchValue)) && row.original.ID && row.original.ID.toString().includes(searchValue)) {
     const itemRank = rankItem(row.original.ID.toString(), searchValue);
 
@@ -77,16 +80,16 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
     return true;
   }
-  
+
   // Para otras columnas, usar el ranking estándar
   const itemRank = rankItem(row.getValue(columnId), value);
-  
+
   // Almacenar la información de itemRank
   addMeta({
     itemRank
   });
-  
- 
+
+
   return itemRank.passed;
 };
 
@@ -246,7 +249,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       usuarioID: valor.usuarioid,
       orders: orders.map(x => x.ID)
     }
-    
+
     setdatosparams(params)
   }
 
@@ -315,14 +318,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Accion,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-5'
-              tourProps={5}
-              tourClass='step-6'
+            <PermisosAcciones
               options={[
                 {
                   text: 'Detalle del cliente',
                   icon: 'tabler-file-text text-[22px]',
+                  accionId: ACTION_IDS.DETALLE_CLIENTE_ORDEN,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
@@ -334,6 +335,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   text: 'Preparando',
                   icon: 'tabler-package text-[22px]',
+                  accionId: ACTION_IDS.PREPARANDO,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
@@ -353,6 +355,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   text: 'Listo para Entregar',
                   icon: 'tabler-truck-loading text-[22px]',
+                  accionId: ACTION_IDS.LISTO_PARA_ENTREGAR,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' },
@@ -372,6 +375,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   text: 'Despachado',
                   icon: 'tabler-check text-[22px]',
+                  accionId: ACTION_IDS.DESPACHADO,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
@@ -391,6 +395,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   text: 'Asignacion de Delivery',
                   icon: 'tabler-user-check text-[22px]',
+                  accionId: ACTION_IDS.ASIGNACION_DELIVERY,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
@@ -410,6 +415,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   text: 'En ruta',
                   icon: 'tabler-truck-delivery text-[22px]',
+                  accionId: ACTION_IDS.EN_RUTA,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
@@ -429,6 +435,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   text: 'Entregado',
                   icon: 'tabler-home-check text-[22px]',
+                  accionId: ACTION_IDS.ENTREGADO,
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
@@ -446,7 +453,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-5'
+                  tourProps={5}
+                  tourClass='step-6'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -456,7 +472,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         cell: ({ row }) => (
           <Typography>#{row.original.ID}</Typography>
         ),
-       
+
         filterFn: (row, columnId, filterValue) => {
           const id = row.getValue(columnId) as number;
 
@@ -471,15 +487,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             {row.original.Fecha ? format(new Date(row.original.Fecha), 'MMM d, yyyy, h:mm a') : 'No disponible'}
           </Typography>
         ),
-      
+
         sortingFn: (rowA, rowB) => {
-        
+
           if (!rowA.original.Fecha) return 1;
           if (!rowB.original.Fecha) return -1;
-          
+
           const dateA = new Date(rowA.original.Fecha).getTime();
           const dateB = new Date(rowB.original.Fecha).getTime();
-          
+
           return dateA > dateB ? 1 : dateA < dateB ? -1 : 0;
         },
         enableSorting: true
@@ -537,7 +553,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       pagination: {
         pageSize: 10
       },
-      
+
       sorting: [
         {
           id: 'Fecha',
@@ -593,7 +609,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               </CustomTextField>
 
               <div className='step-4'>
-                <Buttonexport data={data} />
+                <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES}>
+                  <Buttonexport data={data} />
+                </AccionPermisoWrapper>
               </div>
 
               {verboton ? (
@@ -619,102 +637,114 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       'aria-labelledby': 'basic-button',
                     }}
                   >
-                    <MenuItem
-                      onClick={() => {
-                        if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
-                          handleClick(16, 'Listo para Recoger');
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload(),
-                          });
-                        }
-                      }}
-                      style={{ backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' }}
-                    >
-                      <i className='tabler-package'></i> Listo para Recoger
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        if (orders[0].StatusID === 16) {
-                          handleClick(17, 'En salida para Entrega');
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload(),
-                          });
-                        }
-                      }}
-                      style={{ backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' }}
-                    >
-                      <i className='tabler-truck-delivery'></i> En salida para Entrega
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        if (orders[0].StatusID === 17) {
-                          handleClick(18, 'Despachado');
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload(),
-                          });
-                        }
-                      }}
-                      style={{ backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' }}
-                    >
-                      <i className='tabler-check'></i> Despachado
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        if (orders[0].StatusID === 18) {
-                          OpenDeliveys();
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload(),
-                          });
-                        }
-                      }}
-                      style={{ marginBottom: '10px', background: '#CBCED2' }}
-                    >
-                      <i className='tabler-user-check'></i> Asignacion de Delivery
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        if (orders[0].StatusID === 19) {
-                          handleClick(20, 'En ruta');
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload(),
-                          });
-                        }
-                      }}
-                      style={{ backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' }}
-                    >
-                      <i className='tabler-home-check'></i> En ruta
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        if (orders[0].StatusID === 20) {
-                          handleClick(21, 'Entregado');
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload(),
-                          });
-                        }
-                      }}
-                      style={{ backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' }}
-                    >
-                      <i className='tabler-home-check'></i> Entregado
-                    </MenuItem>
+                    <AccionPermisoWrapper accionId={ACTION_IDS.PREPARANDO}>
+                      <MenuItem
+                        onClick={() => {
+                          if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
+                            handleClick(16, 'Listo para Recoger');
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar estados en tus órdenes',
+                              icon: 'error',
+                              preConfirm: () => location.reload(),
+                            });
+                          }
+                        }}
+                        style={{ backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' }}
+                      >
+                        <i className='tabler-package'></i> Listo para Recoger
+                      </MenuItem>
+                    </AccionPermisoWrapper>
+                    <AccionPermisoWrapper accionId={ACTION_IDS.LISTO_PARA_ENTREGAR}>
+                      <MenuItem
+                        onClick={() => {
+                          if (orders[0].StatusID === 16) {
+                            handleClick(17, 'En salida para Entrega');
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar estados en tus órdenes',
+                              icon: 'error',
+                              preConfirm: () => location.reload(),
+                            });
+                          }
+                        }}
+                        style={{ backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' }}
+                      >
+                        <i className='tabler-truck-delivery'></i> En salida para Entrega
+                      </MenuItem>
+                    </AccionPermisoWrapper>
+                    <AccionPermisoWrapper accionId={ACTION_IDS.DESPACHADO}>
+                      <MenuItem
+                        onClick={() => {
+                          if (orders[0].StatusID === 17) {
+                            handleClick(18, 'Despachado');
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar estados en tus órdenes',
+                              icon: 'error',
+                              preConfirm: () => location.reload(),
+                            });
+                          }
+                        }}
+                        style={{ backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' }}
+                      >
+                        <i className='tabler-check'></i> Despachado
+                      </MenuItem>
+                    </AccionPermisoWrapper>
+                    <AccionPermisoWrapper accionId={ACTION_IDS.ASIGNACION_DELIVERY}>
+                      <MenuItem
+                        onClick={() => {
+                          if (orders[0].StatusID === 18) {
+                            OpenDeliveys();
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar estados en tus órdenes',
+                              icon: 'error',
+                              preConfirm: () => location.reload(),
+                            });
+                          }
+                        }}
+                        style={{ marginBottom: '10px', background: '#CBCED2' }}
+                      >
+                        <i className='tabler-user-check'></i> Asignacion de Delivery
+                      </MenuItem>
+                    </AccionPermisoWrapper>
+                    <AccionPermisoWrapper accionId={ACTION_IDS.EN_RUTA}>
+                      <MenuItem
+                        onClick={() => {
+                          if (orders[0].StatusID === 19) {
+                            handleClick(20, 'En ruta');
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar estados en tus órdenes',
+                              icon: 'error',
+                              preConfirm: () => location.reload(),
+                            });
+                          }
+                        }}
+                        style={{ backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' }}
+                      >
+                        <i className='tabler-home-check'></i> En ruta
+                      </MenuItem>
+                    </AccionPermisoWrapper>
+                    <AccionPermisoWrapper accionId={ACTION_IDS.ENTREGADO}>
+                      <MenuItem
+                        onClick={() => {
+                          if (orders[0].StatusID === 20) {
+                            handleClick(21, 'Entregado');
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar estados en tus órdenes',
+                              icon: 'error',
+                              preConfirm: () => location.reload(),
+                            });
+                          }
+                        }}
+                        style={{ backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' }}
+                      >
+                        <i className='tabler-home-check'></i> Entregado
+                      </MenuItem>
+                    </AccionPermisoWrapper>
                   </Menu>
                 </>
               ) : (

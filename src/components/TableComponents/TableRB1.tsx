@@ -13,6 +13,9 @@ import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
+
 import type { TextFieldProps } from '@mui/material/TextField'
 
 // Third-party Imports
@@ -86,14 +89,14 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const matches = rowValue.toLowerCase().startsWith(value.toLowerCase())
 
     const rankingInfo: RankingInfo = {
-      
+
       rankedValue: matches ? rowValue : '',
       rank: matches ? 1 : 0,
       passed: matches,
       accessorIndex: 0,
       accessorThreshold: 0
     }
-    
+
     addMeta({ itemRank: rankingInfo })
 
     return matches
@@ -169,21 +172,21 @@ const TableComponent = ({ Data, columns }: { Data?: any; columns: any }) => {
   // }
 
   function getMonthsList() {
-  return [
-    { id: 1, name: 'Enero' },
-    { id: 2, name: 'Febrero' },
-    { id: 3, name: 'Marzo' },
-    { id: 4, name: 'Abril' },
-    { id: 5, name: 'Mayo' },
-    { id: 6, name: 'Junio' },
-    { id: 7, name: 'Julio' },
-    { id: 8, name: 'Agosto' },
-    { id: 9, name: 'Septiembre' },
-    { id: 10, name: 'Octubre' },
-    { id: 11, name: 'Noviembre' },
-    { id: 12, name: 'Diciembre' }
-  ];
-}
+    return [
+      { id: 1, name: 'Enero' },
+      { id: 2, name: 'Febrero' },
+      { id: 3, name: 'Marzo' },
+      { id: 4, name: 'Abril' },
+      { id: 5, name: 'Mayo' },
+      { id: 6, name: 'Junio' },
+      { id: 7, name: 'Julio' },
+      { id: 8, name: 'Agosto' },
+      { id: 9, name: 'Septiembre' },
+      { id: 10, name: 'Octubre' },
+      { id: 11, name: 'Noviembre' },
+      { id: 12, name: 'Diciembre' }
+    ];
+  }
 
 
   // Función para obtener la lista de 5 años con el año actual primero
@@ -301,7 +304,9 @@ const TableComponent = ({ Data, columns }: { Data?: any; columns: any }) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_BALANCE_GIFTCARD}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
           </Grid>
         </div>
