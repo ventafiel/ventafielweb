@@ -88,13 +88,6 @@ export const ACTION_IDS = {
   CREAR_REFERIDO: 78,
   EDITAR_REFERIDO: 79,
 
-  // Acciones generales
-  CREAR: 80,
-  EDITAR: 81,
-  ELIMINAR: 82,
-  VER: 83,
-  IMPORTAR: 85,
-
   // Acciones de reportes
   GENERAR_REPORTE: 86,
   DESCARGAR_REPORTE: 87,
@@ -119,12 +112,12 @@ export const ACTION_IDS = {
   EXPORTAR_MESAS: 127,
 
   // ***** Servicios Profesionales *****
-  CREAR_SERVICIO: 124,
+  CREAR_SERVICIO: 254,
   EDITAR_SERVICIO: 125,
   EXPORTAR_SERVICIOS: 127,
 
   // ***** Operadores *****
-  CREAR_OPERARIO: 124,
+  CREAR_OPERARIO: 255,
   MODIFICAR_OPERARIO: 125,
   ELIMINAR_OPERARIO: 126,
   EXPORTAR_OPERADORES: 127,

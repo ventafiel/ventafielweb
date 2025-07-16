@@ -280,8 +280,8 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
 
             <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_SERVICIO}>
               <ButtonCrear
-                buttonTitle={'Crear Servicio'}
-                tipoNegocio={'servicio'}
+                buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear}
+                tipoNegocio={'servicios-profesionales'}
               />
             </AccionPermisoWrapper>
           </div>
