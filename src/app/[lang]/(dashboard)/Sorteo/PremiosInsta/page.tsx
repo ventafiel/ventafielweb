@@ -55,6 +55,9 @@ import { useParams } from 'next/navigation'
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { useTour } from '@reactour/tour'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -198,14 +201,12 @@ const UserListTable = () => {
         header: TraduccionPages(params)?.Sorteo.PremiosInstaTable.action,
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-12'
-              tourProps={12}
-              tourClass='step-13'
+            <PermisosAcciones
               options={[
                 {
                   text: 'Modificar',
-                  icon: 'tabler-download text-[22px]',
+                  icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.MODIFICAR_PREMIO_INSTANTANEO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -215,7 +216,8 @@ const UserListTable = () => {
                 },
                 {
                   text: 'Eliminar',
-                  icon: 'tabler-edit text-[22px]',
+                  icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_PREMIO_INSTANTANEO,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -227,7 +229,16 @@ const UserListTable = () => {
                   }
                 }
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-12'
+                  tourProps={12}
+                  tourClass='step-13'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         ),
         enableSorting: false
@@ -328,15 +339,19 @@ const UserListTable = () => {
               placeholder={TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.buscar}
               className='is-full sm:is-auto'
             />
-            <Buttonexport data={data} />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => handleClickOpen(null, 0)}
-              className='is-full sm:is-auto step-10'
-            >
-              {TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.botonCrear}
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_PREMIOS_INSTANTANEOS}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_PREMIO_INSTANTANEO}>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={() => handleClickOpen(null, 0)}
+                className='is-full sm:is-auto step-10'
+              >
+                {TraduccionPages(useParams())!.Sorteo.PremiosInstaTable.botonCrear}
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         </div>
         <div className='overflow-x-auto'>

@@ -30,7 +30,8 @@ export function Sorteo(locale: string): RouteItem[] {
     { name: translations.Sorteo.BoletosAuto, route: '/Sorteo/BoletosAuto' },
     { name: translations.Sorteo.PrimosInsta, route: '/Sorteo/PremiosInsta' },
     { name: translations.Sorteo.GanadoresSorteoInsta, route: '/Sorteo/GanadoresSorteo' },
-    { name: translations.Sorteo.ResumenGanadores, route: '/Sorteo/ResumenGanadores' },
+
+    /* { name: translations.Sorteo.ResumenGanadores, route: '/Sorteo/ResumenGanadores' },*/
     { name: translations.Empresa.Tutoriales, route: '/Sorteo/Tutoriales' }
   ]
 }

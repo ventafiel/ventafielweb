@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // import TextField from '@/@core/components/mui/TextField'
 
@@ -445,7 +447,9 @@ export default function Parametros() {
             }
             label='Imprimir Boletos'
           />
-          <ButtonUpdateSorteo data={value != null ? value : []} />
+          <AccionPermisoWrapper accionId={ACTION_IDS.GUARDAR_PARAMETROS_SORTEO}>
+            <ButtonUpdateSorteo data={value != null ? value : []} />
+          </AccionPermisoWrapper>
         </Grid>
       </Grid>
     </>

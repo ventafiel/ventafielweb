@@ -67,6 +67,8 @@ import { GetTerminales, GetUsuariosTerminales } from '@/libs/MiEmpresaApi/UserTe
 import type { TipoTerminal } from '@/types/apps/MiEmpresa/TerminalesTypes'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -579,7 +581,9 @@ const TableBoletosAuto = ({ Params }: Props) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
             <div className='step-7'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_BOLETOS_AUTOMATICOS}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
             <Button variant='contained' className='is-full sm:is-auto' onClick={handleButtonAceptar}>
               {TraduccionPages(useParams())?.Sorteo.BoletosAutoFiltro.botonAceptar}
