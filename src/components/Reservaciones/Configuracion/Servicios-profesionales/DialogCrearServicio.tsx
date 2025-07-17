@@ -25,7 +25,7 @@ import { useAtom } from 'jotai'
 import { serviciosActualizar } from './atom'
 
 
-type UnidadTiempo = |'Años'|'Meses'| 'dias' | 'horas' | 'minutos'
+type UnidadTiempo = | 'Años' | 'Meses' | 'Semanas' | 'dias' | 'horas' | 'minutos'
 
 
 type RoleDialogProps = {
@@ -39,7 +39,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   const params = useParams();
   const [, setRefresh] = useAtom(serviciosActualizar)
 
-  
+
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!);
 
@@ -171,14 +171,14 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                   placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
                   value={formData?.Duracion}
                   onChange={(e) => {
-                      const value = Number(e.target.value);
-                      
-                      if (value >= 0) {
-                        setFormData({ ...formData, Duracion: value });  // para que no se pueda poner un valor negativo
-                      }
-                    }}
-                    type="number"
-                    inputProps={{ min: 0 }}
+                    const value = Number(e.target.value);
+
+                    if (value >= 0) {
+                      setFormData({ ...formData, Duracion: value });  // para que no se pueda poner un valor negativo
+                    }
+                  }}
+                  type="number"
+                  inputProps={{ min: 0 }}
                 />
               </Grid>
 
@@ -190,9 +190,10 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
                   fullWidth
                   value={formData?.Unidad}
                   onChange={(e) => setFormData({ ...formData, Unidad: e.target.value as UnidadTiempo })}
-                > 
+                >
                   <MenuItem value="año">Año</MenuItem>
                   <MenuItem value="Meses">Meses</MenuItem>
+                  <MenuItem value="semanas">Semanas</MenuItem>
                   <MenuItem value="dias">Dias</MenuItem>
                   <MenuItem value="horas">Horas</MenuItem>
                   <MenuItem value="minutos">Minutos</MenuItem>
