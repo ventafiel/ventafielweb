@@ -59,6 +59,9 @@ import OptionMenu from '@/@core/components/option-menu'
 import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
 import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
 import { GetOrdenes } from '@/libs/Renta/ordenes'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -184,12 +187,12 @@ const TableSupport = () => {
 
                 return (
                     <div className="relative">
-                        <OptionMenu
-                            iconClassName="text-[22px] text-textSecondary"
+                        <PermisosAcciones
                             options={[
                                 {
                                     text: 'Modificar',
                                     icon: 'tabler-edit text-[22px]',
+                                    accionId: ACTION_IDS.MODIFICAR_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: () => console.log('Modificar', row.original)
                                     }
@@ -197,6 +200,7 @@ const TableSupport = () => {
                                 {
                                     text: 'Estado de Orden >',
                                     icon: 'tabler-truck text-[22px]',
+                                    accionId: ACTION_IDS.ESTADO_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: handleOpen,
                                     }
@@ -204,12 +208,20 @@ const TableSupport = () => {
                                 {
                                     text: 'Eliminar',
                                     icon: 'tabler-trash text-[22px]',
+                                    accionId: ACTION_IDS.ELIMINAR_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: () => console.log('Eliminar', row.original)
                                     }
                                 }
                             ]}
-                        />
+                        >
+                            {(filteredOptions) => (
+                                <OptionMenu
+                                    iconClassName="text-[22px] text-textSecondary"
+                                    options={filteredOptions}
+                                />
+                            )}
+                        </PermisosAcciones>
 
                         {/* Submenú Estado de Orden */}
                         <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} onMouseLeave={handleClose}>
@@ -445,15 +457,15 @@ const TableSupport = () => {
         setCreate(false);
     }
 
-   
+
 
     const handleOnClick = () => {
         setCreate(true)
-      }
-    
-      const handleClose = () => {
+    }
+
+    const handleClose = () => {
         setCreate(false)
-      }
+    }
 
 
 
@@ -609,20 +621,24 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                    <Button
-                            variant='contained'
-                            onClick={handleOnClick}
-                        >
-                            + Crear Orden
-                        </Button>    
-                           
+                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_ORDEN_RENTA}>
+                            <Button
+                                variant='contained'
+                                onClick={handleOnClick}
+                            >
+                                + Crear Orden
+                            </Button>
+                        </AccionPermisoWrapper>
+
                         <Button
                             variant='contained'
                             onClick={fetchData}
                         >
                             Buscar
                         </Button>
-                        <Buttonexport data={data} />
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES_RENTA}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
