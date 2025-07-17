@@ -48,6 +48,8 @@ import type { TextFieldProps } from '@mui/material';
 import { Checkbox, CircularProgress, Rating } from '@mui/material'
 import type { CalificacionServicioType, Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
 import OptionMenu from '@/@core/components/option-menu'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 
 declare module '@tanstack/table-core' {
@@ -377,7 +379,9 @@ const TableSatisfaccion = () => {
                             >
                                 <MenuItem value='10'>All</MenuItem>
                             </CustomTextField>
-                            <Buttonexport data={{ ...data }} />
+                            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SATISFACCION_RENTA}>
+                                <Buttonexport data={{ ...data }} />
+                            </AccionPermisoWrapper>
                         </div>
                     </div>
 
