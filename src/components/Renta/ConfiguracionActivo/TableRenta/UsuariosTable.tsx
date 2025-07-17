@@ -81,6 +81,9 @@ import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
 import DialogCrearCliente from '@/components/E-Commerce/Clientes/DialogCrearCliente'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
@@ -258,14 +261,12 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
 
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <OptionMenu
-                            iconClassName='text-[22px] text-textSecondary step-12'
-                            tourClass='step-13'
-                            tourProps={12}
+                        <PermisosAcciones
                             options={[
                                 {
                                     text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                                     icon: 'tabler-edit text-[22px]',
+                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE || ACTION_IDS.EDITAR_USUARIO_SISTEMA || ACTION_IDS.EDITAR_USUARIO_ECOMMERCE_ADICIONAL || ACTION_IDS.EDITAR_USUARIO_RENTA,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary ',
                                         onClick: async () => {
@@ -280,17 +281,25 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
                                     icon: row.original.isEnable
                                         ? 'tabler-user-off text-[22px]'
                                         : 'tabler-user-check text-[22px]',
+                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE || ACTION_IDS.DESHABILITAR_USUARIO_SISTEMA || ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE_ADICIONAL || ACTION_IDS.DESHABILITAR_USUARIO_RENTA,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-
                                             await EditHabilitar(row.original);
-
                                         }
                                     }
                                 }
                             ]}
-                        />
+                        >
+                            {(filteredOptions) => (
+                                <OptionMenu
+                                    iconClassName='text-[22px] text-textSecondary step-12'
+                                    tourClass='step-13'
+                                    tourProps={12}
+                                    options={filteredOptions}
+                                />
+                            )}
+                        </PermisosAcciones>
                     </div>
                 )
 
@@ -464,15 +473,19 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
                             <MenuItem value='25'>25</MenuItem>
                             <MenuItem value='50'>50</MenuItem>
                         </CustomTextField>
-                        <Buttonexport data={data != null ? data : []} />
-                        <Button
-                            className='step-9'
-                            variant='contained'
-                            startIcon={<i className='tabler-plus' />}
-                            onClick={() => handleClickOpen(null, 0)}
-                        >
-                            {TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Crear}
-                        </Button>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE || ACTION_IDS.EXPORTAR_USUARIOS_SISTEMA || ACTION_IDS.EXPORTAR_USUARIOS_ECOMMERCE_ADICIONAL || ACTION_IDS.EXPORTAR_USUARIOS_RENTA}>
+                            <Buttonexport data={data != null ? data : []} />
+                        </AccionPermisoWrapper>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_USUARIO_ECOMMERCE || ACTION_IDS.CREAR_USUARIO_SISTEMA || ACTION_IDS.CREAR_USUARIO_ECOMMERCE_ADICIONAL || ACTION_IDS.CREAR_USUARIO_RENTA}>
+                            <Button
+                                className='step-9'
+                                variant='contained'
+                                startIcon={<i className='tabler-plus' />}
+                                onClick={() => handleClickOpen(null, 0)}
+                            >
+                                {TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Crear}
+                            </Button>
+                        </AccionPermisoWrapper>
                     </div>
                 </div>
                 <div className='overflow-x-auto'>
