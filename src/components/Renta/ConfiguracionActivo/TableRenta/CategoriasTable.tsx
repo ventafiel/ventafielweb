@@ -30,6 +30,8 @@ import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { Box, Chip } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
 import { DeleteActivosCategoriaById } from '@/libs/RentaApi/CategoriasRequest'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // Interfaz para los datos de la categoría
 interface Categoria {
@@ -118,7 +120,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         throw new Error('Error desconocido al eliminar')
       }
     } else if (option === 'edit' && onEdit) {
-      onEdit(row) 
+      onEdit(row)
     } else {
       throw new Error('Opción no válida en handleMenuSelect')
 
@@ -135,17 +137,41 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         const rowId = row.original.id
 
         const options = [
-          { text: 'Editar', icon: <i className='tabler-file-text text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('edit', rowId, row.original) } },
-          { text: 'Ver detalles', icon: <i className='tabler-eye text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('view', rowId, row.original) } },
-          { text: 'Eliminar', icon: <i className='tabler-trash text-[30px]' />, menuItemProps: { onClick: () => handleMenuSelect('delete', rowId, row.original) } }
+          {
+            text: 'Editar',
+            icon: 'tabler-edit text-[22px]',
+            accionId: ACTION_IDS.EDITAR_CATEGORIA_RENTA,
+            menuItemProps: {
+              onClick: () => handleMenuSelect('edit', rowId, row.original)
+            }
+          },
+          {
+            text: 'Ver detalles',
+            icon: 'tabler-eye text-[22px]',
+            accionId: ACTION_IDS.VER_CATEGORIA_RENTA,
+            menuItemProps: {
+              onClick: () => handleMenuSelect('view', rowId, row.original)
+            }
+          },
+          {
+            text: 'Eliminar',
+            icon: 'tabler-trash text-[22px]',
+            accionId: ACTION_IDS.ELIMINAR_CATEGORIA_RENTA,
+            menuItemProps: {
+              onClick: () => handleMenuSelect('delete', rowId, row.original)
+            }
+          }
         ]
 
         return (
-          <OptionMenu
-            icon="tabler-dots-vertical"
-            options={options}
-            iconButtonProps={{ size: 'small' }}
-          />
+          <PermisosAcciones options={options}>
+            {(filteredOptions) => (
+              <OptionMenu
+                iconClassName="text-[22px] text-textSecondary"
+                options={filteredOptions}
+              />
+            )}
+          </PermisosAcciones>
         )
       },
       enableSorting: false
@@ -214,15 +240,15 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues(),
-   filterFns: {
-  fuzzy: (row, columnId, value, addMeta) => {
-    const itemRank = rankItem(String(row.getValue(columnId)), value)
-    
-    addMeta({ itemRank })
+    filterFns: {
+      fuzzy: (row, columnId, value, addMeta) => {
+        const itemRank = rankItem(String(row.getValue(columnId)), value)
 
-    return itemRank.passed
-  }
-}
+        addMeta({ itemRank })
+
+        return itemRank.passed
+      }
+    }
   })
 
   return (
@@ -291,7 +317,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         </table>
       </div>
       <TablePagination
-         component={() => (
+        component={() => (
           <TablePaginationComponentv2
             table={table as unknown as Table<unknown>}
             total={Number(params.total)}
@@ -308,7 +334,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         }}
         onRowsPerPageChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           const newSize = Number(e.target.value)
-          
+
           table.setPageSize(newSize)
           setParams(prev => ({ ...prev, rows: newSize }))
         }}

@@ -23,6 +23,8 @@ import {
   ActivoCategoriaUpdate
 } from '@/libs/RentaApi/CategoriasRequest'
 import CategoriaTable from './TableRenta/CategoriasTable';
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // Interfaz para los datos de la categoría
 interface Categoria {
@@ -397,20 +399,24 @@ const CategoriasPage: React.FC = () => {
             />
           </Grid>
           <Grid item>
-            <Button variant='outlined' startIcon={<FileDownloadIcon />} onClick={handleExport}>
-              Exportar
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CATEGORIA_RENTA}>
+              <Button variant='outlined' startIcon={<FileDownloadIcon />} onClick={handleExport}>
+                Exportar
+              </Button>
+            </AccionPermisoWrapper>
           </Grid>
           <Grid item>
-            <Button
-              variant='contained'
-              color='primary'
-              startIcon={<AddIcon />}
-              onClick={handleCreateCategoria}
-              disabled={loading}
-            >
-              Crear Categoría
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CATEGORIA_RENTA}>
+              <Button
+                variant='contained'
+                color='primary'
+                startIcon={<AddIcon />}
+                onClick={handleCreateCategoria}
+                disabled={loading}
+              >
+                Crear Categoría
+              </Button>
+            </AccionPermisoWrapper>
           </Grid>
         </Grid>
       </Box>
