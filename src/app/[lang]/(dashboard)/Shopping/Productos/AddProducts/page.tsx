@@ -432,7 +432,7 @@ function AddProductos() {
         productConfg: value.productConfg,
         productConfgFood: value.productConfgFood,
         purchasePrice: value.purchasePrice,
-        imagenUrl: '', 
+        imagenUrl: '',
       };
 
       newParams.imagenUrl = await UploadFile(imageFiles);
@@ -895,6 +895,27 @@ function AddProductos() {
                   <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
                   <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                      <InputLabel id='demo-select-small-label'>Color</InputLabel>
+                      <Select
+                        labelId='demo-select-small-label'
+                        id='demo-select-small'
+                        value={color}
+                        label='Color'
+                        onChange={handleColorChange}
+                      >
+                        <MenuItem value=''>
+                          <em>None</em>
+                        </MenuItem>
+                        {productColors.map(pc => (
+                          <MenuItem key={pc.color_id} value={pc.color}>
+                            {pc.color}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
                       <Button
                         variant='contained'
                         size='small'
@@ -1070,17 +1091,17 @@ function AddProductos() {
             <Button
               onClick={() => {
                 if (selectedVariant) {
-                  
+
                   const total = stockSucursal.reduce((a, b) => a + b, 0);
-                  
+
                   const updated = value.productConfg.map(v =>
                     v.config_id === selectedVariant.config_id
                       ? { ...v, quantity: total }
                       : v
                   );
-                  
+
                   setValue({ ...value, productConfg: updated });
-                  
+
                   setOpenStockDialog(false);
                 }
               }}

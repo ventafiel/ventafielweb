@@ -70,6 +70,8 @@ import { CardContent } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import Buttonexport from '@/components/utils/Buttonexport'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // import CardsGanadoresSorteo from './cardsGanadoresSorteo'
 // import FiltersGanadoresSorteo from './filtersGamdoresSorteo'
@@ -594,15 +596,9 @@ const DrawWinnersTable = ({ tableData, FiltersCall }: { tableData: GanadoresInst
               placeholder='Search User'
               className='is-full sm:is-auto'
             />
-            <Buttonexport data={data} />
-            {/* <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setAddUserOpen(!addUserOpen)}
-              className='is-full sm:is-auto'
-            >
-              Add New User
-            </Button> */}
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_GANADORES_SORTEO}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
           </div>
         </div>
         <div className='overflow-x-auto'>
