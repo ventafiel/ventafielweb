@@ -12,6 +12,9 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import CreateRefDialog from './CreateRefDialog'
 import OptionMenu from '@/@core/components/option-menu'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 
 
@@ -42,26 +45,33 @@ const TableMisReferidos = () => {
             columnHelper.accessor('action', {
                 header: 'Action',
                 cell: ({ row }) => (
-                  <div className='flex items-center'>
-                    <OptionMenu
-                      iconClassName='text-[22px] text-textSecondary'
-                      options={[
-                        {
-                          text: 'Ver detalles',
-                          icon: 'tabler-edit text-[22px]',
-                          menuItemProps: {
-                            className: 'flex items-center gap-2 text-textSecondary',
-                            onClick: async () => {
-                              (row.original, 1)
-                            }
-                          }
-                        },
-                      ]}
-                    />
-                  </div>
+                    <div className='flex items-center'>
+                        <PermisosAcciones
+                            options={[
+                                {
+                                    text: 'Ver detalles',
+                                    icon: 'tabler-eye text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            (row.original, 1)
+                                        }
+                                    }
+                                },
+                            ]}
+                        >
+                            {(filteredOptions) => (
+                                <OptionMenu
+                                    iconClassName='text-[22px] text-textSecondary'
+                                    options={filteredOptions}
+                                />
+                            )}
+                        </PermisosAcciones>
+                    </div>
                 ),
                 enableSorting: false
-              }),
+            }),
 
             columnHelper.accessor('referido', {
                 header: 'Numero',
@@ -180,19 +190,19 @@ const TableMisReferidos = () => {
 
     const handleOnClick = () => {
         setCreate(true)
-      }
-    
-      const handleClose = () => {
+    }
+
+    const handleClose = () => {
         setCreate(false)
-      }
-      
+    }
+
 
 
     const fetchData = async () => {
         try {
             setLoading(true)
             setError(null)
-            
+
             const response = await (params.empresaId) //poner data 
 
 
@@ -216,7 +226,7 @@ const TableMisReferidos = () => {
         }
     };
 
-   
+
 
     const [filtros, setFiltros] = useState({
         fecha_desde: '',
@@ -232,7 +242,7 @@ const TableMisReferidos = () => {
 
 
 
-    
+
     useEffect(() => {
         fetchData();
     }, [page, rows]);
@@ -353,15 +363,18 @@ const TableMisReferidos = () => {
                             className='is-[250px]'
                         /> */}
 
-                        <Button
-                            variant='contained'
-                            onClick={handleOnClick}
-                        >
-                            Agregar Referido
-                        </Button>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
+                            <Button
+                                variant='contained'
+                                onClick={handleOnClick}
+                            >
+                                Agregar Referido
+                            </Button>
+                        </AccionPermisoWrapper>
 
-                        
-                        <Buttonexport data={data} />
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>

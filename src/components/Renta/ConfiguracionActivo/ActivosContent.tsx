@@ -16,7 +16,9 @@ import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivo
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
 import ActivosTable from './ActivosTable'
 import EditarActivo from '../EditarActivo';
-import type {RentaActivos , Activo , Categoria} from '@/libs/Renta/RentaConfiguraciones';
+import type { RentaActivos, Activo, Categoria } from '@/libs/Renta/RentaConfiguraciones';
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // Interfaces
 
@@ -111,7 +113,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   }
 
 
-  
+
   const handleEditActivo = (activo: Activo) => {
     setSelectedActivo(activo)
     setOpenEditDialog(true)
@@ -138,22 +140,22 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       categoriaActivoId: 2,
       categoriaName: activo.categoria,
       imagenUrl: activo.avatar || '',
-  }
-
-  try {
-    await PutActivoUpdate(updateParams)
-
-    const updatedActivo: Activo = {
-      ...activo,
-      estado: modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
     }
 
-    setActivos((prev) =>
-      prev.map((a) => (a.id === updatedActivo.id ? updatedActivo : a))
-    )
-  } catch (error) {
-    console.error('Error al cambiar el estado del activo:', error)
-  }
+    try {
+      await PutActivoUpdate(updateParams)
+
+      const updatedActivo: Activo = {
+        ...activo,
+        estado: modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
+      }
+
+      setActivos((prev) =>
+        prev.map((a) => (a.id === updatedActivo.id ? updatedActivo : a))
+      )
+    } catch (error) {
+      console.error('Error al cambiar el estado del activo:', error)
+    }
   }
 
 
@@ -262,57 +264,61 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
   return (
     <div>
-      
+
       {!openEditDialog && (
 
-      <Box sx={{ mb: 4 }}>
-        <Grid container spacing={3} alignItems="center" sx={{ mb: 2 }}>
-          
-          <Grid item>
-            <Typography variant="h4" component="h1">Lista de Activos</Typography>
-          </Grid>
-          <Grid item xs />
-        </Grid>
+        <Box sx={{ mb: 4 }}>
+          <Grid container spacing={3} alignItems="center" sx={{ mb: 2 }}>
 
-        <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-          <Grid item xs={12} sm={3} md={2}>
-            <CustomTextField select label="Estado" value={estadoFilter} onChange={handleEstadoChange} fullWidth>
-              <MenuItem value="Todos">Todos</MenuItem>
-              <MenuItem value="Activo">Activo</MenuItem>
-              <MenuItem value="Inactivo">Inactivo</MenuItem>
-            </CustomTextField>
-          </Grid>
-        </Grid>
-
-        <Grid container spacing={2} alignItems="center">
-          <Grid item>
-            <CustomTextField select value={rowsPerPage.toString()} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))} sx={{ width: 70 }}>
-              <MenuItem value="10">10</MenuItem>
-              <MenuItem value="25">25</MenuItem>
-              <MenuItem value="50">50</MenuItem>
-              <MenuItem value="100">100</MenuItem>
-            </CustomTextField>
+            <Grid item>
+              <Typography variant="h4" component="h1">Lista de Activos</Typography>
+            </Grid>
+            <Grid item xs />
           </Grid>
 
-          <Grid item xs>
-            <CustomTextField
-              placeholder="Buscar Activo"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              sx={{ width: '100%', maxWidth: 300 }}
-              InputProps={{ endAdornment: <IconButton edge="end" size="small"><SearchIcon /></IconButton> }}
-            />
+          <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+            <Grid item xs={12} sm={3} md={2}>
+              <CustomTextField select label="Estado" value={estadoFilter} onChange={handleEstadoChange} fullWidth>
+                <MenuItem value="Todos">Todos</MenuItem>
+                <MenuItem value="Activo">Activo</MenuItem>
+                <MenuItem value="Inactivo">Inactivo</MenuItem>
+              </CustomTextField>
+            </Grid>
           </Grid>
 
-          <Grid item>
-            <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExport}>Exportar</Button>
-          </Grid>
+          <Grid container spacing={2} alignItems="center">
+            <Grid item>
+              <CustomTextField select value={rowsPerPage.toString()} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))} sx={{ width: 70 }}>
+                <MenuItem value="10">10</MenuItem>
+                <MenuItem value="25">25</MenuItem>
+                <MenuItem value="50">50</MenuItem>
+                <MenuItem value="100">100</MenuItem>
+              </CustomTextField>
+            </Grid>
 
-          <Grid item>
-            <Button variant="contained" color="primary" startIcon={<AddIcon />} onClick={onCreateActivo}>Crear Activo</Button>
+            <Grid item xs>
+              <CustomTextField
+                placeholder="Buscar Activo"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ width: '100%', maxWidth: 300 }}
+                InputProps={{ endAdornment: <IconButton edge="end" size="small"><SearchIcon /></IconButton> }}
+              />
+            </Grid>
+
+            <Grid item>
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ACTIVO_RENTA}>
+                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExport}>Exportar</Button>
+              </AccionPermisoWrapper>
+            </Grid>
+
+            <Grid item>
+              <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_ACTIVO_RENTA}>
+                <Button variant="contained" color="primary" startIcon={<AddIcon />} onClick={onCreateActivo}>Crear Activo</Button>
+              </AccionPermisoWrapper>
+            </Grid>
           </Grid>
-        </Grid>
-      </Box>
+        </Box>
       )}
 
       {openEditDialog && (
@@ -326,7 +332,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
       {openViewDialog && (
         <>
-         
+
           {viewLoading ? (
             <Box sx={{ p: 4, textAlign: 'center' }}>Cargando...</Box>
           ) : viewError ? (
@@ -344,17 +350,17 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       )}
 
       {!openEditDialog && !openViewDialog && (
-      <ActivosTable
-        data={filteredActivos}
-        searchTerm={searchTerm}
-        loading={loading}
-        error={error}
-        onDelete={handleDeleteActivo}
-        onEdit={handleEditActivo}
-        onView={handleViewActivo}
-        onToggleStatus={handleToggleStatus}
-      />)}
-      
+        <ActivosTable
+          data={filteredActivos}
+          searchTerm={searchTerm}
+          loading={loading}
+          error={error}
+          onDelete={handleDeleteActivo}
+          onEdit={handleEditActivo}
+          onView={handleViewActivo}
+          onToggleStatus={handleToggleStatus}
+        />)}
+
     </div>
   )
 }

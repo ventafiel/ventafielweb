@@ -60,7 +60,8 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetClientesRenta } from '@/libs/Renta/ordenes'
 import type { Clientes } from '@/types/apps/Renta/Clientes'
 import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
-
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -105,7 +106,7 @@ const TableSupport = () => {
     const [total, setTotal] = useState(0)
     const [globalFilter, setGlobalFilter] = useState('')
     const [create, setCreate] = useState<boolean>(false)
-    
+
 
     const [filtros, setFiltros] = useState({
         busqueda: '',
@@ -268,7 +269,7 @@ const TableSupport = () => {
             setTotal(0);
         }
     };
-    
+
     const refreshData = async () => {
         await fetchData();
         setCreate(false);
@@ -280,7 +281,7 @@ const TableSupport = () => {
 
     const handleClose = () => {
         setCreate(false)
-      }
+    }
 
     const fetchdatacard = async () => {
 
@@ -355,7 +356,7 @@ const TableSupport = () => {
     return (
         <div>
             <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
-            
+
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
                     {data2.map((item, index) => (
@@ -435,19 +436,23 @@ const TableSupport = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <Button
-                            variant='contained'
-                            onClick={handleCreateClient}
-                        >
-                            Crear Cliente
-                        </Button>            
+                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CLIENTE_RENTA}>
+                            <Button
+                                variant='contained'
+                                onClick={handleCreateClient}
+                            >
+                                Crear Cliente
+                            </Button>
+                        </AccionPermisoWrapper>
                         <Button
                             variant='contained'
                             onClick={fetchData}
                         >
                             Buscar
                         </Button>
-                        <Buttonexport data={data} />
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_RENTA}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
