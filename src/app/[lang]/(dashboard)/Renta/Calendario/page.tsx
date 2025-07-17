@@ -18,17 +18,17 @@ function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
-  const DataRequest:any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
+  const DataRequest: any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
 
-  const [Data, SetData] = useState([] as ReservacionesType [])
+  const [Data, SetData] = useState([] as ReservacionesType[])
 
-  useEffect(()=> {
+  useEffect(() => {
     SetData(...[DataRequest.data])
   }, [DataRequest.data])
 
-  const Datos:any = []
+  const Datos: any = []
 
-  Data.forEach((x)=> {
+  Data?.forEach((x) => {
     Datos.push({
       id: x.id,
       url: '',
@@ -40,7 +40,7 @@ function Calendario() {
         calendar: x.eventType
       },
       articulo: x.articulo,
-      eventId:x.eventId
+      eventId: x.eventId
     })
   })
 
