@@ -44,6 +44,14 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import ButtonCrear from './ButtonCrear'
+import EditDeleteDropdown from './EditDeleteDropdown'
+import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import { useParams } from 'next/navigation'
+import { Alert } from '@mui/material'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -66,13 +74,13 @@ import type { RequestType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import ButtonCrear from './ButtonCrear'
-import EditDeleteDropdown from './EditDeleteDropdown'
-import { GetRequest } from '@/libs/ContactosApi/ContactosRequestApi'
 
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
-import { Alert } from '@mui/material'
+
+
+
+
+
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -246,7 +254,9 @@ const TableSupport = ({
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div>
-              <EditDeleteDropdown data={row.original} deleteTable={deleteTable} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.CANCELAR_SOLICITUD_SUPPORT || ACTION_IDS.DETALLE_SUPPORT}>
+                <EditDeleteDropdown data={row.original} deleteTable={(ACTION_IDS.CANCELAR_SOLICITUD_SUPPORT ? deleteTable : () => { })} />
+              </AccionPermisoWrapper>
             </div>
           </div>
         )
@@ -556,10 +566,14 @@ const TableSupport = ({
               className='is-[250px] step-3'
             />
             <div className='step-4'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SUPPORT}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
             <div className='step-5'>
-              <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SOLICITUD_SUPPORT}>
+                <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+              </AccionPermisoWrapper>
             </div>
           </div>
         </CardContent>
