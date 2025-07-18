@@ -197,7 +197,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         }}
       >
         <div className='is-full p-2'>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_EVENTO}>
+          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_EVENTO_RESERVACIONES}>
             <Button
               fullWidth
               variant='contained'
@@ -210,7 +210,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           </AccionPermisoWrapper>
         </div>
         <div className='is-full p-2'>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AÑADIR_DIA_FERIADO}>
+          <AccionPermisoWrapper accionId={ACTION_IDS.AÑADIR_DIA_FERIADO_RESERVACIONES}>
             <Button
               fullWidth
               variant='tonal'

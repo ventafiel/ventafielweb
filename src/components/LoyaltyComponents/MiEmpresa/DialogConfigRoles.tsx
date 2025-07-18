@@ -685,12 +685,22 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         isEdit: isEdit,
         delPermisos: deletedPermisoids
       }).then(() => {
-        refrescarModulosSesion()
-        handleClose()
+        if (isEdit) {
+          refrescarModulosSesion().then(() => {
+            handleClose()
+          })
+        } else {
+          handleClose()
+        }
       })
     } catch (error) {
-      refrescarModulosSesion()
-      handleClose()
+      if (isEdit) {
+        refrescarModulosSesion().then(() => {
+          handleClose()
+        })
+      } else {
+        handleClose()
+      }
 
       // Poner alert de muiii
     }
