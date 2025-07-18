@@ -6,6 +6,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { getAllStates, getAllCities, getAllCountries } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
+import { CreateReferido } from '@/libs/MisReferidosApi/ReferidosRequest'
 
 interface Props {
   open: boolean;
@@ -35,6 +36,9 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
   const [estado, setEstado] = useState('')
   const [ciudad, setCiudad] = useState('')
   const [tipo, setTipo] = useState('')
+  const params = JSON.parse(localStorage.getItem('Values')!)
+  const empresaid = params.empresaId
+
 
   // Contacto principal
   const [nombreContacto, setNombreContacto] = useState('')
@@ -109,11 +113,46 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
   })
 
   const handleSave = async () => {
-    // Aquí iría la lógica para guardar el referido
-    // Puedes adaptar el payload según tu backend
-    // await CreateReferido(data)
-    Refrescardata()
-    onClose()
+    const data = {
+      nombre,
+      correo,
+      telefono,
+      empresaid,
+
+      // rnc,
+      // pais,
+      // estado,
+      // ciudad,
+      // tipo,
+      // nombreContacto,
+      // telefonoContacto,
+      // correoContacto,
+      
+      // imagen: image 
+
+      //TODO: hay que adaptarlo al modulo referimiento 
+      template: "string",
+      completado: 0,
+      usuarioId: 0,
+      codigo: "string",
+      empresa: "string",
+      password: "string",
+      urlApp: "string"
+    }
+
+    try {
+      const response = await CreateReferido(data)
+      
+      if (response && response.status === 200) {
+        alert('Creado correctamente')
+      }
+
+      Refrescardata()
+
+      onClose()
+    } catch (error) {
+      console.error('Error al crear referido:', error)
+    }
   }
 
   return (
