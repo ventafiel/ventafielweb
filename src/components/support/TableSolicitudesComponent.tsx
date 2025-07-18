@@ -45,6 +45,13 @@ import { format } from 'date-fns'
 // import CustomAvatar from '@core/components/mui/Avatar'
 
 import Buttonexport from '@/components/utils/Buttonexport'
+import ButtonCrear2 from './ButtonCrear2'
+import SolicitudesClientesEditDrawer from './SolicitudesClientesEditDrawer'
+import OptionMenu from '@/@core/components/option-menu'
+import DetallesSolicitud from './DetallesSolicitud'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 // Type Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -73,10 +80,10 @@ import { postEnviarATennos } from '@/libs/ContactosApi/SolicitudRequestApi'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { Alert } from '@mui/material'
-import ButtonCrear2 from './ButtonCrear2'
-import SolicitudesClientesEditDrawer from './SolicitudesClientesEditDrawer'
-import OptionMenu from '@/@core/components/option-menu'
-import DetallesSolicitud from './DetallesSolicitud'
+
+
+
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -157,7 +164,7 @@ const TableSupport = () => {
   const [viewDialogOpen, setViewDialogOpen] = useState(false)
   const [viewData, setViewData] = useState<SupportRequestMappedType | null>(null)
 
-  
+
 
   const params2 = { clienteId: valor.clienteId, empresaId: valor.empresaId };
 
@@ -226,7 +233,7 @@ const TableSupport = () => {
 
   }
 
-  
+
 
   const [data, setData] = useState([])
 
@@ -265,14 +272,12 @@ const TableSupport = () => {
         header: TraduccionPages(params).Support.acciones,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary step-17'
-              tourProps={17}
-              tourClass='step-18'
+            <PermisosAcciones
               options={[
                 {
                   text: 'Ver detalles',
                   icon: 'tabler-eye text-[22px]',
+                  accionId: ACTION_IDS.VER_DETALLES_SOLICITUDES,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
@@ -282,12 +287,12 @@ const TableSupport = () => {
                   }
                 },
 
-                // si es un cliente puede editar y cancelar su solicitud pero no el proveedro
-
+                // si es un cliente puede editar y cancelar su solicitud pero no el proveedor
                 ...(tipoUsuario === 'c' ? [
                   {
                     text: 'Editar Contenido',
                     icon: 'tabler-edit text-[22px]',
+                    accionId: ACTION_IDS.DETALLE_SUPPORT, // Using existing action ID for edit
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',
                       onClick: async () => {
@@ -299,18 +304,16 @@ const TableSupport = () => {
                   {
                     text: 'Cancelar Solicitud',
                     icon: 'tabler-x text-[22px]',
+                    accionId: ACTION_IDS.CANCELAR_SOLICITUD_SUPPORT,
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',
                       onClick: async () => {
                         setEditData(row.original);
 
                         try {
-                          // Importar la función si no está importada
-                          
                           const res = await cancelsolicitudcliente(row.original.SolicitudID);
 
                           if (res === "Solicitud cancelada correctamente" || res === 1) {
-
                             setAlert({ message: 'Solicitud cancelada correctamente', severity: 'success' });
                             getData();
                           } else {
@@ -327,7 +330,8 @@ const TableSupport = () => {
                 ] : [
                   {
                     text: 'Enviar a tennos',
-                    icon: 'tabler-check -[22px]',
+                    icon: 'tabler-check text-[22px]',
+                    accionId: ACTION_IDS.ENVIAR_A_TENNOS_SOLICITUDES,
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',
                       onClick: async () => {
@@ -335,7 +339,7 @@ const TableSupport = () => {
                           await postEnviarATennos({
                             ClientCode: row.original.clienteID,
                             companyCode: row.original.empresaID,
-                            contactCode: row.original.SolicitudID, 
+                            contactCode: row.original.SolicitudID,
                             serviceTypeId: row.original.tipoSolicitud
                           });
                           setAlert({ message: 'Solicitud enviada a tennos correctamente', severity: 'success' });
@@ -348,7 +352,8 @@ const TableSupport = () => {
                   },
                   {
                     text: 'Cerrar solicitud',
-                    icon: 'tabler-check -[22px]',
+                    icon: 'tabler-check text-[22px]',
+                    accionId: ACTION_IDS.CERRAR_SOLICIT_SOLICITUDES,
                     menuItemProps: {
                       className: 'flex items-center gap-2 text-textSecondary',
                       onClick: async () => {
@@ -363,7 +368,16 @@ const TableSupport = () => {
                   }
                 ])
               ]}
-            />
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary step-17'
+                  tourProps={17}
+                  tourClass='step-18'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
           </div>
         )
       }),
@@ -385,7 +399,7 @@ const TableSupport = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-              {row.original.fechaSolicitud
+                {row.original.fechaSolicitud
                   ? format(new Date(row.original.fechaSolicitud), 'dd/MM/yyyy')
                   : ''}
               </Typography>
@@ -553,11 +567,14 @@ const TableSupport = () => {
               className='is-[250px] step-3'
             />
             <div className='step-4'>
-              <Buttonexport data={data} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SOLICITUDES}>
+                <Buttonexport data={data} />
+              </AccionPermisoWrapper>
             </div>
             <div className='step-5'>
-              {/* <ButtonCrear buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} /> */}
-              <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+              <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SOLICITUD_SOLICITUDES}>
+                <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+              </AccionPermisoWrapper>
             </div>
           </div>
         </CardContent>
