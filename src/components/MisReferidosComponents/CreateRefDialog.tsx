@@ -7,6 +7,7 @@ import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { getAllStates, getAllCities, getAllCountries } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { CreateReferido } from '@/libs/MisReferidosApi/ReferidosRequest'
+import Alert from '@mui/material/Alert'
 
 interface Props {
   open: boolean;
@@ -112,6 +113,16 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
     }
   })
 
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+  useEffect(() => {
+    if (alert) {
+      const timeout = setTimeout(() => setAlert(null), 5000)
+      
+      return () => clearTimeout(timeout)
+    }
+  }, [alert])
+
   const handleSave = async () => {
     const data = {
       nombre,
@@ -127,36 +138,58 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
       // nombreContacto,
       // telefonoContacto,
       // correoContacto,
-      
       // imagen: image 
-
-      //TODO: hay que adaptarlo al modulo referimiento 
-      template: "string",
-      completado: 0,
-      usuarioId: 0,
-      codigo: "string",
-      empresa: "string",
-      password: "string",
-      urlApp: "string"
+      //TODO: hay que adaptarlo al modulo referimiento o crearlo 
+      // template: "string",
+      // completado: 0,
+      // usuarioId: 0,
+      // codigo: "string",
+      // empresa: "string",
+      // password: "string",
+      // urlApp: "string"
     }
 
     try {
       const response = await CreateReferido(data)
-      
+
       if (response && response.status === 200) {
-        alert('Creado correctamente')
+        setAlert({ message: 'Creado correctamente', severity: 'success' })
+      } else {
+        setAlert({ message: 'Error al crear', severity: 'error' })
       }
 
       Refrescardata()
 
       onClose()
     } catch (error) {
+      setAlert({ message: 'Error al crear referido', severity: 'error' })
       console.error('Error al crear referido:', error)
     }
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
+    <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
       <DialogTitle align="center">Nuevo Referido</DialogTitle>
       <DialogContent>
         <Grid container spacing={3}>
@@ -293,6 +326,7 @@ export const DialogCrearReferido: React.FC<Props> = ({ open, onClose, Refrescard
         </Button>
       </DialogActions>
     </Dialog>
+    </>
   )
 }
 
