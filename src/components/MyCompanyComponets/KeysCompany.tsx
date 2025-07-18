@@ -13,10 +13,18 @@ import Alert from '@mui/material/Alert'
 type AddGeneralsData = {
   UberClientKey: string
   UberSupplierKey: string
-  CardNetClientKey: string
-  CardNeSupplierlientKey: string
-  PayPalClientKey: string
-  PayPalSupplierKey: string
+  PedidosYaClientKey: string
+  PedidosYaSupplierKey: string
+  SpeedyClientKey: string
+  SpeedySupplierKey: string
+  MandaoClientKey: string
+  MandaoSupplierKey: string
+  FedexClientKey: string
+  FedexSupplierKey: string
+  UPSClientKey: string
+  UPSSupplierKey: string
+  DHLClientKey: string
+  DHLSupplierKey: string
   EmpresaId: number
 }
 
@@ -28,10 +36,18 @@ const KeysCompany = ({ params }: { params: any }) => {
   const initialData: AddGeneralsData = {
     UberClientKey: '',
     UberSupplierKey: '',
-    CardNetClientKey: '',
-    CardNeSupplierlientKey: '',
-    PayPalClientKey: '', 
-    PayPalSupplierKey: '',
+    PedidosYaClientKey: '',
+    PedidosYaSupplierKey: '',
+    SpeedyClientKey: '',
+    SpeedySupplierKey: '',
+    MandaoClientKey: '',
+    MandaoSupplierKey: '',
+    FedexClientKey: '',
+    FedexSupplierKey: '',
+    UPSClientKey: '',
+    UPSSupplierKey: '',
+    DHLClientKey: '',
+    DHLSupplierKey: '',
     EmpresaId: valor.empresaId
   }
 
@@ -53,10 +69,18 @@ const KeysCompany = ({ params }: { params: any }) => {
         setinfoEmpresa({
           UberClientKey: fetchedData.UberClientKey || '',
           UberSupplierKey: fetchedData.UberSupplierKey || '',
-          CardNetClientKey: fetchedData.CardNetClientKey || '',
-          CardNeSupplierlientKey: fetchedData.CardNeSupplierlientKey || '',
-          PayPalClientKey: '', 
-          PayPalSupplierKey: '',
+          PedidosYaClientKey: fetchedData.PedidosYaClientKey || '',
+          PedidosYaSupplierKey: fetchedData.PedidosYaSupplierKey || '',
+          SpeedyClientKey: fetchedData.SpeedyClientKey || '',
+          SpeedySupplierKey: fetchedData.SpeedySupplierKey || '',
+          MandaoClientKey: fetchedData.MandaoClientKey || '',
+          MandaoSupplierKey: fetchedData.MandaoSupplierKey || '',
+          FedexClientKey: fetchedData.FedexClientKey || '',
+          FedexSupplierKey: fetchedData.FedexSupplierKey || '',
+          UPSClientKey: fetchedData.UPSClientKey || '',
+          UPSSupplierKey: fetchedData.UPSSupplierKey || '',
+          DHLClientKey: fetchedData.DHLClientKey || '',
+          DHLSupplierKey: fetchedData.DHLSupplierKey || '',
           EmpresaId: valor.empresaId
         })
       }
@@ -102,7 +126,12 @@ const KeysCompany = ({ params }: { params: any }) => {
       <Grid container spacing={{ xs: 1, md: 6 }} className='step-10'>
         <Grid item xs={12}>
           <Card>
-            <CardHeader title='Uber Key' className='pbe-0' />
+            <CardHeader
+              title={<img src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Uber_logo_2018.png" alt="Uber" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
+            <br />
+
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -129,25 +158,30 @@ const KeysCompany = ({ params }: { params: any }) => {
         </Grid>
         <Grid item xs={12}>
           <Card>
-            <CardHeader title='CardNet Key' className='pbe-0' />
+            <CardHeader
+              title={<img src="https://vectorseek.com/wp-content/uploads/2024/02/Pedidos-Ya-Logo-Vector.svg-.png" alt="PedidosYa" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
+            <br />
+
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
-                    label='CardNet Client Key'
+                    label='Pedidos Ya Client Key'
                     variant='outlined'
-                    value={infoEmpresa.CardNetClientKey}
-                    onChange={e => handleInputChange('CardNetClientKey', e.target.value)}
+                    value={infoEmpresa.PedidosYaClientKey}
+                    onChange={e => handleInputChange('PedidosYaClientKey', e.target.value)}
                   />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
-                    label='CardNet Supplier Key'
+                    label='Pedidos Ya Supplier Key'
                     variant='outlined'
-                    value={infoEmpresa.CardNeSupplierlientKey}
-                    onChange={e => handleInputChange('CardNeSupplierlientKey', e.target.value)}
+                    value={infoEmpresa.PedidosYaSupplierKey}
+                    onChange={e => handleInputChange('PedidosYaSupplierKey', e.target.value)}
                   />
                 </Grid>
               </Grid>
@@ -156,25 +190,148 @@ const KeysCompany = ({ params }: { params: any }) => {
         </Grid>
         <Grid item xs={12}>
           <Card>
-            <CardHeader title='PayPal Key' className='pbe-0' />
+            <CardHeader
+              title={<img src="https://seeklogo.com/images/S/speedy-logo-6B1A2B6B2A-seeklogo.com.png" alt="Speedy" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
-                    label='PayPal Client Key'
+                    label='Speedy Client Key'
                     variant='outlined'
-                    value={infoEmpresa.PayPalClientKey}
-                    onChange={e => handleInputChange('PayPalClientKey', e.target.value)}
+                    value={infoEmpresa.SpeedyClientKey}
+                    onChange={e => handleInputChange('SpeedyClientKey', e.target.value)}
                   />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
-                    label='PayPal Supplier Key'
+                    label='Speedy Supplier Key'
                     variant='outlined'
-                    value={infoEmpresa.PayPalSupplierKey}
-                    onChange={e => handleInputChange('PayPalSupplierKey', e.target.value)}
+                    value={infoEmpresa.SpeedySupplierKey}
+                    onChange={e => handleInputChange('SpeedySupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader
+              title={<img src="https://mandao.app/wp-content/uploads/2021/09/Logo-Mandao-2021.png" alt="Mandao" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Mandao Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.MandaoClientKey}
+                    onChange={e => handleInputChange('MandaoClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Mandao Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.MandaoSupplierKey}
+                    onChange={e => handleInputChange('MandaoSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader
+              title={<img src="https://upload.wikimedia.org/wikipedia/commons/7/7a/FedEx_Express.svg" alt="Fedex" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Fedex Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.FedexClientKey}
+                    onChange={e => handleInputChange('FedexClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Fedex Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.FedexSupplierKey}
+                    onChange={e => handleInputChange('FedexSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader
+              title={<img src="https://upload.wikimedia.org/wikipedia/commons/6/6c/UPS_Logo_Shield_2017.svg" alt="UPS" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='UPS Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.UPSClientKey}
+                    onChange={e => handleInputChange('UPSClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='UPS Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.UPSSupplierKey}
+                    onChange={e => handleInputChange('UPSSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader
+              title={<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/DHL_Logo.svg" alt="DHL" style={{ height: 32 }} />}
+              className='pbe-0'
+            />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='DHL Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.DHLClientKey}
+                    onChange={e => handleInputChange('DHLClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='DHL Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.DHLSupplierKey}
+                    onChange={e => handleInputChange('DHLSupplierKey', e.target.value)}
                   />
                 </Grid>
               </Grid>
