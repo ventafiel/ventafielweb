@@ -15,6 +15,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
+import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
 
 
 
@@ -203,7 +204,7 @@ const TableMisReferidos = () => {
             setLoading(true)
             setError(null)
 
-            const response = await (params.empresaId) //poner data 
+            const response = await GetMisReferidos(params.empresaId) 
 
 
             if (response.length === 0) {
