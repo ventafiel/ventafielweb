@@ -130,7 +130,7 @@ const KeysCompany = ({ params }: { params: any }) => {
               title={<img src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Uber_logo_2018.png" alt="Uber" style={{ height: 32 }} />}
               className='pbe-0'
             />
-            <br />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Conecta con Uber para gestionar entregas rápidas y confiables en tu ciudad.</div>
 
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
@@ -162,7 +162,7 @@ const KeysCompany = ({ params }: { params: any }) => {
               title={<img src="https://vectorseek.com/wp-content/uploads/2024/02/Pedidos-Ya-Logo-Vector.svg-.png" alt="PedidosYa" style={{ height: 32 }} />}
               className='pbe-0'
             />
-            <br />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Integra PedidosYa y automatiza tus envíos a través de su red de repartidores.</div>
 
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
@@ -191,9 +191,10 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
             <CardHeader
-              title={<img src="https://seeklogo.com/images/S/speedy-logo-6B1A2B6B2A-seeklogo.com.png" alt="Speedy" style={{ height: 32 }} />}
+              title={<img src="https://speedy.do/wp-content/uploads/2024/03/ORIGINAL-VERTICAL-SPEEDY-SIN-TAG.png" alt="Speedy" style={{ height: 48 }} />}
               className='pbe-0'
             />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Utiliza Speedy para envíos rápidos y eficientes en tu área.</div>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -221,9 +222,10 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
             <CardHeader
-              title={<img src="https://mandao.app/wp-content/uploads/2021/09/Logo-Mandao-2021.png" alt="Mandao" style={{ height: 32 }} />}
+              title={<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4p5i9PXNk6nGDgtD9vBJFVoBXFzijvR0VXQ&s" alt="Mandao" style={{ height: 70 }} />}
               className='pbe-0'
             />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Gestiona tus entregas locales con Mandao de forma sencilla y segura.</div>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -251,9 +253,10 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
             <CardHeader
-              title={<img src="https://upload.wikimedia.org/wikipedia/commons/7/7a/FedEx_Express.svg" alt="Fedex" style={{ height: 32 }} />}
+              title={<img src="https://www.vectorlogo.zone/logos/fedex/fedex-ar21.svg" alt="Fedex" style={{ height: 48 }} />}
               className='pbe-0'
             />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Realiza envíos nacionales e internacionales con la red de Fedex.</div>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -281,9 +284,10 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
             <CardHeader
-              title={<img src="https://upload.wikimedia.org/wikipedia/commons/6/6c/UPS_Logo_Shield_2017.svg" alt="UPS" style={{ height: 32 }} />}
+              title={<img src="https://www.vectorlogo.zone/logos/ups/ups-ar21.svg" alt="UPS" style={{ height: 48 }} />}
               className='pbe-0'
             />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Confía en UPS para tus envíos y logística empresarial.</div>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
@@ -311,9 +315,10 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
             <CardHeader
-              title={<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/DHL_Logo.svg" alt="DHL" style={{ height: 32 }} />}
+              title={<img src="https://upload.wikimedia.org/wikipedia/commons/3/31/Dhl-logo.svg" alt="DHL" style={{ height: 32 }} />}
               className='pbe-0'
             />
+            <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>DHL te conecta con el mundo a través de su red global de envíos.</div>
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
               <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
