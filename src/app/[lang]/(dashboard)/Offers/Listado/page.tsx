@@ -392,7 +392,7 @@ function Listado() {
 
             <AccionPermisoWrapper
               submoduloId={SUBMODULE_IDS.CONTENIDO}
-              accionId={ACTION_IDS.CREAR_CONTENIDO_CATEGORIA}
+              accionId={ACTION_IDS.CREAR_CONTENIDO}
             >
               <Button variant='tonal' onClick={() => handleClickOpen(null, 0)} style={{ margin: 10 }}>
                 <i className='tabler-circle-plus' />
@@ -422,7 +422,7 @@ function Listado() {
                                 {
                                   text: 'Crear Contenido a esta Categoria',
                                   icon: 'tabler-circle-plus text-[22px]',
-                                  accionId: ACTION_IDS.CREAR_CONTENIDO_CATEGORIA,
+                                  accionId: ACTION_IDS.CREAR_CONTENIDO,
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => handleClickOpenOportunidad(null, categoryData.id, 0)
@@ -431,7 +431,7 @@ function Listado() {
                                 {
                                   text: 'Editar Categoria de Contenido',
                                   icon: 'tabler-edit text-[22px]',
-                                  accionId: ACTION_IDS.EDITAR_CATEGORIA_CONTENIDO,
+                                  accionId: ACTION_IDS.EDITAR_CATEGORIA_OFFERS,
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => handleClickOpen(categoryData, 1)
@@ -440,7 +440,7 @@ function Listado() {
                                 {
                                   text: 'Eliminar Categoria de Contenido',
                                   icon: 'tabler-trash text-[22px]',
-                                  accionId: ACTION_IDS.ELIMINAR_CATEGORIA_CONTENIDO,
+                                  accionId: ACTION_IDS.ELIMINAR_CATEGORIA_OFFERS,
                                   menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: async () => {
