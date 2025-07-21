@@ -23,6 +23,7 @@ export function getMisReferidos(locale: string): RouteItem[] {
   }
 
   return [
-    { name: translations.Giftcard.Clientes, route: '/MisReferidos' }, 
+    { name: translations.Giftcard.Clientes, route: '/MisReferidos' },
+    { name: 'Tutoriales', route: '/MisReferidos/Tutorial' }
   ]
 }
