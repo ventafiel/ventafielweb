@@ -159,7 +159,7 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
             <CardHeader
-              title={<img src="https://vectorseek.com/wp-content/uploads/2024/02/Pedidos-Ya-Logo-Vector.svg-.png" alt="PedidosYa" style={{ height: 32 }} />}
+              title={<img src="https://greatplacetoworkcarca.com/wp-content/uploads/2023/10/Logo_PedidosYa-El-Salvador.png" alt="PedidosYa" style={{ height: 50 }} />}
               className='pbe-0'
             />
             <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Integra PedidosYa y automatiza tus envíos a través de su red de repartidores.</div>
