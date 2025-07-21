@@ -326,6 +326,10 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
 
   const handleInputChange = (field: keyof any, value: any) => {
+    if (field === 'direccion' && value.length > 300) {
+      setAlert({ message: 'La dirección no puede exceder los 300 caracteres.', severity: 'error' })
+    }
+
     setinfoEmpresa(prevState => ({
       ...prevState,
       contactoprincipal: prevState.contactoprincipal?.map(item => ({
@@ -488,6 +492,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     value={infoEmpresa.contactoprincipal[0].direccion}
                     onChange={e => handleInputChange('direccion', e.target.value)}
                     placeholder='Address'
+                    inputProps={{ maxLength: 300 }}
                   ></CustomTextField>
                 </Grid>
               </Grid>
