@@ -17,6 +17,14 @@ type AddGeneralsData = {
   CardNeSupplierlientKey: string
   PayPalClientKey: string
   PayPalSupplierKey: string
+  CarnetClientKey: string
+  CarnetSupplierKey: string
+  AzulClientKey: string
+  AzulSupplierKey: string
+  StriperClientKey: string
+  StriperSupplierKey: string
+  MagyPagoClientKey: string
+  MagyPagoSupplierKey: string
   EmpresaId: number
 }
 
@@ -32,6 +40,14 @@ const KeysCompany = ({ params }: { params: any }) => {
     CardNeSupplierlientKey: '',
     PayPalClientKey: '', 
     PayPalSupplierKey: '',
+    CarnetClientKey: '',
+    CarnetSupplierKey: '',
+    AzulClientKey: '',
+    AzulSupplierKey: '',
+    StriperClientKey: '',
+    StriperSupplierKey: '',
+    MagyPagoClientKey: '',
+    MagyPagoSupplierKey: '',
     EmpresaId: valor.empresaId
   }
 
@@ -57,6 +73,14 @@ const KeysCompany = ({ params }: { params: any }) => {
           CardNeSupplierlientKey: fetchedData.CardNeSupplierlientKey || '',
           PayPalClientKey: '', 
           PayPalSupplierKey: '',
+          CarnetClientKey: fetchedData.CarnetClientKey || '',
+          CarnetSupplierKey: fetchedData.CarnetSupplierKey || '',
+          AzulClientKey: fetchedData.AzulClientKey || '',
+          AzulSupplierKey: fetchedData.AzulSupplierKey || '',
+          StriperClientKey: fetchedData.StriperClientKey || '',
+          StriperSupplierKey: fetchedData.StriperSupplierKey || '',
+          MagyPagoClientKey: fetchedData.MagyPagoClientKey || '',
+          MagyPagoSupplierKey: fetchedData.MagyPagoSupplierKey || '',
           EmpresaId: valor.empresaId
         })
       }
@@ -178,8 +202,122 @@ const KeysCompany = ({ params }: { params: any }) => {
                   />
                 </Grid>
               </Grid>
+              
+            </CardContent>
+            
+          </Card>
+          <br />
+          <Grid item xs={12}>
+          <Card>
+            <CardHeader title='CARDNET' className='pbe-0' />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Carnet Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.CarnetClientKey}
+                    onChange={e => handleInputChange('CarnetClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Carnet Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.CarnetSupplierKey}
+                    onChange={e => handleInputChange('CarnetSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
             </CardContent>
           </Card>
+        </Grid>
+        <br />
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader title='AZUL' className='pbe-0' />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='AZUL Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.AzulClientKey}
+                    onChange={e => handleInputChange('AzulClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='AZUL Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.AzulSupplierKey}
+                    onChange={e => handleInputChange('AzulSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+        <br />
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader title='Striper' className='pbe-0' />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Striper Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.StriperClientKey}
+                    onChange={e => handleInputChange('StriperClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='Striper Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.StriperSupplierKey}
+                    onChange={e => handleInputChange('StriperSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+        <br />
+        <Grid item xs={12}>
+          <Card>
+            <CardHeader title='MAGYPAGO' className='pbe-0' />
+            <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+              <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='MagyPago Client Key'
+                    variant='outlined'
+                    value={infoEmpresa.MagyPagoClientKey}
+                    onChange={e => handleInputChange('MagyPagoClientKey', e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6} sm={6} md={4} lg={3}>
+                  <CustomTextField
+                    fullWidth
+                    label='MagyPago Supplier Key'
+                    variant='outlined'
+                    value={infoEmpresa.MagyPagoSupplierKey}
+                    onChange={e => handleInputChange('MagyPagoSupplierKey', e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
           <br />
           <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'right', gap: 3 }}>
             <Button
