@@ -73,6 +73,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
 
     setSellerId(sellerId)
   }, [sellerId])
+
   useEffect(() => {
 
     if (data.length <= 1) {
@@ -93,6 +94,11 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
       }
     }
   }, [data])
+
+  useEffect(() => {
+    setsellerId("todos")
+    onSellerSelect("0")
+  }, [])
 
 
   const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
