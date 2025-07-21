@@ -414,7 +414,9 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     if (submods.length === 0) return false;
 
     return submods.every(submodulo =>
-      submodulo.accesos.every(acceso => acceso.isActive)
+      submodulo.accesos.every(acceso =>
+        acceso.isActive && acceso.acciones.every(accion => accion.isActive)
+      )
     );
   })();
 
@@ -683,12 +685,22 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         isEdit: isEdit,
         delPermisos: deletedPermisoids
       }).then(() => {
-        refrescarModulosSesion()
-        handleClose()
+        if (isEdit) {
+          refrescarModulosSesion().then(() => {
+            handleClose()
+          })
+        } else {
+          handleClose()
+        }
       })
     } catch (error) {
-      refrescarModulosSesion()
-      handleClose()
+      if (isEdit) {
+        refrescarModulosSesion().then(() => {
+          handleClose()
+        })
+      } else {
+        handleClose()
+      }
 
       // Poner alert de muiii
     }
@@ -917,9 +929,16 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
             {/* Tabla de submódulos y accesos */}
             <Box mb={3}>
               <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Typography variant="subtitle1" gutterBottom>
-                  Acceso de {newRole.nombre}
-                </Typography>
+                <Box>
+                  <Typography variant="subtitle1" gutterBottom>
+                    Acceso de {newRole.nombre}
+                  </Typography>
+                  {(!isAllSelected && nrSubmodulos.filter(s => s.moduloid === currentModule)?.every(submodulo => submodulo.accesos.every(acceso => acceso.isActive)) && (
+                    <Typography variant="subtitle1" color="primary">
+                      Todos los accesos y acciones deben estar seleccionados
+                    </Typography>
+                  ))}
+                </Box>
                 <Box display="flex" alignItems="center" gap={1}>
                   <Checkbox
                     checked={isAllSelected}
