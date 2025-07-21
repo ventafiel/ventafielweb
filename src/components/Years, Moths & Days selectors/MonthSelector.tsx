@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem, TextField } from '@mui/material';
@@ -8,6 +8,7 @@ type props = {
     label: string
     setMonth: (month: number) => void,
     month: string[]
+    selectAll?: boolean
 }
 
 type monthObject = {
@@ -16,10 +17,17 @@ type monthObject = {
 }
 
 
-const MonthSelector = ({ label, setMonth, month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"] }: props) => {
+const MonthSelector = ({ label, selectAll = false, setMonth, month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"] }: props) => {
     const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth())
     const [, setThisMonthLabel] = useState<string>(month[new Date().getMonth()])
     const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        if (selectAll) {
+            setThisMonth(-1)
+            setThisMonthLabel(month[-1])
+        }
+    }, [])
 
     const setActualMonth = (event: string) => {
         setMonth(Number(event))
