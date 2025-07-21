@@ -384,7 +384,7 @@ const KeysCompany = ({ params }: { params: any }) => {
           <Grid item xs={12}>
           <Card>
           <CardHeader
-              title={<img src="https://gcs-international.com/wp-content/uploads/2017/06/Cardnet-Web.png" alt="Cardnet" style={{ height: 32 }} />}
+              title={<img src="https://gcs-international.com/wp-content/uploads/2017/06/Cardnet-Web.png" alt="Cardnet" style={{ height: 45 }} />}
               className='pbe-0'
             />
             <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Activa CARDNET para aceptar pagos con tarjetas de credito y debito en Republica Dominicana</div>
@@ -416,7 +416,7 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
         <CardHeader
-              title={<img src="https://www.azul.com.do/SiteCollectionImages/og/400x400.jpg" alt="AZUL" style={{ height: 32 }} />}
+              title={<img src="https://www.azul.com.do/SiteCollectionImages/og/400x400.jpg" alt="AZUL" style={{ height: 45 }} />}
               className='pbe-0'
             />
             <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Integra AZUL y recine pagos en linea directamente en tu cuenta bancaria local</div>
@@ -449,7 +449,7 @@ const KeysCompany = ({ params }: { params: any }) => {
         <Grid item xs={12}>
           <Card>
           <CardHeader
-              title={<img src="https://ispgestion.com/wp-content/uploads/2021/07/1200px-Stripe_Logo_revised_2016.svg_-300x143.png" alt="striper" style={{ height: 32 }} />}
+              title={<img src="https://ispgestion.com/wp-content/uploads/2021/07/1200px-Stripe_Logo_revised_2016.svg_-300x143.png" alt="striper" style={{ height: 45 }} />}
               className='pbe-0'
             />
             <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Usa Striper para habilitar pagos internacionales y suscriciones automatizadas</div>
