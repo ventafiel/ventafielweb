@@ -1,0 +1,471 @@
+import { useState, useEffect, useMemo } from 'react'
+import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import type { ColumnDef } from '@tanstack/react-table'
+import CustomTextField from '@/@core/components/mui/TextField'
+import Buttonexport from '../utils/Buttonexport'
+import TablePaginationComponentv2 from '../TablePaginationComponentv2'
+import { fuzzyFilter } from '../GiftCards/GiftcardsTable/ConsumoGiftcardTable'
+import classnames from 'classnames'
+import tableStyles from '@core/styles/table.module.css'
+
+import OptionMenu from '@/@core/components/option-menu'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
+import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
+
+
+
+
+
+type TerminalsTypeWithAction = Eventos & {
+    action?: string
+}
+
+const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
+
+
+const TableCategoria = () => {
+
+    // const valor = JSON.parse(localStorage.getItem('Values')!)
+
+    const [rowSelection, setRowSelection] = useState({})
+
+    const [data, setData] = useState<TerminalsTypeWithAction[]>([
+  {
+    id: 1,
+    title: 'Cursos de Programación',
+    
+    type: 'Curso',
+    availableSlots: 50,
+    startDate: '2025-06-24',
+    status: 'ACTIVO',
+    action: ''
+  },
+  
+])
+
+    const [loading, setLoading] = useState(false)
+    
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => { }, [])
+
+    const [globalFilter, setGlobalFilter] = useState('')
+
+    const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
+        () => [
+            columnHelper.accessor('action', {
+                header: 'Action',
+                cell: ({ row }) => (
+                    <div className='flex items-center'>
+                        <PermisosAcciones
+                            options={[
+                                {
+                                    text: 'Ver detalles',
+                                    icon: 'tabler-eye text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            (row.original, 1)
+                                        }
+                                    }
+                                },
+                            ]}
+                        >
+                            {(filteredOptions) => (
+                                <OptionMenu
+                                    iconClassName='text-[22px] text-textSecondary'
+                                    options={filteredOptions}
+                                />
+                            )}
+                        </PermisosAcciones>
+                    </div>
+                ),
+                enableSorting: false
+            }),
+            columnHelper.accessor('title', {
+                header: 'TÍTULO',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.title || 'Título de Evento'}
+                            </Typography>
+                            {/* <Typography variant='body2' color='text.secondary'>
+                                {row.original.subtitle || 'Subtítulo'}
+                            </Typography> */}
+                        </div>
+                    </div>
+                )
+            }),
+            
+        ],
+        []
+    )
+
+    const table = useReactTable({
+        data: data as Eventos[],
+        columns,
+        filterFns: {
+            fuzzy: fuzzyFilter
+        },
+        state: {
+            rowSelection,
+            globalFilter
+        },
+        initialState: {
+            pagination: {
+                pageSize: 10
+            }
+        },
+        enableRowSelection: true,
+        globalFilterFn: fuzzyFilter,
+        onRowSelectionChange: setRowSelection,
+        getCoreRowModel: getCoreRowModel(),
+        onGlobalFilterChange: setGlobalFilter,
+        getFilteredRowModel: getFilteredRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getFacetedRowModel: getFacetedRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
+        getFacetedMinMaxValues: getFacetedMinMaxValues()
+    })
+
+    const params = JSON.parse(localStorage.getItem('Values')!)
+
+
+    const [rows, setRows] = useState(10)
+    const [page] = useState(1)
+
+    const [total, setTotal] = useState(0)
+
+    const [anio, setAño] = useState<string>('0')
+    const [mes, setMes] = useState<string>('0')
+
+    function getYearsList() {
+    const currentYear = new Date().getFullYear()
+
+    const years = Array.from({ length: 10 }, (_, i) => currentYear -
+    i).reverse() 
+
+    return years
+  }
+
+
+    function getMonthsList() {
+    const months = [
+      { id: 1, name: 'Enero' },
+      { id: 2, name: 'Febrero' },
+      { id: 3, name: 'Marzo' },
+      { id: 4, name: 'Abril' },
+      { id: 5, name: 'Mayo' },
+      { id: 6, name: 'Junio' },
+      { id: 7, name: 'Julio' },
+      { id: 8, name: 'Agosto' },
+      { id: 9, name: 'Septiembre' },
+      { id: 10, name: 'Octubre' },
+      { id: 11, name: 'Noviembre' },
+      { id: 12, name: 'Diciembre' }
+    ]
+
+    const currentMonthIndex = new Date().getMonth()
+
+    const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
+
+    return monthsList
+  }
+
+    const monthsList = getMonthsList()
+    const yearsList = getYearsList()
+
+    // const [create, setCreate] = useState<boolean>(false)
+
+
+    const handleOnClick = () => {
+        
+        // setCreate(true)
+
+        
+    }
+
+    // const handleClose = () => {
+    //     setCreate(false)
+    // }
+
+
+
+    const fetchData = async () => {
+        try {
+            setLoading(true)
+            setError(null)
+
+            const response = await (params.empresaId) //agregar endpoint  
+
+
+            if (response.length === 0) {
+                setData([]);
+                setTotal(0);
+
+                return;
+
+            }
+
+            setData(data);
+            setTotal(Number(response.numberOfPages));
+        } catch (err) {
+            console.error("Error fetching data:", err)
+            setError(err instanceof Error ? err.message : 'Error al obtener los datos')
+            setData([])
+            setTotal(0)
+        } finally {
+            setLoading(false)
+        }
+    };
+
+
+
+    const [filtros, setFiltros] = useState({
+        fecha_desde: '',
+        fecha_hasta: '',
+        busqueda: '',
+        status: '0',
+        rows: 10,
+        page: 1
+    })
+
+    // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
+
+    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
+
+
+
+
+    useEffect(() => {
+        fetchData();
+    }, [page, rows]);
+
+    return (
+        <div>
+            {/* <CreateRefDialog
+                open={create}
+                onClose={handleClose}
+                Refrescardata={fetchData}
+                usuarioId={params.usuarioId}
+                empresaid={params.empresaId}
+            /> */}
+
+            <Card className='mt-5'>
+                <CardContent>
+                    <Typography variant='h2' component='h2'>
+                        Listado de categorias
+                    </Typography>
+                    {error && (
+                        <Typography color="error" className="mt-2">
+                            {error}
+                        </Typography>
+                    )}
+                </CardContent>
+               
+
+                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+                    <Grid container spacing={3}>
+
+                        
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.status}
+                                fullWidth
+                                placeholder='Pendiente'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        status: e.target.value
+                                    }))
+                                }}
+                            >
+                                
+                                <MenuItem key={1} value={'PEN'}>
+                                    Pendiente
+                                </MenuItem>
+                                
+
+                            </CustomTextField>
+                        </Grid>
+                        <Grid item xs={12} sm={4} md={2}>
+                            <CustomTextField
+                                  select
+                                  id='select-year'
+                                  value={anio}
+                                  onChange={e => setAño(e.target.value)}
+                                  className='is-[200px]'
+                                  SelectProps={{ displayEmpty: true }}
+                                >
+                                  <MenuItem value='0'>{'Año'}</MenuItem>
+                                  {yearsList.map((year, index) => (
+                                    <MenuItem key={index} value={year}>
+                                      {year}
+                                    </MenuItem>
+                                  ))}
+                                </CustomTextField>
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={2}>
+                            <CustomTextField
+                                select
+                                id='select-month'
+                                value={mes}
+                                onChange={e => setMes(e.target.value)}
+                                className='is-[200px]'
+                                SelectProps={{ displayEmpty: true }}
+                              >
+                                <MenuItem value='0'>{'Mes'}</MenuItem>
+                                {monthsList.map((month, index) => (
+                                  <MenuItem key={index} value={month.id}>
+                                    {month.name}
+                                  </MenuItem>
+                                ))}
+                              </CustomTextField>
+                        </Grid>
+
+                    </Grid>
+                </CardContent>
+
+                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+                    <div className='flex items-center justify-between gap-4'>
+                        <div className='flex items-center gap-2'>
+                            <Typography className='hidden sm:block'>Show</Typography>
+                            <CustomTextField
+                                select
+                                value={table.getState().pagination.pageSize}
+                                onChange={(e) => {
+                                    table.setPageSize(Number(e.target.value))
+                                    setRows(Number(e.target.value))
+                                }
+                                }
+                                className='is-[70px]'
+                            >
+                                <MenuItem value='10'>10</MenuItem>
+                                <MenuItem value='25'>25</MenuItem>
+                                <MenuItem value='50'>50</MenuItem>
+                            </CustomTextField>
+                        </div>
+                    </div>
+                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                        {/* <DebouncedInput
+                            value={filtros.busqueda}
+                            onChange={value => setGlobalFilter(String(value))}
+                            placeholder='Buscar ticket'
+                            className='is-[250px]'
+                        /> */}
+
+                        <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
+                            <Button
+                                variant='contained'
+                                onClick={handleOnClick}
+                            >
+                                + Crear 
+                            </Button>
+                        </AccionPermisoWrapper>
+
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
+                    </div>
+                </CardContent>
+                <div className='overflow-x-auto'>
+                    <table className={tableStyles.table}>
+                        <thead>
+                            {table.getHeaderGroups().map(headerGroup => (
+                                <tr key={headerGroup.id}>
+                                    {headerGroup.headers.map(header => (
+                                        <th key={header.id}>
+                                            {header.isPlaceholder ? null : (
+                                                <>
+                                                    <div
+                                                        className={classnames({
+                                                            'flex items-center': header.column.getIsSorted(),
+                                                            'cursor-pointer select-none': header.column.getCanSort()
+                                                        })}
+                                                        onClick={header.column.getToggleSortingHandler()}
+                                                    >
+                                                        {flexRender(header.column.columnDef.header, header.getContext())}
+                                                        {{
+                                                            asc: <i className='tabler-chevron-up text-xl' />,
+                                                            desc: <i className='tabler-chevron-down text-xl' />
+                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                    </div>
+                                                </>
+                                            )}
+                                        </th>
+                                    ))}
+                                </tr>
+                            ))}
+                        </thead>
+                        {table.getFilteredRowModel().rows.length === 0 ? (
+                            <tbody>
+                                <tr>
+                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                        {loading ? (
+                                            <CircularProgress disableShrink />
+                                        ) : data.length === 0 ? (
+                                            <Typography variant='h6' color='textSecondary'>
+                                                NO DATA FOUND
+                                            </Typography>
+                                        ) : null}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        ) : (
+                            <tbody>
+                                {table
+                                    .getRowModel()
+                                    .rows.slice(0, table.getState().pagination.pageSize)
+                                    .map(row => {
+                                        return (
+                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                                {row.getVisibleCells().map(cell => (
+                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                ))}
+                                            </tr>
+                                        )
+                                    })}
+                            </tbody>
+                        )}
+                    </table>
+                </div>
+                <TablePagination
+                    component={() =>
+
+                        <TablePaginationComponentv2
+                            table={table}
+                            total={total}
+                            onChange={(e) => {
+                                setFiltros((prev) => ({
+                                    ...prev,
+                                    page: e
+                                }))
+                            }}
+                            selectedPage={filtros.page}
+                        />}
+                    count={table.getFilteredRowModel().rows.length}
+                    rowsPerPage={table.getState().pagination.pageSize}
+                    page={table.getState().pagination.pageIndex}
+                    onPageChange={(_, page) => {
+                        table.setPageIndex(page)
+                        setFiltros((prev) => ({
+                            ...prev,
+                            page: page
+                        }))
+                    }}
+                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                />
+            </Card>
+        </div>
+    )
+}
+
+export default TableCategoria
