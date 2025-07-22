@@ -186,7 +186,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             className='step-12'
           ></Switch>
         )
-      }),
+      }),/*
       columnHelper.accessor('cantidad', {
         header: 'Cantidad de Sillas', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.cantidadPersonas,
         cell: ({ row }) => (
@@ -194,7 +194,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             {row.original.cantidad}
           </Typography>
         )
-      }),
+      }),*/
       columnHelper.accessor('localizacionName', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion,
         cell: ({ row }) => (
