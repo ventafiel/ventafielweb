@@ -293,29 +293,6 @@ const TableEventosComponent = () => {
                             />
                         </Grid>
 
-                        {/* <Grid item xs={12} sm={6} md={3}>
-                            <AppReactDatepicker
-                                placeholderText='Ingrese la fecha de Termino'
-                                selected={fecha_hasta}
-                                boxProps={{ className: 'is-full' }}
-                                id='payment-date'
-                                onChange={(e) => setFecha_hasta(e as Date)}
-                                customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-                            />
-                        </Grid> */}
-
-                        {/* <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                value={filtros.busqueda}
-                                placeholder='Ingrese su busqueda'
-                                fullWidth
-                                label='Busqueda'
-                                onChange={(e) => setFiltros((prevValue) => ({
-                                    ...prevValue,
-                                    busqueda: e.target.value
-                                }))}
-                            />
-                        </Grid> */}
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
