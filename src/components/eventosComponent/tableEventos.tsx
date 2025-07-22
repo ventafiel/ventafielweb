@@ -14,7 +14,6 @@ import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
-import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
 
@@ -194,16 +193,20 @@ const TableEventosComponent = () => {
     const [page] = useState(1)
 
     const [total, setTotal] = useState(0)
-    const [create, setCreate] = useState<boolean>(false)
+
+    // const [create, setCreate] = useState<boolean>(false)
 
 
     const handleOnClick = () => {
-        setCreate(true)
+        
+        // setCreate(true)
+
+        
     }
 
-    const handleClose = () => {
-        setCreate(false)
-    }
+    // const handleClose = () => {
+    //     setCreate(false)
+    // }
 
 
 
@@ -259,13 +262,13 @@ const TableEventosComponent = () => {
 
     return (
         <div>
-            <CreateRefDialog
+            {/* <CreateRefDialog
                 open={create}
                 onClose={handleClose}
                 Refrescardata={fetchData}
                 usuarioId={params.usuarioId}
                 empresaid={params.empresaId}
-            />
+            /> */}
 
             <Card className='mt-5'>
                 <CardContent>
