@@ -378,7 +378,7 @@ const UserListTable = () => {
                 </AccionPermisoWrapper>
                 <AccionPermisoWrapper
                   submoduloId={SUBMODULE_IDS.CONTENIDO}
-                  accionId={ACTION_IDS.CREAR_CONTENIDO_CATEGORIA}
+                  accionId={ACTION_IDS.CREAR_CONTENIDO}
                 >
                   <Button
                     variant='contained'
