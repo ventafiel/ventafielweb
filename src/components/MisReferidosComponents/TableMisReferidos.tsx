@@ -16,6 +16,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
+import BannerReferidos from './BannerReferidos'
 
 
 
@@ -250,6 +251,7 @@ const TableMisReferidos = () => {
 
     return (
         <div>
+            <BannerReferidos onCrearReferido={handleOnClick} />
             <CreateRefDialog
                 open={create}
                 onClose={handleClose}
