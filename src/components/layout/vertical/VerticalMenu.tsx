@@ -229,7 +229,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 >
                   {dictionary['navigation'].Suscripciones}
                 </MenuItem>
-
+                <MenuItem
+                  href={`/${locale}/eventos`}
+                  icon={<i className='tabler-confetti' />}
+                  style={{ display: !VerificarMen('/eventos') ? 'none' : 'flex' }}
+                >
+                  {'Eventos'}
+                </MenuItem>
               </MenuSection>
             )}
 
