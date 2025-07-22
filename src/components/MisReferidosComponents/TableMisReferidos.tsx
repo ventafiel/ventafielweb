@@ -137,7 +137,7 @@ const TableMisReferidos = () => {
                 header: 'Monto',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.monto}
+                        ${row.original.monto}
                     </Typography>
                 ),
             }),
@@ -145,7 +145,7 @@ const TableMisReferidos = () => {
                 header: 'Comisión',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.comision}
+                        ${row.original.comision}
                     </Typography>
                 ),
             }),
