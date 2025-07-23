@@ -80,7 +80,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-
 // Vars
 
 // Column Definitions
@@ -109,6 +108,11 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
 
     await UpdateReservacionDisponibleStatus(params)
   }
+
+  useEffect(() => {
+    setData(tableData)
+    setInitialData(tableData)
+  }, [tableData])
 
 
   // Hooks
