@@ -5,7 +5,7 @@ import TableEventosComponent from '@/components/eventosComponent/tableEventos'
 import { Tabs, Tab, Box } from '@mui/material'
 import TableCategoria from '@/components/eventosComponent/TabCategoria';
 
-function CustomTabPanel(props: { children?: React.ReactNode; index: number; value: number }) {
+export function CustomTabPanel(props: { children?: React.ReactNode; index: number; value: number }) {
   const { children, value, index, ...other } = props
 
   return (
