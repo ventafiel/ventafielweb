@@ -1,14 +1,11 @@
 export type MisReferidosType = {
     Id: number
-    referido: string
-    telefono: string
-    correo: string
+    estado: string
+    cliente: string
     fecha: string
-    UsuarioName: string
-    UsuarioCorreo: string
-    foto: string
-    completado: boolean
-    codigo: string
+    monto: number
+    comision: number
+    pago: string
   }
 
 

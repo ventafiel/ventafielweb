@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Button, Card, CardContent, Chip, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -15,9 +15,8 @@ import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
-import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
-
-
+import BannerReferidos from './BannerReferidos'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 
 
@@ -27,13 +26,33 @@ type TerminalsTypeWithAction = MisReferidosType & {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
+const demoData: MisReferidosType[] = [
+    {
+      Id: 1,
+      estado: 'Aprobado',
+      cliente: 'Jordan Stevenson',
+      fecha: '22 Oct 2019',
+      monto: 3428,
+      comision: 1428,
+      pago: 'Pagado',
+    },
+    {
+      Id: 2,
+      estado: 'Pendiente',
+      cliente: 'Alexandra Smith',
+      fecha: '23 Oct 2019',
+      monto: 2500,
+      comision: 900,
+      pago: 'Pendiente',
+    },
+  ];
 
 const TableMisReferidos = () => {
 
     // const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [rowSelection, setRowSelection] = useState({})
-    const [data, setData] = useState<MisReferidosType[]>([])
+    const [data, setData] = useState<MisReferidosType[]>(demoData)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -73,80 +92,74 @@ const TableMisReferidos = () => {
                 ),
                 enableSorting: false
             }),
-
-            columnHelper.accessor('referido', {
-                header: 'Numero',
+            columnHelper.accessor('estado', {
+                    header: 'Estado',
+                    cell: ({ row }) => (
+                        <div className='flex items-center gap-3'>
+                                    <div className='flex flex-col'>
+                                      {row.original.estado === 'Aprobado' ?
+                                        <Typography className='font-medium' color='text.primary'>
+                                          <CustomAvatar variant='circular' skin='light' color='success'>
+                                            <i className={classnames('tabler-check', `text-[28px]`)} />
+                                          </CustomAvatar>
+                                        </Typography>
+                        
+                                        :
+                                        <Typography className='font-medium' color='text.primary'>
+                                          <CustomAvatar variant='circular' skin='light' color='warning'>
+                                            <i className={classnames('tabler-chart-pie-2', `text-[28px]`)} />
+                                          </CustomAvatar>
+                                        </Typography>
+                        
+                                      }
+                        
+                                    </div>
+                                  </div>
+                    ),
+                }),
+            columnHelper.accessor('cliente', {
+                header: 'Cliente',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.referido}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.cliente}
+                    </Typography>
+                ),
             }),
-            columnHelper.accessor('telefono', {
-                header: 'Telefono',
+            columnHelper.accessor('fecha', {
+                header: 'Fecha',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.telefono}
-                            </Typography>
-                        </div>
-                    </div>
-                )
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.fecha}
+                    </Typography>
+                ),
             }),
-            columnHelper.accessor('correo', {
-                header: 'Correo',
+            columnHelper.accessor('monto', {
+                header: 'Monto',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.correo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
+                    <Typography className='font-medium' color='text.primary'>
+                        ${row.original.monto}
+                    </Typography>
+                ),
             }),
-            columnHelper.accessor('UsuarioName', {
-                header: 'Usuario',
+            columnHelper.accessor('comision', {
+                header: 'Comisión',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.UsuarioName}
-                            </Typography>
-                        </div>
-                    </div>
-                )
+                    <Typography className='font-medium' color='text.primary'>
+                        ${row.original.comision}
+                    </Typography>
+                ),
             }),
-            columnHelper.accessor('UsuarioCorreo', {
-                header: 'Correo',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.UsuarioCorreo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('foto', {
-                header: 'Foto',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.foto}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
+            columnHelper.accessor('pago', {
+                    header: 'Pago',
+                    cell: ({ row }) => (
+                        row.original.pago === 'Pagado' ? (
+                          <Chip label="Pagado" sx={{ background: '#e6f9ed', color: '#4CAF50', fontWeight: 500 }} />
+                        ) : (
+                          <Chip label="Pendiente" sx={{ background: '#fff4e6', color: '#FF9800', fontWeight: 500 }} />
+                        )
+                    ),
+                }),
+            
         ],
         []
     )
@@ -204,7 +217,7 @@ const TableMisReferidos = () => {
             setLoading(true)
             setError(null)
 
-            const response = await GetMisReferidos(params.empresaId) 
+            const response = await demoData
 
 
             if (response.length === 0) {
@@ -216,7 +229,8 @@ const TableMisReferidos = () => {
             }
 
             setData(response as MisReferidosType[]);
-            setTotal(Number(response.numberOfPages));
+
+            // setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
             setError(err instanceof Error ? err.message : 'Error al obtener los datos')
@@ -250,6 +264,7 @@ const TableMisReferidos = () => {
 
     return (
         <div>
+            <BannerReferidos onCrearReferido={handleOnClick} />
             <CreateRefDialog
                 open={create}
                 onClose={handleClose}

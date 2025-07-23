@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import TableEventosComponent from '@/components/eventosComponent/tableEventos'
 import { Tabs, Tab, Box } from '@mui/material'
+import TableCategoria from '@/components/eventosComponent/TabCategoria';
 
 function CustomTabPanel(props: { children?: React.ReactNode; index: number; value: number }) {
   const { children, value, index, ...other } = props
@@ -43,9 +44,9 @@ export default function EventosPage() {
       <CustomTabPanel value={tab} index={0}>
         <TableEventosComponent />
       </CustomTabPanel>
-      {/* <CustomTabPanel value={tab} index={1}>
-        <TablaCategoria />
-      </CustomTabPanel> */}
+      <CustomTabPanel value={tab} index={1}>
+        <TableCategoria />
+      </CustomTabPanel>
     </>
   )
 }
