@@ -14,6 +14,8 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
+import type {TextFieldProps} from '@mui/material/TextField'
+
 
 
 
@@ -45,6 +47,35 @@ const TableCategoria = () => {
   },
   
 ])
+
+    const DebouncedInput = ({
+    value: initialValue,
+    onChange,
+    debounce = 500,
+    ...props
+    }: {
+    value: string | number
+    onChange: (value: string | number) => void
+    debounce?: number
+    } & Omit<TextFieldProps, 'onChange'>) => {
+    // States
+    const [value, setValue] = useState(initialValue)
+
+    useEffect(() => {
+        setValue(initialValue)
+    }, [initialValue])
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+        onChange(value)
+        }, debounce)
+
+        return () => clearTimeout(timeout)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value])
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+    }
 
     const [loading, setLoading] = useState(false)
     
@@ -155,7 +186,7 @@ const TableCategoria = () => {
   }
 
 
-    function getMonthsList() {
+    // function getMonthsList() {
     const months = [
       { id: 1, name: 'Enero' },
       { id: 2, name: 'Febrero' },
@@ -171,14 +202,14 @@ const TableCategoria = () => {
       { id: 12, name: 'Diciembre' }
     ]
 
-    const currentMonthIndex = new Date().getMonth()
+//     const currentMonthIndex = new Date().getMonth()
 
-    const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
+//     const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
-    return monthsList
-  }
+//     return monthsList
+//   }
 
-    const monthsList = getMonthsList()
+    // const monthsList = getMonthsList()
     const yearsList = getYearsList()
 
     // const [create, setCreate] = useState<boolean>(false)
@@ -323,7 +354,7 @@ const TableCategoria = () => {
                                 SelectProps={{ displayEmpty: true }}
                               >
                                 <MenuItem value='0'>{'Mes'}</MenuItem>
-                                {monthsList.map((month, index) => (
+                                {months.map((month, index) => (
                                   <MenuItem key={index} value={month.id}>
                                     {month.name}
                                   </MenuItem>
@@ -355,12 +386,16 @@ const TableCategoria = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        {/* <DebouncedInput
+                        <DebouncedInput
                             value={filtros.busqueda}
                             onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar ticket'
+                            placeholder='Buscar '
                             className='is-[250px]'
-                        /> */}
+                        />
+
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
 
                         <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
                             <Button
@@ -371,9 +406,6 @@ const TableCategoria = () => {
                             </Button>
                         </AccionPermisoWrapper>
 
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
-                            <Buttonexport data={data} />
-                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
