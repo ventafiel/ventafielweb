@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -16,6 +16,8 @@ import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
+import Dialog from '@mui/material/Dialog'
+import type {TextFieldProps} from '@mui/material/TextField'
 
 
 
@@ -103,7 +105,9 @@ const TableEventosComponent = () => {
                 header: 'TÍTULO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        <CustomAvatar src={row.original.avatarUrl || '/images/avatars/1.png'} size={36} />
+                        <span onClick={() => { setImgSrc(row.original.avatarUrl || '/images/avatars/1.png'); setOpenImg(true); }} style={{ cursor: 'pointer' }}>
+                          <CustomAvatar src={row.original.avatarUrl || '/images/avatars/1.png'} size={36} />
+                        </span>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.title || 'Título de Evento'}
@@ -238,6 +242,35 @@ const TableEventosComponent = () => {
         }
     };
 
+    const DebouncedInput = ({
+      value: initialValue,
+      onChange,
+      debounce = 500,
+      ...props
+    }: {
+      value: string | number
+      onChange: (value: string | number) => void
+      debounce?: number
+    } & Omit<TextFieldProps, 'onChange'>) => {
+      // States
+      const [value, setValue] = useState(initialValue)
+    
+      useEffect(() => {
+        setValue(initialValue)
+      }, [initialValue])
+    
+      useEffect(() => {
+        const timeout = setTimeout(() => {
+          onChange(value)
+        }, debounce)
+    
+        return () => clearTimeout(timeout)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [value])
+    
+      return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+    }
+
 
 
     const [filtros, setFiltros] = useState({
@@ -259,6 +292,9 @@ const TableEventosComponent = () => {
     useEffect(() => {
         fetchData();
     }, [page, rows]);
+
+    const [openImg, setOpenImg] = useState(false);
+    const [imgSrc, setImgSrc] = useState('');
 
     return (
         <div>
@@ -371,12 +407,15 @@ const TableEventosComponent = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        {/* <DebouncedInput
+                        <DebouncedInput
                             value={filtros.busqueda}
                             onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar ticket'
+                            placeholder='Buscar '
                             className='is-[250px]'
-                        /> */}
+                        />
+                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
+                            <Buttonexport data={data} />
+                        </AccionPermisoWrapper>
 
                         <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
                             <Button
@@ -387,9 +426,6 @@ const TableEventosComponent = () => {
                             </Button>
                         </AccionPermisoWrapper>
 
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
-                            <Buttonexport data={data} />
-                        </AccionPermisoWrapper>
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
@@ -480,6 +516,9 @@ const TableEventosComponent = () => {
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
+            <Dialog open={openImg} onClose={() => setOpenImg(false)} maxWidth="xs">
+              <img src={imgSrc} alt="avatar" style={{ width: 300, height: 300, objectFit: 'contain', display: 'block', margin: 'auto' }} />
+            </Dialog>
         </div>
     )
 }
