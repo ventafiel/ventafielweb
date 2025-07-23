@@ -51,7 +51,6 @@ import { CardContent, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import {
-  GetReservaciones_Disponible,
   UpdateReservacionDisponibleStatus
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
@@ -81,7 +80,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-
 // Vars
 
 // Column Definitions
@@ -98,14 +96,8 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>([])
+  const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>(tableData)
 
-  const refreshData = async () => {
-    const dataRequest = await GetReservaciones_Disponible(InfoUser.empresaId)
-
-    setData(dataRequest)
-    setInitialData(dataRequest)
-  }
 
   const UpdateStatus = async (row: any) => {
     const params = {
@@ -115,17 +107,15 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     }
 
     await UpdateReservacionDisponibleStatus(params)
-
-    await refreshData()
   }
 
   useEffect(() => {
     setData(tableData)
     setInitialData(tableData)
-  }, [tableData, setData])
+  }, [tableData])
+
 
   // Hooks
-
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
@@ -136,7 +126,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
               tipoNegocio={'restaurante'}
               data={row.original}
               title='Editar Articulo'
-              finish={refreshData}
+              finish={() => { }}
             />
           </AccionPermisoWrapper>
         )
