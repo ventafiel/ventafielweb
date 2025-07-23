@@ -26,7 +26,8 @@
     "CRMModule": "CRM",
     "Suscripciones": "Abonnements",
     "AppModule": "App",
-    "MiCuenta": "Mon Compte"
+    "MiCuenta": "Mon Compte",
+    "Eventos": "Événements"
   },
   "FidelizacionSubmenu": {
     "Usuarios": "Clients",

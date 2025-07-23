@@ -131,7 +131,7 @@ const TableEventosComponent = () => {
                                     fontWeight: 600,
                                     fontSize: 13
                                 }}>
-                                    {row.original.status || 'ACTIVO'}
+                                    {row.original.status }
                                 </span>
                             )
                         }),
