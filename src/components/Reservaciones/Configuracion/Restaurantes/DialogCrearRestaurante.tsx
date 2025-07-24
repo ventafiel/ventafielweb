@@ -295,7 +295,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     // Validar que se hayan calculado los horarios antes de crear/editar
     if (horariosDisponibles.length === 0) {
       setErrorMessage('Debe calcular los horarios disponibles antes de proceder')
-      
+
       return
     }
 
@@ -393,9 +393,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
           if (mesaDisponible?.horarioDisponible?.length > 0) {
             for (const horarioSeleccionado of tempSelectedHorario) {
               // Buscar el horario en la respuesta de la API
-              const horarioEncontrado = mesaDisponible.horarioDisponible.find(h => 
-                h.Hora.substring(0, 5) === horarioSeleccionado
-              )
+                const horarioEncontrado: HorarioDisponible | undefined = mesaDisponible.horarioDisponible.find(
+                (h: HorarioDisponible) => 
+                  h.Hora.substring(0, 5) === horarioSeleccionado
+                )
               
               if (horarioEncontrado) {
                 await UpdateDisponibilidadDeHorario({
