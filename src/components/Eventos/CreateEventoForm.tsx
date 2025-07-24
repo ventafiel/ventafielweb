@@ -357,19 +357,19 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                       </Grid>
                       <Grid item xs={3}>
                         <IconButton
-  onClick={() => removeTicketType(index)}
-  sx={{
-    backgroundColor: '#ffecec',
-    color: '#ff4d4f',
-    borderRadius: '8px',
-    padding: '4px',
-    '&:hover': {
-      backgroundColor: '#ffdcdc',
-    },
-  }}
->
-  <CloseIcon fontSize="small" />
-</IconButton>
+                            onClick={() => removeTicketType(index)}
+                            sx={{
+                                backgroundColor: '#ffecec',
+                                color: '#ff4d4f',
+                                borderRadius: '8px',
+                                padding: '4px',
+                                '&:hover': {
+                                backgroundColor: '#ffdcdc',
+                                },
+                            }}
+                            >
+                            <CloseIcon fontSize="small" />
+                            </IconButton>
                       </Grid>
                     </Grid>
                   ))}
