@@ -12,10 +12,13 @@ import {
   Typography,
   Box,
   IconButton,
-  Container
+  Container,
+  Checkbox
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { useRouter } from 'next/navigation';
+import UploadIcon from '@mui/icons-material/CloudUpload';
+import CloseIcon from '@mui/icons-material/Close';
 
 interface CreateReferidoFormProps {
   onSubmit?: (data: any) => void;
@@ -42,9 +45,8 @@ const initialState = {
   fechaFin: '',
   imagen: null as File | null,
   tickets: [
-    { nombre: 'Estándar', precio: 5400, cantidad: 250 },
-    { nombre: 'VIP A', precio: 5400, cantidad: 100 },
-    { nombre: 'VIP B', precio: 5400, cantidad: 1000 }
+    { nombre: '', precio: 0, cantidad: 0 },
+    
   ] as TicketType[]
 };
 
@@ -103,6 +105,13 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     }));
   };
 
+  const removeTicketType = (index: number) => {
+    setForm(prev => ({
+      ...prev,
+      tickets: prev.tickets.filter((_, i) => i !== index)
+    }));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     handleOnSubmit(form);
@@ -123,12 +132,21 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Typography variant="h4">Añadir Nuevo Evento o Curso</Typography>
         <Box>
-          <Button onClick={handleCancel} color="secondary" variant="outlined" sx={{ mr: 1 }}>
-            Descartar
-          </Button>
-          <Button onClick={handleSubmit} variant="outlined" color="primary" sx={{ mr: 1 }}>
-            Guardar Evento O Curso
-          </Button>
+          <Button
+            variant="contained"
+                onClick={handleCancel}
+                className="mr-2 bg-[#F2F2F2] text-[#9E9E9E] px-4 py-2 rounded hover:bg-[#E0E0E0]"
+                >
+                Descartar
+            </Button>
+
+            <Button
+                variant="contained"
+                onClick={handleSubmit}
+                className="mr-2 bg-[#E3E8FF] text-[#4666FF] px-4 py-2 rounded hover:bg-[#D5DCFF]"
+                >
+                Guardar Evento O Curso
+            </Button>
           <Button onClick={handleSubmit} variant="contained" color="primary">
             Publicar Evento O Curso
           </Button>
@@ -199,7 +217,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                 </CustomTextField>
                 <Box mt={2} />
                 <InputLabel>Estado</InputLabel>
-                <TextField
+                <CustomTextField
                   select
                   name="estado"
                   value={form.estado}
@@ -209,10 +227,10 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                   {estados.map(option => (
                     <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
                   ))}
-                </TextField>
+                </CustomTextField>
                 <Box mt={2} />
                 <Box display="flex" alignItems="center" gap={1}>
-                  <Switch
+                  <Checkbox
                     checked={form.cobrarImpuestos}
                     onChange={handleSwitch('cobrarImpuestos')}
                     color="primary"
@@ -261,13 +279,26 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                     <img src={imagePreview} alt="preview" style={{ maxWidth: '100%', maxHeight: '180px', margin: '0 auto' }} />
                   ) : (
                     <>
-                      <Box sx={{ mb: 2 }}>
-                        <IconButton sx={{ border: '1px solid #ccc', borderRadius: '50%', p: 1 }}>
-                          <Typography variant="h6">+</Typography>
-                        </IconButton>
-                      </Box>
+                      
+<Box sx={{ mb: 2 }}>
+  <IconButton
+    sx={{
+      border: '1px solid #ccc',
+      borderRadius: '50%',
+      backgroundColor: '#f5f5f5',
+      p: 2,
+      color: '#999'
+    }}
+  >
+    <UploadIcon fontSize="medium" />
+  </IconButton>
+</Box>
+
+<Typography variant="body2" color="textSecondary">
+  Arrastre y suelte su imagen aquí
+</Typography>
                       <Typography variant="body2" color="textSecondary">
-                        Arrastre y suelte su imagen aquí
+                        o
                       </Typography>
                     </>
                   )}
@@ -299,7 +330,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                   </Grid>
                   
                   {form.tickets.map((ticket, index) => (
-                    <Grid item xs={12} container spacing={2} key={index}>
+                    <Grid item xs={12} container spacing={2} key={index} alignItems="center">
                       <Grid item xs={3}>
                         <CustomTextField
                           value={ticket.nombre}
@@ -313,8 +344,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                           value={ticket.precio}
                           onChange={(e) => handleTicketChange(index, 'precio', Number(e.target.value))}
                           fullWidth
-                          type="number"
-                          placeholder="5,400"
+                          placeholder="0"
                         />
                       </Grid>
                       <Grid item xs={3}>
@@ -322,19 +352,31 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                           value={ticket.cantidad}
                           onChange={(e) => handleTicketChange(index, 'cantidad', Number(e.target.value))}
                           fullWidth
-                          type="number"
-                          placeholder="250"
+                          placeholder="0"
                         />
+                      </Grid>
+                      <Grid item xs={3}>
+                        <IconButton
+  onClick={() => removeTicketType(index)}
+  sx={{
+    backgroundColor: '#ffecec',
+    color: '#ff4d4f',
+    borderRadius: '8px',
+    padding: '4px',
+    '&:hover': {
+      backgroundColor: '#ffdcdc',
+    },
+  }}
+>
+  <CloseIcon fontSize="small" />
+</IconButton>
                       </Grid>
                     </Grid>
                   ))}
                   
                   <Grid item xs={12}>
                     <Button 
-                      variant="outlined" 
-                      color="primary" 
-                      onClick={addTicketType}
-                    >
+                      variant="contained" color="primary" onClick={addTicketType}>
                       + Añadir Nuevos Tipos De Boleta
                     </Button>
                   </Grid>
