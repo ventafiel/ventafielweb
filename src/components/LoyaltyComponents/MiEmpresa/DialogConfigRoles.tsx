@@ -686,18 +686,16 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         delPermisos: deletedPermisoids
       }).then(() => {
         if (isEdit) {
-          refrescarModulosSesion().then(() => {
-            handleClose()
-          })
+          refrescarModulosSesion()
+          handleClose()
         } else {
           handleClose()
         }
       })
     } catch (error) {
       if (isEdit) {
-        refrescarModulosSesion().then(() => {
-          handleClose()
-        })
+        refrescarModulosSesion()
+        handleClose()
       } else {
         handleClose()
       }
