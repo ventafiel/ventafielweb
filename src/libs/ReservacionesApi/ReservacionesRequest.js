@@ -272,8 +272,7 @@ export const UpdateReservacionDisponible = async params => {
     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         Id: params.Id,
@@ -348,19 +347,35 @@ export const GetUltimaMesa = async empresaId => {
 
 export const PostCreateHorarioDisponibilidad = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
+    const requestBody = {
+      mesaId: params.mesaId,
+      empresaId: params.empresaId,
+      disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()],
+      status: params.status || 'D'
+    }
+    
+    console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
+    
+    const response = await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        mesaId: params.mesaId,
-        empresaId: params.empresaId,
-        disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()]
-      })
+      body: JSON.stringify(requestBody)
     })
+    
+    if (!response.ok) {
+      const errorText = await response.text()
+
+      console.error('Error en PostCreateHorarioDisponibilidad:', response.status, errorText)
+      throw new Error(`HTTP ${response.status}: ${errorText}`)
+    }
+    
+    console.log('PostCreateHorarioDisponibilidad - Respuesta exitosa')
+    
+    return response
   } catch (error) {
-    console.error('Error: ', error)
+    console.error('Error en PostCreateHorarioDisponibilidad: ', error)
     throw new Error(error)
   }
 }
