@@ -280,23 +280,23 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                   ) : (
                     <>
                       
-<Box sx={{ mb: 2 }}>
-  <IconButton
-    sx={{
-      border: '1px solid #ccc',
-      borderRadius: '50%',
-      backgroundColor: '#f5f5f5',
-      p: 2,
-      color: '#999'
-    }}
-  >
-    <UploadIcon fontSize="medium" />
-  </IconButton>
-</Box>
+                    <Box sx={{ mb: 2 }}>
+                    <IconButton
+                        sx={{
+                        border: '1px solid #ccc',
+                        borderRadius: '50%',
+                        backgroundColor: '#f5f5f5',
+                        p: 2,
+                        color: '#999'
+                        }}
+                    >
+                        <UploadIcon fontSize="medium" />
+                    </IconButton>
+                    </Box>
 
-<Typography variant="body2" color="textSecondary">
-  Arrastre y suelte su imagen aquí
-</Typography>
+                    <Typography variant="body2" color="textSecondary">
+                    Arrastre y suelte su imagen aquí
+                    </Typography>
                       <Typography variant="body2" color="textSecondary">
                         o
                       </Typography>

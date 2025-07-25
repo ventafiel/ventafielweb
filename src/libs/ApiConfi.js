@@ -44,6 +44,8 @@
 
 //export const SoporteApI = 'https://localhost:7028/api'
 
+export const evento = 'https://localhost:7028/api'
+
 // Produccion
 
 export const renta = 'https://renta.api.tennosbusiness.com/api'

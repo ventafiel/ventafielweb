@@ -1,10 +1,10 @@
 export type Eventos = {
   id: number
-  title: string
-  subtitle?: string
+  titulo: string
+  descripcion?: string
   avatarUrl?: string
-  type: string
-  availableSlots: number
-  startDate: string | Date
-  status: string
+  categoria: string
+  cantidad: number
+  fecha_inicio: string | Date
+  estado: string
 }
