@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography, Dialog } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -13,10 +13,11 @@ import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
-import CustomAvatar from '@/@core/components/mui/Avatar'
+
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
 import type {TextFieldProps} from '@mui/material/TextField'
 import CreateEventForm from '@/components/Eventos/CreateEventoForm'
+import { GetEventos } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -33,34 +34,11 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableEventosComponent = () => {
 
-    // const valor = JSON.parse(localStorage.getItem('Values')!)
+
 
     const [rowSelection, setRowSelection] = useState({})
 
-    const [data, setData] = useState<TerminalsTypeWithAction[]>([
-  {
-    id: 1,
-    title: 'Jordan Stevenson',
-    subtitle: 'jordan.stevenson',
-    avatarUrl: '/images/avatars/1.png',
-    type: 'Curso',
-    availableSlots: 50,
-    startDate: '2025-06-24',
-    status: 'ACTIVO',
-    action: ''
-  },
-  {
-    id: 2,
-    title: 'Maria Lopez',
-    subtitle: 'maria.lopez',
-    avatarUrl: '/images/avatars/1.png',
-    type: 'Evento',
-    availableSlots: 30,
-    startDate: '2025-07-10',
-    status: 'INACTIVO',
-    action: ''
-  }
-])
+    const [data, setData] = useState<Eventos[]>([])
 
     const [loading, setLoading] = useState(false)
     
@@ -108,60 +86,58 @@ const TableEventosComponent = () => {
                 ),
                 enableSorting: false
             }),
-            columnHelper.accessor('title', {
+            columnHelper.accessor('titulo', {
                 header: 'TÍTULO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        <span onClick={() => { setImgSrc(row.original.avatarUrl || '/images/avatars/1.png'); setOpenImg(true); }} style={{ cursor: 'pointer' }}>
-                          <CustomAvatar src={row.original.avatarUrl || '/images/avatars/1.png'} size={36} />
-                        </span>
+                        
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.title || 'Título de Evento'}
+                                {row.original.titulo || 'Evento'}
                             </Typography>
                             <Typography variant='body2' color='text.secondary'>
-                                {row.original.subtitle || 'Subtítulo'}
+                                {row.original.descripcion || 'Subtítulo'}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('type', {
-                header: 'TIPO',
+            columnHelper.accessor('categoria', {
+                header: 'Categoria',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.type || 'Curso'}
+                        {row.original.categoria}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('availableSlots', {
+            columnHelper.accessor('cantidad', {
                 header: 'CUPOS DISPONIBLES',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.availableSlots ?? 0}
+                        {row.original.cantidad ?? 0}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('startDate', {
+            columnHelper.accessor('fecha_inicio', {
                 header: 'FECHA DE INICIO',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.startDate ? new Date(row.original.startDate).toLocaleDateString() : '-'}
+                        {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('status', {
+            columnHelper.accessor('estado', {
                 header: 'ESTADO',
                 cell: ({ row }) => (
                     <span style={{
-                        background: row.original.status === 'ACTIVO' ? '#E6F9F0' : '#2F2B3D14',
-                        color: row.original.status === 'ACTIVO' ? '#1BC58D' : '#000000',
+                        background: row.original.estado === 'ACTIVO' ? '#E6F9F0' : '#2F2B3D14',
+                        color: row.original.estado === 'ACTIVO' ? '#1BC58D' : '#000000',
                         borderRadius: 4,
                         padding: '6px 12px',
                         fontWeight: 600,
                         fontSize: 13
                     }}>
-                        {row.original.status || 'ACTIVO'}
+                        {row.original.estado}
                     </span>
                 )
             })
@@ -205,13 +181,6 @@ const TableEventosComponent = () => {
 
     const [total, setTotal] = useState(0)
 
-    // const [create, setCreate] = useState<boolean>(false)
-
-
-
-    // const handleClose = () => {
-    //     setCreate(false)
-    // }
 
 
 
@@ -220,7 +189,7 @@ const TableEventosComponent = () => {
             setLoading(true)
             setError(null)
 
-            const response = await (params.empresaId) //agregar endpoint  
+            const response = await GetEventos(params.empresaId) 
 
 
             if (response.length === 0) {
@@ -231,7 +200,7 @@ const TableEventosComponent = () => {
 
             }
 
-            setData(data);
+            setData(response as Eventos[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
@@ -285,17 +254,11 @@ const TableEventosComponent = () => {
 
     const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
 
-    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-
-
-
 
     useEffect(() => {
         fetchData();
     }, [page, rows]);
 
-    const [openImg, setOpenImg] = useState(false);
-    const [imgSrc, setImgSrc] = useState('');
     const [showForm, setShowForm] = useState(false);
     
 
@@ -517,9 +480,7 @@ const TableEventosComponent = () => {
                             onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                         />
                     </Card>
-                    <Dialog open={openImg} onClose={() => setOpenImg(false)} maxWidth="xs">
-                        <img src={imgSrc} alt="avatar" style={{ width: 300, height: 300, objectFit: 'contain', display: 'block', margin: 'auto' }} />
-                    </Dialog>
+                    
                 </>
             )}
         </div>

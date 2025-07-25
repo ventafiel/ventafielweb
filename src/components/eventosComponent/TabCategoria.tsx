@@ -34,19 +34,7 @@ const TableCategoria = () => {
 
     const [rowSelection, setRowSelection] = useState({})
 
-    const [data, setData] = useState<TerminalsTypeWithAction[]>([
-  {
-    id: 1,
-    title: 'Cursos de Programación',
-    
-    type: 'Curso',
-    availableSlots: 50,
-    startDate: '2025-06-24',
-    status: 'ACTIVO',
-    action: ''
-  },
-  
-])
+    const [data, setData] = useState<TerminalsTypeWithAction[]>([])
 
     const DebouncedInput = ({
     value: initialValue,
@@ -117,13 +105,13 @@ const TableCategoria = () => {
                 ),
                 enableSorting: false
             }),
-            columnHelper.accessor('title', {
+            columnHelper.accessor('titulo', {
                 header: 'TÍTULO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.title || 'Título de Evento'}
+                                {row.original.titulo || 'Evento'}
                             </Typography>
                             {/* <Typography variant='body2' color='text.secondary'>
                                 {row.original.subtitle || 'Subtítulo'}

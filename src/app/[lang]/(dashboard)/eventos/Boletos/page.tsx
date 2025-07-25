@@ -37,30 +37,7 @@ const TableEventosComponent = () => {
 
     const [rowSelection, setRowSelection] = useState({})
 
-    const [data, setData] = useState<TerminalsTypeWithAction[]>([
-  {
-    id: 1,
-    title: 'Jordan Stevenson',
-    subtitle: 'jordan.stevenson',
-    avatarUrl: '/images/avatars/1.png',
-    type: 'Curso',
-    availableSlots: 50,
-    startDate: '2025-06-24',
-    status: 'CONSUMIDO',
-    action: ''
-  },
-  {
-    id: 2,
-    title: 'Maria Lopez',
-    subtitle: 'maria.lopez',
-    avatarUrl: '/images/avatars/1.png',
-    type: 'Evento',
-    availableSlots: 30,
-    startDate: '2025-07-10',
-    status: 'NO USADO',
-    action: ''
-  }
-])
+    const [data, setData] = useState<TerminalsTypeWithAction[]>([])
 
     const [loading, setLoading] = useState(false)
     
@@ -102,7 +79,7 @@ const TableEventosComponent = () => {
                 ),
                 enableSorting: false
             }),
-            columnHelper.accessor('title', {
+            columnHelper.accessor('titulo', {
                 header: 'TÍTULO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
@@ -111,43 +88,43 @@ const TableEventosComponent = () => {
                         </span>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.title || 'Título de Evento'}
+                                {row.original.titulo || 'Título de Evento'}
                             </Typography>
                             <Typography variant='body2' color='text.secondary'>
-                                {row.original.subtitle || 'Subtítulo'}
+                                {row.original.descripcion || 'Subtítulo'}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('status', {
+            columnHelper.accessor('estado', {
                             header: 'ESTADO DEL TICKET',
                             cell: ({ row }) => (
                                 <span style={{
-                                    background: row.original.status === 'CONSUMIDO' ? '#E6F9F0' : '#FF9F4329',
-                                    color: row.original.status === 'CONSUMIDO' ? '#1BC58D' : '#FF9F43',
+                                    background: row.original.estado === 'CONSUMIDO' ? '#E6F9F0' : '#FF9F4329',
+                                    color: row.original.estado === 'CONSUMIDO' ? '#1BC58D' : '#FF9F43',
                                     borderRadius: 4,
                                     padding: '6px 12px',
                                     fontWeight: 600,
                                     fontSize: 13
                                 }}>
-                                    {row.original.status }
+                                    {row.original.estado }
                                 </span>
                             )
                         }),
-                        columnHelper.accessor('startDate', {
+                        columnHelper.accessor('fecha_inicio', {
                             header: 'FECHA DE COMPRA',
                             cell: ({ row }) => (
                                 <Typography className='font-medium' color='text.primary'>
-                                    {row.original.startDate ? new Date(row.original.startDate).toLocaleDateString() : '-'}
+                                    {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
                                 </Typography>
                             )
                         }),
-                        columnHelper.accessor('startDate', {
+                        columnHelper.accessor('fecha_inicio', {
                             header: 'FECHA VALIDACION',
                             cell: ({ row }) => (
                                 <Typography className='font-medium' color='text.primary'>
-                                    {row.original.startDate ? new Date(row.original.startDate).toLocaleDateString() : '-'}
+                                    {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
                                 </Typography>
                             )
                         }),
