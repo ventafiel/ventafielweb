@@ -312,8 +312,33 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }
   }, [openAcciones])
 
+  // Arrays para controlar selección total por módulo
+  const [selectAllAdd, setSelectAllAdd] = useState<number[]>([])
+  const [selectAllDel, setSelectAllDel] = useState<number[]>([])
+
+  // Nota: selectAllAdd y selectAllDel se usarán en la lógica de guardado/envío de permisos
+
   // Nueva función para seleccionar/deseleccionar todos los accesos del módulo actual
   const handleSelectAll = (checked: boolean) => {
+    // Manejo de selectAllAdd y selectAllDel
+    if (checked) {
+      setSelectAllAdd(prev => prev.includes(currentModule) ? prev : [...prev, currentModule])
+
+      // Si estaba en selectAllDel, lo quitamos
+      setSelectAllDel(prev => prev.filter(m => m !== currentModule))
+    } else {
+      // Solo agregar a selectAllDel si hay permisos en iniPermisos con ese moduloid
+      const existePermiso = iniPermisos.some(p => p.moduloid === currentModule)
+
+      if (existePermiso) {
+        setSelectAllDel(prev => prev.includes(currentModule) ? prev : [...prev, currentModule])
+      }
+
+
+      // Si estaba en selectAllAdd, lo quitamos
+      setSelectAllAdd(prev => prev.filter(m => m !== currentModule))
+    }
+
     setNrSubmodulos(prev => {
       if (isEdit) {
         // Submódulos del módulo actual
@@ -435,16 +460,30 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       const submoduloInfo = submodulos.find(s => s.submoduloid === submodulid)
 
       if (existingSubmodulo) {
-        const updatedAccesos = existingSubmodulo.accesos.map(a =>
-          a.accesoid === accesoid ? { ...a, isActive: !a.isActive } : a
-        )
+        const updatedAccesos = existingSubmodulo.accesos.map(a => {
+          if (a.accesoid === accesoid) {
+            const newIsActive = !a.isActive;
+
+
+            return {
+              ...a,
+              isActive: newIsActive,
+              acciones: a.acciones.map(accion => ({
+                ...accion,
+                isActive: newIsActive ? accion.isActive : false // Si se desactiva el acceso, desactiva todas las acciones
+              }))
+            }
+          }
+
+
+          return a;
+        });
 
         const hasActiveAccess = updatedAccesos.some(a => a.isActive)
 
         if (!hasActiveAccess) {
           return prev.filter(s => s.submoduloid !== submodulid)
         }
-
 
         return prev.map(s =>
           s.submoduloid === submodulid
@@ -466,7 +505,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
               .map(dto => ({ ...dto, isActive: false, permisoid: 0 }))
           }))
         }
-
 
         return [...prev, newSubmodulo]
       }
@@ -603,40 +641,72 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const sendData = async () => {
     if (newRole.nombre.length < 1) return
 
-    // Solo enviar los submódulos/accesos/acciones que han cambiado
-    const submodulosCambiados = getChangedSubmodulos(nrSubmodulos, nrSubmodulosIni);
+    let permisos: ModulosPermiso[]
 
-    // Construye la estructura de permisos a enviar SOLO con los cambios
-    const permisos: ModulosPermiso[] = modulos.map(modulo => {
-      const submodsModulo = submodulosCambiados.filter(s => {
-        if (!s) return false;
+    if (!isEdit) {
+      permisos = modulos.map(modulo => {
+        const submodsModulo = nrSubmodulos.filter(s => {
+          // Verifica si el submódulo pertenece al módulo y tiene accesos activos
+          const pertenece = Array.isArray(modulo.opcionesDto)
+            ? modulo.opcionesDto.some(o => o.submoduloid === s.submoduloid)
+            : modulo.opcionesDto.submoduloid === s.submoduloid
 
-        const pertenece = Array.isArray(modulo.opcionesDto)
-          ? modulo.opcionesDto.some(o => o && o.submoduloid === s.submoduloid)
-          : modulo.opcionesDto && modulo.opcionesDto.submoduloid === s.submoduloid;
+          const tieneAccesos = s.accesos?.some(a => a.isActive)
 
+          return pertenece && tieneAccesos
+        })
 
-        return pertenece && s.accesos?.some((a): a is Accesos => !!a && (Boolean(a.isActive) || (Array.isArray(a.acciones) && a.acciones.length > 0)))
-      })
+        if (submodsModulo.length === 0) return null
 
-      if (submodsModulo.length === 0) return null
-
-      return {
-        moduloid: modulo.moduloid,
-        nombre: modulo.nombre ?? '',
-        submodulos: submodsModulo
-          .filter((s): s is Submodulos => !!s)
-          .map(s => ({
+        return {
+          moduloid: modulo.moduloid,
+          nombre: modulo.nombre ?? '',
+          submodulos: submodsModulo.map(s => ({
             ...s,
-            accesos: (s.accesos || [])
-              .filter((a): a is Accesos => !!a && (Boolean(a.isActive) || (Array.isArray(a.acciones) && a.acciones.length > 0)))
-              .map(a => ({
-                ...a,
-                acciones: (a.acciones || []).filter((ac): ac is Acciones => !!ac && Boolean(ac.isActive))
+            accesos: s.accesos.filter(a => a.isActive).map(a => ({
+              ...a,
+              acciones: a.acciones.filter(ac => ac.isActive).map(ac => ({
+                ...ac
               }))
+            }))
           }))
-      }
-    }).filter(Boolean) as ModulosPermiso[]
+        }
+      }).filter(Boolean) as ModulosPermiso[]
+    } else {
+      // Solo enviar los submódulos/accesos/acciones que han cambiado
+      const submodulosCambiados = getChangedSubmodulos(nrSubmodulos, nrSubmodulosIni);
+
+      // Construye la estructura de permisos a enviar SOLO con los cambios
+      permisos = modulos.map(modulo => {
+        const submodsModulo = submodulosCambiados.filter(s => {
+          if (!s) return false;
+
+          const pertenece = Array.isArray(modulo.opcionesDto)
+            ? modulo.opcionesDto.some(o => o && o.submoduloid === s.submoduloid)
+            : modulo.opcionesDto && modulo.opcionesDto.submoduloid === s.submoduloid;
+
+          return pertenece && s.accesos?.some((a): a is Accesos => !!a && (Boolean(a.isActive) || (Array.isArray(a.acciones) && a.acciones.length > 0)))
+        })
+
+        if (submodsModulo.length === 0) return null
+
+        return {
+          moduloid: modulo.moduloid,
+          nombre: modulo.nombre ?? '',
+          submodulos: submodsModulo
+            .filter((s): s is Submodulos => !!s)
+            .map(s => ({
+              ...s,
+              accesos: (s.accesos || [])
+                .filter((a): a is Accesos => !!a && (Boolean(a.isActive) || (Array.isArray(a.acciones) && a.acciones.length > 0)))
+                .map(a => ({
+                  ...a,
+                  acciones: (a.acciones || []).filter((ac): ac is Acciones => !!ac && Boolean(ac.isActive))
+                }))
+            }))
+        }
+      }).filter(Boolean) as ModulosPermiso[]
+    }
 
     // Detecta permisos eliminados en modo edición
     const deletedPermisoids: number[] = []
@@ -664,6 +734,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
           if (!accion || !accion.isActive) {
             deletedPermisoids.push(iniPermiso.permisoid);
+
+            return;
           }
         }
       });
@@ -675,15 +747,33 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
     }
 
     try {
+      // Unir ambos arrays para filtrar de una vez
+      const modulosAExcluir = [...selectAllAdd, ...selectAllDel];
+
+      // Filtrar permisos
+      permisos = permisos.filter(p => !modulosAExcluir.includes(p.moduloid));
+
+      // Excluir los permisos donde el moduloid esté incluido en selectAllDel y selectAllAdd
+      const permisoidToModuloid = new Map(iniPermisos.map(p => [p.permisoid, p.moduloid]));
+
+      const deletedPermisoidsFiltrados = deletedPermisoids.filter(pid => {
+        const moduloid = permisoidToModuloid.get(pid);
+
+        // Excluir si el moduloid está en selectAllDel o selectAllAdd
+        return moduloid !== undefined && !selectAllDel.includes(moduloid) && !selectAllAdd.includes(moduloid);
+      });
+
       await createNewRol({
         nombre: newRole.nombre,
         usuarioid: newRole.usuarioid,
         clienteid: valor.clienteId,
         empresaid: newRole.empresaid,
-        permisos: permisos, // solo cambios
+        permisos: permisos,
         rol: rolid ?? 0,
         isEdit: isEdit,
-        delPermisos: deletedPermisoids
+        delPermisos: deletedPermisoidsFiltrados,
+        selectAllAdd: selectAllAdd.filter(moduloId => !iniPermisos.some(p => p.moduloid === moduloId)),
+        selectAllDel: selectAllDel
       }).then(() => {
         if (isEdit) {
           refrescarModulosSesion()
@@ -702,7 +792,6 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
       // Poner alert de muiii
     }
-
   }
 
   /**
