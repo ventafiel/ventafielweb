@@ -97,7 +97,9 @@ export const createNewRol = async params => {
         rol: params.rol,
         isEdit: params.isEdit,
         permisos: params.permisos,
-        delPermisos: params.delPermisos
+        delPermisos: params.delPermisos,
+        selectAllDel: params.selectAllDel,
+        selectAllAdd: params.selectAllAdd
       })
     })
 
