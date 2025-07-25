@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography, Dialog } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -9,15 +9,14 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { fuzzyFilter } from '../GiftCards/GiftcardsTable/ConsumoGiftcardTable'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
-
 import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
-import Dialog from '@mui/material/Dialog'
 import type {TextFieldProps} from '@mui/material/TextField'
+import CreateEventForm from '@/components/Eventos/CreateEventoForm'
 
 
 
@@ -28,6 +27,8 @@ type TerminalsTypeWithAction = Eventos & {
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
+
+
 
 
 const TableEventosComponent = () => {
@@ -68,6 +69,12 @@ const TableEventosComponent = () => {
     useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
+
+    const onSubmit = () => {
+        // Implement your submit logic here
+        console.log('Form submitted')
+        setShowForm(false)
+    }
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -201,12 +208,6 @@ const TableEventosComponent = () => {
     // const [create, setCreate] = useState<boolean>(false)
 
 
-    const handleOnClick = () => {
-        
-        // setCreate(true)
-
-        
-    }
 
     // const handleClose = () => {
     //     setCreate(false)
@@ -295,230 +296,232 @@ const TableEventosComponent = () => {
 
     const [openImg, setOpenImg] = useState(false);
     const [imgSrc, setImgSrc] = useState('');
+    const [showForm, setShowForm] = useState(false);
+    
 
     return (
         <div>
-            {/* <CreateRefDialog
-                open={create}
-                onClose={handleClose}
-                Refrescardata={fetchData}
-                usuarioId={params.usuarioId}
-                empresaid={params.empresaId}
-            /> */}
+            {showForm ? (
+                <CreateEventForm onSubmit={onSubmit} onBack={() => setShowForm(false)} />
+            ) : (
+                <>
+                    <Card className='mt-5'>
+                        <CardContent>
+                            <Typography variant='h2' component='h2'>
+                                Lista de Eventos y Cursos
+                            </Typography>
+                            {error && (
+                                <Typography color="error" className="mt-2">
+                                    {error}
+                                </Typography>
+                            )}
+                        </CardContent>
 
-            <Card className='mt-5'>
-                <CardContent>
-                    <Typography variant='h2' component='h2'>
-                        Lista de Eventos y Cursos
-                    </Typography>
-                    {error && (
-                        <Typography color="error" className="mt-2">
-                            {error}
-                        </Typography>
-                    )}
-                </CardContent>
+                        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+                            <Grid container spacing={2}>
 
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-                    <Grid container spacing={2}>
+                                <Grid item xs={12} sm={6} md={3}>
+                                    <AppReactDatepicker
+                                        placeholderText='Fecha'
+                                        selected={fecha_desde}
+                                        boxProps={{ className: 'is-full' }}
+                                        id='payment-date'
+                                        onChange={(e) => setfecha_desde(e as Date)}
+                                        customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
+                                    />
+                                </Grid>
 
-                        <Grid item xs={12} sm={6} md={3}>
-                            <AppReactDatepicker
-                                placeholderText='Fecha'
-                                selected={fecha_desde}
-                                boxProps={{ className: 'is-full' }}
-                                id='payment-date'
-                                onChange={(e) => setfecha_desde(e as Date)}
-                                customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-                            />
-                        </Grid>
+                                <Grid item xs={12} sm={6} md={3}>
+                                    <CustomTextField
+                                        select
+                                        value={filtros.status}
+                                        fullWidth
+                                        label='Tipo'
+                                        onChange={(e) => {
+                                            setFiltros((prevValue) => ({
+                                                ...prevValue,
+                                                status: e.target.value
+                                            }))
+                                        }}
+                                    >
+                                        <MenuItem key={0} value={'0'}>
+                                            Todos
+                                        </MenuItem>
+                                        <MenuItem key={2} value={'CUR'}>
+                                            Cursos
+                                        </MenuItem>
+                                        <MenuItem key={3} value={'EVEN'}>
+                                            Evento
+                                        </MenuItem>
 
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.status}
-                                fullWidth
-                                label='Tipo'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        status: e.target.value
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={'0'}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem key={2} value={'CUR'}>
-                                    Cursos
-                                </MenuItem>
-                                <MenuItem key={3} value={'EVEN'}>
-                                    Evento
-                                </MenuItem>
+                                    </CustomTextField>
+                                </Grid>
+                                <Grid item xs={12} sm={6} md={3}>
+                                    <CustomTextField
+                                        select
+                                        value={filtros.status}
+                                        fullWidth
+                                        label='Estado'
+                                        onChange={(e) => {
+                                            setFiltros((prevValue) => ({
+                                                ...prevValue,
+                                                status: e.target.value
+                                            }))
+                                        }}
+                                    >
+                                        <MenuItem key={0} value={'0'}>
+                                            Todos
+                                        </MenuItem>
+                                        <MenuItem key={2} value={'ACT'}>
+                                            Activo
+                                        </MenuItem>
+                                        <MenuItem key={3} value={'INA'}>
+                                            Inactivo
+                                        </MenuItem>
 
-                            </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.status}
-                                fullWidth
-                                label='Estado'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        status: e.target.value
-                                    }))
-                                }}
-                            >
-                                <MenuItem key={0} value={'0'}>
-                                    Todos
-                                </MenuItem>
-                                <MenuItem key={2} value={'ACT'}>
-                                    Activo
-                                </MenuItem>
-                                <MenuItem key={3} value={'INA'}>
-                                    Inactivo
-                                </MenuItem>
+                                    </CustomTextField>
+                                </Grid>
 
-                            </CustomTextField>
-                        </Grid>
+                            </Grid>
+                        </CardContent>
 
-                    </Grid>
-                </CardContent>
+                        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+                            <div className='flex items-center justify-between gap-4'>
+                                <div className='flex items-center gap-2'>
+                                    <Typography className='hidden sm:block'>Show</Typography>
+                                    <CustomTextField
+                                        select
+                                        value={table.getState().pagination.pageSize}
+                                        onChange={(e) => {
+                                            table.setPageSize(Number(e.target.value))
+                                            setRows(Number(e.target.value))
+                                        }
+                                        }
+                                        className='is-[70px]'
+                                    >
+                                        <MenuItem value='10'>10</MenuItem>
+                                        <MenuItem value='25'>25</MenuItem>
+                                        <MenuItem value='50'>50</MenuItem>
+                                    </CustomTextField>
+                                </div>
+                            </div>
+                            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                                <DebouncedInput
+                                    value={filtros.busqueda}
+                                    onChange={value => setGlobalFilter(String(value))}
+                                    placeholder='Buscar '
+                                    className='is-[250px]'
+                                />
+                                <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
+                                    <Buttonexport data={data} />
+                                </AccionPermisoWrapper>
 
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setRows(Number(e.target.value))
-                                }
-                                }
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
-                        </div>
-                    </div>
-                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <DebouncedInput
-                            value={filtros.busqueda}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar '
-                            className='is-[250px]'
-                        />
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
-                            <Buttonexport data={data} />
-                        </AccionPermisoWrapper>
+                                <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
+                                    <Button
+                                        variant='contained'
+                                        startIcon={<i className='tabler-plus' />}
+                                        className='is-full sm:is-auto step-26'
+                                        onClick={() => setShowForm(true)}
+                                    >
+                                        Crear
+                                    </Button>
+                                </AccionPermisoWrapper>
 
-                        <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
-                            <Button
-                                variant='contained'
-                                onClick={handleOnClick}
-                            >
-                                + Crear 
-                            </Button>
-                        </AccionPermisoWrapper>
-
-                    </div>
-                </CardContent>
-                <div className='overflow-x-auto'>
-                    <table className={tableStyles.table}>
-                        <thead>
-                            {table.getHeaderGroups().map(headerGroup => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map(header => (
-                                        <th key={header.id}>
-                                            {header.isPlaceholder ? null : (
-                                                <>
-                                                    <div
-                                                        className={classnames({
-                                                            'flex items-center': header.column.getIsSorted(),
-                                                            'cursor-pointer select-none': header.column.getCanSort()
-                                                        })}
-                                                        onClick={header.column.getToggleSortingHandler()}
-                                                    >
-                                                        {flexRender(header.column.columnDef.header, header.getContext())}
-                                                        {{
-                                                            asc: <i className='tabler-chevron-up text-xl' />,
-                                                            desc: <i className='tabler-chevron-down text-xl' />
-                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                                    </div>
-                                                </>
-                                            )}
-                                        </th>
+                            </div>
+                        </CardContent>
+                        <div className='overflow-x-auto'>
+                            <table className={tableStyles.table}>
+                                <thead>
+                                    {table.getHeaderGroups().map(headerGroup => (
+                                        <tr key={headerGroup.id}>
+                                            {headerGroup.headers.map(header => (
+                                                <th key={header.id}>
+                                                    {header.isPlaceholder ? null : (
+                                                        <>
+                                                            <div
+                                                                className={classnames({
+                                                                    'flex items-center': header.column.getIsSorted(),
+                                                                    'cursor-pointer select-none': header.column.getCanSort()
+                                                                })}
+                                                                onClick={header.column.getToggleSortingHandler()}
+                                                            >
+                                                                {flexRender(header.column.columnDef.header, header.getContext())}
+                                                                {{
+                                                                    asc: <i className='tabler-chevron-up text-xl' />,
+                                                                    desc: <i className='tabler-chevron-down text-xl' />
+                                                                }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </th>
+                                            ))}
+                                        </tr>
                                     ))}
-                                </tr>
-                            ))}
-                        </thead>
-                        {table.getFilteredRowModel().rows.length === 0 ? (
-                            <tbody>
-                                <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {loading ? (
-                                            <CircularProgress disableShrink />
-                                        ) : data.length === 0 ? (
-                                            <Typography variant='h6' color='textSecondary'>
-                                                NO DATA FOUND
-                                            </Typography>
-                                        ) : null}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        ) : (
-                            <tbody>
-                                {table
-                                    .getRowModel()
-                                    .rows.slice(0, table.getState().pagination.pageSize)
-                                    .map(row => {
-                                        return (
-                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                                                {row.getVisibleCells().map(cell => (
-                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                                ))}
-                                            </tr>
-                                        )
-                                    })}
-                            </tbody>
-                        )}
-                    </table>
-                </div>
-                <TablePagination
-                    component={() =>
+                                </thead>
+                                {table.getFilteredRowModel().rows.length === 0 ? (
+                                    <tbody>
+                                        <tr>
+                                            <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                                {loading ? (
+                                                    <CircularProgress disableShrink />
+                                                ) : data.length === 0 ? (
+                                                    <Typography variant='h6' color='textSecondary'>
+                                                        NO DATA FOUND
+                                                    </Typography>
+                                                ) : null}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                ) : (
+                                    <tbody>
+                                        {table
+                                            .getRowModel()
+                                            .rows.slice(0, table.getState().pagination.pageSize)
+                                            .map(row => {
+                                                return (
+                                                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                                        {row.getVisibleCells().map(cell => (
+                                                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                        ))}
+                                                    </tr>
+                                                )
+                                            })}
+                                    </tbody>
+                                )}
+                            </table>
+                        </div>
+                        <TablePagination
+                            component={() =>
 
-                        <TablePaginationComponentv2
-                            table={table}
-                            total={total}
-                            onChange={(e) => {
+                                <TablePaginationComponentv2
+                                    table={table}
+                                    total={total}
+                                    onChange={(e) => {
+                                        setFiltros((prev) => ({
+                                            ...prev,
+                                            page: e
+                                        }))
+                                    }}
+                                    selectedPage={filtros.page}
+                                />}
+                            count={table.getFilteredRowModel().rows.length}
+                            rowsPerPage={table.getState().pagination.pageSize}
+                            page={table.getState().pagination.pageIndex}
+                            onPageChange={(_, page) => {
+                                table.setPageIndex(page)
                                 setFiltros((prev) => ({
                                     ...prev,
-                                    page: e
+                                    page: page
                                 }))
                             }}
-                            selectedPage={filtros.page}
-                        />}
-                    count={table.getFilteredRowModel().rows.length}
-                    rowsPerPage={table.getState().pagination.pageSize}
-                    page={table.getState().pagination.pageIndex}
-                    onPageChange={(_, page) => {
-                        table.setPageIndex(page)
-                        setFiltros((prev) => ({
-                            ...prev,
-                            page: page
-                        }))
-                    }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-                />
-            </Card>
-            <Dialog open={openImg} onClose={() => setOpenImg(false)} maxWidth="xs">
-              <img src={imgSrc} alt="avatar" style={{ width: 300, height: 300, objectFit: 'contain', display: 'block', margin: 'auto' }} />
-            </Dialog>
+                            onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                        />
+                    </Card>
+                    <Dialog open={openImg} onClose={() => setOpenImg(false)} maxWidth="xs">
+                        <img src={imgSrc} alt="avatar" style={{ width: 300, height: 300, objectFit: 'contain', display: 'block', margin: 'auto' }} />
+                    </Dialog>
+                </>
+            )}
         </div>
     )
 }
