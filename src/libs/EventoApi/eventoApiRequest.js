@@ -14,11 +14,9 @@ export const GetEventos = async params => {
     }
   }
 
-
-
-export const CreateReferido = async (params) => {
+export const CreateEvento = async (params) => {
     try{
-        const response = await fetch(`${eventos}/Referimientos/InsertReferido`,{
+        const response = await fetch(`${evento}/Soporte/EventoCreate`,{
            method: 'POST',
           headers: {
             'Content-Type': 'application/json'
