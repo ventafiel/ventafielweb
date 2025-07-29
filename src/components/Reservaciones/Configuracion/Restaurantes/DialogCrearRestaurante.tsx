@@ -15,7 +15,8 @@ import {
   Select,
   CircularProgress,
   Snackbar,
-  Alert
+  Alert,
+  useTheme
 } from '@mui/material'
 
 // Style Imports
@@ -92,6 +93,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
   const DataRequest: any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
+  const theme = useTheme()
 
   // Estados
   const [Localidad, SetLocalidades] = useState<Localidades>({})
@@ -582,7 +584,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: isClickable ? 'pointer' : 'not-allowed',
-                          backgroundColor: isNotActive ? '#f48fb1' : 'grey.900',
+                          backgroundColor: isNotActive ? '#f48fb1' : theme.palette.background.default,
                           color: isNotActive ? 'white' : 'black.900',
                           opacity: isClickable ? 1 : 0.6,
                           pointerEvents: isClickable ? 'auto' : 'none',
