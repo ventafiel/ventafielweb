@@ -58,6 +58,7 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
 
   const [data, setData] = useState({
     empresaid: 0,
+    usuarioid: valor.usuarioid,
     clienteid: 0,
     rncCliente: '',
     nombrerazon: '',
@@ -113,6 +114,7 @@ const AjusteCxC = ({ open, onClose, dataDialog }: Prop) => {
   useEffect(() => {
     const data = {
       empresaid: valor.empresaId,
+      usuarioid: valor.usuarioid,
       clienteid: dataDialog.clienteid,
       nombreEmpresa: dataDialog.nombreEmpresa,
       rncCliente: dataDialog.clienteRnc,

@@ -39,7 +39,7 @@ type Recarga = {
 }
 
 const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
-  // const Values = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     onClose()
@@ -49,6 +49,7 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
 
   const [data, setData] = useState({
     empresaid: 0,
+    usuarioid: valor.usuarioId,
     rncCliente: '',
     nombrerazon: '',
     tipo: '',
@@ -98,6 +99,7 @@ const RecargaBalance = ({ open, onClose, dataDialog }: Prop) => {
   useEffect(() => {
     const data = {
       empresaid: dataDialog.empresaid,
+      usuarioid: valor.usuarioid,
       rncCliente: dataDialog.clienteRnc,
       nombrerazon: dataDialog.nombreCliente,
       clienteid: dataDialog.clienteid,

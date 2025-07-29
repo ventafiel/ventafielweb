@@ -70,6 +70,7 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
 
   const [data, setData] = useState({
     empresaid: 0,
+    usuarioid: valor.usuarioid,
     nombreEmpresa: dataDialog.nombreEmpresa,
     rncCliente: dataDialog.clienteRnc,
     nombrerazon: dataDialog.nombreCliente,
@@ -122,6 +123,7 @@ const FuncionPagoClientes = ({ open, onClose, dataDialog }: Prop) => {
   useEffect(() => {
     const data = {
       empresaid: valor.empresaId,
+      usuarioid: valor.usuarioid,
       nombreEmpresa: dataDialog.nombreEmpresa,
       rncCliente: dataDialog.clienteRnc,
       nombrerazon: dataDialog.nombreCliente,

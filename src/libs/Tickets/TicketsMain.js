@@ -461,13 +461,14 @@ export const AjusteCxc = async params => {
 
 export const PagoCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/perfilProveedor/PagoCliente`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
+        usuarioid: params.usuarioid,
         clienteid: params.clienteid,
         monto: Number(params.monto),
         tipo: params.tipo,

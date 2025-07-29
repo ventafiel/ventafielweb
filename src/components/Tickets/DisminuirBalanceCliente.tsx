@@ -56,6 +56,7 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
 
   const [data, setData] = useState({
     empresaid: 0,
+    usuarioid: valor.usuarioid,
     rncCliente: '',
     nombrerazon: '',
     tipo: '',
@@ -110,7 +111,7 @@ const DisminuirBalanceCliente = ({ open, onClose, dataDialog }: Prop) => {
       concepto: '',
       monto: '',
       comprobante: false,
-
+      usuarioid: valor.usuarioid,
       empresaid: valor.empresaId,
       clienteid: dataDialog.clienteid,
       nombreEmpresa: dataDialog.nombreEmpresa,
