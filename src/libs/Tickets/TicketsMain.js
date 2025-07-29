@@ -461,7 +461,7 @@ export const AjusteCxc = async params => {
 
 export const PagoCliente = async params => {
   try {
-    const response = await fetch(`${lineacredito}/perfilProveedor/`, {
+    const response = await fetch(`${lineacredito}/perfilProveedor/PagoCliente`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
