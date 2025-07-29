@@ -76,6 +76,8 @@ const DialogModificarNCF = ({ open, onClose, data, updateTable }: Prop) => {
     const params = {
       ncfids: data?.ncfid,
       rnc: valor.rnc,
+      empresaid: valor.empresaId,
+      usuarioid: valor.usuarioid,
       tipo: data?.tipoid,
       fijo: secuenciaFijaText,
       desde: desde,
