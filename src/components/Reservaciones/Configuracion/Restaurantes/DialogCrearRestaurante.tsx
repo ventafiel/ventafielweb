@@ -578,7 +578,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                           width: 60,
                           height: 40,
                           border: '2px solid',
-                          borderColor: isNotActive ? '#ed5a5a' : 'grey.700',
+                          borderColor: isNotActive ? '#ed5a5a' : 'grey.400',
                           borderRadius: 1,
                           display: 'flex',
                           alignItems: 'center',
