@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
 import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -48,11 +48,17 @@ const TableEventosComponent = () => {
 
     const [globalFilter, setGlobalFilter] = useState('')
 
-    const onSubmit = () => {
-        // Implement your submit logic here
-        console.log('Form submitted')
-        setShowForm(false)
-    }
+    const onSubmit = useCallback(async (formData: any) => {
+        try {
+            console.log('Form submitted with data:', formData)
+
+            setShowForm(false)
+
+            await fetchData()
+        } catch (error) {
+            console.error('Error in onSubmit:', error)
+        }
+    }, [])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
