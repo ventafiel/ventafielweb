@@ -468,6 +468,7 @@ export const PagoCliente = async params => {
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
+        usuarioid: params.usuarioid,
         clienteid: params.clienteid,
         monto: Number(params.monto),
         tipo: params.tipo,
