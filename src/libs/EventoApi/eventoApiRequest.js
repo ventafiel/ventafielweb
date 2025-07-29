@@ -4,8 +4,14 @@ import { evento } from '../ApiConfi'
 
 export const GetEventos = async params => {
     try {
-      const response = await fetch(`${evento}/Soporte/GetEventos?empresaId=${params}`, {
-        method: 'GET'
+      const token = localStorage.getItem('token'); 
+      
+      const response = await fetch(`${evento}/Eventos/GetEventos?empresaId=${params}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       })
   
       return response.json()
@@ -16,9 +22,13 @@ export const GetEventos = async params => {
 
 export const CreateEvento = async (params) => {
     try{
-        const response = await fetch(`${evento}/Soporte/EventoCreate`,{
+
+        const token = localStorage.getItem('token');
+
+        const response = await fetch(`${evento}/Eventos/EventoCreate`,{
            method: 'POST',
           headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           },
             body: JSON.stringify(params)
