@@ -42,7 +42,7 @@ const TableEventosComponent = () => {
 
     const [loading, setLoading] = useState(false)
     
-    const [error, setError] = useState<string | null>(null)
+    // const [error, setError] = useState<string | null>(null)
 
     useEffect(() => { }, [])
 
@@ -187,7 +187,6 @@ const TableEventosComponent = () => {
     const fetchData = async () => {
         try {
             setLoading(true)
-            setError(null)
 
             const response = await GetEventos(params.empresaId) 
 
@@ -204,7 +203,6 @@ const TableEventosComponent = () => {
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
-            setError(err instanceof Error ? err.message : 'Error al obtener los datos')
             setData([])
             setTotal(0)
         } finally {
@@ -273,11 +271,7 @@ const TableEventosComponent = () => {
                             <Typography variant='h2' component='h2'>
                                 Lista de Eventos y Cursos
                             </Typography>
-                            {error && (
-                                <Typography color="error" className="mt-2">
-                                    {error}
-                                </Typography>
-                            )}
+                           
                         </CardContent>
 
                         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
