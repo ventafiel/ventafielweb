@@ -34,7 +34,7 @@ export default function Eventos(locale: string): RouteItem[] {
   return [
     { name: 'Eventos', route: '/eventos' },
     { name: 'Boletos', route: '/eventos/Boletos' },
-    { name: 'Boletos', route: '/eventos/Panel' },
-    { name: 'Boletos', route: '/eventos/Tutorial' },
+    { name: 'Panel', route: '/eventos/Panel' },
+    { name: 'Tutorial', route: '/eventos/Tutorial' },
   ]
 }
