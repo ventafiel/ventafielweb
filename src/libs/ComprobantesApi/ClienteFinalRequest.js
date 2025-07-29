@@ -51,6 +51,8 @@ export const EditClinteFinal = async params => {
       },
       body: JSON.stringify({
         clienteid: params.clienteid,
+        empresaid: valor.empresaId,
+        usuarioid: valor.usuarioid,
         rnc: params.rnc,
         nombre: params.nombre,
         identificacion: params.identificacion,

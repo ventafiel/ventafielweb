@@ -62,6 +62,8 @@ export const UpdateSecuencia = async params => {
       },
       body: JSON.stringify({
         ncfids: params.ncfids,
+        empresaid: params.empresaid,
+        usuarioid: params.usuarioid,
         rnc: params.rnc,
         tipo: params.tipo,
         fijo: params.fijo.toString(),
@@ -76,15 +78,15 @@ export const UpdateSecuencia = async params => {
 
     return response.json()
   } catch (error) {
-    console.error('Error in UpdateSecuencia:', error);
-    throw new Error(error.message || 'Unknown error');
+    console.error('Error in UpdateSecuencia:', error)
+    throw new Error(error.message || 'Unknown error')
   }
 }
 
 export const DeleteSecuencia = async params => {
   try {
     const response = await fetch(
-      `${ComprobantesApI}/comprobante/DeleteSecuencia?ncfids=${params.ncfids}&rnc_empresa=${params.rnc}&Tipo=${params.tipo}`,
+      `${ComprobantesApI}/comprobante/DeleteSecuencia?ncfids=${params.ncfids}&rnc_empresa=${params.rnc}&Tipo=${params.tipo}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }
