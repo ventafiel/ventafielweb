@@ -85,7 +85,7 @@ export const AddNewDemoninacion = async params => {
 export const EliminarDenominacion = async params => {
   try {
     const response = await fetch(
-      `${TicketsApi}/tickets/EliminarDenominacion?empresaid=${params.empresaid}&valor=${params.valor}`,
+      `${TicketsApi}/tickets/EliminarDenominacion?empresaid=${params.empresaid}&valor=${params.valor}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }

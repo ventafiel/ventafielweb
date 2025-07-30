@@ -115,6 +115,7 @@ const TicketsDenominacionesTable = () => {
   const DeleteDenominacion = async (valor: any) => {
     const params = {
       empresaid: Values.empresaId,
+      usuarioid: Values.usuarioid,
       valor: valor
     }
 
