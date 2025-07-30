@@ -768,11 +768,11 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
         usuarioid: newRole.usuarioid,
         clienteid: valor.clienteId,
         empresaid: newRole.empresaid,
-        permisos: permisos,
+        permisos: permisos.filter(p => ![...selectAllAdd, ...selectAllDel].includes(p.moduloid)),
         rol: rolid ?? 0,
         isEdit: isEdit,
         delPermisos: deletedPermisoidsFiltrados,
-        selectAllAdd: selectAllAdd.filter(moduloId => !iniPermisos.some(p => p.moduloid === moduloId)),
+        selectAllAdd: selectAllAdd,
         selectAllDel: selectAllDel
       }).then(() => {
         if (isEdit) {
