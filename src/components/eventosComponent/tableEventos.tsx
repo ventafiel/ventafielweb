@@ -124,11 +124,11 @@ const TableEventosComponent = () => {
                     </Typography>
                 )
             }),
-            columnHelper.accessor('fecha_inicio', {
+            columnHelper.accessor('fecha_Inicio', {
                 header: 'FECHA DE INICIO',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
+                        {row.original.fecha_Inicio ? new Date(row.original.fecha_Inicio).toLocaleDateString() : '-'}
                     </Typography>
                 )
             }),

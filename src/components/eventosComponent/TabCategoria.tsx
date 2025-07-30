@@ -68,7 +68,7 @@ const TableCategoria = () => {
 
     const [loading, setLoading] = useState(false)
     
-    const [error, setError] = useState<string | null>(null)
+
 
     useEffect(() => { }, [])
 
@@ -220,7 +220,7 @@ const TableCategoria = () => {
     const fetchData = async () => {
         try {
             setLoading(true)
-            setError(null)
+            
 
             const response = await GetCategorias(params.empresaId)
 
@@ -237,7 +237,6 @@ const TableCategoria = () => {
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
-            setError(err instanceof Error ? err.message : 'Error al obtener los datos')
             setData([])
             setTotal(0)
         } finally {
@@ -282,11 +281,7 @@ const TableCategoria = () => {
                     <Typography variant='h2' component='h2'>
                         Listado de categorias
                     </Typography>
-                    {error && (
-                        <Typography color="error" className="mt-2">
-                            {error}
-                        </Typography>
-                    )}
+                    
                 </CardContent>
                
 

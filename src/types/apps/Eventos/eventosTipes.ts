@@ -5,6 +5,6 @@ export type Eventos = {
   avatarUrl?: string
   categoria: string
   cantidad: number
-  fecha_inicio: string | Date
+  fecha_Inicio: string | Date
   estado: string
 }

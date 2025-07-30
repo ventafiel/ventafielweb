@@ -58,3 +58,21 @@ export const GetCategorias = async (params) => {
         throw new error(error)
     }
 }
+
+export const GetBoletos = async (params) => {
+    try {
+        // const token = localStorage.getItem('token');
+
+        const response = await fetch(`${evento}/Eventos/GetBoletos?empresaId=${params}`, {
+            method: 'GET',
+            headers: {
+                // 'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new error(error)
+    }
+}

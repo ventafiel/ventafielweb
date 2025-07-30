@@ -18,6 +18,7 @@ import { fuzzyFilter } from '@/components/GiftCards/GiftcardsTable/ConsumoGiftca
 import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import classnames from 'classnames'
+import { GetBoletos } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -41,7 +42,6 @@ const TableEventosComponent = () => {
 
     const [loading, setLoading] = useState(false)
     
-    const [error, setError] = useState<string | null>(null)
 
     useEffect(() => { }, [])
 
@@ -188,9 +188,8 @@ const TableEventosComponent = () => {
     const fetchData = async () => {
         try {
             setLoading(true)
-            setError(null)
 
-            const response = await (params.empresaId) //agregar endpoint  
+            const response = await GetBoletos(params.empresaId) 
 
 
             if (response.length === 0) {
@@ -201,11 +200,10 @@ const TableEventosComponent = () => {
 
             }
 
-            setData(data);
+            setData(response as Eventos[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
-            setError(err instanceof Error ? err.message : 'Error al obtener los datos')
             setData([])
             setTotal(0)
         } finally {
@@ -281,11 +279,7 @@ const TableEventosComponent = () => {
                     <Typography variant='h2' component='h2'>
                         Lista de Boletos
                     </Typography>
-                    {error && (
-                        <Typography color="error" className="mt-2">
-                            {error}
-                        </Typography>
-                    )}
+                   
                 </CardContent>
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
