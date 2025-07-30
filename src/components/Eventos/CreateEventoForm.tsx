@@ -52,13 +52,14 @@ const initialState = {
 };
 
 const categorias = [
-  { value: 'Categoria 1', label: 'Categoria 1' },
-  { value: 'Categoria 2', label: 'Categoria 2' },
+  { value: 'MUSICA', label: 'MUSICA' },
+  { value: 'CURSO', label: 'CURSO' },
+  { value: 'EVENTO', label: 'EVENTO' },
 ];
 
 const estados = [
   { value: 'ACTIVO', label: 'ACTIVO' },
-  { value: 'Inactivo', label: 'Inactivo' },
+  { value: 'INACTIVO', label: 'INACTIVO' },
 ];
 
 export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, onBack }) => {
