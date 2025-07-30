@@ -112,19 +112,19 @@ const TableEventosComponent = () => {
                                 </span>
                             )
                         }),
-                        columnHelper.accessor('fecha_inicio', {
+                        columnHelper.accessor('fecha_Inicio', {
                             header: 'FECHA DE COMPRA',
                             cell: ({ row }) => (
                                 <Typography className='font-medium' color='text.primary'>
-                                    {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
+                                    {row.original.fecha_Inicio ? new Date(row.original.fecha_Inicio).toLocaleDateString() : '-'}
                                 </Typography>
                             )
                         }),
-                        columnHelper.accessor('fecha_inicio', {
+                        columnHelper.accessor('fecha_Inicio', {
                             header: 'FECHA VALIDACION',
                             cell: ({ row }) => (
                                 <Typography className='font-medium' color='text.primary'>
-                                    {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
+                                    {row.original.fecha_Inicio ? new Date(row.original.fecha_Inicio).toLocaleDateString() : '-'}
                                 </Typography>
                             )
                         }),
