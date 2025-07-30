@@ -39,3 +39,22 @@ export const CreateEvento = async (params) => {
         throw new error(error)
     }
 }
+
+
+export const GetCategorias = async (params) => {
+    try {
+        // const token = localStorage.getItem('token');
+
+        const response = await fetch(`${evento}/Eventos/GetCategorias?empresaId=${params}`, {
+            method: 'GET',
+            headers: {
+                // 'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new error(error)
+    }
+}

@@ -15,6 +15,7 @@ import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
 import type {TextFieldProps} from '@mui/material/TextField'
+import { GetCategorias } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -221,7 +222,7 @@ const TableCategoria = () => {
             setLoading(true)
             setError(null)
 
-            const response = await (params.empresaId) //agregar endpoint  
+            const response = await GetCategorias(params.empresaId)
 
 
             if (response.length === 0) {
@@ -232,7 +233,7 @@ const TableCategoria = () => {
 
             }
 
-            setData(data);
+            setData(response as Eventos[]);
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
