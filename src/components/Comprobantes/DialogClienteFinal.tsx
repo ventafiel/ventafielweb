@@ -87,7 +87,9 @@ const DialogClienteFinal = ({ open, onClose, onCloseUpdate, type, data }: PropCr
     if (type === 1) {
       await InsertClinteFinal(request)
     } else {
-      await EditClinteFinal(request)
+      const valor = JSON.parse(localStorage.getItem('Values')!)
+
+      await EditClinteFinal({ ...request, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
     }
 
     cleanData()

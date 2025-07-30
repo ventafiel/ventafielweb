@@ -145,6 +145,8 @@ const TableSecuencia = ({
     null
   )
 
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const handleClickOpen = (rowdata: any) => {
     setDataNCFRow(rowdata)
 
@@ -304,6 +306,8 @@ const TableSecuencia = ({
                     onClick: () => {
                       const params = {
                         rnc: row.original.rnc,
+                        empresaid: valor.empresaId,
+                        usuarioid: valor.usuarioid,
                         ncfids: row.original.ncfid,
                         tipo: row.original.tipoid
                       }
