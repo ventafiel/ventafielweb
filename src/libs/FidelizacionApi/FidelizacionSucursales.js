@@ -56,6 +56,7 @@ export const UpdateSucursal = async params => {
       },
       body: JSON.stringify({
         sucursalid: params.empresaid,
+        nombre: params.nombre,
         direccion1: params.direccion1,
         direccion2: params.direccion2,
         direccion3: params.direccion3,
