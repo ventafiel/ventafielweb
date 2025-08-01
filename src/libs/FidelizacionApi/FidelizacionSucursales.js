@@ -55,8 +55,8 @@ export const UpdateSucursal = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        sucursalid: params.empresaid,
         nombre: params.nombre,
+        sucursalid: params.empresaid,
         direccion1: params.direccion1,
         direccion2: params.direccion2,
         direccion3: params.direccion3,
