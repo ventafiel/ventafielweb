@@ -1287,6 +1287,7 @@
     "prospecto": "prospect",
     "submenu": {
       "prospecto": "Prospect",
+      "Negociaciones": "negotiations",
       "cliente": "Client",
       "ventas": "Sales",
       "comisiones": "Commissions",
