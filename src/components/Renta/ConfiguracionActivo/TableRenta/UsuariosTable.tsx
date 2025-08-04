@@ -169,6 +169,7 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
     const params = useParams()
     const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+    const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
     // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
 
@@ -224,6 +225,7 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
             const nuevoEstado = !row.isEnable
 
             await EditIsEnable({
+                usuarioid: usuarioid,
                 idProfile: row.idProfile,
                 empresaId: row.empresaId,
                 nombre: row.nombre,
