@@ -110,7 +110,8 @@ export const UpdateProductos = async params => {
         dateCreated: new Date(),
         estadoId: params.estadoId,
         purchasePrice: params.purchasePrice,
-        isEnable: params.isEnable
+        isEnable: params.isEnable,
+        usuarioid: params.usuarioid
       })
     })
   } catch (error) {
@@ -129,6 +130,7 @@ export const EditIsEnable = async params => {
         id: params.id,
         categoryId: params.categoryId,
         code: params.code,
+        usuarioid: params.usuarioid,
         empresaid: params.empresaid,
         nombre: params.nombre,
         descripcion: params.descripcion,
@@ -148,14 +150,15 @@ export const EditIsEnable = async params => {
 }
 
 export const DeleteProducts = async params => {
-
-  const { productoID, empresaid } = params;
+  const { productoID, empresaid, usuarioid } = params
 
   try {
-    await fetch(`${Ecommerce}/Products/DeleteProducto?productoID=${productoID}&empresaid=${empresaid}`, {
-      method: 'DELETE',
-      
-    })
+    await fetch(
+      `${Ecommerce}/Products/DeleteProducto?productoID=${productoID}&empresaid=${empresaid}&usuarioid=${usuarioid}`,
+      {
+        method: 'DELETE'
+      }
+    )
   } catch (error) {
     throw new Error(error)
   }

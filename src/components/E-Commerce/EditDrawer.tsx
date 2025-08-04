@@ -143,6 +143,7 @@ const EditDrawer = ({ open, setOpen, titulo, data }: Props) => {
       id: data?.id || 0,
       ID: data?.ID || 0,
       empresaid: valor.empresaId,
+      usuarioid: valor.usuarioid,
       nombre: data?.nombre || '',
       descripcion: data?.descripcion || '',
       categoryId: data?.categoryId || 0,
