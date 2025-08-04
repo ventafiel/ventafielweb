@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
 import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -42,17 +42,23 @@ const TableEventosComponent = () => {
 
     const [loading, setLoading] = useState(false)
     
-    const [error, setError] = useState<string | null>(null)
+    // const [error, setError] = useState<string | null>(null)
 
     useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
 
-    const onSubmit = () => {
-        // Implement your submit logic here
-        console.log('Form submitted')
-        setShowForm(false)
-    }
+    const onSubmit = useCallback(async (formData: any) => {
+        try {
+            console.log('Form submitted with data:', formData)
+
+            setShowForm(false)
+
+            await fetchData()
+        } catch (error) {
+            console.error('Error in onSubmit:', error)
+        }
+    }, [])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -118,11 +124,11 @@ const TableEventosComponent = () => {
                     </Typography>
                 )
             }),
-            columnHelper.accessor('fecha_inicio', {
+            columnHelper.accessor('fecha_Inicio', {
                 header: 'FECHA DE INICIO',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.fecha_inicio ? new Date(row.original.fecha_inicio).toLocaleDateString() : '-'}
+                        {row.original.fecha_Inicio ? new Date(row.original.fecha_Inicio).toLocaleDateString() : '-'}
                     </Typography>
                 )
             }),
@@ -187,7 +193,6 @@ const TableEventosComponent = () => {
     const fetchData = async () => {
         try {
             setLoading(true)
-            setError(null)
 
             const response = await GetEventos(params.empresaId) 
 
@@ -204,7 +209,6 @@ const TableEventosComponent = () => {
             setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
-            setError(err instanceof Error ? err.message : 'Error al obtener los datos')
             setData([])
             setTotal(0)
         } finally {
@@ -273,11 +277,7 @@ const TableEventosComponent = () => {
                             <Typography variant='h2' component='h2'>
                                 Lista de Eventos y Cursos
                             </Typography>
-                            {error && (
-                                <Typography color="error" className="mt-2">
-                                    {error}
-                                </Typography>
-                            )}
+                           
                         </CardContent>
 
                         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>

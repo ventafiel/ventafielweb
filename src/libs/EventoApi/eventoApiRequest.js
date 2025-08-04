@@ -4,8 +4,20 @@ import { evento } from '../ApiConfi'
 
 export const GetEventos = async params => {
     try {
-      const response = await fetch(`${evento}/Soporte/GetEventos?empresaId=${params}`, {
-        method: 'GET'
+      const token = localStorage.getItem('Token'); 
+
+      if (!token) {
+        throw new Error('Token no encontrado en localStorage');
+      }
+
+      
+
+      const response = await fetch(`${evento}/Eventos/GetEventos?empresaId=${params}`, {
+        method: 'GET',
+        headers: {
+          Authorization : `Bearer ${token.slice(1, -1)}`,
+          'Content-Type': 'application/json'
+        }
       })
   
       return response.json()
@@ -14,13 +26,15 @@ export const GetEventos = async params => {
     }
   }
 
-
-
-export const CreateReferido = async (params) => {
+export const CreateEvento = async (params) => {
     try{
-        const response = await fetch(`${eventos}/Referimientos/InsertReferido`,{
+
+        const token = localStorage.getItem('Token');
+
+        const response = await fetch(`${evento}/Eventos/EventoCreate`,{
            method: 'POST',
           headers: {
+            'Authorization': `Bearer ${token.slice(1, -1)}`,
             'Content-Type': 'application/json'
           },
             body: JSON.stringify(params)
@@ -28,6 +42,43 @@ export const CreateReferido = async (params) => {
         
         return response.json()
     }catch(error){
+        throw new error(error)
+    }
+}
+
+
+export const GetCategorias = async (params) => {
+    try {
+        const token = localStorage.getItem('Token');
+
+        const response = await fetch(`${evento}/Eventos/GetCategorias?empresaId=${params}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token.slice(1, -1)}`,
+                'Content-Type': 'application/json'
+            }
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new error(error)
+    }
+}
+
+export const GetBoletos = async (params) => {
+    try {
+        const token = localStorage.getItem('Token');
+
+        const response = await fetch(`${evento}/Eventos/GetBoletos?empresaId=${params}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token.slice(1, -1)}`,
+                'Content-Type': 'application/json'
+            }
+        })
+
+        return response.json()
+    } catch (error) {
         throw new error(error)
     }
 }

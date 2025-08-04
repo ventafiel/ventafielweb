@@ -19,6 +19,7 @@ import CustomTextField from '@/@core/components/mui/TextField';
 import { useRouter } from 'next/navigation';
 import UploadIcon from '@mui/icons-material/CloudUpload';
 import CloseIcon from '@mui/icons-material/Close';
+import { CreateEvento } from '@/libs/EventoApi/eventoApiRequest';
 
 interface CreateReferidoFormProps {
   onSubmit?: (data: any) => void;
@@ -36,7 +37,7 @@ const initialState = {
   codigoDeBarra: '',
   descripcion: '',
   categoria: '',
-  estado: 'Activo',
+  estado: 'ACTIVO',
   cobrarImpuestos: true,
   enStock: true,
   latitud: '',
@@ -51,18 +52,20 @@ const initialState = {
 };
 
 const categorias = [
-  { value: 'Categoria 1', label: 'Categoria 1' },
-  { value: 'Categoria 2', label: 'Categoria 2' },
+  { value: 'MUSICA', label: 'MUSICA' },
+  { value: 'CURSO', label: 'CURSO' },
+  { value: 'EVENTO', label: 'EVENTO' },
 ];
 
 const estados = [
-  { value: 'Activo', label: 'Activo' },
-  { value: 'Inactivo', label: 'Inactivo' },
+  { value: 'ACTIVO', label: 'ACTIVO' },
+  { value: 'INACTIVO', label: 'INACTIVO' },
 ];
 
 export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, onBack }) => {
   const [form, setForm] = useState(initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
   const handleOnSubmit = onSubmit ?? (() => {});
 
@@ -112,13 +115,79 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    handleOnSubmit(form);
+  // esta es pa la imagen
+  const convertImageToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
 
-    //Logica submit
-    // Usar la ruta correcta
-    router.push('/es/(dashboard)/eventos');
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const result = reader.result as string;
+
+        
+
+        const base64 = result.split(',')[1];
+
+        resolve(base64);
+      };
+
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log('handleSubmit called'); 
+    setLoading(true);
+
+    try {
+      
+      const userInfo = localStorage.getItem('Userinfo');
+
+      const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};
+
+
+      let imagenBase64 = null;
+
+      if (form.imagen) {
+        imagenBase64 = await convertImageToBase64(form.imagen);
+      }
+
+
+      const eventoData = {
+        Empresa_Id: parsedUserInfo.empresaId, 
+        Cliente_Id: parsedUserInfo.clienteId,
+        Titulo: form.Titulo,
+        Categoria: form.categoria,
+        Cantidad: form.tickets.reduce((total, ticket) => total + ticket.cantidad, 0),
+        Cantidad_Faltantes: form.tickets.reduce((total, ticket) => total + ticket.cantidad, 0),
+        Fecha_Inicio: new Date(form.fechaInicio).toISOString(),
+        Fecha_Fin: new Date(form.fechaFin).toISOString(),
+        Estado: form.estado,
+        Codigo_Barras: form.codigoDeBarra,
+        Descripcion: form.descripcion,
+        Imagen: imagenBase64,
+        Nombre_Boleta: form.tickets[0]?.nombre || '',
+        Precio: form.tickets[0]?.precio || 0, 
+        Cobrar_Impuesto: form.cobrarImpuestos,
+        En_Stock: form.enStock,
+        longitud: parseFloat(form.longitud) || 0,
+        latitud: parseFloat(form.latitud) || 0
+      };
+
+      const response = await CreateEvento(eventoData);
+
+      if (response) {
+
+        handleOnSubmit(form);
+        router.push('/es/eventos');
+      }
+    } catch (error) {
+      console.error('Error al crear el evento:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCancel = () => {
@@ -143,12 +212,13 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
             <Button
                 variant="contained"
                 onClick={handleSubmit}
+                disabled={loading}
                 className="mr-2 bg-[#E3E8FF] text-[#4666FF] px-4 py-2 rounded hover:bg-[#D5DCFF]"
                 >
-                Guardar Evento O Curso
+                {loading ? 'Guardando...' : 'Guardar Evento O Curso'}
             </Button>
-          <Button onClick={handleSubmit} variant="contained" color="primary">
-            Publicar Evento O Curso
+          <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
+            {loading ? 'Publicando...' : 'Publicar Evento O Curso'}
           </Button>
         </Box>
       </Box>

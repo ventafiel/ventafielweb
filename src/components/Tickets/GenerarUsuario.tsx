@@ -27,6 +27,7 @@ type Prop = {
 
 
 const GenerarUsuario = ({ open, onClose, dataDialog }: Prop) => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
     setPassword('')
@@ -42,6 +43,7 @@ const GenerarUsuario = ({ open, onClose, dataDialog }: Prop) => {
 
   const [data, setData] = useState({
     empresaid: 0,
+    usuarioid: valor.usuarioid,
     clienteid: 0,
     rncCliente: '',
     nombreEmpresa: '',
@@ -69,8 +71,6 @@ const GenerarUsuario = ({ open, onClose, dataDialog }: Prop) => {
     setAlert(null)
   }, 5000)
 
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-
   const GenerarUsuario = async () => {
 
     await CrearUsuario({ clienteid: data.clienteid, rolid: valor.usuarioRolId, nombre: name, correo: email, password: password })
@@ -93,6 +93,7 @@ const GenerarUsuario = ({ open, onClose, dataDialog }: Prop) => {
 
     setData({
       empresaid: dataDialog.empresaid,
+      usuarioid: valor.usuarioid,
       clienteid: dataDialog.clienteid,
       rncCliente: dataDialog.clienteRnc,
       nombreEmpresa: dataDialog.nombreEmpresa,

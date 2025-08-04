@@ -85,7 +85,7 @@ export const AddNewDemoninacion = async params => {
 export const EliminarDenominacion = async params => {
   try {
     const response = await fetch(
-      `${TicketsApi}/tickets/EliminarDenominacion?empresaid=${params.empresaid}&valor=${params.valor}`,
+      `${TicketsApi}/tickets/EliminarDenominacion?empresaid=${params.empresaid}&valor=${params.valor}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }
@@ -468,6 +468,7 @@ export const PagoCliente = async params => {
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
+        usuarioid: params.usuarioid,
         clienteid: params.clienteid,
         monto: Number(params.monto),
         tipo: params.tipo,

@@ -30,7 +30,7 @@ export const CrmApi = 'https://localhost:7161/api'
 
 // export const SorteoApI = 'https://localhost:7015/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+// export const EmpresaApI = 'https://localhost:7060/api'
 
 // export const CardNetApi = 'https://localhost:7169/api'
 
@@ -44,7 +44,7 @@ export const CrmApi = 'https://localhost:7161/api'
 
 //export const SoporteApI = 'https://localhost:7028/api'
 
-export const evento = 'https://localhost:7028/api'
+// export const evento = 'https://localhost:7028/api'
 
 // Produccion
 
@@ -89,3 +89,5 @@ export const CardNetApi = 'https://cardnet-api.api.tennosbusiness.com/api'
 export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
 
 export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
+
+export const evento = 'https://eventos.api.tennosbusiness.com/api'
