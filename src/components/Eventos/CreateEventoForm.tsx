@@ -142,14 +142,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     setLoading(true);
 
     try {
-      if (!form.Titulo || !form.categoria || !form.fechaInicio || !form.fechaFin) {
-        
-        
-        setLoading(false);
-
-        return;
-      }
-
+      
       const userInfo = localStorage.getItem('Userinfo');
 
       const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};

@@ -29,7 +29,7 @@ export const GetEventos = async params => {
 export const CreateEvento = async (params) => {
     try{
 
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('Token');
 
         const response = await fetch(`${evento}/Eventos/EventoCreate`,{
            method: 'POST',
@@ -49,7 +49,7 @@ export const CreateEvento = async (params) => {
 
 export const GetCategorias = async (params) => {
     try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('Token');
 
         const response = await fetch(`${evento}/Eventos/GetCategorias?empresaId=${params}`, {
             method: 'GET',
@@ -67,7 +67,7 @@ export const GetCategorias = async (params) => {
 
 export const GetBoletos = async (params) => {
     try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('Token');
 
         const response = await fetch(`${evento}/Eventos/GetBoletos?empresaId=${params}`, {
             method: 'GET',

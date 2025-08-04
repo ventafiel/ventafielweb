@@ -96,6 +96,8 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
         setAlert({ message: error, severity: 'error' })
       })
     setCurrentStep(20)
+
+    window.location.reload()
   }
 
   setTimeout(() => {
