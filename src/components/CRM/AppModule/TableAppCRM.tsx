@@ -23,6 +23,7 @@ import {
     // , TextField
 } from '@mui/material';
 import Chip from '@mui/material/Chip'
+import DialogViewApp from './DialogCreation/DialogViewApp';
 
 // import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 // import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -334,6 +335,11 @@ const TableAppCRM = () => {
     }
 
     const [dataRowEdit, setDataRowEdit] = useState<ClientesInfo>()
+    const [OpenDialogView, SetOpenDialogView] = useState<boolean>(false);
+
+    const onDialogViewClose = (isOpen: boolean) => {
+        SetOpenDialogView(isOpen);
+    }
 
     const handleEditApp = async (empresaid: number) => {
 
@@ -343,6 +349,10 @@ const TableAppCRM = () => {
                 setDataRowEdit(res.items as ClientesInfo);
                 setOpenClientCreation(true);
             })
+    }
+
+    const HandleOpenView = () => {
+        SetOpenDialogView(true);
     }
 
     const formatDate = (date: Date | string): number | string => {
@@ -440,9 +450,9 @@ const TableAppCRM = () => {
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            handleClicOpenAppCreationDialog(1, row.original);
 
                                             //handleClickOpen(row.original, 0);
+                                            HandleOpenView();
                                         }
                                     }
                                 },
@@ -465,7 +475,10 @@ const TableAppCRM = () => {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
+
+                                            //TODO: nuevo dialogo
                                             handleClicOpenAppCreationDialog(2, row.original);
+                                            
                                         }
                                     }
                                 },
@@ -477,6 +490,7 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
                                             await handleEditApp(Number(row.original.empresaid));
+                                            console.log("Row data to edit: ", Number);
                                         }
                                     }
                                 },
@@ -1226,7 +1240,7 @@ const TableAppCRM = () => {
                 <NewAppDialog OpenDialog={openClientCreation} CloseDialog={(val) => OnDIalogCloses(val)} whatIsThisFor={6} RowDataToEdit={dataRowEdit} disableProspectSelector={true} />
             }
 
-
+            <DialogViewApp OpenDialog={OpenDialogView} CloseDialog={onDialogViewClose} />
             <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
     );
