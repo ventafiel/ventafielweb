@@ -115,6 +115,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
 
   //setIsOpen(true)
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+  const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
   const initialClienteData: CustomerType = {
     tarjetaid: data?.tarjetaid || '',
@@ -289,7 +290,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
   )
 
   const handleCloseUpdate = async () => {
-    const request = { ...clienteData, empresaid: empresaId }
+    const request = { ...clienteData, empresaid: empresaId, usuarioid }
 
     if (type === 1) {
       await newTarjetaFidelizacion(request).then((res) => {

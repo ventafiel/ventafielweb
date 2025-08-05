@@ -24,6 +24,7 @@ export const UpdateEmpresaConfiguracion = async params => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
+          usuarioid: params.usuarioid,
           boletos_cantidad: params.boletos_cantidad,
           boletos_monto: params.boletos_monto,
           cantidad_punto_regalar: params.cantidad_punto_regalar,
