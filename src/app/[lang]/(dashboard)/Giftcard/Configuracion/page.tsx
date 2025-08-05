@@ -69,7 +69,7 @@ function Configuracion() {
   }, [userInfo.empresaId, updateTrigger])
 
   const handleMontoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    
+
     const numericValue = e.target.value.replace(/[^\d]/g, '')
 
     setMonto(Number(numericValue) || 0)
@@ -83,7 +83,7 @@ function Configuracion() {
         message: 'El monto no puede ser menor o igual a 0',
         severity: 'error'
       })
-      setMonto(0) 
+      setMonto(0)
       setOpenModal(false)
       setOpenSnackbar(true)
 
@@ -111,7 +111,7 @@ function Configuracion() {
         })
       })
       .finally(() => {
-        setMonto(0) 
+        setMonto(0)
         setOpenSnackbar(true)
         setOpenModal(false)
         setUpdateTrigger(!updateTrigger)
@@ -175,12 +175,12 @@ function Configuracion() {
             <Grid container spacing={6} display='flex' justifyContent='center' alignItems='center'>
               <Grid item xs={12} sm={8} md={6} lg={6}>
                 <Typography>Monto</Typography>
-                <CustomTextField 
-                  value={monto ? monto.toLocaleString() : ''} 
+                <CustomTextField
+                  value={monto ? monto.toLocaleString() : ''}
                   onChange={handleMontoChange}
                   placeholder="0"
                   inputProps={{ inputMode: 'numeric' }}
-                  fullWidth 
+                  fullWidth
                 />
               </Grid>
 
@@ -256,7 +256,11 @@ function Configuracion() {
                     height: '120px'
                   }}
                   onClick={() => {
-                    DeleteMonto(montoGiftCard.id)
+                    DeleteMonto({
+                      id: montoGiftCard.id,
+                      empresaid: userInfo.empresaId,
+                      usuarioid: userInfo.usuarioid
+                    })
                       .then(() => {
                         setAlert({
                           message: `Se ha eliminado el monto de ${montoGiftCard.monto.toLocaleString()} correctamente`,
