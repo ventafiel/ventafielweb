@@ -23,7 +23,6 @@ import {
     // , TextField
 } from '@mui/material';
 import Chip from '@mui/material/Chip'
-import DialogViewApp from './DialogCreation/DialogViewApp';
 
 // import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 // import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -150,7 +149,7 @@ const initialDataToEdit: AppCRMTypes | undefined = {
     sellerPhoto: "",
     sellerCellType: 0,
     sellerPhonenumber: "",
-    sellerEmail: "",
+    empresaUserEmail: "",
     SellerId: 0,
     lastStausUpdatedDate: new Date(),
     prospectCode: "",
@@ -335,11 +334,7 @@ const TableAppCRM = () => {
     }
 
     const [dataRowEdit, setDataRowEdit] = useState<ClientesInfo>()
-    const [OpenDialogView, SetOpenDialogView] = useState<boolean>(false);
-
-    const onDialogViewClose = (isOpen: boolean) => {
-        SetOpenDialogView(isOpen);
-    }
+    
 
     const handleEditApp = async (empresaid: number) => {
 
@@ -352,7 +347,7 @@ const TableAppCRM = () => {
     }
 
     const HandleOpenView = () => {
-        SetOpenDialogView(true);
+        console.log("HandleOpenView called");
     }
 
     const formatDate = (date: Date | string): number | string => {
@@ -476,7 +471,7 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
 
-                                            //TODO: nuevo dialogo
+                                            
                                             handleClicOpenAppCreationDialog(2, row.original);
                                             
                                         }
@@ -490,7 +485,7 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
                                             await handleEditApp(Number(row.original.empresaid));
-                                            console.log("Row data to edit: ", Number);
+                                            
                                         }
                                     }
                                 },
@@ -861,14 +856,14 @@ const TableAppCRM = () => {
 
                 )
             }),
-            columnHelper.accessor('sellerEmail', {
-                header: 'Correo',
+            columnHelper.accessor('empresaUserEmail', {
+                header: 'Correo Proveedor',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
 
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.sellerEmail}
+                                {row.original.empresaUserEmail}
                             </Typography>
                         </div>
                     </div>
@@ -1240,7 +1235,6 @@ const TableAppCRM = () => {
                 <NewAppDialog OpenDialog={openClientCreation} CloseDialog={(val) => OnDIalogCloses(val)} whatIsThisFor={6} RowDataToEdit={dataRowEdit} disableProspectSelector={true} />
             }
 
-            <DialogViewApp OpenDialog={OpenDialogView} CloseDialog={onDialogViewClose} />
             <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
     );

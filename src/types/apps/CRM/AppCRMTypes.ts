@@ -23,7 +23,7 @@ export type AppCRMTypes = {
   sellerPhoto?: string
   sellerCellType?: number
   sellerPhonenumber?: string
-  sellerEmail?: string
+  empresaUserEmail?: string
   SellerId?: number
 
   lastStausUpdatedDate?: Date

@@ -727,6 +727,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                     ContactEmail: clientInformationForm.ContactEmail
                 }
 
+                //TODO: revisar si es necesario x
                 await CreateClient(params).then(async (client) => {
                     let oldClientCode = ''
 
