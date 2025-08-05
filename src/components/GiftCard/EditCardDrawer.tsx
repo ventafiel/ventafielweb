@@ -46,6 +46,8 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
     correo: data?.correo || ''
   }
 
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
 
@@ -74,7 +76,9 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
       tarjetaId: data?.tarjetaid,
       nombre: formData.nombre,
       cedula: formData.cedula,
-      correo: formData.correo
+      correo: formData.correo,
+      empresaid: valor.empresaId,
+      usuarioid: valor.usuarioid
     }
 
     await EditarCard(params)

@@ -177,7 +177,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   }
 
   const UploadFile = async () => {
-    
+
     if (dataupdate.id != 0 && files.length === 0) {
       await handleCreate(Data.photo || '');
 
@@ -187,7 +187,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
     if (files.length > 0 && files.length === 1) {
       const file = files[0]
       const formulario = new FormData()
-      
+
       formulario.append('file', file)
 
       try {
@@ -218,7 +218,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         return null
       }
     } else {
-      
+
       if (dataupdate.id === 0) {
         setAlert({ message: 'Imagen no seleccionada', severity: 'error' })
 
@@ -237,6 +237,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       sexo: Data.sexo,
       photo: urlfoto,
       empresaid: valueslocal.empresaId,
+      usuarioid: valueslocal.usuarioid,
       status: Data.status,
       placa: Data.placa,
       trackerId: Data.trackerId

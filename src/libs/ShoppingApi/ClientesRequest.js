@@ -37,22 +37,16 @@ export const InsertarCliente = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: data 
+      body: data
+    })
 
-    
-    }
-  
-  )
-    
     return response.json()
-
   } catch (error) {
     throw new Error(error)
   }
 }
 
 export const EditarCliente = async params => {
-
   try {
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditarCliente`, {
       method: 'PUT',
@@ -60,6 +54,7 @@ export const EditarCliente = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        usuarioid: params.usuarioid,
         IdProfile: params.idProfile,
         empresaId: params.empresaId,
         nombre: params.nombre,
@@ -74,11 +69,9 @@ export const EditarCliente = async params => {
         pais: params.pais,
         estado: params.estado
       })
-    
     })
 
     return response.json()
-
   } catch (error) {
     throw new Error(error)
   }
@@ -93,6 +86,7 @@ export const EditIsEnable = async params => {
       },
       body: JSON.stringify({
         IdProfile: params.idProfile,
+        usuarioid: params.usuarioid,
         empresaId: params.empresaId,
         nombre: params.nombre,
         apellido: params.apellido,
@@ -107,7 +101,6 @@ export const EditIsEnable = async params => {
     })
 
     return response.json()
-
   } catch (error) {
     throw new Error(error)
   }

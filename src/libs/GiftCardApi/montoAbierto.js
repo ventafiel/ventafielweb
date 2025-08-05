@@ -49,13 +49,16 @@ export const CreateMonto = async params => {
 
 export const DeleteMonto = async params => {
   try {
-    const response = await fetch(`${GiftCardApi}/giftcard/DeleteMonto?id=${params}`, {
-      method: 'DELETE'
-    })
+    const response = await fetch(
+      `${GiftCardApi}/giftcard/DeleteMonto?id=${params.id}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
+      {
+        method: 'DELETE'
+      }
+    )
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new error(error)``
   }
 }
 

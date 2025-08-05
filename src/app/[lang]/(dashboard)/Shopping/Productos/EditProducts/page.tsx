@@ -591,6 +591,7 @@ function EditProductos() {
     params.purchasePrice = value.purchasePrice
     params.productConfg = value.productConfg
     params.isEnable = value.isEnable
+    params.usuarioid = valor.usuarioid
 
 
 
