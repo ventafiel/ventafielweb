@@ -23,7 +23,6 @@ import {
     // , TextField
 } from '@mui/material';
 import Chip from '@mui/material/Chip'
-import DialogViewApp from './DialogCreation/DialogViewApp';
 
 // import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 // import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -335,11 +334,7 @@ const TableAppCRM = () => {
     }
 
     const [dataRowEdit, setDataRowEdit] = useState<ClientesInfo>()
-    const [OpenDialogView, SetOpenDialogView] = useState<boolean>(false);
-
-    const onDialogViewClose = (isOpen: boolean) => {
-        SetOpenDialogView(isOpen);
-    }
+    
 
     const handleEditApp = async (empresaid: number) => {
 
@@ -352,7 +347,7 @@ const TableAppCRM = () => {
     }
 
     const HandleOpenView = () => {
-        SetOpenDialogView(true);
+        console.log("HandleOpenView called");
     }
 
     const formatDate = (date: Date | string): number | string => {
@@ -1240,7 +1235,6 @@ const TableAppCRM = () => {
                 <NewAppDialog OpenDialog={openClientCreation} CloseDialog={(val) => OnDIalogCloses(val)} whatIsThisFor={6} RowDataToEdit={dataRowEdit} disableProspectSelector={true} />
             }
 
-            <DialogViewApp OpenDialog={OpenDialogView} CloseDialog={onDialogViewClose} />
             <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
     );
