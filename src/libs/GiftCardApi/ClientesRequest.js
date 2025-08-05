@@ -41,7 +41,7 @@ export const GetAllCardsClients = async params => {
 export const ActivateCard = async params => {
   try {
     const response = await fetch(
-      `${GiftCardApi}/giftcard/ActivarCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}`,
+      `${GiftCardApi}/giftcard/ActivarCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {
@@ -59,7 +59,7 @@ export const ActivateCard = async params => {
 export const InactivateCard = async params => {
   try {
     const response = await fetch(
-      `${GiftCardApi}/giftcard/DesactivarCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}`,
+      `${GiftCardApi}/giftcard/DesactivarCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {
@@ -76,12 +76,15 @@ export const InactivateCard = async params => {
 
 export const AnularCard = async params => {
   try {
-    const response = await fetch(`${GiftCardApi}/giftcard/AnularCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
+    const response = await fetch(
+      `${GiftCardApi}/giftcard/AnularCard?tarjetaId=${params.tarjetaid}&rnc=${params.rnc}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
       }
-    })
+    )
 
     return response.json()
   } catch (error) {
@@ -92,7 +95,7 @@ export const AnularCard = async params => {
 export const EditarCard = async params => {
   try {
     const response = await fetch(
-      `${GiftCardApi}/giftcard/EditarCard?tarjetaId=${params.tarjetaId}&nombre=${params.nombre}&cedula=${params.cedula}&correo=${params.correo}`,
+      `${GiftCardApi}/giftcard/EditarCard?tarjetaId=${params.tarjetaId}&nombre=${params.nombre}&cedula=${params.cedula}&correo=${params.correo}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {

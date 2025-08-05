@@ -148,6 +148,7 @@ const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
   const { rnc } = JSON.parse(localStorage.getItem('Values')!)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -182,9 +183,9 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                       const { tarjetaid, status } = row.original
 
                       if (status == 'INA') {
-                        await ActivateCard({ tarjetaid, rnc })
+                        await ActivateCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
                       } else {
-                        await InactivateCard({ tarjetaid, rnc })
+                        await InactivateCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
                       }
 
                       updateData()
@@ -200,7 +201,7 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                     onClick: async () => {
                       const { tarjetaid } = row.original
 
-                      await AnularCard({ tarjetaid, rnc })
+                      await AnularCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
 
                       updateData()
                     }
