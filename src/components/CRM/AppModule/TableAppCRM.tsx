@@ -471,7 +471,7 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
 
-                                            //TODO: nuevo dialogo
+                                            
                                             handleClicOpenAppCreationDialog(2, row.original);
                                             
                                         }
@@ -485,7 +485,7 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
                                             await handleEditApp(Number(row.original.empresaid));
-                                            console.log("Row data to edit: ", Number);
+                                            
                                         }
                                     }
                                 },
