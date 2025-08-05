@@ -149,7 +149,7 @@ const initialDataToEdit: AppCRMTypes | undefined = {
     sellerPhoto: "",
     sellerCellType: 0,
     sellerPhonenumber: "",
-    sellerEmail: "",
+    empresaUserEmail: "",
     SellerId: 0,
     lastStausUpdatedDate: new Date(),
     prospectCode: "",
@@ -847,14 +847,14 @@ const TableAppCRM = () => {
 
                 )
             }),
-            columnHelper.accessor('sellerEmail', {
-                header: 'Correo',
+            columnHelper.accessor('empresaUserEmail', {
+                header: 'Correo Proveedor',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
 
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.sellerEmail}
+                                {row.original.empresaUserEmail}
                             </Typography>
                         </div>
                     </div>
