@@ -113,8 +113,7 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<OfertaItemsTypeWithAction>()
 
 const UserListTable = () => {
-  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
-
+  const { empresaId, usuarioid } = JSON.parse(localStorage.getItem('Values')!)
   const { setIsOpen, setCurrentStep } = useTour()
 
   // TOUR
@@ -271,9 +270,9 @@ const UserListTable = () => {
                 className='step-16'
                 onClick={async () => {
                   if (row.original.estado === 'ACT') {
-                    await inactivarOfferta({ id: row.original.id, empresaId })
+                    await inactivarOfferta({ id: row.original.id, empresaId, usuarioid: usuarioid })
                   } else {
-                    await activarOfferta({ id: row.original.id, empresaId })
+                    await activarOfferta({ id: row.original.id, empresaId, usuarioid: usuarioid })
                   }
 
                   setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)

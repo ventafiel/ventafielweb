@@ -95,6 +95,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       const params = {
         id: formData?.id,
         empresaId: valor.empresaId,
+        usuarioid: valor.usuarioid,
         nombre: formData.nombre,
         descripcion: formData.descripcion,
         isEnable: formData.isEnable === 1,
@@ -196,7 +197,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
               </Button>
             </Grid>
           </Grid> */}
-         {/* <CustomTextField
+          {/* <CustomTextField
             disabled={formData?.isCategoria_principal === 1}
             select
             fullWidth

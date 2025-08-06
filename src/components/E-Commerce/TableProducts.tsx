@@ -203,6 +203,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         categoryId: row.categoryId,
         code: isNaN(Number(row.code)) ? 0 : Number(row.code),
         empresaid: row.empresaid,
+        usuarioid: valor.usuarioid,
         nombre: row.nombre,
         descripcion: row.descripcion,
         precio: row.precio,
@@ -224,7 +225,7 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   const Eliminar = async (row: ProductosTypes2) => {
     try {
-      await DeleteProducts({ productoID: row.id, empresaid: row.empresaid })
+      await DeleteProducts({ productoID: row.id, empresaid: row.empresaid, usuarioid: valor.usuarioid })
 
       // Update the local state by filtering out the deleted product
       setData(prevData => (prevData as ProductosTypes2[]).filter(product => product.id !== row.id))
@@ -301,7 +302,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                     onClick: async () => {
                       console.log('eliminar')
 
-                      Eliminar(row.original)
+                      Eliminar({ ...row.original, usuarioid: valor.usuarioid })
                     }
                   }
                 }

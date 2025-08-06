@@ -214,7 +214,7 @@ const TablaCategoria = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const respFromDeleting = DeleteCategory({ empresaId: valor.empresaId, id: row.original.id })
+                      const respFromDeleting = DeleteCategory({ empresaId: valor.empresaId, id: row.original.id, usuarioid: valor.usuarioid })
 
                       let Respuesta: any
 
@@ -296,7 +296,7 @@ const TablaCategoria = () => {
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.isEnable === 1 ? (
-                  <Chip label='Acivada' color='success' size='small' variant='tonal' />
+                  <Chip label='Activada' color='success' size='small' variant='tonal' />
                 ) : row.original.isEnable === 0 ? (
                   <Chip label='Desactivada' color='secondary' size='small' variant='tonal' />
                 ) : (

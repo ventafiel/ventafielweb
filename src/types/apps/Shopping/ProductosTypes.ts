@@ -13,6 +13,7 @@ export type ProductosTypes2 = {
   precio: number
   quantity: number
   estadoId: number
+  usuarioid?: number
 
   code: string
   unidad_medida: string

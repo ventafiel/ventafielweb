@@ -201,7 +201,7 @@ const DialogCrearCliente = ({ open, onClose, onCloseUpdate, type, data }: PropCr
 
     try {
       if (params.idProfile > 0) {
-        await EditarCliente(params).then((rep) => {
+        await EditarCliente({ ...params, usuarioid: valor.usuarioid }).then((rep) => {
           setAlert({ severity: 'success', message: (rep) })
 
         }

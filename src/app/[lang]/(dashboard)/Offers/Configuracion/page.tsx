@@ -126,7 +126,7 @@ const UserListTable = () => {
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
   const tableData: OfertasType[] = []
-  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+  const { empresaId, usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -220,9 +220,9 @@ const UserListTable = () => {
                       const { id, estado } = row.original
 
                       if (estado == 'INA') {
-                        await ActiveCategory({ id, empresaId })
+                        await ActiveCategory({ id, empresaId, usuarioid })
                       } else {
-                        await InactivarCategory({ id, empresaId })
+                        await InactivarCategory({ id, empresaId, usuarioid })
                       }
 
                       setUpdateTrigger(prevUpdateTrigger => !prevUpdateTrigger)

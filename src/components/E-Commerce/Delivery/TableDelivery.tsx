@@ -233,7 +233,10 @@ const TableDelivery = () => {
                   },
                   menuItemProps: {
                     onClick: () => {
-                      DeleteDelivery(row.original.id).then(resp => {
+                      DeleteDelivery({
+                        id: row.original.id,
+                        usuarioid: valueslocal.usuarioid
+                      }).then(resp => {
                         setAlert({ message: resp, severity: 'success' })
                         Refrescardata()
                       }).catch(error => {

@@ -285,7 +285,7 @@ const TableOffers = ({ tableData }: Props) => {
                         'row.original: ',
                         row.original
                       )
-                      await inactivarOfferta({ id: row.original.id, empresaId: row.original.empresaid })
+                      await inactivarOfferta({ id: row.original.id, empresaId: row.original.empresaid, usuarioid: valor.usuarioid })
                       setUpdateTrigger(!updateTrigger)
                     }
                   }
