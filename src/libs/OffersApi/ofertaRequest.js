@@ -15,12 +15,15 @@ export const GetOfferta = async params => {
 }
 
 export const inactivarOfferta = async params => {
-  const { id, empresaId } = params
+  const { id, empresaId, usuarioid } = params
 
   try {
-    const response = await fetch(`${OffertsApi}/offert/inactiveoffert?empresaid=${empresaId}&ofertaid=${id}`, {
-      method: 'PUT'
-    })
+    const response = await fetch(
+      `${OffertsApi}/offert/inactiveoffert?empresaid=${empresaId}&ofertaid=${id}&usuarioid=${usuarioid}`,
+      {
+        method: 'PUT'
+      }
+    )
 
     return response.json()
   } catch (error) {
@@ -30,12 +33,15 @@ export const inactivarOfferta = async params => {
 }
 
 export const activarOfferta = async params => {
-  const { id, empresaId } = params
+  const { id, empresaId, usuarioid } = params
 
   try {
-    const response = await fetch(`${OffertsApi}/offert/activeoffert?empresaid=${empresaId}&ofertaid=${id}`, {
-      method: 'PUT'
-    })
+    const response = await fetch(
+      `${OffertsApi}/offert/activeoffert?empresaid=${empresaId}&ofertaid=${id}&usuarioid=${usuarioid}`,
+      {
+        method: 'PUT'
+      }
+    )
 
     return response.json()
   } catch (error) {

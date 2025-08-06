@@ -69,14 +69,17 @@ export const ActiveCategory = async params => {
 }
 
 export const InactivarCategory = async params => {
-  const { id, empresaId } = params
+  const { id, empresaId, usuarioid } = params
 
   console.log(params)
 
   try {
-    const response = await fetch(`${OffertsApi}/offert/inactivecategory?ofertaid=${id}&empresaid=${empresaId}`, {
-      method: 'PUT'
-    })
+    const response = await fetch(
+      `${OffertsApi}/offert/inactivecategory?ofertaid=${id}&empresaid=${empresaId}&usuarioid=${usuarioid}`,
+      {
+        method: 'PUT'
+      }
+    )
 
     return response.json()
   } catch (error) {
