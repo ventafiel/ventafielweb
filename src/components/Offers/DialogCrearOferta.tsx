@@ -41,7 +41,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
     }
   }, [open])
 
-  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+  const { empresaId, usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
   const [nombre, setNombre] = useState<string>('')
   const [estado, setEstado] = useState<string>('')
@@ -71,6 +71,7 @@ const DialogCrearOferta = ({ open, onClose, onCloseUpdate, data, type }: PropCre
       nombre,
       estado,
       empresaid: empresaId,
+      usuarioid,
       descripcion,
       id: data?.id
     }

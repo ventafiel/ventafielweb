@@ -122,7 +122,7 @@ function Listado() {
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
-  const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+  const { empresaId, usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
   const [openCreate, setOpenCreate] = useState<boolean>(false)
   const [openCreateOportunidad, setOpenCreateOportunidad] = useState<boolean>(false)
@@ -329,6 +329,7 @@ function Listado() {
     return `${day}/${month}/${year}`;
   };
 
+
   return (
     <>
       <Snackbar
@@ -446,7 +447,7 @@ function Listado() {
                                     onClick: async () => {
                                       const { id } = categoryData
 
-                                      await InactivarCategory({ id, empresaId })
+                                      await InactivarCategory({ id, empresaId, usuarioid })
                                       setUpdateTrigger(!updateTrigger)
                                     }
                                   }
@@ -582,7 +583,7 @@ function Listado() {
                                             menuItemProps: {
                                               className: 'flex items-center gap-2 text-textSecondary',
                                               onClick: async () => {
-                                                await inactivarOfferta({ id: offer.id, empresaId: offer.empresaid })
+                                                await inactivarOfferta({ id: offer.id, empresaId: offer.empresaid, usuarioid: usuarioid })
                                                 setUpdateTrigger(!updateTrigger)
                                               }
                                             }
