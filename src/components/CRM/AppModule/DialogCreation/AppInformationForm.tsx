@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Grid, MenuItem, CircularProgress, Box } from '@mui/material';
+import React, { useEffect } from 'react';
+import { Grid, MenuItem } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
@@ -113,13 +113,12 @@ const AppInformationForm: React.FC<AppInformationFormProps> = ({
     loadDataFromAPI = false
 }) => {
     const params = useParams();
-    const [loading, setLoading] = useState(false);
 
  
     useEffect(() => {
         const loadAppInformation = async () => {
             if (loadDataFromAPI && empresaid) {
-                setLoading(true);
+                // Loading spinner removed
 
                 try {
                     const response = await GetAppInformation({ empresaid: empresaid });
@@ -140,22 +139,12 @@ const AppInformationForm: React.FC<AppInformationFormProps> = ({
                     }
                 } catch (error) {
                     console.error('Error loading app information:', error);
-                } finally {
-                    setLoading(false);
                 }
             }
         };
 
         loadAppInformation();
     }, [empresaid, loadDataFromAPI, setclientInformationForm]);
-
-    if (loading) {
-        return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
-                <CircularProgress />
-            </Box>
-        );
-    }
 
     return (
         <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
