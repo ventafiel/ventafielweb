@@ -334,6 +334,7 @@ const TableAppCRM = () => {
     }
 
     const [dataRowEdit, setDataRowEdit] = useState<ClientesInfo>()
+
     
 
     const handleEditApp = async (empresaid: number) => {
@@ -344,10 +345,6 @@ const TableAppCRM = () => {
                 setDataRowEdit(res.items as ClientesInfo);
                 setOpenClientCreation(true);
             })
-    }
-
-    const HandleOpenView = () => {
-        console.log("HandleOpenView called");
     }
 
     const formatDate = (date: Date | string): number | string => {
@@ -445,9 +442,9 @@ const TableAppCRM = () => {
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
+                                            handleClicOpenAppCreationDialog(1, row.original);
 
                                             //handleClickOpen(row.original, 0);
-                                            HandleOpenView();
                                         }
                                     }
                                 },
@@ -470,10 +467,7 @@ const TableAppCRM = () => {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
-
-                                            
                                             handleClicOpenAppCreationDialog(2, row.original);
-                                            
                                         }
                                     }
                                 },
@@ -485,7 +479,6 @@ const TableAppCRM = () => {
                                         onClick: async () => {
                                             //handleClickOpen(row.original, 0);
                                             await handleEditApp(Number(row.original.empresaid));
-                                            
                                         }
                                     }
                                 },
@@ -1234,6 +1227,7 @@ const TableAppCRM = () => {
                 :
                 <NewAppDialog OpenDialog={openClientCreation} CloseDialog={(val) => OnDIalogCloses(val)} whatIsThisFor={6} RowDataToEdit={dataRowEdit} disableProspectSelector={true} />
             }
+
 
             <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
         </div>
