@@ -63,6 +63,8 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
   const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
+  const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
+
   const [itemsSelected, setItemsSelected] = useState<OfertaItemsType[]>([])
 
   const [nombre, setNombre] = useState<string>('')
@@ -120,10 +122,10 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
     onDrop: (acceptedFiles: File[]) => {
-   
+
 
       if (typeId == 1) {
-       
+
         setTipoContentido(img.length > 0 && tipoContentido != 'onlyImage' ? 'youtube' : 'onlyImage')
       } else {
         setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
@@ -137,7 +139,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     },
     onDropRejected: () => {
       setIsEdited(false)
-      
+
       toast.error('You can only upload 2 files & maximum size of 50 MB.', {
         autoClose: 3000
       })
@@ -188,17 +190,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setTipoContentido('youtube')
     SetUpFile('')
     setFiles([])
-   
+
     if (typeId == 0) {
-    setTipoContentido('youtube')
-  }
+      setTipoContentido('youtube')
+    }
 
   }
 
   const handlerVision = (event: any) => async () => {
     event.preventDefault()
     SetUpFile('none')
-  
+
     await UploadFile()
   }
 
@@ -223,7 +225,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
       const res = await resp.json()
       const { url } = res
-      
+
       return url
 
       //TODO: guardar la imagen url en la base de datos
@@ -239,12 +241,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     setImg('')
     handleRemoveAllFiles()
 
-     if (typeId == 0) {
+    if (typeId == 0) {
       setImg('')
       setImg2('')
     }
 
-  handleRemoveAllFiles()
+    handleRemoveAllFiles()
   }
 
   /*
@@ -288,53 +290,54 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
       }
     }*/
 
- const handlePostCloseUpdate = async () => {
-  const imgData = await UploadFile()
-  
-  let finalImg1 = img
-  let finalImg2 = img2
-  
-  // Solo actualizar las imágenes si se subió un archivo nuevo
-  if (imgData) {
-    if (tipoContentido == 'youtube') {
-      finalImg2 = imgData
+  const handlePostCloseUpdate = async () => {
+    const imgData = await UploadFile()
+
+    let finalImg1 = img
+    let finalImg2 = img2
+
+    // Solo actualizar las imágenes si se subió un archivo nuevo
+    if (imgData) {
+      if (tipoContentido == 'youtube') {
+        finalImg2 = imgData
+      } else {
+        finalImg1 = imgData
+      }
     } else {
-      finalImg1 = imgData
+      // Si no se subió archivo nuevo, mantener las imágenes existentes
+      finalImg1 = img || data?.img1 || ''
+      finalImg2 = img2 || data?.img2 || ''
     }
-  } else {
-    // Si no se subió archivo nuevo, mantener las imágenes existentes
-    finalImg1 = img || data?.img1 || ''
-    finalImg2 = img2 || data?.img2 || ''
-  }
 
-  const request = {
-    id: data?.id,
-    empresaid: empresaId,
-    nombre: nombre,
-    categoriaid: Number(categoriaId),
-    descripcion: descripcion,
-    fecha_inicio: initDate,
-    fecha_fin: endDate,
-    img1: finalImg1,
-    img2: finalImg2,
-    estado: 'ACT'
-  }
+    const request = {
+      id: data?.id,
+      empresaid: empresaId,
+      nombre: nombre,
+      usuarioid: usuarioid,
+      categoriaid: Number(categoriaId),
+      descripcion: descripcion,
+      fecha_inicio: initDate,
+      fecha_fin: endDate,
+      img1: finalImg1,
+      img2: finalImg2,
+      estado: 'ACT'
+    }
 
-  if (typeId == 0) {
-    await InsertOffert(request)
-  } else {
-    await UpdateOffert(request)
-  }
+    if (typeId == 0) {
+      await InsertOffert(request)
+    } else {
+      await UpdateOffert(request)
+    }
 
-  cleanData()
-  onCloseUpdate(typeId)
+    cleanData()
+    onCloseUpdate(typeId)
 
-  if (typeId == 0) {
-    setCurrentStep(8)
-  } else {
-    setCurrentStep(22)
+    if (typeId == 0) {
+      setCurrentStep(8)
+    } else {
+      setCurrentStep(22)
+    }
   }
-}
 
   const handleClose = () => {
     onClose()
