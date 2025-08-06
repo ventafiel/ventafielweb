@@ -12,6 +12,8 @@ import { useDispatch, useSelector } from 'react-redux'
 // Type Imports
 import type { RootState } from '@/redux-store'
 
+// import type { KanbanType } from '@/types/apps/kanbanTypes'
+
 // Slice Imports
 import { addColumn, updateColumns } from '@/redux-store/slices/kanban'
 
@@ -20,9 +22,88 @@ import KanbanList from './KanbanList'
 import NewColumn from './NewColumn'
 import KanbanDrawer from './KanbanDrawer'
 
+// api requests import
+import type { TaskType } from '../../../types/apps/kanbanTypes';
+import { GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests'
+
+
+type NegotiationType = {
+
+  "dealsId": number,
+  "cod_Vendor": null,
+  "phaseDescription": null,
+  "dealDescription": string,
+  "phaseId": number,
+  "typeUser": string,
+  "contactName": string,
+  "phaseName": null,
+  "customerName": null,
+  "contactCustomerName": string,
+  "companyName": string,
+  "customerCode": null,
+  "contactDocument": string,
+  "vatRegistrationNumberContact": string,
+  "vatRegistrationNumberCustomer": null,
+  "addressCustomer": null,
+  "address2Customer": null,
+  "cityCustomer": null,
+  "addressContact": string,
+  "address2Contact": string,
+  "cityContact": string,
+  "accountReceivableExecCustomer": null,
+  "customerServiceExecCustomer": null,
+  "customerServiceExecContact": string,
+  "customerEmail": null,
+  "contactEmail": string,
+  "customerPhone": null,
+  "contactPhone": string,
+  "productID": number,
+  "productName": string,
+  "unitPrice": number,
+  "quantity": number,
+  "totalAmount": number,
+  "currencyID": number,
+  "initialDate": string,
+  "daysLate": number,
+  "finalDate": string,
+  "lastUpdatedAt": string,
+  "dayOnPhase": number,
+  "sellerId": number,
+  "calendarId": null,
+  "salesPersonName": string,
+  "salesPersonPhoto": string,
+  "createdBy": number,
+  "createdPersonName": string,
+  "createdPersonPhoto": string,
+  "supportSellerId": number,
+  "supportSellerName": string,
+  "supportSellerPhoto": string,
+  "reason": null,
+  "question1": null,
+  "question2": null,
+  "companyID": string,
+  "clasificacion": string,
+  "january": null,
+  "february": null,
+  "march": null,
+  "april": null,
+  "may": null,
+  "june": null,
+  "july": null,
+  "august": null,
+  "september": null,
+  "october": null,
+  "november": null,
+  "december": null,
+  "total": null,
+  "navSalesPerson": boolean
+
+}
+
 const KanbanBoard = () => {
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[] | undefined>([])
 
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
@@ -44,6 +125,72 @@ const KanbanBoard = () => {
   // To get the current task for the drawer
   const currentTask = kanbanStore.tasks.find(task => task.id === kanbanStore.currentTaskId)
 
+  useEffect(() => {
+    GetNegotiationsList();
+  }, [])
+
+  useEffect(() => {
+    console.log("columns: ", columns)
+  }, [columns])
+
+  useEffect(() => {
+    console.log("negotiationsToTasks: ", negotiationsToTasks)
+  }, [negotiationsToTasks])
+
+
+
+  const GetNegotiationsList = async () => {
+    await GetNegotiations().then((data: NegotiationType[]) => {
+      // Handle the fetched data
+      console.log('Fetched Negotiations:', data);
+
+      fn_setColumns(data);
+      fn_setNegotiationsToTasks(data);
+    })
+  }
+
+  const fn_setColumns = (data: NegotiationType[]) => {
+     data.forEach((negotiation: NegotiationType) => {
+        setColumns(prevColumns =>
+          prevColumns.map(column => {
+            if (column.id === negotiation.phaseId) {
+              return {
+                ...column,
+                taskIds: [...column.taskIds, negotiation.dealsId]
+              }
+            }
+
+            return column;
+          })
+        );
+
+      })
+  }
+
+  const fn_setNegotiationsToTasks = ( data: NegotiationType[]) => {
+    data.forEach((negotiation: NegotiationType) => {
+
+      // setNegotiationsToTasks(prevState => [...(prevState ?? []), ...kanbanStore.tasks])
+
+          const NewTask: TaskType = {
+            id: negotiation.dealsId,
+            title: negotiation.companyName,
+            badgeText: [negotiation.dealDescription],
+            attachments: 0,
+            comments: 0,
+            assigned: [
+              { src: negotiation.createdPersonPhoto, name: negotiation.createdPersonName },
+
+            ],
+            dueDate: new Date(negotiation.finalDate)
+          }
+
+          setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
+
+    })
+
+  }
+
   // Update Columns on Drag and Drop
   useEffect(() => {
     if (columns !== kanbanStore.columns) dispatch(updateColumns(columns))
@@ -63,7 +210,7 @@ const KanbanBoard = () => {
             columns={columns}
             setColumns={setColumns}
             currentTask={currentTask}
-            tasks={column.taskIds.map(taskId => kanbanStore.tasks.find(task => task.id === taskId))}
+            tasks={column.taskIds.map(taskId => negotiationsToTasks?.find(task => task.id === taskId) /*|| kanbanStore.tasks.find(task => task.id === taskId)*/)}
           />
         ))}
       </div>

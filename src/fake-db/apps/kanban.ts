@@ -4,18 +4,43 @@ export const db: KanbanType = {
   columns: [
     {
       id: 1,
-      title: 'In Progress',
-      taskIds: [1, 2]
+      title: 'Nueva',
+      taskIds: [1]
     },
     {
       id: 2,
-      title: 'In Review',
-      taskIds: [3, 4]
+      title: 'Presentación',
+      taskIds: [2]
     },
     {
       id: 3,
-      title: 'Done',
-      taskIds: [5, 6]
+      title: 'Cotización',
+      taskIds: [3]
+    },
+    {
+      id: 4,
+      title: 'Propuesta',
+      taskIds: [4]
+    },
+    {
+      id: 5,
+      title: 'En el cliente',
+      taskIds: [5]
+    },
+    {
+      id: 6,
+      title: 'Ganadas',
+      taskIds: [6]
+    },
+    {
+      id: 7,
+      title: 'Firmado y Cerrado',
+      taskIds: []
+    },
+    {
+      id: 8,
+      title: 'Perdida',
+      taskIds: []
     }
   ],
   tasks: [
