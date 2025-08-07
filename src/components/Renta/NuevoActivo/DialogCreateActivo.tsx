@@ -80,7 +80,7 @@ const DialogCreateActivo: React.FC<Props> = ({
     } else {
       setFormData({
         activoId: 146,  // numero de prueba
-        clienteId: 0,
+        clienteId: Values.clienteId,
         empresaId: Values.empresaId,
         fecha: new Date().toISOString(),
         monto: 0,
@@ -106,25 +106,24 @@ const DialogCreateActivo: React.FC<Props> = ({
   const handleSave = async () => {
     try {
       if (isEditing && formData.id) {
-        // Modo edición - usar UpdateOrder
-        // Excluir el id del formData ya que se pasa como parámetro separado
+    
         const { id, ...dataToUpdate } = formData;
 
         await UpdateOrder(id, dataToUpdate);
       } else {
-        // Modo creación - usar CreateOrder
+      
         await CreateOrder(formData);
       }
 
       Refrescardata();
-      onClose(); // Cerrar el diálogo después de guardar
+      onClose(); 
     } catch (error) {
       console.error('Error al guardar:', error);
     }
   };
 
   const handleClose = () => {
-    // Resetear el formulario al cerrar si no está en modo edición
+   
     if (!isEditing) {
       setFormData(getInitialFormData());
     }
@@ -137,18 +136,7 @@ const DialogCreateActivo: React.FC<Props> = ({
       <DialogTitle>{isEditing ? 'Editar Activo' : 'Crear Activo'}</DialogTitle>
       <DialogContent>
         <Grid container spacing={2} mt={1}>
-          {/* Cliente ID y Activo ID */}
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Cliente ID"
-              name="clienteId"
-              type="number"
-              value={formData.clienteId}
-              disabled={isEditing}
-              onChange={handleChange}
-            />
-          </Grid>
+         
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
