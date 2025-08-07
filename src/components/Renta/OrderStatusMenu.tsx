@@ -1,6 +1,7 @@
 import React from 'react';
 import { Menu, MenuItem } from '@mui/material';
 import type { OrdenRenta } from '@/types/apps/Renta/Clientes';
+import { UpdateOrder } from '@/libs/Renta/ordenes';
 
 interface OrderStatusMenuProps {
     anchorEl: HTMLElement | null;
@@ -19,36 +20,75 @@ const OrderStatusMenu: React.FC<OrderStatusMenuProps> = ({
     data,
     setData
 }) => {
-    const updateStatus = (newStatus: string) => {
-        const updatedData = data.map(item => {
-            if (item === rowData) {
-                return { ...item, status: newStatus };
-            }
+    const updateStatus = async (newStatus: string) => {
+        try {
 
-            return item;
-        });
+            const statusMap: { [key: string]: number } = {
+                'RESERVADA': 1,
+                'PENDIENTE': 2,
+                'PROCESO': 3,
+                'CANCELADA': 4,
+                'TERMINADA': 5
+            };
 
-        setData(updatedData);
-        onClose();
+
+            const updateData = {
+                activoId: rowData.activoId,
+                clienteId: rowData.clienteId,
+                empresaId: rowData.empresaId || 0, 
+                fecha: rowData.fecha,
+                monto: rowData.monto,
+                descuento: rowData.descuento,
+                desde: rowData.desde || new Date().toISOString(),
+                hasta: rowData.hasta || new Date().toISOString(),
+                factura: rowData.factura,
+                status: statusMap[newStatus] || 0,
+                notes: rowData.notes
+            };
+
+            await UpdateOrder(rowData.id, updateData);
+
+            
+            const updatedData = data.map(item => {
+                if (item === rowData) {
+                    return { ...item, status: newStatus };
+                }
+
+                return item;
+            });
+
+            setData(updatedData);
+            onClose();
+            window.location.reload();
+        } catch (error) {
+            console.error('Error updating order status:', error);
+
+            onClose();
+        }
     };
 
     const statusOptions = [
         {
-            status: 'Listo para Recoger',
+            status: 'RESERVADA',
             className: 'bg-[#d6f4f7] text-[#00bad1]'
         },
         {
-            status: 'En salida para Entrega',
+            status: 'PENDIENTE',
             className: 'bg-[#d2dcff] text-[#436cff]'
         },
         {
-            status: 'Despachado',
+            status: 'PROCESO',
             className: 'bg-[#ffefe1] text-[#ff9f43]'
         },
         {
-            status: 'Entregado',
+            status: 'CANCELADA',
+            className: 'bg-[#f0f0f0] text-[#888888]'
+        },
+        {
+            status: 'TERMINADA',
             className: 'bg-[#dcf6e8] text-[#28c76f]'
         }
+        
     ];
 
     return (

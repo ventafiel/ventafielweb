@@ -133,44 +133,10 @@ const TableSupport = () => {
 
     })
 
-    // const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    // const [selectedRow, setSelectedRow] = useState<string | null>(null);
-
-    // const handleMenuClick = (event: React.MouseEvent<HTMLElement>, rowId: string) => {
-    //     setAnchorEl(event.currentTarget);
-    //     setSelectedRow(rowId);
-    // };
-
-    // const handleMenuClose = () => {
-    //     setAnchorEl(null);
-    //     setSelectedRow(null);
-    // };
-
     useEffect(() => { }, [])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
-        // {
-        //     id: 'select',
-        //     header: ({ table }) => (
-        //         <Checkbox
-        //             {...{
-        //                 checked: table.getIsAllRowsSelected(),
-        //                 indeterminate: table.getIsSomeRowsSelected(),
-        //                 onChange: table.getToggleAllRowsSelectedHandler()
-        //             }}
-        //         />
-        //     ),
-        //     cell: ({ row }) => (
-        //         <Checkbox
-        //             {...{
-        //                 checked: row.getIsSelected(),
-        //                 disabled: !row.getCanSelect(),
-        //                 indeterminate: row.getIsSomeSelected(),
-        //                 onChange: row.getToggleSelectedHandler()
-        //             }}
-        //         />
-        //     )
-        // },
+     
         columnHelper.accessor('actions', {
             header: 'Acciones',
             cell: ({ row }) => {
@@ -471,6 +437,7 @@ const TableSupport = () => {
             avatarColor: 'error',
             avatarIcon: 'tabler-alert-octagon'
         }
+      
     ]
 
     return (
@@ -497,28 +464,6 @@ const TableSupport = () => {
 
             <Card className='mt-5'>
                 <CardContent>
-                    {/* <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-                    <Grid item xs={12} sm={6} md={3}>
-                        <AppReactDatepicker
-                            placeholderText='Ingrese la fecha de Inicio'
-                            selected={fecha_desde}
-                            boxProps={{ className: 'is-full' }}
-                            id='payment-date'
-                            onChange={(e) => setfecha_desde(e as Date)}
-                            customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={3}>
-                        <AppReactDatepicker
-                            placeholderText='Ingrese la fecha de Termino'
-                            selected={fecha_hasta}
-                            boxProps={{ className: 'is-full' }}
-                            id='payment-date'
-                            onChange={(e) => setFecha_hasta(e as Date)}
-                            customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-                        />
-                    </Grid> */}
 
                     <Grid item xs={12} sm={6} md={3}>
                         <CustomTextField
