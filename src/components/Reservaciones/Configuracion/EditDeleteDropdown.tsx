@@ -27,7 +27,7 @@ import DialogLocalidades from './Localidades/DialogLocalidades'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
-import {DeleteService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { DeleteMesas } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import Swal from 'sweetalert2'
 
 
@@ -64,9 +64,12 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   const handleEliminar = () => {
+    console.log(data)
+
     const params = {
-      ServicioId: data.Id,
+      ServicioId: data.id,
       EmpresaId: infoUSer.empresaId,
+      usuarioid: infoUSer.usuarioid
     }
 
     Swal.fire({
@@ -76,7 +79,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       showCancelButton: true,
       preConfirm: async () => {
         try {
-          const result = await DeleteService(params)
+          const result = await DeleteMesas(params)
 
           if (result) {
             Swal.fire({

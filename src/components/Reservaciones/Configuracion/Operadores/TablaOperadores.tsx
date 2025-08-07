@@ -133,15 +133,16 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
     await DeleteOperador(params)
 
     setData((prevData: any) => prevData.filter((item: any) => item.Id !== row.Id))
-    }
-  
+  }
+
 
   const UpdateStatus = async (row: any) => {
 
     const params = {
       empresaid: InfoUser.empresaId,
       status: (row.isEnable == true ? false : true),
-      Reservacion: row.Id
+      Reservacion: row.Id,
+      usuarioid: InfoUser.usuarioid
     }
 
     await UpdateReservacionDisponibleStatus(params).then((res) => {
