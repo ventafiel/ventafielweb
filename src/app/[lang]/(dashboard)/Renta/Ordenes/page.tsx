@@ -12,7 +12,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
-import Menu from '@mui/material/Menu'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -58,6 +57,7 @@ import type { OrdenRenta } from '@/types/apps/Renta/Clientes'
 import OptionMenu from '@/@core/components/option-menu'
 import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
 import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
+import OrderStatusMenu from '@/components/Renta/OrderStatusMenu'
 import { GetOrdenes } from '@/libs/Renta/ordenes'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
@@ -224,79 +224,14 @@ const TableSupport = () => {
                         </PermisosAcciones>
 
                         {/* Submenú Estado de Orden */}
-                        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} onMouseLeave={handleClose}>
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'Listo para Recoger' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#d6f4f7] text-[#00bad1]"
-                            >
-                                Listo para Recoger
-                            </MenuItem>
-
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'En salida para Entrega' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#d2dcff] text-[#436cff]"
-                            >
-                                En salida para Entrega
-                            </MenuItem>
-
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'Despachado' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#ffefe1] text-[#ff9f43]"
-                            >
-                                Despachado
-                            </MenuItem>
-
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'Entregado' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#dcf6e8] text-[#28c76f]"
-                            >
-                                Entregado
-                            </MenuItem>
-                        </Menu>
+                        <OrderStatusMenu
+                            anchorEl={anchorEl}
+                            open={Boolean(anchorEl)}
+                            onClose={handleClose}
+                            rowData={row.original}
+                            data={data}
+                            setData={setData}
+                        />
                     </div>
                 )
             }
