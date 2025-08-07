@@ -55,7 +55,28 @@ export const UpdateOrder = async (id, params) => {
   }
 }
 
+export const DeleteActivoRenta = async (id) => {
+  try {
+    const response = await fetch(`${renta}/ActivoRenta/DeleteById?=${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
 
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+
+    const text = await response.text()
+
+    return text ? JSON.parse(text) : { success: true }
+    
+  } catch (err) {
+    console.error('DeleteActivoRenta error:', err)
+    throw err  
+  }
+}
 
 export const GetClientesRenta = async empresaId => {
   try {
