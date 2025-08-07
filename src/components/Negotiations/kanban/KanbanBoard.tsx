@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from 'react-redux'
 // Type Imports
 import type { RootState } from '@/redux-store'
 
-// import type { KanbanType } from '@/types/apps/kanbanTypes'
+import type { KanbanType } from '@/types/apps/kanbanTypes'
 
 // Slice Imports
 import { addColumn, updateColumns } from '@/redux-store/slices/kanban'
@@ -103,7 +103,8 @@ type NegotiationType = {
 const KanbanBoard = () => {
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[] | undefined>([])
+  const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>()
+  const [KanbanData, setKanbanData] = useState<KanbanType>()
 
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
@@ -129,66 +130,95 @@ const KanbanBoard = () => {
     GetNegotiationsList();
   }, [])
 
-  useEffect(() => {
-    console.log("columns: ", columns)
-  }, [columns])
+  // useEffect(() => {
+  //   console.log("columns: ", columns)
+  // }, [columns])
 
   useEffect(() => {
-    console.log("negotiationsToTasks: ", negotiationsToTasks)
+    // console.log("negotiationsToTasks: ", negotiationsToTasks)
+
+    if ((negotiationsToTasks?.length ?? 0) > 0) {
+
+      fn_setKanbanData();
+    }
   }, [negotiationsToTasks])
+
+  // useEffect(() => {
+  //   console.log("KanbanData: ", KanbanData)
+  // }, [KanbanData])
 
 
 
   const GetNegotiationsList = async () => {
     await GetNegotiations().then((data: NegotiationType[]) => {
       // Handle the fetched data
-      console.log('Fetched Negotiations:', data);
+      // console.log('Fetched Negotiations:', data);
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);
+      fn_setKanbanData();
     })
   }
 
   const fn_setColumns = (data: NegotiationType[]) => {
-     data.forEach((negotiation: NegotiationType) => {
-        setColumns(prevColumns =>
-          prevColumns.map(column => {
-            if (column.id === negotiation.phaseId) {
-              return {
-                ...column,
-                taskIds: [...column.taskIds, negotiation.dealsId]
-              }
+
+    data.forEach((negotiation: NegotiationType) => {
+      setColumns(prevColumns =>
+        prevColumns.map(column => {
+          if (column.id === negotiation.phaseId && !column.taskIds.includes(negotiation.dealsId)) {
+            return {
+              ...column,
+              taskIds: [...column.taskIds, negotiation.dealsId]
             }
+          }
 
-            return column;
-          })
-        );
+          return column;
+        })
+      );
 
-      })
+    })
   }
 
-  const fn_setNegotiationsToTasks = ( data: NegotiationType[]) => {
+  const fn_setNegotiationsToTasks = (data: NegotiationType[]) => {
+    // console.log("fn_setNegotiationsToTasks: ", data)
     data.forEach((negotiation: NegotiationType) => {
 
       // setNegotiationsToTasks(prevState => [...(prevState ?? []), ...kanbanStore.tasks])
 
-          const NewTask: TaskType = {
-            id: negotiation.dealsId,
-            title: negotiation.companyName,
-            badgeText: [negotiation.dealDescription],
-            attachments: 0,
-            comments: 0,
-            assigned: [
-              { src: negotiation.createdPersonPhoto, name: negotiation.createdPersonName },
+      const NewTask: TaskType = {
+        id: negotiation.dealsId,
+        title: negotiation.companyName,
+        badgeText: [negotiation.productName],
+        attachments: 1,
+        comments: 1,
+        assigned: [
+          { src: negotiation.createdPersonPhoto, name: negotiation.createdPersonName },
 
-            ],
-            dueDate: new Date(negotiation.finalDate)
-          }
+        ],
+        dueDate: new Date(negotiation.finalDate)
+      }
 
-          setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
+          // setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
+
+      setNegotiationsToTasks(prevState => {
+        if (!prevState?.some(task => task.id === NewTask.id)) {
+          return [...(prevState ?? []), NewTask]
+        }
+
+        return prevState;
+      })
 
     })
 
+  }
+
+  const fn_setKanbanData = () => {
+    const newKanbanData: KanbanType = {
+      columns: columns,
+      tasks: negotiationsToTasks || []
+    }
+
+    setKanbanData(prev => ({ ...prev, ...newKanbanData }));
   }
 
   // Update Columns on Drag and Drop
@@ -210,7 +240,12 @@ const KanbanBoard = () => {
             columns={columns}
             setColumns={setColumns}
             currentTask={currentTask}
-            tasks={column.taskIds.map(taskId => negotiationsToTasks?.find(task => task.id === taskId) /*|| kanbanStore.tasks.find(task => task.id === taskId)*/)}
+            tasks={
+              column.taskIds
+                .map(taskId => KanbanData?.tasks?.find(task => task.id === taskId) as TaskType
+                  /*|| kanbanStore.tasks.find(task => task.id === taskId) as TaskType*/)
+                .filter((task): task is TaskType => task !== undefined) //.slice(0,10)
+            }
           />
         ))}
       </div>

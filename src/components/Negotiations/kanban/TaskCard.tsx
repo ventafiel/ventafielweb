@@ -45,7 +45,7 @@ type TaskCardProps = {
 }
 
 export const chipColor: { [key: string]: chipColorType } = {
-  UX: { color: 'success' },
+  "VentaFiel": { color: 'success' },
   'Code Review': { color: 'error' },
   Dashboard: { color: 'info' },
   Images: { color: 'warning' },

@@ -99,6 +99,30 @@ const KanbanList = (props: KanbanListProps) => {
     setColumns(columns.filter(col => col.id !== column.id))
   }
 
+  useEffect(() => {
+    if(tasks.length > 0 && !tasks.some(t => tasksList.some(ta => ta?.id === t?.id))) {
+
+      setTasksList(tasks)
+
+      //handleSettingTasksList()
+    }
+  },[tasks])
+
+  // const handleSettingTasksList = () => {
+
+
+  //     const thisTasks: (TaskType | undefined)[] = []
+
+  //     tasks.forEach(t => {
+  //       if (!tasks.some(ta => ta?.id === t?.id)) {
+  //         thisTasks.push(t)
+  //       }
+  //     })
+
+  //   setTasksList(thisTasks)
+
+  // }
+
   // Update column taskIds on drag and drop
   useEffect(() => {
     if (tasksList !== tasks) {
@@ -191,11 +215,11 @@ const KanbanList = (props: KanbanListProps) => {
           </div>
         </div>
       )}
-      {tasksList.map(
+      {tasksList?.map(
         task =>
           task && (
             <TaskCard
-              key={task.id}
+              key={task?.id}
               task={task}
               dispatch={dispatch}
               column={column}

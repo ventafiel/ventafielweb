@@ -35,12 +35,12 @@ export const db: KanbanType = {
     {
       id: 7,
       title: 'Firmado y Cerrado',
-      taskIds: []
+      taskIds: [7]
     },
     {
       id: 8,
       title: 'Perdida',
-      taskIds: []
+      taskIds: [8]
     }
   ],
   tasks: [
@@ -117,6 +117,91 @@ export const db: KanbanType = {
       comments: 21,
       assigned: [{ src: '/images/avatars/1.png', name: 'John Doe' }],
       dueDate: new Date(new Date().getFullYear(), 11, 5)
-    }
+    },
+    {
+      id: 7,
+      title: 'Complete charts & maps',
+      badgeText: ['Charts & Map'],
+      attachments: 6,
+      comments: 21,
+      assigned: [{ src: '/images/avatars/1.png', name: 'John Doe' }],
+      dueDate: new Date(new Date().getFullYear(), 11, 5)
+    },
+    {
+      id: 8,
+      title: 'Complete charts & maps',
+      badgeText: ['Charts & Map'],
+      attachments: 6,
+      comments: 21,
+      assigned: [{ src: '/images/avatars/1.png', name: 'John Doe' }],
+      dueDate: new Date(new Date().getFullYear(), 11, 5)
+    },
+
+    // {
+    //   id: 3786,
+    //   title: "The florsheim - WEYCOP SRL",
+    //   badgeText: [
+    //     "Venta de APP",
+    //   ],
+    //   attachments: 0,
+    //   comments: 0,
+    //   assigned: [
+    //     {
+    //       src: "https://apicloud.magycorp.com:48028/docs/687ff69f-36ca-42ea-8c3f-6176a2ec00f7.jpg",
+    //       name: "Alfonso elias",
+    //     },
+    //   ],
+    //   dueDate: new Date("2025-07-21T04:00:00.000Z"),
+    // }
+
   ]
 }
+
+
+// const FromDB =
+// {
+//   id: 3786,
+//   title: "The florsheim - WEYCOP SRL",
+//   badgeText: [
+//     "Venta de APP",
+//   ],
+//   attachments: 0,
+//   comments: 0,
+//   assigned: [
+//     {
+//       src: "https://apicloud.magycorp.com:48028/docs/687ff69f-36ca-42ea-8c3f-6176a2ec00f7.jpg",
+//       name: "Alfonso elias",
+//     },
+//   ],
+//   dueDate: "2025-07-21T04:00:00.000Z",
+// }
+
+
+// const FromMock = () => {
+//   [
+//     {
+//       id: 1,
+//       title: "Research FAQ page UX",
+//       badgeText: [
+//         "UX",
+//       ],
+//       attachments: 4,
+//       comments: 12,
+//       assigned: [
+//         {
+//           src: "/images/avatars/1.png",
+//           name: "John Doe",
+//         },
+//         {
+//           src: "/images/avatars/2.png",
+//           name: "Jane Smith",
+//         },
+//         {
+//           src: "/images/avatars/3.png",
+//           name: "Robert Johnson",
+//         },
+//       ],
+//       dueDate: "2025-12-30T04:00:00.000Z",
+//     },
+//   ]
+// }
