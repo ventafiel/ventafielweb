@@ -51,7 +51,7 @@ const OrderStatusMenu: React.FC<OrderStatusMenuProps> = ({
             
             const updatedData = data.map(item => {
                 if (item === rowData) {
-                    return { ...item, status: newStatus };
+                    return { ...item, status: statusMap[newStatus]}; 
                 }
 
                 return item;

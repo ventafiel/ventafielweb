@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 // Next Imports
 
@@ -106,6 +106,8 @@ const TableSupport = () => {
     const [total, setTotal] = useState(0)
     const [create, setCreate] = useState<boolean>(false)
     const [globalFilter, setGlobalFilter] = useState('')
+    const [editOpen, setEditOpen] = useState<boolean>(false)
+    const [selectedOrder, setSelectedOrder] = useState<OrdenRenta | null>(null)
 
     const [filtros, setFiltros] = useState({
         busqueda: '',
@@ -135,6 +137,11 @@ const TableSupport = () => {
 
     useEffect(() => { }, [])
 
+    const handleEditClick = useCallback((order: OrdenRenta) => {
+        setSelectedOrder(order)
+        setEditOpen(true)
+    }, [])
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
      
         columnHelper.accessor('actions', {
@@ -160,7 +167,7 @@ const TableSupport = () => {
                                     icon: 'tabler-edit text-[22px]',
                                     accionId: ACTION_IDS.MODIFICAR_ORDEN_RENTA,
                                     menuItemProps: {
-                                        onClick: () => console.log('Modificar', row.original)
+                                        onClick: () => handleEditClick(row.original)
                                     }
                                 },
                                 {
@@ -301,7 +308,7 @@ const TableSupport = () => {
         }),
 
 
-    ], [])
+    ], [data, handleEditClick])
 
 
     const table = useReactTable({
@@ -366,6 +373,11 @@ const TableSupport = () => {
 
     const handleClose = () => {
         setCreate(false)
+    }
+
+    const handleEditClose = () => {
+        setEditOpen(false)
+        setSelectedOrder(null)
     }
 
 
@@ -443,6 +455,13 @@ const TableSupport = () => {
     return (
         <div>
             <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
+            <DialogCreateActivo 
+                open={editOpen} 
+                onClose={handleEditClose} 
+                Refrescardata={refreshData}
+                editData={selectedOrder}
+                isEditing={true}
+            />  
 
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
