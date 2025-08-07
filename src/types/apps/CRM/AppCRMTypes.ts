@@ -1,3 +1,7 @@
+import { atom } from 'jotai';
+import { atomWithReset } from 'jotai/utils';
+
+
 export type AppCRMTypes = {
   id?: number
   empresaid?: number
@@ -141,3 +145,172 @@ export type ProspectsSelector = {
   companyName?: string
   contactCode?: string
 }
+
+
+export type ClientInformation = {
+    ClientType: number | undefined,
+    ClientCode: string | undefined,
+    BusinessName: string | undefined,
+    BusinessRNC: string | undefined,
+    BusinessAdress: string | undefined,
+    BusinessCountry: string | undefined,
+    BusinessCity: string | undefined,
+    BusinessState: string | undefined,
+    BusinessPhone: string | undefined,
+    BusinessEmail: string | undefined,
+    ContactName: string | undefined,
+    ContactPhone: string | undefined,
+    ContactEmail: string | undefined,
+    SocialNetOrSiteLink: string | undefined,
+    AppName: string | undefined,
+    AppCategory: string | undefined,
+    AppWebLink: string | undefined,
+    AppShortDescription: string | undefined,
+    AppDescription: string | undefined,
+    AppPrivacyPolices: string | undefined,
+    AppInstagram: string | undefined,
+    ProductType: string[] | undefined,
+    ReservationType: string | undefined,
+
+}
+
+export type Product = {
+    servicioid: number,
+    nombre: string
+    tipoServicio: string
+}
+
+export type AppCategory = {
+    id: number,
+    category: string
+
+}
+
+export type ReservationType = {
+    id: number,
+    nombre: string
+}
+
+export type ClientParams = {
+    clientCode: string
+    contactCode: string
+}
+
+
+
+
+export const initialFormData: AppCRMTypes = {
+    id: 0,
+    empresaid: 0,
+    appName: "",
+    appRNC: "",
+    clientName: "",
+    appStatus: 0,
+    creationDate: new Date(),
+    updatedDate: new Date(),
+    updated: false,
+    isEneabled: false,
+    appDetails: [],
+    creator: {
+        name: "",
+        photo: ""
+    },
+    creatorId: 0,
+    creatorName: "",
+    creatorPhoto: "",
+    responsible: {
+        name: "",
+        photo: ""
+    },
+    responsibleId: 0,
+    responsibleName: "",
+    responsiblePhoto: "",
+    lastStausUpdatedDate: new Date(),
+    prospectCode: "",
+    internalCategory: 0,
+    DaysSinceItsCreation: "",
+    DaysSinceStatusChanged: "",
+}
+
+export const initialFormvalidationData: AppCRMValidationTypes = {
+    appName: true,
+    appNameText: "",
+    appRNC: true,
+    appRNCText: "",
+    clientName: true,
+    clientNameText: "",
+    appStatus: true,
+    appStatusText: "",
+    creationDate: true,
+    creationDateText: "",
+    updatedDate: true,
+    updatedDateText: "",
+    updated: true,
+    updatedText: "",
+    isEneabled: true,
+    isEneabledText: "",
+    creator: true,
+    creatorText: "",
+    creatorId: true,
+    creatorIdText: "",
+    responsible: true,
+    responsibleText: "",
+    responsibleId: true,
+    responsibleIdText: "",
+    lastStausUpdatedDate: true,
+    lastStausUpdatedDateText: ""
+
+}
+
+
+export const ClientInformationForm = atom<ClientInformation>({
+    ClientType: 1,
+    ClientCode: '',
+    BusinessName: '',
+    BusinessRNC: '',
+    BusinessAdress: '',
+    BusinessCountry: 'DO',
+    BusinessCity: '',
+    BusinessState: '',
+    BusinessPhone: '',
+    BusinessEmail: '',
+    ContactName: '',
+    ContactPhone: '',
+    ContactEmail: '',
+    SocialNetOrSiteLink: '',
+    AppName: '',
+    AppCategory: '',
+    AppWebLink: '',
+    AppShortDescription: '',
+    AppDescription: '',
+    AppPrivacyPolices: '',
+    AppInstagram: '',
+    ProductType: [],
+    ReservationType: ''
+});
+
+
+export const ValidationErrorsAtom = atomWithReset({
+    ClientType: '',
+    BusinessName: '',
+    BusinessRNC: '',
+    BusinessAdress: '',
+    BusinessCountry: '',
+    BusinessCity: '',
+    BusinessState: '',
+    BusinessPhone: '',
+    BusinessEmail: '',
+    ContactName: '',
+    ContactPhone: '',
+    ContactEmail: '',
+    SocialNetOrSiteLink: '',
+    AppName: '',
+    AppCategory: '',
+    AppWebLink: '',
+    AppShortDescription: '',
+    AppDescription: '',
+    AppPrivacyPolices: '',
+    AppInstagram: '',
+    ProductType: '',
+    ReservationType: ''
+})

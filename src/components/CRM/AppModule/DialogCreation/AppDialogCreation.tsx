@@ -21,11 +21,12 @@ import TabPanel from '@mui/lab/TabPanel';
 
 //import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
-import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector } from '@/types/apps/CRM/AppCRMTypes';
+import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector , Product, AppCategory,ReservationType,ClientParams} from '@/types/apps/CRM/AppCRMTypes';
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography, TextField} from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
+import {initialFormData,ValidationErrorsAtom,ClientInformationForm,initialFormvalidationData} from '@/types/apps/CRM/AppCRMTypes';
 
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
@@ -35,7 +36,7 @@ import Grid from '@mui/material/Grid';
 import TableHistoryStatusApp from './TableHistoryStatusAppCRM';
 import AppInformationForm from './AppInformationForm';
 import CustomTextField from '@/@core/components/mui/TextField'
-import { atom, useAtom } from 'jotai';
+import {  useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
 import { /*moduleFromAtom,*/ ProspectContactCode } from '../Atoms';
 import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
@@ -87,172 +88,7 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 }));
 
 
-type ClientInformation = {
-    ClientType: number | undefined,
-    ClientCode: string | undefined,
-    BusinessName: string | undefined,
-    BusinessRNC: string | undefined,
-    BusinessAdress: string | undefined,
-    BusinessCountry: string | undefined,
-    BusinessCity: string | undefined,
-    BusinessState: string | undefined,
-    BusinessPhone: string | undefined,
-    BusinessEmail: string | undefined,
-    ContactName: string | undefined,
-    ContactPhone: string | undefined,
-    ContactEmail: string | undefined,
-    SocialNetOrSiteLink: string | undefined,
-    AppName: string | undefined,
-    AppCategory: string | undefined,
-    AppWebLink: string | undefined,
-    AppShortDescription: string | undefined,
-    AppDescription: string | undefined,
-    AppPrivacyPolices: string | undefined,
-    AppInstagram: string | undefined,
-    ProductType: string[] | undefined,
-    ReservationType: string | undefined,
 
-}
-
-type Product = {
-    servicioid: number,
-    nombre: string
-    tipoServicio: string
-}
-
-type AppCategory = {
-    id: number,
-    category: string
-
-}
-
-
-type ReservationType = {
-    id: number,
-    nombre: string
-}
-
-type ClientParams = {
-    clientCode: string
-    contactCode: string
-}
-
-
-const initialFormData: AppCRMTypes = {
-    id: 0,
-    empresaid: 0,
-    appName: "",
-    appRNC: "",
-    clientName: "",
-    appStatus: 0,
-    creationDate: new Date(),
-    updatedDate: new Date(),
-    updated: false,
-    isEneabled: false,
-    appDetails: [],
-    creator: {
-        name: "",
-        photo: ""
-    },
-    creatorId: 0,
-    creatorName: "",
-    creatorPhoto: "",
-    responsible: {
-        name: "",
-        photo: ""
-    },
-    responsibleId: 0,
-    responsibleName: "",
-    responsiblePhoto: "",
-    lastStausUpdatedDate: new Date(),
-    prospectCode: "",
-    internalCategory: 0,
-    DaysSinceItsCreation: "",
-    DaysSinceStatusChanged: "",
-}
-
-const initialFormvalidationData: AppCRMValidationTypes = {
-    appName: true,
-    appNameText: "",
-    appRNC: true,
-    appRNCText: "",
-    clientName: true,
-    clientNameText: "",
-    appStatus: true,
-    appStatusText: "",
-    creationDate: true,
-    creationDateText: "",
-    updatedDate: true,
-    updatedDateText: "",
-    updated: true,
-    updatedText: "",
-    isEneabled: true,
-    isEneabledText: "",
-    creator: true,
-    creatorText: "",
-    creatorId: true,
-    creatorIdText: "",
-    responsible: true,
-    responsibleText: "",
-    responsibleId: true,
-    responsibleIdText: "",
-    lastStausUpdatedDate: true,
-    lastStausUpdatedDateText: ""
-
-}
-
-
-export const ClientInformationForm = atom<ClientInformation>({
-    ClientType: 1,
-    ClientCode: '',
-    BusinessName: '',
-    BusinessRNC: '',
-    BusinessAdress: '',
-    BusinessCountry: 'DO',
-    BusinessCity: '',
-    BusinessState: '',
-    BusinessPhone: '',
-    BusinessEmail: '',
-    ContactName: '',
-    ContactPhone: '',
-    ContactEmail: '',
-    SocialNetOrSiteLink: '',
-    AppName: '',
-    AppCategory: '',
-    AppWebLink: '',
-    AppShortDescription: '',
-    AppDescription: '',
-    AppPrivacyPolices: '',
-    AppInstagram: '',
-    ProductType: [],
-    ReservationType: ''
-});
-
-
-const ValidationErrorsAtom = atomWithReset({
-    ClientType: '',
-    BusinessName: '',
-    BusinessRNC: '',
-    BusinessAdress: '',
-    BusinessCountry: '',
-    BusinessCity: '',
-    BusinessState: '',
-    BusinessPhone: '',
-    BusinessEmail: '',
-    ContactName: '',
-    ContactPhone: '',
-    ContactEmail: '',
-    SocialNetOrSiteLink: '',
-    AppName: '',
-    AppCategory: '',
-    AppWebLink: '',
-    AppShortDescription: '',
-    AppDescription: '',
-    AppPrivacyPolices: '',
-    AppInstagram: '',
-    ProductType: '',
-    ReservationType: ''
-})
 
 
 // const ITEM_HEIGHT = 48;
