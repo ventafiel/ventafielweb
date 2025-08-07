@@ -199,7 +199,7 @@
           "estado": "省/州",
           "telefono": "电话",
           "correo": "电子邮件"
-        
+
       },
       "TablasEmpresa": {
           "Clientes": "客户",
@@ -274,7 +274,7 @@
           "STituloCardLogo": "在这里上传您的Logo",
           "SubTituloCardLogo": "PNG格式，透明背景，最大512 x 512 px",
           "BotonUpload": "选择图片"
-        }, 
+        },
         "DialogSucursal": {
           "tituloModificar": "修改分店",
           "tituloCrear": "创建分店",
@@ -1395,6 +1395,7 @@
         "prospecto": "潜在客户",
         "submenu": {
           "prospecto": "潜在客户",
+          "Negociaciones": "谈判",
           "cliente": "客户",
           "ventas": "销售",
           "comisiones": "佣金",
@@ -1480,7 +1481,7 @@
         }
       }
     },
-    
+
   "Search": "搜索",
   "Btn_new": "新建",
   "Actions_Helper": {
@@ -1592,6 +1593,6 @@
     "Consumos": "消费"
   }
   }
-  } 
+  }
 }
 
