@@ -18,5 +18,5 @@ export type OrdenRenta = {
   id: number
   monto: number
   notes: string
-  status: string
+  status: number
 }

@@ -31,7 +31,52 @@ export const CreateOrder = async (params) => {
   }
 }
 
+export const UpdateOrder = async (id, params) => {
+  try {
+    const response = await fetch(`${renta}/ActivoRenta/Update?id=${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
 
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+
+    const text = await response.text()
+
+    return text ? JSON.parse(text) : {}
+    
+  } catch (err) {
+    console.error('UpdateOrder error:', err)
+    throw err  
+  }
+}
+
+export const DeleteActivoRenta = async (id) => {
+  try {
+    const response = await fetch(`${renta}/ActivoRenta/DeleteById?=${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+
+    const text = await response.text()
+
+    return text ? JSON.parse(text) : { success: true }
+    
+  } catch (err) {
+    console.error('DeleteActivoRenta error:', err)
+    throw err  
+  }
+}
 
 export const GetClientesRenta = async empresaId => {
   try {
