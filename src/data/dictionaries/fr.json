@@ -1421,7 +1421,7 @@
       "BusinessState": "Secteur/État",
       "BusinessPhone": "Téléphone",
       "BusinessEmail": "E-mail",
-      "ClientType": "Type de client",
+      "ClientType": "Type de plan / facturation",
       "Create": "Créer",
       "Edit": "Modifier"
     },
