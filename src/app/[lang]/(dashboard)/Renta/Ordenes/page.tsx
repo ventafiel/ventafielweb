@@ -12,7 +12,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
-import { Alert, Snackbar } from '@mui/material'
+import { Alert, Snackbar, CircularProgress, Grid } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -44,7 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
+
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
@@ -109,6 +109,7 @@ const TableSupport = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [editOpen, setEditOpen] = useState<boolean>(false)
     const [selectedOrder, setSelectedOrder] = useState<OrdenRenta | null>(null)
+
     const [snackbar, setSnackbar] = useState({
         open: false,
         message: '',
@@ -149,20 +150,20 @@ const TableSupport = () => {
     }, [])
 
     const handleDeleteClick = useCallback(async (id: number) => {
-        
+
         try {
             await DeleteActivoRenta(id)
-            
-            
+
+
             setSnackbar({
                 open: true,
                 message: 'Orden eliminada exitosamente',
                 severity: 'success'
             })
-            
-          
+
+
             await fetchData()
-            
+
         } catch (error) {
             console.error('Error al eliminar:', error)
             setSnackbar({
@@ -178,7 +179,7 @@ const TableSupport = () => {
     }
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
-     
+
         columnHelper.accessor('actions', {
             header: 'Acciones',
             cell: ({ row }) => {
@@ -218,7 +219,7 @@ const TableSupport = () => {
                                     icon: 'tabler-trash text-[22px]',
                                     accionId: ACTION_IDS.ELIMINAR_ORDEN_RENTA,
                                     menuItemProps: {
-                                            onClick: () => handleDeleteClick(row.original.id),
+                                        onClick: () => handleDeleteClick(row.original.id),
                                     }
                                 }
                             ]}
@@ -484,19 +485,19 @@ const TableSupport = () => {
             avatarColor: 'error',
             avatarIcon: 'tabler-alert-octagon'
         }
-      
+
     ]
 
     return (
         <div>
             <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
-            <DialogCreateActivo 
-                open={editOpen} 
-                onClose={handleEditClose} 
+            <DialogCreateActivo
+                open={editOpen}
+                onClose={handleEditClose}
                 Refrescardata={refreshData}
                 editData={selectedOrder}
                 isEditing={true}
-            />  
+            />
 
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
@@ -664,8 +665,8 @@ const TableSupport = () => {
                 onClose={handleCloseSnackbar}
                 anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
             >
-                <Alert 
-                    onClose={handleCloseSnackbar} 
+                <Alert
+                    onClose={handleCloseSnackbar}
                     severity={snackbar.severity}
                     variant="filled"
                 >
