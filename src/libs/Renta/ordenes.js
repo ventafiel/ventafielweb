@@ -57,7 +57,7 @@ export const UpdateOrder = async (id, params) => {
 
 export const DeleteActivoRenta = async (id) => {
   try {
-    const response = await fetch(`${renta}/ActivoRenta/DeleteById?=${id}`, {
+    const response = await fetch(`${renta}/ActivoRenta/DeleteById?id=${id}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json'
