@@ -9,10 +9,9 @@ export const GetReservaciones = async params => {
       }
     )
 
-     const text = await response.text()
+    const text = await response.text()
 
     return text ? JSON.parse(text) : null
-
   } catch (error) {
     throw new Error(error)
   }
@@ -133,7 +132,7 @@ export const CreateReservacion_Personal = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-          id: params.id,
+        id: params.id,
         title: params.title,
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
@@ -171,28 +170,25 @@ export const UpdateReservacion_Personal = async params => {
       },
       body: JSON.stringify({
         title: params.title,
-        StartDate: params.startDate,   
-        EndDate: params.endDate,        
-        AllDay: params.allDay,         
+        StartDate: params.startDate,
+        EndDate: params.endDate,
+        AllDay: params.allDay,
         Description: params.description,
-        eventType: params.EventType,    
-        Id: params.reservacionId,            
+        eventType: params.EventType,
+        Id: params.reservacionId,
         Empresaid: params.empresaId
       })
-    });
+    })
 
-     if (!response.ok) {
-      throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`);
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`)
     }
 
-    const data = await response.json();
+    const data = await response.json()
 
-    return { success: true, data }; 
-
-
+    return { success: true, data }
   } catch (error) {
-   
-    throw new Error(`No se pudo actualizar la reservación: ${error.message}`);
+    throw new Error(`No se pudo actualizar la reservación: ${error.message}`)
   }
 }
 
@@ -203,22 +199,20 @@ export const DeleteReservasRequest = async (empresaid, reservationid) => {
       {
         method: 'DELETE',
         headers: {
-          'Content-Type': 'application/json',
-        },
+          'Content-Type': 'application/json'
+        }
       }
-    );
+    )
 
     if (!response.ok) {
-      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`);
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
     }
 
-    return true;
+    return true
   } catch (error) {
-    return false;
+    return false
   }
-};
-
-
+}
 
 /*
 export const DeleteReservas = async params => {
@@ -264,9 +258,6 @@ export const DeleteReservas = async params => {
   }
 }*/
 
-
-
-
 export const UpdateReservacionDisponible = async params => {
   try {
     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
@@ -284,7 +275,8 @@ export const UpdateReservacionDisponible = async params => {
         enable: true,
         cantidad_Persona: params.CantidadPersona,
         imgUrl: params.imgUrl || null,
-        localizacion: params.Localidad
+        localizacion: params.Localidad,
+        usuarioid: params.usuarioid
       })
     })
   } catch (error) {
@@ -295,7 +287,7 @@ export const UpdateReservacionDisponible = async params => {
 export const UpdateReservacionDisponibleStatus = async params => {
   try {
     await fetch(
-      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}`,
+      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {
@@ -353,9 +345,9 @@ export const PostCreateHorarioDisponibilidad = async params => {
       disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()],
       status: params.status || 'D'
     }
-    
+
     console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
-    
+
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
       method: 'POST',
       headers: {
@@ -363,16 +355,16 @@ export const PostCreateHorarioDisponibilidad = async params => {
       },
       body: JSON.stringify(requestBody)
     })
-    
+
     if (!response.ok) {
       const errorText = await response.text()
 
       console.error('Error en PostCreateHorarioDisponibilidad:', response.status, errorText)
       throw new Error(`HTTP ${response.status}: ${errorText}`)
     }
-    
+
     console.log('PostCreateHorarioDisponibilidad - Respuesta exitosa')
-    
+
     return response
   } catch (error) {
     console.error('Error en PostCreateHorarioDisponibilidad: ', error)

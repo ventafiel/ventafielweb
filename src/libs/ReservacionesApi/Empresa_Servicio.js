@@ -123,7 +123,6 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
       })
     })
   } catch (error) {
-    
     throw new Error(error)
   }
 }
@@ -173,7 +172,7 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad) =
 export const DeleteService = async params => {
   try {
     await fetch(
-      `${ReservacionesApi}/Services/DeleteServices?EmpresaId=${params.EmpresaId}&ServicioId=${params.ServicioId}`,
+      `${ReservacionesApi}/Services/DeleteServices?EmpresaId=${params.EmpresaId}&ServicioId=${params.ServicioId}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }
@@ -185,17 +184,17 @@ export const DeleteService = async params => {
   }
 }
 
-
-export const DeleteMesas = async params =>{
-  try{
-    await fetch(`${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}`,
+export const DeleteMesas = async params => {
+  try {
+    await fetch(
+      `${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}`,
       {
         method: 'DELETE'
       }
     )
 
     return true
-  }catch(error){
+  } catch (error) {
     throw new Error(error)
   }
 }

@@ -103,7 +103,8 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
     const params = {
       empresaid: InfoUser.empresaId,
       status: row.enable == true ? false : true,
-      Reservacion: row.id
+      Reservacion: row.id,
+      usuarioid: InfoUser.usuarioid
     }
 
     await UpdateReservacionDisponibleStatus(params)
