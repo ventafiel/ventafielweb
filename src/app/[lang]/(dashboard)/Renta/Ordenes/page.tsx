@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 // Next Imports
 
@@ -12,7 +12,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
-import Menu from '@mui/material/Menu'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -58,6 +57,7 @@ import type { OrdenRenta } from '@/types/apps/Renta/Clientes'
 import OptionMenu from '@/@core/components/option-menu'
 import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
 import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
+import OrderStatusMenu from '@/components/Renta/OrderStatusMenu'
 import { GetOrdenes } from '@/libs/Renta/ordenes'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
@@ -106,6 +106,8 @@ const TableSupport = () => {
     const [total, setTotal] = useState(0)
     const [create, setCreate] = useState<boolean>(false)
     const [globalFilter, setGlobalFilter] = useState('')
+    const [editOpen, setEditOpen] = useState<boolean>(false)
+    const [selectedOrder, setSelectedOrder] = useState<OrdenRenta | null>(null)
 
     const [filtros, setFiltros] = useState({
         busqueda: '',
@@ -133,44 +135,15 @@ const TableSupport = () => {
 
     })
 
-    // const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    // const [selectedRow, setSelectedRow] = useState<string | null>(null);
-
-    // const handleMenuClick = (event: React.MouseEvent<HTMLElement>, rowId: string) => {
-    //     setAnchorEl(event.currentTarget);
-    //     setSelectedRow(rowId);
-    // };
-
-    // const handleMenuClose = () => {
-    //     setAnchorEl(null);
-    //     setSelectedRow(null);
-    // };
-
     useEffect(() => { }, [])
 
+    const handleEditClick = useCallback((order: OrdenRenta) => {
+        setSelectedOrder(order)
+        setEditOpen(true)
+    }, [])
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
-        // {
-        //     id: 'select',
-        //     header: ({ table }) => (
-        //         <Checkbox
-        //             {...{
-        //                 checked: table.getIsAllRowsSelected(),
-        //                 indeterminate: table.getIsSomeRowsSelected(),
-        //                 onChange: table.getToggleAllRowsSelectedHandler()
-        //             }}
-        //         />
-        //     ),
-        //     cell: ({ row }) => (
-        //         <Checkbox
-        //             {...{
-        //                 checked: row.getIsSelected(),
-        //                 disabled: !row.getCanSelect(),
-        //                 indeterminate: row.getIsSomeSelected(),
-        //                 onChange: row.getToggleSelectedHandler()
-        //             }}
-        //         />
-        //     )
-        // },
+     
         columnHelper.accessor('actions', {
             header: 'Acciones',
             cell: ({ row }) => {
@@ -194,7 +167,7 @@ const TableSupport = () => {
                                     icon: 'tabler-edit text-[22px]',
                                     accionId: ACTION_IDS.MODIFICAR_ORDEN_RENTA,
                                     menuItemProps: {
-                                        onClick: () => console.log('Modificar', row.original)
+                                        onClick: () => handleEditClick(row.original)
                                     }
                                 },
                                 {
@@ -224,79 +197,14 @@ const TableSupport = () => {
                         </PermisosAcciones>
 
                         {/* Submenú Estado de Orden */}
-                        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} onMouseLeave={handleClose}>
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'Listo para Recoger' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#d6f4f7] text-[#00bad1]"
-                            >
-                                Listo para Recoger
-                            </MenuItem>
-
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'En salida para Entrega' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#d2dcff] text-[#436cff]"
-                            >
-                                En salida para Entrega
-                            </MenuItem>
-
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'Despachado' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#ffefe1] text-[#ff9f43]"
-                            >
-                                Despachado
-                            </MenuItem>
-
-                            <MenuItem
-                                onClick={() => {
-                                    const updatedData = data.map(item => {
-                                        if (item === row.original) {
-                                            return { ...item, status: 'Entregado' };
-                                        }
-
-                                        return item;
-                                    });
-
-                                    setData(updatedData);
-                                    handleClose();
-                                }}
-                                className="bg-[#dcf6e8] text-[#28c76f]"
-                            >
-                                Entregado
-                            </MenuItem>
-                        </Menu>
+                        <OrderStatusMenu
+                            anchorEl={anchorEl}
+                            open={Boolean(anchorEl)}
+                            onClose={handleClose}
+                            rowData={row.original}
+                            data={data}
+                            setData={setData}
+                        />
                     </div>
                 )
             }
@@ -400,7 +308,7 @@ const TableSupport = () => {
         }),
 
 
-    ], [])
+    ], [data, handleEditClick])
 
 
     const table = useReactTable({
@@ -465,6 +373,11 @@ const TableSupport = () => {
 
     const handleClose = () => {
         setCreate(false)
+    }
+
+    const handleEditClose = () => {
+        setEditOpen(false)
+        setSelectedOrder(null)
     }
 
 
@@ -536,11 +449,19 @@ const TableSupport = () => {
             avatarColor: 'error',
             avatarIcon: 'tabler-alert-octagon'
         }
+      
     ]
 
     return (
         <div>
             <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
+            <DialogCreateActivo 
+                open={editOpen} 
+                onClose={handleEditClose} 
+                Refrescardata={refreshData}
+                editData={selectedOrder}
+                isEditing={true}
+            />  
 
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
@@ -562,28 +483,6 @@ const TableSupport = () => {
 
             <Card className='mt-5'>
                 <CardContent>
-                    {/* <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-                    <Grid item xs={12} sm={6} md={3}>
-                        <AppReactDatepicker
-                            placeholderText='Ingrese la fecha de Inicio'
-                            selected={fecha_desde}
-                            boxProps={{ className: 'is-full' }}
-                            id='payment-date'
-                            onChange={(e) => setfecha_desde(e as Date)}
-                            customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={3}>
-                        <AppReactDatepicker
-                            placeholderText='Ingrese la fecha de Termino'
-                            selected={fecha_hasta}
-                            boxProps={{ className: 'is-full' }}
-                            id='payment-date'
-                            onChange={(e) => setFecha_hasta(e as Date)}
-                            customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-                        />
-                    </Grid> */}
 
                     <Grid item xs={12} sm={6} md={3}>
                         <CustomTextField
