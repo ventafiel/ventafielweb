@@ -22,7 +22,7 @@
 
 //export const Ecommerce = 'https://localhost:7061/api'
 
-//export const CrmApi = 'https://localhost:7161/api'
+// export const CrmApi = 'https://localhost:7161/api'
 
 //export const CrmApi = 'https://localhost:44339/api'
 

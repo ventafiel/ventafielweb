@@ -741,7 +741,7 @@
         "direccion": "العنوان",
         "terminal": "الجهاز الطرفي",
         "operario": "المشغل"
-      
+
     },
         "PrimosInsta": "الجوائز الفورية",
     "PremiosInstaTable": {
@@ -880,7 +880,7 @@
           "Pago": "الدفع",
           "Metodo": "الطريقة",
           "Accion": "الإجراء"
-        
+
       },
      "Drawer": {
         "SubtitulodelProducto": "عنوان المنتج",
@@ -1272,6 +1272,7 @@
   "prospecto": "العميل المحتمل",
   "submenu": {
     "prospecto": "العميل المحتمل",
+    "Negociaciones": "المفاوضات",
     "cliente": "العميل",
     "ventas": "المبيعات",
     "comisiones": "العمولات",
@@ -1363,7 +1364,7 @@
               "status": "الحالة",
               "activo": "نشط",
               "inactivo": "غير نشط"
-             } 
+             }
             }
           },
       "opciones": {
