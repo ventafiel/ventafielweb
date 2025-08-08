@@ -1306,7 +1306,7 @@
       "BusinessState": "Sector/State",
       "BusinessPhone": "Phone",
       "BusinessEmail": "Email",
-      "ClientType": "Type of Client",
+      "ClientType": "Type of Plan/ Billing",
       "Create": "Create",
       "Edit": "Edit"
     },
