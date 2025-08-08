@@ -1287,6 +1287,7 @@
     "prospecto": "prospect",
     "submenu": {
       "prospecto": "Prospect",
+      "Negociaciones": "negotiations",
       "cliente": "Client",
       "ventas": "Sales",
       "comisiones": "Commissions",
@@ -1305,7 +1306,7 @@
       "BusinessState": "Sector/State",
       "BusinessPhone": "Phone",
       "BusinessEmail": "Email",
-      "ClientType": "Type of Client",
+      "ClientType": "Type of Plan/ Billing",
       "Create": "Create",
       "Edit": "Edit"
     },
