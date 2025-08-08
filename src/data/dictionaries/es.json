@@ -1423,7 +1423,7 @@
       "BusinessState": "Sector/Estado",
       "BusinessPhone": "Teléfono",
       "BusinessEmail": "Correo Electrónico",
-      "ClientType": "Tipo de Cliente",
+      "ClientType": "Tipo de plan/ facturación",
       "Create": "Crear",
       "Edit": "Editar"
     },
