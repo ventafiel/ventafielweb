@@ -189,14 +189,23 @@ const AppInformationForm: React.FC<AppInformationFormProps> = ({
                     }))}
                     className='is-[250px]'
                 >
-                    <MenuItem value={'0'}>
-                        Ventafiel-R
+                    <MenuItem value={'0'} >
+                        {/* Ventafiel-R */}
+                        Restaurante
                     </MenuItem>
-                    <MenuItem value={'1'}>
-                        Ventafiel-PS
+                    <MenuItem value={'1'} >
+                        {/* Ventafiel-PS */}
+                        Servicios Profesionales
                     </MenuItem>
-                    <MenuItem value={'2'}>
-                        Ventafiel-ES
+                    <MenuItem value={'2'} >
+                        {/* Ventafiel-ES */}
+                        Servicios Empresariales
+                    </MenuItem>
+                    <MenuItem value={'3'} >
+                        Industria
+                    </MenuItem>
+                    <MenuItem value={'4'} >
+                        Tienda
                     </MenuItem>
                 </CustomTextField>
             </Grid>

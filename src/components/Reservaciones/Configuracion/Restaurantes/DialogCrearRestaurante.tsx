@@ -28,7 +28,7 @@ import {
   CreateReservaciones_Disponibles,
   GetDisponibilidad,
   UpdateReservacionDisponible,
-  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora 
+  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
@@ -175,7 +175,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
           }
 
           setHorasDisponiblesHoy(horasDelDia)
-          
+
         } else {
           setErrorMessage(`No se encontraron horarios para ${diaActual}`)
         }
@@ -199,7 +199,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
             setHorariosDisponibles(horariosFormateados)
 
-            const horariosNoDisponibles = horariosFormateados.filter(h => 
+            const horariosNoDisponibles = horariosFormateados.filter(h =>
               mesaDisponible.horarioDisponible.find(hs => hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
             )
 
@@ -253,7 +253,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         HoraFin: horasDisponiblesHoy.fin
       })
 
-      const horariosFormateados = result.map((horario: any)=> horario.substring(0, 5))
+      const horariosFormateados = result.map((horario: any) => horario.substring(0, 5))
 
       if (horariosFormateados.length === 0) {
         setErrorMessage('No hay horarios disponibles con el tiempo seleccionado')
@@ -264,7 +264,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         if (data?.id) {
 
           setHorariosStatus([])
-          
+
           setIsNewTimeCalculated(true)
         }
       }
@@ -315,7 +315,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       Price: formData.Price,
       Horarios: data?.id && !isNewTimeCalculated ? tempSelectedHorario : horariosDisponibles,
       TiempoPromedio: tiempoConvertido,
-      TipoTiempo: selectedOption
+      TipoTiempo: selectedOption,
+      usuarioid: InfoUser.usuarioid
     }
 
     try {
@@ -365,7 +366,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               disponibilidadIntervalo: disponibilidadD,
               status: 'D'
             })
-          
+
           }
         }
       } else {
@@ -391,15 +392,15 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         // Primero necesitamos obtener los horarios creados para tener sus IDs
         if (tempSelectedHorario.length > 0) {
           const mesaDisponible = await GetMesaDisponible(InfoUser.empresaId, mesaId)
-          
+
           if (mesaDisponible?.horarioDisponible?.length > 0) {
             for (const horarioSeleccionado of tempSelectedHorario) {
               // Buscar el horario en la respuesta de la API
-                const horarioEncontrado: HorarioDisponible | undefined = mesaDisponible.horarioDisponible.find(
-                (h: HorarioDisponible) => 
+              const horarioEncontrado: HorarioDisponible | undefined = mesaDisponible.horarioDisponible.find(
+                (h: HorarioDisponible) =>
                   h.Hora.substring(0, 5) === horarioSeleccionado
-                )
-              
+              )
+
               if (horarioEncontrado) {
                 await UpdateDisponibilidadDeHorario({
                   Id: horarioEncontrado.Id,
@@ -410,7 +411,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
             }
           }
         }
-        
+
       }
 
       location.reload()
@@ -556,7 +557,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                   {data?.id ? 'Horarios Existentes' : 'Horarios Disponibles'}
                 </Typography>
                 <Typography variant='body2' sx={{ mb: 2, color: 'text.secondary' }}>
-                  {data?.id && !isNewTimeCalculated 
+                  {data?.id && !isNewTimeCalculated
                     ? 'Haga clic en los horarios para marcarlos como no disponibles (rojo)'
                     : 'Haga clic en los horarios para marcarlos como no disponibles (rojo). Los horarios sin seleccionar estarán disponibles.'
                   }

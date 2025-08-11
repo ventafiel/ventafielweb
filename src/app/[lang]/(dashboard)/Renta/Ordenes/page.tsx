@@ -12,6 +12,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
+import { Alert, Snackbar, CircularProgress, Grid } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -43,7 +44,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
+
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
@@ -58,7 +59,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
 import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
 import OrderStatusMenu from '@/components/Renta/OrderStatusMenu'
-import { GetOrdenes } from '@/libs/Renta/ordenes'
+import { DeleteActivoRenta, GetOrdenes } from '@/libs/Renta/ordenes'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
@@ -109,6 +110,12 @@ const TableSupport = () => {
     const [editOpen, setEditOpen] = useState<boolean>(false)
     const [selectedOrder, setSelectedOrder] = useState<OrdenRenta | null>(null)
 
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: '',
+        severity: 'success' as 'success' | 'error' | 'warning' | 'info'
+    })
+
     const [filtros, setFiltros] = useState({
         busqueda: '',
         rnc_sucursal: '0',
@@ -142,8 +149,37 @@ const TableSupport = () => {
         setEditOpen(true)
     }, [])
 
+    const handleDeleteClick = useCallback(async (id: number) => {
+
+        try {
+            await DeleteActivoRenta(id)
+
+
+            setSnackbar({
+                open: true,
+                message: 'Orden eliminada exitosamente',
+                severity: 'success'
+            })
+
+
+            await fetchData()
+
+        } catch (error) {
+            console.error('Error al eliminar:', error)
+            setSnackbar({
+                open: true,
+                message: 'Error al eliminar la orden',
+                severity: 'error'
+            })
+        }
+    }, [])
+
+    const handleCloseSnackbar = () => {
+        setSnackbar(prev => ({ ...prev, open: false }))
+    }
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
-     
+
         columnHelper.accessor('actions', {
             header: 'Acciones',
             cell: ({ row }) => {
@@ -183,7 +219,7 @@ const TableSupport = () => {
                                     icon: 'tabler-trash text-[22px]',
                                     accionId: ACTION_IDS.ELIMINAR_ORDEN_RENTA,
                                     menuItemProps: {
-                                        onClick: () => console.log('Eliminar', row.original)
+                                        onClick: () => handleDeleteClick(row.original.id),
                                     }
                                 }
                             ]}
@@ -308,7 +344,7 @@ const TableSupport = () => {
         }),
 
 
-    ], [data, handleEditClick])
+    ], [data, handleEditClick, handleDeleteClick])
 
 
     const table = useReactTable({
@@ -449,19 +485,19 @@ const TableSupport = () => {
             avatarColor: 'error',
             avatarIcon: 'tabler-alert-octagon'
         }
-      
+
     ]
 
     return (
         <div>
             <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
-            <DialogCreateActivo 
-                open={editOpen} 
-                onClose={handleEditClose} 
+            <DialogCreateActivo
+                open={editOpen}
+                onClose={handleEditClose}
                 Refrescardata={refreshData}
                 editData={selectedOrder}
                 isEditing={true}
-            />  
+            />
 
             <Card>
                 <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
@@ -621,6 +657,22 @@ const TableSupport = () => {
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
+
+            {/* Snackbar para mostrar alertas */}
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={4000}
+                onClose={handleCloseSnackbar}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Alert
+                    onClose={handleCloseSnackbar}
+                    severity={snackbar.severity}
+                    variant="filled"
+                >
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </div>
     )
 }
