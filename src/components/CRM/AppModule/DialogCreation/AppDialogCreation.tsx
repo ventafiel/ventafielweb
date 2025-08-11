@@ -11,6 +11,9 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import Swal from 'sweetalert2'
 import AppInfoTab from './AppInfoTab';
+import ClientInfoTab from './ClientInfoTab';
+import ContactInfoTab from './ContactInfoTab';
+import { validateForm, validateFormApp } from './validationUtils';
 
 
 // import Typography from '@mui/material/Typography';
@@ -1021,229 +1024,27 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateForm = () => {
-    let isValid = true
-    let firstErrorTab: string | null = null;
+    const validationResult = validateForm(clientInformationForm);
+    
+    setValidationErrors(validationResult.errors);
 
-    const newErrors = {
-      ClientType: '',
-      BusinessName: '',
-      BusinessRNC: '',
-      BusinessAdress: '',
-      BusinessCountry: '',
-      BusinessCity: '',
-      BusinessState: '',
-      BusinessPhone: '',
-      BusinessEmail: '',
-      ContactName: '',
-      ContactPhone: '',
-      ContactEmail: '',
-      SocialNetOrSiteLink: '',
-      AppName: '',
-      AppCategory: '',
-      AppWebLink: '',
-      AppShortDescription: '',
-      AppDescription: '',
-      AppPrivacyPolices: '',
-      AppInstagram: '',
-      ProductType: '',
-      ReservationType: ''
+    if (!validationResult.isValid && validationResult.firstErrorTab) {
+      setValue(validationResult.firstErrorTab);
     }
 
-    if (!clientInformationForm.ClientType) {
-      newErrors.ClientType = 'El Tipo de Cliente es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessName) {
-      newErrors.BusinessName = 'El Nombre de la Empresa es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessRNC) {
-      newErrors.BusinessRNC = 'El RNC de la Empresa es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessAdress) {
-      newErrors.BusinessAdress = 'La Dirección de la Empresa es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessCountry) {
-      newErrors.BusinessCountry = 'El País es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessCity) {
-      newErrors.BusinessCity = 'La Ciudad es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessState) {
-      newErrors.BusinessState = 'El Estado o Sector es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessPhone) {
-      newErrors.BusinessPhone = 'El Telefono es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.BusinessEmail) {
-      newErrors.BusinessEmail = 'El Correo es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Cliente";
-    }
-
-    if (!clientInformationForm.ContactName) {
-      newErrors.ContactName = 'El Nombre del Contacto es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Contact";
-    }
-
-    if (!clientInformationForm.ContactPhone) {
-      newErrors.ContactPhone = 'El Telefono del Contacto es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Contact";
-    }
-
-    if (!clientInformationForm.ContactEmail) {
-      newErrors.ContactEmail = 'El Correo del Contacto es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Contact";
-    }
-
-    if (!clientInformationForm.AppName) {
-      newErrors.AppName = 'El Nombre de la Aplicación es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppCategory) {
-      newErrors.AppCategory = 'La Categoría de la Aplicación es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppShortDescription) {
-      newErrors.AppShortDescription = 'La Descripción Corta de la Aplicación es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppDescription) {
-      newErrors.AppDescription = 'La Descripción de la Aplicación es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppPrivacyPolices) {
-      newErrors.AppPrivacyPolices = 'Las Políticas de Privacidad son Requeridas'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppInstagram) {
-      newErrors.AppInstagram = 'El link de instagram es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.ProductType || clientInformationForm.ProductType.length === 0) {
-      newErrors.ProductType = 'El Tipo de Producto es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Product";
-    }
-
-    setValidationErrors(newErrors);
-
-    if (!isValid && firstErrorTab) {
-      setValue(firstErrorTab);
-    }
-
-    return isValid;
+    return validationResult.isValid;
   }
 
   const ValidateFormApp = () => {
-    let isValid = true
-    let firstErrorTab: string | null = null;
+    const validationResult = validateFormApp(clientInformationForm);
+    
+    setValidationErrors(validationResult.errors);
 
-    const newErrors = {
-      ClientType: '',
-      BusinessName: '',
-      BusinessRNC: '',
-      BusinessAdress: '',
-      BusinessCountry: '',
-      BusinessCity: '',
-      BusinessState: '',
-      BusinessPhone: '',
-      BusinessEmail: '',
-      ContactName: '',
-      ContactPhone: '',
-      ContactEmail: '',
-      SocialNetOrSiteLink: '',
-      AppName: '',
-      AppCategory: '',
-      AppWebLink: '',
-      AppShortDescription: '',
-      AppDescription: '',
-      AppPrivacyPolices: '',
-      AppInstagram: '',
-      ProductType: '',
-      ReservationType: ''
+    if (!validationResult.isValid && validationResult.firstErrorTab) {
+      setValue(validationResult.firstErrorTab);
     }
 
-    if (!clientInformationForm.AppCategory) {
-      newErrors.AppCategory = 'La Categoría de la Aplicación es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppShortDescription) {
-      newErrors.AppShortDescription = 'La Descripción Corta de la Aplicación es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppDescription) {
-      newErrors.AppDescription = 'La Descripción de la Aplicación es Requerida'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppPrivacyPolices) {
-      newErrors.AppPrivacyPolices = 'Las Políticas de Privacidad son Requeridas'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.AppInstagram) {
-      newErrors.AppInstagram = 'El link de instagram es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "App";
-    }
-
-    if (!clientInformationForm.ProductType || clientInformationForm.ProductType.length === 0) {
-      newErrors.ProductType = 'El Tipo de Producto es Requerido'
-      isValid = false
-      firstErrorTab = firstErrorTab || "Product";
-    }
-
-    setValidationErrors(newErrors);
-
-    if (!isValid && firstErrorTab) {
-      setValue(firstErrorTab);
-    }
-
-    return isValid;
+    return validationResult.isValid;
   }
 
 
@@ -1577,7 +1378,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                           {
                             whatIsThisFor === 1 &&
 
-                            //App - Ver Detalles
+                            //App - Opciones - Ver Detalles
                             <Grid item xs={12}>
 
                               <AppInformationForm
@@ -1596,283 +1397,45 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         </Grid>
                       </Box>
                 }
+
+                {/* Componentes de Creación de App */}
+
               </TabPanel>}
 
+                {/* Tab Información del Cliente */}
               <TabPanel value="Cliente">
-                <>
-                  <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessName}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessName}
-                        defaultValue={clientInformationForm.BusinessName}
-                        helperText={validationErros.BusinessName || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessName}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessName: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessEmail}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessEmail}
-                        defaultValue={clientInformationForm.BusinessEmail}
-                        helperText={validationErros.BusinessEmail || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessEmail}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessEmail: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessPhone}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessPhone}
-                        helperText={validationErros.BusinessPhone || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessPhone}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessPhone: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessRNC}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessRNC}
-                        defaultValue={clientInformationForm.BusinessRNC}
-                        helperText={validationErros.BusinessRNC || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessRNC}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessRNC: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={9}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessAdress}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessAdress}
-                        defaultValue={clientInformationForm.BusinessAdress}
-                        helperText={validationErros.BusinessAdress || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessAdress}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessAdress: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        select
-                        label={'Prospecto'}
-                        size='small'
-                        style={{ width: '100%' }}
-                        fullWidth
-                        defaultValue={formData.prospectCode}
-                        value={formData.prospectCode}
-                        onChange={e => setFormData({ ...formData, prospectCode: e.target.value })}
-                        onInput={e => e.stopPropagation()}
-                        onKeyDown={e => e.stopPropagation()}
-                        onKeyDownCapture={e => e.stopPropagation()}
-                        onKeyUp={e => e.stopPropagation()}
-                        onKeyUpCapture={e => e.stopPropagation()}
-                        className='is-[250px]'
-                        disabled={disableProspectSelector}
-                        SelectProps={{
-                          MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                        }}
-                      >
-                        {/* Campo de búsqueda */}
-                        <MenuItem>
-                          <TextField
-                            autoFocus
-                            placeholder="Buscar..."
-                            size="small"
-                            fullWidth
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                            onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                            onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                          />
-                        </MenuItem>
-
-                        {/* Opciones filtradas */}
-                        {filteredProspects.map((prospect) => (
-                          <MenuItem key={prospect.contactCode} value={prospect.contactCode}>
-                            {prospect.companyName}
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessCountry}
-                        select
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessCountry}
-                        defaultValue={clientInformationForm.BusinessCountry}
-                        helperText={validationErros.BusinessCountry || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessCountry}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessCountry: e.target.value
-                        }))}
-                      >
-
-                        {pais?.map(option => (
-                          <MenuItem
-                            key={option.paisid}
-                            value={option.nombre}
-                            onClick={() => {
-                              setPaisId(option.paisid)
-                            }}
-                          >
-                            {option.nombre}
-                          </MenuItem>
-                        ))}
-
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessState}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessState}
-                        defaultValue={clientInformationForm.BusinessState}
-                        helperText={validationErros.BusinessState || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessState}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessState: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.BusinessCity}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.BusinessCity}
-                        defaultValue={clientInformationForm.BusinessCity}
-                        helperText={validationErros.BusinessCity || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.BusinessCity}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          BusinessCity: e.target.value
-                        }))}
-                      />
-
-                    </Grid>
-
-
-
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.ClientType}
-                        select
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormClientes.ClientType}
-                        defaultValue={clientInformationForm.ClientType}
-                        helperText={validationErros.ClientType || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.ClientType}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          ClientType: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value)
-                        }))}
-                      >
-
-                        <MenuItem value={1}>Venta con transferencia</MenuItem>
-
-                        {/*
-                                                <MenuItem value={2}>Intercambio APP</MenuItem>
-                                                <MenuItem value={3}>Intercambio Licencias Mensuales APP</MenuItem>
-                                                <MenuItem value={4}>Intercambia App y Licencias Mensuales</MenuItem>
-                                                <MenuItem value={5}>Solo Transacciones</MenuItem>
-                                                */}
-
-                        <MenuItem value={6}> Implementación, mensualidad y transacciones</MenuItem>
-                        <MenuItem value={7}>Implementación y mensualidad</MenuItem>
-                        <MenuItem value={8}>Implementación y transacciones</MenuItem>
-                        <MenuItem value={9}>Mensualidad y transacciones</MenuItem>
-                        <MenuItem value={5}>Solo transacciones</MenuItem>
-                        <MenuItem value={11}>Intercambio total – implementación, mensualidad y transacción</MenuItem>
-                        <MenuItem value={12}>Intercambio - implementación y mensualidad</MenuItem>
-
-                      </CustomTextField>
-                    </Grid>
-                  </Grid>
-                </>
+                <ClientInfoTab
+                  clientInformationForm={clientInformationForm}
+                  setclientInformationForm={setclientInformationForm}
+                  validationErros={validationErros}
+                  formData={formData}
+                  setFormData={setFormData}
+                  searchTerm={searchTerm}
+                  setSearchTerm={setSearchTerm}
+                  filteredProspects={filteredProspects}
+                  disableProspectSelector={disableProspectSelector}
+                  pais={pais}
+                  setPaisId={setPaisId}
+                  TraduccionPages={TraduccionPages}
+                  params={params}
+                />
               </TabPanel>
-              <TabPanel value="Contact">
-                <>
-                  <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                    {whatIsThisFor !== 6 && <Grid item xs={4}>
-                      <CustomTextField
-                        error={!!validationErros.ContactName}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormContactos.ContactName}
-                        defaultValue={clientInformationForm.ContactName}
-                        helperText={validationErros.ContactName || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.ContactName}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          ContactName: e.target.value
-                        }))}
-                      />
-                    </Grid>}
 
-                    {whatIsThisFor !== 6 && <Grid item xs={4}>
-                      <CustomTextField
-                        error={!!validationErros.ContactPhone}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormContactos.ContactPhone}
-                        helperText={validationErros.ContactPhone || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.ContactPhone}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          ContactPhone: e.target.value
-                        }))}
-                      />
-                    </Grid>}
-                    <Grid item xs={4}>
-                      <CustomTextField
-                        error={!!validationErros.ContactEmail}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormContactos.ContactEmail}
-                        defaultValue={clientInformationForm.ContactEmail}
-                        helperText={validationErros.ContactEmail || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.ContactEmail}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          ContactEmail: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                  </Grid>
-                </>
+              {/* Tab Información de Contacto */}
+
+              <TabPanel value="Contact">
+                <ContactInfoTab
+                  clientInformationForm={clientInformationForm}
+                  setclientInformationForm={setclientInformationForm}
+                  validationErros={validationErros}
+                  whatIsThisFor={whatIsThisFor}
+                  TraduccionPages={TraduccionPages}
+                  params={params}
+                />
               </TabPanel>
 
               {/* Tab Información de la App */}
+
               <TabPanel value="App">
                 <AppInfoTab
                   clientInformationForm={clientInformationForm}
