@@ -42,20 +42,22 @@ type TaskCardProps = {
   setDrawerOpen: (value: boolean) => void
   tasksList: (TaskType | undefined)[]
   setTasksList: (value: (TaskType | undefined)[]) => void
+
+  // onClick: () => void
 }
 
 export const chipColor: { [key: string]: chipColorType } = {
-  "VentaFiel": { color: 'success' },
+  'VentaFiel': { color: 'success' },
   'Code Review': { color: 'error' },
-  Dashboard: { color: 'info' },
-  Images: { color: 'warning' },
-  App: { color: 'secondary' },
-  'Charts & Map': { color: 'primary' }
+  '7000': { color: 'info' },
+  '2000': { color: 'secondary' },
+  "4000": { color: 'warning' },
+  '10000': { color: 'primary' }
 }
 
 const TaskCard = (props: TaskCardProps) => {
   // Props
-  const { task, dispatch, column, setColumns, columns, setDrawerOpen, tasksList, setTasksList } = props
+  const { task, dispatch, column, setColumns, columns, setDrawerOpen, tasksList, setTasksList /*, onClick */} = props
 
   // States
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
@@ -75,8 +77,12 @@ const TaskCard = (props: TaskCardProps) => {
 
   // Handle Task Click
   const handleTaskClick = () => {
+    // onClick();
+
+    // dispatch({ type: 'kanban/setCurrentTaskId', payload: task.id });
     setDrawerOpen(true)
     dispatch(getCurrentTask(task.id))
+
   }
 
   // Delete Task
@@ -107,16 +113,7 @@ const TaskCard = (props: TaskCardProps) => {
         onClick={() => handleTaskClick()}
       >
         <CardContent className='flex flex-col gap-y-2 items-start relative overflow-hidden'>
-          {task.badgeText && task.badgeText.length > 0 && (
-            <div className='flex flex-wrap items-center justify-start gap-2 is-full max-is-[85%]'>
-              {task.badgeText.map(
-                (badge, index) =>
-                  chipColor[badge]?.color && (
-                    <Chip variant='tonal' key={index} label={badge} size='small' color={chipColor[badge].color} />
-                  )
-              )}
-            </div>
-          )}
+
           <div className='absolute block-start-4 inline-end-3' onClick={e => e.stopPropagation()}>
             <IconButton
               aria-label='more'
@@ -152,23 +149,37 @@ const TaskCard = (props: TaskCardProps) => {
           </div>
 
           {task.image && <img src={task.image} alt='task Image' className='is-full rounded' />}
-          <Typography color='text.primary' className='max-is-[85%] break-words'>
+          <Typography color='text.primary' className='max-is-[100%] break-words'>
             {task.title}
           </Typography>
-          {(task.attachments !== undefined && task.attachments > 0) ||
-          (task.comments !== undefined && task.comments > 0) ||
-          (task.assigned !== undefined && task.assigned.length > 0) ? (
-            <div className='flex justify-between items-center gap-4 is-full'>
-              {(task.attachments !== undefined && task.attachments > 0) ||
-              (task.comments !== undefined && task.comments > 0) ? (
+          <Typography color='text.primary' className='max-is-[100%] break-words' fontSize={12}>
+            {task.description}
+          </Typography>
+          {task.badgeText && task.badgeText.length > 0 && (
+            <div className='flex flex-wrap items-center justify-start gap-2 is-full max-is-[85%]'>
+              {task.badgeText.map(
+                (badge, index) =>
+                  chipColor[badge]?.color && (
+                    <Chip variant='tonal' key={index} label={badge} size='small' color={chipColor[badge].color} />
+                  )
+              )}
+            </div>
+          )}
+
+          {(task.attachments !== undefined && task.attachments >= 0) ||
+          (task.comments !== undefined && task.comments >= 0) ||
+          (task.assigned !== undefined && task.assigned.length >= 0) ? (
+            <div className='flex justify-between items-center gap-4 =is-full'>
+              {(task.attachments !== undefined && task.attachments >= 0) ||
+              (task.comments !== undefined && task.comments >= 0) ? (
                 <div className='flex gap-4'>
-                  {task.attachments !== undefined && task.attachments > 0 && (
+                  {task.attachments !== undefined && task.attachments >= 0 && (
                     <div className='flex items-center gap-1'>
                       <i className='tabler-paperclip text-xl text-textSecondary' />
                       <Typography color='text.secondary'>{task.attachments}</Typography>
                     </div>
                   )}
-                  {task.comments !== undefined && task.comments > 0 && (
+                  {task.comments !== undefined && task.comments >= 0 && (
                     <div className='flex items-center gap-1'>
                       <i className='tabler-message-2 text-xl text-textSecondary' />
                       <Typography color='text.secondary'>{task.comments}</Typography>
@@ -176,7 +187,7 @@ const TaskCard = (props: TaskCardProps) => {
                   )}
                 </div>
               ) : null}
-              {task.assigned !== undefined && task.assigned.length > 0 && (
+              {task.assigned !== undefined && task.assigned.length >= 0 && (
                 <AvatarGroup max={4} className='pull-up'>
                   {task.assigned?.map((avatar, index) => (
                     <Tooltip title={avatar.name} key={index}>

@@ -1,6 +1,8 @@
 export type TaskType = {
   id: number
   title: string
+  description?: string
+  PlanPrice?: number
   badgeText?: string[]
   attachments?: number
   comments?: number

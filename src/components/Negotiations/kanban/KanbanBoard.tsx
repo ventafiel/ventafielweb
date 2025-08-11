@@ -5,8 +5,9 @@ import type { RefObject } from 'react'
 import { useEffect, useState } from 'react'
 
 // Third-party imports
-import { useDragAndDrop } from '@formkit/drag-and-drop/react'
-import { animations } from '@formkit/drag-and-drop'
+// import { useDragAndDrop } from '@formkit/drag-and-drop/react'
+// import { animations } from '@formkit/drag-and-drop'
+
 import { useDispatch, useSelector } from 'react-redux'
 
 // Type Imports
@@ -18,13 +19,21 @@ import type { KanbanType } from '@/types/apps/kanbanTypes'
 import { addColumn, updateColumns } from '@/redux-store/slices/kanban'
 
 // Component Imports
-import KanbanList from './KanbanList'
+// import KanbanList from './KanbanList'
+
+import SimpleKanbanList from './SimpleKanbanList'
 import NewColumn from './NewColumn'
 import KanbanDrawer from './KanbanDrawer'
+import DragDropInfo from './DragDropInfo'
+
+// import DebugInfo from './DebugInfo'
+
+// Hook Imports
+// import { useKanbanColumnDragDrop } from '@/hooks/useKanbanColumnDragDrop'
 
 // api requests import
 import type { TaskType } from '../../../types/apps/kanbanTypes';
-import { GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
 
 
 type NegotiationType = {
@@ -105,15 +114,21 @@ const KanbanBoard = () => {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>()
   const [KanbanData, setKanbanData] = useState<KanbanType>()
+  const [lastCardDrag, setLastCardDrag] = useState<any>(null)
+  const [lastColumnDrag /*, setLastColumnDrag*/] = useState<any>(null)
 
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
   const dispatch = useDispatch()
 
-  const [boardRef, columns, setColumns] = useDragAndDrop(kanbanStore.columns, {
-    plugins: [animations()],
-    dragHandle: '.list-handle'
-  })
+  // const { handleColumnDragEnd } = useKanbanColumnDragDrop()
+
+  // Simplificar el drag and drop de columnas temporalmente
+  const [columns, setColumns] = useState(kanbanStore.columns)
+  const boardRef = { current: null } as RefObject<HTMLDivElement>
+
+
+
 
   // Add New Column
   const addNewColumn = (title: string) => {
@@ -124,7 +139,7 @@ const KanbanBoard = () => {
   }
 
   // To get the current task for the drawer
-  const currentTask = kanbanStore.tasks.find(task => task.id === kanbanStore.currentTaskId)
+  const currentTask = negotiationsToTasks?.find(task => task.id === kanbanStore.currentTaskId)
 
   useEffect(() => {
     GetNegotiationsList();
@@ -152,7 +167,7 @@ const KanbanBoard = () => {
   const GetNegotiationsList = async () => {
     await GetNegotiations().then((data: NegotiationType[]) => {
       // Handle the fetched data
-      // console.log('Fetched Negotiations:', data);
+      //  console.log('Fetched Negotiations:', data);
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);
@@ -188,11 +203,13 @@ const KanbanBoard = () => {
       const NewTask: TaskType = {
         id: negotiation.dealsId,
         title: negotiation.companyName,
-        badgeText: [negotiation.productName],
-        attachments: 1,
-        comments: 1,
+        description: negotiation.dealDescription,
+        PlanPrice: negotiation.totalAmount,
+        badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
+        attachments: 0,
+        comments: 0,
         assigned: [
-          { src: negotiation.createdPersonPhoto, name: negotiation.createdPersonName },
+          { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName },
 
         ],
         dueDate: new Date(negotiation.finalDate)
@@ -227,40 +244,114 @@ const KanbanBoard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns])
 
+  // useEffect(() => {
+  //   console.log("drawerOpen:", drawerOpen)
+  //   console.log("currentTask:", currentTask)
+  // }, [drawerOpen, currentTask])
+
+// Función para capturar información del drag and drop de cards
+const handleCardDragDrop = async (dragInfo: any) => {
+  if (
+    dragInfo &&
+    dragInfo.draggedTask &&
+    dragInfo.sourceColumn &&
+    dragInfo.targetColumn &&
+    dragInfo.sourceColumn.id !== dragInfo.targetColumn.id
+  ) {
+    setLastCardDrag({
+      draggedTaskId: dragInfo.draggedTask.id,
+      draggedTaskTitle: dragInfo.draggedTask.title,
+      sourceColumnId: dragInfo.sourceColumn.id,
+      sourceColumnTitle: dragInfo.sourceColumn.title,
+      targetColumnId: dragInfo.targetColumn.id,
+      targetColumnTitle: dragInfo.targetColumn.title,
+      timestamp: new Date().toISOString()
+    });
+
+    // Mover el taskId de la columna origen a la columna destino
+    setColumns(prevColumns => {
+      const sourceColIdx = prevColumns.findIndex(col => col.id === dragInfo.sourceColumn.id);
+      const targetColIdx = prevColumns.findIndex(col => col.id === dragInfo.targetColumn.id);
+
+      if (sourceColIdx === -1 || targetColIdx === -1) return prevColumns;
+
+      const sourceCol = { ...prevColumns[sourceColIdx] };
+      const targetCol = { ...prevColumns[targetColIdx] };
+
+      // Remover el taskId de la columna origen
+      sourceCol.taskIds = sourceCol.taskIds.filter(id => id !== dragInfo.draggedTask.id);
+
+      // Agregar el taskId a la columna destino (al final)
+      targetCol.taskIds = [...targetCol.taskIds, dragInfo.draggedTask.id];
+
+      // Crear nuevo array de columnas actualizado
+      const newColumns = [...prevColumns];
+
+      newColumns[sourceColIdx] = sourceCol;
+      newColumns[targetColIdx] = targetCol;
+
+      return newColumns;
+    });
+
+    await updateNegotiationPhase({
+      DealID: dragInfo.draggedTask.id,
+      PhaseID: dragInfo.targetColumn.id
+    })
+  } else {
+    console.warn('⚠️ Información incompleta del drag and drop:', dragInfo);
+  }
+};
+
   return (
-    <div className='flex items-start gap-6'>
-      <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6'>
-        {columns.map(column => (
-          <KanbanList
-            key={column.id}
-            dispatch={dispatch}
-            column={column}
-            store={kanbanStore}
+    <>
+      <div className='flex items-start gap-6'>
+        <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6'>
+          {columns.map(column => (
+            <SimpleKanbanList
+              key={column.id}
+              dispatch={dispatch}
+              column={column}
+              store={kanbanStore}
+              setDrawerOpen={setDrawerOpen}
+              columns={columns}
+              setColumns={setColumns}
+              currentTask={currentTask}
+              onCardDragDrop={handleCardDragDrop}
+              tasks={
+                column.taskIds
+                  .map(taskId => KanbanData?.tasks?.find(task => task.id === taskId) as TaskType
+                    /*|| kanbanStore.tasks.find(task => task.id === taskId) as TaskType*/)
+                  .filter((task): task is TaskType => task !== undefined) //.slice(0,10)
+              }
+            />
+          ))}
+        </div>
+        <NewColumn addNewColumn={addNewColumn} />
+        {currentTask &&  drawerOpen &&(
+          <KanbanDrawer
+            task={currentTask}
+            drawerOpen={drawerOpen}
             setDrawerOpen={setDrawerOpen}
+            dispatch={dispatch}
             columns={columns}
             setColumns={setColumns}
-            currentTask={currentTask}
-            tasks={
-              column.taskIds
-                .map(taskId => KanbanData?.tasks?.find(task => task.id === taskId) as TaskType
-                  /*|| kanbanStore.tasks.find(task => task.id === taskId) as TaskType*/)
-                .filter((task): task is TaskType => task !== undefined) //.slice(0,10)
-            }
           />
-        ))}
+        )}
       </div>
-      <NewColumn addNewColumn={addNewColumn} />
-      {currentTask && (
-        <KanbanDrawer
-          task={currentTask}
-          drawerOpen={drawerOpen}
-          setDrawerOpen={setDrawerOpen}
-          dispatch={dispatch}
-          columns={columns}
-          setColumns={setColumns}
-        />
-      )}
-    </div>
+
+      {/* Componente para mostrar información del drag and drop */}
+      <DragDropInfo
+        lastCardDrag={lastCardDrag}
+        lastColumnDrag={lastColumnDrag}
+      />
+
+      {/* Componente de debug temporal */}
+      {/* <DebugInfo
+        store={kanbanStore}
+        columns={columns}
+        tasks={KanbanData?.tasks || []}
+      /> */}
+    </>
   )
 }
 
