@@ -1,15 +1,4 @@
-// 'use client'
-
-// import KanbanBoard from '@/components/KanbanBoard'
-
-// export default function ComisionesPage() {
-//   return (
-//     <div>
-//       <KanbanBoard />
-//     </div>
-//   )
-// }
-
+'use client'
 
 // Third-party Imports
 import classnames from 'classnames'

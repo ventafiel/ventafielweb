@@ -9,7 +9,7 @@ import IconButton from '@mui/material/IconButton'
 
 // Third-party imports
 import { useDragAndDrop } from '@formkit/drag-and-drop/react'
-import { animations } from '@formkit/drag-and-drop'
+import { animations/*, state*/ } from '@formkit/drag-and-drop'
 import classnames from 'classnames'
 
 // Type Imports
@@ -24,6 +24,9 @@ import OptionMenu from '@core/components/option-menu'
 import TaskCard from './TaskCard'
 import NewTask from './NewTask'
 
+// Hook Imports
+import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop'
+
 // Styles Imports
 import styles from './styles.module.css'
 
@@ -36,22 +39,57 @@ type KanbanListProps = {
   columns: ColumnType[]
   setColumns: (value: ColumnType[]) => void
   currentTask: TaskType | undefined
+  onCardDragDrop?: (dragInfo: any) => void
 }
 
 const KanbanList = (props: KanbanListProps) => {
   // Props
-  const { column, tasks, dispatch, store, setDrawerOpen, columns, setColumns, currentTask } = props
+  const { column, tasks, dispatch, store, setDrawerOpen, columns, setColumns, currentTask, onCardDragDrop } = props
 
   // States
   const [editDisplay, setEditDisplay] = useState(false)
   const [title, setTitle] = useState(column.title)
 
+  // Hook para manejar drag and drop
+  const { handleDragEnd } = useKanbanDragDrop()
+
   // Hooks
   const [tasksListRef, tasksList, setTasksList] = useDragAndDrop(tasks, {
     group: 'tasksList',
     plugins: [animations()],
-    draggable: el => el.classList.contains('item-draggable')
+    draggable: el => el.classList.contains('item-draggable'),
+    onDragend(data) {
+
+        // console.log("🎯 KanbanList onDragend - Data:", data)
+        // console.log("🎯 KanbanList onDragend - Column:", column)
+
+        // Validar que data existe y tiene la estructura esperada
+        if (data && typeof data === 'object') {
+          try {
+            // Usar el hook personalizado para manejar el drag and drop
+            const result = handleDragEnd(data, column, store, columns)
+
+            // console.log("🎯 KanbanList onDragend - Result:", result)
+
+            // Notificar al componente padre sobre el drag and drop
+            if (onCardDragDrop && result) {
+
+              // console.log("🎯 Notificando al componente padre con:", result)
+              onCardDragDrop(result)
+            } else {
+              console.warn("⚠️ No se pudo obtener información del drag and drop")
+            }
+          } catch (error) {
+            console.error("❌ Error en onDragend de tasks:", error)
+          }
+        } else {
+          console.warn("⚠️ Data inválida en onDragend de tasks:", data)
+        }
+    },
   })
+
+  // state.on("dragStarted", (event) => console.log("Drag started", event))
+  // state.on("dragEnded", (event) => console.log("Drag ended", event))
 
   // Add New Task
   const addNewTask = (title: string) => {
@@ -107,6 +145,11 @@ const KanbanList = (props: KanbanListProps) => {
       //handleSettingTasksList()
     }
   },[tasks])
+
+  // useEffect(() => {
+  //   console.log("tasksListRef: ", tasksListRef)
+  //   console.log("tasksList: ", tasksList)
+  // },[tasksList])
 
   // const handleSettingTasksList = () => {
 

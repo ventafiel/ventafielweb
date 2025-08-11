@@ -20,3 +20,27 @@ export const GetNegotiations = async () => {
     throw error;
   }
 }
+
+export const updateNegotiationPhase = async ( negotiationObject ) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/updateNegotiationPhase`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(negotiationObject)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error updating negotiation phase:', error);
+    throw error;
+  }
+}
