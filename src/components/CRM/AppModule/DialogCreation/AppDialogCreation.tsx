@@ -10,6 +10,7 @@ import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import Swal from 'sweetalert2'
+import AppInfoTab from './AppInfoTab';
 
 
 // import Typography from '@mui/material/Typography';
@@ -1542,17 +1543,23 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                               className='is-[250px]'
                             >
 
-                              <MenuItem value={1} >
-                                Ventafiel-R
-                                {/* {TraduccionPages(params).AppModule.Status_list[3]} */}
-                              </MenuItem>
-                              <MenuItem value={2} >
-                                Ventafiel-PS
-                                {/* {TraduccionPages(params).AppModule.Status_list[4]} */}
-                              </MenuItem>
-                              <MenuItem value={3} >
-                                Ventafiel-ES
-                                {/* {TraduccionPages(params).AppModule.Status_list[5]} */}
+                              <MenuItem value={0} >
+                                {/* Ventafiel-R */}
+                                    Restaurante
+                                </MenuItem>
+                                <MenuItem value={1} >
+                                {/* Ventafiel-PS */}
+                                    Servicios Profesionales
+                                </MenuItem>
+                                <MenuItem value={2} >
+                                {/* Ventafiel-ES */}
+                                Servicios Empresariales
+                                </MenuItem>
+                                <MenuItem value={3} >
+                                Industria
+                                </MenuItem>
+                                <MenuItem value={4} >
+                                Tienda
                               </MenuItem>
 
                               {/* {supervisores.map(option => (
@@ -1570,18 +1577,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                           {
                             whatIsThisFor === 1 &&
 
-                            //TODO: esta es la tabla quez
+                            //App - Ver Detalles
                             <Grid item xs={12}>
-                              {(() => {
-                                console.log('AppDialogCreation - Rendering AppInformationForm with props:', {
-                                  whatIsThisFor,
-                                  empresaId: empresaid1,
-                                  loadDataFromAPI: whatIsThisFor === 1 || whatIsThisFor === 6,
-                                  RowDataToEdit: dataForForm.empresaid
-                                });
 
-                                return null;
-                              })()}
                               <AppInformationForm
                                 clientInformationForm={clientInformationForm}
                                 setclientInformationForm={setclientInformationForm}
@@ -1599,8 +1597,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                       </Box>
                 }
               </TabPanel>}
-
-
 
               <TabPanel value="Cliente">
                 <>
@@ -1842,21 +1838,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                         }))}
                       />
                     </Grid>}
-                    {/* <Grid item xs={3}>
-                                            <CustomTextField
-                                                error={!!validationErros.SocialNetOrSiteLink}
-                                                fullWidth
-                                                label={TraduccionPages(params).CRM.FormContactos.SocialNetOrSiteLink}
-                                                defaultValue={clientInformationForm.SocialNetOrSiteLink}
-                                                helperText={validationErros.SocialNetOrSiteLink || ''}
-                                                id='validation-error-helper-text'
-                                                value={clientInformationForm.SocialNetOrSiteLink}
-                                                onChange={(e) => setclientInformationForm(prevForm => ({
-                                                    ...prevForm,
-                                                    SocialNetOrSiteLink: e.target.value
-                                                }))}
-                                            />
-                                        </Grid> */}
+
                     {whatIsThisFor !== 6 && <Grid item xs={4}>
                       <CustomTextField
                         error={!!validationErros.ContactPhone}
@@ -1889,186 +1871,23 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   </Grid>
                 </>
               </TabPanel>
+
+              {/* Tab Información de la App */}
               <TabPanel value="App">
-                <>
-                  <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }}>
-                    {whatIsThisFor !== 6 &&
-                      <Grid item xs={3}>
-                        <CustomTextField
-                          error={!!validationErros.AppName}
-                          fullWidth
-                          label={TraduccionPages(params).CRM.FormApp.AppName}
-                          defaultValue={clientInformationForm.AppName}
-                          helperText={validationErros.AppName || ''}
-                          id='validation-error-helper-text'
-                          value={clientInformationForm.AppName}
-                          onChange={(e) => onChangingAppName(e.target.value)}
-                        />
-                      </Grid>}
-
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.AppCategory}
-                        select
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormApp.AppCategory}
-                        defaultValue={clientInformationForm.AppCategory}
-                        helperText={validationErros.AppCategory || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.AppCategory}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          AppCategory: e.target.value.toString()
-                        }))}
-                      >
-                        {Category.map((cat) => (
-                          <MenuItem key={cat.id} value={cat.id}>{cat.category}</MenuItem>
-                        ))}
-                        {/*
-                                                <MenuItem value={2}>Intercambio APP</MenuItem>
-                                                <MenuItem value={3}>Intercambio Licencias Mensuales APP</MenuItem>
-                                                <MenuItem value={4}>Intercambia App y Licencias Mensuales</MenuItem>
-                                                <MenuItem value={5}>Solo Transacciones</MenuItem>
-                                                */}
-
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField select
-                        fullWidth
-                        style={{ width: '100%' }}
-                        label='Tipo de App'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
-                        size='small'
-                        defaultValue={clientInformationForm?.ReservationType}
-                        value={clientInformationForm?.ReservationType}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          ReservationType: e.target.value
-                        }))}
-
-
-                        // disabled={(whatIsThisFor === 0 && !!formData.internalCategory) || whatIsThisFor === 1}
-                        className='is-[250px]'
-                      >
-
-                        <MenuItem value={'0'} >
-                          Ventafiel-R
-                          {/* {TraduccionPages(params).AppModule.Status_list[3]} */}
-                        </MenuItem>
-                        <MenuItem value={'1'} >
-                          Ventafiel-PS
-                          {/* {TraduccionPages(params).AppModule.Status_list[4]} */}
-                        </MenuItem>
-                        <MenuItem value={'2'} >
-                          Ventafiel-ES
-                          {/* {TraduccionPages(params).AppModule.Status_list[5]} */}
-                        </MenuItem>
-
-                        {/* {supervisores.map(option => (
-                                                                <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
-                                                                    <div className='flex items-center'>
-                                                                        <div className='mr-2'>
-                                                                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                                                                        </div>
-                                                                        <span>{option.supervisorData.nombre}</span>
-                                                                    </div>
-                                                                </MenuItem>
-                                                            ))} */}
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.AppWebLink}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormApp.AppWebLink}
-                        defaultValue={clientInformationForm.AppWebLink}
-                        helperText={validationErros.AppWebLink || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.AppWebLink}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          AppWebLink: e.target.value
-                        }))}
-                      />
-                    </Grid>
-
-                    <Grid item xs={6}>
-                      <CustomTextField
-                        error={!!validationErros.AppShortDescription}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormApp.AppShortDescription}
-                        defaultValue={clientInformationForm.AppShortDescription}
-                        helperText={validationErros.AppShortDescription || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.AppShortDescription}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          AppShortDescription: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.AppInstagram}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormApp.AppInstagram}
-                        defaultValue={clientInformationForm.AppInstagram}
-                        helperText={validationErros.AppInstagram || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.AppInstagram}
-                        onChange={(e) => OnInstagramChange(e.target.value)}
-                      />
-                    </Grid>
-                    <Grid item xs={3}>
-                      <CustomTextField
-                        error={!!validationErros.AppPrivacyPolices}
-                        fullWidth
-                        label={TraduccionPages(params).CRM.FormApp.AppPrivacyPolices}
-                        defaultValue={clientInformationForm.AppPrivacyPolices}
-                        helperText={validationErros.AppPrivacyPolices || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.AppPrivacyPolices}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          AppPrivacyPolices: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                    {/* <Grid item xs={3}>
-                                            <CustomTextField
-                                                error={!!validationErros.ContactEmail}
-                                                fullWidth
-                                                label={TraduccionPages(params).CRM.FormContactos.ContactEmail}
-                                                defaultValue={clientInformationForm.ContactEmail}
-                                                helperText={validationErros.ContactEmail || ''}
-                                                id='validation-error-helper-text'
-                                                value={clientInformationForm.ContactEmail}
-                                                onChange={(e) => setclientInformationForm(prevForm => ({
-                                                    ...prevForm,
-                                                    ContactEmail: e.target.value
-                                                }))}
-                                            />
-                                        </Grid> */}
-                    <Grid item xs={12}>
-                      <CustomTextField
-                        error={!!validationErros.AppDescription}
-                        fullWidth
-                        multiline
-                        rows={5}
-                        label={TraduccionPages(params).CRM.FormApp.AppDescription}
-                        defaultValue={clientInformationForm.AppDescription}
-                        helperText={validationErros.AppDescription || ''}
-                        id='validation-error-helper-text'
-                        value={clientInformationForm.AppDescription}
-                        onChange={(e) => setclientInformationForm(prevForm => ({
-                          ...prevForm,
-                          AppDescription: e.target.value
-                        }))}
-                      />
-                    </Grid>
-                  </Grid>
-                </>
+                <AppInfoTab
+                  clientInformationForm={clientInformationForm}
+                  setclientInformationForm={setclientInformationForm}
+                  validationErros={validationErros}
+                  Category={Category}
+                  onChangingAppName={onChangingAppName}
+                  OnInstagramChange={OnInstagramChange}
+                  whatIsThisFor={whatIsThisFor}
+                  TraduccionPages={TraduccionPages}
+                  params={params}
+                />
               </TabPanel>
+
+              
               <TabPanel value="Product">
                 <>
                   <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center'>
