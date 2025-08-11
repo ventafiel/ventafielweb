@@ -64,6 +64,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
           </CustomTextField>
         </Grid>
         
+        {/* Este es el campo que envia a UpdateProductos*/}
         <Grid item xs={3}>
           <CustomTextField 
             select
