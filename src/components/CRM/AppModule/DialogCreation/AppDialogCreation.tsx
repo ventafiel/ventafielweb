@@ -164,7 +164,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const [Category, setCategory] = React.useState<AppCategory[]>([]);
   const [Products, setProducts] = React.useState<Product[]>([]);
   const [, setReservation] = React.useState<ReservationType[]>([]);
-  const empresaid1 = valor.empresaId;
 
   useEffect(() => {
     resetValidationErrors()
