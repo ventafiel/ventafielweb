@@ -25,6 +25,9 @@ import SimpleKanbanList from './SimpleKanbanList'
 import NewColumn from './NewColumn'
 import KanbanDrawer from './KanbanDrawer'
 import DragDropInfo from './DragDropInfo'
+import KanbanFilters from './KanbanFilters'
+
+// import KanbanCards from './KanbanCards'
 
 // import DebugInfo from './DebugInfo'
 
@@ -112,10 +115,15 @@ type NegotiationType = {
 const KanbanBoard = () => {
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>()
-  const [KanbanData, setKanbanData] = useState<KanbanType>()
+  const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>([])
+  const [KanbanData, setKanbanData] = useState<KanbanType>({columns: [], tasks: []})
   const [lastCardDrag, setLastCardDrag] = useState<any>(null)
   const [lastColumnDrag /*, setLastColumnDrag*/] = useState<any>(null)
+  const [negotiationList, setNegotiationList] = useState<NegotiationType[]>([])
+  const [negotiationListFiltered, setNegotiationListFiltered] = useState<NegotiationType[]>([])
+  const [selectedSellerId, setSelectedSellerId] = useState<string | number | null>(null)
+  const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const [globalSearchValue, setGlobalSearchValue] = useState<string | number | null>(null)
 
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
@@ -162,12 +170,82 @@ const KanbanBoard = () => {
   //   console.log("KanbanData: ", KanbanData)
   // }, [KanbanData])
 
+  useEffect(() => {
+    
+    setKanbanToInitialState();
 
+    const negotiation = negotiationList
+    let negotiationFiltered = negotiation
+
+    // console.log("Negotiation List:", negotiationFiltered);
+
+    negotiationFiltered = negotiation.filter(item => {
+      let matchesYear = true;
+      let matchesSearch = true;
+      let matchesSeller = true;
+
+      if (selectedYear != null && selectedYear > 0) {
+        matchesYear = new Date(item.initialDate).getFullYear() === selectedYear;
+      }
+
+      if (globalSearchValue !== null && globalSearchValue !== '' && typeof globalSearchValue !== 'undefined') {
+        matchesSearch = item.companyName?.toLowerCase().includes(globalSearchValue.toString().toLowerCase());
+      }
+
+      if (!isNaN(Number(selectedSellerId)) && Number(selectedSellerId) > 0) {
+        matchesSeller = item.sellerId == Number(selectedSellerId);
+      }
+
+      return matchesYear && matchesSearch && matchesSeller;
+    })
+
+    // if ((!isNaN(Number(selectedSellerId)) && Number(selectedSellerId) > 0) || (selectedYear != null && selectedYear > 0) ) {
+    //   console.log("Filtering by Seller ID:", selectedSellerId);
+    //   negotiationFiltered = negotiation.filter(item => (item.sellerId == Number(selectedSellerId)) && new Date(item.initialDate).getFullYear() === selectedYear)
+    // }
+
+    // if (selectedYear != null && selectedYear > 0 ) {
+    //   negotiationFiltered = negotiationFiltered.filter(item => new Date(item.initialDate).getFullYear() === selectedYear)
+    // }
+
+    // if (globalSearchValue != '' || globalSearchValue != null) {
+    //   negotiationFiltered = negotiationFiltered.filter(item => item.companyName.toLowerCase().includes(globalSearchValue.toString().toLowerCase() ?? ''))
+    // }
+
+    // console.log("Filtered Negotiation List:", negotiationFiltered);
+
+     
+     setNegotiationListFiltered(negotiationFiltered);
+
+  },[selectedSellerId, selectedYear, globalSearchValue])
+
+  useEffect(() => {
+    setNewKanbanData(negotiationListFiltered);
+  },[negotiationListFiltered])
+
+  const setKanbanToInitialState = () => {
+    setColumns(kanbanStore.columns);
+      setNegotiationsToTasks([]);
+      setKanbanData({columns: [], tasks: []})
+  }
+
+  const setNewKanbanData = (negotiationFiltered: NegotiationType[]) => {
+     //setNegotiationList(negotiationFiltered);
+      fn_setColumns(negotiationFiltered);
+      fn_setNegotiationsToTasks(negotiationFiltered);
+      fn_setKanbanData();
+  }
+
+  // useEffect(() => {
+  //   GetNegotiationsList();
+  // },[selectedSellerId, selectedYear, globalSearchValue])
 
   const GetNegotiationsList = async () => {
     await GetNegotiations().then((data: NegotiationType[]) => {
       // Handle the fetched data
       //  console.log('Fetched Negotiations:', data);
+
+      setNegotiationList(data);
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);
@@ -215,7 +293,7 @@ const KanbanBoard = () => {
         dueDate: new Date(negotiation.finalDate)
       }
 
-          // setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
+      // setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
 
       setNegotiationsToTasks(prevState => {
         if (!prevState?.some(task => task.id === NewTask.id)) {
@@ -249,61 +327,87 @@ const KanbanBoard = () => {
   //   console.log("currentTask:", currentTask)
   // }, [drawerOpen, currentTask])
 
-// Función para capturar información del drag and drop de cards
-const handleCardDragDrop = async (dragInfo: any) => {
-  if (
-    dragInfo &&
-    dragInfo.draggedTask &&
-    dragInfo.sourceColumn &&
-    dragInfo.targetColumn &&
-    dragInfo.sourceColumn.id !== dragInfo.targetColumn.id
-  ) {
-    setLastCardDrag({
-      draggedTaskId: dragInfo.draggedTask.id,
-      draggedTaskTitle: dragInfo.draggedTask.title,
-      sourceColumnId: dragInfo.sourceColumn.id,
-      sourceColumnTitle: dragInfo.sourceColumn.title,
-      targetColumnId: dragInfo.targetColumn.id,
-      targetColumnTitle: dragInfo.targetColumn.title,
-      timestamp: new Date().toISOString()
-    });
+  // Función para capturar información del drag and drop de cards
+  const handleCardDragDrop = async (dragInfo: any) => {
+    if (
+      dragInfo &&
+      dragInfo.draggedTask &&
+      dragInfo.sourceColumn &&
+      dragInfo.targetColumn &&
+      dragInfo.sourceColumn.id !== dragInfo.targetColumn.id
+    ) {
+      setLastCardDrag({
+        draggedTaskId: dragInfo.draggedTask.id,
+        draggedTaskTitle: dragInfo.draggedTask.title,
+        sourceColumnId: dragInfo.sourceColumn.id,
+        sourceColumnTitle: dragInfo.sourceColumn.title,
+        targetColumnId: dragInfo.targetColumn.id,
+        targetColumnTitle: dragInfo.targetColumn.title,
+        timestamp: new Date().toISOString()
+      });
 
-    // Mover el taskId de la columna origen a la columna destino
-    setColumns(prevColumns => {
-      const sourceColIdx = prevColumns.findIndex(col => col.id === dragInfo.sourceColumn.id);
-      const targetColIdx = prevColumns.findIndex(col => col.id === dragInfo.targetColumn.id);
+      // Mover el taskId de la columna origen a la columna destino
+      setColumns(prevColumns => {
+        const sourceColIdx = prevColumns.findIndex(col => col.id === dragInfo.sourceColumn.id);
+        const targetColIdx = prevColumns.findIndex(col => col.id === dragInfo.targetColumn.id);
 
-      if (sourceColIdx === -1 || targetColIdx === -1) return prevColumns;
+        if (sourceColIdx === -1 || targetColIdx === -1) return prevColumns;
 
-      const sourceCol = { ...prevColumns[sourceColIdx] };
-      const targetCol = { ...prevColumns[targetColIdx] };
+        const sourceCol = { ...prevColumns[sourceColIdx] };
+        const targetCol = { ...prevColumns[targetColIdx] };
 
-      // Remover el taskId de la columna origen
-      sourceCol.taskIds = sourceCol.taskIds.filter(id => id !== dragInfo.draggedTask.id);
+        // Remover el taskId de la columna origen
+        sourceCol.taskIds = sourceCol.taskIds.filter(id => id !== dragInfo.draggedTask.id);
 
-      // Agregar el taskId a la columna destino (al final)
-      targetCol.taskIds = [...targetCol.taskIds, dragInfo.draggedTask.id];
+        // Agregar el taskId a la columna destino (al final)
+        targetCol.taskIds = [...targetCol.taskIds, dragInfo.draggedTask.id];
 
-      // Crear nuevo array de columnas actualizado
-      const newColumns = [...prevColumns];
+        // Crear nuevo array de columnas actualizado
+        const newColumns = [...prevColumns];
 
-      newColumns[sourceColIdx] = sourceCol;
-      newColumns[targetColIdx] = targetCol;
+        newColumns[sourceColIdx] = sourceCol;
+        newColumns[targetColIdx] = targetCol;
 
-      return newColumns;
-    });
+        return newColumns;
+      });
 
-    await updateNegotiationPhase({
-      DealID: dragInfo.draggedTask.id,
-      PhaseID: dragInfo.targetColumn.id
-    })
-  } else {
-    console.warn('⚠️ Información incompleta del drag and drop:', dragInfo);
+      await updateNegotiationPhase({
+        DealID: dragInfo.draggedTask.id,
+        PhaseID: dragInfo.targetColumn.id
+      })
+    } else {
+      console.warn('⚠️ Información incompleta del drag and drop:', dragInfo);
+    }
+  };
+
+  const handleSellerSelected = (selectedSellerId: string) => {
+    
+    // console.log("Selected Seller ID:", selectedSellerId);
+    setSelectedSellerId(selectedSellerId);
   }
-};
+
+  const onYearChanged = (newYear: number) => {
+    
+    // console.log("New Year Selected:", newYear);
+    setSelectedYear(newYear);
+  }
+
+  const onGlobalSearchChanged = (value: (string | number)) => {
+    
+    // console.log("Global Search Value Changed:", value);
+    setGlobalSearchValue(value);
+  }
+
+  const onDrawerOpened = (isOpen: boolean) => {
+    
+    // console.log("Drawer Opened:", isOpen);
+    setDrawerOpen(isOpen);
+  }
 
   return (
     <>
+      <KanbanFilters handleSellerSelected={handleSellerSelected} onYearChanged={onYearChanged} onGlobalSearchChanged={onGlobalSearchChanged} onDrawerOpened={onDrawerOpened} />
+      {/* <KanbanCards /> */}
       <div className='flex items-start gap-6'>
         <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6'>
           {columns.map(column => (
@@ -327,9 +431,9 @@ const handleCardDragDrop = async (dragInfo: any) => {
           ))}
         </div>
         <NewColumn addNewColumn={addNewColumn} />
-        {currentTask &&  drawerOpen &&(
+        {/*currentTask &&*/ drawerOpen && (
           <KanbanDrawer
-            task={currentTask}
+            task={currentTask ?? {id: 0, title: '', description: ''}}
             drawerOpen={drawerOpen}
             setDrawerOpen={setDrawerOpen}
             dispatch={dispatch}
