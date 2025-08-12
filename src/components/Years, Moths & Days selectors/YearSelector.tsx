@@ -5,7 +5,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem, TextField } from '@mui/material';
 
 type props = {
-    label: string
+    label?: string
     setYear: (year: number) => void
 }
 
