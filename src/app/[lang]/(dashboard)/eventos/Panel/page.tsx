@@ -3,7 +3,7 @@ import React from 'react';
 const ComponentName = () => {
   return (
     <div>
-      <h1>romel was here</h1>
+      <h1>Prueba</h1>
     </div>
   );
 };
