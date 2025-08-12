@@ -90,6 +90,7 @@ import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes';
 import { AppFromCRM } from '../Atom';
 
 
+
 // import { position } from 'stylis';
 
 // import { Values } from '../../../types/apps/UserInfo';
@@ -369,6 +370,7 @@ const TableAppCRM = () => {
 
         return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
     }
+  
 
     const GetDaysCountFromCreationDate = (date: Date | undefined): DateDiferences => {
         const actualDay: Date = new Date();
@@ -502,35 +504,7 @@ const TableAppCRM = () => {
                 enableSorting: false
             }),
 
-            columnHelper.accessor('empresaid', {
-                header: TraduccionPages(params).AppModule.Tabla.Encabezados[8],
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.empresaid}
-                            </Typography>
-                        </div>
-                    </div>
-
-                )
-            }),
-
-            columnHelper.accessor('appRNC', {
-                header: 'RNC',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.appRNC}
-                            </Typography>
-                        </div>
-                    </div>
-
-                )
-            }),
+            
 
             columnHelper.accessor('appName', {
                 header: TraduccionPages(params).AppModule.Tabla.Encabezados[1],
@@ -583,11 +557,7 @@ const TableAppCRM = () => {
                                                 whiteSpace: 'normal',
                                             },
                                         }} label={TraduccionPages(params).AppModule.Status_list[1]} style={{ color: 'grey' }} variant='tonal' />
-                                        {/* <Grid item>
-                        <Typography className='font-medium' color='text.secundary'>
-                          {'USD 2,000'}
-                        </Typography>
-                      </Grid> */}
+
                                     </>
                                 )
                             }
@@ -603,11 +573,7 @@ const TableAppCRM = () => {
                                                 whiteSpace: 'normal',
                                             },
                                         }} label={TraduccionPages(params).AppModule.Status_list[2]} color='info' variant='tonal' />
-                                        {/* <Grid item>
-                        <Typography className='font-medium' color='text.secundary'>
-                          {'USD 2,000'}
-                        </Typography>
-                      </Grid> */}
+
                                     </>
                                 )
                             }
@@ -705,52 +671,52 @@ const TableAppCRM = () => {
                                                 display: 'block',
                                                 whiteSpace: 'normal',
 
-                                            },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
-                                            backgroundColor: "#FF9800",
-                                            color: "white"
-                                        }} variant='tonal' />
-                                    </>
-                                )
-                            }
-                            {
-                                row.original.appStatus === 8 &&
-                                (
-                                    <>
+                                                },
+                                            }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
+                                                backgroundColor: "#FF9800",
+                                                color: "white"
+                                            }} variant='tonal' />
+                                        </>
+                                    )
+                                }
+                                {
+                                    row.original.appStatus === 8 &&
+                                    (
+                                        <>
 
-                                        <Chip sx={{
-                                            height: 'auto',
-                                            '& .MuiChip-label': {
-                                                display: 'block',
-                                                whiteSpace: 'normal',
+                                            <Chip sx={{
+                                                height: 'auto',
+                                                '& .MuiChip-label': {
+                                                    display: 'block',
+                                                    whiteSpace: 'normal',
 
-                                            },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
-                                            backgroundColor: "#9C27B0",
-                                            color: "white"
-                                        }} variant='tonal' />
-                                    </>
-                                )
-                            }
-                            {
-                                row.original.appStatus === 9 &&
-                                (
-                                    <>
+                                                },
+                                            }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
+                                                backgroundColor: "#9C27B0",
+                                                color: "white"
+                                            }} variant='tonal' />
+                                        </>
+                                    )
+                                }
+                                {
+                                    row.original.appStatus === 9 &&
+                                    (
+                                        <>
 
-                                        <Chip sx={{
-                                            height: 'auto',
-                                            '& .MuiChip-label': {
-                                                display: 'block',
-                                                whiteSpace: 'normal',
+                                            <Chip sx={{
+                                                height: 'auto',
+                                                '& .MuiChip-label': {
+                                                    display: 'block',
+                                                    whiteSpace: 'normal',
 
-                                            },
-                                        }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
-                                            backgroundColor: "#E91E63",
-                                            color: "white"
-                                        }} variant='tonal' />
-                                    </>
-                                )
-                            }
+                                                },
+                                            }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
+                                                backgroundColor: "#E91E63",
+                                                color: "white"
+                                            }} variant='tonal' />
+                                        </>
+                                    )
+                                }
                             {
                                 row.original.appStatus === 10 &&
                                 (
@@ -926,15 +892,58 @@ const TableAppCRM = () => {
                             <Typography className='font-medium' color='text.primary'>
                                 {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
                                 <span></span>
-                                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
-                                {/* {row.original.creationDate?.toString()} */}
+
                                 {formatDate(row.original.lastStausUpdatedDate || "")}
 
                             </Typography>
                         </div>
                     </div>
                 )
-            })
+            }),
+            columnHelper.accessor('sellerName', {
+                header: 'Servicio al Cliente',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
+                                
+                                {row.original.sellerName}
+
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('empresaid', {
+                header: TraduccionPages(params).AppModule.Tabla.Encabezados[8],
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.empresaid}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
+
+            columnHelper.accessor('appRNC', {
+                header: 'RNC',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.appRNC}
+                            </Typography>
+                        </div>
+                    </div>
+
+                )
+            }),
         ],
         []
     );
