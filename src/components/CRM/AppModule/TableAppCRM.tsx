@@ -900,15 +900,15 @@ const TableAppCRM = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('lastStausUpdatedDate', {
+            columnHelper.accessor('sellerName', {
                 header: 'Servicio al Cliente',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                                <span></span>
-                                {''}
+                                
+                                {row.original.sellerName}
 
                             </Typography>
                         </div>
