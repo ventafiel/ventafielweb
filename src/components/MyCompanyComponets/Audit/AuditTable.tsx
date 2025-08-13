@@ -13,6 +13,8 @@ import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import IconButton from '@mui/material/IconButton'
 import Collapse from '@mui/material/Collapse'
+
+
 import Box from '@mui/material/Box'
 
 import TablePagination from '@mui/material/TablePagination'
@@ -295,6 +297,7 @@ type AuditTableProps = {
     setYear: (value: number) => void
     mes: number
     year: number
+    setEvento: (value: string) => void
 }
 
 const AuditTable = ({
@@ -303,12 +306,16 @@ const AuditTable = ({
     mes = 0,
     year = 0,
     setMes,
-    setYear
+    setYear,
+    setEvento
 }: AuditTableProps) => {
     const [rowSelection, setRowSelection] = useState({})
     const [tableData, setTableData] = useState<GenericObject[]>([])
 
     const [globalFilter, setGlobalFilter] = useState('')
+
+    const [selectedEvento, setSelectedEvento] = useState<string>(' ')
+
 
     // Generar columnas dinámicamente basándose en los datos
     const columns = useMemo<ColumnDef<GenericObjectWithAction, any>[]>(
@@ -343,6 +350,31 @@ const AuditTable = ({
         getFacetedUniqueValues: getFacetedUniqueValues(),
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
+
+    // Obtener valores únicos de la columna 'evento'
+    const [eventoOptions, setEventoOptions] = useState<string[]>([])
+
+    // Actualizar opciones de evento cuando cambien los datos
+    React.useEffect(() => {
+        const newEventos = new Set(eventoOptions) // Mantener los eventos existentes
+
+        tableData.forEach(item => {
+            const eventoKey = Object.keys(item).find(key => key.toLowerCase() === 'evento')
+
+            if (eventoKey && item[eventoKey]) {
+                const eventoValue = item[eventoKey]
+
+                if (typeof eventoValue === 'string' && eventoValue.trim()) {
+                    newEventos.add(eventoValue.trim())
+                }
+            }
+        })
+
+        const sortedEventos = Array.from(newEventos).sort()
+
+        setEventoOptions(sortedEventos)
+    }, [tableData])
+
 
     // Función para parsear strings del tipo "nombre: marta, color: azul" a objetos
     const parseStringToObject = (str: string): Record<string, any> => {
@@ -425,6 +457,24 @@ const AuditTable = ({
                         </div>
                     </div>
                     <div className='flex items-center gap-2'>
+                        <CustomTextField
+                            select
+
+                            //aqui debe ir como valor todos los datos de la propiedad 'evento' 
+                            value={selectedEvento}
+                            onChange={(e) => {
+                                setSelectedEvento(e.target.value)
+                                setEvento(e.target.value)
+                            }}
+                            className='is-[70px]'
+                        >
+                            <MenuItem value=' '>Evento</MenuItem>
+                            {eventoOptions.map((evento) => (
+                                <MenuItem key={evento} value={evento}>
+                                    {evento}
+                                </MenuItem>
+                            ))}
+                        </CustomTextField>
                         <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} initialMonth={mes} />
                         <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} initialYear={year} />
                         <Buttonexport data={{ ...tableData }} />

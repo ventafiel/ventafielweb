@@ -48,6 +48,7 @@ export default function UserViewTab({ params }: { params: any }) {
     const [currentPage, setCurrentPage] = useState(0)
     const [mes, setMes] = useState<number>(new Date().getMonth() + 1)
     const [year, setYear] = useState<number>(new Date().getFullYear())
+    const [evento, setEvento] = useState<string>(' ')
 
     const modulesPerPage = 8
     const totalPages = Math.max(1, Math.ceil(currentModules.length / modulesPerPage))
@@ -105,7 +106,7 @@ export default function UserViewTab({ params }: { params: any }) {
 
     const getData = async (submoduloid: number, moduloid: number) => {
         try {
-            const response = await GetAuditoria({ submoduloid, moduloid, usuarioid: values?.usuarioid, mes, year })
+            const response = await GetAuditoria({ submoduloid, moduloid, usuarioid: values?.usuarioid, mes, year, evento })
 
             setData(response)
         } catch (error) {
@@ -137,7 +138,7 @@ export default function UserViewTab({ params }: { params: any }) {
 
     useEffect(() => {
         getData(currentSubmodule ?? 0, currentModule ?? 0)
-    }, [mes, year])
+    }, [mes, year, evento])
 
     return (
         <div>
@@ -215,6 +216,9 @@ export default function UserViewTab({ params }: { params: any }) {
                         }}
                         mes={mes}
                         year={year}
+                        setEvento={(e) => {
+                            setEvento(e)
+                        }}
                     />
 
                 </Grid>
