@@ -459,16 +459,13 @@ const AuditTable = ({
                     <div className='flex items-center gap-2'>
                         <CustomTextField
                             select
-
-                            //aqui debe ir como valor todos los datos de la propiedad 'evento' 
                             value={selectedEvento}
                             onChange={(e) => {
                                 setSelectedEvento(e.target.value)
                                 setEvento(e.target.value)
                             }}
-                            className='is-[70px]'
                         >
-                            <MenuItem value=' '>Evento</MenuItem>
+                            <MenuItem value=' '> Evento </MenuItem>
                             {eventoOptions.map((evento) => (
                                 <MenuItem key={evento} value={evento}>
                                     {evento}
