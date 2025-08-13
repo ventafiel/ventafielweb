@@ -4,6 +4,7 @@ export type FormDataType = {
   vatRegistrationNumber?: string
   address?: string
   pais?: string
+  imageUrl?: string
 
   // city: string
   CountryId?: number
