@@ -58,8 +58,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
   const [/*User*/, SetUser] = useState({ sellerId: '', salePersonaName: '' })
   const [TypePlan, SetTypePlan] = useState<String>('')
   const [files, setFiles] = useState<File[]>([])
-
-  const [imagen, setImagen] = useState({})
+  const [imagen, setImagen] = useState<string>('')
 
   // const [TypePlan, SetTypePlan] = useState<String>('')
   const [vendedores, setVendedores] = useState<Array<FormDataType>>([])
@@ -77,7 +76,18 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
     },
     onDrop: (acceptedFiles: File[]) => {
       setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setImagen({ path: '' });
+      setImagen('')
+
+      if (acceptedFiles.length > 0) {
+        const file = acceptedFiles[0]
+        const reader = new FileReader()
+
+        reader.onload = () => {
+          setImagen(reader.result as string)
+        }
+
+        reader.readAsDataURL(file)
+      }
     }
   })
 
@@ -100,7 +110,6 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
   }, [])
 
   useEffect(() => {
-    //TODO: llenar formulario
 
     if (!prospeInfo) {
       setIsdisable(false)
@@ -108,10 +117,10 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
     else {
       setIsdisable(true)
 
+      if (prospeInfo.imageUrl) {
+        setImagen(prospeInfo.imageUrl)
+      }
     }
-
-
-
   }, [prospeInfo])
 
   useEffect(() => {
@@ -183,11 +192,34 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
   const [prospectoError,] = useAtom(prospectoHasError);
 
+
+  const uploadImage = async (file: File): Promise<string | null> => {
+    try {
+      const formData = new FormData()
+
+      formData.append('image', file)
+      
+
+      return imagen
+    } catch (error) {
+      console.error('Error uploading image:', error)
+
+      return null
+    }
+  }
+
   const onSubmit = async (data: FormDataType) => {
     const isValid = await trigger()
 
-
     if (isValid) {
+      let imageUrl = ''
+
+      if (files.length > 0) {
+        const uploadedUrl = await uploadImage(files[0])
+
+        imageUrl = uploadedUrl || ''
+      }
+
       const params = {
         ...data,
         companyName: data.companyName,
@@ -195,8 +227,6 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         address: data.address,
         CountryId: data.paisid,
         CityId: data.ciudadid,
-
-        // city: data.city,
         firstName: data.firstName,
         middleName: data.middleName,
         surName: data.surName,
@@ -207,17 +237,18 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         salesPersonName: vendedores[0]?.nombre ?? '',
         TypePlan: TypePlan == "" ? "Plan Avanzado USD 10,000" : TypePlan,
         daily_transactions: data.daily_transactions,
-        SucursalesAmount: data.SucursalesAmount
+        SucursalesAmount: data.SucursalesAmount,
+        imageUrl: imageUrl 
       }
-
 
       await handlerUpdateOrInsert(params)
 
       if (!prospectoError) {
         handlerCloseUpdate()
         reset()
+        setFiles([])
+        setImagen('')
       }
-
     }
   }
 
@@ -260,7 +291,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
           <StyledBox {...getRootProps({ className: 'dropzone' })}>
             <input {...getInputProps()} />
             {imagen ? (
-              <img src={String(imagen)} alt='Uploaded' />
+              <img src={imagen} alt='Uploaded' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : files.length ? (
               img
             ) : (
@@ -269,6 +300,9 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                 <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
                   <i className='tabler-camera-plus' />
                 </Avatar>
+                <Typography variant='caption' color='textSecondary'>
+                  Haz clic o arrastra una imagen aquí
+                </Typography>
               </div>
             )}
           </StyledBox>
