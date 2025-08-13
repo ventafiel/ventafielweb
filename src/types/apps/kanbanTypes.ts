@@ -9,12 +9,15 @@ export type TaskType = {
   assigned?: { src: string; name: string }[]
   image?: string
   dueDate?: Date
+  phaseId?: number
 }
 
 export type ColumnType = {
   id: number
   title: string
   taskIds: number[]
+  color?: "primary" | "secondary" | "error" | "warning" | "info" | "success"
+  icon?: string
 }
 
 export type KanbanType = {
