@@ -81,3 +81,11 @@ export type CardMultipleProgres={
   datasseller: any
 
 }
+
+export type CardStatsHorizontalWithBorderProps = {
+  title: string
+  stats: number
+  trendNumber: number
+  avatarIcon: string
+  color?: ThemeColor
+}
