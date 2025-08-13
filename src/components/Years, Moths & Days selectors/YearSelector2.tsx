@@ -29,7 +29,6 @@ const YearSelector2 = ({ onYearChange, initialYear = new Date().getFullYear() }:
                 <CustomTextField
                     select
                     id='select-anio'
-                    label='Año'
                     value={anioV}
                     onChange={(e) => {
                         setAnioV(Number(e.target.value))

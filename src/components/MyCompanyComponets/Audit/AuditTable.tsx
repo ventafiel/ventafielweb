@@ -75,7 +75,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-
 // Función para formatear nombres de propiedades
 const formatPropertyName = (property: string): string => {
     return property
@@ -101,12 +100,48 @@ const formatObjectValue = (obj: any, maxLength: number = 50): string => {
     return formatted.substring(0, maxLength) + '...'
 }
 
+// Función para formatear fechas a yyyy-dd-mm
+const formatDate = (dateValue: any): string => {
+    if (!dateValue) return '-'
+
+    try {
+        const date = new Date(dateValue)
+
+        if (isNaN(date.getTime())) return String(dateValue)
+
+        const year = date.getFullYear()
+        const day = String(date.getDate()).padStart(2, '0')
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+
+        return `${year}-${day}-${month}`
+    } catch (error) {
+        return String(dateValue)
+    }
+}
+
+// Función para detectar si un valor es una fecha
+const isDateValue = (value: any, property: string): boolean => {
+    // Verificar si el nombre de la propiedad contiene 'fecha' o 'date'
+    const propertyLower = property.toLowerCase()
+    const isDateProperty = propertyLower.includes('fecha') || propertyLower.includes('date')
+
+    if (!isDateProperty) return false
+
+    // Verificar si el valor puede ser convertido a fecha
+    if (typeof value === 'string' || typeof value === 'number') {
+        const date = new Date(value)
+
+        return !isNaN(date.getTime())
+    }
+
+    return false
+}
+
 // Función para renderizar objetos expandibles
-const ExpandableObjectCell = ({ value }: { value: any, property: string }) => {
+const ExpandableObjectCell = ({ value, property }: { value: any, property: string }) => {
     const [expanded, setExpanded] = useState(false)
 
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-
         // Para otros tipos, usar el manejo original
         let displayValue = value
 
@@ -116,6 +151,8 @@ const ExpandableObjectCell = ({ value }: { value: any, property: string }) => {
             displayValue = value ? 'Sí' : 'No'
         } else if (typeof value === 'number') {
             displayValue = value.toLocaleString()
+        } else if (isDateValue(value, property)) {
+            displayValue = formatDate(value)
         } else if (typeof value === 'string' && value.length > 50) {
             displayValue = value.substring(0, 50) + '...'
         }
@@ -132,7 +169,10 @@ const ExpandableObjectCell = ({ value }: { value: any, property: string }) => {
     }
 
     // Para objetos, mostrar expandible
-    const entries = Object.entries(value)
+    const entries = Object.entries(value).filter(([key]) =>
+        !EXCLUDED_COLUMNS.includes(key.toLowerCase())
+    )
+
     const formatted = formatObjectValue(value, 50)
     const isExpandable = entries.length > 0
 
@@ -174,6 +214,9 @@ const ExpandableObjectCell = ({ value }: { value: any, property: string }) => {
     )
 }
 
+// Columnas a excluir (constante compartida)
+const EXCLUDED_COLUMNS = ['empresaid', 'usuarioid', 'clienteid']
+
 // Función para generar columnas dinámicamente
 const generateDynamicColumns = (data: GenericObject[]): ColumnDef<GenericObjectWithAction, any>[] => {
     if (!data || data.length === 0) {
@@ -187,8 +230,19 @@ const generateDynamicColumns = (data: GenericObject[]): ColumnDef<GenericObjectW
         Object.keys(item).forEach(key => allProperties.add(key))
     })
 
-    // Convertir a array y ordenar alfabéticamente
-    const properties = Array.from(allProperties).sort()
+    // Convertir a array y filtrar columnas excluidas
+    const filteredProperties = Array.from(allProperties)
+        .filter(property => !EXCLUDED_COLUMNS.includes(property.toLowerCase()))
+
+    // Separar ID del resto de propiedades
+    const idProperty = filteredProperties.find(prop => prop.toLowerCase() === 'id')
+
+    const otherProperties = filteredProperties
+        .filter(prop => prop.toLowerCase() !== 'id')
+        .sort()
+
+    // Crear el array final con ID primero, luego el resto ordenado
+    const properties = idProperty ? [idProperty, ...otherProperties] : otherProperties
 
     // Crear columnas dinámicas
     const dynamicColumns: ColumnDef<GenericObjectWithAction, any>[] = [
@@ -237,8 +291,6 @@ const generateDynamicColumns = (data: GenericObject[]): ColumnDef<GenericObjectW
 type AuditTableProps = {
     data?: GenericObject[]
     title?: string
-    showFilters?: boolean
-    showExport?: boolean
     setMes: (value: number) => void
     setYear: (value: number) => void
     mes: number
@@ -248,8 +300,6 @@ type AuditTableProps = {
 const AuditTable = ({
     data = [],
     title = "Tabla Dinámica",
-    showFilters = true,
-    showExport = true,
     mes = 0,
     year = 0,
     setMes,
@@ -374,17 +424,12 @@ const AuditTable = ({
                             </CustomTextField>
                         </div>
                     </div>
-                    {showFilters && (
-                        <div className='flex items-center gap-4'>
-                            <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} initialMonth={mes} />
-                            <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} initialYear={year} />
-                        </div>
-                    )}
-                    {showExport && (
-                        <div className='flex items-center gap-4'>
-                            <Buttonexport data={{ ...tableData }} />
-                        </div>
-                    )}
+                    <div className='flex items-center gap-2'>
+                        <MonthSelector2 onMonthChange={(e) => { setMes(Number(e)) }} initialMonth={mes} />
+                        <YearSelector2 onYearChange={(e) => { setYear(Number(e)) }} initialYear={year} />
+                        <Buttonexport data={{ ...tableData }} />
+                    </div>
+
                 </CardContent>
                 <div className='overflow-x-auto'>
                     <table className={tableStyles.table}>

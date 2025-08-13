@@ -207,7 +207,6 @@ export default function UserViewTab({ params }: { params: any }) {
                             `${filteredSubmodules.find(s => s.submoduloid === currentSubmodule)?.nombre}` :
                             "Selecciona un módulo y submódulo"
                         }
-                        showFilters={true}
                         setMes={(e) => {
                             setMes(Number(e))
                         }}
@@ -216,7 +215,6 @@ export default function UserViewTab({ params }: { params: any }) {
                         }}
                         mes={mes}
                         year={year}
-                        showExport={true}
                     />
 
                 </Grid>

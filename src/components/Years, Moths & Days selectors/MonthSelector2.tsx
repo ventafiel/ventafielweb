@@ -1,5 +1,5 @@
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material'
+import { MenuItem, Typography } from '@mui/material'
 import React, { useState } from 'react'
 
 interface props {
@@ -20,27 +20,30 @@ const MonthSelector2 = ({ onMonthChange, language = 'es', initialMonth = new Dat
 
     return (
         <>
-            <div >
-                <CustomTextField
-                    select
-                    label={language === 'es' ? 'Mes' : language === 'en' ? 'Month' : 'Mois'}
-                    id='select-month'
-                    value={mesV}
-                    fullWidth
-                    onChange={(e) => {
-                        setMesV(e.target.value)
-                        onMonthChange(months.indexOf(e.target.value) + 1)
-                    }}
-                >
-                    <MenuItem value=''>{language === 'es' ? 'Mes' : language === 'en' ? 'Month' : 'Mois'}</MenuItem>
-                    {/* Itera sobre los meses para generar opciones */}
-                    {months.map((month, index) => (
-                        <MenuItem key={index} value={month}>
-                            {month}
-                        </MenuItem>
-                    ))}
-                </CustomTextField>
+            <div className='flex items-center justify-between gap-4'>
+                <div className='flex items-center gap-2'>
+                    <Typography className='hidden sm:block'>{language === 'es' ? 'Mes' : language === 'en' ? 'Month' : 'Mois'}</Typography>
+                    <CustomTextField
+                        select
+                        id='select-month'
+                        value={mesV}
+                        fullWidth
+                        onChange={(e) => {
+                            setMesV(e.target.value)
+                            onMonthChange(months.indexOf(e.target.value) + 1)
+                        }}
+                    >
+                        <MenuItem value=''>{language === 'es' ? 'Mes' : language === 'en' ? 'Month' : 'Mois'}</MenuItem>
+                        {/* Itera sobre los meses para generar opciones */}
+                        {months.map((month, index) => (
+                            <MenuItem key={index} value={month}>
+                                {month}
+                            </MenuItem>
+                        ))}
+                    </CustomTextField>
+                </div>
             </div>
+
         </>
     )
 }
