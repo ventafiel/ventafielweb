@@ -1,0 +1,18 @@
+'use client'
+
+import { EmpresaApI } from '../ApiConfi'
+
+export const GetAuditoria = async params => {
+  try {
+    const response = await fetch(
+      `${EmpresaApI}/Auditoria/GetAudit?submoduloid=${params.submoduloid}&moduloid=${params.moduloid}&usuarioid=${params.usuarioid}&year=${params.year}&month=${params.mes}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
