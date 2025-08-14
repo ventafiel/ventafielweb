@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 
 // Next Imports
 
@@ -217,7 +217,7 @@ const ExpandableObjectCell = ({ value, property }: { value: any, property: strin
 }
 
 // Columnas a excluir (constante compartida)
-const EXCLUDED_COLUMNS = ['empresaid', 'usuarioid', 'clienteid']
+const EXCLUDED_COLUMNS = ['empresaid', 'usuarioid', 'clienteid', 'LocalidadId', 'ServicioId', 'ReservacionId', 'MesaId', 'DisponibilidadId', 'OperadorId']
 
 // Función para generar columnas dinámicamente
 const generateDynamicColumns = (data: GenericObject[]): ColumnDef<GenericObjectWithAction, any>[] => {
@@ -298,6 +298,7 @@ type AuditTableProps = {
     mes: number
     year: number
     setEvento: (value: string) => void
+    tabChange: boolean
 }
 
 const AuditTable = ({
@@ -307,7 +308,8 @@ const AuditTable = ({
     year = 0,
     setMes,
     setYear,
-    setEvento
+    setEvento,
+    tabChange
 }: AuditTableProps) => {
     const [rowSelection, setRowSelection] = useState({})
     const [tableData, setTableData] = useState<GenericObject[]>([])
@@ -316,6 +318,12 @@ const AuditTable = ({
 
     const [selectedEvento, setSelectedEvento] = useState<string>(' ')
 
+    useEffect(() => {
+        if (tabChange) {
+            setEventoOptions([])
+            setSelectedEvento(' ')
+        }
+    }, [tabChange])
 
     // Generar columnas dinámicamente basándose en los datos
     const columns = useMemo<ColumnDef<GenericObjectWithAction, any>[]>(
@@ -354,9 +362,10 @@ const AuditTable = ({
     // Obtener valores únicos de la columna 'evento'
     const [eventoOptions, setEventoOptions] = useState<string[]>([])
 
+
     // Actualizar opciones de evento cuando cambien los datos
-    React.useEffect(() => {
-        const newEventos = new Set(eventoOptions) // Mantener los eventos existentes
+    useEffect(() => {
+        const newEventos = new Set(eventoOptions)
 
         tableData.forEach(item => {
             const eventoKey = Object.keys(item).find(key => key.toLowerCase() === 'evento')
