@@ -64,6 +64,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
   const [rememberMe, setRememberMe] = useState(false)
   const [Type, setType] = useState<LoginType>(initialType)
+  const router = useRouter()
 
   const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
   const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
@@ -119,14 +120,19 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
-          const router = useRouter()
           if (Type === 'p') {
             router.push('/MyCompany')
           } else if (Type === 'c') {
             router.push('/CreditLine/Cliente/Reportes')
           } else {
-            modulos.some((mod: any) => mod.moduloid === 28) && router.push('/CRM')
-            modulos.some((mod: any) => mod.moduloid === 34) && router.push('/AppModule')
+            const hasCRM = Array.isArray(modulos) && modulos.some((mod: any) => mod.moduloid === 28)
+            const hasAppModule = Array.isArray(modulos) && modulos.some((mod: any) => mod.moduloid === 34)
+
+            if (hasCRM) {
+              router.push('/CRM')
+            } else if (hasAppModule) {
+              router.push('/AppModule')
+            }
           }
         } else {
           setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
@@ -153,7 +159,6 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
     }
   }, [alert2])
 
-  const router = useRouter()
 
   useEffect(() => {
     const savedEmail = localStorage.getItem('email')
