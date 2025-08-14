@@ -1,6 +1,8 @@
 'use client'
 
 // React Imports
+import { useState } from 'react'
+import { useDropzone } from 'react-dropzone'
 
 // MUI Imports
 import Dialog from '@mui/material/Dialog'
@@ -8,18 +10,16 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
-import { Alert, MenuItem } from '@mui/material';
+import { Alert, MenuItem, Box, Typography, Grid } from '@mui/material'
 
 // Component Imports
 import DialogCloseButton from '@/components/Reservaciones/Configuracion/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
-import { Grid } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import { useState } from 'react'
 import { CreateServices, UpdateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useAtom } from 'jotai'
 import { serviciosActualizar } from './atom'
@@ -71,6 +71,34 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   });
 
   const [formData, setFormData] = useState<ServiciosTypes>(getInitialData());
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  const onDrop = (acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) {
+      const file = acceptedFiles[0];
+
+      setSelectedImages([file]);
+      
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        setImagePreview(reader.result as string);
+
+      };
+      
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'image/*': ['.jpeg', '.jpg', '.png', '.gif']
+    },
+    multiple: false
+  });
 
   const handlerSubmite = async () => {
     const datosAEnviar = {
@@ -80,16 +108,34 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
 
     try {
       if (initialData.Id > 0) {
+        // Para actualización, podrías querer manejar las imágenes de manera diferente
         await UpdateServices(datosAEnviar);
-        setRefresh(true)
+        setRefresh(true);
         setOpen(false);
         setAlert({ message: 'Servicio actualizado correctamente', severity: 'success' });
       } else {
+        // Para creación, incluyendo imágenes si las hay
+        const formDataToSend = new FormData();
+        
+        // Agregar todos los campos del formulario
+        Object.keys(datosAEnviar).forEach(key => {
+          formDataToSend.append(key, datosAEnviar[key as keyof typeof datosAEnviar]?.toString() || '');
+        });
+        
+        // Agregar imágenes si las hay
+        if (selectedImages.length > 0) {
+          selectedImages.forEach((file, index) => {
+            formDataToSend.append(`imagen_${index}`, file);
+          });
+        }
+
         await CreateServices(datosAEnviar).then((res) => {
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
-            setRefresh(true)
-            setFormData(getInitialData()); // Limpia el formulario después de crear
+            setRefresh(true);
+            setFormData(getInitialData());
+            setSelectedImages([]);
+            setImagePreview(null);
             setOpen(false);
           } else {
             setAlert({ message: res, severity: 'error' });
@@ -103,6 +149,9 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
 
   const handleClose = () => {
     setOpen(false);
+    setSelectedImages([]);
+    setImagePreview(null);
+    setFormData(getInitialData());
   };
 
   setTimeout(() => {
@@ -134,7 +183,7 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
       )}
       <Dialog
         fullWidth
-        maxWidth='md'
+        maxWidth='lg'
         scroll='body'
         open={open}
         onClose={handleClose}
@@ -150,78 +199,133 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
         </DialogTitle>
         <form onSubmit={e => e.preventDefault()}>
           <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
-            <Grid container spacing={12}>
-              <Grid item xs={4}>
-                <CustomTextField
-                  label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombreDelServicio}
-                  variant='outlined'
-                  fullWidth
-                  placeholder={
-                    TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombreDelServicioPlaceholder
-                  }
-                  value={formData.Nombre}
-                  onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
-                />
+            <Grid container spacing={6}>
+              {/* Columna izquierda - Formulario */}
+              <Grid item xs={12} md={7}>
+                <Grid container spacing={4}>
+                  <Grid item xs={12} sm={6}>
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombreDelServicio}
+                      variant='outlined'
+                      fullWidth
+                      placeholder={
+                        TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombreDelServicioPlaceholder
+                      }
+                      value={formData.Nombre}
+                      onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3}>
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempo}
+                      variant='outlined'
+                      fullWidth
+                      placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
+                      value={formData?.Duracion}
+                      onChange={(e) => {
+                        const value = Number(e.target.value);
+                        
+                        if (value >= 0) {
+                          setFormData({ ...formData, Duracion: value });
+                        }
+                      }}
+                      type="number"
+                      inputProps={{ min: 0 }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3}>
+                    <CustomTextField
+                      select
+                      label="Unidad"
+                      variant="outlined"
+                      fullWidth
+                      value={formData?.Unidad}
+                      onChange={(e) => setFormData({ ...formData, Unidad: e.target.value as UnidadTiempo })}
+                    >
+                      <MenuItem value="año">Año</MenuItem>
+                      <MenuItem value="Meses">Meses</MenuItem>
+                      <MenuItem value="semanas">Semanas</MenuItem>
+                      <MenuItem value="dias">Días</MenuItem>
+                      <MenuItem value="horas">Horas</MenuItem>
+                      <MenuItem value="minutos">Minutos</MenuItem>
+                    </CustomTextField>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio}
+                      variant='outlined'
+                      fullWidth
+                      placeholder='$500'
+                      value={formData.Precio}
+                      onChange={e => setFormData({ ...formData, Precio: Number(e.target.value) })}
+                      type="number"
+                      inputProps={{ min: 0 }}
+                    />
+                  </Grid>
+                  <Grid item xs={12}>
+                    <CustomTextField
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion}
+                      variant='outlined'
+                      multiline
+                      rows={4}
+                      fullWidth
+                      placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcionPlaceholder}
+                      value={formData.Descripcion}
+                      onChange={e => setFormData({ ...formData, Descripcion: e.target.value })}
+                    />
+                  </Grid>
+                </Grid>
               </Grid>
-              <Grid item xs={4}>
-                <CustomTextField
-                  label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempo}
-                  variant='outlined'
-                  fullWidth
-                  placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
-                  value={formData?.Duracion}
-                  onChange={(e) => {
-                    const value = Number(e.target.value);
-
-                    if (value >= 0) {
-                      setFormData({ ...formData, Duracion: value });  // para que no se pueda poner un valor negativo
-                    }
-                  }}
-                  type="number"
-                  inputProps={{ min: 0 }}
-                />
-              </Grid>
-
-              <Grid item xs={4}>
-                <CustomTextField
-                  select
-                  label="Unidad"
-                  variant="outlined"
-                  fullWidth
-                  value={formData?.Unidad}
-                  onChange={(e) => setFormData({ ...formData, Unidad: e.target.value as UnidadTiempo })}
-                >
-                  <MenuItem value="año">Año</MenuItem>
-                  <MenuItem value="Meses">Meses</MenuItem>
-                  <MenuItem value="semanas">Semanas</MenuItem>
-                  <MenuItem value="dias">Dias</MenuItem>
-                  <MenuItem value="horas">Horas</MenuItem>
-                  <MenuItem value="minutos">Minutos</MenuItem>
-                </CustomTextField>
-              </Grid>
-              <Grid item xs={4}>
-                <CustomTextField
-                  label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.precio}
-                  variant='outlined'
-                  fullWidth
-                  placeholder='$500'
-                  value={formData.Precio}
-                  onChange={e => setFormData({ ...formData, Precio: Number(e.target.value) })}
-                />
-              </Grid>
-            </Grid>
-            <Grid container spacing={12}>
-              <Grid item xs={12}>
-                <CustomTextField
-                  label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion}
-                  variant='outlined'
-                  multiline
-                  rows={4}
-                  fullWidth
-                  placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcionPlaceholder}
-                  value={formData.Descripcion}
-                  onChange={e => setFormData({ ...formData, Descripcion: e.target.value })}
-                />
+              
+              {/* Columna derecha - Upload de imagen */}
+              <Grid item xs={12} md={5}>
+                <Box className="flex flex-col items-center gap-4">
+                  <Typography variant="h6" className="text-center">
+                  </Typography>
+                  
+                  <Box
+                    {...getRootProps()}
+                    className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors min-h-[255px] w-full flex flex-col items-center justify-center ${
+                      isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                  >
+                    <input {...getInputProps()} />
+                    
+                    {imagePreview ? (
+                      <Box className="relative">
+                        <img 
+                          src={imagePreview} 
+                          alt="Preview" 
+                          className="max-w-full max-h-32 object-contain rounded"
+                        />
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setImagePreview(null);
+                            setSelectedImages([]);
+                          }}
+                          className="mt-2"
+                        >
+                          Remover
+                        </Button>
+                      </Box>
+                    ) : (
+                      <Box className="flex flex-col items-center gap-2">
+                        <Box className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                          <i className="tabler-upload text-gray-400 text-xl" />
+                        </Box>
+                        <Typography variant="body2" className="text-gray-600">
+                          {isDragActive ? 'Suelta la imagen aquí' : 'Arrastra una imagen o haz clic'}
+                        </Typography>
+                        <Button variant="outlined" size="small">
+                          Buscar Archivo
+                        </Button>
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
               </Grid>
             </Grid>
           </DialogContent>
