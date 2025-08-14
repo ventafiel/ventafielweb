@@ -101,35 +101,29 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
   });
 
   const handlerSubmite = async () => {
-    const datosAEnviar = {
+    const datosAEnviar: ServiciosTypes = {
       ...formData,
       Unidad: formData.Unidad,
     };
 
     try {
+
+      if (selectedImages.length > 0) {
+        const uploadedUrl = await UploadFile(selectedImages)
+
+        if (uploadedUrl) {
+          datosAEnviar.imagenUrl = uploadedUrl as string
+        }
+      }
+
       if (initialData.Id > 0) {
-        // Para actualización, podrías querer manejar las imágenes de manera diferente
-        await UpdateServices(datosAEnviar);
+        await UpdateServices(datosAEnviar as any);
         setRefresh(true);
         setOpen(false);
         setAlert({ message: 'Servicio actualizado correctamente', severity: 'success' });
       } else {
-        // Para creación, incluyendo imágenes si las hay
-        const formDataToSend = new FormData();
         
-        // Agregar todos los campos del formulario
-        Object.keys(datosAEnviar).forEach(key => {
-          formDataToSend.append(key, datosAEnviar[key as keyof typeof datosAEnviar]?.toString() || '');
-        });
-        
-        // Agregar imágenes si las hay
-        if (selectedImages.length > 0) {
-          selectedImages.forEach((file, index) => {
-            formDataToSend.append(`imagen_${index}`, file);
-          });
-        }
-
-        await CreateServices(datosAEnviar).then((res) => {
+        await CreateServices(datosAEnviar as any).then((res) => {
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
             setRefresh(true);
@@ -146,6 +140,27 @@ const DialogCrearServicio = ({ open, setOpen, data }: RoleDialogProps) => {
       console.error(error);
     }
   };
+
+
+  const UploadFile = async (files: File[]) => {
+    if (files.length > 0 && files.length === 1) {
+      const file = files[0]
+
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+      const { url } = res
+
+      return url
+    }
+  }
 
   const handleClose = () => {
     setOpen(false);

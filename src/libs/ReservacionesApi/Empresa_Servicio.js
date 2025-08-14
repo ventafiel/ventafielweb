@@ -51,7 +51,8 @@ export const CreateServices = async params => {
         duracion: params.Duracion,
         fechaCreacion: new Date(),
         precio: params.Precio,
-        unidad: params.Unidad
+        unidad: params.Unidad,
+        imagenUrl: params.imagenUrl
       })
     })
 
@@ -76,7 +77,8 @@ export const UpdateServices = async params => {
         duracion: params.Duracion,
         unidad: params.Unidad,
         fechaCreacion: new Date(),
-        precio: params.Precio
+        precio: params.Precio,
+        imagenUrl: params.imagenUrl
       })
     })
   } catch (error) {
