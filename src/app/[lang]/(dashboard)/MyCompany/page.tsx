@@ -13,6 +13,7 @@ import FormApp from '@/components/MyCompanyComponets/FormApp'
 // import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
 
 import { useTour } from '@reactour/tour'
+import UserViewTab from '@/components/MyCompanyComponets/Audit/Navigation';
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -66,6 +67,8 @@ export default function MyCompany() {
   const { setCurrentStep } = useTour()
   const [value, setValue] = useState(0)
 
+  const params = useParams()
+
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue)
   }
@@ -110,6 +113,14 @@ export default function MyCompany() {
               setCurrentStep(9)
             }}
           />
+          <Tab
+            label='Auditoria'
+            {...a11yProps(5)}
+            className='step-9'
+            onClick={() => {
+              setCurrentStep(9)
+            }}
+          />
         </Tabs>
 
       </Box>
@@ -127,6 +138,9 @@ export default function MyCompany() {
       </CustomTabPanel>
       <CustomTabPanel value={value} index={3}>
         <KeysCompany params={useParams()} />
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={4}>
+        <UserViewTab params={params} />
       </CustomTabPanel>
     </div>
   )
