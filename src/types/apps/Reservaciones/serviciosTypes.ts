@@ -9,4 +9,5 @@ export type ServiciosTypes = {
   Unidad: string
   FechaCreacion: string
   Precio: number
+  imagenUrl?: string
 }
