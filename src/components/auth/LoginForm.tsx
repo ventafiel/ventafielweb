@@ -95,16 +95,18 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
     if (params.tipo === 'v') {
       setLoading(true)
       const status = await ValidateStatus(params.user)
-      setLoading(false)
-      if (status !== 'Activo') return
+      if (status !== 'Activo') {
+        setLoading(false)
+        return
+      }
       await LoginUserAgaintServer()
     } else {
+      setLoading(true)
       await LoginUserAgaintServer()
     }
 
     async function LoginUserAgaintServer() {
       try {
-        setLoading(true)
         const AuthRequest = await AuthLogin(params)
 
         if (AuthRequest.statuscode == 200) {
@@ -136,9 +138,9 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
           }
         } else {
           setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
+          setLoading(false)
         }
       } catch (e) {
-      } finally {
         setLoading(false)
       }
     }
@@ -177,6 +179,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
+    if (loading) return
 
     if (rememberMe) {
       localStorage.setItem('email', email)
@@ -344,7 +347,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
                   </Typography>
                 </a>
               </div>
-              <LoadingButton loading={loading} fullWidth type='submit' variant='contained'>
+              <LoadingButton loading={loading} disabled={loading} fullWidth type='submit' variant='contained'>
                 Login
               </LoadingButton>
             </form>
