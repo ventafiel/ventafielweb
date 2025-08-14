@@ -1,7 +1,9 @@
 import * as React from 'react';
-import { styled } from '@mui/material/styles';
+
+// import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
-import Paper from '@mui/material/Paper';
+
+// import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
@@ -13,16 +15,16 @@ import OpenNewDrawerForCreationButton from '@/components/OpenNewDrawerForCreatio
 
 // import { useParams } from 'next/navigation';
 
-const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: '#fff',
-  ...theme.typography.body2,
-  padding: theme.spacing(1),
-  textAlign: 'center',
-  color: (theme.vars ?? theme).palette.text.secondary,
-  ...theme.applyStyles('dark', {
-    backgroundColor: '#1A2027',
-  }),
-}));
+// const Item = styled(Paper)(({ theme }) => ({
+//   backgroundColor: '#fff',
+//   ...theme.typography.body2,
+//   padding: theme.spacing(1),
+//   textAlign: 'center',
+//   color: (theme.vars ?? theme).palette.text.secondary,
+//   ...theme.applyStyles('dark', {
+//     backgroundColor: '#1A2027',
+//   }),
+// }));
 
 
 type props = {
@@ -78,27 +80,27 @@ const KanbanFilters = ({ handleSellerSelected, onYearChanged, onGlobalSearchChan
         }}
       >
          <Grid item xs={2.3} >
-          <Item>
+         
             <YearSelector /*label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]}*/ setYear={onYearChange} />
-          </Item>
+          
         </Grid>
         <Grid item xs={4.56} >
 
         </Grid>
         <Grid item xs={2.33}>
-          <Item>
+          
             <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} />
-          </Item>
+          
         </Grid>
         <Grid item xs={2.31}>
-          <Item>
+         
             <GlobalSearcher onChange={(value) => HandleSearchChange(value)} />
-          </Item>
+          
         </Grid>
           <Grid item xs={0.5}>
-          <Item>
+          
             <OpenNewDrawerForCreationButton onClick={(isOpen) => HandleDrawerOpen(isOpen)} />
-          </Item>
+          
         </Grid>
       </Grid>
     </Box>

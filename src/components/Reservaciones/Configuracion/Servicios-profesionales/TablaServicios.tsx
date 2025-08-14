@@ -278,12 +278,12 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
 
-            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_SERVICIO}>
+            {/* <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_SERVICIO}> */}
               <ButtonCrear
                 buttonTitle={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear}
                 tipoNegocio={'servicios-profesionales'}
               />
-            </AccionPermisoWrapper>
+            {/* </AccionPermisoWrapper> */}
           </div>
         </div>
         <div className='overflow-x-auto'>

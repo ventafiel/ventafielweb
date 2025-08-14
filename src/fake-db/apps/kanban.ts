@@ -1,51 +1,71 @@
 import type { KanbanType } from '@/types/apps/kanbanTypes'
 
+// "primary" | "secondary" | "error" | "warning" | "info" | "success"
+
 export const db: KanbanType = {
   columns: [
     {
       id: 1,
       title: 'Nueva',
-      taskIds: []
+      taskIds: [],
+      color: 'secondary',
+      icon: 'tabler-plus'
     },
     {
       id: 2,
       title: 'Presentación',
-      taskIds: []
+      taskIds: [],
+      color: 'warning',
+      icon: 'tabler-presentation'
     },
     {
       id: 3,
       title: 'Cotización',
-      taskIds: []
+      taskIds: [],
+      color: 'info',
+      icon: 'tabler-file-invoice'
     },
     {
       id: 4,
       title: 'Propuesta',
-      taskIds: []
+      taskIds: [],
+      color: 'primary',
+      icon: 'tabler-presentation-analytics'
     },
     {
       id: 5,
       title: 'En el cliente',
-      taskIds: []
+      taskIds: [],
+      color: 'info',
+      icon: 'tabler-user-cog'
     },
     {
       id: 6,
       title: 'Ganadas',
-      taskIds: []
+      taskIds: [],
+      color: 'success',
+      icon: 'tabler-progress-check'
     },
     {
       id: 7,
-      title: 'Firmado y Cerrado',
-      taskIds: []
+      title: 'Firmado',
+      taskIds: [],
+      color: 'primary',
+      icon: 'tabler-certificate'
     },
     {
       id: 8,
       title: 'Perdida',
-      taskIds: []
+      taskIds: [],
+      color: 'error',
+      icon: 'tabler-x'
     },
     {
       id: 9,
-      title: 'En Producción y Autorización de Pago',
-      taskIds: []
+      title: 'Producción',
+      taskIds: [],
+      color: 'info',
+      icon: 'tabler-thumb-up'
     }
   ],
 

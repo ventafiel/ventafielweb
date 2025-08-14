@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 // Third-party imports
 // import { useDragAndDrop } from '@formkit/drag-and-drop/react'
 // import { animations } from '@formkit/drag-and-drop'
+import { Card, CardContent } from '@mui/material'
 
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -27,7 +28,7 @@ import KanbanDrawer from './KanbanDrawer'
 import DragDropInfo from './DragDropInfo'
 import KanbanFilters from './KanbanFilters'
 
-// import KanbanCards from './KanbanCards'
+import KanbanCards from './KanbanCards'
 
 // import DebugInfo from './DebugInfo'
 
@@ -37,6 +38,7 @@ import KanbanFilters from './KanbanFilters'
 // api requests import
 import type { TaskType } from '../../../types/apps/kanbanTypes';
 import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
+
 
 
 type NegotiationType = {
@@ -116,7 +118,9 @@ const KanbanBoard = () => {
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>([])
-  const [KanbanData, setKanbanData] = useState<KanbanType>({columns: [], tasks: []})
+
+  // const [negotiationsToTasksFixed, setNegotiationsToTasksFixed] = useState<TaskType[]>([])
+  const [KanbanData, setKanbanData] = useState<KanbanType>({ columns: [], tasks: [] })
   const [lastCardDrag, setLastCardDrag] = useState<any>(null)
   const [lastColumnDrag /*, setLastColumnDrag*/] = useState<any>(null)
   const [negotiationList, setNegotiationList] = useState<NegotiationType[]>([])
@@ -171,7 +175,7 @@ const KanbanBoard = () => {
   // }, [KanbanData])
 
   useEffect(() => {
-    
+
     setKanbanToInitialState();
 
     const negotiation = negotiationList
@@ -214,26 +218,26 @@ const KanbanBoard = () => {
 
     // console.log("Filtered Negotiation List:", negotiationFiltered);
 
-     
-     setNegotiationListFiltered(negotiationFiltered);
 
-  },[selectedSellerId, selectedYear, globalSearchValue])
+    setNegotiationListFiltered(negotiationFiltered);
+
+  }, [selectedSellerId, selectedYear, globalSearchValue])
 
   useEffect(() => {
     setNewKanbanData(negotiationListFiltered);
-  },[negotiationListFiltered])
+  }, [negotiationListFiltered])
 
   const setKanbanToInitialState = () => {
     setColumns(kanbanStore.columns);
-      setNegotiationsToTasks([]);
-      setKanbanData({columns: [], tasks: []})
+    setNegotiationsToTasks([]);
+    setKanbanData({ columns: [], tasks: [] })
   }
 
   const setNewKanbanData = (negotiationFiltered: NegotiationType[]) => {
-     //setNegotiationList(negotiationFiltered);
-      fn_setColumns(negotiationFiltered);
-      fn_setNegotiationsToTasks(negotiationFiltered);
-      fn_setKanbanData();
+    //setNegotiationList(negotiationFiltered);
+    fn_setColumns(negotiationFiltered);
+    fn_setNegotiationsToTasks(negotiationFiltered);
+    fn_setKanbanData();
   }
 
   // useEffect(() => {
@@ -290,10 +294,19 @@ const KanbanBoard = () => {
           { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName },
 
         ],
-        dueDate: new Date(negotiation.finalDate)
+        dueDate: new Date(negotiation.finalDate),
+        phaseId: negotiation.phaseId
       }
 
       // setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
+
+      // setNegotiationsToTasksFixed(prevState => {
+      //   if (!prevState?.some(task => task.id === NewTask.id)) {
+      //     return [...(prevState ?? []), NewTask]
+      //   }
+
+      //   return prevState;
+      // })
 
       setNegotiationsToTasks(prevState => {
         if (!prevState?.some(task => task.id === NewTask.id)) {
@@ -381,67 +394,79 @@ const KanbanBoard = () => {
   };
 
   const handleSellerSelected = (selectedSellerId: string) => {
-    
+
     // console.log("Selected Seller ID:", selectedSellerId);
     setSelectedSellerId(selectedSellerId);
   }
 
   const onYearChanged = (newYear: number) => {
-    
+
     // console.log("New Year Selected:", newYear);
     setSelectedYear(newYear);
   }
 
   const onGlobalSearchChanged = (value: (string | number)) => {
-    
+
     // console.log("Global Search Value Changed:", value);
     setGlobalSearchValue(value);
   }
 
   const onDrawerOpened = (isOpen: boolean) => {
-    
+
     // console.log("Drawer Opened:", isOpen);
     setDrawerOpen(isOpen);
   }
 
   return (
     <>
-      <KanbanFilters handleSellerSelected={handleSellerSelected} onYearChanged={onYearChanged} onGlobalSearchChanged={onGlobalSearchChanged} onDrawerOpened={onDrawerOpened} />
-      {/* <KanbanCards /> */}
-      <div className='flex items-start gap-6'>
-        <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6'>
-          {columns.map(column => (
-            <SimpleKanbanList
-              key={column.id}
-              dispatch={dispatch}
-              column={column}
-              store={kanbanStore}
-              setDrawerOpen={setDrawerOpen}
-              columns={columns}
-              setColumns={setColumns}
-              currentTask={currentTask}
-              onCardDragDrop={handleCardDragDrop}
-              tasks={
-                column.taskIds
-                  .map(taskId => KanbanData?.tasks?.find(task => task.id === taskId) as TaskType
+      <Card>
+        <CardContent>
+          <KanbanCards columns={columns} tasks={KanbanData?.tasks} />
+        </CardContent>
+      </Card>
+      <br />
+      <Card>
+        <CardContent>
+          <KanbanFilters handleSellerSelected={handleSellerSelected} onYearChanged={onYearChanged} onGlobalSearchChanged={onGlobalSearchChanged} onDrawerOpened={onDrawerOpened} />
+
+          <br />
+
+          <div className='flex items-start gap-6'>
+            <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6'>
+              {columns.map(column => (
+                <SimpleKanbanList
+                  key={column.id}
+                  dispatch={dispatch}
+                  column={column}
+                  store={kanbanStore}
+                  setDrawerOpen={setDrawerOpen}
+                  columns={columns}
+                  setColumns={setColumns}
+                  currentTask={currentTask}
+                  onCardDragDrop={handleCardDragDrop}
+                  tasks={
+                    column.taskIds
+                      .map(taskId => KanbanData?.tasks?.find(task => task.id === taskId) as TaskType
                     /*|| kanbanStore.tasks.find(task => task.id === taskId) as TaskType*/)
-                  .filter((task): task is TaskType => task !== undefined) //.slice(0,10)
-              }
-            />
-          ))}
-        </div>
-        <NewColumn addNewColumn={addNewColumn} />
-        {/*currentTask &&*/ drawerOpen && (
-          <KanbanDrawer
-            task={currentTask ?? {id: 0, title: '', description: ''}}
-            drawerOpen={drawerOpen}
-            setDrawerOpen={setDrawerOpen}
-            dispatch={dispatch}
-            columns={columns}
-            setColumns={setColumns}
-          />
-        )}
-      </div>
+                      .filter((task): task is TaskType => task !== undefined) //.slice(0,10)
+                  }
+                />
+              ))}
+            </div>
+            <NewColumn addNewColumn={addNewColumn} />
+            {/*currentTask &&*/ drawerOpen && (
+              <KanbanDrawer
+                task={currentTask ?? { id: 0, title: '', description: '' }}
+                drawerOpen={drawerOpen}
+                setDrawerOpen={setDrawerOpen}
+                dispatch={dispatch}
+                columns={columns}
+                setColumns={setColumns}
+              />
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Componente para mostrar información del drag and drop */}
       <DragDropInfo
