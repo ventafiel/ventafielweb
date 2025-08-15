@@ -277,10 +277,31 @@ function EditProductos() {
 
       // SetUpFile('none')
     },
-    onDropRejected: () => {
-      //   toast.error('You can only upload 2 files & maximum size of 2 MB.', {
-      //     autoClose: 3000
-      //   })
+    onDropRejected: (rejectedFiles) => {
+      rejectedFiles.forEach((file) => {
+        file.errors.forEach((error) => {
+          if (error.code === 'file-too-large') {
+            setAlert({ 
+              severity: 'error', 
+              message: 'La imagen es muy pesada.' 
+            })
+          } else if (error.code === 'file-invalid-type') {
+            setAlert({ 
+              severity: 'error', 
+              message: 'Formato de archivo no válido. Solo se permiten imágenes PNG, JPG, JPEG y GIF.' 
+            })
+          } else if (error.code === 'too-many-files') {
+            setAlert({ 
+              severity: 'error', 
+              message: 'Solo se permite subir una imagen a la vez.' 
+            })
+          }
+        })
+      })
+      
+      setTimeout(() => {
+        setAlert(null)
+      }, 5000)
     }
   })
 
