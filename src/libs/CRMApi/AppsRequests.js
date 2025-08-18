@@ -241,3 +241,19 @@ export const GetAppInformation = async params => {
     throw new Error(error)
   }
 }
+
+export const GetAppStatusStatistics = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetAppStatusStatistics`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
