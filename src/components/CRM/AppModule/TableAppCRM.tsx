@@ -63,7 +63,7 @@ import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 
 // import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
-import { GetAppInformation, GetAppsList } from '@/libs/CRMApi/AppsRequests'
+import { GetAppInformation, GetAppsList, GetAppStatusStatistics } from '@/libs/CRMApi/AppsRequests'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
@@ -79,11 +79,12 @@ import CustomAvatar from '@/@core/components/mui/Avatar';
 // import { updateCards } from '@/components/Tutorial/atom';
 // import { useAtom } from 'jotai';
 // import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
-import type { AppCRMTypes, AppCRMDetailTypes } from '../../../types/apps/CRM/AppCRMTypes';
+import { type AppCRMTypes, type AppCRMDetailTypes, initialDataToEdit } from '../../../types/apps/CRM/AppCRMTypes';
 import NewAppDialog from './DialogCreation/AppDialogCreation';
 import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
 import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
 import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
+import AppStatusGrid from './AppStatusGrid';
 import { /*atom,*/ useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes';
@@ -112,52 +113,6 @@ type AppCRMTypesWithAction = AppCRMTypes & {
 
 };
 
-const initialDataToEdit: AppCRMTypes | undefined = {
-    id: 0,
-    empresaid: 0,
-    appName: "",
-    appRNC: "",
-    clientName: "",
-    appStatus: 0,
-    creationDate: new Date(),
-    updatedDate: new Date(),
-    updated: false,
-    isEneabled: false,
-    appDetails: [],
-    creator: {
-        name: "",
-        photo: ""
-    },
-    creatorId: 0,
-    creatorName: "",
-    creatorPhoto: "",
-    responsible: {
-        name: "",
-        photo: ""
-    },
-    responsibleId: 0,
-    responsibleName: "",
-    responsiblePhoto: "",
-    seller: {
-        name: "",
-        photo: "",
-        SellerId: 0,
-        CellType: 0,
-        email: "",
-        phone: ""
-    },
-    sellerName: "",
-    sellerPhoto: "",
-    sellerCellType: 0,
-    sellerPhonenumber: "",
-    empresaUserEmail: "",
-    SellerId: 0,
-    lastStausUpdatedDate: new Date(),
-    prospectCode: "",
-    internalCategory: 0,
-    DaysSinceItsCreation: "",
-    DaysSinceStatusChanged: "",
-}
 
 type DateDiferences = {
     Difference_In_Days: number
@@ -220,6 +175,7 @@ const TableAppCRM = () => {
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
     const [data, setData] = useState<Array<AppCRMTypes>>([]);
+    const [cardStatistics, setCardStatistics] = useState<any>(null);
 
     // const [openGenerar, setOpenGenerar] = useState<boolean>(false);
     const [openNuevo, setOpenNuevo] = useState<boolean>(false);
@@ -279,6 +235,16 @@ const TableAppCRM = () => {
         })
     }
 
+    const CallGetAppStatusStatistics = async () => {
+        try {
+            const statistics = await GetAppStatusStatistics();
+
+            setCardStatistics(statistics);
+        } catch (error) {
+            console.error('Error loading app status statistics:', error);
+        }
+    }
+
 
 
 
@@ -292,6 +258,26 @@ const TableAppCRM = () => {
 
         // setData(appListFiltered)
     }, [AppStatus, MonthFilter, YearFilter, CreatorId, ResponsibleId])
+
+
+    useEffect(() => {
+        CallGetAppStatusStatistics();
+    }, []);
+
+    // Mapear datos de estadísticas del backend al formato de counts para los cards
+    const cardCounts = useMemo(() => {
+        if (!cardStatistics) return undefined;
+
+        return {
+            sinIniciar: cardStatistics.sinIniciar || 0,
+            enDiseno: cardStatistics.enDiseno || 0,
+            enPersonalizacion: cardStatistics.enPersonalizacion || 0,
+            pruebaGoogleIos: cardStatistics.prueba_Google_Ios || 0,
+            produccionGoogle: cardStatistics.produccion_google || 0,
+            produccionIos: cardStatistics.produccion_Ios || 0,
+            produccionGoogleIos: cardStatistics.produccion_Google_Ios || 0
+        };
+    }, [cardStatistics]);
 
 
     // const handleNuevoOpen = (WhatIsThisFor: number = 0) => {
@@ -309,6 +295,7 @@ const TableAppCRM = () => {
         const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
         CallGetAppsList(AppStatus, MonthAndYear);
+        CallGetAppStatusStatistics(); // Actualizar estadísticas también
         setOpenNuevo(isOpen)
 
     }
@@ -1042,9 +1029,20 @@ const TableAppCRM = () => {
         setOpenClientCreation(val)
     }
 
+
+
     return (
         <div>
-
+            {/* Dashboard de Estados de Aplicaciones */}
+            <Card sx={{ mb: 3 }}>
+                <CardContent>
+                    <Typography variant="h5" fontWeight={600} color="text.primary" mb={3}>
+                        📊 Estados de Aplicaciones
+                    </Typography>
+                                        <AppStatusGrid counts={cardCounts}/>
+                </CardContent>
+            </Card>
+            
             {/* Contenido de la Tabla */}
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>

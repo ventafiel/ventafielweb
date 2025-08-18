@@ -314,3 +314,50 @@ export const ValidationErrorsAtom = atomWithReset({
     ProductType: '',
     ReservationType: ''
 })
+
+export const initialDataToEdit: AppCRMTypes | undefined = {
+    id: 0,
+    empresaid: 0,
+    appName: "",
+    appRNC: "",
+    clientName: "",
+    appStatus: 0,
+    creationDate: new Date(),
+    updatedDate: new Date(),
+    updated: false,
+    isEneabled: false,
+    appDetails: [],
+    creator: {
+        name: "",
+        photo: ""
+    },
+    creatorId: 0,
+    creatorName: "",
+    creatorPhoto: "",
+    responsible: {
+        name: "",
+        photo: ""
+    },
+    responsibleId: 0,
+    responsibleName: "",
+    responsiblePhoto: "",
+    seller: {
+        name: "",
+        photo: "",
+        SellerId: 0,
+        CellType: 0,
+        email: "",
+        phone: ""
+    },
+    sellerName: "",
+    sellerPhoto: "",
+    sellerCellType: 0,
+    sellerPhonenumber: "",
+    empresaUserEmail: "",
+    SellerId: 0,
+    lastStausUpdatedDate: new Date(),
+    prospectCode: "",
+    internalCategory: 0,
+    DaysSinceItsCreation: "",
+    DaysSinceStatusChanged: "",
+}
