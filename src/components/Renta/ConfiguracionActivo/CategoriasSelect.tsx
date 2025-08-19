@@ -320,7 +320,7 @@ const CategoriasPage: React.FC = () => {
     setIsEditing(true)
 
     try {
-      await ActivoCategoriaUpdate(categoria.id, empresaId, categoria.nombre, categoria.descripcion)
+      await ActivoCategoriaUpdate(categoria.id, empresaId, categoria.nombre, categoria.descripcion, valor.usuarioid)
       setCategorias(prev =>
         prev.map(cat =>
           cat.id === categoria.id ? { ...cat, nombre: categoria.nombre, descripcion: categoria.descripcion } : cat

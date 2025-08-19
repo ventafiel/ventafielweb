@@ -104,7 +104,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
   const handleDeleteActivo = async (id: number) => {
     try {
-      await DeleteActivosById(id)
+      await DeleteActivosById({ id, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
       setActivos((prev) => prev.filter((activo) => activo.id !== id))
       setTotalActivos((prev) => prev - 1)
     } catch (err) {
@@ -143,7 +143,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     }
 
     try {
-      await PutActivoUpdate(updateParams)
+      await PutActivoUpdate({ ...updateParams, usuarioid: valor.usuarioid })
 
       const updatedActivo: Activo = {
         ...activo,
@@ -213,7 +213,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         imagenUrl: params.imagenUrl,
       }
 
-      await PutActivoUpdate(updateParams)
+      await PutActivoUpdate({ ...updateParams, usuarioid: valor.usuarioid })
 
       const updatedActivo: Activo = {
         id: params.id,

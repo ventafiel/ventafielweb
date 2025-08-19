@@ -18,30 +18,30 @@ interface Props {
   onClose: () => void;
   Refrescardata: () => void;
   editData?: ActivoCreateRequest | null;
-  isEditing?: boolean; 
+  isEditing?: boolean;
 }
 
 type ActivoCreateRequest = {
-  id?: number; 
+  id?: number;
   activoId: number;
   clienteId: number;
   empresaId: number;
-  fecha: string; 
+  fecha: string;
   monto: number;
   descuento: number;
   desde: string;
   hasta: string;
   factura: string;
-  status: number; 
+  status: number;
   notes: string;
 };
 
-const DialogCreateActivo: React.FC<Props> = ({ 
-  open, 
-  onClose, 
-  Refrescardata, 
-  editData = null, 
-  isEditing = false 
+const DialogCreateActivo: React.FC<Props> = ({
+  open,
+  onClose,
+  Refrescardata,
+  editData = null,
+  isEditing = false
 }) => {
   const getInitialFormData = () => {
     if (editData) {
@@ -53,8 +53,8 @@ const DialogCreateActivo: React.FC<Props> = ({
     }
 
     return {
-      activoId: 146,  
-      clienteId: Values.clienteId, 
+      activoId: 146,
+      clienteId: Values.clienteId,
       empresaId: Values.empresaId,
       fecha: new Date().toISOString(),
       monto: 0,
@@ -68,6 +68,8 @@ const DialogCreateActivo: React.FC<Props> = ({
   };
 
   const [formData, setFormData] = useState<ActivoCreateRequest>(getInitialFormData());
+
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // Actualizar formData cuando editData cambie
   useEffect(() => {
@@ -106,24 +108,24 @@ const DialogCreateActivo: React.FC<Props> = ({
   const handleSave = async () => {
     try {
       if (isEditing && formData.id) {
-    
+
         const { id, ...dataToUpdate } = formData;
 
-        await UpdateOrder(id, dataToUpdate);
+        await UpdateOrder(id, { ...dataToUpdate, usuarioid: valor.usuarioid });
       } else {
-      
+
         await CreateOrder(formData);
       }
 
       Refrescardata();
-      onClose(); 
+      onClose();
     } catch (error) {
       console.error('Error al guardar:', error);
     }
   };
 
   const handleClose = () => {
-   
+
     if (!isEditing) {
       setFormData(getInitialFormData());
     }
@@ -136,7 +138,7 @@ const DialogCreateActivo: React.FC<Props> = ({
       <DialogTitle>{isEditing ? 'Editar Activo' : 'Crear Activo'}</DialogTitle>
       <DialogContent>
         <Grid container spacing={2} mt={1}>
-         
+
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
@@ -218,7 +220,7 @@ const DialogCreateActivo: React.FC<Props> = ({
               <MenuItem value={3}>PROCESO</MenuItem>
               <MenuItem value={4}>CANCELADA</MenuItem>
               <MenuItem value={5}>TERMINADA</MenuItem>
-              
+
             </TextField>
           </Grid>
 

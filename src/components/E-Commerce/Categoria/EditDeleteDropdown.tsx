@@ -47,6 +47,7 @@ const EditDeleteDropdown = ({
   // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // Refs
   const anchorRef = useRef<HTMLButtonElement>(null)
@@ -69,7 +70,8 @@ const EditDeleteDropdown = ({
   const handleEliminar = () => {
     const params = {
       empresaId: data?.empresaId,
-      id: data?.id
+      id: data?.id,
+      usuarioid: valor.usuarioid
     }
 
     DeleteCategory(params)

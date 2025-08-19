@@ -10,7 +10,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@/configs/i18n'
 import type { Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import moment from 'moment'
-import { CreateDisponibilidad,UpdateDisponibilidad} from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { CreateDisponibilidad, UpdateDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 
 type OperariosData = {
   Horarios: Horarios
@@ -66,13 +66,13 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
 
 
 
-const formatTimeToDateTime: FormatTimeToDateTime = (timeString) => {
-  if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
-  const date: string = moment().format('YYYY-MM-DD'); // Usa la fecha actual
-  const time: string = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
+    const formatTimeToDateTime: FormatTimeToDateTime = (timeString) => {
+      if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
+      const date: string = moment().format('YYYY-MM-DD'); // Usa la fecha actual
+      const time: string = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
 
-  return `${date} ${time}`; // Combina fecha y hora
-};
+      return `${date} ${time}`; // Combina fecha y hora
+    };
 
     const formattedHorarios = {
       HoraInicio_Lunes: DataDisponibilidad.Lunes ? formatTimeToDateTime(DataHorario.HoraInicio_Lunes) : `${today} 00:00:00`,
@@ -92,7 +92,7 @@ const formatTimeToDateTime: FormatTimeToDateTime = (timeString) => {
     }
 
     if (disponibilidad) {
-      await UpdateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad)
+      await UpdateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid)
     } else {
       await CreateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad)
     }

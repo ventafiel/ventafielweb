@@ -52,7 +52,7 @@ type OperariosData = {
 const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: OperariosData) => {
   const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
   const [timeRangeByDay, setTimeRangeByDay] = useState<{ [key: string]: { min: Date; max: Date } }>({})
- 
+
 
   useEffect(() => {
     const fetchDisponibilidad = async () => {
@@ -194,20 +194,20 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   }, [data, Horarios, disponibilidad, servicios, UserInfo.empresaId])
 
   const getDayTranslation = (day: string) => {
-  const translations = TraduccionPages(params)?.Reseervaciones?.ConfiguracionOperadores;
-  const dayKey = day.toLowerCase();
-  
-  switch (dayKey) {
-    case 'lunes': return translations?.lunes;
-    case 'martes': return translations?.martes;
-    case 'miercoles': return translations?.miercoles;
-    case 'jueves': return translations?.jueves;
-    case 'viernes': return translations?.viernes;
-    case 'sabado': return translations?.sabado;
-    case 'domingo': return translations?.domingo;
-    default: return day;
-  }
-};
+    const translations = TraduccionPages(params)?.Reseervaciones?.ConfiguracionOperadores;
+    const dayKey = day.toLowerCase();
+
+    switch (dayKey) {
+      case 'lunes': return translations?.lunes;
+      case 'martes': return translations?.martes;
+      case 'miercoles': return translations?.miercoles;
+      case 'jueves': return translations?.jueves;
+      case 'viernes': return translations?.viernes;
+      case 'sabado': return translations?.sabado;
+      case 'domingo': return translations?.domingo;
+      default: return day;
+    }
+  };
 
   const params = useParams()
   const { lang: locale } = useParams()
@@ -245,7 +245,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   const handleRemoveFile = (file: FileProp) => {
     const uploadedFiles = files
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-    
+
     setFiles([...filtered])
   }
 
@@ -280,7 +280,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     }
 
     if (DataForm.Id > 0) {
-      await UpdateOperador(DataForm, formattedHorarios, DataDisponibilidad)
+      await UpdateOperador({ ...DataForm, usuarioid: UserInfo.usuarioid }, formattedHorarios, DataDisponibilidad)
     } else {
       await CreateOperador(DataForm, formattedHorarios, DataDisponibilidad)
     }
@@ -510,8 +510,8 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       minTime={timeRangeByDay[dia]?.min}
                       onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })}
                       customInput={<CustomTextField
-                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                      fullWidth />} />
+                        label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
+                        fullWidth />} />
                   </Grid>
                 )
               })}

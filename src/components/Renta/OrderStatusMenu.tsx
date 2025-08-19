@@ -20,6 +20,8 @@ const OrderStatusMenu: React.FC<OrderStatusMenuProps> = ({
     data,
     setData
 }) => {
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+
     const updateStatus = async (newStatus: string) => {
         try {
 
@@ -35,7 +37,7 @@ const OrderStatusMenu: React.FC<OrderStatusMenuProps> = ({
             const updateData = {
                 activoId: rowData.activoId,
                 clienteId: rowData.clienteId,
-                empresaId: rowData.empresaId || 0, 
+                empresaId: rowData.empresaId || 0,
                 fecha: rowData.fecha,
                 monto: rowData.monto,
                 descuento: rowData.descuento,
@@ -43,15 +45,16 @@ const OrderStatusMenu: React.FC<OrderStatusMenuProps> = ({
                 hasta: rowData.hasta || new Date().toISOString(),
                 factura: rowData.factura,
                 status: statusMap[newStatus] || 0,
-                notes: rowData.notes
+                notes: rowData.notes,
+                usuarioid: valor.usuarioid
             };
 
             await UpdateOrder(rowData.id, updateData);
 
-            
+
             const updatedData = data.map(item => {
                 if (item === rowData) {
-                    return { ...item, status: statusMap[newStatus]}; 
+                    return { ...item, status: statusMap[newStatus] };
                 }
 
                 return item;
@@ -88,14 +91,14 @@ const OrderStatusMenu: React.FC<OrderStatusMenuProps> = ({
             status: 'TERMINADA',
             className: 'bg-[#dcf6e8] text-[#28c76f]'
         }
-        
+
     ];
 
     return (
-        <Menu 
-            anchorEl={anchorEl} 
-            open={open} 
-            onClose={onClose} 
+        <Menu
+            anchorEl={anchorEl}
+            open={open}
+            onClose={onClose}
             onMouseLeave={onClose}
         >
             {statusOptions.map((option) => (

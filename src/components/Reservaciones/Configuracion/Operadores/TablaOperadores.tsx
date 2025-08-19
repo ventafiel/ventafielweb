@@ -127,7 +127,8 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   const EliminarOperador = async (row: any) => {
     const params = {
       empresaid: InfoUser.empresaId,
-      OperadorID: row.Id
+      OperadorID: row.Id,
+      usuarioid: InfoUser.usuarioid
     }
 
     await DeleteOperador(params)

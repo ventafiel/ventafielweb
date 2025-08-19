@@ -65,7 +65,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     console.log(params)
 
     if (title != null) {
-      await UpdateLocalidad(params)
+      await UpdateLocalidad({ ...params, usuarioid: InfoUser.usuarioid })
     } else {
       await CreateLocalidad(params)
     }

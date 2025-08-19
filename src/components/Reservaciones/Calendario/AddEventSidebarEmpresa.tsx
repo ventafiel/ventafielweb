@@ -29,7 +29,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservacion_Personal,DeleteReservasRequest,UpdateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservacion_Personal, DeleteReservasRequest, UpdateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -186,40 +186,40 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const { setValue, clearErrors, handleSubmit } = useForm({ defaultValues: { title: '' } })
 
- const resetToStoredValues = useCallback(() => {
-  SetOperador({ ...Operador, operadoresFiltro: [] })
+  const resetToStoredValues = useCallback(() => {
+    SetOperador({ ...Operador, operadoresFiltro: [] })
 
-  if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
-    const event = calendars.selectedEvent
+    if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
+      const event = calendars.selectedEvent
 
-    setValue('title', event?.title || '')
+      setValue('title', event?.title || '')
 
-    const Articulovalues = Servicio.servicios?.find(x => x.Id == event?.eventId)
-    const Operadoress = Operador.operadores?.filter(x => x.ServicioId == event?.eventId)
+      const Articulovalues = Servicio.servicios?.find(x => x.Id == event?.eventId)
+      const Operadoress = Operador.operadores?.filter(x => x.ServicioId == event?.eventId)
 
-    
-    if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
 
-    // "convierte las fechas de inicio y fin a un objeto Date"
-    const startDate = event?.start ? new Date(event.start) : new Date()
-    const endDate = event?.end ? new Date(event.end) : new Date()
+      if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
 
-    setFormData({
-      title: event?.title || '',
-      StartDate: startDate,  
-      EndDate: endDate,      
-      description: '',
-      articulo: event?.articulo ?? 0,
-      EventType: event?.eventId || 0,
-      EventTypes: [{ id: 1, nombre: 'Terraza' }],
-      Operador: 0,
-      allDay: false,
-      QTY: 1,
-      price: Number(Articulovalues?.Precio),
-      Total: 0
-    })
-  }
-}, [setFormData, calendars.selectedEvent])
+      // "convierte las fechas de inicio y fin a un objeto Date"
+      const startDate = event?.start ? new Date(event.start) : new Date()
+      const endDate = event?.end ? new Date(event.end) : new Date()
+
+      setFormData({
+        title: event?.title || '',
+        StartDate: startDate,
+        EndDate: endDate,
+        description: '',
+        articulo: event?.articulo ?? 0,
+        EventType: event?.eventId || 0,
+        EventTypes: [{ id: 1, nombre: 'Terraza' }],
+        Operador: 0,
+        allDay: false,
+        QTY: 1,
+        price: Number(Articulovalues?.Precio),
+        Total: 0
+      })
+    }
+  }, [setFormData, calendars.selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)
@@ -243,7 +243,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       const reservationId = parseInt(calendars.selectedEvent.id)
       const empresaId = InfoUser.empresaId
 
-      await DeleteReservasRequest(empresaId, reservationId)
+      await DeleteReservasRequest(empresaId, reservationId, InfoUser.usuarioid)
       calendarApi.getEventById(calendars.selectedEvent.id).remove()
       handleDeleteEvent(reservationId)
       handleSidebarClose()
@@ -282,61 +282,61 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     location.reload()
   }
 
-// Agregar esta función después de handleCreate
-const handleUpdate = async () => {
-  if (!calendars.selectedEvent) return;
+  // Agregar esta función después de handleCreate
+  const handleUpdate = async () => {
+    if (!calendars.selectedEvent) return;
 
-  const params = {
-    reservacionId: parseInt(calendars.selectedEvent.id), // ID de la reservación a actualizar
-    empresaId: InfoUser.empresaId,
-    tipoNegocio: TipoNegocios,
-    title: formData.title,
-    Articulo: formData.articulo,
-    startDate: FormateDate(formData.StartDate),
-    endDate: FormateDate(formData.EndDate),
-    description: formData.description,
-    EventType: formData.EventType.toString(),
-    allDay: formData.allDay,
-    QTY: formData.QTY,
-    price: parseFloat(formData.price.toString() + '.00'),
-    executed: false,
-    isEnable: true,
-    total: parseFloat(formData.price.toString() + '.00'),
-    usuarioId: InfoUser.usuarioid
-  }
-
-  try {
-   const result = await UpdateReservacion_Personal(params)
-
-   
-    if (result.success) {
-      // Mostrar mensaje de éxito
-      SetVisibleUpdateSuccessAlert(true)
-      
-      // Ocultar después de 3 segundos y recargar
-      setTimeout(() => {
-        SetVisibleUpdateSuccessAlert(false)
-        calendarApi.refetchEvents()
-        handleSidebarClose()
-        location.reload()
-      },3000)
+    const params = {
+      reservacionId: parseInt(calendars.selectedEvent.id), // ID de la reservación a actualizar
+      empresaId: InfoUser.empresaId,
+      tipoNegocio: TipoNegocios,
+      title: formData.title,
+      Articulo: formData.articulo,
+      startDate: FormateDate(formData.StartDate),
+      endDate: FormateDate(formData.EndDate),
+      description: formData.description,
+      EventType: formData.EventType.toString(),
+      allDay: formData.allDay,
+      QTY: formData.QTY,
+      price: parseFloat(formData.price.toString() + '.00'),
+      executed: false,
+      isEnable: true,
+      total: parseFloat(formData.price.toString() + '.00'),
+      usuarioId: InfoUser.usuarioid
     }
-  } catch (error) {
-    throw Error("no pudo actualizar")
-    
-  }
-}
 
-// Modificar la función que maneja el submit
-const handleFormSubmit = async () => {
-  if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
-    // Si hay un evento seleccionado, actualizar
-    await handleUpdate()
-  } else {
-    // Si no hay evento seleccionado, crear uno nuevo
-    await handleCreate()
+    try {
+      const result = await UpdateReservacion_Personal(params)
+
+
+      if (result.success) {
+        // Mostrar mensaje de éxito
+        SetVisibleUpdateSuccessAlert(true)
+
+        // Ocultar después de 3 segundos y recargar
+        setTimeout(() => {
+          SetVisibleUpdateSuccessAlert(false)
+          calendarApi.refetchEvents()
+          handleSidebarClose()
+          location.reload()
+        }, 3000)
+      }
+    } catch (error) {
+      throw Error("no pudo actualizar")
+
+    }
   }
-}
+
+  // Modificar la función que maneja el submit
+  const handleFormSubmit = async () => {
+    if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
+      // Si hay un evento seleccionado, actualizar
+      await handleUpdate()
+    } else {
+      // Si no hay evento seleccionado, crear uno nuevo
+      await handleCreate()
+    }
+  }
 
 
   const RenderSidebarFooter = () => {
@@ -346,13 +346,13 @@ const handleFormSubmit = async () => {
           Reset
         </Button>
 
-          <Button 
-        type='submit' 
-        variant='contained' 
-        disabled={VisibleTrueAlert == false}
-      >
-        {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Update' : 'Save'}
-      </Button>
+        <Button
+          type='submit'
+          variant='contained'
+          disabled={VisibleTrueAlert == false}
+        >
+          {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Update' : 'Save'}
+        </Button>
       </div>
     )
   }
@@ -379,12 +379,12 @@ const handleFormSubmit = async () => {
 
   const alert = () => {
     if (VisibleUpdateSuccessAlert) {
-    return <Alert severity='success'>Se actualizó correctamente</Alert>
-  } else if (VisibleFalseAlert) {
-    return <Alert severity='error'>Reservacion no Disponible</Alert>
-  } else if (VisibleTrueAlert) {
-    return <Alert severity='success'>Reservacion Disponible</Alert>
-  }
+      return <Alert severity='success'>Se actualizó correctamente</Alert>
+    } else if (VisibleFalseAlert) {
+      return <Alert severity='error'>Reservacion no Disponible</Alert>
+    } else if (VisibleTrueAlert) {
+      return <Alert severity='success'>Reservacion Disponible</Alert>
+    }
   }
 
   const availability = () => {
