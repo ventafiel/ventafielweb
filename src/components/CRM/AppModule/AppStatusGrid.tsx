@@ -10,42 +10,32 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-const StyledStatusCard = styled(Card)<{ statuscolor: string }>(({ theme, statuscolor }) => ({
-  height: '120px',
+// Third-party Imports
+import classnames from 'classnames';
+
+// Component Imports
+import CustomAvatar from '@core/components/mui/Avatar';
+
+const StyledStatusCard = styled(Card)<{ statuscolor: string }>(({ theme }) => ({
+  height: 'auto',
   transition: 'all 0.3s ease-in-out',
   cursor: 'pointer',
-  backgroundColor: statuscolor,
-  color: '#fff',
   borderRadius: '8px',
   position: 'relative',
   overflow: 'hidden',
+  border: `1px solid ${theme.palette.divider}`,
   '&:hover': {
     transform: 'translateY(-2px)',
     boxShadow: theme.shadows[8],
   }
 }));
 
-const CountDisplay = styled(Typography)(() => ({
-  fontSize: '2.5rem',
-  fontWeight: 700,
-  lineHeight: 1,
-  textAlign: 'center',
-  marginTop: '8px'
-}));
-
-const LabelDisplay = styled(Typography)(() => ({
-  fontSize: '0.875rem',
-  fontWeight: 600,
-  textAlign: 'center',
-  lineHeight: 1.1,
-  opacity: 0.95
-}));
-
 interface StatusCardData {
   id: string;
-  color: string;
+  color: 'info' | 'warning' | 'primary' | 'secondary' | 'success' | 'error';
   label: string;
   count: number;
+  icon: string;
 }
 
 interface AppStatusCounts {
@@ -69,45 +59,52 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
   const defaultData: StatusCardData[] = [
     {
       id: 'sin-iniciar',
-      color: '#ffffffff', 
+      color: 'info', 
       label: 'Sin Iniciar',
-      count: counts?.sinIniciar || 0
+      count: counts?.sinIniciar || 0,
+      icon: 'tabler-clock-pause'
     },
     {
       id: 'en-diseno',
-      color: '#ffffffff', 
+      color: 'warning', 
       label: 'En Diseño',
-      count: counts?.enDiseno || 0
+      count: counts?.enDiseno || 0,
+      icon: 'tabler-palette'
     },
     {
       id: 'en-personalizacion',
-      color: '#ffffffff', 
+      color: 'primary', 
       label: 'En Personalización',
-      count: counts?.enPersonalizacion || 0
+      count: counts?.enPersonalizacion || 0,
+      icon: 'tabler-settings'
     },
     {
       id: 'prueba-google-ios',
-      color: '#ffffffff', 
-      label: 'Prueba Google + IOS',
-      count: counts?.pruebaGoogleIos || 0
+      color: 'secondary', 
+      label: 'Prueba Google/IOS',
+      count: counts?.pruebaGoogleIos || 0,
+      icon: 'tabler-device-mobile'
     },
     {
       id: 'produccion-google',
-      color: '#ffffffff', 
+      color: 'success', 
       label: 'Producción Google',
-      count: counts?.produccionGoogle || 0
+      count: counts?.produccionGoogle || 0,
+      icon: 'tabler-brand-google-play'
     },
     {
       id: 'produccion-ios',
-      color: '#ffffffff', 
+      color: 'success', 
       label: 'Producción IOS',
-      count: counts?.produccionIos || 0
+      count: counts?.produccionIos || 0,
+      icon: 'tabler-brand-apple'
     },
     {
       id: 'produccion-google-ios',
-      color: '#ffffffff', 
-      label: 'Producción Google + IOS',
-      count: counts?.produccionGoogleIos || 0
+      color: 'success', 
+      label: 'Prod. Google/IOS',
+      count: counts?.produccionGoogleIos || 0,
+      icon: 'tabler-check'
     }
   ];
 
@@ -117,27 +114,36 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
   const StatusCard = ({ item }: { item: StatusCardData }) => (
     <Grid item xs={6} sm={4} md={3} lg={12/7} key={item.id}>
       <StyledStatusCard 
-        statuscolor={item.color}
+        statuscolor="transparent"
       >
-        <CardContent sx={{ p: 2, height: '100%', position: 'relative' }}>
-          
-          <Box sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            height: '100%', 
-            mt: 1 
-          }}>
-            <CountDisplay>
-              {item.count.toLocaleString()}
-            </CountDisplay>
-            
-            <LabelDisplay>
-              {item.label}
-            </LabelDisplay>
-            
-          </Box>
+        <CardContent className='flex flex-col gap-1'>
+          <div className='flex items-center gap-4'>
+            <CustomAvatar size={30} color={item.color} skin='light' variant='rounded'>
+              <i className={classnames(item.icon, 'text-[18px]')} />
+            </CustomAvatar>
+            <Typography variant='body2' color='text.disabled'>
+              Estado:
+            </Typography>
+          </div>
+          <div className='flex items-center gap-4'>
+            <Typography variant='h6' fontWeight='bold'>{item.count.toLocaleString()}</Typography>
+          </div>
+          <div className='flex flex-col gap-1'>
+            <Typography>{item.label}</Typography>
+            <div className='flex items-center gap-2'>
+              <Typography variant='body2' color='text.disabled'>
+                Aplicaciones:
+              </Typography>
+            </div>
+            <div className='flex items-center gap-2'>
+              <Typography
+                color='text.primary'
+                fontWeight='bold'
+              >
+                {item.count}
+              </Typography>
+            </div>
+          </div>
         </CardContent>
       </StyledStatusCard>
     </Grid>
