@@ -33,11 +33,11 @@ export const GetEmpresaAcceso = async params => {
 }
 
 export const DeletePremiosInstantaneos = async params => {
-  const { empresaid, premioid } = params
+  const { empresaid, premioid, usuarioid } = params
 
   try {
     const response = await fetch(
-      `${SorteoApI}/sorteos/DeletePremiosInstantaneos?empresaid=${empresaid}&premioid=${premioid}`,
+      `${SorteoApI}/sorteos/DeletePremiosInstantaneos?empresaid=${empresaid}&premioid=${premioid}&usuarioid=${usuarioid}`,
       {
         method: 'DELETE'
       }
@@ -89,14 +89,15 @@ export const InsertPremiosInstantaneos = async params => {
 }
 
 export const UpdatePremiosInstantaneos = async params => {
-  const { empresaid, premioid, nombre, grupoid, cantidad } = params
+  const { empresaid, premioid, nombre, grupoid, cantidad, usuarioid } = params
 
   const param = {
     empresaid,
     premioid,
     nombre,
     grupoid,
-    cantidad
+    cantidad,
+    usuarioid
   }
 
   try {

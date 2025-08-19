@@ -149,10 +149,10 @@ const TableSupport = () => {
         setEditOpen(true)
     }, [])
 
-    const handleDeleteClick = useCallback(async (id: number) => {
+    const handleDeleteClick = useCallback(async (id: any) => {
 
         try {
-            await DeleteActivoRenta(id)
+            await DeleteActivoRenta({ id, usuarioid: valor.usuarioid, empresaid: valor.empresaId })
 
 
             setSnackbar({

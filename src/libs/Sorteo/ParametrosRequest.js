@@ -45,7 +45,8 @@ export const UpdateParametroSorteos = async params => {
         sorteo_mensaje_ganador3: params.sorteo_mensaje_ganador3,
         sorteo_mensaje_ganador4: params.sorteo_mensaje_ganador4,
         sorteo_mensaje_ganador5: params.sorteo_mensaje_ganador5,
-        sorteo_imprime_boletos: params.sorteo_imprime_boletos
+        sorteo_imprime_boletos: params.sorteo_imprime_boletos,
+        usuarioid: params.usuarioid
       })
     })
 

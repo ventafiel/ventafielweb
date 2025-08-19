@@ -36,6 +36,7 @@ type ParametrosType = {
   sorteo_mensaje_perdedor3?: string
   sorteo_mensaje_perdedor4?: string
   sorteo_mensaje_perdedor5?: string
+  usuarioid?: number
 }
 
 export default function Parametros() {
@@ -77,7 +78,8 @@ export default function Parametros() {
     sorteo_mensaje_perdedor2: '',
     sorteo_mensaje_perdedor3: '',
     sorteo_mensaje_perdedor4: '',
-    sorteo_mensaje_perdedor5: ''
+    sorteo_mensaje_perdedor5: '',
+    usuarioid: valor.usuarioid
   })
 
   type AddGeneralsDataProps = {
@@ -106,7 +108,8 @@ export default function Parametros() {
     sorteo_mensaje_perdedor2: data.sorteo_mensaje_perdedor2,
     sorteo_mensaje_perdedor3: data.sorteo_mensaje_perdedor3,
     sorteo_mensaje_perdedor4: data.sorteo_mensaje_perdedor4,
-    sorteo_mensaje_perdedor5: data.sorteo_mensaje_perdedor5
+    sorteo_mensaje_perdedor5: data.sorteo_mensaje_perdedor5,
+    usuarioid: valor.usuarioid
   }
 
   const [value, setValue] = useState<ParametrosType>(initialgenearlData)
@@ -115,7 +118,7 @@ export default function Parametros() {
 
   useEffect(() => {
     if (DataRequest.data && typeof DataRequest.data === 'object') {
-      setValue(x => ({ ...x, ...(DataRequest.data[0] as ParametrosType) }))
+      setValue(x => ({ ...x, ...(DataRequest.data[0] as ParametrosType), usuarioid: valor.usuarioid }))
     }
   }, [DataRequest.data])
 

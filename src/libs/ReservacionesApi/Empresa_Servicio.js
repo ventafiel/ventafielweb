@@ -129,7 +129,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
   }
 }
 
-export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad) => {
+export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, usuarioid) => {
   try {
     await fetch(`${ReservacionesApi}/Reservas/UpdateDisponibilidad`, {
       method: 'PUT',
@@ -139,6 +139,7 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad) =
       body: JSON.stringify({
         horario: {
           empresaID: empresaId,
+          usuarioid: usuarioid,
           horaInicio_Lunes: horario.HoraInicio_Lunes,
           horaFin_Lunes: horario.HoraFin_Lunes,
           horaInicio_Martes: horario.HoraInicio_Martes,
@@ -189,7 +190,7 @@ export const DeleteService = async params => {
 export const DeleteMesas = async params => {
   try {
     await fetch(
-      `${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}`,
+      `${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }
