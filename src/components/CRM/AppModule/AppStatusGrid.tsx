@@ -60,21 +60,21 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
     {
       id: 'sin-iniciar',
       color: 'info', 
-      label: 'Sin Iniciar',
+      label: ' Apps sin Iniciar',
       count: counts?.sinIniciar || 0,
       icon: 'tabler-clock-pause'
     },
     {
       id: 'en-diseno',
       color: 'warning', 
-      label: 'En Diseño',
+      label: 'Fase de Diseño',
       count: counts?.enDiseno || 0,
       icon: 'tabler-palette'
     },
     {
       id: 'en-personalizacion',
       color: 'primary', 
-      label: 'En Personalización',
+      label: 'Fase de Personalización',
       count: counts?.enPersonalizacion || 0,
       icon: 'tabler-settings'
     },
@@ -87,14 +87,14 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
     },
     {
       id: 'produccion-google',
-      color: 'success', 
+      color: 'info', 
       label: 'Producción Google',
       count: counts?.produccionGoogle || 0,
       icon: 'tabler-brand-google-play'
     },
     {
       id: 'produccion-ios',
-      color: 'success', 
+      color: 'error', 
       label: 'Producción IOS',
       count: counts?.produccionIos || 0,
       icon: 'tabler-brand-apple'
@@ -121,17 +121,13 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
             <CustomAvatar size={30} color={item.color} skin='light' variant='rounded'>
               <i className={classnames(item.icon, 'text-[18px]')} />
             </CustomAvatar>
-            <Typography variant='body2' color='text.disabled'>
-              Estado:
-            </Typography>
-          </div>
-          <div className='flex items-center gap-4'>
-            <Typography variant='h6' fontWeight='bold'>{item.count.toLocaleString()}</Typography>
-          </div>
-          <div className='flex flex-col gap-1'>
             <Typography>{item.label}</Typography>
+          </div>
+
+          <div className='flex flex-col gap-1 items-center'>
+            
             <div className='flex items-center gap-2'>
-              <Typography variant='body2' color='text.disabled'>
+              <Typography variant='body2' color='text.disabled' align='center'>
                 Aplicaciones:
               </Typography>
             </div>
@@ -139,6 +135,7 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
               <Typography
                 color='text.primary'
                 fontWeight='bold'
+                align='center'
               >
                 {item.count}
               </Typography>
