@@ -343,7 +343,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
           // Eliminar horarios anteriores
           const deleteSuccess = await DeleteReseatearHora({
             empresaid: InfoUser.empresaId,
-            mesasId: data.id
+            mesasId: data.id,
+            usuarioid: InfoUser.usuarioid
           })
 
           if (!deleteSuccess) {

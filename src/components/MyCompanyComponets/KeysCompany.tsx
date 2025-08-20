@@ -141,40 +141,40 @@ const KeysCompany = ({ params }: { params: any }) => {
             variant="scrollable"
             scrollButtons="auto"
             sx={{
-    '& .MuiTabs-flexContainer': {
-      gap: 0, // pegados
-    },
-    '& .MuiTab-root': {
-      minHeight: 32,
-      textTransform: 'none',
-      fontWeight: 500,
-      fontSize: '14px',
-      padding: '4px 16px',
-      color: '#666',
-      backgroundColor: '#bdbdbd', // gris inactivo
-      minWidth: 'unset',
-      borderRadius: 0, // por defecto sin radio
-      '&:first-of-type': {
-        borderTopLeftRadius: '6px',
-        borderBottomLeftRadius: '6px',
-      },
-      '&:last-of-type': {
-        borderTopRightRadius: '6px',
-        borderBottomRightRadius: '6px',
-      },
-      '&.Mui-selected': {
-        backgroundColor: '#2979ff', // azul activo
-        color: '#fff',
-      },
-      '&:hover': {
-        backgroundColor: '#9e9e9e',
-        color: '#fff',
-      },
-    },
-    '& .MuiTabs-indicator': {
-      display: 'none',
-    },
-  }}
+                  '& .MuiTabs-flexContainer': {
+                    gap: 0, // pegados
+                  },
+                  '& .MuiTab-root': {
+                    minHeight: 32,
+                    textTransform: 'none',
+                    fontWeight: 500,
+                    fontSize: '14px',
+                    padding: '4px 16px',
+                    color: '#666',
+                    backgroundColor: '#bdbdbd', // gris inactivo
+                    minWidth: 'unset',
+                    borderRadius: 0, // por defecto sin radio
+                    '&:first-of-type': {
+                      borderTopLeftRadius: '6px',
+                      borderBottomLeftRadius: '6px',
+                    },
+                    '&:last-of-type': {
+                      borderTopRightRadius: '6px',
+                      borderBottomRightRadius: '6px',
+                    },
+                    '&.Mui-selected': {
+                      backgroundColor: '#2979ff', // azul activo
+                      color: '#fff',
+                    },
+                    '&:hover': {
+                      backgroundColor: '#9e9e9e',
+                      color: '#fff',
+                    },
+                  },
+                  '& .MuiTabs-indicator': {
+                    display: 'none',
+                  },
+                }}
           >
             <Tab label="Entrega" />
             <Tab label="Pagos" />

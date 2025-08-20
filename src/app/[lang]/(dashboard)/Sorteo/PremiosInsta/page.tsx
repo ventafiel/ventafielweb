@@ -223,7 +223,7 @@ const UserListTable = () => {
                     onClick: async () => {
                       const { premioid, empresaid } = row.original
 
-                      await DeletePremiosInstantaneos({ premioid, empresaid })
+                      await DeletePremiosInstantaneos({ premioid, empresaid, usuarioid: valor.usuarioid })
                       setDeleteTrigger(prevDeleteTrigger => !prevDeleteTrigger) // Invierte el valor actual del estado
                     }
                   }

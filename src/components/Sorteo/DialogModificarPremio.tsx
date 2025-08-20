@@ -85,7 +85,8 @@ const DialogModificarNCF = ({ open, onClose, onCloseUpdate, data, type }: PropCr
       premioid: Number(codigo),
       nombre: nombre,
       cantidad: Number(cantidad),
-      grupoid: Number(grupo)
+      grupoid: Number(grupo),
+      usuarioid: valor.usuarioid
     }
 
     if (type === 1) {

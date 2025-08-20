@@ -73,7 +73,7 @@ const GenerarUsuario = ({ open, onClose, dataDialog }: Prop) => {
 
   const GenerarUsuario = async () => {
 
-    await CrearUsuario({ clienteid: data.clienteid, rolid: valor.usuarioRolId, nombre: name, correo: email, password: password })
+    await CrearUsuario({ clienteid: data.clienteid, rolid: valor.usuarioRolId, nombre: name, correo: email, password: password, usuarioid: data.usuarioid })
       .then(resp => {
         setAlert({ message: resp, severity: 'success' })
       })

@@ -192,10 +192,10 @@ export const UpdateReservacion_Personal = async params => {
   }
 }
 
-export const DeleteReservasRequest = async (empresaid, reservationid) => {
+export const DeleteReservasRequest = async (empresaid, reservationid, usuarioid) => {
   try {
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${empresaid}&reservationid=${reservationid}`,
+      `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${empresaid}&reservationid=${reservationid}&usuarioid=${usuarioid}`,
       {
         method: 'DELETE',
         headers: {
@@ -433,7 +433,7 @@ export const UpdateDisponibilidadDeHorario = async params => {
 export const DeleteReseatearHora = async params => {
   try {
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}`,
+      `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }

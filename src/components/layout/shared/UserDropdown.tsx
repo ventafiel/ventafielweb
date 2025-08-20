@@ -84,13 +84,20 @@ const UserDropdown = () => {
   }
 
   const handleUserLogout = async () => {
-    // clearStore()
-
-    // Redirect to login page.
     useDataEmpresa.getState().changedatalogged(0)
 
-    // localStorage.clear()
-    router.push('/login')
+    const loginType = (typeof window !== 'undefined' && localStorage.getItem('LoginType')) || ''
+    
+    localStorage.removeItem('email')
+    localStorage.removeItem('password')
+
+    if (loginType === 'p') {
+      router.push('/LoginProveedor')
+    } else if (loginType === 'v') {
+      router.push('/LoginCrm')
+    } else {
+      router.push('/LoginCliente')
+    }
   }
 
   // const empresaid = useDataEmpresa(state => state.empresaid)

@@ -15,7 +15,7 @@ export const GetOrdenes = async empresaId => {
   }
 }
 
-export const CreateOrder = async (params) => {
+export const CreateOrder = async params => {
   try {
     const response = await fetch(`${renta}/ActivoRenta/Create`, {
       method: 'POST',
@@ -48,21 +48,23 @@ export const UpdateOrder = async (id, params) => {
     const text = await response.text()
 
     return text ? JSON.parse(text) : {}
-    
   } catch (err) {
     console.error('UpdateOrder error:', err)
-    throw err  
+    throw err
   }
 }
 
-export const DeleteActivoRenta = async (id) => {
+export const DeleteActivoRenta = async params => {
   try {
-    const response = await fetch(`${renta}/ActivoRenta/DeleteById?id=${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json'
+    const response = await fetch(
+      `${renta}/ActivoRenta/DeleteById?id=${params.id}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`,
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
       }
-    })
+    )
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)
@@ -71,10 +73,9 @@ export const DeleteActivoRenta = async (id) => {
     const text = await response.text()
 
     return text ? JSON.parse(text) : { success: true }
-    
   } catch (err) {
     console.error('DeleteActivoRenta error:', err)
-    throw err  
+    throw err
   }
 }
 

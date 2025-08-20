@@ -58,6 +58,8 @@ const columnHelper = createColumnHelper<Categoria>()
 const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loading, error, onDeleteSuccess, onEdit }) => {
   const [globalFilter, setGlobalFilter] = useState<string>(searchTerm)
 
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+
   const [menuState, setMenuState] = useState<{
     anchorEl: null | HTMLElement
     rowId: null | number
@@ -105,7 +107,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
   const handleMenuSelect = async (option: string, rowId: number, row: Categoria): Promise<void> => {
     if (option === 'delete') {
       try {
-        const response = await DeleteActivosCategoriaById(rowId)
+        const response = await DeleteActivosCategoriaById({ id: rowId, usuarioid: valor.usuarioid, empresaid: valor.empresaId })
 
         console.log(response.message)
 

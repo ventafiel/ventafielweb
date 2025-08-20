@@ -135,7 +135,8 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       id: value.ID,
       empresaId: InfoUser.empresaId,
       isEnable: value.isEnable == true ? false : true,
-      Enable_Precio: value.Enable_Precio == true ? false : true
+      Enable_Precio: value.Enable_Precio == true ? false : true,
+      usuarioid: InfoUser.usuarioid
     }
   }
 
