@@ -7,7 +7,7 @@ type Props = {
 
     ValorData: (datos: string) => void
     size: string
-    valordefecto: number
+    valordefecto: string|number
     label?: string
 }
 
@@ -42,7 +42,7 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto, label }:
 
     useEffect(() => {
 
-        if (Data === 0) {
+        if (Data === 0 || Data === '') {
             ValorData('0')
 
         } else {
