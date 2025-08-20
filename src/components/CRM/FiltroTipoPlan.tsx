@@ -5,47 +5,48 @@ import CustomTextField from '@/@core/components/mui/TextField'
 
 type Props = {
 
-    ValorData: (datos: String) => void
+    ValorData: (datos: string) => void
     size: string
-    valordefecto: string
+    valordefecto: string|number
+    label?: string
 }
 
 
-export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props) {
+export default function FiltroTipoPlan({ ValorData, size, valordefecto, label }: Props) {
 
     const [Data, SetData] = useState(valordefecto);
 
     const dataFiltro = [
         {
-            nombre: 'Personal USD 2,000',
-            value: 'Plan Personal USD 2,000',
-            key: 0
-        },
-        {
-            nombre: 'Empresaral Basico USD 4,000',
-            value: 'Plan Basico USD 4,000',
+            nombre: 'Plan personal',
+            value: 2000,
             key: 1
         },
         {
-            nombre: 'Empresarial Superior USD 7,000',
-            value: 'Plan Superior USD 7,000',
+            nombre: 'Plan Empresarial Basico',
+            value: 4000,
             key: 2
         },
         {
-            nombre: 'Empresarial Avanzado USD 10,000',
-            value: 'Plan Avanzado USD 10,000',
+            nombre: 'Plan Empresarial Superior',
+            value: 7000,
             key: 3
+        },
+        {
+            nombre: 'Plan Avanzado',
+            value: 10000,
+            key: 4
         }
     ]
 
 
     useEffect(() => {
 
-        if (Data === "Todos") {
-            ValorData("")
+        if (Data === 0 || Data === '') {
+            ValorData('0')
 
         } else {
-            ValorData(Data)
+            ValorData(Data.toString())
         }
     }, [Data])
 
@@ -54,14 +55,15 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props)
 
             <CustomTextField
                 select
+                label={label}
                 onChange={x => {
-                    SetData(x.target.value)
+                    SetData(Number(x.target.value))
                 }}
                 value={Data}
                 fullWidth
                 className={size}
             >
-                <MenuItem value="Todos">
+                <MenuItem value={0}>
                     Todos los Planes
                 </MenuItem>
                 {dataFiltro?.map(x => (

@@ -44,3 +44,190 @@ export const updateNegotiationPhase = async ( negotiationObject ) => {
     throw error;
   }
 }
+
+
+
+export const GetClientsToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetClientsToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching clients:', error);
+    throw error;
+  }
+}
+
+export const GetProspectsToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProspectsToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching prospects:', error);
+    throw error;
+  }
+}
+
+export const GetContactsToSelect = async (customerCode) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetContactsToSelect?CustomerCode=${customerCode}`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching contacts:', error);
+    throw error;
+  }
+}
+
+export const GetSellersToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetSellersToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching sellers:', error);
+    throw error;
+  }
+}
+
+export const GetCustomerServicesToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCustomerServicesToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching customer services:', error);
+    throw error;
+  }
+}
+
+export const GetProductsToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProductsToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching Products:', error);
+    throw error;
+  }
+}
+
+export const GetDeaslsTypesToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDeaslsTypesToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching Service Types:', error);
+    throw error;
+  }
+}
+
+export const GetCurrenciesToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCurrenciesToSelect`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching Currencies:', error);
+    throw error;
+  }
+}
+
+
+export const AddNewNegotiation = async ( negotiationObject ) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/AddNewNegotiation`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(negotiationObject)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error adding new negotiation:', error);
+    throw error;
+  }
+}

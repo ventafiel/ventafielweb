@@ -417,6 +417,10 @@ const KanbanBoard = () => {
     setDrawerOpen(isOpen);
   }
 
+  const NegotiantionCreated = () => {
+    GetNegotiationsList();
+  }
+
   return (
     <>
       <Card>
@@ -462,6 +466,7 @@ const KanbanBoard = () => {
                 dispatch={dispatch}
                 columns={columns}
                 setColumns={setColumns}
+                NegotiantionCreated={NegotiantionCreated}
               />
             )}
           </div>
