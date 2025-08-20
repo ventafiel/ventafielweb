@@ -17,13 +17,15 @@ import classnames from 'classnames';
 import CustomAvatar from '@core/components/mui/Avatar';
 
 const StyledStatusCard = styled(Card)<{ statuscolor: string }>(({ theme }) => ({
-  height: 'auto',
+  height: '140px',
   transition: 'all 0.3s ease-in-out',
   cursor: 'pointer',
   borderRadius: '8px',
   position: 'relative',
   overflow: 'hidden',
   border: `1px solid ${theme.palette.divider}`,
+  display: 'flex',
+  flexDirection: 'column',
   '&:hover': {
     transform: 'translateY(-2px)',
     boxShadow: theme.shadows[8],
@@ -116,30 +118,28 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
       <StyledStatusCard 
         statuscolor="transparent"
       >
-        <CardContent className='flex flex-col gap-1'>
-          <div className='flex items-center gap-4'>
+        <CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
+          <div className='flex items-center gap-4' style={{ minHeight: '40px' }}>
             <CustomAvatar size={30} color={item.color} skin='light' variant='rounded'>
               <i className={classnames(item.icon, 'text-[18px]')} />
             </CustomAvatar>
-            <Typography>{item.label}</Typography>
+            <Typography variant='body2' sx={{ flexGrow: 1, textAlign: 'center', lineHeight: 1.2 }}>
+              {item.label}
+            </Typography>
           </div>
 
-          <div className='flex flex-col gap-1 items-center'>
-            
-            <div className='flex items-center gap-2'>
-              <Typography variant='body2' color='text.disabled' align='center'>
-                Aplicaciones:
-              </Typography>
-            </div>
-            <div className='flex items-center gap-2'>
-              <Typography
-                color='text.primary'
-                fontWeight='bold'
-                align='center'
-              >
-                {item.count}
-              </Typography>
-            </div>
+          <div className='flex flex-col gap-1 items-center' style={{ marginTop: 'auto', paddingTop: '8px' }}>
+            <Typography variant='body2' color='text.disabled' align='center'>
+              Aplicaciones:
+            </Typography>
+            <Typography
+              variant='h6'
+              color='text.primary'
+              fontWeight='bold'
+              align='center'
+            >
+              {item.count}
+            </Typography>
           </div>
         </CardContent>
       </StyledStatusCard>
