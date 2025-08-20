@@ -420,7 +420,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
 
                   <Grid container spacing={1} >
                     <Grid item xs={7}>
-                      <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto={0} label='Tipo de Plan' />
+                      <FiltroTipoPlan ValorData={x => ValorData(Number(x))} size='is-[250px]' valordefecto={0} label='Tipo de Plan' />
                     </Grid>
                     <Grid item xs={5}>
                       <Controller

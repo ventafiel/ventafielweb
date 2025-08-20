@@ -5,7 +5,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 
 type Props = {
 
-    ValorData: (datos: number) => void
+    ValorData: (datos: string) => void
     size: string
     valordefecto: number
     label?: string
@@ -43,10 +43,10 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto, label }:
     useEffect(() => {
 
         if (Data === 0) {
-            ValorData(0)
+            ValorData('0')
 
         } else {
-            ValorData(Data)
+            ValorData(Data.toString())
         }
     }, [Data])
 
