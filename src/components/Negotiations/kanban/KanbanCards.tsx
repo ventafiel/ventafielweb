@@ -42,16 +42,16 @@ const KanbanCards = (props: props) => {
       >
         <Divider orientation="vertical" variant="middle" flexItem />
         {props.columns.map((column) => (
-          <>
+
           <React.Fragment key={column.id}>
             <Grid item xs={1.3}>
-              <NegotiationCardTotal column={column} tasklength={props.tasks.filter(task => column.id === task.phaseId).length} taskMonto={formatMonto(props.tasks.filter(task => column.id === task.phaseId).reduce((a, b) => a + (b.PlanPrice ?? 0), 0))}/>
+              <NegotiationCardTotal key={column.id} column={column} tasklength={props.tasks.filter(task => column.id === task.phaseId).length} taskMonto={formatMonto(props.tasks.filter(task => column.id === task.phaseId).reduce((a, b) => a + (b.PlanPrice ?? 0), 0))}/>
             </Grid>
             <Divider orientation="vertical" variant="middle" flexItem />
           </React.Fragment>
-          </>
+
         ))}
-        
+
 
       </Grid>
     </Box>
