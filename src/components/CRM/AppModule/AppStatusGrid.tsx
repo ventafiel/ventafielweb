@@ -76,7 +76,7 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
     {
       id: 'en-personalizacion',
       color: 'primary', 
-      label: 'Fase de Personalización',
+      label: 'Personalización',
       count: counts?.enPersonalizacion || 0,
       icon: 'tabler-settings'
     },
@@ -124,7 +124,7 @@ const AppStatusGrid: React.FC<AppStatusGridProps> = ({
               <i className={classnames(item.icon, 'text-[18px]')} />
             </CustomAvatar>
             <Typography variant='body2' sx={{ flexGrow: 1, textAlign: 'center', lineHeight: 1.2 }}>
-              {item.label}
+              <b>{item.label}</b>
             </Typography>
           </div>
 
