@@ -31,6 +31,7 @@ interface Submodulo {
     link: string
     tipoUsuario: any
     accionesDtos: AccionDto[]
+    auditable: boolean
 }
 
 interface Modulo {
@@ -81,11 +82,7 @@ export default function UserViewTab({ params }: { params: any }) {
             const storedValues = getValuesFromStorage()
 
             if (storedValues && storedValues.modulos) {
-                console.log('Módulos encontrados:', storedValues.modulos)
-                setCurrentModules(storedValues.modulos)
-            } else {
-                console.log('No se encontraron módulos en localStorage')
-                console.log('Contenido de localStorage Values:', storedValues)
+                setCurrentModules(storedValues.modulos.filter((modulo: Modulo) => modulo.opcionesDto.filter(submodulo => submodulo.auditable).length > 0))
             }
         }
 
@@ -169,19 +166,20 @@ export default function UserViewTab({ params }: { params: any }) {
                         </IconButton>
                     </Box>
                     <Grid container spacing={2} justifyContent="center">
-                        {paginatedModules.map((modulo,) => (
-                            <Grid item xs={12} sm={6} md={3} key={modulo.moduloid} display="flex" justifyContent="center">
-                                <Button
-                                    key={modulo.moduloid}
-                                    variant={currentModule === modulo.moduloid ? 'contained' : 'tonal'}
-                                    fullWidth
-                                    onClick={() => handleModuleChange(modulo.moduloid)}
-                                >
-                                    <i className={getModuleIcon(modulo.moduloid, params) + ' text-[20px]'} />
-                                    <span style={{ marginLeft: 8 }}>{modulo.nombre}</span>
-                                </Button>
-                            </Grid>
-                        ))}
+                        {paginatedModules
+                            .map((modulo) => (
+                                <Grid item xs={12} sm={6} md={3} key={modulo.moduloid} display="flex" justifyContent="center">
+                                    <Button
+                                        key={modulo.moduloid}
+                                        variant={currentModule === modulo.moduloid ? 'contained' : 'tonal'}
+                                        fullWidth
+                                        onClick={() => handleModuleChange(modulo.moduloid)}
+                                    >
+                                        <i className={getModuleIcon(modulo.moduloid, params) + ' text-[20px]'} />
+                                        <span style={{ marginLeft: 8 }}>{modulo.nombre}</span>
+                                    </Button>
+                                </Grid>
+                            ))}
                     </Grid>
                 </Grid>
 
@@ -189,7 +187,7 @@ export default function UserViewTab({ params }: { params: any }) {
                 {currentModule && filteredSubmodules.length > 0 && (
                     <Grid item xs={12}>
                         <Grid container spacing={2} justifyContent="center">
-                            {filteredSubmodules.map((submodulo) => (
+                            {filteredSubmodules.filter(s => s.auditable).map((submodulo) => (
                                 <Grid item xs={12} sm={6} md={3} key={submodulo.submoduloid} display="flex" justifyContent="center">
                                     <Button
                                         color='inherit'

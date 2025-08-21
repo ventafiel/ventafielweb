@@ -323,7 +323,7 @@ const AuditTable = ({
             setEventoOptions([])
             setSelectedEvento(' ')
         }
-    }, [tabChange])
+    }, [data, tabChange])
 
     // Generar columnas dinámicamente basándose en los datos
     const columns = useMemo<ColumnDef<GenericObjectWithAction, any>[]>(
