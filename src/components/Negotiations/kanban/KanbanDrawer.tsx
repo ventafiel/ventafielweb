@@ -46,7 +46,8 @@ import type {
 import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
+
+// import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
 import { GetClientsToSelect, GetProspectsToSelect, GetContactsToSelect,
    GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
    GetDeaslsTypesToSelect,GetCurrenciesToSelect,
@@ -88,7 +89,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   // const [badgeText, setBadgeText] = useState(task.badgeText || [])
   // const [fileName, setFileName] = useState<string>('')
   // const [comment, setComment] = useState<string>('')
-  const [typePlanFilter, setTypePlanFilter] = useState<number>(0);
+  // const [typePlanFilter, setTypePlanFilter] = useState<number>(0);
 
   // const [Data, SetData] = useState<string>();
   const [clientsForSelect, setClientsForSelect] = useState<ClientsSlector[]>([]);
@@ -169,14 +170,16 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     // handleClose()
     await AddNewNegotiation({
         CurrencyID : currencySelected,
-        Amount : typePlanFilter,
+
+        // Amount : typePlanFilter,
         Comment : "",
         Name : data.description,
         Probability : 0,
         InitialDate : new Date(),
         ContactDocument : (!clientProspect && prospectSelected) || (contactsSelected === "Todos"? null : contactsSelected) ,
         ContactName : null,
-        UnitPrice : typePlanFilter,
+
+        // UnitPrice : typePlanFilter,
         CompanyID : 'TB',
         DealsTypeID : serviceTypeSelected,
         PhaseID : 1,
@@ -305,10 +308,10 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     setDate(task.dueDate)
   }, [task, reset])
 
-  const ValorData = (datos: number) => {
-    setTypePlanFilter(datos);
+  // const ValorData = (datos: number) => {
+  //   setTypePlanFilter(datos);
 
-  }
+  // }
 
   const OnClientSelected = (customerCode: string) => {
 
@@ -420,7 +423,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
 
                   <Grid container spacing={1} >
                     <Grid item xs={7}>
-                      <FiltroTipoPlan ValorData={x => ValorData(Number(x))} size='is-[250px]' valordefecto={0} label='Tipo de Plan' />
+                      {/* <FiltroTipoPlan ValorData={x => ValorData(Number(x))} size='is-[250px]' valordefecto={0} label='Tipo de Plan' /> */}
                     </Grid>
                     <Grid item xs={5}>
                       <Controller
@@ -693,7 +696,8 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         <CustomTextField
                           fullWidth
                           label='Total'
-                          value={typePlanFilter}
+                          
+                          // value={typePlanFilter}
                           disabled={true}
                         />
 
