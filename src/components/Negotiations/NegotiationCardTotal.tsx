@@ -56,28 +56,28 @@ const NegotiationCardTotal = (props: props) => {
     // <Card color={color || 'primary'}>
       <CardContent className='flex flex-col gap-1'>
     <>
-        <div className='flex items-center gap-4'>
-          <CustomAvatar size={30} color={color} skin='light' variant='rounded'>
+        <div className='flex items-center gap-1'>
+          <CustomAvatar size={20} color={color} skin='light' variant='rounded'>
             <i className={classnames(icon, 'text-[18px]')} />
           </CustomAvatar>
-          <Typography variant='body2' color='text.disabled'>
-              Monto:
-            </Typography>
+            <Typography fontSize={14}><b>{title}</b></Typography>
         </div>
-        <div className='flex items-center gap-4'>
+
+        <div className='flex items-center gap-6'>
            <Typography  variant='h6' fontWeight='bold'>{taskMonto}</Typography>
         </div>
-        <div className='flex flex-col gap-1'>
-          <Typography>{title}</Typography>
-          <div className='flex items-center gap-2'>
-             <Typography variant='body2' color='text.disabled'>
+        <div className='flex flex-col gap-3'>
+          
+          <div className='flex flex-col gap-1 items-center' style={{ marginTop: 'auto', paddingTop: '15px' }}>
+             <Typography variant='body2' color='text.disabled' align='center'>
               Negociaciones:
             </Typography>
           </div>
-          <div className='flex items-center gap-2'>
+          <div className='flex items-center gap-2 justify-center'>
             <Typography
               color='text.primary'
               fontWeight='bold'
+              align='center'
             >{tasklength}
             </Typography>
            
