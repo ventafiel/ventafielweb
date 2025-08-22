@@ -35,3 +35,10 @@ export type CurrencySelector = {
   currencyCode?: string
   currencyName?: string
 }
+
+export type PlansVentafielSelector = {
+  planCode?: number
+  planNames?: string
+  planPrice?: number
+
+}
