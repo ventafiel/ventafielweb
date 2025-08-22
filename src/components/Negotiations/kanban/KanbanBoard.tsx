@@ -157,12 +157,12 @@ const KanbanBoard = () => {
     GetNegotiationsList();
   }, [])
 
-  useEffect(() => {
-    if(!drawerOpen){
+  // useEffect(() => {
+  //   if(!drawerOpen){
 
-      GetNegotiationsList();
-    }
-  }, [drawerOpen])
+  //     GetNegotiationsList();
+  //   }
+  // }, [drawerOpen])
 
   // useEffect(() => {
   //   console.log("columns: ", columns)
