@@ -207,6 +207,26 @@ export const GetCurrenciesToSelect = async () => {
   }
 }
 
+export const GetPlansVentafielToSelect = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetPlansVentafiel`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching Ventafiel Plans:', error);
+    throw error;
+  }
+}
+
 
 export const AddNewNegotiation = async ( negotiationObject ) => {
   try {
