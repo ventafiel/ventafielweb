@@ -1,16 +1,15 @@
 import Typography from '@mui/material/Typography'
-import { Grid } from '@mui/material'
-import CardContent from '@mui/material/CardContent'
+import { Grid, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Chip } from '@mui/material'
 import { useState } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import Button from '@mui/material/Button'
-import CustomTextField from '@core/components/mui/TextField'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import Alert from '@mui/material/Alert'
+import CreateTaskForm from './CreateTaskForm'
 
 
 type Prop = {
@@ -18,15 +17,60 @@ type Prop = {
     onClose: () => void
 }
 
+interface TaskData {
+    objetivo: string
+    numero: string  
+    descripcion: string
+    tiempo: string
+    responsable: string
+    retraso: string
+    estado: string
+    avance: number
+    fechaInicio: Date | null
+    fechaFin: Date | null
+}
+
 const NewTaskDialog = ({ open, onClose }: Prop) => {
-    // const Values = JSON.parse(localStorage.getItem('Values')!)
+    // Datos de muestra para la tabla
+    const [taskData] = useState<TaskData[]>([
+        {
+            objetivo: '3192',
+            numero: 'Task-87960',
+            descripcion: 'Tarea de prueba',
+            tiempo: 'null h',
+            responsable: 'LUIS DAVILA',
+            retraso: '',
+            estado: 'Abierta retrasada',
+            avance: 0,
+            fechaInicio: new Date('2025-08-22'),
+            fechaFin: new Date('2025-08-22')
+        }
+    ])
 
-    const [data,] = useState<any>({})
-
+    const [newTask, setNewTask] = useState<boolean>(false)
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
     )
+
+    const formatDate = (date: Date | null) => {
+        if (!date) return '-'
+
+        return date.toLocaleDateString('es-ES')
+    }
+
+    const getEstadoColor = (estado: string) => {
+        switch (estado.toLowerCase()) {
+            case 'abierta retrasada':
+                return 'warning'
+            case 'completada':
+                return 'success'
+            case 'en progreso':
+                return 'info'
+            default:
+                return 'default'
+        }
+    }
 
     setTimeout(() => {
         if (alert) {
@@ -60,22 +104,34 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
                 onClose={onClose}
                 aria-labelledby='customized-dialog-title'
                 open={open}
-                maxWidth='md'
+                maxWidth='lg'
                 fullWidth
                 sx={{
                     '& .MuiDialog-paper': {
                         overflow: 'visible',
-                        maxHeight: 'calc(100% - 64px)'
+                        maxHeight: 'calc(100% - 64px)',
+                        minWidth: '800px'
                     }
                 }}
             >
                 <DialogTitle
                     id='customized-dialog-title'
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
-                >
-                    <Typography variant='h3' component='span'>
-                        New Interaction
-                    </Typography>
+                ><Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2, pb: 2, position: 'relative' }}>
+                        <Grid item>
+                            <Typography variant='h4' component='span'>
+                                Lista de Tareas
+                            </Typography>
+                        </Grid>
+                        <Button 
+                            onClick={() => setNewTask(true)} 
+                            variant='outlined' 
+                            color='primary'
+                            sx={{ position: 'absolute', right: 0 }}
+                        >
+                            + Nueva Tarea
+                        </Button>
+                    </Grid>
 
                     <DialogCloseButton
                         onClick={onClose}
@@ -85,45 +141,67 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
                         <i className='tabler-x' />
                     </DialogCloseButton>
                 </DialogTitle>
+                    
 
-                <DialogContent >
-                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-10'>
-                        <Grid container spacing={6} >
-                            <Grid item xs={4} sm={4} md={4} lg={4}>
-                                <CustomTextField
-                                    label={''}
-                                    fullWidth
-                                    required
-                                    type='number'
-                                    inputProps={{ min: 1 }}
-                                    value={data.monto}
-                                    onChange={() => { }}
-                                />
-                            </Grid>
+                <DialogContent>
+                    <TableContainer component={Paper} className="mt-4">
+                        <Table>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>Objetivo</TableCell>
+                                    <TableCell>Número</TableCell>
+                                    <TableCell>Descripción</TableCell>
+                                    <TableCell>Tiempo</TableCell>
+                                    <TableCell>Responsable</TableCell>
+                                    <TableCell>Retraso</TableCell>
+                                    <TableCell>Estado</TableCell>
+                                    <TableCell>Avance</TableCell>
+                                    <TableCell>Fecha Inicio</TableCell>
+                                    <TableCell>Fecha Fin</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {taskData.map((task, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell>{task.objetivo}</TableCell>
+                                        <TableCell>{task.numero}</TableCell>
+                                        <TableCell>{task.descripcion}</TableCell>
+                                        <TableCell>{task.tiempo}</TableCell>
+                                        <TableCell>{task.responsable}</TableCell>
+                                        <TableCell>{task.retraso || '-'}</TableCell>
+                                        <TableCell>
+                                            <Chip 
+                                                label={task.estado}
+                                                color={getEstadoColor(task.estado) as any}
+                                                variant="outlined"
+                                                size="small"
+                                            />
+                                        </TableCell>
+                                        <TableCell>{task.avance}%</TableCell>
+                                        <TableCell>{formatDate(task.fechaInicio)}</TableCell>
+                                        <TableCell>{formatDate(task.fechaFin)}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
 
-                            <Grid item xs={12} sm={12} md={12} lg={12}>
-                                <CustomTextField
-                                    label={'Concept'}
-                                    fullWidth
-                                    className='h-56'
-                                    multiline
-                                    rows={4}
-                                    onChange={() => { }}
-                                />
-                            </Grid>
+                    {/* Botón de cierre */}
+                    <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'center', mt: 2, pb: 2 }}>
+                        <Grid item>
+                            <Button onClick={onClose} variant='outlined' color='secondary'>
+                                Cerrar
+                            </Button>
                         </Grid>
-
-                    </CardContent>
-                    <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
-                        <Button onClick={onClose} variant='tonal' color='secondary'>
-                            Close
-                        </Button>
-                        <Button onClick={() => { }} variant='tonal'>
-                            Save
-                        </Button>
                     </Grid>
                 </DialogContent>
             </Dialog>
+
+            {/* Componente para crear nueva tarea */}
+            <CreateTaskForm 
+                newTask={newTask} 
+                onClose={() => setNewTask(false)} 
+            />
         </>
     )
 }
