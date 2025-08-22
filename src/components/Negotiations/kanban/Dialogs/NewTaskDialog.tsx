@@ -91,7 +91,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
 
                 setTaskData(mappedData)
             } else {
-                // Si no hay datos, mostrar un elemento vacío
+
                 setTaskData([])
             }
 
@@ -113,12 +113,11 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
         }
     }
 
-    // Cargar datos cuando se abre el diálogo
     useEffect(() => {
         if (open && negotiationId) {
             loadTasksData()
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     }, [open, negotiationId])
 
     const formatDate = (date: Date | null) => {
