@@ -28,6 +28,8 @@ import CustomAvatar from '@core/components/mui/Avatar'
 
 // Styles Imports
 import styles from './styles.module.css'
+import NewInteractionDialog from './Dialogs/NewInteractionDialog'
+import NewTaskDialog from './Dialogs/NewTaskDialog'
 
 type chipColorType = {
   color: ThemeColor
@@ -57,7 +59,7 @@ export const chipColor: { [key: string]: chipColorType } = {
 
 const TaskCard = (props: TaskCardProps) => {
   // Props
-  const { task, dispatch, column, setColumns, columns, setDrawerOpen, tasksList, setTasksList /*, onClick */} = props
+  const { task, dispatch, column, setColumns, columns, setDrawerOpen, tasksList, setTasksList /*, onClick */ } = props
 
   // States
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
@@ -85,6 +87,13 @@ const TaskCard = (props: TaskCardProps) => {
 
   }
 
+
+  // New Interaction
+  const [handleNewInteraction, setHandleNewInteraction] = useState<boolean>(false)
+
+  // New Task
+  const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
+
   // Delete Task
   const handleDeleteTask = () => {
     dispatch(deleteTask(task.id))
@@ -105,6 +114,8 @@ const TaskCard = (props: TaskCardProps) => {
 
   return (
     <>
+      <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} />
+      <NewTaskDialog open={handleNewTask} onClose={() => { setHandleNewTask(false) }} />
       <Card
         className={classnames(
           'item-draggable is-[16.5rem] cursor-grab active:cursor-grabbing overflow-visible mbe-4',
@@ -138,6 +149,8 @@ const TaskCard = (props: TaskCardProps) => {
             >
               <MenuItem onClick={handleClose}>Duplicate Task</MenuItem>
               <MenuItem onClick={handleClose}>Copy Task Link</MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true) }}>New interaction</MenuItem>
+              <MenuItem onClick={() => { setHandleNewTask(true) }}>New Task</MenuItem>
               <MenuItem
                 onClick={() => {
                   handleDelete()
@@ -167,11 +180,11 @@ const TaskCard = (props: TaskCardProps) => {
           )}
 
           {(task.attachments !== undefined && task.attachments >= 0) ||
-          (task.comments !== undefined && task.comments >= 0) ||
-          (task.assigned !== undefined && task.assigned.length >= 0) ? (
+            (task.comments !== undefined && task.comments >= 0) ||
+            (task.assigned !== undefined && task.assigned.length >= 0) ? (
             <div className='flex justify-between items-center gap-4 =is-full'>
               {(task.attachments !== undefined && task.attachments >= 0) ||
-              (task.comments !== undefined && task.comments >= 0) ? (
+                (task.comments !== undefined && task.comments >= 0) ? (
                 <div className='flex gap-4'>
                   {task.attachments !== undefined && task.attachments >= 0 && (
                     <div className='flex items-center gap-1'>
