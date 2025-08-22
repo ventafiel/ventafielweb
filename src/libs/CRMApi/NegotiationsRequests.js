@@ -251,3 +251,40 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
     throw error;
   }
 }
+
+
+export const getTasksDetailsObjectivesReport = async (parameters) => {
+    
+    // Construir los parámetros de la URL
+    const queryParams = new URLSearchParams({
+        TaskCode: parameters.taskCode,
+        ObjectiveId: parameters.objectiveId,
+        NegotiationId: parameters.negotiationId,
+        ProspectId: parameters.prospectId,
+        CustomerCode: parameters.customerCode || '',
+        currentUserId: parameters.currentUserId,
+        CompanySelected: parameters.companySelected
+    });
+    
+    const url = `${CrmApi}/CRM/Negociaciones/GetTasksDetailsObjectivesReport?${queryParams}`;
+    
+    try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        return data;
+    } catch (error) {
+        console.error('Error fetching tasks details objectives report:', error);
+        throw error;
+    }
+}
