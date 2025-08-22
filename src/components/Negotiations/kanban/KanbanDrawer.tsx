@@ -35,7 +35,7 @@ import type { ColumnType, TaskType } from '@/types/apps/kanbanTypes'
 import type { AppDispatch } from '@/redux-store'
 import type {
   ClientsSlector, ProspectSelector, ContactsSelector,
-  SellersSelector, CustomerServiceSelector,
+  SellersSelector, CustomerServiceSelector, PlansVentafielSelector,
   ProductSelector, ServiceTypeSelector, CurrencySelector,
 } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
 
@@ -48,12 +48,13 @@ import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 // import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
-import { GetClientsToSelect, GetProspectsToSelect, GetContactsToSelect,
-   GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
-   GetDeaslsTypesToSelect,GetCurrenciesToSelect,
-   AddNewNegotiation
-  } from '@/libs/CRMApi/NegotiationsRequests'
-  import Swal from 'sweetalert2'
+import {
+  GetClientsToSelect, GetProspectsToSelect, GetContactsToSelect,
+  GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
+  GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
+  AddNewNegotiation
+} from '@/libs/CRMApi/NegotiationsRequests'
+import Swal from 'sweetalert2'
 
 // Data Imports
 // import { chipColor } from './TaskCard'
@@ -109,16 +110,20 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   const [custServSelected, setCustServSelected] = useState<string>("Todos");
   const [custServSearchTerm, setCustServSearchTerm] = useState<string>('');
   const [productsForSelect, setProductsForSelect] = useState<ProductSelector[]>([]);
-  const [productsSelected, ProductsServSelected] = useState<string|number>(28);
+  const [productsSelected, ProductsServSelected] = useState<string | number>(28);
 
   // const [productsSearchTerm, ProductsServSearchTerm] = useState<string>('');
   const [serviceTypeForSelect, setServiceTypeForSelect] = useState<ServiceTypeSelector[]>([]);
-  const [serviceTypeSelected, setServiceTypeSelected] = useState<string|number>(1);
+  const [serviceTypeSelected, setServiceTypeSelected] = useState<string | number>(1);
 
   // const [serviceTypeSearchTerm, setServiceTypeSearchTerm] = useState<string>('');
   const [currencyForSelect, setCurrencyForSelect] = useState<CurrencySelector[]>([]);
-  const [currencySelected, setCurrencySelected] = useState<string|number>(3);
+  const [currencySelected, setCurrencySelected] = useState<string | number>(3);
   const [clientProspect, setClientProspect] = useState<boolean>(false);
+  const [PlansVentafielForSelect, setPlansVentafielForSelect] = useState<PlansVentafielSelector[]>([]);
+  const [planventafielSelected, setPlanventafielSelected] = useState<string | number>(0);
+
+  // const [clientProspect, setClientProspect] = useState<boolean>(false);
 
   // const [currencySearchTerm, setCurrencySearchTerm] = useState<string>('');
 
@@ -169,48 +174,48 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     // dispatch(editTask({ id: task.id, title: data.title, badgeText, dueDate: date }))
     // handleClose()
     await AddNewNegotiation({
-        CurrencyID : currencySelected,
+      CurrencyID: currencySelected,
 
-        // Amount : typePlanFilter,
-        Comment : "",
-        Name : data.description,
-        Probability : 0,
-        InitialDate : new Date(),
-        ContactDocument : (!clientProspect && prospectSelected) || (contactsSelected === "Todos"? null : contactsSelected) ,
-        ContactName : null,
+      Amount: planventafielSelected,
+      Comment: "",
+      Name: data.description,
+      Probability: 0,
+      InitialDate: new Date(),
+      ContactDocument: (!clientProspect && prospectSelected) || (contactsSelected === "Todos" ? null : contactsSelected),
+      ContactName: null,
 
-        // UnitPrice : typePlanFilter,
-        CompanyID : 'TB',
-        DealsTypeID : serviceTypeSelected,
-        PhaseID : 1,
-        CustomerCode : clientSelected,
-        ContractTimeID : contractsSelected,
-        Quantity : data.quantity,
-        FinalDate : date ? new Date(date) : new Date(),
-        CreatedBy : SellersSelected,
-        ProductID : productsSelected,
-        SellerId : SellersSelected,
-        SupportSellerId : null,
-        CustomerServiceId : custServSelected
+      UnitPrice: planventafielSelected,
+      CompanyID: 'TB',
+      DealsTypeID: serviceTypeSelected,
+      PhaseID: 1,
+      CustomerCode: clientSelected,
+      ContractTimeID: contractsSelected,
+      Quantity: data.quantity,
+      FinalDate: date ? new Date(date) : new Date(),
+      CreatedBy: SellersSelected,
+      ProductID: productsSelected,
+      SellerId: SellersSelected,
+      SupportSellerId: null,
+      CustomerServiceId: custServSelected
     })
-    .then(() => {
-     
-      Swal.fire({
-            icon: 'success',
-            title: 'Negociacion Creada',
-            text: 'Se a creado la negociacion '+ data.description + " con exito" ,
-            confirmButtonText: 'Aceptar'
-          }).then(()=>{
-            handleClose();
+      .then(() => {
 
-            NegotiantionCreated();
-          })
+        Swal.fire({
+          icon: 'success',
+          title: 'Negociacion Creada',
+          text: 'Se a creado la negociacion ' + data.description + " con exito",
+          confirmButtonText: 'Aceptar'
+        }).then(() => {
+          handleClose();
 
-    })
-    .finally(()=>{
-      handleClose();
-    })
-    ;
+          NegotiantionCreated();
+        })
+
+      })
+      .finally(() => {
+        handleClose();
+      })
+      ;
   }
 
   // Handle Reset
@@ -230,14 +235,14 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
 
   const GetCustomersForSelect = async () => {
     await GetClientsToSelect().then((resp: ClientsSlector[]) => {
-      
+
       setClientsForSelect(resp)
     })
   }
 
   const GetProspectsForSelect = async () => {
-    await GetProspectsToSelect().then((resp : ProspectSelector[])=> {
-      
+    await GetProspectsToSelect().then((resp: ProspectSelector[]) => {
+
       setProspectsForSelect(resp)
     })
   }
@@ -245,7 +250,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   const GetContactsForSelect = async (customerCode: string) => {
 
     await GetContactsToSelect(customerCode).then((resp: ContactsSelector[]) => {
-      
+
       setContactsForSelect(resp)
 
     })
@@ -253,36 +258,43 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
 
   const GetSellersForSelect = async () => {
     await GetSellersToSelect().then((resp: SellersSelector[]) => {
-      
+
       setSellersForSelect(resp)
     })
   }
 
   const GetCustomerServicesForSelect = async () => {
     await GetCustomerServicesToSelect().then((resp: CustomerServiceSelector[]) => {
-     
+
       setCustServForSelect(resp)
     })
   }
 
   const GetProductsForSelect = async () => {
     await GetProductsToSelect().then((resp: ProductSelector[]) => {
-      
+
       setProductsForSelect(resp)
     })
   }
 
   const GetDeaslsTypesForSelect = async () => {
     await GetDeaslsTypesToSelect().then((resp: ServiceTypeSelector[]) => {
-      
+
       setServiceTypeForSelect(resp)
     })
   }
 
   const GetCurrenciesForSelect = async () => {
     await GetCurrenciesToSelect().then((resp: CurrencySelector[]) => {
-     
+
       setCurrencyForSelect(resp)
+    })
+  }
+
+  const GetPlansVentafielForSelect = async () => {
+    await GetPlansVentafielToSelect().then((resp: PlansVentafielSelector[]) => {
+
+      setPlansVentafielForSelect(resp)
     })
   }
 
@@ -294,6 +306,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     GetProductsForSelect();
     GetDeaslsTypesForSelect();
     GetCurrenciesForSelect();
+    GetPlansVentafielForSelect();
   }, [])
 
   useEffect(() => {
@@ -343,6 +356,11 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     setCustServSelected(custServCode);
   }
 
+  const OnPlanventafielSelected = (custServCode: string) => {
+
+    setPlanventafielSelected(custServCode);
+  }
+
   const filteredClientsForSelect = clientsForSelect.filter(option =>
     option?.customerName?.toLowerCase().includes(ClientSearchTerm.toLowerCase())
   );
@@ -370,7 +388,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   const onSwitchChange = (value: boolean) => {
-   
+
     setClientProspect(value);
   }
 
@@ -388,9 +406,9 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
           <Typography variant='h5'>Crear Negociación</Typography>
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Typography>Prospectos</Typography>
-              <Switch checked={clientProspect} color="default" onChange={x => {
-                        onSwitchChange(x.target.checked)
-                      }}/>
+            <Switch checked={clientProspect} color="default" onChange={x => {
+              onSwitchChange(x.target.checked)
+            }} />
             <Typography>Clientes</Typography>
           </Stack>
           <IconButton size='small' onClick={handleClose}>
@@ -424,6 +442,28 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                   <Grid container spacing={1} >
                     <Grid item xs={7}>
                       {/* <FiltroTipoPlan ValorData={x => ValorData(Number(x))} size='is-[250px]' valordefecto={0} label='Tipo de Plan' /> */}
+                      <CustomTextField
+                        select
+                        fullWidth
+                        label='Cliente'
+                        value={planventafielSelected}
+                        onChange={x => {
+                          OnPlanventafielSelected(x.target.value)
+                        }}
+                      >
+                        {/* Campo de búsqueda */}
+
+                        <MenuItem value={0}>
+                          Todos los Planes
+                        </MenuItem>
+                        {
+                          PlansVentafielForSelect?.map((plan) => (
+                            <MenuItem value={plan?.planPrice} key={plan?.planCode}>
+                              {plan?.planNames}
+                            </MenuItem>
+                          ))
+                        }
+                      </CustomTextField>
                     </Grid>
                     <Grid item xs={5}>
                       <Controller
@@ -447,24 +487,24 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                     clientProspect &&
                     <Grid item xs={12}>
 
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label='Cliente'
-                      value={clientSelected}
-                      onChange={x => {
-                        OnClientSelected(x.target.value)
-                      }}
-                      onInput={e => e.stopPropagation()}
-                      onKeyDown={e => e.stopPropagation()}
-                      onKeyDownCapture={e => e.stopPropagation()}
-                      onKeyUp={e => e.stopPropagation()}
-                      onKeyUpCapture={e => e.stopPropagation()}
-                      SelectProps={{
-                        MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                      }}
-                    >
-                      {/* Campo de búsqueda */}
+                      <CustomTextField
+                        select
+                        fullWidth
+                        label='Cliente'
+                        value={clientSelected}
+                        onChange={x => {
+                          OnClientSelected(x.target.value)
+                        }}
+                        onInput={e => e.stopPropagation()}
+                        onKeyDown={e => e.stopPropagation()}
+                        onKeyDownCapture={e => e.stopPropagation()}
+                        onKeyUp={e => e.stopPropagation()}
+                        onKeyUpCapture={e => e.stopPropagation()}
+                        SelectProps={{
+                          MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                        }}
+                      >
+                        {/* Campo de búsqueda */}
                         <MenuItem>
                           <TextField
                             autoFocus
@@ -477,44 +517,44 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                             onMouseDown={e => e.stopPropagation()} // También evita el cierre
                           />
                         </MenuItem>
-                      <MenuItem value="Todos">
-                        Todos los Clientes
-                      </MenuItem>
-                      {
-                        filteredClientsForSelect?.map((client) => (
-                          <MenuItem value={client?.customerCode} key={client?.customerCode}>
-                            {client?.customerName}
-                          </MenuItem>
-                        ))
-                      }
-                    </CustomTextField>
-                    {/* )}
+                        <MenuItem value="Todos">
+                          Todos los Clientes
+                        </MenuItem>
+                        {
+                          filteredClientsForSelect?.map((client) => (
+                            <MenuItem value={client?.customerCode} key={client?.customerCode}>
+                              {client?.customerName}
+                            </MenuItem>
+                          ))
+                        }
+                      </CustomTextField>
+                      {/* )}
                     /> */}
-                  </Grid>
+                    </Grid>
                   }
 
                   {
                     !clientProspect &&
                     <Grid item xs={12}>
 
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label='Prospecto'
-                      value={prospectSelected}
-                      onChange={x => {
-                        OnProspectSelected(x.target.value)
-                      }}
-                      onInput={e => e.stopPropagation()}
-                      onKeyDown={e => e.stopPropagation()}
-                      onKeyDownCapture={e => e.stopPropagation()}
-                      onKeyUp={e => e.stopPropagation()}
-                      onKeyUpCapture={e => e.stopPropagation()}
-                      SelectProps={{
-                        MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                      }}
-                    >
-                      {/* Campo de búsqueda */}
+                      <CustomTextField
+                        select
+                        fullWidth
+                        label='Prospecto'
+                        value={prospectSelected}
+                        onChange={x => {
+                          OnProspectSelected(x.target.value)
+                        }}
+                        onInput={e => e.stopPropagation()}
+                        onKeyDown={e => e.stopPropagation()}
+                        onKeyDownCapture={e => e.stopPropagation()}
+                        onKeyUp={e => e.stopPropagation()}
+                        onKeyUpCapture={e => e.stopPropagation()}
+                        SelectProps={{
+                          MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                        }}
+                      >
+                        {/* Campo de búsqueda */}
                         <MenuItem>
                           <TextField
                             autoFocus
@@ -527,20 +567,20 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                             onMouseDown={e => e.stopPropagation()} // También evita el cierre
                           />
                         </MenuItem>
-                      <MenuItem value="Todos">
-                        Todos los Prospectos
-                      </MenuItem>
-                      {
-                        filteredProspectsForSelect?.map((prospect) => (
-                          <MenuItem value={prospect?.prospectCode} key={prospect?.prospectCode}>
-                            {prospect?.prospectName}
-                          </MenuItem>
-                        ))
-                      }
-                    </CustomTextField>
-                    {/* )}
+                        <MenuItem value="Todos">
+                          Todos los Prospectos
+                        </MenuItem>
+                        {
+                          filteredProspectsForSelect?.map((prospect) => (
+                            <MenuItem value={prospect?.prospectCode} key={prospect?.prospectCode}>
+                              {prospect?.prospectName}
+                            </MenuItem>
+                          ))
+                        }
+                      </CustomTextField>
+                      {/* )}
                     /> */}
-                  </Grid>
+                    </Grid>
                   }
 
                   <br />
@@ -563,19 +603,19 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
                     >
-                        {/* Campo de búsqueda */}
-                        <MenuItem>
-                          <TextField
-                            autoFocus
-                            placeholder="Buscar..."
-                            size="small"
-                            fullWidth
-                            value={ContactsSearchTerm}
-                            onChange={e => setContactsSearchTerm(e.target.value)}
-                            onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                            onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                          />
-                        </MenuItem>
+                      {/* Campo de búsqueda */}
+                      <MenuItem>
+                        <TextField
+                          autoFocus
+                          placeholder="Buscar..."
+                          size="small"
+                          fullWidth
+                          value={ContactsSearchTerm}
+                          onChange={e => setContactsSearchTerm(e.target.value)}
+                          onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                          onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                        />
+                      </MenuItem>
                       <MenuItem value="Todos">
                         Todos los Contactos
                       </MenuItem>
@@ -681,9 +721,9 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       </MenuItem>
                       {
                         productsForSelect.map(product => (
-                           <MenuItem key={product?.productCode} value={product?.productCode} >
-                              {product?.producName}
-                            </MenuItem>
+                          <MenuItem key={product?.productCode} value={product?.productCode} >
+                            {product?.producName}
+                          </MenuItem>
                         ))
                       }
 
@@ -693,13 +733,12 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                   <br />
                   <Grid item xs={12}>
 
-                        <CustomTextField
-                          fullWidth
-                          label='Total'
-                          
-                          // value={typePlanFilter}
-                          disabled={true}
-                        />
+                    <CustomTextField
+                      fullWidth
+                      label='Total'
+                      value={planventafielSelected}
+                      disabled={true}
+                    />
 
                   </Grid>
                   <br />
@@ -732,27 +771,27 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                   <br />
                   <Grid item xs={12}>
 
-                        <CustomTextField
-                          fullWidth
-                          label='Moneda'
-                          select
-                          onChange={x => {
-                            setCurrencySelected(x.target.value)
-                          }}
-                          value={currencySelected}
-                          disabled={true}
-                        >
-                          <MenuItem value="Todos">
-                            Todas las Monedas
+                    <CustomTextField
+                      fullWidth
+                      label='Moneda'
+                      select
+                      onChange={x => {
+                        setCurrencySelected(x.target.value)
+                      }}
+                      value={currencySelected}
+                      disabled={true}
+                    >
+                      <MenuItem value="Todos">
+                        Todas las Monedas
+                      </MenuItem>
+                      {
+                        currencyForSelect.map(currency => (
+                          <MenuItem key={currency?.currencyCode} value={currency?.currencyCode} >
+                            {currency?.currencyName}
                           </MenuItem>
-                          {
-                            currencyForSelect.map(currency => (
-                               <MenuItem key={currency?.currencyCode} value={currency?.currencyCode} >
-                                  {currency?.currencyName}
-                                </MenuItem>
-                            ))
-                          }
-                          </CustomTextField>
+                        ))
+                      }
+                    </CustomTextField>
 
                   </Grid>
                   <br />
