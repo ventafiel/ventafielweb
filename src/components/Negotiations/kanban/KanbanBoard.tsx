@@ -185,9 +185,6 @@ const KanbanBoard = () => {
   // }, [KanbanData])
 
   useEffect(() => {
-
-    setKanbanToInitialState();
-
     const negotiation = negotiationList
     let negotiationFiltered = negotiation
 
@@ -228,20 +225,14 @@ const KanbanBoard = () => {
 
     // console.log("Filtered Negotiation List:", negotiationFiltered);
 
-
     setNegotiationListFiltered(negotiationFiltered);
 
-  }, [selectedSellerId, selectedYear, globalSearchValue])
+  }, [selectedSellerId, selectedYear, globalSearchValue, negotiationList])
 
   useEffect(() => {
     setNewKanbanData(negotiationListFiltered);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [negotiationListFiltered])
-
-  const setKanbanToInitialState = () => {
-    setColumns(kanbanStore.columns);
-    setNegotiationsToTasks([]);
-    setKanbanData({ columns: [], tasks: [] })
-  }
 
   const setNewKanbanData = (negotiationFiltered: NegotiationType[]) => {
     //setNegotiationList(negotiationFiltered);
