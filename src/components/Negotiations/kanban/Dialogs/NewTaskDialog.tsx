@@ -9,6 +9,7 @@ import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import Alert from '@mui/material/Alert'
+import CreateTaskForm from './CreateTaskForm'
 
 
 type Prop = {
@@ -45,6 +46,8 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
             fechaFin: new Date('2025-08-22')
         }
     ])
+
+    const [newTask, setNewTask] = useState<boolean>(false)
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -127,6 +130,13 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
                         <i className='tabler-x' />
                     </DialogCloseButton>
                 </DialogTitle>
+                    <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'right', mt: 2, pb: 2 }}>
+                        <Grid item>
+                            <Button onClick={() => setNewTask(true)} variant='outlined' color='primary'>
+                                + Nueva Tarea
+                            </Button>
+                        </Grid>
+                    </Grid>
 
                 <DialogContent>
                     <TableContainer component={Paper} className="mt-4">
@@ -181,6 +191,12 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
                     </Grid>
                 </DialogContent>
             </Dialog>
+
+            {/* Componente para crear nueva tarea */}
+            <CreateTaskForm 
+                newTask={newTask} 
+                onClose={() => setNewTask(false)} 
+            />
         </>
     )
 }
