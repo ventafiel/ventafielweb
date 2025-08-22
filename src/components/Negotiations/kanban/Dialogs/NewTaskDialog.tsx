@@ -117,10 +117,21 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
                 <DialogTitle
                     id='customized-dialog-title'
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
-                >
-                    <Typography variant='h4' component='span'>
-                        Lista de Tareas
-                    </Typography>
+                ><Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2, pb: 2, position: 'relative' }}>
+                        <Grid item>
+                            <Typography variant='h4' component='span'>
+                                Lista de Tareas
+                            </Typography>
+                        </Grid>
+                        <Button 
+                            onClick={() => setNewTask(true)} 
+                            variant='outlined' 
+                            color='primary'
+                            sx={{ position: 'absolute', right: 0 }}
+                        >
+                            + Nueva Tarea
+                        </Button>
+                    </Grid>
 
                     <DialogCloseButton
                         onClick={onClose}
@@ -130,13 +141,7 @@ const NewTaskDialog = ({ open, onClose }: Prop) => {
                         <i className='tabler-x' />
                     </DialogCloseButton>
                 </DialogTitle>
-                    <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'right', mt: 2, pb: 2 }}>
-                        <Grid item>
-                            <Button onClick={() => setNewTask(true)} variant='outlined' color='primary'>
-                                + Nueva Tarea
-                            </Button>
-                        </Grid>
-                    </Grid>
+                    
 
                 <DialogContent>
                     <TableContainer component={Paper} className="mt-4">
