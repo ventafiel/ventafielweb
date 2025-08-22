@@ -114,7 +114,7 @@ const TaskCard = (props: TaskCardProps) => {
 
   return (
     <>
-      <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} />
+      <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} dealId={task.id} />
       <NewTaskDialog open={handleNewTask} onClose={() => { setHandleNewTask(false) }} />
       <Card
         className={classnames(

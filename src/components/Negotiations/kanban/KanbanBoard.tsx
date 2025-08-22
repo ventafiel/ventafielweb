@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react'
 import { Card, CardContent } from '@mui/material'
 
 import { useDispatch, useSelector } from 'react-redux'
+import { useSetAtom } from 'jotai'
+import { negotiationsAtom } from '@/atoms/negotiationsAtom'
 
 // Type Imports
 import type { RootState } from '@/redux-store'
@@ -132,6 +134,7 @@ const KanbanBoard = () => {
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
   const dispatch = useDispatch()
+  const setNegotiations = useSetAtom(negotiationsAtom)
 
   // const { handleColumnDragEnd } = useKanbanColumnDragDrop()
 
@@ -250,6 +253,7 @@ const KanbanBoard = () => {
       //  console.log('Fetched Negotiations:', data);
 
       setNegotiationList(data);
+      setNegotiations(data);
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);
