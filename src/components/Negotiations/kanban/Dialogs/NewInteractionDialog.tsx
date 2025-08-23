@@ -9,24 +9,18 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import Alert from '@mui/material/Alert'
-import { getToken } from '@/libs/ContactosApi/SolicitudRequestApi'
 import { useAtomValue } from 'jotai'
 import { negotiationsAtom } from '@/atoms/negotiationsAtom'
+import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 
 interface InteractionType {
     InteractionTemplateCode: string;
     InteractionTemplateDescription: string;
 }
 
-interface ProductsType {
-    Codes: string,
-    Description: string,
-    Id: number
-}
-
-interface ContactType {
-    contactCode: string;
-    contactName: string;
+interface ContactProspect {
+    FullName: string;
+    ContactCode: string;
 }
 
 type Prop = {
@@ -38,13 +32,11 @@ type Prop = {
 const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
     const negotiations = useAtomValue(negotiationsAtom)
 
-    const { clientcode } = JSON.parse(localStorage.getItem('Values')!)
-
     const currentNegotiation = negotiations.find(n => n.dealsId === dealId)
 
     const [data, setData] = useState<any>({
         tipoInteraccion: '',
-        producto: '',
+        producto: '28',
         iniciadaPor: 0,
         contacto: '',
         objetivo: '',
@@ -52,8 +44,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
     })
 
     const [interactionTypes, setInteractionTypes] = useState<InteractionType[]>([])
-    const [products, setProducts] = useState<ProductsType[]>([])
-    const [/*contacts*/, setContacts] = useState<ContactType[]>([])
+    const [contacts, setContacts] = useState<ContactProspect[]>([])
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -72,10 +63,12 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
         }))
     }
 
-    useEffect(() => {
+    const fetchData = async () => {
+        const token = await getToken()
+
         const fetchInteractionTypes = async () => {
             try {
-                const token = await getToken()
+                //const token = await getToken()
 
                 const response = await fetch('https://apicloud.magycorp.com:48028/api/interactions/getInteractionCode?criteria.companyId=TB&criteria.page=1&criteria.limit=999&currentUserId=1369&CompanySelected=TB', {
                     headers: {
@@ -85,27 +78,9 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
 
                 const data = await response.json()
 
-                setInteractionTypes((data.Items as InteractionType[]).filter(i => String(i.InteractionTemplateCode).includes("LLAMADA") || String(i.InteractionTemplateDescription).includes("VISITA")))
+                setInteractionTypes((data.Items as InteractionType[]).filter(i => String(i.InteractionTemplateCode).includes("LLAMADA") /*|| String(i.InteractionTemplateDescription).includes("VISITA")*/))
             } catch (error) {
                 console.error('Error fetching interaction types:', error)
-            }
-        }
-
-        const fetchProducts = async () => {
-            try {
-                const token = await getToken()
-
-                const response = await fetch('https://apicloud.magycorp.com:48028/api/interactions/GetProducts?CompanyId=TB', {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                })
-
-                const data = await response.json()
-
-                setProducts(data)
-            } catch (error) {
-                console.error('Error fetching products:', error)
             }
         }
 
@@ -113,11 +88,12 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
             if (!currentNegotiation) return
 
             try {
-                const token = await getToken()
+                // const token = await getToken()
 
-                const response = await fetch(`https://apicloud.magycorp.com:48028/api/contacts/GetContactByProspect?contactCode=${clientcode}&companyCode=TB`, {
+                const response = await fetch(`https://apicloud.magycorp.com:48028/api/contacts/GetContactByProspect?contactCode=${currentNegotiation.contactDocument}&companyCode=TB`, {
                     method: 'GET',
                     headers: {
+                        "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`
                     }
                 })
@@ -130,47 +106,54 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
             }
         }
 
+        fetchInteractionTypes()
+        fetchContacts()
+    }
+
+    useEffect(() => {
+
+
         if (open && currentNegotiation) {
-            fetchInteractionTypes()
-            fetchProducts()
-            fetchContacts()
+            fetchData()
         }
     }, [open, currentNegotiation?.contactDocument])
 
     const createInteraction = async () => {
         if (!currentNegotiation) return
 
+
         try {
-            //const token = await getToken()
+            const token = await getToken()
             const currentDate = new Date().toISOString()
 
             const body = {
                 ContactNumber: currentNegotiation.contactDocument,
-                ContactCompanyNumber: '',
+                ContactCompanyNumber: currentNegotiation.contactDocument,
                 Date: currentDate,
                 Description: data.descripcion.replace(/<p>/g, '').replace(/<\/p>/g, ''),
                 InitiatedBy: data.iniciadaPor,
                 InteractionTemplate: data.tipoInteraccion,
                 Subject: data.objetivo,
-                UserName: '',
+                UserName: 'Ventafiel web',
                 Time: currentDate,
-                ProductCode: data.producto,
+                ProductCode: '28',
                 UserID: 0,
                 CustomerServiceExec_: currentNegotiation.customerServiceExecContact,
                 SalesPersonCode: currentNegotiation.sellerId.toString(),
                 CompanyId: 'TB'
             }
 
-            console.log(body)
-
-            /*await fetch('https://apicloud.magycorp.com:48028/api/interactions', {
+            await fetch('https://apicloud.magycorp.com:48028/api/interactions', {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(body)
-            })*/
+            }).then(() => {
+                setAlert({ message: 'Interaction created successfully', severity: 'success' })
+                onClose()
+            })
 
         } catch (error) {
             console.error('Error creating interaction:', error)
@@ -254,15 +237,16 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
                                 <FormControl fullWidth required>
                                     <InputLabel>Producto</InputLabel>
                                     <Select
+                                        disabled
                                         value={data.producto}
                                         label="Producto"
                                         onChange={(e) => handleInputChange('producto', e.target.value)}
                                     >
-                                        {products?.map((product, index) => (
-                                            <MenuItem key={index} value={product.Codes}>
-                                                {product.Description}
-                                            </MenuItem>
-                                        ))}
+
+                                        <MenuItem key={0} value={28}>
+                                            VentaFiel
+                                        </MenuItem>
+
                                     </Select>
                                 </FormControl>
                             </Grid>
@@ -289,11 +273,11 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
                                         label="Contacto"
                                         onChange={(e) => handleInputChange('contacto', e.target.value)}
                                     >
-                                        {/*contacts?.map((contact, index) => (
-                                            <MenuItem key={index} value={contact.contactCode}>
-                                                {contact.contactName}
+                                        {contacts?.map((contact, index) => (
+                                            <MenuItem key={index} value={contact.ContactCode}>
+                                                {contact.FullName}
                                             </MenuItem>
-                                        ))*/}
+                                        ))}
                                     </Select>
                                 </FormControl>
                             </Grid>
