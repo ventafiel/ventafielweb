@@ -288,3 +288,29 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
         throw error;
     }
 }
+
+export const addTaskGantt = async (taskData, currentUserId = 1370, companySelected = "TB") => {
+    try {
+        const url = `${CrmApi}/CRM/Negociaciones/AddTaskGantt?currentUserId=${currentUserId}&companySelected=${companySelected}`;
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(taskData)
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+
+        return result;
+    } catch (error) {
+        console.error('Error adding task:', error);
+        throw error;
+    }
+}

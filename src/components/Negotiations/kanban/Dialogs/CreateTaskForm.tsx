@@ -10,10 +10,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { addTaskGantt } from '@/libs/CRMApi/NegotiationsRequests'
 
 interface CreateTaskFormProps {
     newTask: boolean
     onClose: () => void
+    negotiationId?: string | number
+    onTaskCreated?: () => void // Callback para recargar datos
 }
 
 interface TaskFormData {
@@ -49,7 +52,7 @@ const tipoOptions = [
     'Táctico'
 ]
 
-const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
+const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: CreateTaskFormProps) => {
     // Formulario para crear nueva tarea
     const [formData, setFormData] = useState<TaskFormData>({
         objetivo: '',
@@ -70,6 +73,7 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
     const [tiempoEstimado, setTiempoEstimado] = useState('0')
     const [minutosHoras, setMinutosHoras] = useState('Horas')
     const [fijarReportede, setFijarReportede] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -82,31 +86,122 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
         }))
     }
 
-    const handleSave = () => {
-        console.log('Saving task:', formData)
-        setAlert({
-            message: 'Tarea creada exitosamente',
-            severity: 'success'
-        })
-        
-        // Reset form
-        setFormData({
-            objetivo: '',
-            numero: '',
-            descripcion: '',
-            tiempo: '',
-            responsable: '',
-            retraso: '',
-            estado: '',
-            avance: 0,
-            fechaInicio: null,
-            fechaFin: null
-        })
-        
-        // Close after a delay
-        setTimeout(() => {
-            onClose()
-        }, 1500)
+    const handleSave = async () => {
+        // Validar campos requeridos
+        if (!formData.responsable || !formData.descripcion) {
+            setAlert({
+                message: 'Por favor complete los campos requeridos (Responsable y Descripción)',
+                severity: 'error'
+            })
+
+            return
+        }
+
+        setIsLoading(true)
+
+        try {
+            // Mapear responsable a ID (simplificado - en producción vendría de una API)
+            const responsableMapping: { [key: string]: number } = {
+                'LUIS DAVILA': 1335,
+                'MARIA GONZALEZ': 1336,
+                'CARLOS RUIZ': 1337,
+                'ANA MARTINEZ': 1338
+            }
+
+            // Mapear perspectiva a ID
+            const perspectiveMapping: { [key: string]: number } = {
+                'Del cliente': 1,
+                'Del proceso interno': 2,
+                'Financiera': 3,
+                'Aprendizaje y crecimiento': 4
+            }
+
+            // Mapear tipo estratégico
+            const tipoMapping: { [key: string]: number } = {
+                'Operacional': 1,
+                'Estratégico': 2,
+                'Táctico': 3
+            }
+
+            const taskData = {
+                CompanySelected: "TB",
+                Description: formData.descripcion,
+                Name: formData.descripcion, // Usar descripción como nombre también
+                ResponsableId: responsableMapping[formData.responsable] || 1335,
+                PerpectiveId: perspectiveMapping[perspective] || 2,
+                Typetask: null,
+                InitialDate: formData.fechaInicio ? formData.fechaInicio.toISOString() : new Date().toISOString(),
+                LimitDate: formData.fechaFin ? formData.fechaFin.toISOString() : new Date().toISOString(),
+                ObjetiveID: 3192, // Hardcoded como en el ejemplo
+                CreatedBy: 1335, // Usuario actual
+                Details: "Creado desde el formulario del kanban",
+                qty: parseFloat(tiempoEstimado) || 0,
+                type: "day",
+                TypeStrategic: tipoMapping[tipo] || 1,
+                IsFixed: fijarReportede,
+                EstimatedTime: parseFloat(tiempoEstimado) || 0,
+                MinuteHour: minutosHoras === 'Horas' ? 'h' : 'm',
+                NegotiationId: negotiationId ? parseInt(negotiationId.toString()) : 4083,
+                ProspectId: 0,
+                CustomerCode: ""
+            }
+
+            console.log('Sending task data:', taskData)
+
+            const result = await addTaskGantt(taskData, 1335, "TB")
+
+            console.log('Task creation result:', result)
+
+            if (result.Success) {
+                setAlert({
+                    message: `Tarea creada exitosamente con ID: ${result.IdTask}`,
+                    severity: 'success'
+                })
+                
+                // Llamar callback para recargar datos
+                if (onTaskCreated) {
+                    onTaskCreated()
+                }
+                
+                // Reset form
+                setFormData({
+                    objetivo: '',
+                    numero: '',
+                    descripcion: '',
+                    tiempo: '',
+                    responsable: '',
+                    retraso: '',
+                    estado: '',
+                    avance: 0,
+                    fechaInicio: null,
+                    fechaFin: null
+                })
+                setPerspective('Del cliente')
+                setTipo('Operacional')
+                setPorcentaje('')
+                setTiempoEstimado('0')
+                setMinutosHoras('Horas')
+                setFijarReportede(false)
+                
+                // Close after a delay
+                setTimeout(() => {
+                    onClose()
+                }, 2000)
+            } else {
+                setAlert({
+                    message: `Error al crear la tarea: ${result.Message || 'Error desconocido'}`,
+                    severity: 'error'
+                })
+            }
+        } catch (error) {
+            console.error('Error creating task:', error)
+            setAlert({
+                message: 'Error al crear la tarea. Por favor intente nuevamente.',
+                severity: 'error'
+            })
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     const handleCloseForm = () => {
@@ -501,7 +596,8 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
                                 onClick={handleSave} 
                                 variant='contained' 
                                 size="large"
-                                startIcon={<i className='tabler-check' />}
+                                disabled={isLoading}
+                                startIcon={isLoading ? <i className='tabler-loader-2' /> : <i className='tabler-check' />}
                                 sx={{ 
                                     minWidth: 120,
                                     borderRadius: 2,
@@ -510,10 +606,13 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
                                     background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)',
                                     '&:hover': {
                                         background: 'linear-gradient(135deg, #1565c0 0%, #0d47a1 100%)',
+                                    },
+                                    '&:disabled': {
+                                        background: '#ccc',
                                     }
                                 }}
                             >
-                                Guardar
+                                {isLoading ? 'Guardando...' : 'Guardar'}
                             </Button>
                         </Box>
                     </Box>

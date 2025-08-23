@@ -51,7 +51,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
             const parameters = {
                 taskCode: 'TT',
                 objectiveId: '3192',
-                negotiationId: negotiationId?.toString() || '4083', // Usar el negotiationId pasado como prop
+                negotiationId: negotiationId?.toString(),
                 prospectId: '0',
                 customerCode: '',
                 currentUserId: '10',
@@ -319,6 +319,8 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
             <CreateTaskForm 
                 newTask={newTask} 
                 onClose={() => setNewTask(false)} 
+                negotiationId={negotiationId}
+                onTaskCreated={loadTasksData}
             />
         </>
     )
