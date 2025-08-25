@@ -3,7 +3,7 @@
 
 import { SoporteApI } from '../ApiConfi'
 
-async function getToken() {
+export async function getToken() {
   const userRequest = {
     username: 'fquezada',
     password: '@Tennos2022',
@@ -64,10 +64,13 @@ export const GetRequest = async params => {
 
 export const getsolicitudescliente = async params => {
   try {
-    const { clienteId, empresaId } = params;
-    const response = await fetch(`${SoporteApI}/Soporte/solicitudescliente?clienteId=${clienteId}&empresaId=${empresaId}`, {
-      method: 'GET'
-    })
+    const { clienteId, empresaId } = params
+    const response = await fetch(
+      `${SoporteApI}/Soporte/solicitudescliente?clienteId=${clienteId}&empresaId=${empresaId}`,
+      {
+        method: 'GET'
+      }
+    )
 
     return response.json()
   } catch (error) {
@@ -87,7 +90,7 @@ export const GetRequestCard = async params => {
   }
 }
 
-export const addsolicitudcliente = async (solicitud) => {
+export const addsolicitudcliente = async solicitud => {
   try {
     const response = await fetch(`${SoporteApI}/Soporte/addsolicitudcliente`, {
       method: 'POST',
@@ -95,10 +98,10 @@ export const addsolicitudcliente = async (solicitud) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(solicitud)
-    });
-    return response.json();
+    })
+    return response.json()
   } catch (error) {
-    throw new Error(error);
+    throw new Error(error)
   }
 }
 
@@ -110,23 +113,23 @@ export const editsolicitudcliente = async (solicitudID, solicitud) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(solicitud)
-    });
-    return response.json();
+    })
+    return response.json()
   } catch (error) {
-    throw new Error(error);
+    throw new Error(error)
   }
 }
 
-export const cancelsolicitudcliente = async (id) => {
+export const cancelsolicitudcliente = async id => {
   try {
     const response = await fetch(`${SoporteApI}/Soporte/cancelsolicitudcliente?id=${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       }
-    });
-    return response.json();
+    })
+    return response.json()
   } catch (error) {
-    throw new Error(error);
+    throw new Error(error)
   }
 }
