@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import { Grid, MenuItem, Button, Box, Paper, Divider, Checkbox, FormControlLabel, IconButton } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
@@ -10,13 +10,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { addTaskGantt } from '@/libs/CRMApi/NegotiationsRequests'
+import { addTaskGantt, getAllEmployees } from '@/libs/CRMApi/NegotiationsRequests'
 
 interface CreateTaskFormProps {
     newTask: boolean
     onClose: () => void
     negotiationId?: string | number
-    onTaskCreated?: () => void // Callback para recargar datos
+    onTaskCreated?: () => void 
 }
 
 interface TaskFormData {
@@ -32,27 +32,32 @@ interface TaskFormData {
     fechaFin: Date | null
 }
 
-const responsableOptions = [
-    'LUIS DAVILA',
-    'MARIA GONZALEZ',
-    'CARLOS RUIZ',
-    'ANA MARTINEZ'
-]
+interface Employee {
+    id: number
+    name: string
+}
 
 const perspectiveOptions = [
-    'Del cliente',
-    'Del proceso interno',
     'Financiera',
-    'Aprendizaje y crecimiento'
+    'Del cliente',
+    'procesos interno',
+    'Desarrollo y Aprendizaje '
 ]
 
 const tipoOptions = [
     'Operacional',
     'Estratégico',
-    'Táctico'
+
 ]
 
 const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: CreateTaskFormProps) => {
+    // Obtener userId desde localStorage
+    const usuarioid = parseInt(localStorage.getItem('userId') || '0')
+
+    // Estado para empleados
+    const [employees, setEmployees] = useState<Employee[]>([])
+    const [loadingEmployees, setLoadingEmployees] = useState(false)
+
     // Formulario para crear nueva tarea
     const [formData, setFormData] = useState<TaskFormData>({
         objetivo: '',
@@ -79,6 +84,30 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         null
     )
 
+    // Función para cargar empleados
+    const loadEmployees = async () => {
+        setLoadingEmployees(true)
+
+        try {
+            const employeesData = await getAllEmployees("TB", "ACT")
+
+            setEmployees(employeesData)
+        } catch (error) {
+            console.error('Error loading employees:', error)
+            setAlert({
+                message: 'Error al cargar la lista de empleados',
+                severity: 'error'
+            })
+        } finally {
+            setLoadingEmployees(false)
+        }
+    }
+
+    // Cargar empleados cuando se monta el componente
+    useEffect(() => {
+        loadEmployees()
+    }, [newTask])
+
     const handleInputChange = (field: keyof TaskFormData, value: any) => {
         setFormData(prev => ({
             ...prev,
@@ -100,20 +129,12 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         setIsLoading(true)
 
         try {
-            // Mapear responsable a ID (simplificado - en producción vendría de una API)
-            const responsableMapping: { [key: string]: number } = {
-                'LUIS DAVILA': 1335,
-                'MARIA GONZALEZ': 1336,
-                'CARLOS RUIZ': 1337,
-                'ANA MARTINEZ': 1338
-            }
+            
 
             // Mapear perspectiva a ID
             const perspectiveMapping: { [key: string]: number } = {
-                'Del cliente': 1,
-                'Del proceso interno': 2,
-                'Financiera': 3,
-                'Aprendizaje y crecimiento': 4
+                'Del cliente': 2,
+                
             }
 
             // Mapear tipo estratégico
@@ -126,18 +147,18 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
             const taskData = {
                 CompanySelected: "TB",
                 Description: formData.descripcion,
-                Name: formData.descripcion, // Usar descripción como nombre también
-                ResponsableId: responsableMapping[formData.responsable] || 1335,
+                Name: formData.descripcion, 
+                ResponsableId: parseInt(formData.responsable), // Ahora será el ID numérico
                 PerpectiveId: perspectiveMapping[perspective] || 2,
                 Typetask: null,
                 InitialDate: formData.fechaInicio ? formData.fechaInicio.toISOString() : new Date().toISOString(),
                 LimitDate: formData.fechaFin ? formData.fechaFin.toISOString() : new Date().toISOString(),
-                ObjetiveID: 3192, // Hardcoded como en el ejemplo
-                CreatedBy: 1335, // Usuario actual
-                Details: "Creado desde el formulario del kanban",
+                ObjetiveID: 3192, 
+                CreatedBy: usuarioid,
+                Details: formData.descripcion,
                 qty: parseFloat(tiempoEstimado) || 0,
                 type: "day",
-                TypeStrategic: tipoMapping[tipo] || 1,
+                TypeStrategic: tipoMapping[tipo] || 2,
                 IsFixed: fijarReportede,
                 EstimatedTime: parseFloat(tiempoEstimado) || 0,
                 MinuteHour: minutosHoras === 'Horas' ? 'h' : 'm',
@@ -148,7 +169,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
 
             console.log('Sending task data:', taskData)
 
-            const result = await addTaskGantt(taskData, 1335, "TB")
+            const result = await addTaskGantt(taskData, usuarioid, "TB")
 
             console.log('Task creation result:', result)
 
@@ -326,17 +347,22 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         onChange={(e) => handleInputChange('responsable', e.target.value)}
                                         required
                                         variant="outlined"
+                                        disabled={loadingEmployees}
                                         sx={{
                                             '& .MuiOutlinedInput-root': {
                                                 backgroundColor: 'white'
                                             }
                                         }}
                                     >
-                                        {responsableOptions.map((option) => (
-                                            <MenuItem key={option} value={option}>
-                                                {option}
-                                            </MenuItem>
-                                        ))}
+                                        {loadingEmployees ? (
+                                            <MenuItem disabled>Cargando empleados...</MenuItem>
+                                        ) : (
+                                            employees.map((employee) => (
+                                                <MenuItem key={employee.id} value={employee.id.toString()}>
+                                                    {employee.name}
+                                                </MenuItem>
+                                            ))
+                                        )}
                                     </CustomTextField>
                                 </Grid>
 

@@ -314,3 +314,34 @@ export const addTaskGantt = async (taskData, currentUserId = 1370, companySelect
         throw error;
     }
 }
+
+export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
+
+    const queryParams = new URLSearchParams({
+        companyID: companyID,
+        estado: estado
+    });
+
+    const url = `${CrmApi}/CRM/Negociaciones/GetAllEmployees?${queryParams}`;
+
+    try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const employees = await response.json();
+
+        return employees;
+    } catch (error) {
+        console.error('Error fetching employees:', error);
+        throw error;
+    }
+}
