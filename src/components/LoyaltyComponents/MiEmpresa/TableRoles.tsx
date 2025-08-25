@@ -190,7 +190,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   }*/
 
   const HandlerDelete = async (row: any) => {
-    const Params = { rolid: row.rolid, clienteid: row.clienteid, empresaId: Values.empresaId }
+    const Params = { rolid: row.rolid, clienteid: row.clienteid, empresaId: Values.empresaId, usuarioid: Values.usuarioid }
 
     await DeleteRol(Params).then(() => Refrescardata())
   }

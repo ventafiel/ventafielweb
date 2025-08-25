@@ -98,7 +98,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       borderRadius: '50%'
     }
   })
-  
+
   const classes = useStyles()
 
   // Dropzone for image upload
@@ -132,7 +132,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
   useEffect(() => {
     if (open) {
       setDataFiltro({ ...Filtros, Roles: Filtros?.Roles || [] })
-      setSelectedRolId( undefined)
+      setSelectedRolId(undefined)
       setFoto(Filtros?.User?.[0]?.foto || undefined)
 
       if (Filtros.User && Filtros.User.length > 0) {
@@ -148,7 +148,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
           Rol: user.rolid || 0,
           Acceso: false
         })
-        
+
 
         setImage(null)
         setFiles([])
@@ -202,8 +202,8 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     if (!dataFiltro.User && !Data.clave) newErrors.clave = 'La contraseña es requerida'
     if (!selectedRolId) newErrors.Rol = 'El rol es requerido'
     setErrors(newErrors)
-    
-return Object.keys(newErrors).length === 0
+
+    return Object.keys(newErrors).length === 0
   }
 
   // Password confirmation validation
@@ -228,9 +228,9 @@ return Object.keys(newErrors).length === 0
   // Upload profile image
   const UploadFile = async () => {
     if (files.length !== 1) {
-   
-      setAlert({ message: 'No se seleccionó ningún foto ', severity:"warning" })
- 
+
+      setAlert({ message: 'No se seleccionó ningún foto ', severity: "warning" })
+
     }
 
     const file = files[0]
@@ -240,154 +240,155 @@ return Object.keys(newErrors).length === 0
 
     try {
       const resp = await fetch('/api/Empresa', {
-    body: formulario,
-    method: 'POST',
-  });
+        body: formulario,
+        method: 'POST',
+      });
 
-  if (!resp.ok) {
-    const errorText = await resp.text(); 
+      if (!resp.ok) {
+        const errorText = await resp.text();
 
-    throw new Error(`Error ${resp.status}: ${errorText}`);
-  }
+        throw new Error(`Error ${resp.status}: ${errorText}`);
+      }
 
-  const contentType = resp.headers.get('content-type');
+      const contentType = resp.headers.get('content-type');
 
-  if (!contentType || !contentType.includes('application/json')) {
-    const errorText = await resp.text();
+      if (!contentType || !contentType.includes('application/json')) {
+        const errorText = await resp.text();
 
-    throw new Error(
-      `Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${errorText}`
-    );
-  }
+        throw new Error(
+          `Invalid response format: Expected JSON, received ${contentType || 'unknown'}. Response: ${errorText}`
+        );
+      }
 
-  const res = await resp.json();
-  const { url } = res;
+      const res = await resp.json();
+      const { url } = res;
 
       if (url) {
         setFoto(url)
-        
+
         return url
       } else {
-            return null;
+        return null;
 
-        
+
       }
     } catch (error) {
-      
+
       return null
     }
   }
 
   // Create or update user
-// Create or update user
-const handleCreate = async () => {
-  if (!validate()) return
-  if (!dataFiltro.User && !validatePasswords()) return
+  // Create or update user
+  const handleCreate = async () => {
+    if (!validate()) return
+    if (!dataFiltro.User && !validatePasswords()) return
 
-  const uploadedFoto = await UploadFile()
-  let userCreated = false
-  let usuarioid = dataFiltro.User?.[0]?.usuarioid || 0
+    const uploadedFoto = await UploadFile()
+    let userCreated = false
+    let usuarioid = dataFiltro.User?.[0]?.usuarioid || 0
 
-  try {
-    const baseUserParams = {
-      usuarioid: 0,
-      nombre: String(Data.nombre),
-      correo: String(Data.correo),
-      password: String(Data.clave),
-      rol: Number(selectedRolId),
-      tipo: 'p',
-      hereda: 'N',
-      foto: uploadedFoto || foto || '',
-      admin: Data.siteadmin ? 'S' : 'N' // Use Data.siteadmin to preserve role
-    }
-
-    if (dataFiltro.User && dataFiltro.User.length > 0) {
-      // Update user
-      const updateParams = {
-        ...baseUserParams,
-        empresaid: valueslocal.empresaId,
-        usuarioid: Number(dataFiltro.User[0].usuarioid)
+    try {
+      const baseUserParams = {
+        usuarioid: 0,
+        nombre: String(Data.nombre),
+        correo: String(Data.correo),
+        password: String(Data.clave),
+        rol: Number(selectedRolId),
+        tipo: 'p',
+        hereda: 'N',
+        foto: uploadedFoto || foto || '',
+        admin: Data.siteadmin ? 'S' : 'N' // Use Data.siteadmin to preserve role
       }
 
-      await UpdateUsuario(updateParams)
-      setAlert({ message: 'Usuario Actualizado Correctamente', severity: 'success' })
-      userCreated = true
-    } else {
-      // Create user
-      let message
-
-      if (isCliente) {
-        const clienteParams = {
+      if (dataFiltro.User && dataFiltro.User.length > 0) {
+        // Update user
+        const updateParams = {
           ...baseUserParams,
-          clienteid: valueslocal.clienteId
+          empresaid: valueslocal.empresaId,
+          usuarioid: Number(dataFiltro.User[0].usuarioid),
+          currentUser: valueslocal.usuarioid
         }
 
-        message = await CreateUserByCliente(clienteParams)
-
-        if (String(message).includes('correctamente')) {
-          setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
-          userCreated = true
-          
-          usuarioid = Number(message?.usuarioid) || 0
-        } else {
-          setAlert({ message: message, severity: 'error' })
-          setTimeout(() => setAlert(null), 5000)
-
-          return
-        }
+        await UpdateUsuario(updateParams)
+        setAlert({ message: 'Usuario Actualizado Correctamente', severity: 'success' })
+        userCreated = true
       } else {
-        const empresaParams = {
-          ...baseUserParams,
-          empresaid: valueslocal.empresaId
-        }
+        // Create user
+        let message
 
-        message = await CreateUsuario(empresaParams)
-
-        if (String(message).includes('correctamente')) {
-          setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
-          userCreated = true
-          
-          usuarioid = Number(message?.usuarioid) || 0
-        } else {
-          setAlert({ message: message, severity: 'error' })
-          setTimeout(() => setAlert(null), 5000)
-
-          return
-        }
-      }
-    }
-
-    if (userCreated && selectedRolId) {
-      try {
-        if (usuarioid > 0) {
-          const rolParams = {
-            empresaid: isCliente ? 0 : valueslocal.empresaId,
-            usuarioid: usuarioid,
-            clienteid: isCliente ? valueslocal.clienteId : 0,
-            rolid: Number(selectedRolId),
+        if (isCliente) {
+          const clienteParams = {
+            ...baseUserParams,
+            clienteid: valueslocal.clienteId
           }
 
-          await AsignarRolUsuario(rolParams)
+          message = await CreateUserByCliente(clienteParams)
+
+          if (String(message).includes('correctamente')) {
+            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+            userCreated = true
+
+            usuarioid = Number(message?.usuarioid) || 0
+          } else {
+            setAlert({ message: message, severity: 'error' })
+            setTimeout(() => setAlert(null), 5000)
+
+            return
+          }
+        } else {
+          const empresaParams = {
+            ...baseUserParams,
+            empresaid: valueslocal.empresaId
+          }
+
+          message = await CreateUsuario(empresaParams)
+
+          if (String(message).includes('correctamente')) {
+            setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
+            userCreated = true
+
+            usuarioid = Number(message?.usuarioid) || 0
+          } else {
+            setAlert({ message: message, severity: 'error' })
+            setTimeout(() => setAlert(null), 5000)
+
+            return
+          }
         }
-      } catch (roleError) {
-        setAlert({ message: 'Error al asignar el rol', severity: 'error' })
       }
+
+      if (userCreated && selectedRolId) {
+        try {
+          if (usuarioid > 0) {
+            const rolParams = {
+              empresaid: isCliente ? 0 : valueslocal.empresaId,
+              usuarioid: usuarioid,
+              clienteid: isCliente ? valueslocal.clienteId : 0,
+              rolid: Number(selectedRolId),
+            }
+
+            await AsignarRolUsuario(rolParams)
+          }
+        } catch (roleError) {
+          setAlert({ message: 'Error al asignar el rol', severity: 'error' })
+        }
+      }
+
+      // Refresh table data
+      await Refrescardata()
+
+      // Delay closing to show success alert
+      setTimeout(() => {
+        handleClose()
+        setAlert(null)
+      }, 2000)
+    } catch (error) {
+
+      setAlert({ message: 'Error al procesar el usuario', severity: 'error' })
+      setTimeout(() => setAlert(null), 5000)
     }
-
-    // Refresh table data
-    await Refrescardata()
-
-    // Delay closing to show success alert
-    setTimeout(() => {
-      handleClose()
-      setAlert(null)
-    }, 2000)
-  } catch (error) {
-    
-    setAlert({ message: 'Error al procesar el usuario', severity: 'error' })
-    setTimeout(() => setAlert(null), 5000)
   }
-}
 
   // Dialog title
   const titulo =

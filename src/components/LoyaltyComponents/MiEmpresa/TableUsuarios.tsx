@@ -194,7 +194,8 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
   const HandlerDeleteUser = async (row: any) => {
     const Params = {
       usuarioid: row.usuarioid,
-      empresaid: Values.empresaId
+      empresaid: Values.empresaId,
+      currentUser: Values.usuarioid
     }
 
     await DeleteUsuario(Params).then(() => {
