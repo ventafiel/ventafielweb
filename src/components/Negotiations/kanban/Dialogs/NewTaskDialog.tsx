@@ -54,7 +54,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                 negotiationId: negotiationId?.toString(),
                 prospectId: '0',
                 customerCode: '',
-                currentUserId: '10',
+                currentUserId: 10,
                 companySelected: 'TB'
             }
 
@@ -82,7 +82,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                         tiempo: item.estimatedTime ? `${item.estimatedTime} ${item.minuteHour || 'h'}` : `${item.time || 0} ${item.minuteHour || 'h'}`,
                         responsable: item.responsibleName || 'Sin asignar',
                         retraso: retraso,
-                        estado: item.status || 'Pendiente',
+                        estado: item.status,
                         avance: Math.round(item.percentageProsposal || 0),
                         fechaInicio: item.initialDate ? new Date(item.initialDate) : new Date(),
                         fechaFin: item.limiteDate ? new Date(item.limiteDate) : new Date()
@@ -130,32 +130,29 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
         switch (estado.toLowerCase()) {
             case 'oot':
                 return 'Fuera de Tiempo'
-            case 'completed':
-                return 'Completada'
-            case 'in progress':
-                return 'En Progreso'
-            case 'pending':
-                return 'Pendiente'
-            default:
-                return estado
+            case 'oit':
+                return 'Abierta a Tiempo'
+            case 'cit':
+                return 'Cerrada a Tiempo'
+            case 'cot':
+                return 'Cerrada retrasada'   
         }
     }
 
     const getEstadoColor = (estado: string) => {
         switch (estado.toLowerCase()) {
-            case 'oot': // Out of Time - Fuera de tiempo
-                return 'error'
-            case 'completada':
-            case 'completed':
-                return 'success'
-            case 'en progreso':
-            case 'in progress':
+            case 'oot':
+                return 'warning'
+
+            case 'oit':
                 return 'info'
-            case 'pendiente':
-            case 'pending':
-                return 'warning'
-            case 'abierta retrasada':
-                return 'warning'
+
+            case 'cit':
+                return 'success'
+
+            case 'cot':
+                return 'error'
+
             default:
                 return 'default'
         }
