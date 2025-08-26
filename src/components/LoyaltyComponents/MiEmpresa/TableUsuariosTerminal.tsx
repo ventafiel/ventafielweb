@@ -204,7 +204,7 @@ const SucursalesListTable = ({ UserTerminalesData, params, Refrescardata }: Prop
                     menuItemProps: {
                       disabled: false,
                       onClick: () => {
-                        DeleteUsuarioTerminal(row.original.usuarioId, Values.rnc)
+                        DeleteUsuarioTerminal({ usuarioid: row.original.usuarioId, empresaid: Values.empresaId, currentUser: Values.usuarioid }, Values.rnc)
                         Refrescardata()
                       }
                     }
