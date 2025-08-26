@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import { Grid, MenuItem, Button, Box, Paper, Divider, Checkbox, FormControlLabel, IconButton } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
@@ -10,10 +10,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { addTaskGantt, getAllEmployees } from '@/libs/CRMApi/NegotiationsRequests'
 
 interface CreateTaskFormProps {
     newTask: boolean
     onClose: () => void
+    negotiationId?: string | number
+    onTaskCreated?: () => void 
 }
 
 interface TaskFormData {
@@ -29,27 +32,32 @@ interface TaskFormData {
     fechaFin: Date | null
 }
 
-const responsableOptions = [
-    'LUIS DAVILA',
-    'MARIA GONZALEZ',
-    'CARLOS RUIZ',
-    'ANA MARTINEZ'
-]
+interface Employee {
+    id: number
+    name: string
+}
 
 const perspectiveOptions = [
-    'Del cliente',
-    'Del proceso interno',
     'Financiera',
-    'Aprendizaje y crecimiento'
+    'Del cliente',
+    'procesos interno',
+    'Desarrollo y Aprendizaje '
 ]
 
 const tipoOptions = [
     'Operacional',
     'Estratégico',
-    'Táctico'
+
 ]
 
-const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
+const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: CreateTaskFormProps) => {
+    // Obtener userId desde localStorage
+    const usuarioid = parseInt(localStorage.getItem('userId') || '0')
+
+    // Estado para empleados
+    const [employees, setEmployees] = useState<Employee[]>([])
+    const [loadingEmployees, setLoadingEmployees] = useState(false)
+
     // Formulario para crear nueva tarea
     const [formData, setFormData] = useState<TaskFormData>({
         objetivo: '',
@@ -70,10 +78,33 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
     const [tiempoEstimado, setTiempoEstimado] = useState('0')
     const [minutosHoras, setMinutosHoras] = useState('Horas')
     const [fijarReportede, setFijarReportede] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
     )
+
+    const loadEmployees = async () => {
+        setLoadingEmployees(true)
+
+        try {
+            const employeesData = await getAllEmployees("TB", "ACT")
+
+            setEmployees(employeesData)
+        } catch (error) {
+            console.error('Error loading employees:', error)
+            
+        } finally {
+            setLoadingEmployees(false)
+        }
+    }
+
+
+    useEffect(() => {
+        if (newTask && employees.length === 0 && !loadingEmployees) {
+            loadEmployees()
+        }
+    }, [newTask])
 
     const handleInputChange = (field: keyof TaskFormData, value: any) => {
         setFormData(prev => ({
@@ -82,31 +113,107 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
         }))
     }
 
-    const handleSave = () => {
-        console.log('Saving task:', formData)
-        setAlert({
-            message: 'Tarea creada exitosamente',
-            severity: 'success'
-        })
-        
-        // Reset form
-        setFormData({
-            objetivo: '',
-            numero: '',
-            descripcion: '',
-            tiempo: '',
-            responsable: '',
-            retraso: '',
-            estado: '',
-            avance: 0,
-            fechaInicio: null,
-            fechaFin: null
-        })
-        
-        // Close after a delay
-        setTimeout(() => {
-            onClose()
-        }, 1500)
+    const handleSave = async () => {
+        // Validar campos requeridos
+        if (!formData.responsable || !formData.descripcion) {
+            setAlert({
+                message: 'Por favor complete los campos requeridos (Responsable y Descripción)',
+                severity: 'error'
+            })
+
+            return
+        }
+
+        setIsLoading(true)
+
+        try {
+            
+
+            // Mapear perspectiva a ID
+            const perspectiveMapping: { [key: string]: number } = {
+                'Del cliente': 2,
+                
+            }
+
+            // Mapear tipo estratégico
+            const tipoMapping: { [key: string]: number } = {
+                'Operacional': 1,
+                'Estratégico': 2,
+                'Táctico': 3
+            }
+
+            const taskData = {
+                CompanySelected: "TB",
+                Description: formData.descripcion,
+                Name: formData.descripcion, 
+                ResponsableId: parseInt(formData.responsable), 
+                PerpectiveId: perspectiveMapping[perspective] || 2,
+                Typetask: null,
+                InitialDate: formData.fechaInicio ? formData.fechaInicio.toISOString() : new Date().toISOString(),
+                LimitDate: formData.fechaFin ? formData.fechaFin.toISOString() : new Date().toISOString(),
+                ObjetiveID: 3192, 
+                CreatedBy: usuarioid,
+                Details: formData.descripcion,
+                qty: parseFloat(tiempoEstimado) || 0,
+                type: "day",
+                TypeStrategic: tipoMapping[tipo] || 2,
+                IsFixed: fijarReportede,
+                EstimatedTime: parseFloat(tiempoEstimado) || 0,
+                MinuteHour: minutosHoras === 'Horas' ? 'h' : 'm',
+                NegotiationId: negotiationId ? parseInt(negotiationId.toString()) : 4083,
+                ProspectId: 0,
+                CustomerCode: ""
+            }
+
+            const result = await addTaskGantt(taskData, usuarioid, "TB")
+
+            if (result.Success) {
+                setAlert({
+                    message: `Tarea creada exitosamente con ID: ${result.IdTask}`,
+                    severity: 'success'
+                })
+                
+                if (onTaskCreated) {
+                    onTaskCreated()
+                }
+                
+                setFormData({
+                    objetivo: '',
+                    numero: '',
+                    descripcion: '',
+                    tiempo: '',
+                    responsable: '',
+                    retraso: '',
+                    estado: '',
+                    avance: 0,
+                    fechaInicio: null,
+                    fechaFin: null
+                })
+                setPerspective('Del cliente')
+                setTipo('Operacional')
+                setPorcentaje('')
+                setTiempoEstimado('0')
+                setMinutosHoras('Horas')
+                setFijarReportede(false)
+                
+                // Close after a delay
+                setTimeout(() => {
+                    onClose()
+                }, 2000)
+            } else {
+                setAlert({
+                    message: `Error al crear la tarea: ${result.Message || 'Error desconocido'}`,
+                    severity: 'error'
+                })
+            }
+        } catch (error) {
+            setAlert({
+                message: 'Error al crear la tarea. Por favor intente nuevamente.',
+                severity: 'error'
+            })
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     const handleCloseForm = () => {
@@ -231,17 +338,22 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
                                         onChange={(e) => handleInputChange('responsable', e.target.value)}
                                         required
                                         variant="outlined"
+                                        disabled={loadingEmployees}
                                         sx={{
                                             '& .MuiOutlinedInput-root': {
                                                 backgroundColor: 'white'
                                             }
                                         }}
                                     >
-                                        {responsableOptions.map((option) => (
-                                            <MenuItem key={option} value={option}>
-                                                {option}
-                                            </MenuItem>
-                                        ))}
+                                        {loadingEmployees ? (
+                                            <MenuItem disabled>Cargando empleados...</MenuItem>
+                                        ) : (
+                                            employees.map((employee) => (
+                                                <MenuItem key={employee.id} value={employee.id.toString()}>
+                                                    {employee.name}
+                                                </MenuItem>
+                                            ))
+                                        )}
                                     </CustomTextField>
                                 </Grid>
 
@@ -501,7 +613,8 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
                                 onClick={handleSave} 
                                 variant='contained' 
                                 size="large"
-                                startIcon={<i className='tabler-check' />}
+                                disabled={isLoading}
+                                startIcon={isLoading ? <i className='tabler-loader-2' /> : <i className='tabler-check' />}
                                 sx={{ 
                                     minWidth: 120,
                                     borderRadius: 2,
@@ -510,10 +623,13 @@ const CreateTaskForm = ({ newTask, onClose }: CreateTaskFormProps) => {
                                     background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)',
                                     '&:hover': {
                                         background: 'linear-gradient(135deg, #1565c0 0%, #0d47a1 100%)',
+                                    },
+                                    '&:disabled': {
+                                        background: '#ccc',
                                     }
                                 }}
                             >
-                                Guardar
+                                {isLoading ? 'Guardando...' : 'Guardar'}
                             </Button>
                         </Box>
                     </Box>
