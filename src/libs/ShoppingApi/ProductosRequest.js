@@ -67,13 +67,7 @@ export const InsertProducts = async params => {
         estadoId: params.estadoId,
         PurchasePrice: params.purchasePrice,
 
-        productImages: [
-          {
-            date: new Date(),
-            imageUrl: params.imagenUrl,
-            empresaid: params.empresaid
-          }
-        ],
+        productImages: params.productImages,
         variantCategory: params.variantCategory,
         productConfg: params.productConfg,
         productConfgFood: params.productConfgFood

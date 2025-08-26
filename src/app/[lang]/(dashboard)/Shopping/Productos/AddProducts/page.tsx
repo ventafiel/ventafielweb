@@ -23,7 +23,7 @@ import IconButton from '@mui/material/IconButton'
 // Third-party Imports
 import type {
   ProductosTypes2, ProductSizes, ProductColors, productConfg,
-  productConfgFood
+  productConfgFood, ProductImageInfo
 } from '@/types/apps/Shopping/ProductosTypes'
 
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
@@ -82,6 +82,7 @@ function AddProductos() {
   const { lang: locale } = useParams()
 
   const [imageFiles, setImageFiles] = useState<File[]>([])
+  const [imagePreviews, setImagePreviews] = useState<string[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
@@ -406,6 +407,9 @@ function AddProductos() {
       if (imageFiles.length === 0) {
         return showAlert('error', 'Por favor seleccione una imagen');
       }
+      if (imageFiles.length > 10) {
+        return showAlert('error', 'Máximo 10 imágenes por producto');
+      }
 
       const getPlainTextFromEditor = (editorState: EditorState): string => {
         const content = convertToRaw(editorState.getCurrentContent());
@@ -433,9 +437,25 @@ function AddProductos() {
         productConfgFood: value.productConfgFood,
         purchasePrice: value.purchasePrice,
         imagenUrl: '',
+        productImages: [],
       };
 
-      newParams.imagenUrl = await UploadFile(imageFiles);
+      const uploadedInfos: ProductImageInfo[] = [];
+      for (const file of imageFiles) {
+        const resp = await UploadSingleFile(file);
+
+        const imageUrl = resp?.url || resp;
+        const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+        uploadedInfos.push({
+          id,
+          date: new Date().toISOString(),
+          productId: '',
+          imageUrl: String(imageUrl || ''),
+          empresaid: valor.empresaId
+        })
+      }
+      newParams.imagenUrl = uploadedInfos[0]?.imageUrl || '';
+      newParams.productImages = uploadedInfos;
 
       const res = await InsertProducts(newParams);
 
@@ -457,64 +477,62 @@ function AddProductos() {
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
   }
 
-  const UploadFile = async (files: File[]) => {
-    if (files.length > 0 && files.length == 1) {
-      const file = files[0]
-
-      const formulario = new FormData()
-
-      formulario.append('file', file)
-
-      const resp = await fetch('/api/Empresa', {
-        body: formulario,
-        method: 'POST'
-      })
-
-      const res = await resp.json()
-
-      const { url } = res
-
-      return url
-    } else {
-    }
+  const UploadSingleFile = async (file: File) => {
+    const formulario = new FormData()
+    formulario.append('file', file)
+    const resp = await fetch('/api/Empresa', {
+      body: formulario,
+      method: 'POST'
+    })
+    const res = await resp.json()
+    return res
   }
 
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-
   const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-
-    if (file) {
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        const result = reader.result as string;
-
-        setImagePreview(result);
-      };
-
-      reader.readAsDataURL(file);
-      setImageFiles([file])
+    const files = Array.from(event.target.files || [])
+    if (!files.length) return
+    const total = imageFiles.length + files.length
+    if (total > 10) {
+      setAlert({ severity: 'warning', message: 'Máximo 10 imágenes' })
+      setTimeout(() => setAlert(null), 4000)
     }
+    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const readers = allowed.map(f => new Promise<string>(res => {
+      const reader = new FileReader()
+      reader.onload = () => res(reader.result as string)
+      reader.readAsDataURL(f)
+    }))
+    Promise.all(readers).then(previews => {
+      setImagePreviews(prev => [...prev, ...previews])
+      setImageFiles(prev => [...prev, ...allowed])
+    })
   };
 
   const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const file = event.dataTransfer.files?.[0];
-
-    if (file) {
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        const result = reader.result as string;
-
-        setImagePreview(result);
-      };
-
-      reader.readAsDataURL(file);
-      setImageFiles([file])
+    const files = Array.from(event.dataTransfer.files || [])
+    if (!files.length) return
+    const total = imageFiles.length + files.length
+    if (total > 10) {
+      setAlert({ severity: 'warning', message: 'Máximo 10 imágenes' })
+      setTimeout(() => setAlert(null), 4000)
     }
+    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const readers = allowed.map(f => new Promise<string>(res => {
+      const reader = new FileReader()
+      reader.onload = () => res(reader.result as string)
+      reader.readAsDataURL(f)
+    }))
+    Promise.all(readers).then(previews => {
+      setImagePreviews(prev => [...prev, ...previews])
+      setImageFiles(prev => [...prev, ...allowed])
+    })
   };
+
+  const removeImageAt = (idx: number) => {
+    setImageFiles(prev => prev.filter((_, i) => i !== idx))
+    setImagePreviews(prev => prev.filter((_, i) => i !== idx))
+  }
 
 
 
@@ -717,21 +735,8 @@ function AddProductos() {
               onDragOver={(e) => e.preventDefault()}
               onDrop={dropImage}
             >
-              <input
-                id="hidden-input"
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={handleBrowseImage}
-              />
-              {imagePreview ? (
-                <Box sx={{ margin: '1rem', textAlign: 'center' }}>
-                  <img src={imagePreview} alt='Preview' style={{ maxWidth: '100%', maxHeight: '200px' }} />
-                  <IconButton onClick={() => { setImagePreview(null); setImageFiles([]) }}>
-                    <i className='tabler-x' style={{ fontSize: '22px' }} />
-                  </IconButton>
-                </Box>
-              ) : (
+              <input id="hidden-input" type="file" accept="image/*" hidden multiple onChange={handleBrowseImage} />
+              {imagePreviews.length === 0 ? (
                 <>
                   <Box
                     sx={{
@@ -747,13 +752,6 @@ function AddProductos() {
                     }}
                     onClick={() => document.getElementById('hidden-input')?.click()}
                   >
-                    <input
-                      id="hidden-input"
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={handleBrowseImage}
-                    />
                     <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
                   </Box>
                   <Typography variant='body1'>
@@ -768,10 +766,34 @@ function AddProductos() {
                       type='file'
                       accept='image/*'
                       hidden
+                      multiple
                       onChange={handleBrowseImage}
                     />
                   </Button>
                 </>
+              ) : (
+                <Box sx={{ width: '100%' }}>
+                  <Grid container spacing={2}>
+                    {imagePreviews.map((src, idx) => (
+                      <Grid item xs={6} sm={4} md={3} key={idx}>
+                        <Box sx={{ position: 'relative' }}>
+                          <img src={src} alt={`img-${idx}`} style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />
+                          <IconButton size='small' onClick={() => removeImageAt(idx)} sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'white' }}>
+                            <i className='tabler-x' />
+                          </IconButton>
+                        </Box>
+                      </Grid>
+                    ))}
+                    {imagePreviews.length < 10 && (
+                      <Grid item xs={12}>
+                        <Button variant='tonal' component='label' color='primary'>
+                          Agregar más imágenes (máx 10)
+                          <input type='file' accept='image/*' hidden multiple onChange={handleBrowseImage} />
+                        </Button>
+                      </Grid>
+                    )}
+                  </Grid>
+                </Box>
               )}
             </CardContent>
           </Card>
