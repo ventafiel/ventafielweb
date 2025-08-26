@@ -251,3 +251,27 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
     throw error;
   }
 }
+
+export const UpdateNegotiation = async ( negotiationObject ) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(negotiationObject)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error adding new negotiation:', error);
+    throw error;
+  }
+}

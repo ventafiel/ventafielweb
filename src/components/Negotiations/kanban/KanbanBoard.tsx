@@ -14,7 +14,7 @@ import { useDispatch, useSelector } from 'react-redux'
 // Type Imports
 import type { RootState } from '@/redux-store'
 
-import type { KanbanType } from '@/types/apps/kanbanTypes'
+import type { KanbanType , NegotiationType} from '@/types/apps/kanbanTypes'
 
 // Slice Imports
 import { addColumn, updateColumns } from '@/redux-store/slices/kanban'
@@ -41,79 +41,6 @@ import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/Negotiati
 
 
 
-type NegotiationType = {
-
-  "dealsId": number,
-  "cod_Vendor": null,
-  "phaseDescription": null,
-  "dealDescription": string,
-  "phaseId": number,
-  "typeUser": string,
-  "contactName": string,
-  "phaseName": null,
-  "customerName": null,
-  "contactCustomerName": string,
-  "companyName": string,
-  "customerCode": null,
-  "contactDocument": string,
-  "vatRegistrationNumberContact": string,
-  "vatRegistrationNumberCustomer": null,
-  "addressCustomer": null,
-  "address2Customer": null,
-  "cityCustomer": null,
-  "addressContact": string,
-  "address2Contact": string,
-  "cityContact": string,
-  "accountReceivableExecCustomer": null,
-  "customerServiceExecCustomer": null,
-  "customerServiceExecContact": string,
-  "customerEmail": null,
-  "contactEmail": string,
-  "customerPhone": null,
-  "contactPhone": string,
-  "productID": number,
-  "productName": string,
-  "unitPrice": number,
-  "quantity": number,
-  "totalAmount": number,
-  "currencyID": number,
-  "initialDate": string,
-  "daysLate": number,
-  "finalDate": string,
-  "lastUpdatedAt": string,
-  "dayOnPhase": number,
-  "sellerId": number,
-  "calendarId": null,
-  "salesPersonName": string,
-  "salesPersonPhoto": string,
-  "createdBy": number,
-  "createdPersonName": string,
-  "createdPersonPhoto": string,
-  "supportSellerId": number,
-  "supportSellerName": string,
-  "supportSellerPhoto": string,
-  "reason": null,
-  "question1": null,
-  "question2": null,
-  "companyID": string,
-  "clasificacion": string,
-  "january": null,
-  "february": null,
-  "march": null,
-  "april": null,
-  "may": null,
-  "june": null,
-  "july": null,
-  "august": null,
-  "september": null,
-  "october": null,
-  "november": null,
-  "december": null,
-  "total": null,
-  "navSalesPerson": boolean
-
-}
-
 const KanbanBoard = () => {
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -128,6 +55,7 @@ const KanbanBoard = () => {
   const [selectedSellerId, setSelectedSellerId] = useState<string | number | null>(null)
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
   const [globalSearchValue, setGlobalSearchValue] = useState<string | number | null>(null)
+  const [whatsTheFormFor, setWhatsTheFormFor] = useState<string>("create")
 
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
@@ -152,6 +80,8 @@ const KanbanBoard = () => {
 
   // To get the current task for the drawer
   const currentTask = negotiationsToTasks?.find(task => task.id === kanbanStore.currentTaskId)
+
+  const currentNegotiation = negotiationList?.find(neg => neg.dealsId === kanbanStore.currentTaskId)
 
   useEffect(() => {
     GetNegotiationsList();
@@ -428,6 +358,11 @@ const KanbanBoard = () => {
     GetNegotiationsList();
   }
 
+  const openEditNegotiation = (isOpen: boolean) => {
+      setDrawerOpen(isOpen)
+      setWhatsTheFormFor("edit")
+  }
+
   return (
     <>
       <Card>
@@ -450,7 +385,7 @@ const KanbanBoard = () => {
                   dispatch={dispatch}
                   column={column}
                   store={kanbanStore}
-                  setDrawerOpen={setDrawerOpen}
+                  setDrawerOpen={ openEditNegotiation }
                   columns={columns}
                   setColumns={setColumns}
                   currentTask={currentTask}
@@ -468,12 +403,14 @@ const KanbanBoard = () => {
             {/*currentTask &&*/ drawerOpen && (
               <KanbanDrawer
                 task={currentTask ?? { id: 0, title: '', description: '' }}
+                currentNegotiation={currentNegotiation}
                 drawerOpen={drawerOpen}
                 setDrawerOpen={setDrawerOpen}
                 dispatch={dispatch}
                 columns={columns}
                 setColumns={setColumns}
                 NegotiantionCreated={NegotiantionCreated}
+                whatsFor={whatsTheFormFor}
               />
             )}
           </div>
