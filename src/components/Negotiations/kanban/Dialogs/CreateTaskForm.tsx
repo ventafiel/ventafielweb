@@ -205,7 +205,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 }, 2000)
             } else {
                 setAlert({
-                    message: `Error al crear la tarea: ${result.Message || 'Error desconocido'}`,
+                    message: `Error al crear la tarea: Esta tarea ya fue creada anteriormente`,
                     severity: 'error'
                 })
 
@@ -215,6 +215,19 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
             }
         } catch (error) {
             console.error('Error saving task:', error)
+            setFormData({
+                    objetivo: '',
+                    numero: '',
+                    descripcion: '',
+                    Details: '',
+                    tiempo: '',
+                    responsable: '',
+                    retraso: '',
+                    estado: '',
+                    avance: 0,
+                    fechaInicio: null,
+                    fechaFin: null
+                })
 
             setTimeout(() => {
                 onClose()

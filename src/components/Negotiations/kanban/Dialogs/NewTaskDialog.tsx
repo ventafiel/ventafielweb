@@ -142,7 +142,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
     const getEstadoColor = (estado: string) => {
         switch (estado.toLowerCase()) {
             case 'oot':
-                return 'error'
+                return 'warning'
 
             case 'oit':
                 return 'info'
