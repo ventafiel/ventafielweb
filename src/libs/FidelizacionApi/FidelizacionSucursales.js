@@ -79,7 +79,7 @@ export const UpdateSucursal = async params => {
 
 export const ActivarSucursal = async params => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/activarSucursal?sucursalid=${params}`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/activarSucursal?sucursalid=${params.sucursalid}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`, {
       method: 'put',
       headers: {
         'Content-Type': 'application/json'
@@ -95,7 +95,7 @@ export const ActivarSucursal = async params => {
 
 export const InactivarSucursal = async params => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/InactivarSucursal?sucursalid=${params}`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/InactivarSucursal?sucursalid=${params.sucursalid}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`, {
       method: 'put',
       headers: {
         'Content-Type': 'application/json'
@@ -110,7 +110,7 @@ export const InactivarSucursal = async params => {
 
 export const DeleteSucursal = async params => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/DeleteSucursal?rnc=${params}`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/DeleteSucursal?rnc=${params.rnc}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json'
@@ -153,7 +153,7 @@ export const InsertUsuarioTerminale = async (params, rnc, foto) => {
   }
 }
 
-export const ModificarUsuarioTerminal = async (params, rnc, foto) => {
+export const ModificarUsuarioTerminal = async (params, rnc, foto, usuarioid, empresaid) => {
   try {
     const response = await fetch(`${EmpresaApI}/Empresas/ModificarUsuarioTerminal`, {
       method: 'PUT',
@@ -162,6 +162,8 @@ export const ModificarUsuarioTerminal = async (params, rnc, foto) => {
       },
       body: JSON.stringify({
         rnc: String(rnc),
+        currentUser: usuarioid,
+        empresaid: empresaid,
         usuarioId: params.usuarioId,
         usuario: params.usuario,
         turno: params.turno,
@@ -182,7 +184,7 @@ export const ModificarUsuarioTerminal = async (params, rnc, foto) => {
 
 export const DeleteUsuarioTerminal = async (params, rnc) => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/DeleteUsuarioTerminal?rnc=${rnc}&usuarioId=${params}`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/DeleteUsuarioTerminal?rnc=${rnc}&usuarioId=${params.usuarioid}&empresaid=${params.empresaid}&currentUser=${params.currentUser}`, {
       method: 'DELETE'
     })
 
@@ -195,7 +197,7 @@ export const DeleteUsuarioTerminal = async (params, rnc) => {
 export const ChangeStatusTerminal = async (rnc, params, status) => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Empresas/ChangeStatusTerminal?rnc=${rnc}&terminalid=${params}&status=${status}`,
+      `${EmpresaApI}/Empresas/ChangeStatusTerminal?rnc=${rnc}&terminalid=${params.terminalid}&status=${status}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`,
       {
         method: 'PUT',
         headers: {

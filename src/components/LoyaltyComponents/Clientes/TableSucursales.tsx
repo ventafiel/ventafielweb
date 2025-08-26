@@ -234,7 +234,7 @@ const SucursalesListTable = ({ params }: Props) => {
                   accionId: ACTION_IDS.ACTIVAR_SUCURSAL,
                   menuItemProps: {
                     onClick: () => {
-                      ActivarSucursal(row.original.empresaid)
+                      ActivarSucursal({ sucursalid: row.original.empresaid, usuarioid: Values.usuarioid, empresaid: Values.empresaId })
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
@@ -251,7 +251,7 @@ const SucursalesListTable = ({ params }: Props) => {
                   accionId: ACTION_IDS.DESACTIVAR_SUCURSAL,
                   menuItemProps: {
                     onClick: () => {
-                      InactivarSucursal(row.original.empresaid)
+                      InactivarSucursal({ sucursalid: row.original.empresaid, usuarioid: Values.usuarioid, empresaid: Values.empresaId })
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
@@ -268,7 +268,7 @@ const SucursalesListTable = ({ params }: Props) => {
                   accionId: ACTION_IDS.ELIMINAR_SUCURSAL,
                   menuItemProps: {
                     onClick: () => {
-                      DeleteSucursal(row.original.rnc)
+                      DeleteSucursal({ rnc: row.original.rnc, usuarioid: Values.usuarioid, empresaid: Values.empresaId })
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
