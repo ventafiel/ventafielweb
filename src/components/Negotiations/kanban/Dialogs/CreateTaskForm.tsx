@@ -208,12 +208,17 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                     message: `Error al crear la tarea: ${result.Message || 'Error desconocido'}`,
                     severity: 'error'
                 })
+
+                setTimeout(() => {
+                    onClose()
+                }, 1000)
             }
         } catch (error) {
-            setAlert({
-                message: 'Error al crear la tarea. Por favor intente nuevamente.',
-                severity: 'error'
-            })
+            console.error('Error saving task:', error)
+
+            setTimeout(() => {
+                onClose()
+            }, 1000)
         } finally {
             setIsLoading(false)
         }
