@@ -256,7 +256,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
           Refrescardata()
         })
       } else {
-        ModificarUsuarioTerminal(getValues(), Values.rnc, foto).then(resp => {
+        ModificarUsuarioTerminal(getValues(), Values.rnc, foto, Values.usuarioid, Values.empresaId).then(resp => {
           setAlert({ message: resp, severity: 'success' })
           handleClose()
           Refrescardata()

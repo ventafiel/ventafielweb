@@ -178,7 +178,7 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
                   },
                   menuItemProps: {
                     onClick: () => {
-                      ChangeStatusTerminal(Values.rnc, Number(row.original.terminalid), 'ACT').then(resp => {
+                      ChangeStatusTerminal(Values.rnc, { terminalid: Number(row.original.terminalid), usuarioid: Values.usuarioid, empresaid: Values.empresaId }, 'ACT').then(resp => {
                         setAlert({ message: resp, severity: 'success' })
                         Refrescardata()
                       })
@@ -191,7 +191,7 @@ const TableTerminals = ({ TerminalData, params, Refrescardata }: Props) => {
                   accionId: ACTION_IDS.INACTIVAR_TERMINAL,
                   menuItemProps: {
                     onClick: () => {
-                      ChangeStatusTerminal(Values.rnc, row.original.terminalid, 'INA').then(resp => {
+                      ChangeStatusTerminal(Values.rnc, { terminalid: Number(row.original.terminalid), usuarioid: Values.usuarioid, empresaid: Values.empresaId }, 'INA').then(resp => {
                         setAlert({ message: resp, severity: 'success' })
                         Refrescardata()
                       })

@@ -244,7 +244,7 @@ export const UpdateRol = async params => {
 export const DeleteRol = async params => {
   try {
     await fetch(
-      `${EmpresaApI}/Roles/DeleteRol?empresaid=${params.empresaId}&clienteid=${params.clienteid}&rolid=${params.rolid}`,
+      `${EmpresaApI}/Roles/DeleteRol?empresaid=${params.empresaId}&clienteid=${params.clienteid}&rolid=${params.rolid}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE'
       }
@@ -341,7 +341,7 @@ export const CreateUserByCliente = async params => {
 
 export const DeleteUsuario = async params => {
   try {
-    await fetch(`${EmpresaApI}/Users/DeleteUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`, {
+    await fetch(`${EmpresaApI}/Users/DeleteUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}&currentUser=${params.currentUser}`, {
       method: 'DELETE'
     })
   } catch (error) {
@@ -352,7 +352,7 @@ export const DeleteUsuario = async params => {
 export const UpdateUsuario = async params => {
   try {
     await fetch(
-      `${EmpresaApI}/Users/UpdateUser?nombre=${params.nombre}&correo=${params.correo}&usuarioid=${params.usuarioid}&admin=${params.admin}&foto=${params.foto}`,
+      `${EmpresaApI}/Users/UpdateUser?nombre=${params.nombre}&correo=${params.correo}&usuarioid=${params.usuarioid}&admin=${params.admin}&foto=${params.foto}&empresaid=${params.empresaid}&currentUser=${params.currentUser}`,
       {
         method: 'PUT'
       }

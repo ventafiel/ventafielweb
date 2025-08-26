@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react'
 import { Card, CardContent } from '@mui/material'
 
 import { useDispatch, useSelector } from 'react-redux'
+import { useSetAtom } from 'jotai'
+import { negotiationsAtom } from '@/atoms/negotiationsAtom'
 
 // Type Imports
 import type { RootState } from '@/redux-store'
@@ -60,6 +62,7 @@ const KanbanBoard = () => {
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
   const dispatch = useDispatch()
+  const setNegotiations = useSetAtom(negotiationsAtom)
 
   // const { handleColumnDragEnd } = useKanbanColumnDragDrop()
 
@@ -112,9 +115,6 @@ const KanbanBoard = () => {
   // }, [KanbanData])
 
   useEffect(() => {
-
-    setKanbanToInitialState();
-
     const negotiation = negotiationList
     let negotiationFiltered = negotiation
 
@@ -155,20 +155,14 @@ const KanbanBoard = () => {
 
     // console.log("Filtered Negotiation List:", negotiationFiltered);
 
-
     setNegotiationListFiltered(negotiationFiltered);
 
-  }, [selectedSellerId, selectedYear, globalSearchValue])
+  }, [selectedSellerId, selectedYear, globalSearchValue, negotiationList])
 
   useEffect(() => {
     setNewKanbanData(negotiationListFiltered);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [negotiationListFiltered])
-
-  const setKanbanToInitialState = () => {
-    setColumns(kanbanStore.columns);
-    setNegotiationsToTasks([]);
-    setKanbanData({ columns: [], tasks: [] })
-  }
 
   const setNewKanbanData = (negotiationFiltered: NegotiationType[]) => {
     //setNegotiationList(negotiationFiltered);
@@ -187,6 +181,7 @@ const KanbanBoard = () => {
       //  console.log('Fetched Negotiations:', data);
 
       setNegotiationList(data);
+      setNegotiations(data);
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);
