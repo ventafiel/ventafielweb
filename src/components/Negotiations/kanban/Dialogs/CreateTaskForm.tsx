@@ -207,7 +207,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 })
             }
         } catch (error) {
-            console.error('Error creating task:', error)
             setAlert({
                 message: 'Error al crear la tarea. Por favor intente nuevamente.',
                 severity: 'error'
