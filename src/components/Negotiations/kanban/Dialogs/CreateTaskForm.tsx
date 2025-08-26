@@ -105,7 +105,9 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
 
     // Cargar empleados cuando se monta el componente
     useEffect(() => {
-        loadEmployees()
+        if (newTask && employees.length === 0 && !loadingEmployees) {
+            loadEmployees()
+        }
     }, [newTask])
 
     const handleInputChange = (field: keyof TaskFormData, value: any) => {
