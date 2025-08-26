@@ -27,11 +27,20 @@ export type ProductosTypes2 = {
   nombreEstados: string
   Nombre: string
   imagenUrl: string
+  productImages?: ProductImageInfo[]
 
   purchasePrice: number
   variantCategory: number
   productConfg: productConfg[]
   productConfgFood: productConfgFood[]
+}
+
+export type ProductImageInfo = {
+  id: string
+  date: string
+  productId: string
+  imageUrl: string
+  empresaid: number
 }
 
 export type productConfg = {
