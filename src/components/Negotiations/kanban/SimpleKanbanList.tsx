@@ -95,9 +95,7 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
 
   // Handle drag and drop
   const handleDragDrop = (dragInfo: any) => {
-
-    // console.log("🎯 SimpleKanbanList drag drop:", dragInfo)
-
+    
     if (onCardDragDrop) {
       onCardDragDrop(dragInfo)
     }
@@ -182,8 +180,7 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
               targetIndex: 0
             }
 
-            // console.log("🎯 Drag and drop info:", dragInfo)
-            handleDragDrop(dragInfo)
+                handleDragDrop(dragInfo)
           }
         } catch (error) {
           console.error("❌ Error processing drop:", error)
@@ -259,7 +256,7 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
               }}
               onDragStart={(e) => {
 
-                // console.log("🎯 Task drag start:", task.id, task.title)
+                
                 e.dataTransfer.effectAllowed = 'move'
                 e.dataTransfer.setData('text/plain', task.id.toString())
                 e.dataTransfer.setData('application/json', JSON.stringify({
@@ -269,10 +266,8 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
                   sourceColumnTitle: column.title
                 }))
               }}
-              onDragEnd={(/*e*/) => {
-                
-                // console.log("🎯 Task drag end:", task.id)
-              }}
+                onDragEnd={(/*e*/) => {
+                }}
             >
               <TaskCard
                 task={task}

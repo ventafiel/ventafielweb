@@ -27,11 +27,11 @@ import TextField from '@mui/material/TextField';
 // Third-party Imports
 import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { /*description,*/ minLength, nonEmpty, object, pipe, string } from 'valibot'
+import { /*description,*/ minLength, nonEmpty, object, pipe, string, number } from 'valibot'
 import type { InferInput } from 'valibot'
 
 // Type Imports
-import type { ColumnType, TaskType } from '@/types/apps/kanbanTypes'
+import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
 import type { AppDispatch } from '@/redux-store'
 import type {
   ClientsSlector, ProspectSelector, ContactsSelector,
@@ -52,7 +52,7 @@ import {
   GetClientsToSelect, GetProspectsToSelect, GetContactsToSelect,
   GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
-  AddNewNegotiation
+  AddNewNegotiation, UpdateNegotiation
 } from '@/libs/CRMApi/NegotiationsRequests'
 import Swal from 'sweetalert2'
 
@@ -67,22 +67,25 @@ type KanbanDrawerProps = {
   dispatch: AppDispatch
   setDrawerOpen: (value: boolean) => void
   task: TaskType
+  currentNegotiation: NegotiationType | undefined
   columns: ColumnType[]
   setColumns: (value: ColumnType[]) => void
   NegotiantionCreated: () => void
+  whatsFor: string
 }
 
 type FormData = InferInput<typeof schema>
 
-const schema = object({
+import { minValue } from 'valibot';
 
+const schema = object({
   description: pipe(string(), nonEmpty('La descripción de la negociación es requerida'), minLength(1)),
-  quantity: pipe(string(), nonEmpty('La cantidad de transacciones es requerida'), minLength(1)),
+  quantity: pipe(number(), minValue(1, 'La cantidad de transacciones es requerida')),
 })
 
 const KanbanDrawer = (props: KanbanDrawerProps) => {
   // Props
-  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, NegotiantionCreated /*columns, setColumns*/ } = props
+  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor /*columns, setColumns*/ } = props
 
   // States
   const [date, setDate] = useState<Date | undefined>(task.dueDate)
@@ -107,8 +110,8 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   const [SellersSelected, setSellersSelected] = useState<string>("Todos");
   const [sellerSearchTerm, setSellerSearchTerm] = useState<string>('');
   const [custServForSelect, setCustServForSelect] = useState<CustomerServiceSelector[]>([]);
-  const [custServSelected, setCustServSelected] = useState<string>("Todos");
-  const [custServSearchTerm, setCustServSearchTerm] = useState<string>('');
+  const [custServSelected, setCustServSelected] = useState<number>(0);
+  const [custServSearchTerm, setCustServSearchTerm] = useState<string>("");
   const [productsForSelect, setProductsForSelect] = useState<ProductSelector[]>([]);
   const [productsSelected, ProductsServSelected] = useState<string | number>(28);
 
@@ -119,7 +122,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   // const [serviceTypeSearchTerm, setServiceTypeSearchTerm] = useState<string>('');
   const [currencyForSelect, setCurrencyForSelect] = useState<CurrencySelector[]>([]);
   const [currencySelected, setCurrencySelected] = useState<string | number>(3);
-  const [clientProspect, setClientProspect] = useState<boolean>(false);
+  const [clientProspect, setClientProspect] = useState<boolean>(currentNegotiation?.customerCode !== null ? true : false);
   const [PlansVentafielForSelect, setPlansVentafielForSelect] = useState<PlansVentafielSelector[]>([]);
   const [planventafielSelected, setPlanventafielSelected] = useState<string | number>(0);
 
@@ -138,7 +141,8 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     formState: { errors }
   } = useForm<FormData>({
     defaultValues: {
-
+      description: task.description,
+      quantity: currentNegotiation?.quantity || 0
     },
     resolver: valibotResolver(schema)
   })
@@ -173,49 +177,91 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   const updateTask = async (data: FormData) => {
     // dispatch(editTask({ id: task.id, title: data.title, badgeText, dueDate: date }))
     // handleClose()
-    await AddNewNegotiation({
-      CurrencyID: currencySelected,
+    if (whatsFor === "create") {
+      await AddNewNegotiation({
+        CurrencyID: currencySelected,
 
-      Amount: planventafielSelected,
-      Comment: "",
-      Name: data.description,
-      Probability: 0,
-      InitialDate: new Date(),
-      ContactDocument: (!clientProspect && prospectSelected) || (contactsSelected === "Todos" ? null : contactsSelected),
-      ContactName: null,
+        Amount: planventafielSelected,
+        Comment: "",
+        Name: data.description,
+        Probability: 0,
+        InitialDate: new Date(),
+        ContactDocument: (!clientProspect && prospectSelected) || (contactsSelected === "Todos" ? null : contactsSelected),
+        ContactName: null,
 
-      UnitPrice: planventafielSelected,
-      CompanyID: 'TB',
-      DealsTypeID: serviceTypeSelected,
-      PhaseID: 1,
-      CustomerCode: clientSelected,
-      ContractTimeID: contractsSelected,
-      Quantity: data.quantity,
-      FinalDate: date ? new Date(date) : new Date(),
-      CreatedBy: SellersSelected,
-      ProductID: productsSelected,
-      SellerId: SellersSelected,
-      SupportSellerId: null,
-      CustomerServiceId: custServSelected
-    })
-      .then(() => {
+        UnitPrice: planventafielSelected,
+        CompanyID: 'TB',
+        DealsTypeID: serviceTypeSelected,
+        PhaseID: 1,
+        CustomerCode: clientSelected,
+        ContractTimeID: contractsSelected,
+        Quantity: data.quantity,
+        FinalDate: date ? new Date(date) : new Date(),
+        CreatedBy: SellersSelected,
+        ProductID: productsSelected,
+        SellerId: SellersSelected,
+        SupportSellerId: null,
+        CustomerServiceId: custServSelected
+      })
+        .then(() => {
 
-        Swal.fire({
-          icon: 'success',
-          title: 'Negociacion Creada',
-          text: 'Se a creado la negociacion ' + data.description + " con exito",
-          confirmButtonText: 'Aceptar'
-        }).then(() => {
-          handleClose();
+          Swal.fire({
+            icon: 'success',
+            title: 'Negociacion Creada',
+            text: 'Se a creado la negociacion ' + data.description + " con exito",
+            confirmButtonText: 'Aceptar'
+          }).then(() => {
+            handleClose();
 
-          NegotiantionCreated();
+            NegotiantionCreated();
+          })
+
         })
+        .finally(() => {
+          handleClose();
+        })
+        ;
 
-      })
-      .finally(() => {
+    }
+    else if (whatsFor === "edit") {
+      await UpdateNegotiation({
+        Id: task.id,
+        CurrencyID: currencySelected,
+
+        Amount: planventafielSelected,
+        Comment: "",
+        Name: data.description,
+        Probability: 0,
+        InitialDate: new Date(),
+        ContactDocument: (!clientProspect && prospectSelected) || (contactsSelected === "Todos" ? null : contactsSelected),
+        ContactName: null,
+
+        UnitPrice: planventafielSelected,
+        CompanyID: 'TB',
+        DealsTypeID: serviceTypeSelected,
+        PhaseID: currentNegotiation?.phaseId,
+        CustomerCode: clientSelected,
+        ContractTimeID: contractsSelected,
+        Quantity: data.quantity,
+        FinalDate: date ? new Date(date) : new Date(),
+        CreatedBy: SellersSelected,
+        ProductID: productsSelected,
+        SellerId: SellersSelected,
+        SupportSellerId: null,
+        CustomerServiceId: custServSelected
+      }).then(() => {
+        NegotiantionCreated();
         handleClose();
+        Swal.fire({
+            icon: 'success',
+            title: 'Negociacion Editada',
+            text: 'Se a editado la negociacion ' + data.description + " con exito",
+            confirmButtonText: 'Aceptar'
+          }).then(() => {
+            handleClose();
+          })
       })
-      ;
+    }
   }
 
   // Handle Reset
@@ -299,6 +345,21 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   useEffect(() => {
+    if (drawerOpen) {
+
+
+      if (whatsFor === "edit"){
+        currentNegotiation?.customerCode !== null ? setClientSelected(currentNegotiation?.customerCode || "Todos") : setProspectSelected(currentNegotiation?.contactDocument)
+        setPlanventafielSelected(currentNegotiation?.unitPrice || 0)
+        setContactSelected(currentNegotiation?.contactDocument || "")
+        setSellersSelected(currentNegotiation?.sellerId.toString() || "")
+        setCustServSelected(currentNegotiation?.customerServiceExecContact || 0)
+
+      }
+    }
+  }, [drawerOpen])
+
+  useEffect(() => {
     GetCustomersForSelect();
     GetProspectsForSelect();
     GetSellersForSelect();
@@ -351,7 +412,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     setContractSelected(contractCode);
   }
 
-  const OnCustServSelected = (custServCode: string) => {
+  const OnCustServSelected = (custServCode: number) => {
 
     setCustServSelected(custServCode);
   }
@@ -403,7 +464,14 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
         onClose={handleClose}
       >
         <div className='flex justify-between items-center pli-6 plb-5 border-be'>
-          <Typography variant='h5'>Crear Negociación</Typography>
+          {
+            whatsFor === "create" &&
+            <Typography variant='h5'>Crear Negociación</Typography>
+          }
+          {
+            whatsFor === "edit" &&
+            <Typography variant='h5'>Editar Negociación</Typography>
+          }
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Typography>Prospectos</Typography>
             <Switch checked={clientProspect} color="default" onChange={x => {
@@ -445,7 +513,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       <CustomTextField
                         select
                         fullWidth
-                        label='Cliente'
+                        label='Plan'
                         value={planventafielSelected}
                         onChange={x => {
                           OnPlanventafielSelected(x.target.value)
@@ -816,7 +884,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       label='Servicio al Cliente'
                       value={custServSelected}
                       onChange={x => {
-                        OnCustServSelected(x.target.value)
+                        OnCustServSelected(Number(x.target.value))
                       }}
                       onInput={e => e.stopPropagation()}
                       onKeyDown={e => e.stopPropagation()}
@@ -840,12 +908,12 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                           onMouseDown={e => e.stopPropagation()} // También evita el cierre
                         />
                       </MenuItem>
-                      <MenuItem value={"Todos"} >
+                      <MenuItem value={0} >
                         Todos los Servicios al Cliente
                       </MenuItem>
                       {
                         filteredCustServForSelect.map(custServ => (
-                          <MenuItem key={custServ.customerServiceCode} value={custServ.customerServiceCode}>
+                          <MenuItem key={custServ.employeeId} value={custServ.employeeId}>
                             <div className='flex items-center'>
                               <div className='mr-2'>
                                 {getFilterAvatar({ avatar: custServ.customerServicePhoto })}

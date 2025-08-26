@@ -18,6 +18,7 @@ export type SellersSelector = {
   sellerPhoto?: string
 }
 export type CustomerServiceSelector = {
+  employeeId?: number
   customerServiceCode?: string
   customerServiceName?: string
   customerServicePhoto?: string

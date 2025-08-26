@@ -151,10 +151,11 @@ const TaskCard = (props: TaskCardProps) => {
               open={Boolean(anchorEl)}
               onClose={handleClose}
             >
-              <MenuItem onClick={handleClose}>Duplicate Task</MenuItem>
-              <MenuItem onClick={handleClose}>Copy Task Link</MenuItem>
-              <MenuItem onClick={() => { setHandleNewInteraction(true) }}>New interaction</MenuItem>
-              <MenuItem onClick={() => { setHandleNewTask(true) }}>Task</MenuItem>
+              {/* <MenuItem onClick={handleClose}>Duplicate Task</MenuItem>
+              <MenuItem onClick={handleClose}>Copy Task Link</MenuItem> */}
+              <MenuItem onClick={() => { handleTaskClick() }}>Editar Negociación</MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true) }}>Nueva Iteraccion</MenuItem>
+              <MenuItem onClick={() => { setHandleNewTask(true) }}>Nueva Tarea</MenuItem>
               <MenuItem
                 onClick={() => {
                   handleDelete()
