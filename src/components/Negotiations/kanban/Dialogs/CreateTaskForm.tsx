@@ -25,6 +25,7 @@ interface TaskFormData {
     descripcion: string
     tiempo: string
     responsable: string
+    Details: string
     retraso: string
     estado: string
     avance: number
@@ -63,6 +64,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         objetivo: '',
         numero: '',
         descripcion: '',
+        Details: '',
         tiempo: '',
         responsable: '',
         retraso: '',
@@ -181,6 +183,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                     objetivo: '',
                     numero: '',
                     descripcion: '',
+                    Details: '',
                     tiempo: '',
                     responsable: '',
                     retraso: '',
@@ -202,15 +205,33 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 }, 2000)
             } else {
                 setAlert({
-                    message: `Error al crear la tarea: ${result.Message || 'Error desconocido'}`,
+                    message: `Error al crear la tarea: Esta tarea ya fue creada anteriormente`,
                     severity: 'error'
                 })
+
+                setTimeout(() => {
+                    onClose()
+                }, 1000)
             }
         } catch (error) {
-            setAlert({
-                message: 'Error al crear la tarea. Por favor intente nuevamente.',
-                severity: 'error'
-            })
+            console.error('Error saving task:', error)
+            setFormData({
+                    objetivo: '',
+                    numero: '',
+                    descripcion: '',
+                    Details: '',
+                    tiempo: '',
+                    responsable: '',
+                    retraso: '',
+                    estado: '',
+                    avance: 0,
+                    fechaInicio: null,
+                    fechaFin: null
+                })
+
+            setTimeout(() => {
+                onClose()
+            }, 1000)
         } finally {
             setIsLoading(false)
         }
@@ -226,6 +247,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
             retraso: '',
             estado: '',
             avance: 0,
+            Details: '',
             fechaInicio: null,
             fechaFin: null
         })
@@ -421,6 +443,8 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         multiline
                                         rows={3}
                                         placeholder="Detalles adicionales"
+                                        value={formData.Details}
+                                        onChange={(e) => handleInputChange('Details', e.target.value)}
                                         sx={{
                                             '& .MuiOutlinedInput-root': {
                                                 backgroundColor: 'white'
@@ -459,6 +483,9 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                                 value={tiempoEstimado}
                                                 onChange={(e) => setTiempoEstimado(e.target.value)}
                                                 type="number"
+                                                inputProps={{
+                                                    min: 0
+                                                }}
                                                 sx={{
                                                     '& .MuiOutlinedInput-root': {
                                                         backgroundColor: 'white'
