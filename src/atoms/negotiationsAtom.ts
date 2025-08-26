@@ -24,7 +24,7 @@ export type NegotiationType = {
   cityContact: string
   accountReceivableExecCustomer: null
   customerServiceExecCustomer: null
-  customerServiceExecContact: string
+  customerServiceExecContact: number
   customerEmail: null
   contactEmail: string
   customerPhone: null

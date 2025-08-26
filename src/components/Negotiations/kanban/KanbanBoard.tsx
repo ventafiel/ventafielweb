@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { Card, CardContent } from '@mui/material'
 
 import { useDispatch, useSelector } from 'react-redux'
+
 import { useSetAtom } from 'jotai'
 import { negotiationsAtom } from '@/atoms/negotiationsAtom'
 
@@ -102,8 +103,7 @@ const KanbanBoard = () => {
   // }, [columns])
 
   useEffect(() => {
-    // console.log("negotiationsToTasks: ", negotiationsToTasks)
-
+    
     if ((negotiationsToTasks?.length ?? 0) > 0) {
 
       fn_setKanbanData();
@@ -115,6 +115,8 @@ const KanbanBoard = () => {
   // }, [KanbanData])
 
   useEffect(() => {
+    setKanbanToInitialState();
+    
     const negotiation = negotiationList
     let negotiationFiltered = negotiation
 
@@ -160,8 +162,10 @@ const KanbanBoard = () => {
   }, [selectedSellerId, selectedYear, globalSearchValue, negotiationList])
 
   useEffect(() => {
-    setNewKanbanData(negotiationListFiltered);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  setNewKanbanData(negotiationListFiltered);
+
+  
+  
   }, [negotiationListFiltered])
 
   const setNewKanbanData = (negotiationFiltered: NegotiationType[]) => {
@@ -209,8 +213,8 @@ const KanbanBoard = () => {
   }
 
   const fn_setNegotiationsToTasks = (data: NegotiationType[]) => {
-    // console.log("fn_setNegotiationsToTasks: ", data)
     data.forEach((negotiation: NegotiationType) => {
+
 
       // setNegotiationsToTasks(prevState => [...(prevState ?? []), ...kanbanStore.tasks])
 
@@ -357,6 +361,14 @@ const KanbanBoard = () => {
       setDrawerOpen(isOpen)
       setWhatsTheFormFor("edit")
   }
+
+ 
+
+const setKanbanToInitialState = () => {
+    setColumns(kanbanStore.columns);
+    setNegotiationsToTasks([]);
+    setKanbanData({ columns: [], tasks: [] })
+  }
 
   return (
     <>
