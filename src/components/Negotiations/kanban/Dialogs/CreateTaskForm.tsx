@@ -84,7 +84,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         null
     )
 
-    // Función para cargar empleados
     const loadEmployees = async () => {
         setLoadingEmployees(true)
 
@@ -94,16 +93,13 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
             setEmployees(employeesData)
         } catch (error) {
             console.error('Error loading employees:', error)
-            setAlert({
-                message: 'Error al cargar la lista de empleados',
-                severity: 'error'
-            })
+            
         } finally {
             setLoadingEmployees(false)
         }
     }
 
-    // Cargar empleados cuando se monta el componente
+
     useEffect(() => {
         if (newTask && employees.length === 0 && !loadingEmployees) {
             loadEmployees()
@@ -150,7 +146,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 CompanySelected: "TB",
                 Description: formData.descripcion,
                 Name: formData.descripcion, 
-                ResponsableId: parseInt(formData.responsable), // Ahora será el ID numérico
+                ResponsableId: parseInt(formData.responsable), 
                 PerpectiveId: perspectiveMapping[perspective] || 2,
                 Typetask: null,
                 InitialDate: formData.fechaInicio ? formData.fechaInicio.toISOString() : new Date().toISOString(),
@@ -169,11 +165,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 CustomerCode: ""
             }
 
-            console.log('Sending task data:', taskData)
-
             const result = await addTaskGantt(taskData, usuarioid, "TB")
-
-            console.log('Task creation result:', result)
 
             if (result.Success) {
                 setAlert({
@@ -181,12 +173,10 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                     severity: 'success'
                 })
                 
-                // Llamar callback para recargar datos
                 if (onTaskCreated) {
                     onTaskCreated()
                 }
                 
-                // Reset form
                 setFormData({
                     objetivo: '',
                     numero: '',
