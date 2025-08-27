@@ -443,11 +443,13 @@ function AddProductos() {
 
       const uploadedInfos: ProductImageInfo[] = [];
 
+
       for (const file of imageFiles) {
         const resp = await UploadSingleFile(file);
 
         const imageUrl = resp?.url || resp;
         const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+
 
         uploadedInfos.push({
           id,
@@ -457,6 +459,7 @@ function AddProductos() {
           empresaid: valor.empresaId
         })
       }
+
 
       newParams.imagenUrl = uploadedInfos[0]?.imageUrl || '';
       newParams.productImages = uploadedInfos;
@@ -482,14 +485,18 @@ function AddProductos() {
   }
 
   const UploadSingleFile = async (file: File) => {
+
     const formulario = new FormData()
 
+
     formulario.append('file', file)
+
 
     const resp = await fetch('/api/Empresa', {
       body: formulario,
       method: 'POST'
     })
+
 
     const res = await resp.json()
 
@@ -500,22 +507,28 @@ function AddProductos() {
   const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || [])
 
+
     if (!files.length) return
     const total = imageFiles.length + files.length
+
 
     if (total > 10) {
       setAlert({ severity: 'warning', message: 'Máximo 10 imágenes' })
       setTimeout(() => setAlert(null), 4000)
     }
 
+
     const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+
 
     const readers = allowed.map(f => new Promise<string>(res => {
       const reader = new FileReader()
 
+
       reader.onload = () => res(reader.result as string)
       reader.readAsDataURL(f)
     }))
+
 
     Promise.all(readers).then(previews => {
       setImagePreviews(prev => [...prev, ...previews])
@@ -527,22 +540,28 @@ function AddProductos() {
     event.preventDefault();
     const files = Array.from(event.dataTransfer.files || [])
 
+
     if (!files.length) return
     const total = imageFiles.length + files.length
+
 
     if (total > 10) {
       setAlert({ severity: 'warning', message: 'Máximo 10 imágenes' })
       setTimeout(() => setAlert(null), 4000)
     }
 
+
     const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+
 
     const readers = allowed.map(f => new Promise<string>(res => {
       const reader = new FileReader()
 
+
       reader.onload = () => res(reader.result as string)
       reader.readAsDataURL(f)
     }))
+
 
     Promise.all(readers).then(previews => {
       setImagePreviews(prev => [...prev, ...previews])

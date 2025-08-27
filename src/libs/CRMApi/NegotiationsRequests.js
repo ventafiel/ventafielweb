@@ -252,9 +252,57 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
   }
 }
 
+// export const UpdateNegotiation = async ( negotiationObject ) => {
+//   try {
+//     const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
+//       method: 'PUT',
+//       headers: {
+//         'Content-Type': 'application/json'
+//       },
+//       body: JSON.stringify(negotiationObject)
+//     });
+
+//     if (!response.ok) {
+//       throw new Error(`HTTP error! status: ${response.status}`);
+//     }
+
+//     const data = await response.json();
+
+//     return data;
+//   }
+//   catch (error) {
+//     console.error('Error adding new negotiation:', error);
+//     throw error;
+//   }
+// }
+
+export const UpdateNegotiation = async ( negotiationObject ) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(negotiationObject)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error adding new negotiation:', error);
+    throw error;
+  }
+}
+
 
 export const getTasksDetailsObjectivesReport = async (parameters) => {
-    
+
     // Construir los parámetros de la URL
     const queryParams = new URLSearchParams({
         TaskCode: parameters.taskCode,
@@ -265,9 +313,9 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
         currentUserId: parameters.currentUserId,
         CompanySelected: parameters.companySelected
     });
-    
+
     const url = `${CrmApi}/CRM/Negociaciones/GetTasksDetailsObjectivesReport?${queryParams}`;
-    
+
     try {
         const response = await fetch(url, {
             method: 'GET',
@@ -275,13 +323,13 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
                 'Content-Type': 'application/json',
             }
         });
-        
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
-        
+
         return data;
     } catch (error) {
         console.error('Error fetching tasks details objectives report:', error);
@@ -292,7 +340,7 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
 export const addTaskGantt = async (taskData, currentUserId = 1370, companySelected = "TB") => {
     try {
         const url = `${CrmApi}/CRM/Negociaciones/AddTaskGantt?currentUserId=${currentUserId}&companySelected=${companySelected}`;
-        
+
         const response = await fetch(url, {
             method: 'POST',
             headers: {
@@ -301,11 +349,11 @@ export const addTaskGantt = async (taskData, currentUserId = 1370, companySelect
             },
             body: JSON.stringify(taskData)
         });
-        
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
+
         const result = await response.json();
 
         return result;
@@ -332,11 +380,11 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
                 'Accept': 'application/json'
             }
         });
-        
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
+
         const employees = await response.json();
 
         return employees;
