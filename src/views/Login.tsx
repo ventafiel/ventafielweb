@@ -102,17 +102,17 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   }
 
   const handlerClick = async () => {
-
     if (params.tipo === 'v') {
       setLoading(true)
       const status = await ValidateStatus(params.user);
-      setLoading(false)
-      if (status !== 'Activo') return;
+      if (status !== 'Activo') {
+        setLoading(false)
+        return;
+      }
       await LoginUserAgaintServer()
     } else {
       // login proveedor and cliente tooo
       await LoginUserAgaintServer()
-
     }
 
 
@@ -136,6 +136,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           localStorage.setItem('Values', JSON.stringify(Type === 'v' ? valuesData : valueRequest))
           localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
           localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
+          localStorage.setItem('LoginType', Type)
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
@@ -162,9 +163,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           }
         } else {
           setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
+          setLoading(false)
         }
       } catch (e) {
-      } finally {
         setLoading(false)
       }
     }
@@ -206,6 +207,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
+    if (loading) return
 
     if (rememberMe) {
       // Guardar credenciales en localStorage si "Remember Me" está seleccionado
@@ -376,7 +378,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   </Typography>
                 </a>
               </div>
-              <LoadingButton loading={loading} fullWidth type='submit' variant='contained'>
+              <LoadingButton loading={loading} disabled={loading} fullWidth type='submit' variant='contained'>
                 Login
               </LoadingButton>
             </form>

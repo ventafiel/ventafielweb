@@ -86,18 +86,13 @@ const UserDropdown = () => {
   const handleUserLogout = async () => {
     useDataEmpresa.getState().changedatalogged(0)
 
-    const loginType = (typeof window !== 'undefined' && localStorage.getItem('LoginType')) || ''
     
     localStorage.removeItem('email')
     localStorage.removeItem('password')
 
-    if (loginType === 'p') {
-      router.push('/LoginProveedor')
-    } else if (loginType === 'v') {
-      router.push('/LoginCrm')
-    } else {
-      router.push('/LoginCliente')
-    }
+    
+      router.push('/login')
+    
   }
 
   // const empresaid = useDataEmpresa(state => state.empresaid)
